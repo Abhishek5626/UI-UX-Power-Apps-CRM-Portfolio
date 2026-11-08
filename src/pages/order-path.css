@@ -30,8 +30,10 @@
   height: 24px;
   padding: 0 12px;
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--overline-size);
+  line-height: var(--overline-line);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
 }
 
 .cs-system .op-side.is-workshop {
@@ -118,7 +120,7 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   padding: 8px 8px 12px;
   border: 1px solid var(--fx-border);
@@ -186,8 +188,10 @@
   background: rgb(255 255 255 / 0.62);
   box-shadow: inset 0 0 0 1px var(--fx-border);
   color: var(--fx-ink);
-  font-size: 13px;
-  line-height: 1;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 html[data-theme="dark"] .op-code {
@@ -220,10 +224,11 @@ html[data-theme="dark"] .op-code {
 .op-name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
+  gap: 8px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
   text-wrap: balance;
 }
 
@@ -251,8 +256,10 @@ html[data-theme="dark"] .op-pill.is-none {
 
 .op-note {
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .op-item.is-person .op-note {
@@ -312,16 +319,19 @@ html[data-theme="dark"] .op-pill.is-none {
   flex: 0 0 auto;
   min-width: 30px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 23px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .op-caption-text {
   max-width: 72ch;
   color: var(--fx-ink);
-  font-size: 15px;
-  line-height: 23px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
   text-wrap: pretty;
 }
 
@@ -338,9 +348,10 @@ html[data-theme="dark"] .op-pill.is-none {
   align-items: center;
   gap: 8px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .op-cells {
@@ -362,15 +373,18 @@ html[data-theme="dark"] .op-pill.is-none {
   align-items: center;
   gap: 8px;
   color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 23px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .op-cell-text {
   color: var(--fx-ink-2);
-  font-size: 15px;
-  line-height: 23px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
   text-wrap: pretty;
 }
 
@@ -437,7 +451,7 @@ html[data-theme="dark"] .op-pill.is-none {
     position: static;
     grid-area: 1 / 1;
     justify-self: center;
-    margin-top: 14px;
+    margin-top: 16px;
     visibility: visible;
   }
 
@@ -491,9 +505,10 @@ html[data-theme="dark"] .op-pill.is-none {
     flex-basis: 100%;
     order: -1;
     color: var(--fx-merchant-fg);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    line-height: var(--label-line);
   }
 
   .op-note {
@@ -505,8 +520,10 @@ html[data-theme="dark"] .op-pill.is-none {
     grid-area: 2 / 2;
     padding: 8px 12px 0;
     color: var(--fx-ink-2);
-    font-size: 15px;
-    line-height: 23px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
     text-wrap: pretty;
   }
 

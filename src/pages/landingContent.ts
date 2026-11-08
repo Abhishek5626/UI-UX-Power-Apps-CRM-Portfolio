@@ -243,7 +243,7 @@ export const allProjectsContent: {
   ],
 }
 
-export type AboutPlaceId = 'thailand' | 'vietnam' | 'azerbaijan'
+export type AboutPlaceId = 'thailand' | 'vietnam' | 'azerbaijan' | 'india' | 'russia'
 
 export type AboutPlace = {
   id: AboutPlaceId
@@ -268,9 +268,11 @@ export const aboutMeCard = {
     height: '102.5974%',
   },
   places: [
-    { id: 'thailand', name: 'Thailand' },
+    { id: 'india', name: 'India' },
     { id: 'vietnam', name: 'Vietnam' },
+    { id: 'russia', name: 'Russia' },
     { id: 'azerbaijan', name: 'Azerbaijan' },
+    { id: 'thailand', name: 'Thailand' },
   ],
 } as const satisfies {
   id: string

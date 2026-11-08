@@ -1242,10 +1242,10 @@ const fisheyeLayout: FisheyeLayout = {
     {
       height: 1245,
       items: [
-        { item: 0, x: 0, y: 0, w: 584, h: 173 },
-        { item: 1, x: 0, y: 197, w: 584, h: 297 },
-        { item: 2, x: 0, y: 518, w: 281, h: 297 },
-        { item: 3, x: 303, y: 518, w: 281, h: 297 },
+        { item: 0, x: 0, y: 0, w: 584, h: 153 }, // the hero text's own height, so Design Strategy sits one gap below it
+        { item: 1, x: 0, y: 177, w: 584, h: 297 },
+        { item: 2, x: 0, y: 498, w: 281, h: 317 }, // 20 taller so the left column still ends level with the middle one
+        { item: 3, x: 303, y: 498, w: 281, h: 317 },
         { item: 4, x: 608, y: 0, w: 315, h: 351 },
         { item: 5, x: 608, y: 375, w: 315, h: 209 },
         { item: 6, x: 608, y: 608, w: 315, h: 207 },

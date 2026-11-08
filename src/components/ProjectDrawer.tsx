@@ -36,7 +36,8 @@ function prefersReducedMotion() {
   return window.matchMedia(reducedMotionQuery).matches
 }
 
-function IconClose() {
+/** The site's close cross, shared by the drawer, How I Work and the Ask panel. */
+export function IconClose() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
       <path

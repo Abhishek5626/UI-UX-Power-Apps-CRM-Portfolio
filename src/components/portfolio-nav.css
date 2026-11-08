@@ -262,18 +262,20 @@ html[data-theme="dark"] .portfolio-nav {
   background: var(--nav-tile-chip);
   color: var(--theme-text-muted);
   font-family: var(--font-family);
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 1;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  letter-spacing: var(--micro-tracking);
+  line-height: var(--micro-line);
 }
 
 .portfolio-nav-card-label {
   max-width: 100%;
   font-family: var(--font-family);
   color: color-mix(in srgb, var(--theme-text) 85%, transparent);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.2;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
+  line-height: var(--b1-line);
   text-wrap: balance;
 }
 
@@ -305,7 +307,10 @@ html[data-theme="dark"] .portfolio-nav {
   }
 
   .portfolio-nav-card-label {
-    font-size: 15px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 }
 
@@ -401,7 +406,10 @@ html[data-theme="dark"] .portfolio-nav {
   }
 
   html .portfolio-nav-card-label {
-    font-size: 22px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   html .portfolio-nav-toggle,

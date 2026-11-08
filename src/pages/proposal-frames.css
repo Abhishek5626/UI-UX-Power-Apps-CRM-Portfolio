@@ -9,10 +9,10 @@
   border-radius: 99px;
   background: var(--cs-chip);
   color: #878181;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 14px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
 }
 
 .pf-mark.is-small {
@@ -22,16 +22,17 @@
 
 .cs-system .pf-body {
   color: var(--cs-text);
-  font-size: 14px;
-  line-height: 22px;
-  letter-spacing: -0.56px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .pf-why {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px 14px;
+  padding: 16px 16px;
   border-radius: 12px;
   background: var(--cs-surface);
 }
@@ -45,9 +46,10 @@
 .cs-system .pf-why-label,
 .cs-system .pf-why-title {
   color: var(--cs-text);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-system .pf-why-label {
@@ -88,10 +90,10 @@
 
 .cs-system .pf-agent-name {
   color: var(--cs-text);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .pf-agent-columns {
@@ -103,7 +105,7 @@
   display: flex;
   flex: 1 0 0;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 1px;
   padding: 12px;
   border-top: 1px solid #ebebeb;
@@ -119,7 +121,7 @@
 .pf-agent-label {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
 }
 
 .pf-agent-label.is-never {
@@ -128,21 +130,21 @@
 
 .cs-system .pf-agent-label p {
   color: #7c7c7c;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .pf-tag {
-  padding: 2px 6px;
+  padding: 2px 8px;
   border-radius: 99px;
   background: #fbeed3;
   color: #8a5a00;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 14px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
 }
 
 .pf-never-dot {
@@ -154,17 +156,18 @@
 
 .cs-system .pf-agent-text {
   color: var(--cs-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22px;
-  letter-spacing: -0.56px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-system .pf-agent-test {
   color: var(--cs-text);
-  font-size: 12px;
-  line-height: 22px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .pf-data {
@@ -179,7 +182,7 @@
   align-items: flex-start;
   gap: 12px;
   min-width: 1px;
-  padding: 16px 14px;
+  padding: 16px 16px;
   border-radius: 12px;
   background: var(--cs-surface);
 }
@@ -214,10 +217,10 @@
 
 .cs-system .pf-data-title {
   color: var(--cs-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.56px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 /* Merchant cards: type from the reference, which keeps 4 in a row. */
@@ -263,9 +266,10 @@
 
 .cs-system .pf-merchant-name {
   color: var(--fx-ink);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 18px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
 }
 
 .pf-merchant-field {
@@ -284,24 +288,29 @@
 .cs-system .pf-merchant-value {
   margin-top: 4px;
   color: var(--fx-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
   text-wrap: pretty;
 }
 
 .cs-system .pf-merchant-test {
   margin-top: 4px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   text-wrap: pretty;
 }
 
 .cs-system .pf-merchant-text {
   color: var(--fx-ink-2);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   text-wrap: pretty;
 }
 
@@ -323,7 +332,7 @@
 
   .pf-merchant-head {
     gap: 8px;
-    padding: 14px 12px;
+    padding: 16px 12px;
   }
 
   .pf-merchant-field {

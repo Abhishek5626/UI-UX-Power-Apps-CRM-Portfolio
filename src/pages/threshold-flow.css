@@ -60,9 +60,10 @@
   align-self: end;
   padding-bottom: 8px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .tf-agent {
@@ -91,9 +92,10 @@
   min-width: 0;
   padding: 0 12px 0 calc(var(--tf-inset) - 1px);
   color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .tf-check {
@@ -117,18 +119,20 @@
   border-radius: 50%;
   background: var(--fx-ink);
   color: var(--fx-card);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
   font-variant-numeric: tabular-nums;
 }
 
 .tf-check-name {
   min-width: 0;
   color: var(--fx-ink);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   text-wrap: balance;
 }
 
@@ -156,7 +160,7 @@
   grid-template-columns: subgrid;
   grid-template-rows: var(--tf-line) auto;
   align-items: start;
-  padding: 10px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--fx-hairline);
 }
 
@@ -172,17 +176,19 @@
 .tf-part {
   min-width: 0;
   color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: var(--tf-line);
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .tf-fit {
   align-self: start;
   color: var(--fx-ink);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: var(--tf-line);
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -190,8 +196,10 @@
 .tf-detail {
   grid-column: 1 / -1;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   font-variant-numeric: tabular-nums;
 }
 
@@ -226,8 +234,10 @@
   max-width: 44ch;
   padding: 4px 0 0 var(--tf-inset);
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   text-wrap: balance;
 }
 
@@ -265,7 +275,7 @@
   .tf-check,
   .tf-check + .tf-check {
     grid-column: var(--col);
-    gap: 6px;
+    gap: 8px;
     padding: 0 0 0 var(--tf-inset);
   }
 
@@ -273,9 +283,10 @@
     display: block;
     min-width: 0;
     color: var(--fx-ink);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    line-height: var(--label-line);
     white-space: nowrap;
   }
 
@@ -306,8 +317,10 @@
     padding-top: 12px;
     border-top: 1px solid var(--fx-hairline);
     color: var(--fx-ink-2);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
     text-wrap: pretty;
   }
 }

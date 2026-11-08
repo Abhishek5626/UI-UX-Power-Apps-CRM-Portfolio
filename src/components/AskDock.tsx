@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import './ask-dock.css'
+import { IconClose } from './ProjectDrawer.tsx'
 
 const calLink = 'abhishek-kashid-nqthrz/15min'
 /** Add these to show the matching buttons. A button with no value stays hidden. */
@@ -108,7 +109,8 @@ function Send() {
 function Avatar({ size }: { size: 'large' | 'small' }) {
   return (
     <span className={`ask-avatar is-${size}`} aria-hidden="true">
-      <img src="/case-study-1/avatar-abhishek.webp" alt="" />
+      {/* A square crop of the About Me portrait (public/landing/about-me-portrait.webp). */}
+      <img src="/landing/about-me-avatar.webp" alt="" />
       <span className="ask-avatar-badge">
         <Sparkles size={11} />
       </span>
@@ -361,10 +363,8 @@ export function AskDock({ hidden, study = null }: { hidden: boolean; study?: Ask
               <button type="button" className="ask-new" onClick={newChat}>
                 New Chat
               </button>
-              <button type="button" className="ask-close" aria-label="Close" onClick={closePanel}>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M3 3l8 8M11 3l-8 8" />
-                </svg>
+              <button type="button" className="ask-close project-drawer-glass" aria-label="Close" onClick={closePanel}>
+                <IconClose />
               </button>
             </div>
           </header>

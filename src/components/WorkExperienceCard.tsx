@@ -51,7 +51,11 @@ type Position = {
   atPresent: boolean
 }
 
-const notches = Array.from({ length: lastNotch + 1 }, (_, index) => index)
+/** Grey notches after "Present" fill the scale's right half; the ticker can't move onto them. */
+const futureNotches = 40
+const notches = Array.from({ length: lastNotch + 1 + futureNotches }, (_, index) => index)
+/** A year number sits over every whole year. */
+const notchesPerYear = Math.round(1 / notchYears)
 
 const clampNotch = (notch: number) => Math.min(lastNotch, Math.max(0, notch))
 
@@ -108,7 +112,8 @@ export function WorkExperienceCard() {
           distance <= 1 ? 1 - 0.4 * distance : Math.max(0.3, 0.6 - 0.15 * (distance - 1))
         const clip = distance <= 1 ? 30 * distance : Math.min(50, 30 + 20 * (distance - 1))
         notch.style.opacity = String(opacity)
-        notch.style.clipPath = `inset(${clip}% 0 0)`
+        const tick = notch.firstElementChild as HTMLElement
+        tick.style.clipPath = `inset(${clip}% 0 0)`
         notch.classList.toggle('is-center', distance < 0.5)
       }
     }
@@ -295,7 +300,12 @@ export function WorkExperienceCard() {
         >
           <div ref={trackRef} className="work-experience-track" aria-hidden="true">
             {notches.map((notch) => (
-              <span key={notch} className="work-experience-notch" />
+              <span key={notch} className={`work-experience-notch${notch > lastNotch ? ' is-future' : ''}`}>
+                <span className="work-experience-tick" />
+                {notch % notchesPerYear === 0 && (
+                  <span className="work-experience-tick-year">{notch / notchesPerYear}</span>
+                )}
+              </span>
             ))}
           </div>
         </div>

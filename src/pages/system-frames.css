@@ -18,15 +18,17 @@ html[data-theme="dark"] .cs-system .sx-voice {
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  padding: 15px 23px;
+  padding: 16px 24px;
   border-bottom: 1px solid rgb(216 224 222 / 0.65);
 }
 
 .cs-system .sx-states-text {
   flex: 0 1 490px;
   color: #666868;
-  font-size: 14.5px;
-  line-height: 23px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .sx-states-text strong,
@@ -45,12 +47,14 @@ html[data-theme="dark"] .cs-system .sx-voice {
 .sx-pill {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 32px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 99px;
-  font-size: 12.5px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
 }
 
 .sx-pill::before {
@@ -92,10 +96,12 @@ html[data-theme="dark"] .cs-system .sx-voice {
 }
 
 .cs-system .sx-states-note {
-  padding: 14px 23px;
+  padding: 16px 24px;
   color: #717575;
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-system .sx-voice {
@@ -112,9 +118,10 @@ html[data-theme="dark"] .cs-system .sx-voice {
   gap: 8px;
   margin-bottom: 8px;
   color: #666868;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .sx-voice-title {
@@ -122,35 +129,40 @@ html[data-theme="dark"] .cs-system .sx-voice {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   color: #202222;
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .sx-voice-tag {
   display: flex;
   align-items: center;
   height: 22px;
-  padding: 0 9px;
+  padding: 0 8px;
   border-radius: 99px;
   background: #fff0cd;
   color: #946008;
-  font-size: 12.5px;
-  font-weight: 400;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-system .sx-voice-text,
 .cs-system .sx-voice-note {
   color: #666868;
-  font-size: 14.5px;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-system .sx-voice-note {
   margin-top: 12px;
-  padding-top: 11px;
+  padding-top: 12px;
   border-top: 1px solid rgb(216 224 222 / 0.8);
 }
 
@@ -200,30 +212,33 @@ html[data-theme="dark"] .ef {
 .ef-source {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 23px 24px 24px;
+  gap: 8px;
+  padding: 24px 24px 24px;
   border-bottom: 1px solid var(--ef-line);
 }
 
 .cs-system .ef-label {
   color: var(--ef-soft);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .ef-truth {
   color: var(--ef-ink);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 22px;
-  letter-spacing: -0.1px;
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  line-height: var(--h6-line);
+  letter-spacing: var(--h6-tracking);
 }
 
 .cs-system .ef-note {
   color: var(--ef-soft);
-  font-size: 13px;
-  line-height: 19px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-system .ef-steps {
@@ -259,29 +274,33 @@ html[data-theme="dark"] .ef {
   border-radius: 50%;
   background: var(--ef-marker);
   color: var(--ef-marker-ink);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .ef-details {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   padding-top: 12px;
 }
 
 .cs-system .ef-title {
   color: var(--ef-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .ef-text {
   color: var(--ef-soft);
-  font-size: 15px;
-  line-height: 23px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .ef-text strong,
@@ -292,8 +311,10 @@ html[data-theme="dark"] .ef {
 
 .cs-system .ef-example {
   color: var(--ef-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .ef-example span {
@@ -314,15 +335,16 @@ html[data-theme="dark"] .ef {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 24px;
-  padding: 0 9px;
+  padding: 0 8px;
   border-radius: 100px;
   background: var(--ef-gate);
   color: var(--ef-gate-ink);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .ef-badge::before {
@@ -337,8 +359,10 @@ html[data-theme="dark"] .ef {
   flex: 1 0 0;
   min-width: 0;
   color: var(--ef-ink);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 /* One role wraps at this width, so all 4 keep 2 lines and the titles stay level. */

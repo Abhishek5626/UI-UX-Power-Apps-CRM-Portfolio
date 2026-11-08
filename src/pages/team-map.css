@@ -30,8 +30,10 @@ html[data-theme="dark"] .tm {
   flex-wrap: wrap;
   gap: 4px 16px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   list-style: none;
 }
 
@@ -91,9 +93,10 @@ html[data-theme="dark"] .tm {
 .tm-role {
   padding: 8px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   text-align: center;
   vertical-align: bottom;
 }
@@ -112,9 +115,10 @@ html[data-theme="dark"] .tm {
 .tm-group-label {
   padding: 8px 0 4px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   text-align: left;
 }
 
@@ -132,7 +136,7 @@ html[data-theme="dark"] .tm {
 }
 
 .tm-row-head {
-  padding: 6px 16px 6px 12px;
+  padding: 8px 16px 8px 12px;
   font-weight: 400;
   text-align: left;
   vertical-align: top;
@@ -141,22 +145,25 @@ html[data-theme="dark"] .tm {
 .tm-row-text {
   display: block;
   color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 23px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
   text-wrap: pretty;
 }
 
 .tm-where {
   display: block;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   text-wrap: pretty;
 }
 
 .tm-cell {
-  padding: 6px 8px;
+  padding: 8px 8px;
   text-align: center;
   vertical-align: middle;
 }
@@ -229,8 +236,8 @@ html[data-theme="dark"] .tm {
   .tm-table .tm-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    padding: 8px 6px 12px;
+    gap: 8px;
+    padding: 8px 8px 12px;
     border-top: 1px solid var(--fx-hairline);
   }
 
@@ -250,9 +257,9 @@ html[data-theme="dark"] .tm {
   }
 
   .tm-mark {
-    gap: 6px;
+    gap: 8px;
     min-height: 26px;
-    padding: 2px 10px 2px 6px;
+    padding: 2px 8px 2px 8px;
     border-radius: 999px;
     background: color-mix(in oklab, var(--tm-person) 8%, transparent);
   }
@@ -264,8 +271,10 @@ html[data-theme="dark"] .tm {
     height: auto;
     overflow: visible;
     clip-path: none;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .tm-chip-role {

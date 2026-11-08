@@ -36,6 +36,8 @@ export function ApertureMark() {
   )
 }
 
+const maxPlaceBadges = 5
+
 function FlagDisc({
   label,
   children,
@@ -82,6 +84,36 @@ function PlaceMark({ id, label }: { id: AboutPlaceId; label: string }) {
     )
   }
 
+  if (id === 'india') {
+    // Ashoka Chakra: a navy wheel with 24 spokes, drawn as 12 lines through the centre.
+    return (
+      <FlagDisc label={label}>
+        <rect width="30" height="10" fill="#FF9933" />
+        <rect y="10" width="30" height="10" fill="#FFFFFF" />
+        <rect y="20" width="30" height="10" fill="#138808" />
+        <g stroke="#000080" fill="none">
+          <circle cx="15" cy="15" r="3.6" strokeWidth="0.6" />
+          <g strokeWidth="0.3">
+            {Array.from({ length: 12 }, (_, index) => (
+              <line key={index} x1="15" y1="11.4" x2="15" y2="18.6" transform={`rotate(${index * 15} 15 15)`} />
+            ))}
+          </g>
+        </g>
+        <circle cx="15" cy="15" r="0.8" fill="#000080" />
+      </FlagDisc>
+    )
+  }
+
+  if (id === 'russia') {
+    return (
+      <FlagDisc label={label}>
+        <rect width="30" height="10" fill="#FFFFFF" />
+        <rect y="10" width="30" height="10" fill="#0039A6" />
+        <rect y="20" width="30" height="10" fill="#D52B1E" />
+      </FlagDisc>
+    )
+  }
+
   return (
     <FlagDisc label={label}>
       <rect width="30" height="10" fill="#00B5E2" />
@@ -105,6 +137,10 @@ export function AboutMeCard({
   /** Figma nodes 2-270 (desktop) and 106-1100 (phone). */
   onHowIWork?: (opener: HTMLElement) => void
 }) {
+  // One row of at most 5 badges: past 5 places, the last slot counts the rest (+2, +3…).
+  const overflow = content.places.length > maxPlaceBadges
+  const shownPlaces = overflow ? content.places.slice(0, maxPlaceBadges - 1) : content.places
+  const morePlaces = content.places.slice(shownPlaces.length)
   return (
     <article className="about-me-card" data-hover-tile="" data-repel="">
       <div className="about-me-surface">
@@ -136,13 +172,20 @@ export function AboutMeCard({
           />
         </span>
         <ul className="about-me-places" aria-label="Places" role="list">
-          {content.places.map((place) => (
+          {shownPlaces.map((place) => (
             <li key={place.id} className="about-me-place">
               <span className="about-me-place-face">
                 <PlaceMark id={place.id} label={`Flag of ${place.name}`} />
               </span>
             </li>
           ))}
+          {morePlaces.length ? (
+            <li className="about-me-place is-more" title={morePlaces.map((place) => place.name).join(', ')}>
+              <span className="about-me-place-face" role="img" aria-label={`${morePlaces.length} more: ${morePlaces.map((place) => place.name).join(', ')}`}>
+                +{morePlaces.length}
+              </span>
+            </li>
+          ) : null}
         </ul>
       </div>
     </article>

@@ -9,7 +9,7 @@
   width: 100%;
   min-width: 0;
   container-type: inline-size;
-  color: #211b1c;
+  color: var(--strategy-ink);
   font-family: var(--font-family);
 }
 
@@ -27,7 +27,6 @@ html[data-theme="dark"] .design-strategy {
 
 .design-strategy .project-card-label {
   margin: 0;
-  font-weight: 500;
 }
 
 .design-strategy-status {
@@ -102,12 +101,12 @@ html[data-theme="dark"] .design-strategy {
   padding: 0;
   border: 0;
   background: none;
-  color: #6b6666;
+  color: var(--strategy-option-ink);
   font: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
   white-space: nowrap;
   transform-origin: left center;
   cursor: pointer;
@@ -141,7 +140,7 @@ html[data-theme="dark"] .design-strategy {
   justify-content: center;
   width: 32px;
   height: 32px;
-  color: #2b2525;
+  color: var(--strategy-arrow-ink);
   transform: translateY(-50%);
   transform-origin: left center;
   pointer-events: none;
@@ -167,16 +166,16 @@ html[data-theme="dark"] .design-strategy {
   display: flex;
   align-items: center;
   overflow: hidden;
-  color: #211b1c;
+  color: var(--strategy-ink);
 }
 
 .strategy-detail-copy {
   margin: 0;
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 /* Phones: the wheel alone fills the panel; the detail cards are left out (the status line still reads them out). */

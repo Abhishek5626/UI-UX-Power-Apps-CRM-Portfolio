@@ -1,0 +1,14 @@
+{
+  "pages": [
+    { "label": "Landing page", "path": "/" },
+    { "label": "How I Work", "path": "/", "click": "How I Work" },
+    { "label": "Case study 1", "path": "/#/case-study-1" },
+    { "label": "Case study 2", "path": "/#/case-study-2" },
+    { "label": "Case study 3", "path": "/#/case-study-3" },
+    { "label": "Case study 4", "path": "/#/case-study-4" },
+    { "label": "Case study 5", "path": "/#/case-study-5" }
+  ],
+  "widths": { "desktop": [1440, 1000], "mobile": [393, 852] },
+  "dark": { "attr": "data-theme", "value": "dark" },
+  "settleMs": 1500
+}

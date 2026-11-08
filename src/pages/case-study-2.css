@@ -44,19 +44,19 @@
 .cs2 .cs2-title-row h1 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 36px;
-  font-weight: 500;
-  line-height: 50.4px;
-  letter-spacing: -1.08px;
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
+  line-height: var(--h3-line);
+  letter-spacing: var(--h3-tracking);
 }
 
 .cs2 .cs2-title-row p {
   width: 255px;
   color: var(--theme-text);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs2 .cs2-frame {
@@ -97,10 +97,10 @@
   width: 509px;
   max-width: 100%;
   color: var(--theme-text);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs2 .cs2-copy em {
@@ -109,7 +109,7 @@
 }
 
 .cs2 .cs2-copy strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .cs2 .cs2-meta {
@@ -137,18 +137,18 @@
 
 .cs2 .cs2-facts dt {
   color: var(--theme-text-muted);
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 14px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
 }
 
 .cs2 .cs2-facts dd {
   color: var(--theme-text);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs2 .cs2-chips {
@@ -168,10 +168,10 @@
   height: 32px;
   padding: 10px;
   border-radius: 99px;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 11.7px;
-  letter-spacing: -0.26px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs2 .cs2-stats {
@@ -201,10 +201,10 @@
   align-items: flex-start;
   gap: 8px;
   color: var(--theme-text);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 14px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
 }
 
 .cs2 .cs2-stat-label svg {
@@ -214,10 +214,10 @@
 
 .cs2 .cs2-stat-value {
   color: var(--theme-text);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 25.2px;
-  letter-spacing: -0.36px;
+  font-size: var(--lead-size);
+  font-weight: var(--lead-weight);
+  line-height: var(--lead-line);
+  letter-spacing: var(--lead-tracking);
 }
 
 .cs2 .cs2-problems {
@@ -245,19 +245,19 @@
   width: 558px;
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs2 .cs2-split p {
   width: 558px;
   color: var(--theme-text);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs2 .cs2-problem-stage {
@@ -357,10 +357,10 @@
   border-radius: 2px;
   background: var(--theme-chip);
   color: var(--theme-text);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16.8px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  line-height: var(--b3-line);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs2 .cs2-set-quote {
@@ -368,20 +368,20 @@
   max-width: 100%;
   margin: 0;
   color: var(--theme-text);
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 39.2px;
-  letter-spacing: -1.12px;
+  font-size: var(--quote-size);
+  font-weight: var(--quote-weight);
+  line-height: var(--quote-line);
+  letter-spacing: var(--quote-tracking);
 }
 
 .cs2 .cs2-note {
   width: 658px;
   max-width: 100%;
   color: var(--theme-text-muted);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 22.4px;
-  letter-spacing: -0.28px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
   text-align: center;
 }
 
@@ -409,17 +409,17 @@
 }
 
 .cs2 .cs2-vision-titles h2 {
-  line-height: 33.6px;
+  line-height: var(--h4-line);
 }
 
 .cs2 .cs2-vision-titles .cs2-vision-sub {
   width: 558px;
   margin: 0;
   color: #919191;
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 33.6px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs2 .cs2-vision-copy {
@@ -471,10 +471,10 @@
   position: relative;
   margin: 0;
   color: #777;
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 33.8px;
-  letter-spacing: -0.52px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
   text-align: center;
 }
 
@@ -612,9 +612,10 @@
   .cs2 .cs2-title-row p,
   .cs2 .cs2-copy p,
   .cs2 .cs2-facts dd {
-    font-size: 12px;
-    line-height: 16.8px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   .cs2 .cs2-frame {
@@ -649,9 +650,10 @@
   }
 
   .cs2 .cs2-vision-titles .cs2-vision-sub {
-    font-size: 19px;
-    line-height: 30.4px;
-    letter-spacing: -0.76px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   .cs2 .cs2-quote-block {
@@ -673,9 +675,10 @@
   }
 
   .cs2 .cs2-quote {
-    font-size: 10px;
-    line-height: 15px;
-    letter-spacing: -0.2px;
+    font-size: var(--micro-size);
+    line-height: var(--micro-line);
+    font-weight: var(--micro-weight);
+    letter-spacing: var(--micro-tracking);
   }
 
   .cs2 .cs2-diagram {
@@ -714,21 +717,24 @@
   }
 
   .cs2 .cs2-split h2 {
-    font-size: 19px;
-    line-height: 30.4px;
-    letter-spacing: -0.76px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   .cs2 .cs2-split p {
-    font-size: 12px;
-    line-height: 16.8px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   .cs2 .cs2-note {
-    font-size: 11px;
-    line-height: 17.6px;
-    letter-spacing: -0.22px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 }
 
@@ -741,34 +747,39 @@
   .cs2 .cs2-title-row p,
   .cs2 .cs2-copy p,
   .cs2 .cs2-facts dd {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs2 .cs2-title-row h1 {
-    font-size: 18px;
-    line-height: 25.2px;
-    letter-spacing: -0.54px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   .cs2 .cs2-split h2,
   .cs2 .cs2-vision-titles .cs2-vision-sub {
-    font-size: 15px;
-    line-height: 21px;
-    letter-spacing: -0.6px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs2 .cs2-split p {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs2 .cs2-note {
-    font-size: 9px;
-    line-height: 14.4px;
-    letter-spacing: -0.18px;
+    font-size: var(--micro-size);
+    line-height: var(--micro-line);
+    font-weight: var(--micro-weight);
+    letter-spacing: var(--micro-tracking);
   }
 }
 
@@ -804,10 +815,10 @@
   width: 100%;
   margin: 0;
   color: var(--theme-text-muted);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 22.4px;
-  letter-spacing: -0.28px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
   text-align: center;
 }
 
@@ -1126,9 +1137,10 @@
   }
 
   .cs2 .cs2-build-copy .cs2-build-caption {
-    font-size: 11px;
-    line-height: 17.6px;
-    letter-spacing: -0.22px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   .cs2 .cs2-stack-card {
@@ -1178,9 +1190,10 @@
   }
 
   .cs2 .cs2-build-copy .cs2-build-caption {
-    font-size: 9px;
-    line-height: 14.4px;
-    letter-spacing: -0.18px;
+    font-size: var(--micro-size);
+    line-height: var(--micro-line);
+    font-weight: var(--micro-weight);
+    letter-spacing: var(--micro-tracking);
   }
 }
 
@@ -1247,10 +1260,10 @@
   max-width: 100%;
   margin: 0;
   color: var(--theme-text-muted);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 22.4px;
-  letter-spacing: -0.28px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
   text-align: center;
 }
 
@@ -1286,18 +1299,19 @@
 
 .cs2 .cs2-feature-meta-col > p:first-child {
   color: #595858;
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 12px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  letter-spacing: var(--micro-tracking);
+  line-height: var(--micro-line);
 }
 
 .cs2 .cs2-feature-meta-value {
   position: relative;
   color: #777;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 15px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
 }
 
 .cs2 .cs2-feature-meta-shine {
@@ -1354,9 +1368,10 @@
 
 .cs2 .cs2-app-league {
   color: #b8b8b8;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 14.4px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
 }
 
 .cs2 .cs2-app-muted {
@@ -1577,9 +1592,10 @@
 
 .cs2 .cs2-streak-num {
   color: var(--theme-text);
-  font-size: 64px;
-  font-weight: 500;
-  line-height: 1;
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  letter-spacing: var(--h1-tracking);
+  line-height: var(--h1-line);
 }
 
 .cs2 .cs2-streak-days {
@@ -1594,7 +1610,10 @@
   place-items: center;
   border-radius: 50%;
   background: #ececec;
-  font-size: 10px;
+  font-size: var(--micro-size);
+  line-height: var(--micro-line);
+  font-weight: var(--micro-weight);
+  letter-spacing: var(--micro-tracking);
 }
 
 /* UX Audit Doc reward, from the Framer page. */
@@ -1761,7 +1780,7 @@
   color: #ededed;
   font-family: "Basement Grotesque", Inter, sans-serif;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
   line-height: 12px;
 }
 
@@ -1981,10 +2000,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   width: auto;
   margin: 0;
   color: #2eb025;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs2 .cs2-strategy-frame .cs2-stack-card {
@@ -2066,9 +2085,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   .cs2 .cs2-feature-cap,
   .cs2 .cs2-strategy-road {
     width: 100%;
-    font-size: 11px;
-    line-height: 17.6px;
-    letter-spacing: -0.22px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   .cs2 .cs2-feature-meta {
@@ -2077,9 +2097,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   }
 
   .cs2 .cs2-strategy-copy .cs2-strategy-label {
-    font-size: 12px;
-    line-height: 16.8px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 }
 
@@ -2092,9 +2113,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   }
 
   .cs2 .cs2-strategy-copy .cs2-strategy-label {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 }
 
@@ -2128,10 +2150,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   width: auto;
   margin: 0;
   color: #2eb025;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 @media (max-width: 1199px) {
@@ -2144,17 +2166,19 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   }
 
   .cs2 .cs2-learned-copy .cs2-learned-label {
-    font-size: 12px;
-    line-height: 16.8px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 }
 
 @media (max-width: 809px) {
   .cs2 .cs2-learned-copy .cs2-learned-label {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 }
 
@@ -2191,19 +2215,19 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
 
 .cs2 .cs2-request-text h2 {
   color: var(--theme-text);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs2 .cs2-request-text p {
   margin: 0;
   color: #616161;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 22.4px;
-  letter-spacing: -0.32px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs2 .cs2-touch {
@@ -2216,10 +2240,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   border-radius: 99px;
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 16.8px;
-  letter-spacing: 0;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs2 .cs2-next {
@@ -2233,10 +2257,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
 .cs2 .cs2-next-kicker {
   width: 100%;
   color: #303030;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 34px;
-  letter-spacing: -0.4px;
+  font-size: var(--lead-size);
+  font-weight: var(--lead-weight);
+  line-height: var(--lead-line);
+  letter-spacing: var(--lead-tracking);
 }
 
 .cs2 .cs2-next-card {
@@ -2275,10 +2299,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   padding: 7px;
   border-radius: 99px;
   color: #fff;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 11.7px;
-  letter-spacing: -0.26px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs2 .cs2-next-dot {
@@ -2298,18 +2322,18 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
 
 .cs2 .cs2-next-titles h3 {
   color: var(--theme-text);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs2 .cs2-next-titles p {
   color: #595959;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs2 .cs2-only-small {
@@ -2336,15 +2360,17 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   }
 
   .cs2 .cs2-request-text h2 {
-    font-size: 19px;
-    line-height: 30.4px;
-    letter-spacing: -0.76px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   .cs2 .cs2-request-text p {
-    font-size: 12px;
-    line-height: 16.8px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   .cs2 .cs2-touch {
@@ -2357,9 +2383,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   }
 
   .cs2 .cs2-next-kicker {
-    font-size: 14px;
-    line-height: 23.8px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs2 .cs2-next-card {
@@ -2385,31 +2412,35 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   .cs2 .cs2-next-chip {
     position: static;
     height: 23px;
-    font-size: 10px;
-    line-height: 9px;
-    letter-spacing: -0.2px;
+    font-size: var(--micro-size);
+    line-height: var(--micro-line);
+    font-weight: var(--micro-weight);
+    letter-spacing: var(--micro-tracking);
   }
 
   .cs2 .cs2-next-titles h3,
   .cs2 .cs2-next-titles p {
-    font-size: 12px;
-    line-height: 16.8px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 }
 
 @media (max-width: 809px) {
   .cs2 .cs2-request-text h2 {
-    font-size: 15px;
-    line-height: 21px;
-    letter-spacing: -0.6px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs2 .cs2-next-titles h3,
   .cs2 .cs2-next-titles p {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 }
 
@@ -2446,20 +2477,20 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
 .cs2 .cs2-motion-kicker {
   top: 6.9%;
   color: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs2 .cs2-motion-headline {
   top: 9.4%;
   width: 78%;
   color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  line-height: var(--subtitle-line);
+  letter-spacing: var(--subtitle-tracking);
   white-space: nowrap;
 }
 
@@ -2481,10 +2512,10 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   top: 18.6%;
   width: 78%;
   color: rgba(109, 73, 182, 0.98);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  line-height: var(--subtitle-line);
+  letter-spacing: var(--subtitle-tracking);
   white-space: nowrap;
 }
 

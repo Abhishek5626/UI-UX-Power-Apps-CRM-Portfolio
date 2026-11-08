@@ -20,7 +20,7 @@
 .vp-deck {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .vp-tab {
@@ -30,19 +30,21 @@
   gap: 8px;
   height: 32px;
   margin-left: 4px;
-  padding: 0 12px 0 10px;
+  padding: 0 12px 0 8px;
   border-radius: 999px;
   background: var(--fx-workshop-bg);
   color: var(--fx-workshop-fg);
   box-shadow: inset 0 0 0 1px var(--fx-workshop-line);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
 }
 
 .vp-tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-left: 4px;
   color: var(--fx-ink-2);
 }
@@ -51,8 +53,10 @@
   margin-left: 0;
   border: 0;
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
 }
 
@@ -90,7 +94,7 @@
   position: relative;
   width: 456px;
   height: 704px;
-  padding: 10px;
+  padding: 8px;
   border-radius: 34px;
   background: #191919;
   box-shadow: 0 2px 6px -2px #1f3d2e2e, 0 24px 48px -24px #1f3d2e2e;
@@ -124,9 +128,10 @@
 }
 
 .cs-system .vp-time {
-  font-size: 48px;
-  font-weight: 300;
-  line-height: 56px;
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  letter-spacing: var(--h1-tracking);
+  line-height: var(--h1-line);
 }
 
 .vp-contact {
@@ -146,20 +151,25 @@
   border-radius: 50%;
   background: #1f4fbf;
   color: #fff;
-  font-size: 24px;
-  font-weight: 600;
+  font-size: var(--h4-size);
+  line-height: var(--h4-line);
+  font-weight: var(--h4-weight);
+  letter-spacing: var(--h4-tracking);
 }
 
 .vp-contact-name {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 28px;
+  font-size: var(--h5-size);
+  font-weight: var(--h5-weight);
+  letter-spacing: var(--h5-tracking);
+  line-height: var(--h5-line);
 }
 
 .vp-contact-note {
   color: var(--vp-quiet);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .vp-ways {
@@ -210,8 +220,10 @@
 }
 
 .vp-way-label {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 /* Call */
@@ -274,23 +286,30 @@
 }
 
 .vp-name {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .vp-sub {
   color: var(--vp-quiet);
-  font-size: 12px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-timer {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 4px;
   color: var(--vp-quiet);
-  font-size: 11px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
   font-variant-numeric: tabular-nums;
 }
 
@@ -308,9 +327,9 @@
   display: flex;
   flex: 1 1 0%;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-height: 0;
-  padding: 12px 22px 16px;
+  padding: 12px 24px 16px;
   overflow-y: auto;
   scrollbar-width: none;
   mask-image: linear-gradient(transparent 0, #000 28px, #000 calc(100% - 8px), transparent 100%);
@@ -331,13 +350,16 @@
 
 .vp-who {
   color: var(--vp-quiet);
-  font-size: 12px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-who.is-agent {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--vp-sender);
   font-weight: 600;
 }
@@ -357,7 +379,7 @@
 
 .vp-text.is-said {
   max-width: 88%;
-  padding: 8px 14px 9px;
+  padding: 8px 16px 8px;
   border-radius: 18px 18px 6px;
   background: #d9fdd3;
   text-align: left;
@@ -365,27 +387,31 @@
 
 .vp-line.is-recent {
   color: var(--vp-quiet);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .vp-line.is-now {
   color: var(--vp-text);
-  font-size: 21px;
-  font-weight: 500;
-  line-height: 1.38;
-  letter-spacing: -0.01em;
+  font-size: var(--h5-size);
+  font-weight: var(--h5-weight);
+  line-height: var(--h5-line);
+  letter-spacing: var(--h5-tracking);
 }
 
 .vp-line.is-past {
   color: var(--vp-quiet);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   opacity: 0.55;
 }
 
 .vp-card {
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--vp-chip-border);
   border-radius: 14px;
   background: var(--vp-card);
@@ -405,7 +431,10 @@
   grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .vp-source-icon {
@@ -415,8 +444,10 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--overline-size);
+  line-height: var(--overline-line);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
 }
 
 .vp-source-icon.is-done {
@@ -439,18 +470,21 @@
 .vp-source-detail {
   display: block;
   color: var(--vp-quiet);
-  font-size: 12px;
-  line-height: 1.3;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-stamp {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   color: var(--vp-quiet);
-  font-size: 11px;
-  line-height: 1;
-  letter-spacing: 0.02em;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
   white-space: nowrap;
 }
 
@@ -466,9 +500,9 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 16px;
   min-height: 168px;
-  padding: 0 16px 18px;
+  padding: 0 16px 16px;
 }
 
 .vp-glow {
@@ -522,7 +556,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 0 6px;
+  padding: 0 8px;
 }
 
 .vp-say.is-centred {
@@ -531,14 +565,16 @@
 
 .vp-chip {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   border: 1px solid var(--vp-chip-border);
   border-radius: 999px;
   background: var(--vp-card);
   color: var(--vp-text);
   font: inherit;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
   animation: vp-rise var(--vp-enter) var(--vp-ease) both;
 }
@@ -550,8 +586,10 @@
 
 .vp-chip-label {
   color: var(--vp-quiet);
-  font-size: 12px;
-  font-weight: 400;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-level {
@@ -584,7 +622,10 @@
 
 .vp-state {
   color: var(--vp-quiet);
-  font-size: 12px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
   text-align: center;
 }
 
@@ -606,7 +647,7 @@
 .vp-ask {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 32px;
   padding: 0 12px;
   border: 1px solid var(--vp-chip-border);
@@ -614,7 +655,10 @@
   background: color-mix(in oklab, var(--vp-card) 70%, transparent);
   color: var(--vp-quiet);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -693,8 +737,10 @@
   border-radius: 50%;
   background: #1f4fbf;
   color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--overline-size);
+  line-height: var(--overline-line);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
 }
 
 .vp-chat-who {
@@ -706,10 +752,11 @@
 .vp-chat-name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
+  gap: 8px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .vp-verified {
@@ -725,8 +772,10 @@
 
 .vp-chat-sub {
   color: var(--vp-quiet);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-chat-thread {
@@ -746,15 +795,18 @@
 }
 
 .vp-approval {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 26px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  letter-spacing: var(--h4-tracking);
+  line-height: var(--h4-line);
 }
 
 .vp-approval-note {
   color: var(--vp-quiet);
-  font-size: 12px;
-  line-height: 17px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-replies {
@@ -768,15 +820,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   height: 44px;
   border: 0;
   border-radius: 10px;
   background: #fff;
   color: var(--vp-sender);
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
 }
 
@@ -791,12 +845,14 @@
 
 .vp-chat-note {
   align-self: center;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 8px;
   background: #f7f7f5;
   color: var(--vp-quiet);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-bubble {
@@ -806,8 +862,10 @@
   padding: 8px 12px;
   border-radius: 12px;
   background: #fff;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   animation: vp-rise 400ms var(--vp-ease) both;
 }
 
@@ -849,21 +907,25 @@
 }
 
 .vp-receipt-name {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .vp-receipt-detail {
   color: var(--vp-quiet);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-receipt-price {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
 }
 
 .vp-total {
@@ -874,13 +936,18 @@
   border-radius: 10px;
   background: #f7f7f5;
   color: var(--vp-quiet);
-  font-size: 13px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .vp-total strong {
   color: var(--vp-text);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--h6-size);
+  line-height: var(--h6-line);
+  font-weight: var(--h6-weight);
+  letter-spacing: var(--h6-tracking);
 }
 
 .vp-bubble.is-short {
@@ -955,20 +1022,25 @@
 .vp-note-time {
   flex: none;
   color: var(--vp-quiet);
-  font-size: 12px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-system .vp-bubble .vp-transcript {
   color: var(--vp-quiet);
-  font-size: 12px;
-  line-height: 17px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-undo {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--vp-chip-border);
 }
 
@@ -988,16 +1060,19 @@
 
 .vp-undo-left {
   color: var(--vp-sender);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
   font-variant-numeric: tabular-nums;
 }
 
 .vp-undo-when {
   color: var(--vp-sender);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-jump {
@@ -1012,8 +1087,10 @@
   background: #fff;
   color: var(--vp-sender);
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--overline-size);
+  line-height: var(--overline-line);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
   cursor: pointer;
   animation: vp-rise 400ms var(--vp-ease) both;
 }
@@ -1030,7 +1107,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .vp-jump:focus-visible {
@@ -1041,8 +1118,10 @@
 .cs-system .vp-closed {
   padding-top: 8px;
   border-top: 1px solid var(--vp-chip-border);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .vp-bubble-links {
@@ -1056,14 +1135,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   height: 40px;
   border: 0;
   background: none;
   color: var(--vp-sender);
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
 }
 
@@ -1084,22 +1165,26 @@
 .vp-bubble-time {
   align-self: flex-end;
   color: var(--vp-quiet);
-  font-size: 11px;
-  line-height: 1;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .vp-chat-rep {
   display: inline-flex;
   align-items: center;
   align-self: center;
-  gap: 6px;
+  gap: 8px;
   padding: 8px 12px;
   border: 0;
   background: none;
   color: var(--vp-sender);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
 }
 
@@ -1112,12 +1197,14 @@
 
 .vp-chat-field {
   flex: 1;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: #fff;
   color: var(--vp-quiet);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .vp-chat-mic {
@@ -1213,26 +1300,30 @@
 
 .vp-agent-name {
   color: #8a5a00;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .vp-step {
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   white-space: pre;
 }
 
 .vp-working {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: #1b561a;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .vp-working-dot {
@@ -1245,17 +1336,19 @@
 
 .cs-system .vp-title {
   color: var(--fx-ink);
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 36px;
-  letter-spacing: -0.3px;
+  font-size: var(--quote-size);
+  font-weight: var(--quote-weight);
+  line-height: var(--quote-line);
+  letter-spacing: var(--quote-tracking);
   text-wrap: balance;
 }
 
 .cs-system .vp-copy {
   color: var(--fx-ink-2);
-  font-size: 16px;
-  line-height: 26px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
   text-wrap: pretty;
 }
 
@@ -1272,25 +1365,28 @@
 
 .cs-system .vp-checks-label {
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .vp-check-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   color: var(--fx-ink);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
   list-style: none;
 }
 
 .vp-check-list li {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   transition: opacity var(--vp-enter) var(--vp-ease);
 }
 
@@ -1308,7 +1404,10 @@
   height: 20px;
   margin-top: 2px;
   border-radius: 50%;
-  font-size: 12px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .is-ok .vp-mark {
@@ -1355,8 +1454,10 @@
 
 .vp-note {
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .vp-action {
@@ -1369,8 +1470,10 @@
 
 .cs-system .vp-turn {
   color: var(--fx-ink);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .vp-follow {
@@ -1384,8 +1487,10 @@
   background: var(--fx-ink);
   color: var(--fx-card);
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
   animation: vp-rise 400ms var(--vp-ease) both;
 }

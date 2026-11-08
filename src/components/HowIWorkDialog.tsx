@@ -1,10 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { KeyboardEvent } from 'react'
+import { CardIcon } from './CardIcon.tsx'
 import { DrawerTools, useSheetKeys } from './ProjectDrawer.tsx'
 import { howIWorkContent } from './howIWorkContent.ts'
 import './how-i-work.css'
 
-const tabs = ['process', 'bestWhere', 'certificates'] as const
+const tabs = ['process', 'method', 'bestWhere', 'certificates'] as const
 const RESIZE_MS = 320
 
 export function HowIWorkDialog({
@@ -23,18 +24,23 @@ export function HowIWorkDialog({
   const [active, setActive] = useState(0)
   const [leaving, setLeaving] = useState<number | null>(null)
   const [certFilter, setCertFilter] = useState(0)
-  const certLogoRef = useRef<HTMLImageElement>(null)
+  const [openCert, setOpenCert] = useState<string | null>(null)
+  const certDialogRef = useRef<HTMLDialogElement>(null)
   const id = useId()
-  const { process, bestWhere, certificates } = howIWorkContent
+  const { process, method, bestWhere, certificates } = howIWorkContent
   const certArea = certificates.filters[certFilter]
+  const shownCert = certificates.items.find((item) => item.id === openCert)
 
   // Not modal: like the project drawer, the nav and chat stay on top, and useSheetKeys keeps focus in scope.
   useEffect(() => {
     dialogRef.current?.show()
     closeRef.current?.focus({ preventScroll: true })
-    // Cached before the first hover, so a certificate's logo shows at once.
-    for (const logo of new Set(certificates.items.map((item) => item.logo))) new Image().src = logo
-  }, [certificates.items])
+  }, [])
+
+  // A certificate opens as a modal over the sheet, so the page behind blurs and focus stays inside it.
+  useEffect(() => {
+    if (openCert) certDialogRef.current?.showModal()
+  }, [openCert])
 
   // Tweens the shell between the two panels' heights, then hands back to auto
   // so it keeps fitting its content (and the viewport cap) after any resize.
@@ -67,6 +73,8 @@ export function HowIWorkDialog({
       setLeaving(active)
     }
     setActive(next)
+    // On a phone the tab row scrolls sideways: bring the picked tab fully into view.
+    tabRefs.current[next]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
   }
 
   const panelClass = (index: number, name: string) =>
@@ -93,21 +101,6 @@ export function HowIWorkDialog({
 
   useSheetKeys(dialogRef, requestClose)
 
-  // The hovered row's issuer logo follows the pointer, centred on it (signal-a.studio's recognitions list).
-  const moveCertLogo = (event: PointerEvent<HTMLDivElement>) => {
-    const logo = certLogoRef.current
-    const row = (event.target as Element).closest<HTMLElement>('.cert-row')
-    if (!logo || event.pointerType !== 'mouse') return
-    if (!row) {
-      logo.classList.remove('is-shown')
-      return
-    }
-    const src = row.dataset.logo ?? ''
-    if (logo.getAttribute('src') !== src) logo.src = src
-    logo.style.translate = `${event.clientX}px ${event.clientY}px`
-    logo.classList.add('is-shown')
-  }
-
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const last = tabs.length - 1
     const next = {
@@ -127,7 +120,9 @@ export function HowIWorkDialog({
       ref={dialogRef}
       className="sheet-dialog how-i-work"
       aria-labelledby={`${id}-title`}
-      onClose={() => {
+      onClose={(event) => {
+        // React passes the certificate modal's close up to here too; only the sheet's own close counts.
+        if (event.target !== event.currentTarget) return
         opener.focus({ preventScroll: true })
         onClose()
       }}
@@ -194,12 +189,61 @@ export function HowIWorkDialog({
 
           <div
             role="tabpanel"
-            id={`${id}-panel-bestWhere`}
-            className={panelClass(1, 'is-best-where')}
-            aria-labelledby={`${id}-tab-bestWhere`}
+            id={`${id}-panel-method`}
+            className={panelClass(1, 'is-method')}
+            aria-labelledby={`${id}-tab-method`}
             tabIndex={0}
             hidden={active !== 1 && leaving !== 1}
             inert={leaving === 1}
+          >
+            <div className="how-i-work-intro">
+              <h3 className="how-i-work-heading">{method.heading}</h3>
+              <p className="how-i-work-summary">{method.summary}</p>
+            </div>
+            {/* One row per phase; a flowing line joins the rows (CSS: .process-step + .process-step::before). */}
+            <ol className="process-steps" role="list">
+              {method.steps.map((step) => (
+                <li key={step.title} className="process-step">
+                  <div className="process-card">
+                    <span className="process-marker"><CardIcon name={step.icon} /></span>
+                    <div className="process-card-text">
+                      <div className="process-card-head">
+                        <h4 className="process-card-title">{step.title}</h4>
+                        <span className="process-shift">{step.shift}</span>
+                        <span className="process-timing">{step.timing}</span>
+                      </div>
+                      <p className="process-card-body">{step.body}</p>
+                    </div>
+                  </div>
+                  <div className="process-card">
+                    <span className="process-marker"><CardIcon name="sparkle" /></span>
+                    <div className="process-card-text">
+                      <h5 className="process-card-title">{method.aiHeading}</h5>
+                      <p className="process-card-body">{step.ai}</p>
+                    </div>
+                  </div>
+                  <div className="process-card">
+                    <span className="process-marker"><CardIcon name="ring" /></span>
+                    <div className="process-card-text">
+                      <h5 className="process-card-title">{method.getHeading}</h5>
+                      <ul className="process-card-list">
+                        {step.get.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div
+            role="tabpanel"
+            id={`${id}-panel-bestWhere`}
+            className={panelClass(2, 'is-best-where')}
+            aria-labelledby={`${id}-tab-bestWhere`}
+            tabIndex={0}
+            hidden={active !== 2 && leaving !== 2}
+            inert={leaving === 2}
           >
             <h3 className="how-i-work-heading">{bestWhere.heading}</h3>
             <ul className="how-i-work-list" role="list">
@@ -216,11 +260,11 @@ export function HowIWorkDialog({
           <div
             role="tabpanel"
             id={`${id}-panel-certificates`}
-            className={panelClass(2, 'is-process is-certificates')}
+            className={panelClass(3, 'is-certificates')}
             aria-labelledby={`${id}-tab-certificates`}
             tabIndex={0}
-            hidden={active !== 2 && leaving !== 2}
-            inert={leaving === 2}
+            hidden={active !== 3 && leaving !== 3}
+            inert={leaving === 3}
           >
             {/* Sub-tabs sit straight under the main tabs, as in All Projects. */}
             <div className="how-i-work-tabs all-projects-filters" role="group" aria-label="Certificate area">
@@ -240,26 +284,98 @@ export function HowIWorkDialog({
               <h3 className="how-i-work-heading">{certificates.heading}</h3>
               <p className="how-i-work-summary">{certificates.summary}</p>
             </div>
-            <div
-              className="cert-list-wrap"
-              onPointerMove={moveCertLogo}
-              onPointerLeave={() => certLogoRef.current?.classList.remove('is-shown')}
-            >
-              <ul className="cert-list" role="list" aria-live="polite">
-                {certificates.items
-                  .filter((item) => certFilter === 0 || item.area === certArea)
-                  .map((item) => (
-                    <li key={item.id} className="cert-row" data-logo={item.logo}>
-                      <span className="cert-name">{item.name}</span>
-                      <span className="cert-detail">{item.detail}</span>
-                    </li>
-                  ))}
-              </ul>
-              <img ref={certLogoRef} className="cert-logo" alt="" width={200} height={200} aria-hidden="true" />
-            </div>
+            <ul className="cert-grid" role="list" aria-live="polite">
+              {certificates.items
+                .filter((item) => certFilter === 0 || item.area === certArea)
+                .map((item) => (
+                  <li key={item.id} className="cert-card">
+                    <div className="cert-card-top">
+                      <CertLogo logo={item.logo} area={item.area} />
+                      <span className="cert-chip">{item.status}</span>
+                    </div>
+                    <div className="cert-card-body">
+                      <div className="cert-names">
+                        <p className="cert-code">{item.code}</p>
+                        <h4 className="cert-name">{item.name}</h4>
+                        <p className="cert-issuer">{item.issuer}</p>
+                      </div>
+                      {item.score ? (
+                        <p className="cert-score">
+                          {certificates.passed} <strong>{item.score}</strong>
+                        </p>
+                      ) : null}
+                      <div className="cert-benefit">
+                        <p className="cert-benefit-title">{item.benefit.title}</p>
+                        <p className="cert-benefit-body">{item.benefit.body}</p>
+                      </div>
+                      <button type="button" className="cert-view" onClick={() => setOpenCert(item.id)}>
+                        {certificates.view}
+                        <span className="visually-hidden">: {item.name}</span>
+                      </button>
+                    </div>
+                  </li>
+                ))}
+            </ul>
           </div>
         </div>
       </div>
+
+      {shownCert ? (
+        <dialog
+          ref={certDialogRef}
+          className="cert-modal"
+          aria-label={shownCert.name}
+          onClose={() => setOpenCert(null)}
+          // Its keys stay with it: Escape closes only the modal, not the sheet behind it.
+          onKeyDown={(event) => event.stopPropagation()}
+          // A click on the blurred backdrop (the dialog box itself, outside its panels) closes it.
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close()
+          }}
+        >
+          <div className="cert-modal-image">
+            {shownCert.image ? (
+              <img src={shownCert.image} alt={`${shownCert.name} certificate`} />
+            ) : (
+              <p className="cert-modal-placeholder">Placeholder: the certificate image goes here.</p>
+            )}
+          </div>
+          <div className="cert-modal-details">
+            <CertLogo logo={shownCert.logo} area={shownCert.area} />
+            <div className="cert-modal-names">
+              <p className="cert-code">{shownCert.code}</p>
+              <h4 className="cert-name">{shownCert.name}</h4>
+              <div className="cert-modal-chips">
+                <span className="cert-chip">{shownCert.status}</span>
+                {shownCert.score ? <span className="cert-chip">{`${certificates.passed} ${shownCert.score}`}</span> : null}
+              </div>
+              <p className="cert-issuer">{shownCert.detail}</p>
+            </div>
+            <div className="cert-modal-covers">
+              <p className="cert-benefit-title">{certificates.covers}</p>
+              <ul>
+                {shownCert.topics.map((topic, index) => <li key={index}>{topic}</li>)}
+              </ul>
+            </div>
+          </div>
+          <form method="dialog" className="cert-modal-close">
+            <button type="submit" aria-label="Close certificate">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </form>
+        </dialog>
+      ) : null}
     </dialog>
+  )
+}
+
+/** A certificate's issuer logo in its 77px tile; the area's name stands in until a logo exists. */
+function CertLogo({ logo, area }: { logo: string | null; area: string }) {
+  return (
+    <span className="cert-logo-tile">
+      {logo ? <img src={logo} alt="" width={77} height={77} /> : <span aria-hidden="true">{area}</span>}
+    </span>
   )
 }

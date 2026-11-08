@@ -71,24 +71,28 @@
   align-items: center;
   gap: 8px;
   color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .af-does {
   color: var(--fx-ink-2);
-  font-size: 15px;
-  line-height: 23px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
   text-wrap: pretty;
 }
 
 .af-for {
   margin-top: 8px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .af-note {
@@ -142,15 +146,18 @@ html[data-theme="dark"] .af-node.is-system {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
+  gap: 8px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .af-node-note {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   opacity: 0.85;
 }
 
@@ -206,8 +213,10 @@ html[data-theme="dark"] .af-node.is-system {
     padding-top: 8px;
     border-top: 1px solid var(--fx-hairline);
     color: var(--fx-ink-2);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 }
 

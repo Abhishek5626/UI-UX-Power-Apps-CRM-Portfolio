@@ -58,20 +58,20 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-title-row h1 {
   color: var(--theme-text);
-  font-size: 36px;
-  font-weight: 500;
-  line-height: 50.4px;
-  letter-spacing: -1.08px;
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
+  line-height: var(--h3-line);
+  letter-spacing: var(--h3-tracking);
 }
 
 .cs1-title-row p {
   width: 255px;
   flex: 0 0 255px;
   color: var(--cs1-body);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-frame {
@@ -137,10 +137,10 @@ html[data-theme="dark"] .cs1 {
   margin: 0;
   color: var(--cs1-body);
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-copy p:last-child {
@@ -188,19 +188,19 @@ html[data-theme="dark"] .cs1 {
 .cs1-facts dt {
   color: var(--theme-text-muted);
   font-family: var(--font-family);
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 14px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
 }
 
 .cs1-facts dd {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-chips {
@@ -222,10 +222,10 @@ html[data-theme="dark"] .cs1 {
   padding: 10px;
   border-radius: 99px;
   font-family: var(--font-family);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 11.7px;
-  letter-spacing: -0.26px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
   white-space: nowrap;
 }
 
@@ -257,10 +257,10 @@ html[data-theme="dark"] .cs1 {
   gap: 8px;
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 14px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
 }
 
 .cs1-stat-label svg {
@@ -271,10 +271,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-stat-value {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 25.2px;
-  letter-spacing: -0.36px;
+  font-size: var(--lead-size);
+  font-weight: var(--lead-weight);
+  line-height: var(--lead-line);
+  letter-spacing: var(--lead-tracking);
 }
 
 .cs1-why {
@@ -298,10 +298,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-why-head h2 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-why-copy {
@@ -314,10 +314,10 @@ html[data-theme="dark"] .cs1 {
   margin: 0;
   color: var(--cs1-body);
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-why-stage {
@@ -346,17 +346,19 @@ html[data-theme="dark"] .cs1 {
 .cs1-float {
   position: absolute;
   z-index: 2;
-  font-size: 28px;
-  line-height: 1;
+  font-size: var(--quote-size);
+  line-height: var(--quote-line);
+  font-weight: var(--quote-weight);
+  letter-spacing: var(--quote-tracking);
   pointer-events: none;
   animation: cs1-drift 5s ease-in-out infinite alternate;
 }
 
-.cs1-float.is-a { left: 150px; top: 430px; font-size: 32px; animation-duration: 6.2s; }
-.cs1-float.is-b { left: 470px; top: 290px; font-size: 36px; animation-delay: -1.4s; }
-.cs1-float.is-c { left: 860px; top: 200px; font-size: 30px; animation-delay: -2.2s; }
-.cs1-float.is-d { left: 180px; top: 560px; font-size: 24px; animation-delay: -3s; }
-.cs1-float.is-e { left: 900px; top: 340px; font-size: 26px; animation-duration: 4.4s; }
+.cs1-float.is-a { left: 150px; top: 430px; font-size: var(--h3-size); line-height: var(--h3-line); font-weight: var(--h3-weight); letter-spacing: var(--h3-tracking); animation-duration: 6.2s; }
+.cs1-float.is-b { left: 470px; top: 290px; font-size: var(--h3-size); line-height: var(--h3-line); font-weight: var(--h3-weight); letter-spacing: var(--h3-tracking); animation-delay: -1.4s; }
+.cs1-float.is-c { left: 860px; top: 200px; font-size: var(--quote-size); line-height: var(--quote-line); font-weight: var(--quote-weight); letter-spacing: var(--quote-tracking); animation-delay: -2.2s; }
+.cs1-float.is-d { left: 180px; top: 560px; font-size: var(--h4-size); line-height: var(--h4-line); font-weight: var(--h4-weight); letter-spacing: var(--h4-tracking); animation-delay: -3s; }
+.cs1-float.is-e { left: 900px; top: 340px; font-size: var(--quote-size); line-height: var(--quote-line); font-weight: var(--quote-weight); letter-spacing: var(--quote-tracking); animation-duration: 4.4s; }
 
 .cs1-why-stage.is-paused .cs1-float {
   animation-play-state: paused;
@@ -434,9 +436,10 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-chat header p {
   color: #bfbfbf;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 16.8px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 .cs1-win {
@@ -476,17 +479,19 @@ html[data-theme="dark"] .cs1 {
 .cs1-who {
   gap: 10px;
   color: #bfbfbf;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 16.8px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 .cs1-who time,
 .cs1-reviewer time {
   color: inherit;
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 12px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  letter-spacing: var(--micro-tracking);
+  line-height: var(--micro-line);
 }
 
 .cs1-msg blockquote {
@@ -498,9 +503,10 @@ html[data-theme="dark"] .cs1 {
   margin: 0;
   color: #bfbfbf;
   font-family: var(--font-family);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 19.2px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs1-post {
@@ -527,9 +533,10 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-post header p {
   color: #fff;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 25.6px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
+  line-height: var(--b1-line);
 }
 
 .cs1-person {
@@ -549,29 +556,36 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-person .cs1-who {
   color: #fff;
-  font-size: 16px;
-  line-height: 25.6px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-person .cs1-who span {
   color: #bfbfbf;
-  font-size: 10px;
-  line-height: 12px;
+  font-size: var(--micro-size);
+  line-height: var(--micro-line);
+  font-weight: var(--micro-weight);
+  letter-spacing: var(--micro-tracking);
 }
 
 .cs1-headline {
   color: #bfbfbf;
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 13.2px;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
+  line-height: var(--b3-line);
 }
 
 .cs1-when {
   gap: 6px;
   margin-top: 4px;
   color: #bfbfbf;
-  font-size: 12px;
-  line-height: 14.4px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs1-when svg {
@@ -584,9 +598,10 @@ html[data-theme="dark"] .cs1 {
   gap: 4px;
   margin-left: auto;
   color: #6ca1d6;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 19.2px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
   white-space: nowrap;
 }
 
@@ -599,17 +614,19 @@ html[data-theme="dark"] .cs1 {
 .cs1-post-body {
   margin-top: 14px;
   color: #bfbfbf;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22.4px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs1-more {
   margin-top: 4px;
   color: #969696;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22.4px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs1-review {
@@ -640,22 +657,25 @@ html[data-theme="dark"] .cs1 {
 .cs1-reviewer {
   gap: 10px;
   color: #808080;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 25.6px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs1-reviewer time {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22.4px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs1-note {
   color: #808080;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22.4px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs1-note span {
@@ -683,10 +703,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-problem-head h2 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-problem-copy {
@@ -704,10 +724,10 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-problem-copy p {
   color: var(--cs1-body);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-problem-body {
@@ -780,10 +800,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-problem-card p {
   width: 344px;
   color: var(--theme-text);
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 39.2px;
-  letter-spacing: -1.12px;
+  font-size: var(--quote-size);
+  font-weight: var(--quote-weight);
+  line-height: var(--quote-line);
+  letter-spacing: var(--quote-tracking);
 }
 
 .cs1-problem-note {
@@ -791,10 +811,10 @@ html[data-theme="dark"] .cs1 {
   max-width: 100%;
   margin-inline: auto;
   color: var(--theme-text-muted);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
   text-align: center;
 }
 
@@ -819,10 +839,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-journey-head h2 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-journey-side,
@@ -850,19 +870,19 @@ html[data-theme="dark"] .cs1 {
 .cs1-issue-title {
   margin: 0;
   color: var(--cs1-body);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-journey-side .cs1-kicker {
   margin: 0;
   color: #fa2911;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-journey-side .cs1-issue-title {
@@ -892,9 +912,10 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-personas figcaption {
   color: #f0f0f0;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 16.8px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 .cs1-board {
@@ -909,9 +930,10 @@ html[data-theme="dark"] .cs1 {
   align-items: center;
   margin: 0 0 28px;
   color: var(--theme-text);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 22.4px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
+  line-height: var(--b1-line);
 }
 
 .cs1-map {
@@ -924,7 +946,6 @@ html[data-theme="dark"] .cs1 {
 .cs1-map th,
 .cs1-map td {
   padding: 0;
-  font-weight: 400;
   vertical-align: middle;
 }
 
@@ -933,8 +954,10 @@ html[data-theme="dark"] .cs1 {
   border-radius: 12px;
   background: #a6a6a6;
   color: #f0f0f0;
-  font-size: 14px;
-  line-height: 16.8px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   text-align: center;
 }
 
@@ -947,9 +970,10 @@ html[data-theme="dark"] .cs1 {
   border-radius: 12px;
   background: #c2c2c2;
   color: #121212;
-  font-size: 15px;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-who-col span {
@@ -963,9 +987,10 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-who-col span:first-child {
   color: #f0f0f0;
-  font-size: 14px;
-  line-height: 16.8px;
-  letter-spacing: 0;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs1-who-col img {
@@ -983,9 +1008,10 @@ html[data-theme="dark"] .cs1 {
   background: #363434;
   color: #f0f0f0;
   font-family: var(--font-family);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18.2px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
   text-align: left;
 }
 
@@ -1012,10 +1038,10 @@ html[data-theme="dark"] .cs1 {
   border-radius: 12px;
   background: #e85656;
   color: var(--theme-text);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
   text-align: center;
 }
 
@@ -1025,8 +1051,10 @@ html[data-theme="dark"] .cs1 {
   border-radius: 0;
   background: transparent;
   color: #e65757;
-  font-size: 13px;
-  line-height: 18.2px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs1-pain-row strong,
@@ -1037,9 +1065,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-pain-row strong {
   margin-bottom: 12px;
   color: #db2c2c;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 22.4px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
+  line-height: var(--b1-line);
 }
 
 .cs1-pain-row span + span {
@@ -1080,10 +1109,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-strategy-head h2 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-strategy-intro {
@@ -1096,37 +1125,37 @@ html[data-theme="dark"] .cs1 {
 .cs1-strategy-split p:last-child {
   color: var(--cs1-body);
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-strategy-intro > .cs1-strategy-eyebrow {
   color: #2eb025;
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 19.6px;
-  letter-spacing: -0.28px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs1-strategy-intro > .cs1-strategy-feature {
   color: #a3a3a3;
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-strategy-split p:first-child {
   color: #707070;
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-strategy-stage {
@@ -1234,32 +1263,34 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-proof-name {
   color: #fff;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 27px;
-  letter-spacing: -0.68px;
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  line-height: var(--h6-line);
+  letter-spacing: var(--h6-tracking);
 }
 
 .cs1-proof-handle {
   color: #fff;
-  font-size: 14px;
-  line-height: 22px;
-  letter-spacing: -0.56px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs1-proof-body {
   color: #a1a1a1;
-  font-size: 15px;
-  line-height: 24px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-proof-value {
   color: #fff;
-  font-size: 40px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -1.6px;
+  font-size: var(--h2-size);
+  font-weight: var(--h2-weight);
+  line-height: var(--h2-line);
+  letter-spacing: var(--h2-tracking);
 }
 
 .cs1-modules-stage {
@@ -1295,10 +1326,10 @@ html[data-theme="dark"] .cs1 {
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.82);
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
-  letter-spacing: -0.28px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs1-modules-filter:hover,
@@ -1364,26 +1395,26 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-modules-number {
   color: rgba(255, 255, 255, 0.55);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-  letter-spacing: -0.26px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs1-modules-title {
   color: #fff;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 22px;
-  letter-spacing: -0.3px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs1-modules-category {
   color: rgba(255, 255, 255, 0.55);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-  letter-spacing: -0.26px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  line-height: var(--b2-line);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs1-modules-chevron {
@@ -1415,8 +1446,10 @@ html[data-theme="dark"] .cs1 {
   margin: 0;
   color: rgba(255, 255, 255, 0.6);
   font-family: var(--font-family);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   text-align: center;
 }
 
@@ -1427,10 +1460,10 @@ html[data-theme="dark"] .cs1 {
   border-radius: 999px;
   color: #fff;
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  letter-spacing: -0.28px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs1-modules-more:disabled {
@@ -1503,18 +1536,18 @@ html[data-theme="dark"] .cs1 {
 
 .cs1-feature-caption h3 {
   color: #fff;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 27.2px;
-  letter-spacing: -0.34px;
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  line-height: var(--h6-line);
+  letter-spacing: var(--h6-tracking);
 }
 
 .cs1-feature-caption p {
   color: #a1a1a1;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 24px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
   max-width: 72ch;
 }
 
@@ -1557,10 +1590,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-program-phase-title {
   color: #707070;
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-program-phase-copy {
@@ -1573,10 +1606,10 @@ html[data-theme="dark"] .cs1 {
   margin: 0;
   color: #575757;
   font-family: var(--font-family);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 22.4px;
-  letter-spacing: -0.32px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
   text-transform: uppercase;
 }
 
@@ -1584,10 +1617,10 @@ html[data-theme="dark"] .cs1 {
 .cs1-program-phase.is-flip > p:last-child {
   color: var(--cs1-body);
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 html[data-theme='dark'] .cs1-program-phase-title,
@@ -1629,20 +1662,20 @@ html[data-theme='dark'] .cs1-program-phase-label {
 .cs1-request-text h2 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-request-text p {
   margin: 0;
   color: #616161;
   font-family: var(--font-family);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 22.4px;
-  letter-spacing: -0.32px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 html[data-theme='dark'] .cs1-request-text p {
@@ -1659,10 +1692,10 @@ html[data-theme='dark'] .cs1-request-text p {
   border-radius: 99px;
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 16.8px;
-  letter-spacing: 0;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs1-next {
@@ -1677,10 +1710,10 @@ html[data-theme='dark'] .cs1-request-text p {
   width: 100%;
   color: #303030;
   font-family: var(--font-family);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 34px;
-  letter-spacing: -0.4px;
+  font-size: var(--lead-size);
+  font-weight: var(--lead-weight);
+  line-height: var(--lead-line);
+  letter-spacing: var(--lead-tracking);
 }
 
 html[data-theme='dark'] .cs1-next-kicker {
@@ -1724,10 +1757,10 @@ html[data-theme='dark'] .cs1-next-kicker {
   border-radius: 999px;
   color: #fff;
   font-family: var(--font-family);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 12px;
-  letter-spacing: -0.13px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs1-next-dot {
@@ -1747,19 +1780,19 @@ html[data-theme='dark'] .cs1-next-kicker {
 .cs1-next-titles h3 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs1-next-titles p {
   color: #595959;
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 html[data-theme='dark'] .cs1-next-titles p {
@@ -1787,10 +1820,10 @@ html[data-theme='dark'] .cs1-next-titles p {
 .cs1-results-head h2 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-results-body {
@@ -1803,10 +1836,10 @@ html[data-theme='dark'] .cs1-next-titles p {
   margin: 0;
   color: #3d3d3d;
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 html[data-theme='dark'] .cs1-results-body > p {
@@ -1823,20 +1856,20 @@ html[data-theme='dark'] .cs1-results-body > p {
   margin: 0;
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 51px;
-  font-weight: 400;
-  line-height: 51px;
-  letter-spacing: -3.57px;
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  line-height: var(--h1-line);
+  letter-spacing: var(--h1-tracking);
 }
 
 .cs1-results-label {
   margin: 0;
   color: #2eb025;
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-owner-head,
@@ -1856,29 +1889,29 @@ html[data-theme='dark'] .cs1-results-body > p {
 .cs1-owner-head h2 {
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-owner-head p,
 .cs1-owner-split p:last-child {
   color: var(--cs1-body);
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-owner-split p:first-child {
   color: var(--theme-text-muted);
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 25.5px;
-  letter-spacing: -0.3px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-bento {
@@ -1913,10 +1946,10 @@ html[data-theme='dark'] .cs1-results-body > p {
 .cs1-community h3 {
   margin: 22px 23px 0;
   color: #ffffff;
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 38.4px;
-  letter-spacing: -0.96px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-mod p,
@@ -1924,10 +1957,10 @@ html[data-theme='dark'] .cs1-results-body > p {
 .cs1-lessons > p {
   margin: 2px 23px 0;
   color: #fff;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 22px;
-  letter-spacing: -0.6px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs1-bento .cs1-community {
@@ -2002,19 +2035,20 @@ html[data-theme='dark'] .cs1-results-body > p {
 .cs1-cert-card p {
   margin: 28px 0 0;
   color: #5e5e5e;
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.72px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs1-cert-card strong {
   display: block;
   margin-top: 8px;
   color: #fff;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 32px;
-  letter-spacing: -1.44px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs1-lessons > img {
@@ -2063,17 +2097,17 @@ html[data-theme='dark'] .cs1-results-body > p {
 }
 
 .cs1-flow-card strong {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 27px;
-  letter-spacing: -0.68px;
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  line-height: var(--h6-line);
+  letter-spacing: var(--h6-tracking);
 }
 
 .cs1-flow-card span {
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 20px;
-  letter-spacing: -0.6px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  line-height: var(--b1-line);
+  letter-spacing: var(--b1-tracking);
 }
 
 @keyframes cs1-owner-drift {
@@ -2235,17 +2269,19 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-title-row h1 {
-    font-size: 18px;
-    line-height: 25.2px;
-    letter-spacing: -0.54px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   .cs1-title-row p {
     width: 100%;
     flex: none;
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-frame {
@@ -2278,9 +2314,10 @@ html[data-theme='dark'] .cs1-results-body > p {
 
   .cs1-copy p,
   .cs1-facts dd {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-chips {
@@ -2311,9 +2348,10 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-why-head h2 {
-    font-size: 15px;
-    line-height: 21px;
-    letter-spacing: -0.6px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-why-copy {
@@ -2321,9 +2359,10 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-why-copy p {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-why-stage {
@@ -2358,34 +2397,46 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-msg blockquote p {
-    font-size: 10px;
-    line-height: 16px;
+    font-size: var(--micro-size);
+    line-height: var(--micro-line);
+    font-weight: var(--micro-weight);
+    letter-spacing: var(--micro-tracking);
   }
 
   .cs1-post header p {
-    font-size: 12px;
-    line-height: 19.2px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   .cs1-person .cs1-who {
-    font-size: 14px;
-    line-height: 19.6px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-headline,
   .cs1-when {
-    font-size: 10px;
-    line-height: 12px;
+    font-size: var(--micro-size);
+    line-height: var(--micro-line);
+    font-weight: var(--micro-weight);
+    letter-spacing: var(--micro-tracking);
   }
 
   .cs1-follow {
-    font-size: 13px;
-    line-height: 15.6px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-post-body {
-    font-size: 13px;
-    line-height: 19.5px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-shade.is-chat-r { left: 40px; top: 80px; }
@@ -2395,11 +2446,14 @@ html[data-theme='dark'] .cs1-results-body > p {
   .cs1-shade.is-note-r { left: 49px; top: 479px; }
 
   .cs1-float {
-    font-size: 16px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
-  .cs1-float.is-a { left: 16px; top: 248px; font-size: 16px; }
-  .cs1-float.is-b { left: 210px; top: 246px; font-size: 18px; }
+  .cs1-float.is-a { left: 16px; top: 248px; font-size: var(--b1-size); line-height: var(--b1-line); font-weight: var(--b1-weight); letter-spacing: var(--b1-tracking); }
+  .cs1-float.is-b { left: 210px; top: 246px; font-size: var(--lead-size); line-height: var(--lead-line); font-weight: var(--lead-weight); letter-spacing: var(--lead-tracking); }
   .cs1-float.is-c,
   .cs1-float.is-d,
   .cs1-float.is-e { display: none; }
@@ -2438,9 +2492,10 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-problem-head h2 {
-    font-size: 15px;
-    line-height: 21px;
-    letter-spacing: -0.6px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-problem-copy {
@@ -2449,9 +2504,10 @@ html[data-theme='dark'] .cs1-results-body > p {
 
   .cs1-problem-copy p {
     display: inline;
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-problem-copy p + p::before {
@@ -2492,16 +2548,18 @@ html[data-theme='dark'] .cs1-results-body > p {
 
   .cs1-problem-card p {
     width: 172px;
-    font-size: 14px;
-    line-height: 19.6px;
-    letter-spacing: -0.56px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-problem-note {
     width: 100%;
-    font-size: 9px;
-    line-height: 14.4px;
-    letter-spacing: -0.18px;
+    font-size: var(--micro-size);
+    line-height: var(--micro-line);
+    font-weight: var(--micro-weight);
+    letter-spacing: var(--micro-tracking);
   }
 
   .cs1-journey {
@@ -2519,17 +2577,19 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-journey-head h2 {
-    font-size: 15px;
-    line-height: 21px;
-    letter-spacing: -0.6px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-journey-side p,
   .cs1-kicker,
   .cs1-issue-title {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-personas {
@@ -2592,9 +2652,10 @@ html[data-theme='dark'] .cs1-results-body > p {
 
   .cs1-owner-head h2,
   .cs1-strategy-head h2 {
-    font-size: 15px;
-    line-height: 21px;
-    letter-spacing: -0.6px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-owner-head p,
@@ -2604,15 +2665,17 @@ html[data-theme='dark'] .cs1-results-body > p {
   .cs1-strategy-intro > .cs1-strategy-feature,
   .cs1-strategy-split p,
   .cs1-strategy-split p:first-child {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-strategy-intro > .cs1-strategy-eyebrow {
-    font-size: 13px;
-    line-height: 18.2px;
-    letter-spacing: -0.26px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-strategy-stage {
@@ -2645,8 +2708,10 @@ html[data-theme='dark'] .cs1-results-body > p {
   .cs1-modules-filter {
     flex: 0 0 auto;
     padding: 7px 12px;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-modules-grid {
@@ -2661,13 +2726,18 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-modules-title {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-modules-more {
     padding: 9px 18px;
-    font-size: 13px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-results-head {
@@ -2681,9 +2751,10 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-results-head h2 {
-    font-size: 15px;
-    line-height: 21px;
-    letter-spacing: -0.6px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-results-body {
@@ -2692,15 +2763,17 @@ html[data-theme='dark'] .cs1-results-body > p {
 
   .cs1-results-body > p,
   .cs1-results-label {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-results-value {
-    font-size: 36px;
-    line-height: 36px;
-    letter-spacing: -2.52px;
+    font-size: var(--h3-size);
+    line-height: var(--h3-line);
+    font-weight: var(--h3-weight);
+    letter-spacing: var(--h3-tracking);
   }
 
   .cs1-program {
@@ -2725,13 +2798,17 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-feature-caption h3 {
-    font-size: 15px;
-    line-height: 24px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-feature-caption p {
-    font-size: 14px;
-    line-height: 22px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-bento-still {
@@ -2754,15 +2831,17 @@ html[data-theme='dark'] .cs1-results-body > p {
   .cs1-program-phase-title,
   .cs1-program-phase-copy > p:last-child,
   .cs1-program-phase.is-flip > p:last-child {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-program-phase-label {
-    font-size: 14px;
-    line-height: 20px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-request {
@@ -2780,21 +2859,24 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-request-text h2 {
-    font-size: 15px;
-    line-height: 21px;
-    letter-spacing: -0.6px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-request-text p {
-    font-size: 14px;
-    line-height: 22.4px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-next-kicker {
-    font-size: 16px;
-    line-height: 26px;
-    letter-spacing: -0.32px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-next-frame {
@@ -2811,8 +2893,10 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-cert-card strong {
-    font-size: 16px;
-    line-height: 22px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 }
 
@@ -2966,7 +3050,6 @@ html[data-theme='dark'] .cs1-results-body > p {
   .cs1-results-head h2,
   .cs1-request-text h2 {
     color: var(--cs1-heading);
-    letter-spacing: -0.6px;
   }
 
   /* The reactions sit along the review card's bottom edge. */
@@ -2974,7 +3057,10 @@ html[data-theme='dark'] .cs1-results-body > p {
   .cs1 .cs1-float.is-b {
     top: auto;
     bottom: -6px;
-    font-size: 34px;
+    font-size: var(--h3-size);
+    line-height: var(--h3-line);
+    font-weight: var(--h3-weight);
+    letter-spacing: var(--h3-tracking);
   }
 
   .cs1 .cs1-float.is-a {
@@ -3002,9 +3088,10 @@ html[data-theme='dark'] .cs1-results-body > p {
 
   .cs1 .cs1-journey-side .cs1-kicker,
   .cs1 .cs1-journey-side .cs1-issue-title {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   /* Product Owner: vision, its panels, strategy, the board, then the roadmap. */
@@ -3055,9 +3142,10 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1 .cs1-owner-split p:last-child {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-owner-split p:first-child {
@@ -3103,9 +3191,10 @@ html[data-theme='dark'] .cs1-results-body > p {
     padding: 2px 4px;
     border-radius: 2px;
     background: rgba(235, 235, 235, 0.79);
-    font-size: 12px;
-    line-height: 16.8px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   html[data-theme="dark"] .cs1 .cs1-program-phase .cs1-program-phase-label {
@@ -3146,34 +3235,39 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1-program > :nth-child(3) .cs1-feature-caption h3 {
-    font-size: 17px;
-    line-height: 27px;
-    letter-spacing: -0.68px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-program > :nth-child(3) .cs1-feature-caption p {
-    font-size: 15px;
-    line-height: 24px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs1-program > :nth-child(5) .cs1-feature-caption h3 {
-    font-size: 14px;
-    line-height: 27px;
-    letter-spacing: -0.56px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-program > :nth-child(5) .cs1-feature-caption p {
-    font-size: 12px;
-    line-height: 18px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   /* Features */
   .cs1 .cs1-strategy-intro > .cs1-strategy-eyebrow {
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 16.8px;
-    letter-spacing: -0.24px;
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    line-height: var(--label-line);
+    letter-spacing: var(--label-tracking);
   }
 
   .cs1 .cs1-pricing-stage {
@@ -3184,35 +3278,40 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 
   .cs1 .cs1-proof-name {
-    font-size: 14px;
-    letter-spacing: -0.56px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1 .cs1-proof-body {
-    font-size: 12px;
-    line-height: 18px;
-    letter-spacing: -0.24px;
+    font-size: var(--b3-size);
+    line-height: var(--b3-line);
+    font-weight: var(--b3-weight);
+    letter-spacing: var(--b3-tracking);
   }
 
   /* Next project */
   .cs1 .cs1-next-kicker {
-    font-size: 20px;
-    line-height: 34px;
-    letter-spacing: -0.4px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   .cs1 .cs1-next-titles h3 {
     color: var(--cs1-heading);
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    font-weight: var(--b2-weight);
+    line-height: var(--b2-line);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1 .cs1-next-titles p {
-    font-size: 14px;
-    line-height: 25.2px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs1-phone-footer {

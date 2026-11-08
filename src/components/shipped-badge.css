@@ -8,18 +8,18 @@
   margin: 0;
   padding: 10px 20px;
   border-radius: 999px;
-  color: #121212;
+  color: var(--shipped-badge-ink);
   font-family: "Open Runde", Inter, sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.025em;
-  line-height: 16px;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
+  line-height: var(--b3-line);
   white-space: nowrap;
 }
 
 .shipped-badge.is-on-media,
 html[data-theme="dark"] .shipped-badge {
-  color: #fff;
+  color: var(--shipped-badge-on-media-ink);
 }
 
 .shipped-badge-dot,
@@ -46,7 +46,7 @@ html[data-theme="dark"] .shipped-badge {
   width: calc(8px * 4 / 3);
   height: calc(8px * 4 / 3);
   border-radius: 50%;
-  background: #22c55e;
+  background: var(--shipped-dot);
   filter: blur(4px);
   opacity: 0.5;
   transform: translate(-50%, -50%) scale(1);
@@ -59,7 +59,7 @@ html[data-theme="dark"] .shipped-badge {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: #22c55e;
+  background: var(--shipped-dot);
   pointer-events: none;
 }
 

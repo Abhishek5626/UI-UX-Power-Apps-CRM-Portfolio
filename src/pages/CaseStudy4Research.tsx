@@ -255,14 +255,6 @@ export function CaseStudy4Research({ id }: { id: string }) {
         controls={plansId}
         onToggle={() => setAllPlans((open) => !open)}
       />
-      <p className="cs-small cs-note-text">
-        I assume the pilot’s first 2 categories, filters and cooling, bring about 280 agent
-        orders a month, so it runs 6 to 10 weeks. 300 orders is a harm check rather than proof:
-        it catches real failure but can’t show the agent equals a rep. Published wrong-order
-        rates vary, so the baseline is the merchant’s own. 66% of German workshops put theirs
-        under 5% (AUTO SERVICE PRAXIS survey, 2024, 500+ workshops).
-      </p>
-
       <DecisionNote decision="Voice ships from day one, refined in a real workshop." assumption>
         <p className="cs-b2">
           Urgent orders often come with busy hands and no screen. Bays are loud, so calls get

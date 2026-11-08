@@ -51,7 +51,7 @@
   min-height: 100dvh;
   box-sizing: border-box;
   /* The drawer's fixed controls take the top; Figma's own top padding is 54px. */
-  padding: 88px 46px 64px;
+  padding: 88px 48px 64px;
   background: var(--cs-page);
   color: var(--cs-text);
   font-family: var(--cs-font);
@@ -127,7 +127,7 @@ html[data-theme="dark"] .cs-system {
   top: 48px;
   flex: 0 0 264px;
   box-sizing: border-box;
-  padding: 8px 8px 18px;
+  padding: 8px 8px 16px;
   border: 1px solid var(--cs-toc-border);
   border-radius: 18px;
   /* The landing page's card glass, from landing.css. */
@@ -135,7 +135,6 @@ html[data-theme="dark"] .cs-system {
   box-shadow: var(--cs-toc-shadow);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  line-height: normal;
   /* Stays reachable when the screen is shorter than the panel. */
   max-height: calc(100dvh - 96px);
   overflow-y: auto;
@@ -145,7 +144,7 @@ html[data-theme="dark"] .cs-system {
 .cs-toc-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   list-style: none;
 }
 
@@ -156,10 +155,9 @@ html[data-theme="dark"] .cs-system {
 .cs-toc-row {
   display: flex;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 8px 16px;
   border-radius: 16px;
   color: var(--cs-toc-text);
-  font-weight: 500;
   text-decoration: none;
 }
 
@@ -182,8 +180,10 @@ li:not(.is-current) > .cs-toc-row {
   border-radius: 50%;
   background: var(--cs-toc-circle);
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
-  letter-spacing: -0.28px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   transition: background-color 300ms ease, color 300ms ease;
 }
 
@@ -200,25 +200,28 @@ li:not(.is-current) > .cs-toc-row {
 }
 
 .cs-toc-name {
-  font-size: 14px;
-  line-height: 24px;
-  letter-spacing: -0.28px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-toc-detail {
   color: var(--cs-toc-detail);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: -0.24px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-system .cs-toc-note {
-  margin-top: 21px;
-  padding-inline: 18px;
+  margin-top: 20px;
+  padding-inline: 16px;
   color: var(--cs-toc-text);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.28px;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
 }
 
 a.cs-toc-row {
@@ -276,7 +279,8 @@ li:not(.is-current) > a.cs-toc-row:active {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 24px;
-  margin-top: -28px;
+  /* About 45px above the "Next" button, as in the Figma frame: more than the chapter's 44px block gap, so it never reads as part of the last block. */
+  margin-top: -52px;
   padding-top: 16px;
   border-top: 1px solid var(--fx-hairline);
 }
@@ -290,9 +294,10 @@ li:not(.is-current) > a.cs-toc-row:active {
   border-radius: 999px;
   background: var(--cs-next);
   color: var(--cs-page);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 23px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   text-decoration: none;
   transition: background-color 200ms ease;
 }
@@ -310,8 +315,10 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 .cs-system .cs-next-text {
   color: var(--cs-text-soft);
-  font-size: 15px;
-  line-height: 23px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -322,7 +329,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 /* One chapter of the story; its sections keep the frame's 46px rhythm. */
 .cs-chapter {
-  --cs-chapter-gap: 64px;
+  --cs-chapter-gap: 44px;
   display: flex;
   flex-direction: column;
   gap: var(--cs-chapter-gap);
@@ -335,13 +342,27 @@ li:not(.is-current) > a.cs-toc-row:active {
   align-self: flex-start;
 }
 
-/* A chapter's opening: 12px between its lines, then 18px to whatever comes next. */
+/* A chapter's opening: 12px between its lines, then 16px to whatever comes next (the 4px grid). */
 .cs-chapter > .cs-block:first-child > .cs-block-head {
-  gap: 12px;
+  gap: 8px;
+}
+
+/* 12px from the badge to the title, 8px from the title to the lead */
+.cs-chapter > .cs-block:first-child > .cs-block-head > .cs-chapter-label {
+  margin-bottom: 4px;
+}
+
+/* A "show all" belongs to the list above it, and a closing note to the decision above it. */
+.cs-chapter > .cs-plans + .cs-show-all {
+  margin-top: calc(12px - var(--cs-chapter-gap));
+}
+
+.cs-chapter > .cs-decision + .cs-note-text {
+  margin-top: calc(16px - var(--cs-chapter-gap));
 }
 
 .cs-chapter > .cs-block:first-child:has(> .cs-block-head:last-child) + * {
-  margin-top: calc(18px - var(--cs-chapter-gap));
+  margin-top: calc(16px - var(--cs-chapter-gap));
 }
 
 .cs-chapter-label .shipped-badge {
@@ -361,7 +382,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-opening {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .cs-opening-head {
@@ -388,17 +409,18 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 .cs-h1 {
   color: var(--cs-heading);
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 36px;
-  letter-spacing: -1.04px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
   text-wrap: balance;
 }
 
 .cs-b1 {
-  font-size: 14px;
-  line-height: 24px;
-  letter-spacing: -0.56px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-opening-summary {
@@ -416,14 +438,17 @@ li:not(.is-current) > a.cs-toc-row:active {
 }
 
 .cs-meta-title {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.56px;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-meta-detail {
-  font-size: 12px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-media {
@@ -436,79 +461,83 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 .cs-media-placeholder {
   padding: 16px;
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
   text-align: center;
 }
 
 /* Shared text styles */
 .cs-h2 {
   color: var(--cs-heading);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 28px;
-  letter-spacing: -0.88px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
   text-wrap: balance;
 }
 
 .cs-h3 {
   color: var(--cs-text);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: -0.72px;
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  line-height: var(--h6-line);
+  letter-spacing: var(--h6-tracking);
   text-wrap: balance;
 }
 
 .cs-h4 {
   color: var(--cs-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22px;
-  letter-spacing: -0.56px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-b2 {
-  font-size: 14px;
-  line-height: 22px;
-  letter-spacing: -0.56px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-b3 {
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-small {
   color: var(--cs-text-soft);
-  font-size: 12px;
-  line-height: 22px;
-  letter-spacing: -0.24px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-card-label {
   color: var(--cs-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.56px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-tag,
 .cs-marker {
   color: var(--cs-marker);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 14px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
 }
 
 .cs-tag {
   align-self: flex-start;
-  padding: 2px 4px;
-  border-radius: 2px;
+  padding: 4px 8px;
+  border-radius: 4px;
   background: var(--cs-surface);
 }
 
@@ -526,7 +555,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-summary {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   padding: 16px;
   border: 1px solid var(--cs-border-soft);
   border-radius: 18px;
@@ -546,14 +575,14 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-summary-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   list-style: none;
 }
 
 .cs-summary-fact {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding: 12px;
   border-radius: 12px;
   background: var(--cs-surface);
@@ -563,7 +592,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-block {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .cs-block-head {
@@ -579,14 +608,15 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-block-body {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 }
 
 /* Roles */
 .cs-roles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  /* Stacked roles (phones) sit 24px apart, no further than the notes below them. */
+  gap: 24px 32px;
 }
 
 .cs-role-side {
@@ -595,7 +625,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -610,14 +640,14 @@ li:not(.is-current) > a.cs-toc-row:active {
   justify-content: center;
   box-sizing: border-box;
   min-height: 52px;
-  padding: 14px;
+  padding: 16px;
   border-radius: 12px;
   background: var(--side);
   color: var(--side-ink);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: -0.56px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
   text-align: center;
 }
 
@@ -630,8 +660,8 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-role-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 14px 18px;
+  gap: 8px;
+  padding: 16px 16px 16px;
   border: 1px solid var(--cs-border);
   border-radius: 12px;
   background: var(--cs-surface);
@@ -640,26 +670,27 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-role-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .cs-role-label {
   color: var(--side-ink);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-system .cs-role-points {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-left: 18px;
+  padding-left: 16px;
   color: var(--cs-text-muted);
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 /* Assumption and decision notes */
@@ -686,15 +717,16 @@ li:not(.is-current) > a.cs-toc-row:active {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  line-height: 18px;
-  letter-spacing: -0.56px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-decision-rows {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   list-style: none;
 }
 
@@ -703,9 +735,10 @@ li:not(.is-current) > a.cs-toc-row:active {
   border-radius: 8px;
   background: var(--cs-note);
   color: var(--cs-note-ink);
-  font-size: 14px;
-  line-height: 24px;
-  letter-spacing: -0.56px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 /* Before and after: subgrid keeps each step level with its partner. */
@@ -733,20 +766,20 @@ li:not(.is-current) > a.cs-toc-row:active {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   padding: 12px 12px 12px;
 }
 
 .cs-compare-head .cs-marker {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .cs-step-title {
   color: var(--cs-text);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-compare-timing {
@@ -787,23 +820,24 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-timing-copy {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .cs-timing-label {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  gap: 8px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-timing-text {
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-steps {
@@ -816,7 +850,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-step {
   display: flex;
   gap: 12px;
-  padding: 18px 54px 18px 12px;
+  padding: 16px 56px 16px 12px;
   border-bottom: 1px solid var(--cs-divider);
 }
 
@@ -824,7 +858,7 @@ li:not(.is-current) > a.cs-toc-row:active {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   padding-top: 4px;
 }
@@ -836,16 +870,18 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 .cs-flow-value {
   color: var(--cs-heading);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 28px;
-  letter-spacing: -0.88px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs-flow-suffix {
   color: var(--cs-text-muted);
-  font-size: 12px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-source {
@@ -868,6 +904,15 @@ li:not(.is-current) > a.cs-toc-row:active {
   padding: 16px;
 }
 
+/* The frame spaces the tag 12px from the title and the source 16px from the text. */
+.cs-finding-side > .cs-tag {
+  margin-bottom: 4px;
+}
+
+.cs-finding-side > .cs-source {
+  margin-top: 8px;
+}
+
 .cs-finding-side.is-design {
   background: var(--cs-after);
 }
@@ -878,13 +923,14 @@ li:not(.is-current) > a.cs-toc-row:active {
 }
 
 .cs-system .cs-callout {
-  padding: 14px;
+  padding: 16px;
   border-radius: 12px;
   background: var(--cs-note);
   color: var(--cs-note-ink);
-  font-size: 14px;
-  line-height: 24px;
-  letter-spacing: -0.56px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-callout strong {
@@ -904,16 +950,16 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-table th,
 .cs-table td {
   padding: 12px;
   border-bottom: 1px solid var(--cs-divider);
-  font-weight: 400;
   text-align: left;
   vertical-align: top;
 }
@@ -942,7 +988,6 @@ li:not(.is-current) > a.cs-toc-row:active {
   border-radius: 99px;
   background: var(--cs-note);
   color: var(--cs-note-ink);
-  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -960,14 +1005,18 @@ li:not(.is-current) > a.cs-toc-row:active {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  gap: 6px;
+  gap: 8px;
+  min-height: 36px;
   padding: 8px 12px;
   border: 0;
   border-radius: 99px;
   background: var(--cs-chip);
   color: var(--cs-text);
-  font: 500 12px/16px var(--cs-font);
-  letter-spacing: -0.48px;
+  font-weight: var(--label-weight);
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-family: var(--font-family);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
   transition: background-color 200ms ease;
 }
@@ -983,12 +1032,12 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 .cs-gate {
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 8px;
   color: var(--cs-positive);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-plans {
@@ -999,7 +1048,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 }
 
 .cs-plans .cs-block {
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -1014,8 +1063,8 @@ li:not(.is-current) > a.cs-toc-row:active {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 14px;
+  gap: 8px;
+  padding: 16px;
   border-bottom: 1px solid var(--cs-divider);
 }
 
@@ -1046,16 +1095,17 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 .cs-pass {
   color: var(--cs-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.56px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-pass .cs-source {
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-decision-body {
@@ -1078,17 +1128,17 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 .cs-agent-side {
   color: var(--cs-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.56px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-agent {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--cs-border);
   border-radius: 12px;
   background: var(--cs-surface);
@@ -1097,7 +1147,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-agent-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .cs-agent-field {
@@ -1109,17 +1159,17 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-agent-label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--cs-text-muted);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-agent-never {
   margin-top: auto;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: 8px;
   background: var(--cs-side-b);
 }
@@ -1173,8 +1223,10 @@ html[data-theme="dark"] .cs-people {
   border-radius: 999px;
   background: var(--person-red-bg);
   color: var(--person-red);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-person-pill::before,
@@ -1191,8 +1243,10 @@ html[data-theme="dark"] .cs-people {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 24px;
   color: var(--cs-text);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   list-style: none;
 }
 
@@ -1212,9 +1266,10 @@ html[data-theme="dark"] .cs-people {
   padding-top: 12px;
   border-top: 1px solid var(--fx-hairline);
   color: var(--cs-text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-person-role {
@@ -1240,26 +1295,30 @@ html[data-theme="dark"] .cs-people {
 
 .cs-system .cs-person-role-name {
   color: var(--tone);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-person-role-text {
   color: var(--cs-text);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-system .cs-always-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-left: 18px;
+  padding-left: 16px;
   color: var(--cs-text);
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-people-roles {
@@ -1276,10 +1335,10 @@ html[data-theme="dark"] .cs-people {
   border-radius: 99px;
   background: var(--cs-note);
   color: var(--cs-note-ink);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
   white-space: nowrap;
 }
 
@@ -1301,7 +1360,7 @@ html[data-theme="dark"] .cs-people {
 .cs-checks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   list-style: none;
 }
 
@@ -1319,15 +1378,16 @@ html[data-theme="dark"] .cs-people {
 
 .cs-limit-role {
   color: var(--cs-text-muted);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: -0.48px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-limit-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 /* Side by side at Figma's 584 to 714 split. */
@@ -1374,7 +1434,7 @@ html[data-theme="dark"] .cs-people {
 .cs-channels {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   list-style: none;
 }
 
@@ -1402,12 +1462,12 @@ html[data-theme="dark"] .cs-people {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--cs-text);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
 }
 
 .cs-system .cs-proto-thread {
@@ -1440,9 +1500,10 @@ html[data-theme="dark"] .cs-people {
   border-radius: 12px;
   background: var(--cs-chip);
   color: var(--cs-text);
-  font-size: 12px;
-  line-height: 18px;
-  letter-spacing: -0.24px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-proto-bubble.is-person {
@@ -1459,13 +1520,16 @@ html[data-theme="dark"] .cs-people {
 
 .cs-proto-next {
   flex: 1;
-  padding: 10px 14px;
+  padding: 8px 16px;
   border: 0;
   border-radius: 99px;
   background: var(--cs-heading);
   color: var(--cs-page);
-  font: 500 12px/16px var(--cs-font);
-  letter-spacing: -0.48px;
+  font-weight: var(--label-weight);
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-family: var(--font-family);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
 }
 
@@ -1485,12 +1549,12 @@ html[data-theme="dark"] .cs-people {
 .cs-proto-steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   color: var(--cs-text-muted);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 14px;
-  letter-spacing: -0.2px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  line-height: var(--micro-line);
+  letter-spacing: var(--micro-tracking);
   list-style: none;
 }
 
@@ -1538,7 +1602,7 @@ html[data-theme="dark"] .cs-people {
 .cs-quadrants {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   list-style: none;
 }
 
@@ -1562,14 +1626,14 @@ html[data-theme="dark"] .cs-people {
 
 .cs-closing-link {
   align-self: flex-start;
-  padding: 10px 14px;
+  padding: 8px 16px;
   border-radius: 99px;
   background: var(--cs-heading);
   color: var(--cs-page);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: -0.48px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
   text-decoration: none;
 }
 
@@ -1586,7 +1650,7 @@ html[data-theme="dark"] .cs-people {
 
   /* Clears the drawer's fixed theme toggle and close button. */
   .cs-opening-meta {
-    margin-right: 150px;
+    margin-right: 152px;
   }
 }
 
@@ -1626,7 +1690,7 @@ html[data-theme="dark"] .cs-people {
   }
 
   .cs-toc-row {
-    gap: 10px;
+    gap: 8px;
     padding: 8px 12px;
   }
 
@@ -1636,8 +1700,10 @@ html[data-theme="dark"] .cs-people {
 
   .cs-toc-name,
   .cs-system .cs-toc-note {
-    font-size: 14px;
-    letter-spacing: -0.28px;
+    font-size: var(--b2-size);
+    line-height: var(--b2-line);
+    font-weight: var(--b2-weight);
+    letter-spacing: var(--b2-tracking);
   }
 
   .cs-toc-detail {
@@ -1645,10 +1711,9 @@ html[data-theme="dark"] .cs-people {
   }
 
   .cs-system .cs-toc-note {
-    margin-top: 10px;
+    margin-top: 8px;
     padding-inline: 12px;
     color: var(--cs-toc-detail);
-    font-weight: 400;
   }
 
   .cs-content {
@@ -1666,7 +1731,7 @@ html[data-theme="dark"] .cs-people {
 
   .cs-opening-head {
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
   }
 
   .cs-opening-meta {
@@ -1676,9 +1741,10 @@ html[data-theme="dark"] .cs-people {
   }
 
   .cs-h1 {
-    font-size: 22px;
-    line-height: 30px;
-    letter-spacing: -0.88px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   .cs-media {
@@ -1686,9 +1752,10 @@ html[data-theme="dark"] .cs-people {
   }
 
   .cs-h2 {
-    font-size: 20px;
-    line-height: 26px;
-    letter-spacing: -0.8px;
+    font-size: var(--lead-size);
+    line-height: var(--lead-line);
+    font-weight: var(--lead-weight);
+    letter-spacing: var(--lead-tracking);
   }
 
   .cs-summary-facts,
@@ -1738,7 +1805,7 @@ html[data-theme="dark"] .cs-people {
 
   .cs-table th,
   .cs-table td {
-    padding: 10px 8px;
+    padding: 8px 8px;
   }
 
   .cs-compare-side,
@@ -1759,6 +1826,11 @@ html[data-theme="dark"] .cs-people {
     --cs-chapter-gap: 40px;
   }
 
+  /* The same space above "Next" with the smaller content gap. */
+  .cs-next {
+    margin-top: -24px;
+  }
+
   .cs-closing {
     padding: 16px;
   }
@@ -1771,4 +1843,19 @@ html[data-theme="dark"] .cs-people {
   }
 }
 
+/*
+  Case studies 4 and 5 sit on the 4px baseline grid (Material spacing methods): every line height is a
+  multiple of 4. These override the site tokens only inside .cs-system, so other pages keep theirs for now.
+*/
+.cs-system {
+  --b1-line: 24px;
+  --subtitle-line: 24px;
+  --h6-line: 24px;
+  --quote-line: 40px;
+}
 
+@media (max-width: 809px) {
+  .cs-system {
+    --h1-line: 44px;
+  }
+}

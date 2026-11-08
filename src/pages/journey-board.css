@@ -39,8 +39,10 @@ html[data-theme="dark"] .jb {
   align-items: center;
   gap: 8px 24px;
   color: var(--jb-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .jb-legend-title {
@@ -99,8 +101,10 @@ html[data-theme="dark"] .jb {
   align-items: center;
   gap: 8px;
   color: var(--jb-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .jb-side-pill {
@@ -114,15 +118,18 @@ html[data-theme="dark"] .jb {
 
 .cs-system .jb-title {
   color: var(--jb-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .jb-sub {
   color: var(--jb-soft);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .jb-sub strong {
@@ -133,7 +140,7 @@ html[data-theme="dark"] .jb {
 .jb-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   padding: 12px 16px;
   border-radius: 16px;
@@ -153,8 +160,10 @@ html[data-theme="dark"] .jb {
 
 .cs-system .jb-group {
   color: var(--jb-accent);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .jb-head {
@@ -168,9 +177,10 @@ html[data-theme="dark"] .jb {
 .cs-system .jb-card-title {
   flex: none;
   color: var(--jb-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 /* In these narrow columns "Why" keeps the title's line, so the channel takes its own. */
@@ -181,8 +191,10 @@ html[data-theme="dark"] .jb {
 
 .jb-channel {
   color: var(--jb-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .jb-chip {
@@ -194,7 +206,10 @@ html[data-theme="dark"] .jb {
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px rgb(31 61 46 / 10%);
   color: var(--jb-ink);
-  font-size: 13px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   white-space: pre;
 }
 
@@ -229,7 +244,11 @@ html[data-theme="dark"] .jb {
   border-radius: 999px;
   background: none;
   color: var(--jb-soft);
-  font: 600 12px/1 var(--cs-font);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  font-size: var(--overline-size);
+  line-height: var(--overline-line);
+  font-family: var(--font-family);
   cursor: pointer;
 }
 
@@ -246,8 +265,10 @@ html[data-theme="dark"] .jb {
   flex-direction: column;
   gap: 4px;
   color: var(--jb-soft);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   list-style: none;
 }
 
@@ -282,11 +303,14 @@ html[data-theme="dark"] .jb {
 .jb-bands li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 22px;
   padding: 0 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .jb-bands li::before {
@@ -317,8 +341,10 @@ html[data-theme="dark"] .jb {
   align-items: flex-start;
   gap: 8px;
   color: var(--jb-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .jb-sr {
@@ -340,9 +366,10 @@ html[data-theme="dark"] .jb {
   border-radius: 50%;
   background: var(--jb-red);
   color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
 }
 
 .jb-foot {
@@ -363,7 +390,10 @@ html[data-theme="dark"] .jb {
   border-radius: 999px;
   background: var(--jb-tag);
   color: var(--jb-tag-ink);
-  font-size: 13px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .jb-tag.is-today {
@@ -374,14 +404,16 @@ html[data-theme="dark"] .jb {
 .jb-run {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 28px;
   margin-left: auto;
   padding: 0 4px;
   border-radius: 999px;
   color: var(--jb-soft);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -416,9 +448,10 @@ html[data-theme="dark"] .jb {
 
 .cs-system .jb-why-title {
   color: var(--jb-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .jb-why-parts {
@@ -426,8 +459,10 @@ html[data-theme="dark"] .jb {
   flex-direction: column;
   gap: 8px;
   margin: 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .jb-why-parts dt {
@@ -470,14 +505,15 @@ html[data-theme="dark"] .jb {
   position: absolute;
   z-index: 2;
   max-width: 136px;
-  padding: 6px 12px;
+  padding: 8px 12px;
   border-radius: 999px;
   background: var(--cs-surface);
   box-shadow: 0 0 0 1px rgb(31 61 46 / 10%), 0 1px 2px rgb(31 61 46 / 6%);
   color: var(--jb-ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 16px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
   text-align: center;
 }
 

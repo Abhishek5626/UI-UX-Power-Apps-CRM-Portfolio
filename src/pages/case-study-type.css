@@ -8,6 +8,21 @@
   font-display: swap;
 }
 
+/*
+  The case-study ramp, from the "My Design" Figma frame: calmer than the landing page's scale.
+  Redefining the role tokens here retunes every rule below without touching them; the TOC keeps the global ones.
+*/
+.cs-system .cs-content {
+  --h1-size: 34px;       --h1-line: 40px;       --h1-weight: 500;       --h1-tracking: -0.06em;
+  --h4-size: 22px;       --h4-line: 28px;       --h4-weight: 500;       --h4-tracking: -0.02em;
+  --lead-size: 15px;     --lead-line: 26px;     --lead-weight: 400;     --lead-tracking: -0.02em;
+  --subtitle-size: 15px; --subtitle-line: 22px; --subtitle-weight: 500; --subtitle-tracking: 0em;
+  --b1-size: 15px;       --b1-line: 26px;       --b1-weight: 400;       --b1-tracking: -0.02em;
+  --b2-size: 14px;       --b2-line: 22px;       --b2-weight: 400;       --b2-tracking: -0.02em;
+  --b3-size: 12px;       --b3-line: 16px;       --b3-weight: 400;       --b3-tracking: 0em;
+  --micro-size: 10px;    --micro-line: 14px;    --micro-weight: 500;    --micro-tracking: -0.02em;
+}
+
 .cs-system .cs-content *,
 .cs-system .cs-toc * {
   letter-spacing: normal;
@@ -21,63 +36,73 @@
 
 .cs-system .cs-content :is(.cs-h1) {
   font-family: var(--font-family);
-  font-size: 56px;
-  font-weight: 600;
-  line-height: 64.4px;
-  letter-spacing: -2.8px;
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  line-height: var(--h1-line);
+  letter-spacing: var(--h1-tracking);
 }
 
 .cs-system .cs-content .cs-h2 {
   font-family: var(--font-family);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 32px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  letter-spacing: var(--h4-tracking);
+  line-height: var(--h4-line);
 }
 
 .cs-system .cs-content .cs-b1 {
   color: var(--cs-text-soft);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 26px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
+  line-height: var(--b1-line);
 }
 
 .cs-system .cs-content .cs-chapter > .cs-block:first-child > .cs-block-head .cs-b1,
 .cs-system .cs-content .cs-opening-summary {
   max-width: 720px;
-  font-size: 20px;
-  line-height: 28px;
-  letter-spacing: -0.4px;
+  font-size: var(--lead-size);
+  line-height: var(--lead-line);
+  font-weight: var(--lead-weight);
+  letter-spacing: var(--lead-tracking);
 }
 
 .cs-system .cs-content .shipped-badge {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .jb-head .jb-chip {
   font-family: var(--font-family);
-  font-size: 14px;
-  line-height: 24px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-system .cs-content .jb-foot .jb-chip,
 .cs-system .cs-content .jb-link,
 .cs-system .cs-content .jb-legend-item .jb-chip {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 14px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content th {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content td {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-system .cs-content :is(.cs-always-list, .cs-person-list, .jb-bands) li {
@@ -86,18 +111,24 @@
 
 .cs-system .cs-content .cs-always-list,
 .cs-system .cs-content .cs-person-list {
-  font-size: 16px;
-  line-height: 26px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs-system .cs-content .cs-role-points {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-system .cs-content .jb-points {
-  font-size: 16px;
-  line-height: 20px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs-system .cs-content .jb-points .is-bold {
@@ -105,29 +136,34 @@
 }
 
 .cs-system .cs-content .jb-bands li {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 14px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .pf-agent-label p {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .pg-part strong,
 .cs-system .cs-content .pg-voice dd,
 .cs-system .cs-content .pg-facts dd {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .pg-voice dt,
 .cs-system .cs-content .pg-facts dt {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .cs-system .cs-content .pg-file,
@@ -139,44 +175,49 @@
 }
 
 .cs-system .cs-content .td-axis span {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 /* Navigation */
 .cs-system .cs-toc .cs-toc-number {
   font-family: var(--font-family);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 20px;
-  letter-spacing: 0.3px;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  line-height: var(--b3-line);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-system .cs-toc .cs-toc-name {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-toc .cs-toc-detail {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 .cs-system .cs-toc .cs-toc-note {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .pg-source,
 .cs-system .cs-content .vp-stamp {
   font-family: var(--font-family);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 11px;
-  letter-spacing: 0.22px;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  line-height: var(--b3-line);
+  letter-spacing: var(--b3-tracking);
 }
 
 .cs-system .cs-content .pg-row-code {
@@ -189,60 +230,67 @@
 .cs-system .cs-content .op-code,
 .cs-system .cs-content .vb-dot {
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 24px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 .cs-system .cs-content .cs-pass {
   font-family: var(--font-family);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 28px;
+  font-size: var(--h5-size);
+  font-weight: var(--h5-weight);
+  letter-spacing: var(--h5-tracking);
+  line-height: var(--h5-line);
 }
 
+/* Big stat numbers: data, so they may be larger than the section heading. */
 .cs-system .cs-content .fg-5351d3,
 .cs-system .cs-content .ft-figure,
-.cs-system .cs-content .jb-title,
 .cs-system .cs-content .rf-figure {
   font-family: var(--font-family);
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 40px;
-  letter-spacing: -0.64px;
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
+  line-height: var(--h3-line);
+  letter-spacing: var(--h3-tracking);
 }
 
-.cs-system .cs-content .vp-title {
+/* Titles inside a figure sit one step below the section heading (H2 of the block, 24px). */
+.cs-system .cs-content :is(.jb-title, .vp-title) {
   font-family: var(--font-family);
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 38.4px;
-  letter-spacing: -0.8px;
+  font-size: var(--h5-size);
+  font-weight: var(--h5-weight);
+  line-height: var(--h5-line);
+  letter-spacing: var(--h5-tracking);
 }
 
 .cs-system .cs-content .jb-mark {
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 10px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
 }
 
 .cs-system .cs-content .sf-layer-num,
 .cs-system .cs-content .sr-part-num {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 11px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
 }
 
 .cs-system .cs-content .pg-badge {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 12px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
 }
 
 .cs-system .cs-content .fg-83885f {
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 12px;
+  font-size: var(--overline-size);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  line-height: var(--overline-line);
 }
 
 .cs-system .cs-content .fg-159734,
@@ -251,21 +299,24 @@
 .cs-system .cs-content .fg-f951cf,
 .cs-system .cs-content .pg-part,
 .cs-system .cs-content .pg-small {
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
+  line-height: var(--b3-line);
 }
 
 .cs-system .cs-content .sr-quick-max {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .vp-undo-when {
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 24px;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
+  line-height: var(--b3-line);
 }
 
 .cs-system .cs-content .cs-confidence,
@@ -285,9 +336,10 @@
 .cs-system .cs-content .jb-tag,
 .cs-system .cs-content .pf-mark,
 .cs-system .cs-content .sx-pill {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 14px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .ef-marker,
@@ -298,22 +350,25 @@
 .cs-system .cs-content .fg-bf81d7,
 .cs-system .cs-content .td-pill,
 .cs-system .cs-content .tf-check-num {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 14px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .rf-word,
 .cs-system .cs-content .ts-word {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .jb-label {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 16px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .af-node-note,
@@ -356,9 +411,10 @@
 .cs-system .cs-content .vb-owner,
 .cs-system .cs-content .vb-when,
 .cs-system .cs-content .vp-step {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 .cs-system .cs-content .af-for,
@@ -401,9 +457,10 @@
 .cs-system .cs-content .ts-foot-label,
 .cs-system .cs-content .ts-layer,
 .cs-system .cs-content .vb-me-label {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .cs-role-header,
@@ -420,71 +477,82 @@
 .cs-system .cs-content .sr-quick-button,
 .cs-system .cs-content .sr-sender,
 .cs-system .cs-content .vb-me-text {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .sf-not-yet,
 .cs-system .cs-content .sx-states-note {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 .cs-system .cs-content .sr-gives {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .tf-fit {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .fx-play {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 24px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .jb-why,
 .cs-system .cs-content .ts-button {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 24px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .vp-tab {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 14px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .vp-contact-note {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
 }
 
 .cs-system .cs-content .vp-way-label {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .cs-system .cs-content .ft-num {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 15px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .vp-receipt-name {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .fg-60a0a1,
@@ -497,15 +565,17 @@
 .cs-system .cs-content .pg-receipt-title,
 .cs-system .cs-content .tf-agent-name,
 .cs-system .cs-content .vp-receipt-price {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .cs-toc-name {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .af-name,
@@ -517,9 +587,10 @@
 .cs-system .cs-content .sf-name,
 .cs-system .cs-content .sx-voice-title,
 .cs-system .cs-content .tf-part {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 22px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .af-does,
@@ -547,16 +618,18 @@
 .cs-system .cs-content .sx-voice-note,
 .cs-system .cs-content .sx-voice-text,
 .cs-system .cs-content .td-note {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 26px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
+  line-height: var(--b1-line);
 }
 
 .cs-system .cs-content .cs-meta-title,
 .cs-system .cs-content .rf-unit {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 26px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .af-node-name,
@@ -582,23 +655,26 @@
 .cs-system .cs-content .td-name,
 .cs-system .cs-content .tm-row-text,
 .cs-system .cs-content .ts-note {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 26px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .pg-option,
 .cs-system .cs-content .td-part,
 .cs-system .cs-content .td-result-text {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .ft-suffix {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 34px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .fg-288ee6,
@@ -607,70 +683,78 @@
 .cs-system .cs-content .rf-text,
 .cs-system .cs-content .sf-caption-text,
 .cs-system .cs-content .vp-turn {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 26px;
+  font-size: var(--b1-size);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
+  line-height: var(--b1-line);
 }
 
 .cs-system .cs-content .vp-agent-name {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .fg-31ad33,
 .cs-system .cs-content .fg-8bc640,
 .cs-system .cs-content .fg-982a44,
 .cs-system .cs-content .fg-e5c330 {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 24px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .cs-system .cs-content .td-value {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  letter-spacing: var(--h6-tracking);
+  line-height: var(--h6-line);
 }
 
 .cs-system .cs-content .ef-truth,
 .cs-system .cs-content .pf-merchant-value,
 .cs-system .cs-content .vb-name {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 28px;
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  letter-spacing: var(--h6-tracking);
+  line-height: var(--h6-line);
 }
 
 .cs-system .cs-content .pg-total-price {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 24px;
+  font-size: var(--h5-size);
+  font-weight: var(--h5-weight);
+  letter-spacing: var(--h5-tracking);
+  line-height: var(--h5-line);
 }
 
 .cs-system .cs-content .vp-copy {
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 30px;
+  font-size: var(--lead-size);
+  font-weight: var(--lead-weight);
+  letter-spacing: var(--lead-tracking);
+  line-height: var(--lead-line);
 }
 
 .cs-system .cs-content .vp-contact-name {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 28px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  letter-spacing: var(--h4-tracking);
+  line-height: var(--h4-line);
 }
 
 .cs-system .cs-content .vp-avatar {
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 24px;
-  letter-spacing: 0.52px;
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line);
+  letter-spacing: var(--h4-tracking);
 }
 
 .cs-system .cs-content .vp-time {
-  font-size: 56px;
-  font-weight: 300;
-  line-height: 56px;
-  letter-spacing: -1.12px;
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  line-height: var(--h1-line);
+  letter-spacing: var(--h1-tracking);
 }
 
 .cs-system .cs-content .ts-override,
@@ -718,28 +802,34 @@
 
 @media (max-width: 809px) {
   .cs-system .cs-content :is(.cs-h1) {
-    font-size: 36px;
-    line-height: 42px;
-    letter-spacing: -1.8px;
+    font-size: var(--h1-size);
+    line-height: var(--h1-line);
+    font-weight: var(--h1-weight);
+    letter-spacing: var(--h1-tracking);
   }
 
   .cs-system .cs-content .cs-chapter > .cs-block:first-child > .cs-block-head .cs-b1,
   .cs-system .cs-content .cs-opening-summary {
-    font-size: 16px;
-    line-height: 26px;
-    letter-spacing: normal;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 
   .cs-system .cs-content :is(.ft-figure, .rf-figure, .fg-5351d3) {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: var(--h4-size);
+    line-height: var(--h4-line);
+    font-weight: var(--h4-weight);
+    letter-spacing: var(--h4-tracking);
   }
 }
 
 /* The table's cells share one size, and its icons sit in the same chip as the rest of the page. */
 .cs-system .cs-content .fg-frame-AgentLimitsFrame .fg-929753 :is(p, span) {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .cs-system .cs-content .fg-frame-AgentLimitsFrame .fg-5d451d {
@@ -758,7 +848,92 @@
 }
 
 .cs-system .cs-content .cs-decision-rows li {
-  font-size: 16px;
-  line-height: 26px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
+/*
+  Phones, Agentic AI (case study 4) and Quik assistant (case study 5): text inside the animated figures is 11px
+  (the B4 size and line height). Weights stay, so headings inside a figure still read as headings.
+  The Quik demo (.qd) is left out: it is the whole app scaled to a quarter, so its text sizes are design sizes, not screen sizes.
+*/
+@media (max-width: 760px) {
+  html body .cs-system .cs-content :is(.af, .ft, .jb, .op, .qf-focus, .qf-tour, .qf-theme, .qx, .rf, .rf-frame, .sr, .sf, .tm, .tf, .ts, .vb, .vp),
+  html body .cs-system .cs-content :is(.af, .ft, .jb, .op, .qf-focus, .qf-tour, .qf-theme, .qx, .rf, .rf-frame, .sr, .sf, .tm, .tf, .ts, .vb, .vp) *,
+  /* The journey board's chips have their own, more specific sizes above. */
+  html body .cs-system .cs-content .jb :is(.jb-head, .jb-foot, .jb-legend-item) .jb-chip {
+    font-size: var(--b4-size);
+    line-height: var(--b4-line);
+  }
+}
+
+/*
+  Roles from the "My Design" Figma frame (case study 4, Research). Each selector moves to the role the frame gives it;
+  the sizes come from the case-study ramp at the top of this file.
+*/
+/* B2, 14/22: body text inside cards and figures */
+.cs-system .cs-content :is(.cs-b2, .cs-callout, .cs-next-text, .cs-h4, .rf-text, .ft-number-text, .ft-when, .cs-plan-row .cs-b3, .cs-pass, .cs-pass .cs-source, tbody th) {
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
+}
+
+/* B3, 12/16: sources, notes and quiet labels */
+.cs-system .cs-content :is(.cs-small, .cs-finding .cs-source, .cs-show-all, .ft-label, .ft-per, .ft-stop-text, .rf-note, .rf-loop-word) {
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
+  line-height: var(--b3-line);
+}
+
+/* Back to B2: the table legend and the chapter's closing note */
+.cs-system .cs-content .cs-small:has(+ .cs-table-card),
+.cs-system .cs-content .cs-chapter > .cs-note-text {
+  font-size: var(--b2-size);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
+  line-height: var(--b2-line);
+}
+
+/* B3 at 500: the research flow's labels */
+.cs-system .cs-content :is(.rf-label, .rf-title, .rf-word) {
+  font-size: var(--b3-size);
+  font-weight: 500;
+  letter-spacing: var(--b3-tracking);
+  line-height: var(--b3-line);
+}
+
+/* Micro, 10/14: tags, pills, units and plan dates */
+.cs-system .cs-content :is(.cs-tag, .fx-pill, .ft-gate, .rf-unit, .cs-plan-row .cs-plan-when) {
+  text-transform: uppercase;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  letter-spacing: var(--micro-tracking);
+  line-height: var(--micro-line);
+}
+
+/* Label, 14/20 at 500: metric names and the first test's reason */
+.cs-system .cs-content :is(ul.cs-plan-list .cs-card-label, .ft-why-text) {
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
+}
+
+/* Subtitle, 15/22 at 500: the north star sits a step above its card's text */
+.cs-system .cs-content .cs-plan-row.is-star .cs-h4 {
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
+}
+
+.cs-system .cs-content .rf-card .rf-unit { text-transform: none; }
+.cs-system .cs-content .cs-step-title { font-size: 16px; }
+.cs-system .cs-content .rf-figure { font-size: 26px; line-height: 32px; letter-spacing: -0.02em; }
+.cs-system .cs-content .ft-suffix { font-size: 16px; font-weight: 600; letter-spacing: -0.04em; }
+/* The frame marks emphasis with the darker ink alone, not weight */
+.cs-system .cs-content strong { font-weight: inherit; letter-spacing: inherit; }

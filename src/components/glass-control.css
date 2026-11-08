@@ -205,7 +205,7 @@ html .cs2 .cs2-next-chip,
 html .next-chip,
 html .music-card-play,
 html .tobe-pill {
-  color: #fff;
+  color: var(--glass-modules-filter-ink);
 }
 
 html .q-pill {

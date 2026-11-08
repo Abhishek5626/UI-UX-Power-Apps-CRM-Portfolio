@@ -14,8 +14,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 24px clamp(16px, 3.4cqw, 32px) 32px;
+  gap: 28px;
+  padding: 28px clamp(16px, 3.4cqw, 32px) 32px;
   border: 1px solid var(--fx-border);
   border-radius: 16px;
   background: var(--fx-panel);
@@ -31,16 +31,19 @@
 
 .rf-label {
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .rf-text {
   max-width: 617px;
   color: var(--fx-ink-2);
-  font-size: 15px;
-  line-height: 23px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
   text-wrap: pretty;
 }
 
@@ -75,7 +78,7 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--fx-border);
@@ -103,33 +106,36 @@
 
 .rf-title {
   color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 23px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
 }
 
 .rf-figure {
-  margin-top: 4px;
   color: var(--fx-ink);
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 34px;
-  letter-spacing: -0.02em;
+  font-size: var(--quote-size);
+  font-weight: var(--quote-weight);
+  line-height: var(--quote-line);
+  letter-spacing: var(--quote-tracking);
   font-variant-numeric: tabular-nums;
 }
 
 .rf-unit {
-  margin-bottom: 8px;
   color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 23px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .rf-note {
+  margin-top: 24px; /* 32px below the unit, with the card's gap */
   color: var(--fx-ink-2);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   text-wrap: pretty;
 }
 
@@ -175,9 +181,10 @@
 .rf-word {
   max-width: 100%;
   color: var(--fx-ink-3);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   text-align: center;
   text-wrap: balance;
 }
@@ -235,9 +242,10 @@
   bottom: 0;
   left: calc(37.5% - var(--rf-gap) / 8);
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   text-align: center;
 }
 

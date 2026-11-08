@@ -86,9 +86,29 @@
   --color-focus: var(--theme-text);
 
   --font-family: "Open Runde", Inter, system-ui, sans-serif;
-  --font-size: 1.0625rem;
-  --line-height: 1.6;
   --heading-line-height: 1.25;
+
+  /*
+    Type scale: the one place to change text across the site. Every text rule in the
+    stylesheets points at one of these. Tracking is in em: -0.02em is -2% in Figma. Mobile values are in the @media block below.
+    Recreated product mock-ups and monospace code text keep their own sizes.
+  */
+  --h1-size: 56px;      --h1-line: 64px;      --h1-weight: 600;      --h1-tracking: -0.05em;
+  --h2-size: 40px;      --h2-line: 44px;      --h2-weight: 600;      --h2-tracking: -0.04em;
+  --h3-size: 32px;      --h3-line: 40px;      --h3-weight: 500;      --h3-tracking: -0.02em;
+  --h4-size: 24px;      --h4-line: 32px;      --h4-weight: 600;      --h4-tracking: -0.02em;
+  --h5-size: 20px;      --h5-line: 28px;      --h5-weight: 600;      --h5-tracking: -0.02em;
+  --h6-size: 18px;      --h6-line: 26px;      --h6-weight: 600;      --h6-tracking: 0em;
+  --quote-size: 28px;   --quote-line: 39px;   --quote-weight: 400;   --quote-tracking: -0.04em;
+  --lead-size: 20px;    --lead-line: 28px;    --lead-weight: 400;    --lead-tracking: -0.02em;
+  --subtitle-size: 16px; --subtitle-line: 26px; --subtitle-weight: 600; --subtitle-tracking: 0em;
+  --b1-size: 16px;      --b1-line: 26px;      --b1-weight: 400;      --b1-tracking: 0em;
+  --b2-size: 14px;      --b2-line: 20px;      --b2-weight: 400;      --b2-tracking: 0em;
+  --label-size: 14px;   --label-line: 20px;   --label-weight: 500;   --label-tracking: 0em;
+  --b3-size: 12px;      --b3-line: 16px;      --b3-weight: 400;      --b3-tracking: 0em;
+  --b4-size: 11px;      --b4-line: 16px;      --b4-weight: 400;      --b4-tracking: 0em;
+  --overline-size: 12px; --overline-line: 16px; --overline-weight: 600; --overline-tracking: 0.05em;
+  --micro-size: 10px;   --micro-line: 14px;   --micro-weight: 400;   --micro-tracking: 0em;
 
   --space-xs: 0.5rem;
   --space-sm: 0.75rem;
@@ -97,6 +117,97 @@
   --space-xl: 4rem;
 
   --content-width: 40rem;
+}
+
+@media (max-width: 809px) {
+  :root {
+    --h1-size: 36px; --h1-line: 42px; --h1-tracking: -0.05em;
+    --h2-size: 32px; --h2-line: 40px; --h2-tracking: -0.02em;
+  }
+}
+
+/*
+  Colour tokens for the landing page, case studies and components. Each keeps the colour it had before;
+  the dark block below holds the ones that change in dark mode. Theme-wide colours stay in --theme-*.
+*/
+:root {
+  --landing-hero-current-badge-now-bg: #ffffff;
+  --landing-hero-current-badge-now-ink: #003087;
+  --landing-hero-current-badge-past-bg: #b3c4fb;
+  --landing-hero-current-badge-past-ink: #22337a;
+  --landing-project-card-surface-media-dark-bg: #050119;
+  --landing-project-card-label-display-ink: #fff;
+  --landing-project-card-label-display-on-light-ink: #1a1a1a;
+  --landing-project-card-summary-ink: #9a9a9a;
+  --landing-project-card-icon-on-media-ink: #141414;
+  --landing-about-me-how-i-work-ink: #2a45c8;
+  --landing-about-me-photo-bg: #fff;
+  --landing-project-card-badge-ink: #3a3838;
+  --landing-badge-on-dark: rgb(255 255 255 / 0.12);
+  --landing-badge-on-dark-ink: #f1f1f4;
+  --landing-all-projects-card-action-ink: #2a50db;
+  --cs-kicker: #29de1f;
+  --cs-pain: #fc4e4e;
+  --cs-dark-stage-bg: #1f1e1e;
+  --cs-diagram-piece: #3d3b3b;
+  --cs-diagram-piece-ink: #e3e3e3;
+  --cs-diagram-white: #fff;
+  --cs-question-card-bg: #121212;
+  --cs-question-card-ink: #777;
+  --cs-diagram-cell-ink: #f0f0f0;
+  --cs-cell-blue-bg: #2141b5;
+  --cs-cell-purple-bg: #6f4bd1;
+  --cs-cell-label-bg: #361b80;
+  --cs-cell-green-bg: #1b8519;
+  --cs-diagram-text: #fcfcfc;
+  --cs-diagram-tool: #242424;
+  --cs-diagram-tool-ink: #dbdbdb;
+  --cs-diagram-white-ink: #fff;
+  --cs-diagram-row: #262626;
+  --cs-mvp-pills-bg: #333;
+  --cs-next-project-ink: #303030;
+  --cs-next-frame-bg: #111;
+  --cs-connected-ink: #9ba1a5;
+  --ask-backdrop: rgb(0 0 0 / 28%);
+  --ask-avatar-bg: #fff;
+  --ask-avatar-badge-border: #fff;
+  --ask-avatar-badge-ink: #000;
+  --ask-new-border: #4f4f4f;
+  --ask-dock-ink: #1d1d22;
+  --card-surface-dark: #1a1a1a;
+  --strategy-ink: #211b1c;
+  --strategy-option-ink: #6b6666;
+  --strategy-arrow-ink: #2b2525;
+  --glass-modules-filter-ink: #fff;
+  --hiw-cert-logo-tile-bg: #ffffff;
+  --hiw-cert-logo-tile-ink: #383737;
+  --music-card-spindle-bg: #f4f4f4;
+  --music-card-arm-head-bg: #e5484d;
+  --shipped-badge-ink: #121212;
+  --shipped-badge-on-media-ink: #fff;
+  --shipped-dot: #22c55e;
+  --card-label-ink: #2f2d2d;
+  --testimonial-avatar-bg: #d1e3ff;
+  --testimonial-avatar-face-bg: #fff;
+  --testimonial-name-ink: #444141;
+  --testimonial-role-ink: #767676;
+  --testimonial-quote-ink: #545454;
+  --work-experience-year-ink: #6e6d6d;
+  --work-scale-ink: rgba(18, 18, 18, 0.55);
+  --work-accent: #ea580c;
+  --work-experience-company-ink: #666;
+}
+
+html[data-theme="dark"] {
+  --landing-hero-current-badge-past-bg: #34417f;
+  --landing-hero-current-badge-past-ink: #dbe3ff;
+  --landing-project-card-label-display-on-light-ink: #fff;
+  --landing-about-me-how-i-work-ink: #cdb8fb;
+  --landing-all-projects-card-action-ink: #8aa4ff;
+  --ask-dock-ink: #f2f2f6;
+  --testimonial-avatar-bg: rgba(209, 227, 255, 0.35);
+  --work-scale-ink: rgba(255, 255, 255, 0.6);
+  --work-accent: #fb923c;
 }
 
 html[data-theme="dark"] {
@@ -184,13 +295,18 @@ html {
   transition: background-color var(--theme-duration) var(--theme-ease);
 }
 
+/* Nothing is bolder than Semibold: browser defaults make these 700. Zero specificity, so class rules still win. */
+:where(b, strong, th, h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+}
+
 body {
   margin: 0;
   background-color: var(--theme-page);
   color: var(--theme-text);
   font-family: var(--font-family);
-  font-size: var(--font-size);
-  line-height: var(--line-height);
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
   transition:
     background-color var(--theme-duration) var(--theme-ease),
     color var(--theme-duration) var(--theme-ease);

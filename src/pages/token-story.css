@@ -25,9 +25,10 @@
 
 .cs-system .ts-label {
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .ts-head .fx-play {
@@ -88,9 +89,10 @@
 .ts-layer {
   margin-bottom: 12px;
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .ts-token {
@@ -120,8 +122,10 @@
 
 .ts-path {
   color: var(--fx-ink);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
   white-space: nowrap;
 }
 
@@ -129,8 +133,10 @@
 .ts-override,
 .ts-tag {
   color: var(--fx-ink-3);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .ts-ref {
@@ -146,15 +152,19 @@
 
 .ts-hex {
   color: var(--fx-ink);
-  font-size: 15px;
-  line-height: 23px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
 }
 
 .ts-hex-owner {
   overflow: hidden;
   color: var(--fx-ink-3);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -163,9 +173,10 @@
   margin-top: auto;
   padding-top: 12px;
   color: var(--fx-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 23px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
+  line-height: var(--subtitle-line);
   text-wrap: pretty;
 }
 
@@ -189,12 +200,14 @@
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: 999px;
   background: var(--ts-brand);
   color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--overline-size);
+  line-height: var(--overline-line);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
   white-space: nowrap;
   transition: background-color 400ms ease-in-out;
 }
@@ -263,9 +276,10 @@
 
 .ts-word {
   color: var(--fx-ink-3);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   white-space: nowrap;
 }
 
@@ -281,8 +295,10 @@
 .ts-caption-text {
   max-width: 60ch;
   color: var(--fx-ink-2);
-  font-size: 15px;
-  line-height: 23px;
+  font-size: var(--b1-size);
+  line-height: var(--b1-line);
+  font-weight: var(--b1-weight);
+  letter-spacing: var(--b1-tracking);
   text-wrap: balance;
   animation: sf-caption-in 200ms cubic-bezier(0.19, 1, 0.22, 1) both;
 }
@@ -302,9 +318,10 @@
 
 .ts-foot-label {
   color: var(--fx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .ts-segment {
@@ -325,8 +342,10 @@
   background: transparent;
   color: var(--fx-ink-2);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
   transition: color 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms cubic-bezier(0.2, 0, 0, 1);
 }

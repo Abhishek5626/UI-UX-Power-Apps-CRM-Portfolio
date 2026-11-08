@@ -54,7 +54,7 @@ html[data-theme="dark"]
     .testimonial-card
   ) {
   border-color: transparent;
-  background: #1a1a1a;
+  background: var(--card-surface-dark);
 }
 
 html[data-theme="dark"]
@@ -76,7 +76,7 @@ html[data-theme="dark"]
     .work-experience-surface,
     .testimonial-surface
   ) {
-  background-color: #1a1a1a;
+  background-color: var(--card-surface-dark);
 }
 
 /* Glow and contours, behind each charcoal card's content. */

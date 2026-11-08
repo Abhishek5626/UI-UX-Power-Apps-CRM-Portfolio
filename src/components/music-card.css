@@ -138,7 +138,7 @@ html[data-theme="dark"] .music-card-deck {
   width: 4%;
   height: 4%;
   border-radius: 50%;
-  background: #f4f4f4;
+  background: var(--music-card-spindle-bg);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
   translate: -50% -50%;
 }
@@ -197,7 +197,7 @@ html[data-theme="dark"] .music-card-deck {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #e5484d;
+  background: var(--music-card-arm-head-bg);
   translate: -50% 0;
 }
 
@@ -243,10 +243,10 @@ html[data-theme="dark"] .music-card-deck {
   margin: 0;
   color: var(--mc-text);
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 17px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   white-space: nowrap;
 }
 
@@ -259,23 +259,25 @@ html[data-theme="dark"] .music-card-deck {
   margin: 0;
   overflow: hidden;
   font-family: var(--font-family);
-  letter-spacing: -0.03em;
-  line-height: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .music-card-title {
   color: var(--mc-text);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--subtitle-size);
+  line-height: var(--subtitle-line);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
 }
 
 .music-card-artist {
   margin-top: 2px;
   color: var(--mc-soft);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
 }
 
 .music-card-progress {
@@ -288,9 +290,11 @@ html[data-theme="dark"] .music-card-deck {
   flex: none;
   color: var(--mc-soft);
   font-family: var(--font-family);
-  font-size: 11px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--b3-tracking);
 }
 
 .music-card-controls {
@@ -423,8 +427,10 @@ html .music-card .music-card-play {
   margin: 0;
   color: var(--mc-soft);
   font-family: var(--font-family);
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .music-card-error a {

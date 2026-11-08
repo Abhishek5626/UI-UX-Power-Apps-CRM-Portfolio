@@ -32,7 +32,6 @@
   transform-origin: 0 0;
   color: color-mix(in srgb, #3a3b3e, #e4e5e7 var(--qd-m));
   font-family: Inter, sans-serif;
-  letter-spacing: -0.02em;
   --qd-m: calc(var(--qd-dark) * 100%);
   background: color-mix(in srgb, #f8f8f8, #0e0f11 var(--qd-m));
   animation:
@@ -188,9 +187,10 @@
 
 .qd-prompt {
   color: color-mix(in srgb, #4175d2, #7ea6ff var(--qd-m));
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   white-space: nowrap;
 }
 
@@ -229,16 +229,19 @@
 .qd-agent-text b,
 .qd-review-body b {
   color: color-mix(in srgb, #000, #f2f2f2 var(--qd-m));
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .qd-agent-text small {
   overflow: hidden;
   color: color-mix(in srgb, #959595, #8d9096 var(--qd-m));
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
   text-overflow: ellipsis;
 }
 
@@ -271,8 +274,10 @@
   border-radius: 4px 4px 0 0;
   background: color-mix(in srgb, #fff, #17181b var(--qd-m));
   color: color-mix(in srgb, #575757, #b9bbbf var(--qd-m));
-  font-size: 12px;
-  line-height: 20px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 .qd-tabs img {
@@ -302,9 +307,10 @@
 
 .qd-stage h3 {
   color: color-mix(in srgb, #4d4d4d, #ececec var(--qd-m));
-  font-size: 42px;
-  font-weight: 500;
-  line-height: 52px;
+  font-size: var(--h2-size);
+  font-weight: var(--h2-weight);
+  letter-spacing: var(--h2-tracking);
+  line-height: var(--h2-line);
   text-align: center;
 }
 
@@ -331,9 +337,10 @@
   display: flex;
   gap: 8px;
   color: color-mix(in srgb, #767575, #9a9ca1 var(--qd-m));
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .qd-input > p img {
@@ -364,9 +371,10 @@
   padding: 4px 8px;
   border: 1px solid color-mix(in srgb, rgb(21 22 23 / 22%), rgb(255 255 255 / 16%) var(--qd-m));
   border-radius: 6px;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: var(--micro-size);
+  font-weight: var(--micro-weight);
+  letter-spacing: var(--micro-tracking);
+  line-height: var(--micro-line);
 }
 
 .qd-chips img {
@@ -397,9 +405,10 @@
   border-radius: 8px;
   background: color-mix(in srgb, #fff, #17181b var(--qd-m));
   box-shadow: 0 0 11px rgb(0 0 0 / 4%);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .qd-card img {
@@ -426,8 +435,10 @@
 .qd-review-body small {
   margin-top: -6px;
   color: color-mix(in srgb, #959595, #8d9096 var(--qd-m));
-  font-size: 12px;
-  line-height: 22px;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: var(--b3-weight);
+  letter-spacing: var(--b3-tracking);
 }
 
 /* Cursor, with a ring at its tip for each click */

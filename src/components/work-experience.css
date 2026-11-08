@@ -59,23 +59,23 @@ html[data-theme='dark'] .work-experience-surface::before {
 
 .work-experience-label {
   margin: 0;
-  color: #2f2d2d;
+  color: var(--card-label-ink);
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 17px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .work-experience-year {
   margin-left: auto;
-  color: #6e6d6d;
+  color: var(--work-experience-year-ink);
   font-family: var(--font-family);
-  font-size: 12px;
-  font-weight: 400;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  line-height: 15px;
+  letter-spacing: var(--b3-tracking);
+  line-height: var(--b3-line);
 }
 
 .work-experience-reset {
@@ -101,9 +101,10 @@ html[data-theme='dark'] .work-experience-surface::before {
 .work-experience-scale {
   position: relative;
   flex: none;
-  height: 40px;
+  /* 16px of year numbers over 40px of notches. */
+  height: 56px;
   overflow: hidden;
-  color: rgba(18, 18, 18, 0.55);
+  color: var(--work-scale-ink);
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
@@ -133,16 +134,47 @@ html[data-theme='dark'] .work-experience-surface::before {
 }
 
 .work-experience-notch {
+  position: relative;
   flex: none;
   width: 3px;
-  height: 40px;
+  height: 100%;
   margin: 0 5px;
+}
+
+.work-experience-tick {
+  position: absolute;
+  inset: auto 0 0;
+  height: 40px;
   border-radius: 2px;
   background: currentColor;
 }
 
-.work-experience-notch.is-center {
-  background: #ea580c;
+.work-experience-notch.is-center .work-experience-tick {
+  background: var(--work-accent);
+}
+
+/* Years still to come: same notches, lighter, like the ruler continuing past today. */
+.work-experience-notch.is-future .work-experience-tick {
+  background: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+/* The year count over each whole year: accent up to today, grey after. */
+.work-experience-tick-year {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--work-accent);
+  font-family: var(--font-family);
+  font-size: var(--overline-size);
+  line-height: var(--overline-line);
+  font-weight: var(--overline-weight);
+  letter-spacing: var(--overline-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-experience-notch.is-future .work-experience-tick-year {
+  color: currentColor;
 }
 
 .work-experience-footer {
@@ -176,12 +208,12 @@ html[data-theme='dark'] .work-experience-surface::before {
 .work-experience-company {
   margin: 0;
   overflow: hidden;
-  color: #666;
+  color: var(--work-experience-company-ink);
   font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 17px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -191,12 +223,12 @@ html[data-theme='dark'] .work-experience-surface::before {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  color: #2f2d2d;
+  color: var(--card-label-ink);
   font-family: var(--font-family);
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 20px;
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  letter-spacing: var(--h6-tracking);
+  line-height: var(--h6-line);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -210,7 +242,7 @@ html[data-theme='dark'] .work-experience-surface::before {
   width: 56px;
   height: 56px;
   place-items: center;
-  color: rgba(18, 18, 18, 0.55);
+  color: var(--work-scale-ink);
 }
 
 .work-experience-ring svg {
@@ -230,7 +262,7 @@ html[data-theme='dark'] .work-experience-surface::before {
 
 .work-experience-ring-value {
   fill: none;
-  stroke: #ea580c;
+  stroke: var(--work-accent);
   stroke-width: 4;
   stroke-linecap: round;
   stroke-dasharray: 1 0;
@@ -244,22 +276,24 @@ html[data-theme='dark'] .work-experience-surface::before {
   display: flex;
   align-items: baseline;
   gap: 1px;
-  color: #ea580c;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  color: var(--work-accent);
 }
 
 .work-experience-amount {
   font-family: var(--font-family);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--subtitle-size);
+  line-height: var(--subtitle-line);
+  font-weight: var(--subtitle-weight);
+  letter-spacing: var(--subtitle-tracking);
   font-variant-numeric: tabular-nums;
 }
 
 .work-experience-unit {
   font-family: var(--font-family);
-  font-size: 10px;
-  font-weight: 500;
+  font-size: var(--micro-size);
+  line-height: var(--micro-line);
+  font-weight: var(--micro-weight);
+  letter-spacing: var(--micro-tracking);
   opacity: 0.8;
 }
 
@@ -273,27 +307,26 @@ html[data-theme='dark'] .work-experience-year {
   color: var(--theme-text-muted);
 }
 
-html[data-theme='dark'] .work-experience-total {
-  color: #fb923c;
-}
-
 html[data-theme='dark'] .work-experience-scale,
 html[data-theme='dark'] .work-experience-ring {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-html[data-theme='dark'] .work-experience-notch.is-center {
-  background: #fb923c;
-}
-
-html[data-theme='dark'] .work-experience-ring-value {
-  stroke: #fb923c;
+  color: var(--work-scale-ink);
 }
 
 @media (max-width: 760px) {
+  /* The phone card is a fixed 191px: the numbers take their 16px from the notches, so the scale stays 40px. */
+  .work-experience-scale {
+    height: 40px;
+  }
+
+  .work-experience-tick {
+    height: 24px;
+  }
+
   .work-experience-role {
-    font-size: 16px;
-    line-height: 19px;
+    font-size: var(--b1-size);
+    line-height: var(--b1-line);
+    font-weight: var(--b1-weight);
+    letter-spacing: var(--b1-tracking);
   }
 }
 

@@ -36,7 +36,7 @@ html[data-theme="dark"] .cs-system {
 .q-bento {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
 }
 
 .q-metric,
@@ -55,15 +55,17 @@ html[data-theme="dark"] .cs-system {
 
 .cs-system .cs-content .q-metric strong {
   font-family: var(--font-family);
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 34px;
-  letter-spacing: -0.3px;
+  font-size: var(--quote-size);
+  font-weight: var(--quote-weight);
+  line-height: var(--quote-line);
+  letter-spacing: var(--quote-tracking);
 }
 
 .q-metric span {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .q-bento-image {
@@ -127,7 +129,9 @@ html[data-theme="dark"] .cs-system {
   }
 
   .cs-system .cs-content .q-metric strong {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: var(--h4-size);
+    line-height: var(--h4-line);
+    font-weight: var(--h4-weight);
+    letter-spacing: var(--h4-tracking);
   }
 }

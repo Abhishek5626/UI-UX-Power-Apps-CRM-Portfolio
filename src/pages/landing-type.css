@@ -15,102 +15,109 @@ html .ask-panel * {
 .project-fisheye-field .hero-role-engineer,
 .project-fisheye-field .project-card-statement {
   font-family: var(--font-family);
-  font-size: 56px;
-  font-weight: 600;
-  letter-spacing: -2.2px;
-}
-
-.project-fisheye-field .hero-headline,
-.project-fisheye-field .project-card-statement {
-  line-height: 61.6px;
+  font-size: var(--h1-size);
+  line-height: var(--h1-line);
+  font-weight: var(--h1-weight);
+  letter-spacing: var(--h1-tracking);
 }
 
 /* Statement cards (Building in Code, Designing AI Product, Storytelling + Play): the section heading size. */
 .project-fisheye-field .project-card-statement {
-  font-size: 32px;
-  font-weight: 500;
-  line-height: 40px;
-  letter-spacing: -0.64px;
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
+  line-height: var(--h3-line);
+  letter-spacing: var(--h3-tracking);
 }
 
 .project-fisheye-field .hero-role-design {
   font-family: var(--font-family);
-  font-size: 56px;
+  font-size: var(--h1-size);
+  line-height: var(--h1-line);
   font-style: italic;
-  font-weight: 600;
-  letter-spacing: -2.2px;
+  font-weight: var(--h1-weight);
+  letter-spacing: var(--h1-tracking);
 }
 
 .project-fisheye-field .project-card-title {
   font-family: var(--font-family);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 28px;
-  letter-spacing: -0.4px;
+  font-size: var(--h5-size);
+  font-weight: var(--h5-weight);
+  line-height: var(--h5-line);
+  letter-spacing: var(--h5-tracking);
 }
 
 .project-fisheye-field .hero-summary {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 /* These two sit in fixed-height cards, so they stay a step smaller than body text. */
 .project-fisheye-field .strategy-detail-copy {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .project-fisheye-field .testimonial-surface p {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .project-fisheye-field .strategy-option {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .project-fisheye-field :is(.design-strategy-title, .project-card-label, .work-experience-label, .music-card-label, .testimonial-label) {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--label-line);
 }
 
 .project-fisheye-field :is(.work-experience-role, .music-card-title, .testimonial-name) {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 20px;
-  letter-spacing: -0.16px;
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  line-height: var(--subtitle-line);
+  letter-spacing: var(--subtitle-tracking);
 }
 
 .project-fisheye-field :is(.work-experience-year, .music-card-artist, .testimonial-role, .project-card-summary, .about-me-how-i-work) {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--b2-size);
+  line-height: var(--b2-line);
+  font-weight: var(--b2-weight);
+  letter-spacing: var(--b2-tracking);
 }
 
 .project-fisheye-field .shipped-badge {
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-  letter-spacing: 0.3px;
+  font-size: var(--b3-size);
+  font-weight: var(--b3-weight);
+  line-height: var(--b3-line);
+  letter-spacing: var(--b3-tracking);
 }
 
 /* The hero card has a fixed size, so 56px won't fit; same weight and -0.04em tracking, one step down. */
 @media (min-width: 761px) {
   .project-fisheye-field :is(.hero-headline, .hero-role-engineer, .hero-role-design) {
-    font-size: 40px;
-    letter-spacing: -1.6px;
-  }
-
-  .project-fisheye-field .hero-headline {
-    line-height: 44px;
+    font-size: var(--h2-size);
+    line-height: var(--h2-line);
+    font-weight: var(--h2-weight);
+    letter-spacing: var(--h2-tracking);
   }
 }
 
 @media (max-width: 760px) {
   .project-fisheye-field :is(.hero-headline, .hero-role-engineer, .hero-role-design, .project-card-statement) {
-    font-size: 32px;
-    line-height: 40px;
-    letter-spacing: -0.64px;
+    font-size: var(--h3-size);
+    line-height: var(--h3-line);
+    font-weight: var(--h3-weight);
+    letter-spacing: var(--h3-tracking);
   }
 }

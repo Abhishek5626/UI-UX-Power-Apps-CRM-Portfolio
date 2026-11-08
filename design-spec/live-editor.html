@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Live Website Editor</title>
+<style>
+  :root { --bg: #f4f3f0; --card: #fff; --edge: #ececec; --muted: #8a867f; --ink: #121212; --accent: #0e6fff; --warn: #b25e00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 60px; background: var(--bg); color: var(--ink); font: 14px/20px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; }
+  .lede { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 18px; max-width: 760px; }
+  header { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  button, select { font: 600 12px/18px system-ui, sans-serif; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--edge); background: var(--card); color: var(--ink); cursor: pointer; }
+  button[aria-pressed=true], button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .bar .hits { font-size: 12px; color: var(--muted); }
+  .work { display: grid; grid-template-columns: 340px minmax(0, 1fr) 280px; gap: 12px; align-items: start; }
+  .work.is-wide { grid-template-columns: minmax(0, 1fr) 280px; }
+  .work.is-wide > .tokens { display: none; }
+  .panel { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 14px; }
+  .tokens { max-height: calc(100vh - 120px); overflow: auto; position: sticky; top: 12px; display: grid; gap: 4px; }
+  .tokens h2 { margin: 10px 0 4px; font-size: 11px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .tok-row { display: grid; gap: 6px; padding: 8px; border-radius: 10px; cursor: pointer; }
+  .tok-row:hover { background: #f7f7f5; }
+  .tok-row.is-picked { background: #eef5ff; }
+  .tok-row b { font-size: 13px; }
+  .tok-row .sample { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); }
+  .fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .fields label, .inspector label { display: grid; gap: 3px; color: var(--muted); font-size: 11px; line-height: 14px; }
+  input, .inspector select { width: 100%; font: 500 12px/16px system-ui, sans-serif; padding: 5px 6px; border: 1px solid var(--edge); border-radius: 7px; background: #faf9f7; color: var(--ink); }
+  input.changed, select.changed { border-color: var(--accent); background: #eaf2ff; }
+  .colour-row { display: grid; grid-template-columns: 28px 1fr; gap: 6px; align-items: center; padding: 4px 8px; }
+  .colour-row code { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  input[type=color] { padding: 1px; height: 26px; }
+  .stage { position: relative; overflow: hidden; border: 1px solid var(--edge); border-radius: 16px; background: #fff; }
+  .stage iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+  .note { padding: 24px; color: var(--muted); }
+  .inspector { position: sticky; top: 12px; display: grid; gap: 12px; font-size: 12px; line-height: 16px; max-height: calc(100vh - 120px); overflow: auto; }
+  .inspector .el { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+  .inspector .el q { display: block; margin-top: 4px; font-family: system-ui, sans-serif; color: var(--ink); }
+  .inspector .tok { font-size: 18px; line-height: 22px; font-weight: 600; }
+  .inspector .tok small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .inspector .props { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .inspector .hint { margin: 0; color: var(--muted); }
+  .inspector .warn { margin: 0; color: var(--warn); }
+  .inspector .section { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--edge); }
+  .inspector .sec-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: var(--ink); }
+  .inspector .sec-head button { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+  .inspector code { font-size: 11px; color: var(--accent); }
+  .inspector small { font-size: 10px; }
+  .inspector .color { display: grid; grid-template-columns: 36px 1fr; gap: 6px; }
+  .inspector .sides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .inspector .sides input { text-align: center; padding: 5px 2px; }
+  .inspector .space-row { padding: 6px; margin: 0 -6px; border-radius: 8px; color: var(--ink); font-weight: 500; }
+  .inspector .space-row:hover { background: #f5eefe; }
+  @media (max-width: 1100px) { .work, .work.is-wide { grid-template-columns: 1fr; } .tokens, .inspector { position: static; max-height: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Live Website Editor</h1>
+    <p class="lede">Click any text in the preview to see its type and colour tokens, then change them. Edits show on the real site right away and change every element that uses the same token. Press “Copy changes” and paste the result to Claude to save them into the code.</p>
+  </div>
+  <button type="button" class="primary" id="copy">Copy changes</button>
+</header>
+<div class="bar">
+  <button type="button" id="wide" aria-pressed="false">Hide token list</button>
+  <button type="button" data-mode="desktop" aria-pressed="true">Desktop</button>
+  <button type="button" data-mode="mobile" aria-pressed="false">Mobile</button>
+  <button type="button" id="theme" hidden aria-pressed="false">Dark mode</button>
+  <select id="page" aria-label="Page to preview"></select>
+  <button type="button" id="select" aria-pressed="true">Select text</button>
+  <button type="button" id="next">Next match</button>
+  <span class="hits" id="hits"></span>
+</div>
+<div class="work">
+  <aside class="panel tokens" id="tokens"><p class="hint">Loading the site…</p></aside>
+  <div class="stage" id="stage"></div>
+  <aside class="panel inspector" id="inspector"><p class="hint">Click any text in the preview to see and change its type, colour and spacing.</p></aside>
+</div>
+<script>
+  // ---------- setup ----------
+  let config = { pages: [{ label: 'Home', path: '/' }], widths: { desktop: [1440, 1000], mobile: [393, 852] }, dark: null, settleMs: 1200 };
+  let mode = 'desktop', theme = 'light', frame = null, typeTokens = [], colourVars = [], picked = null, hits = [], hitIndex = 0;
+  let selecting = true, selected = null, selectedTokens = {};
+  // Edits: type tokens per width, colour tokens per theme, CSS rules per width. "base" keeps the site's own value.
+  const typeEdits = { desktop: {}, mobile: {} }, colourEdits = { light: {}, dark: {} }, ruleEdits = { desktop: {}, mobile: {} };
+  const typeBase = { desktop: {}, mobile: {} }, colourBase = { light: {}, dark: {} }, ruleBase = { desktop: {}, mobile: {} };
+  const FIELDS = [['size', 'Size', 'px'], ['line', 'Line', 'px'], ['weight', 'Weight', ''], ['tracking', 'Spacing', '%']];
+  const SIDES = ['top', 'right', 'bottom', 'left'];
+  const $ = (id) => document.getElementById(id);
+  const doc = () => frame?.contentDocument, win = () => frame?.contentWindow;
+
+  // ---------- reading the site's tokens ----------
+  function walkRules(fn) {
+    const walk = (rules) => { for (const r of rules) { if (r.cssRules) walk(r.cssRules); if (r.style) fn(r); } };
+    for (const s of doc().styleSheets) try { walk(s.cssRules); } catch {}
+  }
+  function discover() {
+    const type = new Map(), colours = new Set();
+    const NOT_COLOUR = /size|line|weight|tracking|duration|ease|blur|gap|gutter|width|radius|shadow|font|space|height|delay|scale|opacity|offset|inset|angle|columns|rows|z-index/;
+    walkRules((r) => { for (const prop of r.style) {
+      if (!prop.startsWith('--')) continue;
+      const m = prop.match(/^--(.+)-(size|line|weight|tracking)$/);
+      if (m) { if (!type.has(m[1])) type.set(m[1], new Set()); type.get(m[1]).add(m[2]); continue; }
+      const v = r.style.getPropertyValue(prop).trim();
+      if (!NOT_COLOUR.test(prop) && /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|color-mix\(|^(white|black|transparent)$/i.test(v)) colours.add(prop);
+    } });
+    // A type token has a size plus a line height or weight; a lone --x-size is something else (an icon, a control).
+    typeTokens = [...type].filter(([, parts]) => parts.has('size') && (parts.has('line') || parts.has('weight'))).map(([name]) => name);
+    colourVars = [...colours];
+  }
+  // Display units: px numbers for size and line height, % for letter spacing (em × 100, or px ÷ size).
+  function readType(name) {
+    const cs = win().getComputedStyle(doc().documentElement), get = (p) => cs.getPropertyValue(`--${name}-${p}`).trim();
+    const size = parseFloat(get('size')), line = get('line'), tracking = get('tracking');
+    return {
+      size: String(size),
+      line: /px$/.test(line) ? String(parseFloat(line)) : line,
+      weight: get('weight'),
+      tracking: /em$/.test(tracking) ? String(+(parseFloat(tracking) * 100).toFixed(2)) : /px$/.test(tracking) ? String(+(parseFloat(tracking) / size * 100).toFixed(2)) : tracking,
+    };
+  }
+  const toCss = (field, v) => field === 'size' ? v + 'px' : field === 'line' ? (/^-?[\d.]+$/.test(v) ? v + 'px' : v) : field === 'tracking' ? (/^-?[\d.]+$/.test(v) ? v / 100 + 'em' : v) : v;
+  const current = (name) => ({ ...typeBase[mode][name], ...typeEdits[mode][name] });
+  function readColour(v) {
+    const cs = win().getComputedStyle(doc().documentElement).getPropertyValue(v).trim();
+    if (cs) return cs;
+    let raw = ''; walkRules((r) => { if (!raw && r.style.getPropertyValue(v)) raw = r.style.getPropertyValue(v).trim(); }); return raw;
+  }
+  const hex = (c) => { const m = String(c).match(/[\d.]+/g); if (/^#[0-9a-f]{6}$/i.test(c)) return c; if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + [...c.slice(1)].map((x) => x + x).join(''); return m && /rgb/.test(c) ? '#' + m.slice(0, 3).map((n) => Math.round(+n).toString(16).padStart(2, '0')).join('') : '#000000'; };
+
+  // ---------- applying edits to the preview ----------
+  function push() {
+    const d = doc(); if (!d?.documentElement) return;
+    const s = d.documentElement.style;
+    for (const name of typeTokens) for (const [f] of FIELDS) s.removeProperty(`--${name}-${f}`);
+    for (const [name, fields] of Object.entries(typeEdits[mode])) for (const [f, v] of Object.entries(fields)) s.setProperty(`--${name}-${f}`, toCss(f, v));
+    let tag = d.getElementById('lwe-edits');
+    if (!tag) { tag = d.createElement('style'); tag.id = 'lwe-edits'; d.head.append(tag); }
+    const colours = Object.entries(colourEdits[theme]).map(([v, c]) => `${v}: ${c} !important;`).join(' ');
+    tag.textContent = (colours ? `* { ${colours} }\n` : '') + Object.entries(ruleEdits[mode]).map(([sel, props]) => `${sel} { ${Object.entries(props).map(([p, v]) => `${p}: ${v} !important;`).join(' ')} }`).join('\n');
+  }
+  // Which token sets each property of an element? Give every token variable a unique value for a moment and read it back.
+  const SENTINEL = { size: ['fontSize', 200, 'px'], line: ['lineHeight', 400, 'px'], weight: ['fontWeight', 101, ''], tracking: ['letterSpacing', 50, 'px'] };
+  function typeTokensOf(els, parts = Object.keys(SENTINEL)) {
+    const s = doc().documentElement.style, out = els.map(() => ({}));
+    for (const part of parts) {
+      const [prop, base, unit] = SENTINEL[part];
+      typeTokens.forEach((name, i) => s.setProperty(`--${name}-${part}`, base + i + unit));
+      els.forEach((e, j) => { out[j][part] = typeTokens[Math.round(parseFloat(win().getComputedStyle(e)[prop])) - base] ?? null; });
+    }
+    push();
+    return out;
+  }
+  function colourTokenOf(el, prop) {
+    const d = doc(), probe = d.createElement('style'), names = colourVars.slice(0, 255 * 255);
+    probe.textContent = `* { ${names.map((n, i) => `${n}: rgb(1, ${1 + Math.floor(i / 256)}, ${i % 256}) !important;`).join(' ')} }`;
+    d.head.append(probe);
+    const m = win().getComputedStyle(el)[prop].match(/^rgb\(1, (\d+), (\d+)\)$/);
+    probe.remove();
+    return m ? names[(m[1] - 1) * 256 + +m[2]] : null;
+  }
+
+  // ---------- token list ----------
+  function renderTokens() {
+    const box = $('tokens');
+    if (!typeTokens.length && !colourVars.length) { box.innerHTML = '<p class="hint">No tokens found on this page. Run the Live Website Editor skill to create them.</p>'; return; }
+    box.innerHTML = `<h2>Type · ${mode}</h2>` + typeTokens.map((name) => {
+      const v = current(name);
+      return `<div class="tok-row${picked === name ? ' is-picked' : ''}" data-token="${name}"><b>${name}</b>
+        <div class="sample" style="font-size:${toCss('size', v.size)};line-height:${toCss('line', v.line)};font-weight:${v.weight};letter-spacing:${toCss('tracking', v.tracking)}">The quick brown fox</div>
+        <div class="fields">${FIELDS.map(([f, label, unit]) => `<label>${label}${unit ? ' ' + unit : ''}<input data-type="${name}" data-f="${f}" value="${v[f] ?? ''}" class="${typeEdits[mode][name]?.[f] !== undefined ? 'changed' : ''}"></label>`).join('')}</div></div>`;
+    }).join('') + `<h2>Colours · ${theme}</h2>` + colourVars.map((v) => {
+      const c = colourEdits[theme][v] ?? colourBase[theme][v] ?? '';
+      return `<div class="colour-row"><input type="color" data-colour="${v}" value="${hex(c)}"><code title="${v}: ${c}">${v}</code></div>`;
+    }).join('');
+    box.querySelectorAll('.tok-row').forEach((r) => r.addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') pick(r.dataset.token, true); }));
+    box.querySelectorAll('[data-type]').forEach((i) => i.addEventListener('input', () => setType(i.dataset.type, i.dataset.f, i.value.trim(), i)));
+    box.querySelectorAll('[data-colour]').forEach((i) => i.addEventListener('input', () => setColour(i.dataset.colour, i.value)));
+  }
+  function setType(name, f, value, input) {
+    if (!value) return;
+    (typeEdits[mode][name] ||= {})[f] = value;
+    if (value === typeBase[mode][name]?.[f]) delete typeEdits[mode][name][f];
+    input?.classList.toggle('changed', value !== typeBase[mode][name]?.[f]);
+    push();
+    const row = document.querySelector(`.tok-row[data-token="${name}"] .sample`), v = current(name);
+    if (row) Object.assign(row.style, { fontSize: toCss('size', v.size), lineHeight: toCss('line', v.line), fontWeight: v.weight, letterSpacing: toCss('tracking', v.tracking) });
+    clearTimeout(setType.t); setType.t = setTimeout(() => mark(false), 150);
+  }
+  function setColour(v, value) {
+    if (!(v in colourBase[theme])) colourBase[theme][v] = readColour(v);
+    colourEdits[theme][v] = value; push();
+  }
+
+  // ---------- finding a token on the page ----------
+  function textEl(e) { for (; e && e.nodeType === 1; e = e.parentElement) if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return e; return null; }
+  function mark(scroll) {
+    const d = doc(); if (!d?.body) return;
+    d.querySelectorAll('[data-lwe-hit]').forEach((e) => e.removeAttribute('data-lwe-hit'));
+    hits = [];
+    if (picked) {
+      const els = [...d.body.querySelectorAll('*')].filter((e) => { if (textEl(e) !== e) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; });
+      typeTokensOf(els, ['size']).forEach((t, i) => { if (t.size === picked) { els[i].setAttribute('data-lwe-hit', ''); hits.push(els[i]); } });
+    }
+    $('hits').textContent = picked ? `${hits.length} element${hits.length === 1 ? '' : 's'} use${hits.length === 1 ? 's' : ''} ${picked} here` : '';
+    const c = $('insp-count'); if (c) c.textContent = $('hits').textContent + '.';
+    if (scroll) { hitIndex = -1; next(); }
+  }
+  function next() {
+    if (!hits.length) return;
+    hits[hitIndex]?.setAttribute('data-lwe-hit', '');
+    hitIndex = (hitIndex + 1) % hits.length;
+    hits[hitIndex].setAttribute('data-lwe-hit', 'current');
+    const x = scrollX, y = scrollY; hits[hitIndex].scrollIntoView({ block: 'center', inline: 'center' }); scrollTo(x, y); // keep this page still
+  }
+  function pick(name, scroll) {
+    picked = name;
+    document.querySelectorAll('.tok-row').forEach((r) => r.classList.toggle('is-picked', r.dataset.token === name));
+    mark(scroll);
+  }
+
+  // ---------- inspector ----------
+  const own = (e) => (typeof e.className === 'string' ? e.className.split(/\s+/) : []).filter(Boolean);
+  function ruleSelector(el) {
+    const cls = own(el).find((c) => !c.startsWith('is-')) || own(el)[0];
+    if (cls) return '.' + CSS.escape(cls);
+    const p = el.parentElement, pc = p && (own(p).find((c) => !c.startsWith('is-')) || own(p)[0]);
+    return pc ? `.${CSS.escape(pc)} > ${el.tagName.toLowerCase()}` : el.tagName.toLowerCase();
+  }
+  function select(el) {
+    doc().querySelectorAll('[data-lwe-sel]').forEach((e) => e.removeAttribute('data-lwe-sel'));
+    selected = el; el.setAttribute('data-lwe-sel', '');
+    selectedTokens = textEl(el) === el ? typeTokensOf([el])[0] : {};
+    if (selectedTokens.size) pick(selectedTokens.size, false);
+    renderInspector();
+  }
+  function renderInspector() {
+    const box = $('inspector');
+    if (!selected?.isConnected) { box.innerHTML = '<p class="hint">Click any text in the preview to see and change its type, colour and spacing.</p>'; return; }
+    const cs = win().getComputedStyle(selected), sel = ruleSelector(selected);
+    let html = `<div class="el">${selected.tagName.toLowerCase()}${own(selected)[0] ? '.' + own(selected)[0] : ''}<q></q></div>`;
+    const name = selectedTokens.size;
+    if (textEl(selected) !== selected) html += '<p class="hint">A container: it holds other elements but no text of its own.</p>';
+    else if (!name) html += `<p class="warn">Not on the type scale (${cs.fontSize} / ${cs.lineHeight} · ${cs.fontWeight}). Its size is set directly in CSS.</p>`;
+    else {
+      const v = current(name), LABEL = { line: ['Line height', 'lineHeight'], weight: ['Weight', 'fontWeight'], tracking: ['Letter spacing', 'letterSpacing'] };
+      const mixed = ['line', 'weight', 'tracking'].filter((k) => selectedTokens[k] !== name).map((k) => `${LABEL[k][0]} here comes from ${selectedTokens[k] ? 'the ' + selectedTokens[k] + ' token' : 'a fixed CSS value (' + cs[LABEL[k][1]] + ')'}, so editing it below won't change this text.`);
+      html += `<div class="tok">${name}<small>type token · ${mode}</small></div>
+        <div class="props">
+          <label>Size px<input data-f="size" type="number" step="0.5" value="${v.size}"></label>
+          <label>Line height${/^-?[\d.]+$/.test(v.line) ? ' px' : ''}<input data-f="line" value="${v.line}"></label>
+          <label>Weight<select data-f="weight">${[100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => `<option${String(w) === String(v.weight) ? ' selected' : ''}>${w}</option>`).join('')}</select></label>
+          <label>Letter spacing %<input data-f="tracking" type="number" step="0.5" value="${v.tracking}"></label>
+        </div>
+        ${mixed.map((m) => `<p class="warn">${m}</p>`).join('')}
+        <p class="hint" id="insp-count"></p>
+        <p class="hint">Changes the ${name} token, so every element using it updates. ${mode === 'desktop' ? 'Mobile' : 'Desktop'} is separate: switch above to edit it.</p>`;
+    }
+    const colour = (prop, key, label) => {
+      const value = cs[key], token = colourVars.length ? colourTokenOf(selected, key) : null;
+      if (token) return `<label>${label} <small>token <code>${token}</code>, every use changes</small><span class="color"><input type="color" data-ctoken="${token}" value="${hex(colourEdits[theme][token] ?? value)}"><input data-ctoken-text="${token}" value="${colourEdits[theme][token] ?? value}"></span></label>`;
+      const none = /^rgba\(.*,\s*0\)$/.test(value);
+      return `<label>${label} <small>${none ? 'none set, add one on' : 'fixed colour on'} <code>${sel}</code>, not a token</small><span class="color"><input type="color" data-pick="${prop}" value="${hex(value)}"><input data-css="${prop}" value="${value}"></span></label>`;
+    };
+    const levels = spaceLevels(selected);
+    const levelRows = levels.map((l, i) => `<label class="space-row" data-level="${i}">${l.what}
+        <small>${l.source ? `${l.source.prop} on <code>${ruleSelector(l.source.el)}</code>` : 'set by the layout (alignment), not a gap or margin'}</small>
+        <input data-level-input="${i}" type="number" step="1" value="${l.dist}"${l.source ? '' : ' disabled'}></label>`).join('');
+    const sides = (p) => SIDES.map((s) => `<input data-css="${p}-${s}" title="${p} ${s}" value="${parseFloat(cs[p + s[0].toUpperCase() + s.slice(1)])}">`).join('');
+    const n = doc().querySelectorAll(sel).length;
+    html += `<div class="section"><div class="sec-head">Colour · ${theme}<button type="button" id="parent">Select parent</button></div>
+        ${colour('color', 'color', 'Text')}${colour('background-color', 'backgroundColor', 'Background')}</div>
+      <div class="section"><div class="sec-head">Space between, px</div>
+        <p class="hint">From this element outwards: the space to the next item at each level (block to block, card to card, section to section). Hover a row to see it; change the number to set the distance.</p>
+        ${levelRows || '<p class="hint">Nothing sits next to this element. Try Select parent.</p>'}
+        <label>Margin <small>top right bottom left, px</small><span class="sides">${sides('margin')}</span></label>
+        <label>Padding <small>top right bottom left, px</small><span class="sides">${sides('padding')}</span></label>
+        <p class="hint">Rule <code>${sel}</code> · ${mode} · ${n} element${n === 1 ? '' : 's'}. Orange = margin, green = padding.</p></div>`;
+    box.innerHTML = html;
+    box.querySelector('q').textContent = selected.textContent.trim().slice(0, 60);
+    // type fields edit the token
+    box.querySelectorAll('[data-f]').forEach((i) => i.addEventListener('input', () => {
+      setType(name, i.dataset.f, i.value.trim());
+      const listInput = document.querySelector(`[data-type="${name}"][data-f="${i.dataset.f}"]`); if (listInput) { listInput.value = i.value; listInput.classList.add('changed'); }
+    }));
+    // colour tokens
+    box.querySelectorAll('[data-ctoken]').forEach((i) => i.addEventListener('input', () => { box.querySelector(`[data-ctoken-text="${i.dataset.ctoken}"]`).value = i.value; setColour(i.dataset.ctoken, i.value); }));
+    box.querySelectorAll('[data-ctoken-text]').forEach((i) => i.addEventListener('input', () => { if (i.value.trim()) setColour(i.dataset.ctokenText, i.value.trim()); }));
+    // rule edits
+    const setRule = (el, prop, value) => {
+      const s = ruleSelector(el), c = win().getComputedStyle(el);
+      const base = (ruleBase[mode][s] ||= {}); if (!(prop in base)) base[prop] = c.getPropertyValue(prop);
+      (ruleEdits[mode][s] ||= {})[prop] = /^-?[\d.]+$/.test(value) ? value + 'px' : value;
+      push();
+    };
+    box.querySelectorAll('[data-css]').forEach((i) => i.addEventListener('input', () => { if (i.value.trim()) setRule(selected, i.dataset.css, i.value.trim()); }));
+    // Space between: the number is the distance you want; the source (gap or margin) moves by the difference.
+    box.querySelectorAll('[data-level-input]').forEach((i) => i.addEventListener('input', () => {
+      const l = levels[+i.dataset.levelInput], want = parseFloat(i.value);
+      if (!l.source || Number.isNaN(want)) return;
+      setRule(l.source.el, l.source.prop, String(Math.max(0, l.source.value + want - l.dist)));
+    }));
+    box.querySelectorAll('.space-row').forEach((r) => {
+      r.addEventListener('mouseenter', () => { spaceHover = levels[+r.dataset.level]; });
+      r.addEventListener('mouseleave', () => { spaceHover = null; });
+    });
+    box.querySelectorAll('[data-pick]').forEach((i) => i.addEventListener('input', () => { box.querySelector(`[data-css="${i.dataset.pick}"]`).value = i.value; setRule(selected, i.dataset.pick, i.value); }));
+    box.querySelector('#parent').addEventListener('click', () => { if (selected.parentElement && selected.parentElement !== doc().body) select(selected.parentElement); });
+    mark(false);
+  }
+
+  // ---------- space between ----------
+  // Walk up from the element. At each level, measure the distance to the next visible sibling and find what makes it:
+  // the container's gap (flex/grid) or a margin on one of the two. That covers text→text, block→block, card→card.
+  let spaceHover = null;
+  const label = (e) => { const c = own(e).find((x) => !x.startsWith('is-')) || own(e)[0]; return c ? '.' + c : e.tagName.toLowerCase(); };
+  function nextVisible(e) {
+    for (let s = e.nextElementSibling; s; s = s.nextElementSibling) {
+      const r = s.getBoundingClientRect(), c = win().getComputedStyle(s);
+      if (r.width > 0 && r.height > 0 && c.position !== 'absolute' && c.position !== 'fixed' && c.display !== 'none') return s;
+    }
+    return null;
+  }
+  function spaceLevels(el) {
+    const out = [], seen = new Set();
+    for (let e = el, depth = 0; e && e !== doc().body && e.parentElement && depth < 12 && out.length < 6; e = e.parentElement, depth++) {
+      const sib = nextVisible(e); if (!sib) continue;
+      const p = e.parentElement, pcs = win().getComputedStyle(p), a = e.getBoundingClientRect(), b = sib.getBoundingClientRect();
+      const across = b.left >= a.right - 1 && b.top < a.bottom; // the next item sits beside, not below
+      const dist = Math.round(across ? b.left - a.right : b.top - a.bottom);
+      const flow = /flex|grid/.test(pcs.display);
+      const gap = parseFloat(across ? pcs.columnGap : pcs.rowGap) || 0;
+      const ce = win().getComputedStyle(e), cs2 = win().getComputedStyle(sib);
+      const m1 = parseFloat(across ? ce.marginRight : ce.marginBottom) || 0, m2 = parseFloat(across ? cs2.marginLeft : cs2.marginTop) || 0;
+      let source = null;
+      if (flow && (gap > 0 || (!m1 && !m2))) source = { el: p, prop: across ? 'column-gap' : 'row-gap', value: gap };
+      else if (m1 || m2) source = m2 > m1 ? { el: sib, prop: across ? 'margin-left' : 'margin-top', value: m2 } : { el: e, prop: across ? 'margin-right' : 'margin-bottom', value: m1 };
+      else if (!flow) source = { el: e, prop: across ? 'margin-right' : 'margin-bottom', value: 0 };
+      if (flow && /space-(between|around|evenly)/.test(pcs.justifyContent) && across === (pcs.flexDirection.startsWith('row'))) source = null;
+      const key = `${dist}|${source?.prop}|${source && ruleSelector(source.el)}`;
+      if (dist < 1 && !source?.value) continue;
+      if (seen.has(key)) continue; seen.add(key);
+      out.push({ el: e, sib, dist, source, what: `${label(e)} → next ${label(sib)}${across ? ' (side by side)' : ''}` });
+    }
+    return out;
+  }
+
+  // ---------- preview ----------
+  function fit() {
+    if (!frame) return;
+    const box = $('stage'), [w, h] = config.widths[mode], scale = Math.min(1, box.clientWidth / w);
+    Object.assign(frame.style, { width: w + 'px', height: h + 'px', transform: `scale(${scale})` });
+    box.style.height = h * scale + 'px';
+  }
+  async function settle() {
+    fit(); await new Promise((r) => setTimeout(r, 450));
+    // Read the site's own values with no edits applied, or the other width's edits would count as the starting point.
+    const root = doc().documentElement.style, tag = doc().getElementById('lwe-edits');
+    for (const name of typeTokens) for (const [f] of FIELDS) root.removeProperty(`--${name}-${f}`);
+    if (tag) tag.textContent = '';
+    for (const name of typeTokens) if (!typeBase[mode][name]) typeBase[mode][name] = readType(name);
+    for (const v of colourVars) if (!(v in colourBase[theme])) colourBase[theme][v] = readColour(v);
+    push(); renderTokens(); if (selected?.isConnected) select(selected); else renderInspector();
+  }
+  function attach(d) {
+    d.head.insertAdjacentHTML('beforeend', '<style>[data-lwe-hover]{outline:1px solid #0e6fff!important;outline-offset:1px}[data-lwe-sel]{outline:2px solid #0e6fff!important;outline-offset:2px}[data-lwe-hit]{outline:2px solid #0e6fff!important;outline-offset:2px}[data-lwe-hit=current]{outline-color:#ff3d7f!important}[data-lwe-pair]{outline:2px dashed #a855f7!important;outline-offset:0}</style>');
+    d.addEventListener('mouseover', (ev) => { d.querySelectorAll('[data-lwe-hover]').forEach((e) => e.removeAttribute('data-lwe-hover')); const el = selecting && textEl(ev.target); if (el) el.setAttribute('data-lwe-hover', ''); }, true);
+    for (const type of ['click', 'pointerdown', 'pointerup', 'mousedown']) d.addEventListener(type, (ev) => {
+      if (!selecting) return; const el = textEl(ev.target); if (!el) return;
+      ev.preventDefault(); ev.stopPropagation(); if (type === 'click') select(el);
+    }, true);
+  }
+  function load() {
+    const box = $('stage');
+    if (!location.protocol.startsWith('http')) { box.innerHTML = '<p class="note">Open this page through the site\'s dev server (same origin as the site), not as a file.</p>'; return; }
+    const page = config.pages[+$('page').value] || config.pages[0];
+    box.innerHTML = '<iframe title="Live site preview"></iframe>';
+    frame = box.querySelector('iframe'); fit();
+    frame.addEventListener('load', async () => {
+      const d = doc();
+      if (config.dark && theme === 'dark') d.documentElement.setAttribute(config.dark.attr, config.dark.value);
+      await new Promise((r) => setTimeout(r, config.settleMs));
+      for (const text of [].concat(page.click || [])) { [...d.querySelectorAll('button, a, [role=tab]')].find((b) => b.textContent.trim().includes(text) && b.getClientRects().length)?.click(); await new Promise((r) => setTimeout(r, 900)); }
+      discover(); attach(d); selected = null; picked = null; await settle();
+    });
+    const [path, hash = ''] = page.path.split('#');
+    frame.src = `${path}${path.includes('?') ? '&' : '?'}lwe=${Date.now()}${hash ? '#' + hash : ''}`;
+  }
+  // Chrome-style box overlay on the selected element: orange margin, green padding.
+  function drawBox() {
+    const d = doc();
+    if (d?.body) {
+      let m = d.getElementById('lwe-margin'), p = d.getElementById('lwe-padding');
+      if (!m) {
+        d.body.insertAdjacentHTML('beforeend', '<div id="lwe-margin"></div><div id="lwe-padding"></div>');
+        m = d.getElementById('lwe-margin'); p = d.getElementById('lwe-padding');
+        for (const [el, c] of [[m, 'rgb(246 178 107 / .55)'], [p, 'rgb(147 196 125 / .55)']]) Object.assign(el.style, { position: 'fixed', pointerEvents: 'none', zIndex: 2147483647, borderStyle: 'solid', borderColor: c, boxSizing: 'border-box' });
+      }
+      // Hovered "space between" row: shade the space purple and outline both sides.
+      let g = d.getElementById('lwe-gap');
+      if (!g) { d.body.insertAdjacentHTML('beforeend', '<div id="lwe-gap"></div>'); g = d.getElementById('lwe-gap'); Object.assign(g.style, { position: 'fixed', pointerEvents: 'none', zIndex: 2147483647, background: 'repeating-linear-gradient(45deg, rgb(168 85 247 / .45) 0 4px, rgb(168 85 247 / .2) 4px 8px)' }); }
+      d.querySelectorAll('[data-lwe-pair]').forEach((e) => { if (!spaceHover || (e !== spaceHover.el && e !== spaceHover.sib)) e.removeAttribute('data-lwe-pair'); });
+      if (spaceHover?.el.isConnected && spaceHover.sib.isConnected) {
+        const a = spaceHover.el.getBoundingClientRect(), b = spaceHover.sib.getBoundingClientRect(), across = b.left >= a.right - 1 && b.top < a.bottom;
+        spaceHover.el.setAttribute('data-lwe-pair', ''); spaceHover.sib.setAttribute('data-lwe-pair', '');
+        const box = across ? { left: a.right, top: Math.min(a.top, b.top), width: b.left - a.right, height: Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top) }
+          : { left: Math.min(a.left, b.left), top: a.bottom, width: Math.max(a.right, b.right) - Math.min(a.left, b.left), height: b.top - a.bottom };
+        Object.assign(g.style, { display: 'block', left: box.left + 'px', top: box.top + 'px', width: Math.max(0, box.width) + 'px', height: Math.max(0, box.height) + 'px' });
+      } else g.style.display = 'none';
+      const show = selecting && selected?.isConnected;
+      m.style.display = p.style.display = show ? 'block' : 'none';
+      if (show) {
+        const r = selected.getBoundingClientRect(), cs = win().getComputedStyle(selected), side = (k, s) => parseFloat(cs[k + s[0].toUpperCase() + s.slice(1)]) || 0;
+        const [mt, mr, mb, ml] = SIDES.map((s) => Math.max(0, side('margin', s))), [pt, pr, pb, pl] = SIDES.map((s) => side('padding', s));
+        Object.assign(m.style, { left: r.left - ml + 'px', top: r.top - mt + 'px', width: r.width + ml + mr + 'px', height: r.height + mt + mb + 'px', borderWidth: `${mt}px ${mr}px ${mb}px ${ml}px` });
+        Object.assign(p.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderWidth: `${pt}px ${pr}px ${pb}px ${pl}px` });
+      }
+    }
+    requestAnimationFrame(drawBox);
+  }
+
+  // ---------- controls ----------
+  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); settle();
+  }));
+  $('theme').addEventListener('click', (e) => {
+    theme = theme === 'light' ? 'dark' : 'light'; e.currentTarget.setAttribute('aria-pressed', String(theme === 'dark'));
+    const el = doc()?.documentElement; if (el) theme === 'dark' ? el.setAttribute(config.dark.attr, config.dark.value) : el.removeAttribute(config.dark.attr);
+    settle();
+  });
+  $('page').addEventListener('change', load);
+  $('next').addEventListener('click', next);
+  $('select').addEventListener('click', (e) => { selecting = !selecting; e.currentTarget.setAttribute('aria-pressed', String(selecting)); doc()?.querySelectorAll('[data-lwe-hover]').forEach((x) => x.removeAttribute('data-lwe-hover')); });
+  $('wide').addEventListener('click', (e) => { const wide = document.querySelector('.work').classList.toggle('is-wide'); e.currentTarget.setAttribute('aria-pressed', String(wide)); e.currentTarget.textContent = wide ? 'Show token list' : 'Hide token list'; fit(); });
+  addEventListener('resize', fit);
+  // "Copy changes": everything edited, with old → new values, for Claude to write into the code.
+  $('copy').addEventListener('click', async (e) => {
+    const out = { type: {}, colours: {}, rules: {} };
+    for (const m of ['desktop', 'mobile']) for (const [name, f] of Object.entries(typeEdits[m])) for (const [k, v] of Object.entries(f))
+      ((out.type[m] ||= {})[name] ||= {})[k] = `${typeBase[m][name]?.[k] ?? '?'} → ${v}${k === 'tracking' ? ' (%)' : ''}`;
+    for (const t of ['light', 'dark']) for (const [v, c] of Object.entries(colourEdits[t])) (out.colours[t] ||= {})[v] = `${colourBase[t][v]} → ${c}`;
+    for (const m of ['desktop', 'mobile']) for (const [sel, props] of Object.entries(ruleEdits[m])) for (const [p, v] of Object.entries(props))
+      ((out.rules[m] ||= {})[sel] ||= {})[p] = `${ruleBase[m][sel][p]} → ${v}`;
+    const text = Object.values(out).some((x) => Object.keys(x).length) ? JSON.stringify(out, null, 2) : 'No changes';
+    try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; } catch { prompt('Copy this:', text); }
+    setTimeout(() => (e.target.textContent = 'Copy changes'), 1500);
+  });
+
+  // ---------- start ----------
+  (async () => {
+    try { Object.assign(config, await (await fetch('live-editor.config.json', { cache: 'no-store' })).json()); } catch {}
+    $('page').innerHTML = config.pages.map((p, i) => `<option value="${i}">${p.label}</option>`).join('');
+    if (config.dark) $('theme').hidden = false;
+    load(); requestAnimationFrame(drawBox);
+  })();
+</script>
+</body>
+</html>

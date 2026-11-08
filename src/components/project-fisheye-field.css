@@ -105,7 +105,7 @@ html:not([data-pan-tricks]) .project-fisheye-field[data-dragging='true'] * {
 }
 
 /*
-  The hero keeps its Figma height (173), so on narrow screens its 584px
+  The hero keeps a fixed height (153, its text), so on narrow screens its 584px
   design is scaled as one piece instead of reflowing taller. It never grows
   past 1 and always fits inside the viewport gutters.
 */
@@ -320,7 +320,11 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
   background: var(--theme-surface);
   box-shadow: var(--theme-glass-shadow);
   color: var(--theme-text);
-  font: 500 14px/1.2 Inter, sans-serif;
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  font-family: var(--font-family);
 }
 
 .project-fisheye-links a:focus-visible {
@@ -352,8 +356,10 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
 
   .is-mobile-stack .project-fisheye-tile .project-card-statement {
     max-width: 150px;
-    font-size: 30px;
-    line-height: 34px;
+    font-size: var(--quote-size);
+    line-height: var(--quote-line);
+    font-weight: var(--quote-weight);
+    letter-spacing: var(--quote-tracking);
   }
 
   /* Phone statement cards are short and wide: the AI graph sits right of the 150px title instead of above it. */
@@ -414,10 +420,6 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
   .mobile-hero .hero-role-design {
     font-family: var(--font-family);
     font-style: normal;
-  }
-
-  .mobile-hero .hero-summary {
-    line-height: 20px;
   }
 
   /* Phones: under the summary, left-aligned, instead of beside the role. */
