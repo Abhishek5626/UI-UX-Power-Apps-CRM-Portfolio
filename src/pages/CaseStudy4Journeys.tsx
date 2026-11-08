@@ -1,7 +1,7 @@
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { OrderPath } from './OrderPath.tsx'
 import { ChannelsFrame } from './CaseStudyFigmaFrames.tsx'
 import { JourneyBoard, type JourneyCard } from './JourneyBoard.tsx'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 type PathStep = { code: string; title: string; hint: string; text: string; person?: boolean }
 
@@ -148,7 +148,7 @@ export function CaseStudy4Journeys({ id }: { id: string }) {
     <div id={id} className="cs-chapter">
       <section className="cs-block" aria-labelledby={`${id}-title`}>
         <div className="cs-block-head">
-          <span className="cs-chapter-label"><ShippedBadge>05 Journeys</ShippedBadge></span>
+          <span className="cs-chapter-label"><Lozenge>05 Journeys</Lozenge></span>
           <h2 id={`${id}-title`} className="cs-h1">
             Two journeys, one order.
           </h2>

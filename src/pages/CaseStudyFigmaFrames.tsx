@@ -1,5 +1,6 @@
 /* Generated from Figma "Portfolio 2026" through Dev Mode; widths flex so wide frames fit the case study column. */
 import './case-study-figma.css'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 /** Figma 236:2005 */
 export function AgentLimitsFrame() {
@@ -474,7 +475,7 @@ export function DecidesFrame() {
         </div>
       </div>
       <p className="fg-assume">
-        <span className="fg-assume-tag">Assumption</span>
+        <Lozenge appearance="moved" className="fg-assume-tag">Assumption</Lozenge>
         {' 85 is a starting point. The threshold replay sets each category’s own before go-live. '}
         <strong>A category orders alone only at 90% rep agreement.</strong>
         {' Every month a person reviews it.'}

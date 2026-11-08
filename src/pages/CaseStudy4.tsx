@@ -1,5 +1,4 @@
 import { useRef, useState, type MouseEvent } from 'react'
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { CaseStudy4Journeys } from './CaseStudy4Journeys.tsx'
 import { CaseStudy4Proposal } from './CaseStudy4Proposal.tsx'
 import { CaseStudy4Prototype } from './CaseStudy4Prototype.tsx'
@@ -11,6 +10,7 @@ import { Beats, useReveal } from './caseStudyMotion.tsx'
 import { DecisionNote } from './caseStudyParts.tsx'
 import './case-study-system.css'
 import './case-study-type.css'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 /** The page's opening content; nothing else needs to change to replace it. */
 const intro = {
@@ -263,7 +263,7 @@ export function CaseStudy4() {
             <header className="cs-opening-head">
               <div className="cs-opening-copy">
                 <span className="cs-chapter-label">
-                  <ShippedBadge>{intro.status}</ShippedBadge>
+                  <Lozenge appearance="inprogress">{intro.status}</Lozenge>
                 </span>
                 <h1 id="case-title" className="cs-h1">
                   {intro.title}
@@ -281,7 +281,7 @@ export function CaseStudy4() {
           </section>
 
           <section className="cs-summary" aria-labelledby="cs-north-star">
-            <p className="cs-tag">{northStar.label}</p>
+            <Lozenge className="cs-tag">{northStar.label}</Lozenge>
             <div className="cs-summary-copy">
               <h2 id="cs-north-star" className="cs-h3">
                 {northStar.statement}
@@ -334,7 +334,7 @@ export function CaseStudy4() {
                 ))}
               </div>
               <div className="cs-notes">
-                <p className="cs-tag">Assumption</p>
+                <Lozenge appearance="moved" className="cs-tag">Assumption</Lozenge>
                 <p className="cs-small cs-note-text">{testCase.assumption}</p>
                 <aside className="cs-decision" aria-label={testCase.decisionLabel}>
                   <p className="cs-decision-label">
@@ -378,7 +378,7 @@ export function CaseStudy4() {
                       <div className="cs-timing-copy">
                         <p className="cs-timing-label">
                           {side.timing}
-                          <span className="cs-tag">Assumption</span>
+                          <Lozenge appearance="moved" className="cs-tag">Assumption</Lozenge>
                         </p>
                         <p className="cs-timing-text">{side.timingDetail}</p>
                       </div>

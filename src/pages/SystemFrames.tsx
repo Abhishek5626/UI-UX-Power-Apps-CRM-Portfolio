@@ -1,4 +1,5 @@
 import './system-frames.css'
+import { Lozenge, lozengeForTone } from '../components/Lozenge.tsx'
 
 const states = [
   { name: 'Go', tone: 'go' },
@@ -19,7 +20,9 @@ export function StateRulesFrame() {
         </p>
         <ul className="sx-pills">
           {states.map((state) => (
-            <li key={state.name} className={`sx-pill is-${state.tone}`}>{state.name}</li>
+            <li key={state.name}>
+              <Lozenge appearance={lozengeForTone[state.tone]} className="sx-pill">{state.name}</Lozenge>
+            </li>
           ))}
         </ul>
       </div>
@@ -40,7 +43,7 @@ export function VoiceRationaleFrame() {
       </p>
       <p className="sx-voice-title">
         Voice gets tokens too, as speaking rules.
-        <span className="sx-voice-tag">Assumption</span>
+        <Lozenge appearance="moved" className="sx-voice-tag">Assumption</Lozenge>
       </p>
       <p className="sx-voice-text">
         <strong>Voice has no colour, so its tokens are words and order.</strong> Part, price, arrival, then the source.

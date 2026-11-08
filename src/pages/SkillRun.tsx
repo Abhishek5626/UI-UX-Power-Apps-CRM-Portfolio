@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { PlayButton, TRAVEL, prefersReducedMotion, useRun } from './caseStudyMotion.tsx'
 import { ReceiptLines } from './VoicePath.tsx'
 import './skill-run.css'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 type Part = { title: string; text: string; note: string }
 
@@ -156,7 +157,7 @@ export function SkillRun({ parts }: { parts: Part[] }) {
             <div className={`sr-paint${shown >= 2 ? ' is-on' : ''}${shown >= 4 ? ' is-tokens' : ''}`}>
               <div className={shown >= 3 ? 'sr-bubble is-shown' : 'sr-bubble'}>
                 <p className="sr-sender">Delta Parts, AI ordering agent</p>
-                <span className="fx-pill is-ok sr-acted">Agent acted</span>
+                <Lozenge appearance="success" className="fx-pill sr-acted">Agent acted</Lozenge>
                 <p className="sr-bubble-text">Your receipt.</p>
                 <ReceiptLines />
                 <div className="vp-total">

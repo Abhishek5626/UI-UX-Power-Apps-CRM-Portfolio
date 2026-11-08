@@ -1,8 +1,8 @@
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { useId, useState } from 'react'
 import { DecisionNote, ShowAll } from './caseStudyParts.tsx'
 import { ResearchFlow } from './ResearchFlow.tsx'
 import { FirstTest } from './FirstTest.tsx'
+import { Lozenge, lozengeForTone } from '../components/Lozenge.tsx'
 
 type Confidence = 'High' | 'Medium' | 'Low'
 
@@ -51,9 +51,12 @@ const measures = [
 
 function Star() {
   return (
-    <span className="cs-star" role="img" aria-label="Most important">
-      ★
-    </span>
+    <svg className="cs-star" role="img" aria-label="Most important" viewBox="0 0 14 13" fill="none">
+      <path
+        d="M6.65625 0L8.87808 3.94192L13.3136 4.83688L10.2512 8.16808L10.7707 12.6631L6.65625 10.78L2.54175 12.6631L3.06126 8.16808L-0.00114584 4.83688L4.43442 3.94192L6.65625 0Z"
+        fill="#FFBF76"
+      />
+    </svg>
   )
 }
 
@@ -71,7 +74,7 @@ export function CaseStudy4Research({ id }: { id: string }) {
     <div id={id} className="cs-chapter">
       <section className="cs-block" aria-labelledby={`${id}-title`}>
         <div className="cs-block-head">
-          <span className="cs-chapter-label"><ShippedBadge>02 Research</ShippedBadge></span>
+          <span className="cs-chapter-label"><Lozenge>02 Research</Lozenge></span>
           <h2 id={`${id}-title`} className="cs-h1">
             The evidence so far, and what’s left to test.
           </h2>
@@ -97,7 +100,7 @@ export function CaseStudy4Research({ id }: { id: string }) {
         <div className="cs-block-body">
           <div className="cs-finding">
             <div className="cs-finding-side">
-              <p className="cs-tag">Finding</p>
+              <Lozenge className="cs-tag">Finding</Lozenge>
               <p className="cs-step-title">The buyer side</p>
               <p className="cs-b2">
                 61% prefer a rep-free experience overall, yet still want a rep’s input when
@@ -106,7 +109,7 @@ export function CaseStudy4Research({ id }: { id: string }) {
               <p className="cs-b3 cs-source">Source: Gartner sales survey, June 2025, 632 buyers</p>
             </div>
             <div className="cs-finding-side is-design">
-              <p className="cs-tag">What the design does</p>
+              <Lozenge appearance="success" className="cs-tag">What the design does</Lozenge>
               <p className="cs-h4">
                 A sales rep is one tap away on every order, and decides any part the rules
                 can’t confirm.
@@ -158,9 +161,9 @@ export function CaseStudy4Research({ id }: { id: string }) {
                       {row.key ? <Star /> : null} {row.text}
                     </th>
                     <td>
-                      <span className={`cs-confidence is-${row.confidence.toLowerCase()}`}>
+                      <Lozenge appearance={lozengeForTone[row.confidence.toLowerCase()]} className="cs-confidence">
                         {row.confidence}
-                      </span>
+                      </Lozenge>
                     </td>
                     <td>{row.test}</td>
                   </tr>
@@ -232,7 +235,7 @@ export function CaseStudy4Research({ id }: { id: string }) {
           </div>
           <ul className="cs-plan-list">
             <li className="cs-plan-row is-star">
-              <p className="cs-tag">North star</p>
+              <Lozenge appearance="success" className="cs-tag">North star</Lozenge>
               <p className="cs-h4">Faster urgent orders, with no rise in wrong parts.</p>
             </li>
             {shownMeasures.map((measure) => (

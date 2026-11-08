@@ -1,4 +1,5 @@
 import './proposal-frames.css'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 /** Figma 236:2584, "Why I decided this" under the agent diagram. */
 export function WhyDecidedFrame() {
@@ -34,7 +35,7 @@ export function BuyerAgentFrame() {
         <div className="pf-agent-column">
           <div className="pf-agent-label">
             <p>Value</p>
-            <span className="pf-tag">Assumption</span>
+            <Lozenge appearance="moved" className="pf-tag">Assumption</Lozenge>
           </div>
           <p className="pf-agent-text">The buyer stays in control without watching every order.</p>
           <p className="pf-agent-test">Tested by the workshop visits and the pilot</p>
@@ -116,7 +117,7 @@ export function MerchantAgentsFrame() {
             <div className="pf-merchant-field">
               <div className="pf-agent-label">
                 <p>Value</p>
-                <span className="pf-tag">Assumption</span>
+                <Lozenge appearance="moved" className="pf-tag">Assumption</Lozenge>
               </div>
               <p className="pf-merchant-value">{agent.value}</p>
               <p className="pf-merchant-test">{agent.test}</p>

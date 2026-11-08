@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type CSSProperties } from 'react'
 import { agentIcons } from './AgentFlow.tsx'
 import { Glyph, PlayButton, playWire, prefersReducedMotion, useRun } from './caseStudyMotion.tsx'
 import './order-path.css'
+import { Lozenge, lozengeForTone } from '../components/Lozenge.tsx'
 
 type Step = { code: string; title: string; hint: string; text: string; person?: boolean }
 type Control = { code: string; title: string; text: string }
@@ -225,7 +226,7 @@ export function OrderPath({ steps, control, summary }: { steps: Step[]; control:
                     {kind?.agent ? <span className="af-status" aria-hidden="true" /> : null}
                     {step.title}
                   </span>
-                  {merchant ? <span className="op-note">{step.hint}</span> : <span className={`fx-pill op-pill is-${pills[step.code] ?? 'none'}`}>{step.hint}</span>}
+                  {merchant ? <span className="op-note">{step.hint}</span> : <Lozenge appearance={lozengeForTone[pills[step.code] ?? 'none']} className="fx-pill op-pill">{step.hint}</Lozenge>}
                 </button>
                 <span className="op-line">{step.text}</span>
               </li>

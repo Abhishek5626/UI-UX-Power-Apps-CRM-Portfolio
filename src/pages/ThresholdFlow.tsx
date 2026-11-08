@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties } from 'react'
 import { ENTER, PlayButton, enter, playWire, pop, prefersReducedMotion, useRun } from './caseStudyMotion.tsx'
 import './threshold-flow.css'
+import { Lozenge, lozengeForTone } from '../components/Lozenge.tsx'
 
 const agents = [
   { name: 'Ordering agent', span: 2, checks: [{ name: 'Hard rules', short: 'Rules' }, { name: 'Threshold 85', short: 'Fit 85' }] },
@@ -151,7 +152,7 @@ export function ThresholdFlow() {
                 </span>
               ))}
               <span className="tf-result" style={{ gridColumn: `${order.gates + 2} / -1` }}>
-                <span className={`fx-pill is-${order.tone}`}>{order.outcome}</span>
+                <Lozenge appearance={lozengeForTone[order.tone]} className="fx-pill">{order.outcome}</Lozenge>
               </span>
               <span className="tf-why" style={{ gridColumn: `${order.gates + 2} / -1` }}>
                 {order.why}

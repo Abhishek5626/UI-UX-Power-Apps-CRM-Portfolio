@@ -1,0 +1,50 @@
+/*
+  Atlassian Lozenge: 11px bold capitals on a 16px line, 0 4px padding, 3px corners.
+  Colours are Atlassian's design token values (color.background.* and color.text.*), light and dark.
+  The class repeats so it outranks the case-study role rules (up to 0,4,0) that still style the hooks it keeps.
+*/
+.lozenge {
+  --lz-bg: #091e420f;
+  --lz-ink: #44546f;
+}
+
+.lozenge.is-success { --lz-bg: #dcfff1; --lz-ink: #216e4e; }
+.lozenge.is-removed { --lz-bg: #ffeceb; --lz-ink: #ae2e24; }
+.lozenge.is-inprogress { --lz-bg: #e9f2ff; --lz-ink: #0055cc; }
+.lozenge.is-new { --lz-bg: #f3f0ff; --lz-ink: #5e4db2; }
+.lozenge.is-moved { --lz-bg: #fff7d6; --lz-ink: #a54800; }
+
+html[data-theme="dark"] .lozenge.is-default { --lz-bg: #a1bdd914; --lz-ink: #9fadbc; }
+html[data-theme="dark"] .lozenge.is-success { --lz-bg: #1c3329; --lz-ink: #7ee2b8; }
+html[data-theme="dark"] .lozenge.is-removed { --lz-bg: #42221f; --lz-ink: #fd9891; }
+html[data-theme="dark"] .lozenge.is-inprogress { --lz-bg: #1c2b41; --lz-ink: #85b8ff; }
+html[data-theme="dark"] .lozenge.is-new { --lz-bg: #2b273f; --lz-ink: #b8acf6; }
+html[data-theme="dark"] .lozenge.is-moved { --lz-bg: #332e1b; --lz-ink: #f5cd47; }
+
+.lozenge.lozenge.lozenge.lozenge.lozenge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 3px;
+  /* The token colour over an optional solid backdrop, for lozenges that sit on a line (--lozenge-backdrop). */
+  background: linear-gradient(var(--lz-bg), var(--lz-bg)), var(--lozenge-backdrop, transparent);
+  box-shadow: none;
+  color: var(--lz-ink);
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lozenge.lozenge.lozenge.lozenge.lozenge::before,
+.lozenge.lozenge.lozenge.lozenge.lozenge::after {
+  content: none;
+}

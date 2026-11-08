@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { prefersReducedMotion } from './caseStudyMotion.tsx'
 import './journey-board.css'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 export type JourneyCard = {
   code: string
@@ -112,7 +113,7 @@ function Card({ card, id }: { card: JourneyCard; id: string }) {
         </span>
       </p>
       <div className="jb-foot">
-        {card.today ? <span className="jb-tag is-today">Builds on Saga today</span> : <span className="jb-tag">Test: {card.test}</span>}
+        {card.today ? <Lozenge appearance="success" className="jb-tag">Builds on Saga today</Lozenge> : <Lozenge className="jb-tag">Test: {card.test}</Lozenge>}
         {card.links?.map((link) => (
           <span key={link} className="jb-chip">
             {link.split(', ').map((code, i) => (
@@ -176,10 +177,10 @@ export function JourneyBoard({ buyer, merchant, id }: { buyer: JourneyCard[]; me
       <p className="jb-legend">
         <span className="jb-legend-title">How to read the cards</span>
         <span className="jb-legend-item">
-          <span className="jb-tag">Test: replay</span> An assumption, and the study that tests it
+          <Lozenge className="jb-tag">Test: replay</Lozenge> An assumption, and the study that tests it
         </span>
         <span className="jb-legend-item">
-          <span className="jb-tag is-today">Builds on Saga today</span> Uses ERP data Saga already reads
+          <Lozenge appearance="success" className="jb-tag">Builds on Saga today</Lozenge> Uses ERP data Saga already reads
         </span>
         <span className="jb-legend-item">
           <span className="jb-chip">M2</span> The other side of a handover

@@ -1,9 +1,11 @@
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { useId, useState, type CSSProperties } from 'react'
 import { ThresholdFlow } from './ThresholdFlow.tsx'
 import { AgentLimitsFrame, DecidesFrame, SafeguardsFrame } from './CaseStudyFigmaFrames.tsx'
+import { Lozenge } from '../components/Lozenge.tsx'
+import type { LozengeAppearance } from '../components/Lozenge.tsx'
 
 type Outcome = 'Acts' | 'Asks' | 'Hands over' | 'Stops'
+const outcomeLozenge: Record<Outcome, LozengeAppearance> = { Acts: 'success', Asks: 'moved', 'Hands over': 'inprogress', Stops: 'removed' }
 
 const parts = {
   pump: {
@@ -113,7 +115,7 @@ function ThresholdDial() {
         ))}
       </ul>
       <p className="td-result" role="status">
-        <span className="td-pill">{result.outcome}</span>
+        <Lozenge appearance={outcomeLozenge[result.outcome]} className="td-pill">{result.outcome}</Lozenge>
         <span className="td-result-text">{result.text}</span>
       </p>
       <p className="td-caption">
@@ -130,7 +132,7 @@ export function CaseStudy4Trust({ id }: { id: string }) {
     <div id={id} className="cs-chapter">
       <section className="cs-block" aria-labelledby={`${id}-title`}>
         <div className="cs-block-head">
-          <span className="cs-chapter-label"><ShippedBadge>04 Trust</ShippedBadge></span>
+          <span className="cs-chapter-label"><Lozenge>04 Trust</Lozenge></span>
           <h2 id={`${id}-title`} className="cs-h1">
             When an agent can act on its own.
           </h2>

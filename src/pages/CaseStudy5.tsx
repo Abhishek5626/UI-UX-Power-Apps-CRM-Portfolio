@@ -1,12 +1,12 @@
 import { Fragment, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { InViewVideo } from '../components/InViewVideo.tsx'
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { useReveal } from './caseStudyMotion.tsx'
 import { QuikDemo } from './QuikDemo.tsx'
 import { ExportFlow, LayoutTour, OnePagerFocus, ThemeSwitch } from './QuikFigures.tsx'
 import './case-study-system.css'
 import './case-study-type.css'
 import './case-study-5.css'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 /** Uses the Agentic AI shell, trail and type. A labelled concept: Quik's product and the targets are assumed. */
 const chapters = [
@@ -81,7 +81,7 @@ function ChapterHead({ id, label, title, lead }: { id: string; label: string; ti
     <section className="cs-block" aria-labelledby={`${id}-title`}>
       <div className="cs-block-head">
         <span className="cs-chapter-label">
-          <ShippedBadge>{label}</ShippedBadge>
+          <Lozenge>{label}</Lozenge>
         </span>
         <h2 id={`${id}-title`} className="cs-h1">
           {title}
@@ -160,7 +160,7 @@ export function CaseStudy5() {
                   <header className="cs-opening-head">
                     <div className="cs-opening-copy">
                       <span className="cs-chapter-label">
-                        <ShippedBadge>Concept case study</ShippedBadge>
+                        <Lozenge appearance="new">Concept case study</Lozenge>
                       </span>
                       <h1 id="case-title" className="cs-h1">
                         Quik assistant

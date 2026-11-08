@@ -237,6 +237,8 @@ html[data-theme="dark"] .ft {
   line-height: var(--label-line);
   white-space: nowrap;
   transform: translate(-50%, -50%);
+  /* Solid behind the lozenge so the connector line does not show through it. */
+  --lozenge-backdrop: var(--fx-card);
 }
 
 .cs-system .ft-stop {

@@ -416,6 +416,36 @@ li:not(.is-current) > a.cs-toc-row:active {
   text-wrap: balance;
 }
 
+/*
+  Each full-width section title gets a shape in front, as in the "My Design" Figma frame (Research: star 2, star 7, flower 1).
+  The shape follows the section's place in its chapter, so new sections get one too. Paired titles inside a wrapper (Before / After launch) stay plain.
+*/
+.cs-chapter > section.cs-block > .cs-block-head > .cs-h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-chapter > section.cs-block > .cs-block-head > .cs-h2::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--cs-shape) center / contain no-repeat;
+}
+
+.cs-chapter > section.cs-block:nth-of-type(1) { --cs-shape: url("/shapes/ellipse-6.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(2) { --cs-shape: url("/shapes/star-2.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(3) { --cs-shape: url("/shapes/star-7.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(4) { --cs-shape: url("/shapes/flower-1.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(5) { --cs-shape: url("/shapes/star-1.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(6) { --cs-shape: url("/shapes/star-10.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(7) { --cs-shape: url("/shapes/flower-11.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(8) { --cs-shape: url("/shapes/star-4.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(9) { --cs-shape: url("/shapes/misc-4.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(10) { --cs-shape: url("/shapes/misc-5.svg"); }
+.cs-chapter > section.cs-block:nth-of-type(n + 11) { --cs-shape: url("/shapes/star-2.svg"); }
+
 .cs-b1 {
   font-size: var(--b2-size);
   line-height: var(--b2-line);
@@ -938,7 +968,10 @@ li:not(.is-current) > a.cs-toc-row:active {
 }
 
 .cs-star {
-  color: var(--cs-heading);
+  display: inline-block;
+  width: 14px;
+  height: 13px;
+  vertical-align: -1px;
 }
 
 .cs-table-card {

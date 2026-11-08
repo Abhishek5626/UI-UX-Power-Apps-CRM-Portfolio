@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 /** The "Why I decided this" callout, with one decision and its reasoning. */
 export function DecisionNote({
@@ -18,7 +19,7 @@ export function DecisionNote({
           i
         </span>
         {label}
-        {assumption ? <span className="cs-tag cs-tag-soft">Assumption</span> : null}
+        {assumption ? <Lozenge appearance="moved" className="cs-tag cs-tag-soft">Assumption</Lozenge> : null}
       </p>
       <div className="cs-decision-body">
         <p className="cs-h4">{decision}</p>

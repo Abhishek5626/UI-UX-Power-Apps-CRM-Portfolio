@@ -18,6 +18,8 @@ All paths are under `src/`. Check that a component still exists before relying o
 
 | Component | Where | Use |
 |---|---|---|
+| `Lozenge` | `components/Lozenge.tsx` | Every badge, tag and status pill in a case study, in Atlassian's Lozenge look (no package). Pick `appearance` by meaning (`lozengeForTone` maps figure tones); pass old classes only for position or animation hooks. |
+| Section shapes | `public/shapes/`, rule in `pages/case-study-system.css` | Every full-width `.cs-h2` gets a 22px shape by its section's place in the chapter. No markup; paired titles inside a wrapper stay plain. |
 | `DecisionNote`, `ShowAll` | `pages/caseStudyParts.tsx` | Decision callouts, show-all toggle |
 | `.fx-pill`, `.fx-word`, `.af-status` | `pages/case-study-motion.css` | Status pill, wire label, breathing dot |
 | `ReceiptLines` | `pages/VoicePath.tsx` | Order receipt lines |

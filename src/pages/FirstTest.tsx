@@ -1,6 +1,7 @@
 import { ENTER, PlayButton, TRAVEL, enter, travelLight, useRun } from './caseStudyMotion.tsx'
 import './research-flow.css'
 import './first-test.css'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 const numbers = [
   { value: '85', suffix: '/100', title: 'The threshold', scope: 'Set per category, checked on every part', text: 'The fit score a part needs for the agent to order it alone.' },
@@ -122,17 +123,17 @@ export function FirstTest() {
               <h4 className="ft-name">{step.title}</h4>
               <span className="ft-text">{step.text}</span>
               {step.gate ? (
-                <span className="ft-gate">
+                <Lozenge className="ft-gate">
                   <span className="visually-hidden">Moves on </span>
                   {step.gate}
-                </span>
+                </Lozenge>
               ) : null}
             </li>
           ))}
         </ol>
       </div>
       <p className="ft-stop">
-        <span className="fx-pill is-rule">Stop rule</span>
+        <Lozenge appearance="removed" className="fx-pill">Stop rule</Lozenge>
         <span className="ft-stop-text">
           Below 90% agreement, the agent only asks the buyer to confirm in that category, and never orders alone.
         </span>
