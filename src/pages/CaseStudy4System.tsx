@@ -1,10 +1,10 @@
+import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { DecisionNote } from './caseStudyParts.tsx'
 import { SkillRun } from './SkillRun.tsx'
 import { SystemFlow } from './SystemFlow.tsx'
 import { TokenStory } from './TokenStory.tsx'
 import { Playground } from './Playground.tsx'
 import { EvidenceFrame, StateRulesFrame, VoiceRationaleFrame } from './SystemFrames.tsx'
-import { Lozenge } from '../components/Lozenge.tsx'
 
 const skillParts = [
   { title: 'Use when', text: 'The agent talks to a buyer or an approver in WhatsApp.', note: 'Who reads it, and where' },
@@ -25,7 +25,7 @@ export function CaseStudy4System({ id }: { id: string }) {
     <div id={id} className="cs-chapter">
       <section className="cs-block" aria-labelledby={`${id}-title`}>
         <div className="cs-block-head">
-          <span className="cs-chapter-label"><Lozenge>07 System</Lozenge></span>
+          <span className="cs-chapter-label"><ShippedBadge>07 System</ShippedBadge></span>
           <h2 id={`${id}-title`} className="cs-h1">
             One design system behind every channel.
           </h2>

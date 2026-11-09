@@ -1,50 +1,64 @@
 /*
-  Atlassian Lozenge: 11px bold capitals on a 16px line, 0 4px padding, 3px corners.
-  Colours are Atlassian's design token values (color.background.* and color.text.*), light and dark.
+  A soft status pill in the Shipped badge's family: rounded, sentence case, a small dot in the meaning's colour,
+  and a faint tint of that colour behind. One ink per meaning; the tint is mixed from it, so light and dark stay in step.
   The class repeats so it outranks the case-study role rules (up to 0,4,0) that still style the hooks it keeps.
 */
-.lozenge {
-  --lz-bg: #091e420f;
-  --lz-ink: #44546f;
-}
+.lozenge { --lz-ink: #5c5c5c; }
+.lozenge.is-success { --lz-ink: #1f7a45; }
+.lozenge.is-removed { --lz-ink: #c0392b; }
+.lozenge.is-inprogress { --lz-ink: #2f5fd0; }
+.lozenge.is-new { --lz-ink: #6a4bc4; }
+.lozenge.is-moved { --lz-ink: #a05a12; }
 
-.lozenge.is-success { --lz-bg: #dcfff1; --lz-ink: #216e4e; }
-.lozenge.is-removed { --lz-bg: #ffeceb; --lz-ink: #ae2e24; }
-.lozenge.is-inprogress { --lz-bg: #e9f2ff; --lz-ink: #0055cc; }
-.lozenge.is-new { --lz-bg: #f3f0ff; --lz-ink: #5e4db2; }
-.lozenge.is-moved { --lz-bg: #fff7d6; --lz-ink: #a54800; }
-
-html[data-theme="dark"] .lozenge.is-default { --lz-bg: #a1bdd914; --lz-ink: #9fadbc; }
-html[data-theme="dark"] .lozenge.is-success { --lz-bg: #1c3329; --lz-ink: #7ee2b8; }
-html[data-theme="dark"] .lozenge.is-removed { --lz-bg: #42221f; --lz-ink: #fd9891; }
-html[data-theme="dark"] .lozenge.is-inprogress { --lz-bg: #1c2b41; --lz-ink: #85b8ff; }
-html[data-theme="dark"] .lozenge.is-new { --lz-bg: #2b273f; --lz-ink: #b8acf6; }
-html[data-theme="dark"] .lozenge.is-moved { --lz-bg: #332e1b; --lz-ink: #f5cd47; }
+html[data-theme="dark"] .lozenge.is-default { --lz-ink: #b4b4b4; }
+html[data-theme="dark"] .lozenge.is-success { --lz-ink: #6fd59a; }
+html[data-theme="dark"] .lozenge.is-removed { --lz-ink: #ff8f80; }
+html[data-theme="dark"] .lozenge.is-inprogress { --lz-ink: #8cb1ff; }
+html[data-theme="dark"] .lozenge.is-new { --lz-ink: #bba6ff; }
+html[data-theme="dark"] .lozenge.is-moved { --lz-ink: #f2b35e; }
 
 .lozenge.lozenge.lozenge.lozenge.lozenge {
+  --lz-tint: color-mix(in oklab, var(--lz-ink) 10%, transparent);
   display: inline-flex;
   align-items: center;
-  gap: 0;
+  gap: 6px;
   box-sizing: border-box;
   height: auto;
   min-height: 0;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 3px;
-  /* The token colour over an optional solid backdrop, for lozenges that sit on a line (--lozenge-backdrop). */
-  background: linear-gradient(var(--lz-bg), var(--lz-bg)), var(--lozenge-backdrop, transparent);
+  padding: 2px 8px;
+  border: 1px solid color-mix(in oklab, var(--lz-ink) 16%, transparent);
+  border-radius: 999px;
+  /* The tint over an optional solid backdrop, for pills that sit on a line (--lozenge-backdrop). */
+  background: linear-gradient(var(--lz-tint), var(--lz-tint)), var(--lozenge-backdrop, transparent);
   box-shadow: none;
   color: var(--lz-ink);
   font-family: var(--font-family);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 16px;
   letter-spacing: 0;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
 }
 
-.lozenge.lozenge.lozenge.lozenge.lozenge::before,
+/* The dot: written in full so an old pill's own ::before (sizes, animation) cannot leak into it. */
+.lozenge.lozenge.lozenge.lozenge.lozenge::before {
+  content: "";
+  position: static;
+  inset: auto;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
 .lozenge.lozenge.lozenge.lozenge.lozenge::after {
   content: none;
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import './lozenge.css'
 
-/* A status label in the look of Atlassian's Lozenge (atlassian.design/components/lozenge), without the package. */
+/* A status label: a soft pill with a dot, in the Shipped badge's family. Appearance names follow Atlassian's Lozenge. */
 export type LozengeAppearance = 'default' | 'success' | 'removed' | 'inprogress' | 'new' | 'moved'
 
 /* The figures' tone names, mapped to the lozenge appearance that carries the same meaning. */

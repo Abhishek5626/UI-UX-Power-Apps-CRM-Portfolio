@@ -1,3 +1,4 @@
+import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { useRef, useState, type MouseEvent } from 'react'
 import { CaseStudy4Journeys } from './CaseStudy4Journeys.tsx'
 import { CaseStudy4Proposal } from './CaseStudy4Proposal.tsx'
@@ -263,7 +264,7 @@ export function CaseStudy4() {
             <header className="cs-opening-head">
               <div className="cs-opening-copy">
                 <span className="cs-chapter-label">
-                  <Lozenge appearance="inprogress">{intro.status}</Lozenge>
+                  <ShippedBadge>{intro.status}</ShippedBadge>
                 </span>
                 <h1 id="case-title" className="cs-h1">
                   {intro.title}

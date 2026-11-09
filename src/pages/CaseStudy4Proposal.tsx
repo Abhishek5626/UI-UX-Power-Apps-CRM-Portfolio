@@ -1,7 +1,7 @@
+import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { DecisionNote } from './caseStudyParts.tsx'
 import { AgentFlow } from './AgentFlow.tsx'
 import { BuyerAgentFrame, DataDecisionsFrame, MerchantAgentsFrame, WhyDecidedFrame } from './ProposalFrames.tsx'
-import { Lozenge } from '../components/Lozenge.tsx'
 
 const alwaysPerson = [
   'Safety parts: brakes, steering, airbags',
@@ -28,7 +28,7 @@ export function CaseStudy4Proposal({ id }: { id: string }) {
     <div id={id} className="cs-chapter">
       <section className="cs-block" aria-labelledby={`${id}-title`}>
         <div className="cs-block-head">
-          <span className="cs-chapter-label"><Lozenge>03 Proposal</Lozenge></span>
+          <span className="cs-chapter-label"><ShippedBadge>03 Proposal</ShippedBadge></span>
           <h2 id={`${id}-title`} className="cs-h1">
             One agent for the buyer, 4 for the merchant.
           </h2>

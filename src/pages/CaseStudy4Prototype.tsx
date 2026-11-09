@@ -1,6 +1,6 @@
+import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { VoicePath } from './VoicePath.tsx'
-import { Lozenge } from '../components/Lozenge.tsx'
 
 type Viewer = 'Buyer' | 'Sales rep' | 'Approver'
 
@@ -91,7 +91,7 @@ export function CaseStudy4Prototype({ id }: { id: string }) {
     <div id={id} className="cs-chapter">
       <section className="cs-block" aria-labelledby={`${id}-title`}>
         <div className="cs-block-head">
-          <span className="cs-chapter-label"><Lozenge>06 Prototype</Lozenge></span>
+          <span className="cs-chapter-label"><ShippedBadge>06 Prototype</ShippedBadge></span>
           <h2 id={`${id}-title`} className="cs-h1">
             Play one urgent order.
           </h2>

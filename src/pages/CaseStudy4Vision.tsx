@@ -1,7 +1,7 @@
+import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { TeamMap } from './TeamMap.tsx'
 import { VisionBoard } from './VisionBoard.tsx'
 import { OutcomesFrame } from './CaseStudyFigmaFrames.tsx'
-import { Lozenge } from '../components/Lozenge.tsx'
 
 const plan = [
   {
@@ -45,7 +45,7 @@ export function CaseStudy4Vision({ id }: { id: string }) {
     <div id={id} className="cs-chapter">
       <section className="cs-block" aria-labelledby={`${id}-title`}>
         <div className="cs-block-head">
-          <span className="cs-chapter-label"><Lozenge>08 Vision</Lozenge></span>
+          <span className="cs-chapter-label"><ShippedBadge>08 Vision</ShippedBadge></span>
           <h2 id={`${id}-title`} className="cs-h1">
             From a phone call to a full record.
           </h2>

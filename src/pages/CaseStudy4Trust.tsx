@@ -1,3 +1,4 @@
+import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { useId, useState, type CSSProperties } from 'react'
 import { ThresholdFlow } from './ThresholdFlow.tsx'
 import { AgentLimitsFrame, DecidesFrame, SafeguardsFrame } from './CaseStudyFigmaFrames.tsx'
@@ -132,7 +133,7 @@ export function CaseStudy4Trust({ id }: { id: string }) {
     <div id={id} className="cs-chapter">
       <section className="cs-block" aria-labelledby={`${id}-title`}>
         <div className="cs-block-head">
-          <span className="cs-chapter-label"><Lozenge>04 Trust</Lozenge></span>
+          <span className="cs-chapter-label"><ShippedBadge>04 Trust</ShippedBadge></span>
           <h2 id={`${id}-title`} className="cs-h1">
             When an agent can act on its own.
           </h2>
