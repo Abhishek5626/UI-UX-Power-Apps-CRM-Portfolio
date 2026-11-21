@@ -134,6 +134,18 @@ html:not([data-pan-tricks]) .project-fisheye-field[data-dragging='true'] * {
   --landing-glass-blur: none;
 }
 
+/*
+  The same for blur inside cards (icon frames, buttons, graph nodes, the tag strip over videos):
+  each one is redrawn every frame a tile moves or a video plays, which halved the frame rate,
+  and it shows nothing on flat surfaces or under the tag strip's own fade. Off: ?perf → flatGlass.
+*/
+html[data-flat-glass] .project-fisheye-plane *,
+html[data-flat-glass] .project-fisheye-plane *::before,
+html[data-flat-glass] .project-fisheye-plane *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 .project-fisheye-tile {
   position: absolute;
   top: 0;

@@ -1094,6 +1094,12 @@ html[data-theme="dark"] .project-card-badge,
   opacity: 0.55;
 }
 
+/* The halo holds still so its blur is drawn once; re-blurring it every frame halved the frame rate. The sharp stroke keeps moving. */
+.all-projects-flow.is-glow::before {
+  animation: none;
+  rotate: 200deg;
+}
+
 @keyframes all-projects-flow {
   to { rotate: 360deg; }
 }
@@ -1403,9 +1409,8 @@ html[data-theme="dark"] .project-card-surface.is-spacious > .ai-graph {
   inset: 3px;
   background: conic-gradient(from 0deg, #a479ff, #79a7ff, #ff79d9, #79ffd0, #a479ff);
   filter: blur(2px) saturate(1.2);
-  animation:
-    ai-blob-spin 6s linear infinite,
-    ai-blob-morph 5s ease-in-out infinite alternate;
+  /* Spin only: rotating a blurred layer is free, re-blurring a morphing shape every frame was not. */
+  animation: ai-blob-spin 6s linear infinite;
 }
 
 .ai-graph-blob::after {
@@ -1531,29 +1536,13 @@ html[data-baked-edge] .project-card-media.is-video .is-edge {
   100% { stroke-dashoffset: 0.18; opacity: 0; }
 }
 
+/* A scale beat, not an animated shadow: shadows repaint every frame, scale doesn't. */
 @keyframes ai-graph-feed {
-  0%, 100% {
-    box-shadow:
-      0 0 20px rgba(var(--rgb), 0.3),
-      inset 0 0 5px rgba(var(--rgb), 0.25);
-  }
-
-  50% {
-    box-shadow:
-      0 0 30px rgba(var(--rgb), 0.6),
-      inset 0 0 8px rgba(var(--rgb), 0.4);
-  }
+  50% { scale: 1.1; }
 }
 
 @keyframes ai-blob-spin {
   to { rotate: 360deg; }
-}
-
-@keyframes ai-blob-morph {
-  0% { border-radius: 50% 50% 50% 50%; }
-  33% { border-radius: 58% 42% 55% 45% / 45% 55% 42% 58%; }
-  66% { border-radius: 42% 58% 45% 55% / 58% 42% 55% 45%; }
-  100% { border-radius: 52% 48% 60% 40% / 40% 60% 48% 52%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

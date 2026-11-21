@@ -6,6 +6,7 @@ export const perfSwitches = {
   panTricks: 'Hold card loops and hover while the field pans',
   videoFocus: 'Videos buffer early but play only when mostly on screen',
   bakedVideoEdge: 'Video edge blur drawn inside its canvas',
+  flatGlass: 'No backdrop blur inside cards (flat surfaces, or the tag strip fade covers it)',
   holdBehindSheets: 'Hold landing loops behind open sheets',
   lowPower: 'Calmer cards on low-power devices',
   adaptiveQuality: 'Switch to calmer cards if this device drops frames while panning',
@@ -101,3 +102,4 @@ if (perfOn('lowPower') && perfOn('adaptiveQuality') && !lowPower) {
 }
 if (perfOn('panTricks')) html.dataset.panTricks = ''
 if (perfOn('bakedVideoEdge')) html.dataset.bakedEdge = ''
+if (perfOn('flatGlass')) html.dataset.flatGlass = ''
