@@ -7,10 +7,10 @@ const calLink = 'abhishek-kashid-nqthrz/15min'
 const contact = { email: '', whatsapp: '', resume: '/resume.pdf' }
 
 const suggestions = [
-  { label: 'Your team', question: 'What would you build for my team?' },
-  { label: 'Pricing', question: 'How much would a project cost?' },
-  { label: 'Build it', question: 'How fast can you build our AI tool?' },
-  { label: 'Adoption', question: 'Why does nobody use the AI we shipped?' },
+  { label: 'Current role', question: 'What do you work on at KPMG?' },
+  { label: 'Impact', question: 'What results have your designs delivered?' },
+  { label: 'AI work', question: 'How do you design AI products people use?' },
+  { label: 'Teamwork', question: 'How do you work with engineers and PMs?' },
 ]
 
 /** The case studies (and the How I Work page) with their own facts in api/ask.ts. Each gets its own chat. */
@@ -318,7 +318,7 @@ export function AskDock({ hidden, study = null }: { hidden: boolean; study?: Ask
             <button type="button" className="ask-open" onClick={openPanel}>
               <span className="ask-open-text">
                 <Sparkles size={16} />
-                <span className="ask-prompt is-wide">{copy?.prompt ?? 'How fast can you build our AI tool?'}</span>
+                <span className="ask-prompt is-wide">{copy?.prompt ?? 'What have you shipped recently?'}</span>
                 <span className="ask-prompt is-narrow">{copy ? 'Ask about this work' : 'Ask about my work'}</span>
               </span>
               <Arrow size={24} />
@@ -439,7 +439,7 @@ export function AskDock({ hidden, study = null }: { hidden: boolean; study?: Ask
                 ref={inputRef}
                 className="ask-input"
                 aria-label="Ask about Abhishek’s work"
-                placeholder={copy?.prompt ?? 'How fast can you build our AI tool?'}
+                placeholder={copy?.prompt ?? 'What have you shipped recently?'}
                 maxLength={500}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
