@@ -280,8 +280,9 @@ li:not(.is-current) > a.cs-toc-row:active {
   align-items: center;
   gap: 12px 24px;
   /* About 45px above the "Next" button, as in the Figma frame: more than the chapter's 44px block gap, so it never reads as part of the last block. */
-  margin-top: -52px;
-  padding-top: 16px;
+  margin-top: -56px;
+  /* 24px from the last note to the divider, 26px from the divider to the button (Figma 421:17). */
+  padding-top: 26px;
   border-top: 1px solid var(--fx-hairline);
 }
 
@@ -327,9 +328,13 @@ li:not(.is-current) > a.cs-toc-row:active {
   }
 }
 
-/* One chapter of the story; its sections keep the frame's 46px rhythm. */
+/*
+  Spacing from the annotated Figma frame (Portfolio 2026, node 421:17). Section 1 (badge, page
+  title, lead) opens each chapter once; sections 2+ share one header hierarchy. Constant 42px
+  between sections; 18px from a section's header to its content; 14px between items inside.
+*/
 .cs-chapter {
-  --cs-chapter-gap: 44px;
+  --cs-chapter-gap: 42px;
   display: flex;
   flex-direction: column;
   gap: var(--cs-chapter-gap);
@@ -342,14 +347,14 @@ li:not(.is-current) > a.cs-toc-row:active {
   align-self: flex-start;
 }
 
-/* A chapter's opening: 12px between its lines, then 16px to whatever comes next (the 4px grid). */
+/* Section 1: 10px from the page title to the lead, then 18px to whatever comes next. */
 .cs-chapter > .cs-block:first-child > .cs-block-head {
-  gap: 8px;
+  gap: 10px;
 }
 
-/* 12px from the badge to the title, 8px from the title to the lead */
+/* 12px from the badge to the title */
 .cs-chapter > .cs-block:first-child > .cs-block-head > .cs-chapter-label {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 /* A "show all" belongs to the list above it, and a closing note to the decision above it. */
@@ -362,7 +367,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 }
 
 .cs-chapter > .cs-block:first-child:has(> .cs-block-head:last-child) + * {
-  margin-top: calc(16px - var(--cs-chapter-gap));
+  margin-top: calc(18px - var(--cs-chapter-gap));
 }
 
 .cs-chapter-label .shipped-badge {
@@ -618,17 +623,17 @@ li:not(.is-current) > a.cs-toc-row:active {
   background: var(--cs-surface);
 }
 
-/* Sections */
+/* Sections: 6px from a heading to its lead, 18px from the lead to the content. */
 .cs-block {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .cs-block-head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .cs-block-summary {
@@ -638,7 +643,13 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-block-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+}
+
+/* A one-line note that opens a section's content sits closer to the lead (12px) and 18px above what it introduces. */
+.cs-block-body > .cs-small:first-child {
+  margin-top: -6px;
+  margin-bottom: 4px;
 }
 
 /* Roles */
@@ -727,7 +738,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-notes {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .cs-note-text {
