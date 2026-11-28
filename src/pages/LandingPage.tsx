@@ -32,13 +32,14 @@ import {
 import { usePlayInView } from '../components/InViewVideo.tsx'
 import { TextCycle } from '../components/TextCycle.tsx'
 import { isLowPower, perfOn } from '../perf.ts'
+import { portfolio } from '../portfolio.ts'
 import { ThemeToggleVisual } from '../components/ThemeToggle.tsx'
 import { useTheme } from '../theme.tsx'
 import {
   ProjectFisheyeField,
   type FisheyeLayout,
 } from '../components/ProjectFisheyeField.tsx'
-import { aboutMeCard, heroContent, landingCards, allProjectsContent } from './landingContent.ts'
+import { aboutMeCard, heroContent, landingCards, allProjectsContent, shownCaseStudies } from './landingContent.ts'
 import type { LandingCardContent, LandingTool } from './landingContent.ts'
 // The All Projects sheet shares How I Work's sheet styles, so they load with the page, not with that lazy sheet.
 import '../components/how-i-work.css'
@@ -1309,6 +1310,44 @@ const phoneFisheyeLayout: FisheyeLayout = {
   ],
 }
 
+/**
+ * The domain portfolio (src/portfolio.ts) fills 1 to 3 project slots: items 10–12 on desktop,
+ * 2–4 on phone. Unused slots leave the layout and the column closes up, so nothing shows a gap.
+ * The three slot children always render (repeating the first card); only placed ones are seen.
+ */
+const slotCount = portfolio.projects.length
+const projectSlots = [0, 1, 2].map((slot) => portfolio.projects[slot] ?? portfolio.projects[0]!)
+const desktopLayout: FisheyeLayout = (() => {
+  const [left, projects] = fisheyeLayout.strips
+  const allProjects = projects!.items.find((rect) => rect.item === 13)!
+  return {
+    ...fisheyeLayout,
+    strips: [
+      left!,
+      {
+        height: slotCount * 384 + allProjects.h,
+        items: [...projects!.items.filter((rect) => rect.item >= 10 && rect.item < 10 + slotCount), { ...allProjects, y: slotCount * 384 }],
+      },
+    ],
+  }
+})()
+const phoneLayout: FisheyeLayout = (() => {
+  const strip = phoneFisheyeLayout.strips[0]!
+  const dropped = strip.items.filter((rect) => rect.item >= 2 + slotCount && rect.item <= 4)
+  if (dropped.length === 0) return phoneFisheyeLayout
+  const from = dropped[0]!.y
+  const shift = dropped.reduce((sum, rect) => sum + rect.h + 18, 0)
+  return {
+    ...phoneFisheyeLayout,
+    strips: [
+      {
+        height: strip.height - shift,
+        items: strip.items.filter((rect) => !dropped.includes(rect)).map((rect) => (rect.y > from ? { ...rect, y: rect.y - shift } : rect)),
+      },
+    ],
+  }
+})()
+
 const badgeSize = 96
 const finePointerQuery = '(hover: hover) and (pointer: fine)'
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
@@ -1999,7 +2038,8 @@ export function LandingPage() {
       label: landingCards.quikAssistant.label,
       onOpen: (opener: HTMLAnchorElement) => openProject('case-study-5', opener),
     },
-  ]
+  ].filter((link) => shownCaseStudies.has(link.href.slice(1)))
+
 
   return (
     <>
@@ -2040,7 +2080,7 @@ export function LandingPage() {
           <ProjectFisheyeField
             phone
             aria-label="Portfolio — drag in any direction to explore"
-            layout={phoneFisheyeLayout}
+            layout={phoneLayout}
             links={fieldLinks}
           >
             <MobileHero />
@@ -2050,17 +2090,9 @@ export function LandingPage() {
                 onHowIWork={setHowIWorkOpener}
               />
             </div>
-            <ProjectCard
-              card={landingCards.quikAssistant}
-              activeProject={projectId}
-              onOpenProject={openProject}
-            />
-            <ProjectCard
-              card={landingCards.agenticAi}
-              activeProject={projectId}
-              onOpenProject={openProject}
-            />
-            <ProjectCard card={landingCards.powerAppsCrm} />
+            {projectSlots.map((key, slot) => (
+              <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
+            ))}
             <ProjectCard card={landingCards.toolsShipped} />
             <ProjectCard card={landingCards.buildingInCode} />
             <ProjectCard card={landingCards.designingAiProduct} />
@@ -2079,7 +2111,7 @@ export function LandingPage() {
         >
           <ProjectFisheyeField
             aria-label="Portfolio — drag to explore"
-            layout={fisheyeLayout}
+            layout={desktopLayout}
             links={[
               ...fieldLinks,
               // The card's own button is out of tab order, like every panned tile.
@@ -2107,17 +2139,9 @@ export function LandingPage() {
             <WorkExperienceCard />
             <MusicCard />
             <TestimonialCard />
-            <ProjectCard
-              card={landingCards.quikAssistant}
-              activeProject={projectId}
-              onOpenProject={openProject}
-            />
-            <ProjectCard
-              card={landingCards.agenticAi}
-              activeProject={projectId}
-              onOpenProject={openProject}
-            />
-            <ProjectCard card={landingCards.powerAppsCrm} />
+            {projectSlots.map((key, slot) => (
+              <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
+            ))}
             <AllProjectsCard onOpen={setAllProjectsOpener} />
           </ProjectFisheyeField>
         </main>

@@ -1,4 +1,5 @@
 import type { ProjectId } from './useProjectDrawer.ts'
+import { shownCaseStudies } from '../pages/landingContent.ts'
 
 export type PortfolioNavDestination =
   | { kind: 'section'; sectionId: string }
@@ -12,7 +13,7 @@ export type PortfolioNavItem = {
   destination: PortfolioNavDestination
 }
 
-export const portfolioNavItems = [
+const allNavItems = [
   {
     id: 'about',
     label: 'About Me',
@@ -38,3 +39,8 @@ export const portfolioNavItems = [
     destination: { kind: 'project', projectId: 'case-study-3' },
   },
 ] as const satisfies readonly PortfolioNavItem[]
+
+/** Only the case studies this portfolio includes (src/portfolio.ts). */
+export const portfolioNavItems = allNavItems.filter(
+  (item) => item.destination.kind === 'section' || shownCaseStudies.has(item.destination.projectId),
+)

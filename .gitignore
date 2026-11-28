@@ -25,3 +25,6 @@ pnpm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Per-portfolio local builds (VITE_PORTFOLIO=… vite build --outDir dist-…)
+dist-*

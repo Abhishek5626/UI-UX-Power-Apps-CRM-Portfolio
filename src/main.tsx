@@ -5,6 +5,9 @@ import './index.css'
 import './components/glass-control.css'
 import './components/card-surface.css'
 import { startCardNudge } from './components/cardNudge.ts'
+import { portfolio } from './portfolio.ts'
+
+document.title = portfolio.title
 
 const rootElement = document.getElementById('root')
 

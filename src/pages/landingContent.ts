@@ -1,3 +1,4 @@
+import { portfolio, portfolioCaseStudies } from '../portfolio.ts'
 import type { CardIconName } from '../components/CardIcon.tsx'
 /** Crop box inside the 417×360 showcase surface, taken from the Figma image layer. */
 export type ProjectImageFrame = {
@@ -212,13 +213,27 @@ export const landingCards = {
     surfacePadding: 14,
     showcaseTone: 'light',
   },
+  relexPlaceholder: {
+    id: 'relex-planning',
+    label: 'RELEX Planning',
+    summary: 'Supply chain planning work. Case study coming soon.',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
 } as const satisfies Record<string, LandingCardContent>
 
 /**
  * All Projects sheet (Figma 352-843): category tabs, then type chips. A project
  * can sit under more than one type. Keys point at landingCards.
  */
-type ProjectCardKey = 'titleColumnTop' | 'titleColumnMiddle' | 'titleColumnBottom' | 'agenticAi' | 'quikAssistant' | 'powerAppsCrm'
+export type ProjectCardKey =
+  | 'titleColumnTop'
+  | 'titleColumnMiddle'
+  | 'titleColumnBottom'
+  | 'agenticAi'
+  | 'quikAssistant'
+  | 'powerAppsCrm'
+  | 'relexPlaceholder'
 
 export const allProjectsContent: {
   title: string
@@ -229,7 +244,7 @@ export const allProjectsContent: {
   title: 'All Projects',
   action: 'View All',
   empty: 'Power Apps projects are on their way.',
-  categories: [
+  categories: ([
     {
       label: 'Product Design / UI UX',
       filters: [
@@ -240,8 +255,14 @@ export const allProjectsContent: {
       ],
     },
     { label: 'Power Apps', filters: [{ label: 'Desktop app', projects: ['powerAppsCrm'] }] },
-  ],
+    { label: 'RELEX', filters: [{ label: 'Supply chain', projects: ['relexPlaceholder'] }] },
+  ] as const).filter((category) => portfolio.categories.includes(category.label)),
 }
+
+/** Case studies this portfolio links to (project column, All Projects, nav, shortcuts), e.g. 'case-study-4'. */
+export const shownCaseStudies = portfolioCaseStudies(
+  allProjectsContent.categories.flatMap((category) => category.filters.flatMap((filter) => filter.projects)),
+)
 
 export type AboutPlaceId = 'thailand' | 'vietnam' | 'azerbaijan' | 'india' | 'russia'
 
