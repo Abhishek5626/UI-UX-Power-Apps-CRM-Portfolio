@@ -9,7 +9,7 @@ const portfolios = {
   master: {
     title: 'Abhishek Kashid',
     /** The landing page's project column, top to bottom (1 to 3 cards). */
-    projects: ['quikAssistant', 'agenticAi', 'powerAppsCrm'],
+    projects: ['quikAssistant', 'agenticAi', 'pmApp'],
     /** All Projects sheet tabs, by label. */
     categories: ['Product Design / UI UX', 'Power Apps', 'RELEX'],
   },
@@ -20,12 +20,12 @@ const portfolios = {
   },
   'power-apps': {
     title: 'Abhishek Kashid · Power Apps',
-    projects: ['powerAppsCrm'],
+    projects: ['pmApp', 'claimApp', 'mcpAgent'],
     categories: ['Power Apps'],
   },
   relex: {
     title: 'Abhishek Kashid · RELEX',
-    projects: ['relexPlaceholder'],
+    projects: ['relexRollout', 'relexHypercare', 'relexExceptions'],
     categories: ['RELEX'],
   },
 } as const satisfies Record<string, { title: string; projects: readonly ProjectCardKey[]; categories: readonly string[] }>
@@ -48,6 +48,18 @@ const caseStudyOf: Partial<Record<ProjectCardKey, string>> = {
   titleColumnBottom: 'case-study-3',
   agenticAi: 'case-study-4',
   quikAssistant: 'case-study-5',
+  pmApp: 'case-study-6',
+  relexRollout: 'case-study-7',
+  relexAi: 'case-study-8',
+  relexExceptions: 'case-study-9',
+  relexWaste: 'case-study-14',
+  relexHypercare: 'case-study-17',
+  relexSku: 'case-study-15',
+  officeSupply: 'case-study-16',
+  complexApp: 'case-study-10',
+  claimApp: 'case-study-11',
+  mcpAgent: 'case-study-12',
+  erpSync: 'case-study-13',
 }
 
 /** Case studies this portfolio links to anywhere (project column, All Projects, nav). */

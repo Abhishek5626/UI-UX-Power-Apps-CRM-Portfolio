@@ -30,6 +30,42 @@ const studies = {
   'case-study-5': lazy(() =>
     import('../pages/CaseStudy5.tsx').then((m) => ({ default: m.CaseStudy5 })),
   ),
+  'case-study-6': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyPm })),
+  ),
+  'case-study-7': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyRelexRollout })),
+  ),
+  'case-study-8': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyRelexAi })),
+  ),
+  'case-study-9': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyRelexExceptions })),
+  ),
+  'case-study-10': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyComplex })),
+  ),
+  'case-study-11': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyClaim })),
+  ),
+  'case-study-12': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyMcp })),
+  ),
+  'case-study-13': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyErp })),
+  ),
+  'case-study-14': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyRelexWaste })),
+  ),
+  'case-study-15': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyRelexSku })),
+  ),
+  'case-study-16': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyOfficeSupply })),
+  ),
+  'case-study-17': lazy(() =>
+    import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyRelexHypercare })),
+  ),
 } as const
 
 function prefersReducedMotion() {

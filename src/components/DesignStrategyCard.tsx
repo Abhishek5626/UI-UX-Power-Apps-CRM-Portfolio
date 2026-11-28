@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import {
   strategyOptions,
+  strategyTitle,
   type StrategyOptionContent,
 } from './designStrategyContent.ts'
 import './design-strategy.css'
@@ -1047,7 +1048,7 @@ export function DesignStrategyCard() {
         <div className="project-card-header">
           <h2 id="design-strategy-title" className="design-strategy-title project-card-label">
             <CardIcon name="compass" />
-            Design Strategy
+            {strategyTitle}
           </h2>
         </div>
         <div className="design-strategy-frame" ref={frameRef}>

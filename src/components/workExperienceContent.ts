@@ -12,7 +12,27 @@ export type EmploymentSpan = {
   end: string
 }
 
-export const employment: readonly EmploymentSpan[] = [
+import { portfolioKey } from '../portfolio.ts'
+
+/** Titles from each domain's LinkedIn profile; the dates stay the resume's. */
+const domainRoles: Record<string, Record<string, string>> = {
+  relex: {
+    uplers: 'UI UX Designer',
+    'uplers-knit': 'Associate Product Designer',
+    tech9: 'Supply Chain Analyst',
+    'the-real': 'Supply Chain Consultant',
+    kpmg: 'Senior Consultant – RELEX F&R',
+  },
+  'power-apps': {
+    uplers: 'Functional Consultant',
+    'uplers-knit': 'Business Analyst',
+    tech9: 'Business Analyst (Power Platform)',
+    'the-real': 'Software Developer (.NET & Power Platform)',
+    kpmg: 'Senior Software Developer (Power Platform & Copilot)',
+  },
+}
+
+const resumeEmployment: readonly EmploymentSpan[] = [
   {
     id: 'uplers',
     company: 'Uplers',
@@ -49,6 +69,11 @@ export const employment: readonly EmploymentSpan[] = [
     end: '2026-11-01',
   },
 ]
+
+export const employment: readonly EmploymentSpan[] = resumeEmployment.map((span) => ({
+  ...span,
+  role: domainRoles[portfolioKey]?.[span.id] ?? span.role,
+}))
 
 /** Stated career total. It is not the sum of the dated spans above. */
 export const statedExperienceYears = '5.08'

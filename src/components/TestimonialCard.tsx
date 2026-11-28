@@ -3,8 +3,9 @@ import { CardIcon } from './CardIcon.tsx'
 
 const testimonial = {
   label: 'Testimonial',
-  name: 'Narasimhan Ramaswamy',
-  role: 'Partner',
+  // The partner asked not to be named, so the card shows his role instead of his name and photo.
+  name: 'KPMG Partner',
+  role: 'Name withheld',
   quote:
     'I wanted to take a moment to appreciate and thank you for the quality of work you have delivered on the Maruti projects. You managed to work effectively under pressure and collaborated seamlessly with larger teams to deliver outcomes in high-visibility engagements. I truly value your skills and your ability to think creatively on the ground.',
 } as const
@@ -21,7 +22,7 @@ export function TestimonialCard() {
         <div className="testimonial-body">
           <figcaption className="testimonial-person">
             <span className="testimonial-avatar" aria-hidden="true">
-              <img className="testimonial-avatar-face" src="/landing/testimonial-narasimhan.jpg" alt="" width={57} height={57} decoding="async" />
+              <span className="testimonial-avatar-face testimonial-avatar-initials">KP</span>
             </span>
             <span className="testimonial-identity">
               <cite className="testimonial-name">{testimonial.name}</cite>

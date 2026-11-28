@@ -105,6 +105,14 @@ html[data-theme='dark'] .testimonial-surface::before {
   object-fit: cover;
 }
 
+.testimonial-avatar-initials {
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--testimonial-name, currentColor);
+}
+
 .testimonial-identity {
   display: flex;
   flex-direction: column;

@@ -28,3 +28,7 @@ Thumbs.db
 
 # Per-portfolio local builds (VITE_PORTFOLIO=… vite build --outDir dist-…)
 dist-*
+scripts/card-loops/clouds/
+scripts/card-loops/frames/
+scripts/card-loops/out/
+scripts/card-loops/.chrome/

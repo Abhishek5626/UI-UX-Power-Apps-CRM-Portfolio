@@ -1,17 +1,57 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import './ask-dock.css'
 import { IconClose } from './ProjectDrawer.tsx'
+import { portfolioKey } from '../portfolio.ts'
 
 const calLink = 'abhishek-kashid-nqthrz/15min'
 /** Add these to show the matching buttons. A button with no value stays hidden. */
-const contact = { email: '', whatsapp: '', resume: '/resume.pdf' }
+/** Each domain site serves its own resume; the master and UI/UX sites share the design one. */
+const resumeFor: Record<string, string> = { relex: '/resume-relex.pdf', 'power-apps': '/resume-power-apps.pdf' }
+const contact = { email: '', whatsapp: '', resume: resumeFor[portfolioKey] ?? '/resume.pdf' }
 
-const suggestions = [
-  { label: 'Current role', question: 'What do you work on at KPMG?' },
-  { label: 'Impact', question: 'What results have your designs delivered?' },
-  { label: 'AI work', question: 'How do you design AI products people use?' },
-  { label: 'Teamwork', question: 'How do you work with engineers and PMs?' },
-]
+const domainSuggestions = {
+  relex: [
+    { label: 'Current role', question: 'What do you do on RELEX rollouts at KPMG?' },
+    { label: 'Impact', question: 'How did you cut 2,000 nightly alerts to 50?' },
+    { label: 'AI work', question: 'How do you make ML forecasts planners trust?' },
+    { label: 'Teamwork', question: 'How do you work with planners and category managers?' },
+  ],
+  'power-apps': [
+    { label: 'Current role', question: 'What do you build on the Power Platform at KPMG?' },
+    { label: 'Impact', question: 'What results have your apps and agents delivered?' },
+    { label: 'AI work', question: 'How do you keep Copilot agents safe?' },
+    { label: 'Teamwork', question: 'How do you work with the business on a build?' },
+  ],
+  design: [
+    { label: 'Current role', question: 'What do you work on at KPMG?' },
+    { label: 'Impact', question: 'What results have your designs delivered?' },
+    { label: 'AI work', question: 'How do you design AI products people use?' },
+    { label: 'Teamwork', question: 'How do you work with engineers and PMs?' },
+  ],
+}
+const domainKey = portfolioKey === 'relex' || portfolioKey === 'power-apps' ? portfolioKey : 'design'
+const suggestions = domainSuggestions[domainKey]
+
+const howIWorkSuggestions = {
+  relex: [
+    { label: 'Teamwork', question: 'How do you work with planners and category managers?' },
+    { label: 'Hypercare', question: 'How do you run hypercare after go-live?' },
+    { label: 'Standard', question: 'Why keep to the standard RELEX setup?' },
+    { label: 'KPIs', question: 'Which KPIs do you review every week?' },
+  ],
+  'power-apps': [
+    { label: 'Teamwork', question: 'How do you work with the business on a build?' },
+    { label: 'Data', question: 'How do you design a Dataverse model?' },
+    { label: 'Agents', question: 'How do your Copilot agents stay safe?' },
+    { label: 'Handover', question: 'How do you hand over a solution?' },
+  ],
+  design: [
+    { label: 'Teamwork', question: 'How do you work with PMs and engineers?' },
+    { label: 'Handoff', question: 'How do you hand designs over to engineers?' },
+    { label: 'Best fit', question: 'Where do you do your best work?' },
+    { label: 'Complexity', question: 'How do you handle dense, complex products?' },
+  ],
+}[domainKey]
 
 /** The case studies (and the How I Work page) with their own facts in api/ask.ts. Each gets its own chat. */
 export const askStudies = {
@@ -39,10 +79,7 @@ export const askStudies = {
     greeting: 'I’m Abhishek’s AI assistant. Ask me anything about how Abhishek works.',
     prompt: 'How do you work with PMs and engineers?',
     suggestions: [
-      { label: 'Teamwork', question: 'How do you work with PMs and engineers?' },
-      { label: 'Handoff', question: 'How do you hand designs over to engineers?' },
-      { label: 'Best fit', question: 'Where do you do your best work?' },
-      { label: 'Complexity', question: 'How do you handle dense, complex products?' },
+      ...howIWorkSuggestions,
     ],
   },
 } as const

@@ -6,6 +6,18 @@ export const projectOrder = [
   'case-study-3',
   'case-study-4',
   'case-study-5',
+  'case-study-6',
+  'case-study-7',
+  'case-study-8',
+  'case-study-9',
+  'case-study-10',
+  'case-study-11',
+  'case-study-12',
+  'case-study-13',
+  'case-study-14',
+  'case-study-15',
+  'case-study-16',
+  'case-study-17',
 ] as const
 
 export type ProjectId = (typeof projectOrder)[number]
@@ -16,6 +28,18 @@ export const projectTitles: Record<ProjectId, string> = {
   'case-study-3': 'QA Platform For a Trillion Dollar Company',
   'case-study-4': 'Agentic AI',
   'case-study-5': 'Quik assistant',
+  'case-study-6': 'AI Project Management App',
+  'case-study-7': 'RELEX F&R Rollout for a Fresh Grocery Retailer',
+  'case-study-8': 'AI Module for RELEX',
+  'case-study-9': 'Exception-Based Planning: Alerts and Auto-Ordering',
+  'case-study-10': 'Complex Power App Solution',
+  'case-study-11': 'Damage Claim App with AI Intake',
+  'case-study-12': 'MCP-Powered Copilot Agent',
+  'case-study-13': 'Power Automate and ERP Integration',
+  'case-study-14': 'Fresh Waste Root Cause: Promotion Flagging',
+  'case-study-15': 'SKU Recode: Sales History Migration',
+  'case-study-16': 'New-Office Supply Rollout',
+  'case-study-17': 'Hypercare: The Tickets I Solved',
 }
 
 type DrawerHistoryState = {

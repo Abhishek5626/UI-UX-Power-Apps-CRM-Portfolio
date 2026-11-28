@@ -1,4 +1,29 @@
-import { portfolio, portfolioCaseStudies } from '../portfolio.ts'
+import { portfolio, portfolioCaseStudies, portfolioKey } from '../portfolio.ts'
+
+/** Landing copy that changes with the portfolio's domain; the master and UI/UX sites share the design copy. */
+const domain = {
+  design: {
+    headline: 'Design, Code & AI Workflows.',
+    roles: [['Design', 'Engineer'], ['CRM', 'Developer'], ['Power', 'Apps'], ['RELEX', 'Developer']],
+    summary: 'A professional maker across design, code and automation. I take ideas from first Figma frame to production build, and wire up the workflows that keep them running.',
+    statements: ['Building in Code', 'Designing AI Product', 'Storytelling + Play'],
+    tools: ['Claude', 'ChatGPT', 'Cursor', 'Figma', 'Microsoft Dynamics 365', 'Obsidian', 'RELEX', 'Microsoft Power Apps'],
+  },
+  relex: {
+    headline: 'Forecasting, Planning & AI.',
+    roles: [['RELEX', 'Consultant'], ['Demand', 'Planning'], ['Supply', 'Planning'], ['Fresh', 'Retail']],
+    summary: 'A RELEX Forecasting & Replenishment consultant for fresh and grocery retail. I turn planning data into decisions planners trust.',
+    statements: ['Forecast & Replenish', 'Planning with AI', 'Fresh & Grocery Retail'],
+    tools: ['RELEX', 'Claude', 'ChatGPT', 'Microsoft Dynamics 365', 'Microsoft Power Apps', 'Cursor', 'Obsidian'],
+  },
+  'power-apps': {
+    headline: 'Power Apps, Agents & AI.',
+    roles: [['Power', 'Apps'], ['Copilot', 'Studio'], ['Power', 'Automate'], ['AI', 'Agents']],
+    summary: 'A Power Platform and Copilot Studio developer. I turn Excel and email processes into AI-powered apps and agents.',
+    statements: ['Building Power Apps', 'Copilot Agents', 'Automating Workflows'],
+    tools: ['Microsoft Power Apps', 'Microsoft Dynamics 365', 'Claude', 'ChatGPT', 'Cursor', 'Obsidian'],
+  },
+}[portfolioKey === 'relex' || portfolioKey === 'power-apps' ? portfolioKey : 'design']
 import type { CardIconName } from '../components/CardIcon.tsx'
 /** Crop box inside the 417×360 showcase surface, taken from the Figma image layer. */
 export type ProjectImageFrame = {
@@ -54,19 +79,13 @@ export type LandingCardContent = {
 }
 
 export const heroContent = {
-  headline: 'Design, Code & AI Workflows.',
+  headline: domain.headline,
   // The hero cycles through these; the first word of each is set in italic.
-  roles: [
-    ['Design', 'Engineer'],
-    ['CRM', 'Developer'],
-    ['Power', 'Apps'],
-    ['RELEX', 'Developer'],
-  ],
+  roles: domain.roles,
   themeLabel: 'Light Mode',
   // Under the role, after dousanmiao.com's "Currently at" line: the current employer, then a past one.
   current: { label: 'Currently at', now: 'KPMG', past: 'Ex-Real' },
-  summary:
-    'A professional maker across design, code and automation. I take ideas from first Figma frame to production build, and wire up the workflows that keep them running.',
+  summary: domain.summary,
 }
 
 /**
@@ -75,7 +94,7 @@ export const heroContent = {
  * Card 1 is a dark media surface; cards 2–3 use the light glass surface.
  * The tools list fills the Tools card (node 132:1780), in the frame's order.
  */
-export const landingTools = [
+const allTools = [
   { name: 'Claude', logoSrc: '/landing/tools/claude.webp', preserveColor: true },
   { name: 'ChatGPT', logoSrc: '/landing/tools/chatgpt.webp', preserveColor: true },
   { name: 'Cursor', logoSrc: '/landing/tools/cursor.webp', preserveColor: true },
@@ -94,11 +113,14 @@ export const landingTools = [
   },
 ] as const satisfies readonly LandingTool[]
 
+/** The domain's own tools first; Figma only on the design sites. */
+export const landingTools: readonly LandingTool[] = domain.tools.map((name) => allTools.find((tool) => tool.name === name)!)
+
 export const landingCards = {
   buildingInCode: {
     id: 'building-in-code',
     label: 'I',
-    statement: 'Building in Code',
+    statement: domain.statements[0],
     icon: 'dots',
     surfacePadding: 14,
     textWall: true,
@@ -107,7 +129,7 @@ export const landingCards = {
   designingAiProduct: {
     id: 'designing-ai-product',
     label: 'Specialize',
-    statement: 'Designing AI Product',
+    statement: domain.statements[1],
     icon: 'sparkle',
     surfacePadding: 14,
     aiGraph: true,
@@ -123,7 +145,7 @@ export const landingCards = {
   storytellingPlay: {
     id: 'storytelling-play',
     label: 'in',
-    statement: 'Storytelling + Play',
+    statement: domain.statements[2],
     icon: 'flower',
     surfacePadding: 14,
     height: 176,
@@ -206,17 +228,123 @@ export const landingCards = {
     showcaseTone: 'dark',
   },
   // Placeholder until the case study is written: no link yet.
-  powerAppsCrm: {
-    id: 'power-apps-crm',
-    label: 'Power Apps + CRM Platform',
-    summary: 'A desktop app. Case study coming soon.',
+  pmApp: {
+    id: 'ai-project-management',
+    label: 'AI Project Management App',
+    summary: 'Projects, timesheets and a Copilot agent for status',
+    href: '/case-study-6',
+    badges: ['Power Apps', 'Dataverse', 'SharePoint', 'Copilot Studio', 'Power Automate', 'Approvals'],
+    videoSrc: '/project-assets/ai-project-management.mp4',
     surfacePadding: 14,
     showcaseTone: 'light',
   },
-  relexPlaceholder: {
-    id: 'relex-planning',
-    label: 'RELEX Planning',
-    summary: 'Supply chain planning work. Case study coming soon.',
+  complexApp: {
+    id: 'complex-power-app',
+    label: 'Complex Power App Solution',
+    summary: 'Role-based canvas app, built to stay right at scale',
+    href: '/case-study-10',
+    badges: ['Canvas app', 'Security roles', 'Delegation-safe', 'PCF control', 'Bulk editing', 'Multi-level approvals'],
+    videoSrc: '/project-assets/complex-power-app.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  claimApp: {
+    id: 'damage-claim-app',
+    label: 'Damage Claim App with AI Intake',
+    summary: 'AI reads the documents, an agent answers claimants',
+    href: '/case-study-11',
+    badges: ['Canvas app', 'AI Builder', 'Document processing', 'Copilot Studio', 'Power Automate', 'Field capture'],
+    videoSrc: '/project-assets/damage-claim-app.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  mcpAgent: {
+    id: 'mcp-copilot-agent',
+    label: 'MCP-Powered Copilot Agent',
+    summary: 'Lookups and updates from Teams, confirmed first',
+    href: '/case-study-12',
+    badges: ['Copilot Studio', 'MCP server', 'Custom connectors', 'Teams', 'Guardrails', 'Acts as the user'],
+    videoSrc: '/project-assets/mcp-copilot-agent.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  erpSync: {
+    id: 'erp-integration',
+    label: 'Power Automate and ERP Integration',
+    summary: 'Orders, invoices and customers kept in step',
+    href: '/case-study-13',
+    badges: ['Power Automate', 'Business Central', 'Dynamics 365', 'Dataverse', 'JSON parsing', 'Retry alerts'],
+    videoSrc: '/project-assets/erp-integration.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  relexRollout: {
+    id: 'relex-fr-rollout',
+    label: 'RELEX F&R Rollout',
+    summary: 'Fresh grocery: 3 DCs, about 300 stores',
+    href: '/case-study-7',
+    badges: ['RELEX', 'ML forecasting', 'Pool models', 'Advanced replenishment', 'Adaptive parameters', 'Hypercare'],
+    videoSrc: '/project-assets/relex-fr-rollout.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  relexExceptions: {
+    id: 'relex-exceptions',
+    label: 'Exception-Based Planning',
+    summary: 'From 2,000 alerts a night to about 50',
+    href: '/case-study-9',
+    badges: ['Alert tuning', '2,000 to 50', 'Auto-ordering', '30% rule', 'Before cut-off', 'Planner training'],
+    videoSrc: '/project-assets/relex-exceptions.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  relexHypercare: {
+    id: 'relex-hypercare',
+    label: 'Hypercare Tickets',
+    summary: 'Five RELEX tickets, each traced to its root cause',
+    href: '/case-study-17',
+    badges: ['Hypercare', 'Root cause', 'Jira', 'Nightly run', 'Fallback model', 'Before the cut-off'],
+    videoSrc: '/project-assets/relex-hypercare.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  relexWaste: {
+    id: 'relex-fresh-waste',
+    label: 'Fresh Waste Root Cause',
+    summary: 'Waste from 15% back to 8% in two weeks',
+    href: '/case-study-14',
+    badges: ['Root cause', 'Fresh', 'Promotion flagging', 'Clean history', '15% to 8%', 'Category managers'],
+    videoSrc: '/project-assets/relex-fresh-waste.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  relexSku: {
+    id: 'relex-sku-recode',
+    label: 'SKU Recode Migration',
+    summary: '1,500 products, no forecast cold start',
+    href: '/case-study-15',
+    badges: ['Master data', '1,500 SKUs', 'Sales history', 'No cold start', 'Data migration', 'Forecast continuity'],
+    videoSrc: '/project-assets/relex-sku-recode.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  officeSupply: {
+    id: 'office-supply-rollout',
+    label: 'New-Office Supply Rollout',
+    summary: '650 offices, 2 warehouses, 150 new sites',
+    href: '/case-study-16',
+    badges: ['Supply planning', '650 offices', 'Reorder levels', 'Third-party suppliers', 'Delivery in lots', 'Lookalike planning'],
+    videoSrc: '/project-assets/office-supply-rollout.mp4',
+    surfacePadding: 14,
+    showcaseTone: 'light',
+  },
+  relexAi: {
+    id: 'relex-ai',
+    label: 'AI Module for RELEX',
+    summary: 'Explains exceptions, answers questions, reviews orders',
+    href: '/case-study-8',
+    badges: ['RELEX', 'AI module', 'Exceptions explained', 'Ask in chat', 'Order review', 'Planner decides'],
+    videoSrc: '/project-assets/relex-ai-module.mp4',
     surfacePadding: 14,
     showcaseTone: 'light',
   },
@@ -232,8 +360,18 @@ export type ProjectCardKey =
   | 'titleColumnBottom'
   | 'agenticAi'
   | 'quikAssistant'
-  | 'powerAppsCrm'
-  | 'relexPlaceholder'
+  | 'pmApp'
+  | 'complexApp'
+  | 'claimApp'
+  | 'mcpAgent'
+  | 'erpSync'
+  | 'relexRollout'
+  | 'relexExceptions'
+  | 'relexWaste'
+  | 'relexHypercare'
+  | 'relexSku'
+  | 'officeSupply'
+  | 'relexAi'
 
 export const allProjectsContent: {
   title: string
@@ -243,7 +381,7 @@ export const allProjectsContent: {
 } = {
   title: 'All Projects',
   action: 'View All',
-  empty: 'Power Apps projects are on their way.',
+  empty: 'More projects are on their way.',
   categories: ([
     {
       label: 'Product Design / UI UX',
@@ -254,8 +392,18 @@ export const allProjectsContent: {
         { label: 'AI', projects: ['agenticAi', 'quikAssistant'] },
       ],
     },
-    { label: 'Power Apps', filters: [{ label: 'Desktop app', projects: ['powerAppsCrm'] }] },
-    { label: 'RELEX', filters: [{ label: 'Supply chain', projects: ['relexPlaceholder'] }] },
+    { label: 'Power Apps', filters: [
+        { label: 'AI', projects: ['pmApp', 'claimApp', 'mcpAgent'] },
+        { label: 'Canvas apps', projects: ['complexApp', 'claimApp', 'pmApp'] },
+        { label: 'Integration', projects: ['mcpAgent', 'erpSync'] },
+      ] },
+    { label: 'RELEX', filters: [
+        { label: 'Forecasting & Replenishment', projects: ['relexRollout', 'relexWaste', 'relexSku'] },
+        { label: 'Hypercare', projects: ['relexHypercare', 'relexWaste', 'relexSku'] },
+        { label: 'Exceptions', projects: ['relexExceptions', 'relexAi'] },
+        { label: 'AI', projects: ['relexAi', 'relexRollout', 'relexWaste'] },
+        { label: 'Supply planning', projects: ['officeSupply'] },
+      ] },
   ] as const).filter((category) => portfolio.categories.includes(category.label)),
 }
 

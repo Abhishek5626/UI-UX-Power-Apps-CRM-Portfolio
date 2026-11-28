@@ -1,0 +1,385 @@
+/* Diagrams that stand in for client screens on the Power Apps and RELEX case studies. */
+.cs-system {
+  --qd-t4: #f1ecfd;
+  --qd-t4-ink: #5b3fc4;
+}
+
+html[data-theme="dark"] .cs-system {
+  --qd-t4: #221c38;
+  --qd-t4-ink: #b9a6f5;
+}
+
+/* Five tones, cycled by step, from the case study palette. */
+.qd .t0 { --bg: var(--cs-side-a); --ink: var(--cs-side-a-ink); }
+.qd .t1 { --bg: var(--cs-note); --ink: var(--cs-note-ink); }
+.qd .t2 { --bg: var(--cs-after); --ink: var(--cs-positive); }
+.qd .t3 { --bg: var(--cs-side-b); --ink: var(--cs-side-b-ink); }
+.qd .t4 { --bg: var(--qd-t4); --ink: var(--qd-t4-ink); }
+
+.cs-system .qd {
+  height: auto;
+  margin: 0;
+  padding: 28px 24px;
+  /* .cs-media centres its child; diagrams span the full width. */
+  place-items: stretch;
+  background: var(--cs-surface-soft);
+  border: 1px solid var(--cs-border);
+  color: var(--cs-text);
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  letter-spacing: var(--b3-tracking);
+}
+
+.qd-box {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg, var(--cs-surface));
+  color: var(--ink, var(--cs-text));
+  border: 1px solid color-mix(in srgb, var(--ink, var(--cs-text)) 16%, transparent);
+  font-weight: 500;
+  text-align: center;
+}
+
+.qd-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Flow: steps left to right, arrows between. */
+.qd-flow-wrap {
+  display: grid;
+  gap: 18px;
+}
+
+.qd-flow {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qd-flow > li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.qd-group {
+  display: grid;
+  gap: 8px;
+}
+
+.qd-flow > li + li::before {
+  content: '→';
+  position: absolute;
+  left: -21px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--cs-text-soft);
+}
+
+.qd-loop {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--cs-divider);
+  border-radius: 10px;
+  color: var(--cs-text-soft);
+  text-align: center;
+}
+
+/* Versus: the choice, and what it was chosen over. */
+.qd-versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.qd-versus .qd-box {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 22px 18px;
+}
+
+.qd-versus .is-other {
+  background: var(--cs-surface);
+  color: var(--cs-text-soft);
+}
+
+.qd-versus:not(.has-labels) .is-other {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.qd-versus.has-labels .is-other {
+  --bg: var(--cs-note);
+  --ink: var(--cs-note-ink);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.qd-versus small {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+/* Bar: one whole split into parts. */
+.qd-bar-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.qd-bar {
+  display: flex;
+  gap: 4px;
+}
+
+.qd-part {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 72px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  transform-origin: left;
+}
+
+.qd-part strong {
+  font-weight: 600;
+}
+
+.qd-part span {
+  opacity: 0.8;
+}
+
+.qd-ends,
+.qd-total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--cs-text-soft);
+}
+
+.qd-total {
+  justify-content: center;
+}
+
+/* Charts. */
+.qd-chart svg {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.qd-chart text {
+  fill: var(--cs-text-soft);
+  font-size: 10px;
+}
+
+.qd-chart text.t0,
+.qd-chart text.t1,
+.qd-chart text.t3 {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.qd-axis,
+.qd-bracket {
+  fill: none;
+  stroke: var(--cs-text-soft);
+  stroke-width: 1.2;
+}
+
+.qd-dash {
+  fill: none;
+  stroke: var(--cs-side-b-ink);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+
+.qd-band {
+  fill: var(--cs-note);
+}
+
+.qd-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qd-dot {
+  fill: var(--ink, var(--cs-text-soft));
+}
+
+/* Facts under the opening. */
+.qd-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+}
+
+.qd-facts > div {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--cs-surface-soft);
+  border: 1px solid var(--cs-border);
+}
+
+.qd-facts dt {
+  font-size: 12px;
+  color: var(--cs-text-soft);
+}
+
+.qd-facts dd {
+  margin: 2px 0 0;
+  font-size: var(--b3-size);
+  line-height: var(--b3-line);
+  font-weight: 500;
+  color: var(--cs-text);
+}
+
+.qd-points {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--cs-text-soft);
+}
+
+.qd-points li::marker {
+  color: var(--cs-side-a-ink);
+}
+
+/* Motion: each diagram builds once as its section scrolls in (useReveal adds .is-in). */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-reveal .qd-flow > li,
+  .fx-reveal .qd-loop,
+  .fx-reveal .qd-versus .qd-box {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  .fx-reveal .qd-part {
+    scale: 0 1;
+  }
+
+  .fx-reveal .qd-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .fx-reveal .qd-icon {
+    scale: 0.4;
+    opacity: 0;
+  }
+
+  .fx-reveal .qd-flow > li + li::before {
+    opacity: 0;
+    translate: -6px -50%;
+  }
+
+  .fx-reveal.is-in .qd-flow > li,
+  .fx-reveal.is-in .qd-loop,
+  .fx-reveal.is-in .qd-versus .qd-box {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 420ms ease, translate 520ms cubic-bezier(0.19, 1, 0.22, 1);
+    transition-delay: calc(200ms + var(--i, 0) * 110ms);
+  }
+
+  .fx-reveal.is-in .qd-icon {
+    scale: 1;
+    opacity: 1;
+    transition: scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 300ms ease;
+    transition-delay: calc(320ms + var(--i, 0) * 110ms);
+  }
+
+  .fx-reveal.is-in .qd-flow > li + li::before {
+    opacity: 1;
+    translate: 0 -50%;
+    transition: opacity 300ms ease, translate 400ms ease;
+    transition-delay: calc(150ms + var(--i, 0) * 110ms);
+  }
+
+  /* Once built, a highlight runs through the steps in order, showing the direction of flow. */
+  .fx-reveal.is-in .qd-flow .qd-box {
+    animation: qd-pass 900ms ease-in-out both;
+    animation-delay: calc(900ms + var(--i, 0) * 260ms);
+  }
+
+  .fx-reveal.is-in .qd-part {
+    scale: 1 1;
+    transition: scale 700ms cubic-bezier(0.19, 1, 0.22, 1);
+    transition-delay: calc(200ms + var(--i, 0) * 120ms);
+  }
+
+  .fx-reveal.is-in .qd-line {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1400ms cubic-bezier(0.37, 0, 0.63, 1) 300ms;
+  }
+
+  .fx-reveal.is-in .qd-line.t1 {
+    transition-delay: 700ms;
+  }
+}
+
+@keyframes qd-pass {
+  40% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink, var(--cs-text)) 30%, transparent);
+    scale: 1.04;
+  }
+}
+
+@media (max-width: 760px) {
+  .qd-flow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 26px;
+  }
+
+  .qd-flow > li + li::before {
+    content: '↓';
+    left: 50%;
+    top: -21px;
+    translate: -50% 0;
+  }
+
+  .qd-versus,
+  .qd-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .qd-versus {
+    grid-template-columns: 1fr;
+  }
+
+  .qd-bar {
+    flex-direction: column;
+  }
+
+  .qd-part {
+    min-height: 0;
+  }
+}

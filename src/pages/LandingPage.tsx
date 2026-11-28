@@ -32,7 +32,7 @@ import {
 import { usePlayInView } from '../components/InViewVideo.tsx'
 import { TextCycle } from '../components/TextCycle.tsx'
 import { isLowPower, perfOn } from '../perf.ts'
-import { portfolio } from '../portfolio.ts'
+import { portfolio, portfolioKey } from '../portfolio.ts'
 import { ThemeToggleVisual } from '../components/ThemeToggle.tsx'
 import { useTheme } from '../theme.tsx'
 import {
@@ -603,7 +603,7 @@ function projectIdFromHref(href: string): ProjectId | null {
 }
 
 /* Real code for the Building in Code text wall, coloured like an IDE. */
-const wallSnippets = [
+const designSnippets = [
   `import { useState } from 'react'
 
 export function ProjectCard({ title, tags }) {
@@ -673,12 +673,100 @@ async function deploy(project) {
 deploy({ name: 'portfolio', branch: 'main' })`,
 ]
 
+/* Power Platform: Power Fx and an MCP tool, from the kind of apps and agents on this site. */
+const powerSnippets = [
+  `// Overdue tasks for the signed-in user (delegable)
+ClearCollect(
+  colOverdue,
+  Filter(
+    Tasks,
+    Owner.Email = User().Email,
+    'Due Date' < Today(),
+    Status <> "Done"
+  )
+);
+Notify(
+  CountRows(colOverdue) & " tasks overdue",
+  NotificationType.Warning
+)`,
+  `// Approve the selected requests in one batch
+Patch(
+  Requests,
+  ForAll(
+    Filter(galRequests.AllItems, chkSelect.Value),
+    {
+      ID: ID,
+      Status: "Approved",
+      'Approved By': User().FullName
+    }
+  )
+)`,
+  `// A tool the Copilot agent can call through MCP
+server.tool(
+  'get_order_status',
+  { orderId: z.string() },
+  async ({ orderId }) => {
+    const order = await erp.orders.get(orderId)
+    return {
+      status: order.status,
+      eta: order.eta,
+    }
+  }
+)`,
+  `{
+  "trigger": "When a claim is submitted",
+  "actions": {
+    "Read_invoice": {
+      "type": "AI Builder",
+      "model": "Invoice processing"
+    },
+    "Route_approval": {
+      "type": "Condition",
+      "if": "total is over the limit",
+      "then": "Two approvers",
+      "else": "One approver"
+    }
+  }
+}`,
+]
+
+/* RELEX: the data work behind the rollout, as SQL and Python. */
+const relexSnippets = [
+  `-- Carry sales history across to the new SKU codes
+INSERT INTO sales_history (sku, store, day, units)
+SELECT map.new_sku, h.store, h.day, h.units
+FROM sales_history h
+JOIN sku_recode map
+  ON map.old_sku = h.sku;`,
+  `-- Flag last summer's promotions in the history
+UPDATE sales_history h
+SET promo_flag = 1
+FROM promotions p
+WHERE p.sku = h.sku
+  AND h.day BETWEEN p.start_day AND p.end_day;`,
+  `# Weekly KPI review: forecast accuracy and bias
+def forecast_kpis(df):
+    error = (df.forecast - df.sales).abs().sum()
+    accuracy = 1 - error / df.sales.sum()
+    bias = (df.forecast - df.sales).sum() / df.sales.sum()
+    return {'accuracy': round(accuracy, 3),
+            'bias': round(bias, 3)}`,
+  `# Auto-order: within 30% of normal goes out,
+# everything else goes to a planner
+def route(proposal, normal):
+    if abs(proposal - normal) <= 0.3 * normal:
+        return 'auto-order'
+    return 'planner review'`,
+]
+
+const wallSnippets = portfolioKey === 'relex' ? relexSnippets : portfolioKey === 'power-apps' ? powerSnippets : designSnippets
+
 type WallToken = { text: string; kind?: string }
 
 const wallKeyword = /^(?:import|export|from|const|let|function|return|async|await|if|throw|new)$/
 
 const wallTokenPattern =
-  /(\/\/.*$|'[^']*'|"[^"]*"|`[^`]*`|[{}()[\]]|<\/?[\w-]+|(?<!=)\/?>|\b(?:import|export|from|const|let|function|return|async|await|if|throw|new)\b|\b\d+(?:px|ms)?\b)/g
+  /(\/\/.*$|--\s.*$|#\s.*$|'[^']*'|"[^"]*"|`[^`]*`|[{}()[\]]|<\/?[\w-]+|(?<!=)\/?>|\b(?:import|export|from|const|let|function|return|async|await|if|throw|new)\b|\b\d+(?:px|ms)?\b)/g
 
 /** Splits a snippet into coloured tokens; bracket colour follows nesting depth across lines, as editors do. */
 function wallTokens(snippet: string): WallToken[][] {
@@ -687,7 +775,7 @@ function wallTokens(snippet: string): WallToken[][] {
     line.split(wallTokenPattern).filter(Boolean).map((text) => {
       if (/^[{([]$/.test(text)) return { text, kind: `bracket-${depth++ % 3}` }
       if (/^[})\]]$/.test(text)) return { text, kind: `bracket-${--depth % 3}` }
-      if (text.startsWith('//')) return { text, kind: 'comment' }
+      if (/^(\/\/|--\s|#\s)/.test(text)) return { text, kind: 'comment' }
       if (/^['"`]/.test(text)) return { text, kind: 'string' }
       if (/^<\/?[\w-]|^\/?>$/.test(text)) return { text, kind: 'tag' }
       if (/^\d/.test(text)) return { text, kind: 'number' }
@@ -2037,6 +2125,66 @@ export function LandingPage() {
       href: landingCards.quikAssistant.href,
       label: landingCards.quikAssistant.label,
       onOpen: (opener: HTMLAnchorElement) => openProject('case-study-5', opener),
+    },
+    {
+      href: landingCards.pmApp.href,
+      label: landingCards.pmApp.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-6', opener),
+    },
+    {
+      href: landingCards.relexRollout.href,
+      label: landingCards.relexRollout.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-7', opener),
+    },
+    {
+      href: landingCards.relexAi.href,
+      label: landingCards.relexAi.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-8', opener),
+    },
+    {
+      href: landingCards.relexExceptions.href,
+      label: landingCards.relexExceptions.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-9', opener),
+    },
+    {
+      href: landingCards.complexApp.href,
+      label: landingCards.complexApp.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-10', opener),
+    },
+    {
+      href: landingCards.claimApp.href,
+      label: landingCards.claimApp.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-11', opener),
+    },
+    {
+      href: landingCards.mcpAgent.href,
+      label: landingCards.mcpAgent.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-12', opener),
+    },
+    {
+      href: landingCards.erpSync.href,
+      label: landingCards.erpSync.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-13', opener),
+    },
+    {
+      href: landingCards.relexWaste.href,
+      label: landingCards.relexWaste.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-14', opener),
+    },
+    {
+      href: landingCards.relexSku.href,
+      label: landingCards.relexSku.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-15', opener),
+    },
+    {
+      href: landingCards.officeSupply.href,
+      label: landingCards.officeSupply.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-16', opener),
+    },
+    {
+      href: landingCards.relexHypercare.href,
+      label: landingCards.relexHypercare.label,
+      onOpen: (opener: HTMLAnchorElement) => openProject('case-study-17', opener),
     },
   ].filter((link) => shownCaseStudies.has(link.href.slice(1)))
 
