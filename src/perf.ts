@@ -9,6 +9,7 @@ export const perfSwitches = {
   flatGlass: 'No backdrop blur inside cards (flat surfaces, or the tag strip fade covers it)',
   holdBehindSheets: 'Hold landing loops behind open sheets',
   lowPower: 'Calmer cards on low-power devices',
+  calmPhone: 'Calmer code wall and AI graph on phones (their loops cost the most frames there)',
   adaptiveQuality: 'Switch to calmer cards if this device drops frames while panning',
   quickIntro: 'Shorter intro screen',
 } as const
@@ -45,6 +46,8 @@ export const lowPower =
   ((navigator.hardwareConcurrency ?? 8) <= 2 ||
     (device.deviceMemory ?? 8) <= 2 ||
     device.connection?.saveData === true ||
+    // Phones: measured on a 4x-slowed phone, these two cards' loops caused most of the stutters between flicks.
+    (perfOn('calmPhone') && window.matchMedia('(max-width: 760px)').matches) ||
     sessionStorage.getItem(DROPPED_KEY) === '1')
 
 const html = document.documentElement

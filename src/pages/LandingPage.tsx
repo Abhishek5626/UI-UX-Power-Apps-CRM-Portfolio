@@ -787,11 +787,11 @@ function TextWall() {
             if (char !== ' ' && near[i] <= front && near[i] > front - wallWaveBand) inWave = true
             text += wallChar(char, near[i], front, decrypting, shimmer)
           }
-          for (const layer of layers) {
-            const element = layer[row][index]
-            if (element.textContent !== text) element.textContent = text
-            element.classList.toggle('is-wave', inWave)
-          }
+          // Only the sharp layer animates; the blurred edge copy keeps the finished code, since
+          // re-blurring it on every tick cost more than the whole rest of the card.
+          const element = layers[0][row][index]
+          if (element.textContent !== text) element.textContent = text
+          element.classList.toggle('is-wave', inWave)
         })
       })
     }
@@ -847,7 +847,7 @@ function TextWall() {
                   key={at}
                   className={[token.kind ? `is-${token.kind}` : '', glowing[index][at] ? 'is-glow' : ''].filter(Boolean).join(' ') || undefined}
                 >
-                  {token.text.replace(/\S/g, ' ')}
+                  {layer === 'is-sharp' ? token.text.replace(/\S/g, ' ') : token.text}
                 </i>
               ))}
             </span>
@@ -902,7 +902,8 @@ function AiGraph() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.intersectionRatio >= 0.5) root.classList.add('is-playing')
-        else if (!entry.isIntersecting) root.classList.remove('is-playing')
+        // Calmer cards build once: replaying the pop-ins mid-scroll repainted every frame.
+        else if (!entry.isIntersecting && !isLowPower()) root.classList.remove('is-playing')
       },
       { threshold: [0, 0.5] },
     )

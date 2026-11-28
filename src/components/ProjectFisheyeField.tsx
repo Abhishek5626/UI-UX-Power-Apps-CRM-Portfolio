@@ -53,6 +53,16 @@ const DRAG_CLICK_THRESHOLD_PX = 8
 const INERTIA = 0.94
 const WHEEL_SENSITIVITY = 0.42
 
+/**
+ * Infinite field: copies of the layout tile the plane and the pan wraps forever. Off, the
+ * layout is drawn once, centred when narrower than the screen, and panning stops at its
+ * edges. Measured off: a steady 144 fps on a 2560px screen (the copies covered half of it).
+ */
+const INFINITE = true
+const BOTTOM_CLEARANCE_PX = 80
+/** The lens that bulges the middle and squeezes the edges (and its vignette). Off: cards sit flat. */
+const FISHEYE = true
+
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))
 
@@ -188,6 +198,7 @@ const copiesFor = (
   viewW: number,
   viewH: number,
 ): Copies => {
+  if (!INFINITE) return { x: 1, y: layout.strips.map(() => 1) }
   const scale = scaleFor(layout, viewW)
   const widest = Math.max(
     ...layout.strips.flatMap((strip) => strip.items.map((r) => r.w * scale)),
@@ -456,15 +467,32 @@ export function ProjectFisheyeField({
         ? (placement.copyX * periodY[placement.strip]!) / copies.x
         : 0
 
+    // Bounded: centre an axis the layout doesn't fill, otherwise stop at its edges.
+    const rects = layout.strips.flatMap((strip) => strip.items)
+    // The cards' own span, with the left inset mirrored on the right (the phone sheet keeps 16px each side).
+    const spanX = Math.max(...rects.map((r) => r.x + r.w)) + Math.min(...rects.map((r) => r.x))
+    const bound = () => {
+      const contentW = spanX * scale + layout.gutterX * 2
+      // Extra room at the end so the last row can clear the chat bar and the bottom blur band.
+      const contentH = Math.max(...stripPeriods) + BOTTOM_CLEARANCE_PX
+      const x = contentW <= viewW ? (viewW - contentW) / 2 / scale : clamp(position.x, (viewW - contentW) / scale, 0)
+      const y = contentH <= viewH ? (viewH - contentH) / 2 : clamp(position.y, viewH - contentH, 0)
+      if (x !== position.x) velocity.x = 0
+      if (y !== position.y) velocity.y = 0
+      position.x = x
+      position.y = y
+    }
+
     const paint = () => {
-      const k = reducedMotion ? 0 : LENS_STRENGTH
+      if (!INFINITE) bound()
+      const k = reducedMotion || !FISHEYE ? 0 : LENS_STRENGTH
       const halfW = viewW * 0.5
       const halfH = viewH * 0.5
       const aspect = viewW / viewH
       const aspectTerm = aspect * aspect + 1
       // Pan is stored in design px horizontally so a resize keeps the view.
       const panX = position.x * scale
-      const bulge = reducedMotion ? 0 : PHONE_LENS_STRENGTH
+      const bulge = reducedMotion || !FISHEYE ? 0 : PHONE_LENS_STRENGTH
       const sigma = viewW * PHONE_LENS_SIGMA
       const warp = phone
         ? (wx: number, wy: number): [number, number] => {
@@ -483,23 +511,15 @@ export function ProjectFisheyeField({
         if (!placement) return
         const w = placement.w * scale
         const h = placement.h
-        const x = wrapInto(
-          panX +
-            layout.gutterX +
-            placement.x * scale +
-            placement.copyX * blockPeriod,
-          -w,
-          -w + periodX,
-        )
-        const y = wrapInto(
+        const rawX = panX + layout.gutterX + placement.x * scale + placement.copyX * blockPeriod
+        const rawY =
           position.y +
-            layout.gutterY +
-            placement.y +
-            placement.copyY * stripPeriods[placement.strip]! -
-            columnShift(placement),
-          -h,
-          -h + periodY[placement.strip]!,
-        )
+          layout.gutterY +
+          placement.y +
+          placement.copyY * stripPeriods[placement.strip]! -
+          columnShift(placement)
+        const x = INFINITE ? wrapInto(rawX, -w, -w + periodX) : rawX
+        const y = INFINITE ? wrapInto(rawY, -h, -h + periodY[placement.strip]!) : rawY
 
         const cardKey = cardKeyOf(placement)
         if (
@@ -585,15 +605,17 @@ export function ProjectFisheyeField({
         velocity.y = 0
       }
 
-      // Each tile wraps itself; this only keeps the offset from growing.
-      position.x = wrapInto(position.x, 0, periodX / scale)
-      position.y = wrapInto(position.y, 0, panPeriodY)
+      // Each tile wraps itself; this only keeps the offset from growing. (Bounded: paint clamps instead.)
+      if (INFINITE) {
+        position.x = wrapInto(position.x, 0, periodX / scale)
+        position.y = wrapInto(position.y, 0, panPeriodY)
+      }
 
       paint()
       if (phone) syncNav()
 
       const gliding = Math.hypot(velocity.x, velocity.y) > 0.006
-      if (drag.active || gliding || (phone && (glide !== null || lensMoving()))) {
+      if (drag.active || gliding || (phone && (glide !== null || (FISHEYE && lensMoving())))) {
         frame = requestAnimationFrame(tick)
         // The slow tail of a glide counts as still, so videos and loops come back sooner.
         setMoving((drag.active && drag.moved) || Math.hypot(velocity.x, velocity.y) > 0.05 || glide !== null)
@@ -614,6 +636,8 @@ export function ProjectFisheyeField({
       moving = next
       if (next) root.dataset.moving = ''
       else delete root.dataset.moving
+      // Page-wide, so overlays outside the field (bottom blur, chat bar) can drop their glass too.
+      document.documentElement.toggleAttribute('data-panning', next)
       root.dispatchEvent(new CustomEvent('fisheye-motion', { detail: next }))
     }
 
@@ -682,7 +706,7 @@ export function ProjectFisheyeField({
     }
 
     const onPointerMove = (event: PointerEvent) => {
-      if (phone && (drag.active || event.pointerType === 'mouse')) {
+      if (FISHEYE && phone && (drag.active || event.pointerType === 'mouse')) {
         aimLens(event)
         requestRender()
       }
@@ -830,23 +854,15 @@ export function ProjectFisheyeField({
       if (!placement) return
       event.preventDefault()
       const w = placement.w * scale
-      const x = wrapInto(
-        position.x * scale +
-          layout.gutterX +
-          placement.x * scale +
-          placement.copyX * blockPeriod,
-        -w,
-        -w + periodX,
-      )
-      const y = wrapInto(
+      const rawX = position.x * scale + layout.gutterX + placement.x * scale + placement.copyX * blockPeriod
+      const rawY =
         position.y +
-          layout.gutterY +
-          placement.y +
-          placement.copyY * stripPeriods[placement.strip]! -
-          columnShift(placement),
-        -placement.h,
-        -placement.h + periodY[placement.strip]!,
-      )
+        layout.gutterY +
+        placement.y +
+        placement.copyY * stripPeriods[placement.strip]! -
+        columnShift(placement)
+      const x = INFINITE ? wrapInto(rawX, -w, -w + periodX) : rawX
+      const y = INFINITE ? wrapInto(rawY, -placement.h, -placement.h + periodY[placement.strip]!) : rawY
       const toX = layout.rowInsetX * scale - x
       const toY = layout.gutterY + layout.strips[0]!.items[0]!.y - y
       velocity.x = 0
@@ -904,7 +920,7 @@ export function ProjectFisheyeField({
       tabIndex={0}
       aria-label={ariaLabel}
       data-dragging="false"
-      data-lens={phone ? PHONE_LENS_STRENGTH : LENS_STRENGTH}
+      data-lens={FISHEYE ? (phone ? PHONE_LENS_STRENGTH : LENS_STRENGTH) : 0}
     >
       <span className="project-fisheye-hint">
         Drag, scroll or use arrow keys to pan the whole page in any direction.
@@ -940,7 +956,7 @@ export function ProjectFisheyeField({
         })}
       </div>
 
-      <div className="project-fisheye-vignette" aria-hidden="true" />
+      {FISHEYE ? <div className="project-fisheye-vignette" aria-hidden="true" /> : null}
 
       {links.length > 0 ? (
         <nav className="project-fisheye-links" aria-label="Portfolio shortcuts">

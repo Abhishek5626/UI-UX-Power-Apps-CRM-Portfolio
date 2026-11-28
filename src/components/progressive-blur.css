@@ -55,3 +55,16 @@
 }
 
 /* Static overlay — no animated movement, so reduced-motion does not alter it. */
+
+/*
+  While the field pans, the blur band fades out: each band re-blurs the whole moving width
+  every frame (on a 2560px screen that was most of the stutter), and nobody sees a blur in
+  motion. It is back 160 ms after the field stops.
+*/
+.progressive-blur.is-fixed {
+  transition: opacity 160ms ease;
+}
+
+html[data-panning] .progressive-blur.is-fixed {
+  opacity: 0;
+}

@@ -814,3 +814,10 @@ html[data-theme="dark"] .ask-dock .ask-dock-resume {
     animation: none;
   }
 }
+
+/* The chat bar drops its glass while the field pans, for the same reason as the bottom blur band. */
+html[data-panning] .ask-dock .ask-glass,
+html[data-panning] .ask-dock .ask-dock-resume {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

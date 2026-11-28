@@ -330,6 +330,7 @@ export function DesignStrategyCard() {
     let sweepButton: HTMLButtonElement | null = null
     let sweepElapsed = 0
     let sweepLast = 0
+    let sweepWritten = 0
     let sweepPaused = false
     let timerFrame = 0
     let timerElapsed = 0
@@ -488,7 +489,11 @@ export function DesignStrategyCard() {
       if (!held) sweepElapsed += now - sweepLast
       sweepLast = now
       const progress = Math.min(sweepElapsed / sweepMs(), 1)
-      if (!held) sweepButton.style.backgroundPosition = `${(100 - 100 * progress).toFixed(1)}% center`
+      // ~30 writes a second: the sweep crosses one word in seconds, so more only costs repaints.
+      if (!held && (now - sweepWritten >= 33 || progress === 1)) {
+        sweepWritten = now
+        sweepButton.style.backgroundPosition = `${(100 - 100 * progress).toFixed(1)}% center`
+      }
       if (progress < 1) sweepFrame = requestAnimationFrame(sweepTick)
       else clearSweep(sweepButton)
     }
