@@ -69,6 +69,11 @@
         --page-loader-ink: #ffffff;
       }
 
+      /* The loader covers the page, so it skips painting it (phones spent seconds on unseen frames). */
+      html[data-loader="running"] #root {
+        visibility: hidden;
+      }
+
       html[data-loader] #page-loader {
         display: block;
       }

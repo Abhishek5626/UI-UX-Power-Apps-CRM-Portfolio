@@ -86,6 +86,8 @@ export function startPageLoader(root: HTMLElement) {
     target = 1
     while (shown < 1) await wait(30)
     clearInterval(paint)
+    // The page paints again only now, under the exit panel (see #root in index.html).
+    html.dataset.loader = 'leaving'
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       loader.classList.add('is-leaving')
