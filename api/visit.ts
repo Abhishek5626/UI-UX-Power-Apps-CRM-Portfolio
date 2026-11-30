@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     site: h('host').slice(0, 60),
     country,
     region: h('x-vercel-ip-country-region').slice(0, 10),
-    city: decodeURIComponent(h('x-vercel-ip-city')).slice(0, 60),
+    city: (() => { try { return decodeURIComponent(h('x-vercel-ip-city')) } catch { return h('x-vercel-ip-city') } })().slice(0, 60),
     device,
   })
   const [visitor] = await redis([
