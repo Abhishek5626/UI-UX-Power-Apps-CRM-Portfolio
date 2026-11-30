@@ -1,5 +1,5 @@
-/* Sits beside the nav "+" button: bottom-left on desktop, top-left on phones. The hero owns the top-left on desktop. */
-.visitor-counter { position: fixed; z-index: 40; left: 64px; bottom: 16px; font-size: 13px; line-height: 18px; }
+/* Top-left on desktop (the field starts lower to make room); beside the top "+" button on phones. */
+.visitor-counter { position: fixed; z-index: 40; left: 16px; top: 16px; font-size: 13px; line-height: 18px; }
 .visitor-badge { display: none; }
 .visitor-panel { display: flex; align-items: center; gap: 12px; height: 38px; box-sizing: border-box; padding: 0 14px; border-radius: 99px; white-space: nowrap; }
 .visitor-panel > span { opacity: 0.8; }

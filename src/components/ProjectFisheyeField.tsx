@@ -301,7 +301,8 @@ export function ProjectFisheyeField({
   }, [layout])
 
   // The pan offset survives copy-count changes so a resize never jumps.
-  const positionRef = useRef({ x: 0, y: 0 })
+  // Desktop starts 56px lower, so the hero clears the visitor counter in the top-left corner.
+  const positionRef = useRef({ x: 0, y: window.innerWidth > 760 ? 56 : 0 })
 
   useEffect(() => {
     const root = rootRef.current
