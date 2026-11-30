@@ -1880,10 +1880,15 @@ html[data-theme="dark"] .cs-people {
   }
 }
 
-/* Three columns would clip the longer chapter names. */
-@media (max-width: 359px) {
+/* Phones: three columns squeeze longer chapter names to one word a line, so use two; long words wrap instead of spilling out. */
+@media (max-width: 599px) {
   .cs-toc-list li:not(.is-current) {
     flex-basis: calc((100% - 8px) / 2);
+  }
+
+  .cs-toc-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 

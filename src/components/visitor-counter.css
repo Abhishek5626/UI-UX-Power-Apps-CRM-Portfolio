@@ -11,7 +11,13 @@
   .visitor-badge { display: inline-flex; gap: 4px; align-items: center; height: 38px; padding: 0 12px; border-radius: 99px; font: inherit; color: inherit; }
   .visitor-panel { display: none; position: absolute; top: 46px; left: 0; height: auto; padding: 10px 14px; border-radius: 16px; flex-direction: column; align-items: flex-start; gap: 2px; }
   .visitor-counter.is-open .visitor-panel { display: flex; }
+  /* Slides away with the "+" button when scrolling down (same rule as portfolio-nav.css). */
+  .visitor-counter { transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1); }
+  html[data-mobile-nav='hidden']:not(:has(.project-drawer)) .visitor-counter:not(.is-open):not(:focus-within) {
+    transform: translate3d(0, calc(-100% - max(16px, env(safe-area-inset-top)) - 8px), 0);
+  }
 }
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { .visitor-counter { transition: none; } }
 
 /* The open panel floats over the hero, so it needs a solid enough fill to read. */
 .visitor-counter.is-open .visitor-panel { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(14px); color: #1d2433; }
