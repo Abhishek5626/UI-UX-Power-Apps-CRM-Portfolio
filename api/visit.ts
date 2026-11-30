@@ -26,6 +26,9 @@ export async function POST(request: Request) {
   // From Vercel's own location headers and the user agent; no IP or identity is stored.
   const h = (name: string) => request.headers.get(name) ?? ''
   const country = /^[A-Z]{2}$/.test(h('x-vercel-ip-country')) ? h('x-vercel-ip-country') : 'XX'
+  // Vercel opens every new deployment at its own preview address (from San Jose) to screenshot it; count only the real sites.
+  const sites = ['ui-ux-power-apps-crm-portfolio.vercel.app', 'abhishek-portfolio-ui-ux.vercel.app', 'abhishek-portfolio-power-apps.vercel.app', 'abhishek-portfolio-relex.vercel.app']
+  if (!sites.includes(h('host'))) return read()
   const ua = h('user-agent')
   const device = /iPad|Tablet/i.test(ua) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'mobile' : 'desktop'
   const entry = JSON.stringify({
