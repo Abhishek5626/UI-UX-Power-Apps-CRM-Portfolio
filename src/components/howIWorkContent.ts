@@ -1,33 +1,32 @@
 import type { CardIconName } from './CardIcon.tsx'
 import { portfolioKey } from '../portfolio.ts'
 
-type CertArea = 'CRM' | 'Power' | 'UI UX' | 'RELEX' | 'AI' | 'Supply chain'
+type CertArea = 'RELEX' | 'Supply chain' | 'UI UX'
 
-const certMeta: Record<Exclude<CertArea, 'Supply chain'>, { code: string; name: string; logo: string | null }> = {
-  CRM: { code: 'CRM', name: 'CRM certificate', logo: '/how-i-work/dynamics-365.webp' },
-  Power: { code: 'Power Platform', name: 'Power Platform certificate', logo: '/how-i-work/power-apps.webp' },
-  'UI UX': { code: 'UI UX', name: 'UI UX certificate', logo: '/how-i-work/figma.webp' },
-  RELEX: { code: 'RELEX', name: 'RELEX certificate', logo: '/how-i-work/relex.webp' },
-  AI: { code: 'AI', name: 'AI certificate', logo: null },
-}
+const benefit = (body: string) => ({ title: 'What this means for you', body })
+// Every certificate here is from Abhishek's own resumes (confirmed 2026-11-30); none are placeholders.
+// Images can be added when the files arrive. No Power Platform certificate is listed anywhere yet.
+const realCerts = [
+  { area: 'RELEX' as CertArea, code: 'RELEX', name: 'RELEX Product Fundamentals', issuer: 'RELEX Solutions · 2024', logo: '/how-i-work/relex.webp' as string | null,
+    benefit: benefit('I know how RELEX is built to work, so I configure it the standard way first.'),
+    detail: 'RELEX Solutions product training.', topics: ['How RELEX forecasting works', 'Replenishment and order proposals', 'How planners work in RELEX'] },
+  { area: 'Supply chain' as CertArea, code: 'SCM', name: 'Supply Chain Planning Fundamentals', issuer: 'Coursera · 2025', logo: null,
+    benefit: benefit('The planning basics behind every RELEX setting, from demand to supply.'),
+    detail: 'Online course on Coursera.', topics: ['Demand and supply planning', 'Inventory and safety stock', 'Planning across the supply chain'] },
+  { area: 'Supply chain' as CertArea, code: 'Forecasting', name: 'Demand Forecasting and Inventory Optimization', issuer: 'LinkedIn Learning · 2024', logo: null,
+    benefit: benefit('Forecasts and stock levels judged by the numbers that matter: bias, accuracy and availability.'),
+    detail: 'Online course on LinkedIn Learning.', topics: ['Demand forecasting methods', 'Forecast accuracy', 'Inventory optimization'] },
+  { area: 'UI UX' as CertArea, code: 'UI UX', name: 'UI/UX Designing Professional Certification', issuer: 'EDIT Institute · 2024', logo: '/how-i-work/figma.webp',
+    benefit: benefit('Screens tested with real users before they are built, not after.'),
+    detail: 'Professional certification from EDIT Institute.', topics: ['Usability testing', 'UI design', 'Design process'] },
+  { area: 'UI UX' as CertArea, code: 'UX', name: 'UX Design Certificate', issuer: 'Interaction Design Foundation (IxDF)', logo: null,
+    benefit: benefit('User research and interaction design grounded in a recognised curriculum.'),
+    detail: 'Course certificate from the Interaction Design Foundation.', topics: ['User research', 'Interaction design', 'User experience principles'] },
+].map((item) => ({ ...item, status: 'Completed', score: null as string | null, image: null as string | null }))
 
-// shortcut: placeholder certificates in the layout of Figma 399-3605 / 403-4147. Replace each with the real
-// code, name, issuer, status, score, benefit, summary, topics and certificate image before launch.
-/** Placeholder certificates, `count` per area, in the order given. */
-function certs(counts: [Exclude<CertArea, 'Supply chain'>, number][]) {
-  return counts.flatMap(([area, count]) => Array.from({ length: count }, () => area)).map((area, index) => ({
-    id: `C.${String(index + 1).padStart(2, '0')}`,
-    area: area as CertArea,
-    ...certMeta[area],
-    issuer: 'Issuer · 2025',
-    status: 'Placeholder',
-    score: null as string | null,
-    benefit: { title: 'What this means for you', body: 'Placeholder: one line on what this certificate changes for a client.' },
-    detail: 'Placeholder: how it was earned, for example the number of courses and exams.',
-    topics: ['Placeholder topic', 'Placeholder topic', 'Placeholder topic'],
-    image: null as string | null,
-  }))
-}
+/** The real certificates, the given areas first, numbered in that order. */
+const certsFirst = (areas: CertArea[]) =>
+  [...realCerts].sort((a, b) => areas.indexOf(a.area) - areas.indexOf(b.area)).map((item, index) => ({ ...item, id: `C.${String(index + 1).padStart(2, '0')}` }))
 
 const certText = {
   view: 'View Certificate',
@@ -147,10 +146,10 @@ const design = {
   certificates: {
     tab: 'Certificates',
     heading: 'Certified in the tools I design and build with.',
-    summary: 'Credentials across CRM, the Power Platform, UI/UX, RELEX and AI. Placeholder list for now.',
-    filters: ['All', 'CRM', 'Power', 'UI UX', 'RELEX', 'AI'],
+    summary: 'UI/UX certification first, then RELEX and supply chain planning.',
+    filters: ['All', 'UI UX', 'RELEX', 'Supply chain'],
     ...certText,
-    items: certs([['CRM', 2], ['Power', 2], ['UI UX', 2], ['RELEX', 1], ['AI', 1]]),
+    items: certsFirst(['UI UX', 'RELEX', 'Supply chain']),
   },
 }
 
@@ -234,21 +233,10 @@ const relex: typeof design = {
   certificates: {
     tab: 'Certificates',
     heading: 'Certified in the planning tools I work with.',
-    summary: 'RELEX product training, backed by supply chain planning and demand forecasting courses.',
-    filters: ['All', 'RELEX', 'Supply chain'],
+    summary: 'RELEX product training, backed by supply chain planning, demand forecasting and UI/UX courses.',
+    filters: ['All', 'RELEX', 'Supply chain', 'UI UX'],
     ...certText,
-    // From the RELEX resume, confirmed by Abhishek 2026-11-30. Images can be added when the files arrive.
-    items: [
-      { id: 'C.01', area: 'RELEX' as CertArea, code: 'RELEX', name: 'RELEX Product Fundamentals', issuer: 'RELEX Solutions · 2024', logo: '/how-i-work/relex.webp',
-        benefit: { title: 'What this means for you', body: 'I know how RELEX is built to work, so I configure it the standard way first.' },
-        detail: 'RELEX Solutions product training.', topics: ['How RELEX forecasting works', 'Replenishment and order proposals', 'How planners work in RELEX'] },
-      { id: 'C.02', area: 'Supply chain' as CertArea, code: 'SCM', name: 'Supply Chain Planning Fundamentals', issuer: 'Coursera · 2025', logo: null,
-        benefit: { title: 'What this means for you', body: 'The planning basics behind every RELEX setting, from demand to supply.' },
-        detail: 'Online course on Coursera.', topics: ['Demand and supply planning', 'Inventory and safety stock', 'Planning across the supply chain'] },
-      { id: 'C.03', area: 'Supply chain' as CertArea, code: 'Forecasting', name: 'Demand Forecasting and Inventory Optimization', issuer: 'LinkedIn Learning · 2024', logo: null,
-        benefit: { title: 'What this means for you', body: 'Forecasts and stock levels judged by the numbers that matter: bias, accuracy and availability.' },
-        detail: 'Online course on LinkedIn Learning.', topics: ['Demand forecasting methods', 'Forecast accuracy', 'Inventory optimization'] },
-    ].map((item) => ({ ...item, status: 'Completed', score: null as string | null, image: null as string | null })),
+    items: certsFirst(['RELEX', 'Supply chain', 'UI UX']),
   },
 }
 
@@ -331,11 +319,11 @@ const powerApps: typeof design = {
   },
   certificates: {
     tab: 'Certificates',
-    heading: 'Certified in the platform I build on.',
-    summary: 'Credentials in the Power Platform first, then CRM, AI, RELEX and UI/UX. Placeholder list for now.',
-    filters: ['All', 'Power', 'CRM', 'AI', 'RELEX', 'UI UX'],
+    heading: 'Certified in the tools I design and plan with.',
+    summary: 'UI/UX, RELEX and supply chain certificates. Power Platform certificates are on the way.',
+    filters: ['All', 'UI UX', 'RELEX', 'Supply chain'],
     ...certText,
-    items: certs([['Power', 4], ['CRM', 1], ['AI', 1], ['RELEX', 1], ['UI UX', 1]]),
+    items: certsFirst(['UI UX', 'RELEX', 'Supply chain']),
   },
 }
 
