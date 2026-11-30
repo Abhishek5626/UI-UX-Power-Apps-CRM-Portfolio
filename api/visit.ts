@@ -1,0 +1,30 @@
+/** Visitor counter, shared by all four sites. POST counts a new visitor (once per browser, decided client-side) by country; GET reads. */
+const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
+const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
+
+const redis = async (commands: (string | number)[][]) => {
+  const res = await fetch(`${url}/pipeline`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(commands) })
+  if (!res.ok) throw new Error(`redis ${res.status}`)
+  return (await res.json()) as { result: unknown }[]
+}
+
+const read = async (number?: number) => {
+  const [[, countries]] = [await redis([['HGETALL', 'visitors:countries']])].map((r) => [r, r[0].result as string[]])
+  const byCountry: Record<string, number> = {}
+  for (let i = 0; i < countries.length; i += 2) byCountry[countries[i]] = Number(countries[i + 1])
+  const total = Object.values(byCountry).reduce((a, b) => a + b, 0)
+  return Response.json({ total, number: number ?? null, countries: byCountry }, { headers: { 'cache-control': 'no-store' } })
+}
+
+export async function GET() {
+  if (!url || !token) return Response.json({ error: 'no_store' }, { status: 503 })
+  return read()
+}
+
+export async function POST(request: Request) {
+  if (!url || !token) return Response.json({ error: 'no_store' }, { status: 503 })
+  // Only a two-letter country code from Vercel's own header is stored; no IP or identity.
+  const country = /^[A-Z]{2}$/.test(request.headers.get('x-vercel-ip-country') ?? '') ? request.headers.get('x-vercel-ip-country')! : 'XX'
+  const [visitor] = await redis([['INCR', 'visitors:total'], ['HINCRBY', 'visitors:countries', country, 1]])
+  return read(Number(visitor.result))
+}

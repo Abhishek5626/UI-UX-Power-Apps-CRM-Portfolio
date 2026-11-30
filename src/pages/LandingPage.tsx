@@ -21,6 +21,7 @@ import { TestimonialCard } from '../components/TestimonialCard.tsx'
 import { WorkExperienceCard } from '../components/WorkExperienceCard.tsx'
 import { AskDock, askStudies, type AskStudy } from '../components/AskDock.tsx'
 import { PortfolioNav } from '../components/PortfolioNav.tsx'
+import { VisitorCounter } from '../components/VisitorCounter.tsx'
 import { ProgressiveBlur } from '../components/ProgressiveBlur.tsx'
 import { howIWorkContent } from '../components/howIWorkContent.ts'
 import { DrawerTools, ProjectDrawer, useSheetKeys } from '../components/ProjectDrawer.tsx'
@@ -2300,6 +2301,7 @@ export function LandingPage() {
       <ProjectPointerBadge />
       {!drawerPresent ? <ProgressiveBlur mode="fixed" /> : null}
       {!drawerPresent && !sheetOpen ? <CornerThemeToggle /> : null}
+      {!drawerPresent && !sheetOpen ? <VisitorCounter /> : null}
       {allProjectsOpener ? (
         <AllProjectsDialog
           opener={allProjectsOpener}
