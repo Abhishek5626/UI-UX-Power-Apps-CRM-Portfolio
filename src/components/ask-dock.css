@@ -81,8 +81,8 @@ html[data-ask-dock="chat"] .portfolio-nav:not(.is-open) .portfolio-nav-toggle:no
   border: 1px solid var(--ask-glass-line);
   border-radius: 12px;
   background: var(--ask-glass);
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .ask-tint {
@@ -168,8 +168,8 @@ html[data-ask-dock="chat"] .portfolio-nav:not(.is-open) .portfolio-nav-toggle:no
   color: var(--ask-ink);
   font-family: var(--font-family);
   transform-origin: 50% 100%;
-  backdrop-filter: blur(24px) saturate(1.2);
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
 }
 
 /* AskDock animates the panel in and out, so every browser gets the closing motion too. */

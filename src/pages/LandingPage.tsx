@@ -954,11 +954,11 @@ function TextWall() {
   labels, on a 468-wide canvas whose y runs 0–100 (% of the space between header and title, so the graph sits centred there). Delays follow the reference; the
   nodes fan out above the title so every label has room. The centre is an AI blob.
 */
-const aiGraphCentre = { x: 240, y: 78, rgb: '164, 121, 255' }
+const aiGraphCentre = { x: 234, y: 64, rgb: '164, 121, 255' }
 const aiGraphTools = [
-  { name: 'Claude', x: 78, y: 52, rgb: '217, 119, 87', node: '0.25s', line: '0.5s', flow: '2.5s', logo: '/landing/tools/claude.webp' },
-  { name: 'ChatGPT', x: 300, y: 20, rgb: '16, 163, 127', node: '1s', line: '1s', flow: '3.1s', logo: '/landing/tools/chatgpt.webp' },
-  { name: 'Gemini', x: 402, y: 52, rgb: '66, 133, 244', node: '1.5s', line: '1.2s', flow: '3.7s', logo: null },
+  { name: 'Claude', x: 104, y: 40, rgb: '217, 119, 87', node: '0.25s', line: '0.5s', flow: '2.5s', logo: '/landing/tools/claude.webp' },
+  { name: 'ChatGPT', x: 290, y: 16, rgb: '16, 163, 127', node: '1s', line: '1s', flow: '3.1s', logo: '/landing/tools/chatgpt.webp' },
+  { name: 'Gemini', x: 364, y: 40, rgb: '66, 133, 244', node: '1.5s', line: '1.2s', flow: '3.7s', logo: null },
 ] as const
 
 /** Gemini's four-point sparkle, drawn here since the project has no Gemini logo file. */

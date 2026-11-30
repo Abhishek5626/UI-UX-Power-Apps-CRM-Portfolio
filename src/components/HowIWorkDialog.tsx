@@ -337,7 +337,13 @@ export function HowIWorkDialog({
             {shownCert.image ? (
               <img src={shownCert.image} alt={`${shownCert.name} certificate`} />
             ) : (
-              <p className="cert-modal-placeholder">Placeholder: the certificate image goes here.</p>
+              <div className="cert-placeholder" role="img" aria-label="Certificate image coming soon">
+                <span className="cert-placeholder-seal" />
+                <span className="cert-placeholder-line is-title" />
+                <span className="cert-placeholder-line" />
+                <span className="cert-placeholder-line is-short" />
+                <p className="cert-modal-placeholder">Certificate image coming soon</p>
+              </div>
             )}
           </div>
           <div className="cert-modal-details">

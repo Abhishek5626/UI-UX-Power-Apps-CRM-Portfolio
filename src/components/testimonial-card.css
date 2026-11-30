@@ -9,8 +9,8 @@
   border: 1px solid var(--landing-glass-border);
   border-radius: 18px;
   background: transparent;
-  backdrop-filter: var(--landing-glass-blur);
   -webkit-backdrop-filter: var(--landing-glass-blur);
+  backdrop-filter: var(--landing-glass-blur);
 }
 
 .testimonial-surface {

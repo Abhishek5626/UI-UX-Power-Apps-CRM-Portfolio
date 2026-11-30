@@ -133,8 +133,8 @@ html[data-theme="dark"] .cs-system {
   /* The landing page's card glass, from landing.css. */
   background: var(--cs-toc);
   box-shadow: var(--cs-toc-shadow);
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   /* Stays reachable when the screen is shorter than the panel. */
   max-height: calc(100dvh - 96px);
   overflow-y: auto;

@@ -37,8 +37,8 @@ html .work-experience-reset {
   background: var(--theme-glass);
   box-shadow: var(--theme-glass-shadow);
   color: var(--theme-text);
-  backdrop-filter: blur(var(--theme-glass-blur));
   -webkit-backdrop-filter: blur(var(--theme-glass-blur));
+  backdrop-filter: blur(var(--theme-glass-blur));
   transition:
     box-shadow var(--theme-glass-duration) var(--theme-glass-ease),
     backdrop-filter var(--theme-glass-duration) var(--theme-glass-ease),
@@ -281,8 +281,8 @@ html .q-pill {
   .shipped-badge:hover {
     --glass-rim-angle: -125deg;
     box-shadow: var(--theme-glass-shadow-hover);
-    backdrop-filter: blur(var(--theme-glass-blur-hover));
     -webkit-backdrop-filter: blur(var(--theme-glass-blur-hover));
+    backdrop-filter: blur(var(--theme-glass-blur-hover));
   }
 
   .cs1-modules-filter.is-active {
