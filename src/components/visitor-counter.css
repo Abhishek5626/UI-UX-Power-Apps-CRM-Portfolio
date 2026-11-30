@@ -12,3 +12,7 @@
   .visitor-panel { display: none; position: absolute; top: 46px; left: 0; height: auto; padding: 10px 14px; border-radius: 16px; flex-direction: column; align-items: flex-start; gap: 2px; }
   .visitor-counter.is-open .visitor-panel { display: flex; }
 }
+
+/* The open panel floats over the hero, so it needs a solid enough fill to read. */
+.visitor-counter.is-open .visitor-panel { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(14px); color: #1d2433; }
+html[data-theme="dark"] .visitor-counter.is-open .visitor-panel { background: rgba(24, 26, 32, 0.9); color: #f2f3f6; }

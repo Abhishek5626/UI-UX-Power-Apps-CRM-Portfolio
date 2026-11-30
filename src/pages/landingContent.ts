@@ -10,14 +10,14 @@ const domain = {
     tools: ['Claude', 'ChatGPT', 'Cursor', 'Figma', 'Microsoft Dynamics 365', 'Obsidian', 'RELEX', 'Microsoft Power Apps'],
   },
   relex: {
-    headline: 'Forecasting, Planning & AI.',
+    headline: 'Planning, Data & AI.',
     roles: [['RELEX', 'Consultant'], ['Demand', 'Planning'], ['Supply', 'Planning'], ['Fresh', 'Retail']],
     summary: 'A RELEX Forecasting & Replenishment consultant for fresh and grocery retail. I turn planning data into decisions planners trust.',
     statements: ['Forecast & Replenish', 'Planning with AI', 'Fresh & Grocery Retail'],
     tools: ['RELEX', 'Claude', 'ChatGPT', 'Microsoft Dynamics 365', 'Microsoft Power Apps', 'Cursor', 'Obsidian'],
   },
   'power-apps': {
-    headline: 'Power Apps, Agents & AI.',
+    headline: 'Apps, Agents & AI.',
     roles: [['Power', 'Apps'], ['Copilot', 'Studio'], ['Power', 'Automate'], ['AI', 'Agents']],
     summary: 'A Power Platform and Copilot Studio developer. I turn Excel and email processes into AI-powered apps and agents.',
     statements: ['Building Power Apps', 'Copilot Agents', 'Automating Workflows'],
