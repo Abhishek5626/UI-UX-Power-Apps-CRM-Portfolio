@@ -1,9 +1,9 @@
 import type { CardIconName } from './CardIcon.tsx'
 import { portfolioKey } from '../portfolio.ts'
 
-type CertArea = 'CRM' | 'Power' | 'UI UX' | 'RELEX' | 'AI'
+type CertArea = 'CRM' | 'Power' | 'UI UX' | 'RELEX' | 'AI' | 'Supply chain'
 
-const certMeta: Record<CertArea, { code: string; name: string; logo: string | null }> = {
+const certMeta: Record<Exclude<CertArea, 'Supply chain'>, { code: string; name: string; logo: string | null }> = {
   CRM: { code: 'CRM', name: 'CRM certificate', logo: '/how-i-work/dynamics-365.webp' },
   Power: { code: 'Power Platform', name: 'Power Platform certificate', logo: '/how-i-work/power-apps.webp' },
   'UI UX': { code: 'UI UX', name: 'UI UX certificate', logo: '/how-i-work/figma.webp' },
@@ -14,10 +14,10 @@ const certMeta: Record<CertArea, { code: string; name: string; logo: string | nu
 // shortcut: placeholder certificates in the layout of Figma 399-3605 / 403-4147. Replace each with the real
 // code, name, issuer, status, score, benefit, summary, topics and certificate image before launch.
 /** Placeholder certificates, `count` per area, in the order given. */
-function certs(counts: [CertArea, number][]) {
+function certs(counts: [Exclude<CertArea, 'Supply chain'>, number][]) {
   return counts.flatMap(([area, count]) => Array.from({ length: count }, () => area)).map((area, index) => ({
     id: `C.${String(index + 1).padStart(2, '0')}`,
-    area,
+    area: area as CertArea,
     ...certMeta[area],
     issuer: 'Issuer · 2025',
     status: 'Placeholder',
@@ -234,10 +234,21 @@ const relex: typeof design = {
   certificates: {
     tab: 'Certificates',
     heading: 'Certified in the planning tools I work with.',
-    summary: 'Credentials in RELEX first, then CRM, the Power Platform, UI/UX and AI. Placeholder list for now.',
-    filters: ['All', 'RELEX', 'CRM', 'Power', 'UI UX', 'AI'],
+    summary: 'RELEX product training, backed by supply chain planning and demand forecasting courses.',
+    filters: ['All', 'RELEX', 'Supply chain'],
     ...certText,
-    items: certs([['RELEX', 4], ['CRM', 1], ['Power', 1], ['UI UX', 1], ['AI', 1]]),
+    // From the RELEX resume, confirmed by Abhishek 2026-11-30. Images can be added when the files arrive.
+    items: [
+      { id: 'C.01', area: 'RELEX' as CertArea, code: 'RELEX', name: 'RELEX Product Fundamentals', issuer: 'RELEX Solutions · 2024', logo: '/how-i-work/relex.webp',
+        benefit: { title: 'What this means for you', body: 'I know how RELEX is built to work, so I configure it the standard way first.' },
+        detail: 'RELEX Solutions product training.', topics: ['How RELEX forecasting works', 'Replenishment and order proposals', 'How planners work in RELEX'] },
+      { id: 'C.02', area: 'Supply chain' as CertArea, code: 'SCM', name: 'Supply Chain Planning Fundamentals', issuer: 'Coursera · 2025', logo: null,
+        benefit: { title: 'What this means for you', body: 'The planning basics behind every RELEX setting, from demand to supply.' },
+        detail: 'Online course on Coursera.', topics: ['Demand and supply planning', 'Inventory and safety stock', 'Planning across the supply chain'] },
+      { id: 'C.03', area: 'Supply chain' as CertArea, code: 'Forecasting', name: 'Demand Forecasting and Inventory Optimization', issuer: 'LinkedIn Learning · 2024', logo: null,
+        benefit: { title: 'What this means for you', body: 'Forecasts and stock levels judged by the numbers that matter: bias, accuracy and availability.' },
+        detail: 'Online course on LinkedIn Learning.', topics: ['Demand forecasting methods', 'Forecast accuracy', 'Inventory optimization'] },
+    ].map((item) => ({ ...item, status: 'Completed', score: null as string | null, image: null as string | null })),
   },
 }
 
