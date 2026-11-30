@@ -1,12 +1,14 @@
-.visitor-counter { position: fixed; z-index: 40; left: 16px; top: 16px; font-size: 13px; line-height: 18px; }
+/* Sits beside the nav "+" button: bottom-left on desktop, top-left on phones. The hero owns the top-left on desktop. */
+.visitor-counter { position: fixed; z-index: 40; left: 64px; bottom: 16px; font-size: 13px; line-height: 18px; }
 .visitor-badge { display: none; }
-.visitor-panel { display: grid; gap: 2px; padding: 10px 14px; border-radius: 16px; }
-.visitor-flags { display: flex; gap: 8px; opacity: 0.8; }
+.visitor-panel { display: flex; align-items: center; gap: 12px; height: 38px; box-sizing: border-box; padding: 0 14px; border-radius: 99px; white-space: nowrap; }
+.visitor-panel > span { opacity: 0.8; }
+.visitor-flags { display: flex; gap: 8px; }
 
-/* Phones: a badge beside the nav "+" button; tap to show the panel. */
+/* Phones: a badge beside the top "+" button; tap to show the panel below it. */
 @media (max-width: 760px) {
-  .visitor-counter { top: auto; left: 72px; bottom: max(16px, env(safe-area-inset-bottom)); }
-  .visitor-badge { display: inline-flex; gap: 4px; align-items: center; height: 40px; padding: 0 12px; border-radius: 99px; font: inherit; color: inherit; }
-  .visitor-panel { display: none; position: absolute; bottom: 48px; left: 0; white-space: nowrap; }
-  .visitor-counter.is-open .visitor-panel { display: grid; }
+  .visitor-counter { left: 62px; bottom: auto; top: max(16px, env(safe-area-inset-top)); }
+  .visitor-badge { display: inline-flex; gap: 4px; align-items: center; height: 38px; padding: 0 12px; border-radius: 99px; font: inherit; color: inherit; }
+  .visitor-panel { display: none; position: absolute; top: 46px; left: 0; height: auto; padding: 10px 14px; border-radius: 16px; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .visitor-counter.is-open .visitor-panel { display: flex; }
 }
