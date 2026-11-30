@@ -162,6 +162,9 @@ export function AboutMeCard({
         <span className="about-me-photo">
           <img
             src={content.imageSrc}
+            // The frame shows it about 420-500px wide, so 1x screens take the 640px copy.
+            srcSet={`${content.imageSrc.replace('.webp', '-640.webp')} 640w, ${content.imageSrc} 1100w`}
+            sizes="(max-width: 760px) 500px, 420px"
             alt={content.imageAlt}
             style={{
               left: content.imageFrame.left,

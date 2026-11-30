@@ -19,8 +19,8 @@ function PanelHead({ title, trash }: { title: string; trash?: boolean }) {
     <div className="qd-head">
       <p>{title}</p>
       <span>
-        {trash ? <img src={icon('trash')} alt="" /> : null}
-        <img src={icon('x')} alt="" />
+        {trash ? <img loading="lazy" src={icon('trash')} alt="" /> : null}
+        <img loading="lazy" src={icon('x')} alt="" />
       </span>
     </div>
   )
@@ -57,20 +57,20 @@ export function QuikDemo() {
           <nav className="qd-rail">
             <span className="qd-rail-icons">
               <span className="is-on">
-                <img src={icon('message-square')} alt="" />
+                <img loading="lazy" src={icon('message-square')} alt="" />
               </span>
               <span>
-                <img src={icon('square-terminal')} alt="" />
+                <img loading="lazy" src={icon('square-terminal')} alt="" />
               </span>
               <span>
-                <img src={icon('bot')} alt="" />
+                <img loading="lazy" src={icon('bot')} alt="" />
               </span>
             </span>
             <span className="qd-rail-foot">
               <span className="qd-avatar">
-                <img src="/case-study-1/avatar-abhishek.webp" alt="" />
+                <img loading="lazy" src="/case-study-1/avatar-abhishek.webp" alt="" />
               </span>
-              <img className="qd-moon" src={icon('moon')} alt="" />
+              <img loading="lazy" className="qd-moon" src={icon('moon')} alt="" />
             </span>
           </nav>
 
@@ -87,13 +87,13 @@ export function QuikDemo() {
                 {agents.map((agent) => (
                   <div className="qd-agent" key={agent.name}>
                     <span className="qd-tile">
-                      <img src={icon(agent.icon)} alt="" />
+                      <img loading="lazy" src={icon(agent.icon)} alt="" />
                     </span>
                     <span className="qd-agent-text">
                       <b>{agent.name}</b>
                       <small>{agent.text}</small>
                     </span>
-                    <img src={icon('chevron-right')} alt="" />
+                    <img loading="lazy" src={icon('chevron-right')} alt="" />
                   </div>
                 ))}
               </div>
@@ -103,7 +103,7 @@ export function QuikDemo() {
           <section className="qd-chat">
             <div className="qd-tabs">
               <span className="qd-tab">New Chat</span>
-              <img src={icon('plus')} alt="" />
+              <img loading="lazy" src={icon('plus')} alt="" />
             </div>
             <div className="qd-title-bar">Quik Assistant</div>
             <div className="qd-stage">
@@ -114,28 +114,28 @@ export function QuikDemo() {
               </h3>
               <div className="qd-input">
                 <p>
-                  <img src={icon('sparkles')} alt="" />
+                  <img loading="lazy" src={icon('sparkles')} alt="" />
                   Ask AI a question or make a request...
                 </p>
                 <div className="qd-input-foot">
                   <span className="qd-chips">
                     <span>
-                      <img src={icon('send')} alt="" />
+                      <img loading="lazy" src={icon('send')} alt="" />
                       Attach Files
                     </span>
                     <span>
                       Writing Styles
-                      <img src={icon('chevron-down')} alt="" />
+                      <img loading="lazy" src={icon('chevron-down')} alt="" />
                     </span>
                   </span>
-                  <img src={icon('arrow')} alt="" />
+                  <img loading="lazy" src={icon('arrow')} alt="" />
                 </div>
               </div>
               <div className="qd-cards">
                 {[0, 1, 2].map((card) => (
                   <div className={card === 0 ? 'qd-card is-picked' : 'qd-card'} key={card}>
                     <p>List my lambda functions in us-west-2</p>
-                    <img src={icon('send')} alt="" />
+                    <img loading="lazy" src={icon('send')} alt="" />
                   </div>
                 ))}
               </div>
@@ -146,7 +146,7 @@ export function QuikDemo() {
             <PanelHead title="REVIEW" />
             <div className="qd-body qd-review-body">
               <span className="qd-tile">
-                <img src={icon('square-text')} alt="" />
+                <img loading="lazy" src={icon('square-text')} alt="" />
               </span>
               <b>Your Action results will appear here</b>
               <small>

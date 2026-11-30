@@ -5,7 +5,7 @@ import './quik-figures.css'
 export function OnePagerFocus() {
   return (
     <div className="qf-focus">
-      <img
+      <img loading="lazy"
         src="/case-study-5/one-pager.webp"
         width={2000}
         height={1151}
@@ -22,7 +22,7 @@ export function OnePagerFocus() {
 export function LayoutTour() {
   return (
     <div className="qf-tour">
-      <img
+      <img loading="lazy"
         src="/case-study-5/layout-full.webp"
         width={2000}
         height={1422}
@@ -40,8 +40,8 @@ export function ThemeSwitch() {
   return (
     <div className="qf-theme" role="img" aria-label="The assistant chat switching from light mode to dark mode and back using the theme toggle">
       <div className="qf-theme-zoom">
-        <img src="/case-study-5/light-chat.webp" width={2000} height={1422} alt="" />
-        <img className="is-dark" src="/case-study-5/dark-chat.webp" width={2000} height={1422} alt="" />
+        <img loading="lazy" src="/case-study-5/light-chat.webp" width={2000} height={1422} alt="" />
+        <img loading="lazy" className="is-dark" src="/case-study-5/dark-chat.webp" width={2000} height={1422} alt="" />
       </div>
       <svg className="qf-theme-cursor" viewBox="0 0 16 20" aria-hidden="true">
         <path d="M1 1v15l4-4 3 7 3-1-3-7h6z" fill="#111" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
@@ -97,11 +97,11 @@ export function ExportFlow() {
     <div className="qx" role="img" aria-label="The assistant walks through exporting a DynamoDB table to S3: pick the table, the bucket and the export type, then the Review panel shows the finished export and the console shows the matching command">
       <div className="qx-app" aria-hidden="true">
         <nav className="qx-rail">
-          <img src={`${ICONS}message-square.svg`} alt="" />
-          <img src={`${ICONS}square-terminal.svg`} alt="" />
-          <img src={`${ICONS}bot.svg`} alt="" />
+          <img loading="lazy" src={`${ICONS}message-square.svg`} alt="" />
+          <img loading="lazy" src={`${ICONS}square-terminal.svg`} alt="" />
+          <img loading="lazy" src={`${ICONS}bot.svg`} alt="" />
           <span className="qx-avatar" />
-          <img src={`${ICONS}moon.svg`} alt="" />
+          <img loading="lazy" src={`${ICONS}moon.svg`} alt="" />
         </nav>
 
         <aside className={step >= 10 ? 'qx-side is-open' : 'qx-side'}>
@@ -158,7 +158,7 @@ export function ExportFlow() {
             )}
           </div>
           <div className="qx-input">
-            <img src={`${ICONS}sparkles.svg`} alt="" />
+            <img loading="lazy" src={`${ICONS}sparkles.svg`} alt="" />
             <span>Ask AI a question or make a request...</span>
             <b className="qx-send">↑</b>
           </div>

@@ -28,7 +28,7 @@ export function BuyerAgentFrame() {
   return (
     <article className="pf-agent">
       <div className="pf-agent-head">
-        <img className="pf-mark-icon" src="/case-study-4/icons/checkmark-filled.svg" alt="" width="20" height="20" />
+        <img loading="lazy" className="pf-mark-icon" src="/case-study-4/icons/checkmark-filled.svg" alt="" width="20" height="20" />
         <h4 className="pf-agent-name">Buyer’s Agent</h4>
       </div>
       <div className="pf-agent-columns">
@@ -110,7 +110,7 @@ export function MerchantAgentsFrame() {
           <li key={agent.name} className="pf-merchant">
             <div className="pf-merchant-head">
               <span className="pf-merchant-icon" aria-hidden="true">
-                <img src={`/case-study-4/icons/${agent.icon}`} alt="" width="20" height="20" />
+                <img loading="lazy" src={`/case-study-4/icons/${agent.icon}`} alt="" width="20" height="20" />
               </span>
               <h4 className="pf-merchant-name">{agent.name}</h4>
             </div>

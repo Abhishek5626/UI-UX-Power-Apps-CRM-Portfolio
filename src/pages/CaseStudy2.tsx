@@ -232,7 +232,7 @@ function ProductMock() {
           <svg viewBox="0 0 16 19" width="15" height="15" aria-hidden="true">
             <path fill="#a6a6a6" fillRule="evenodd" d="M2.56 4.676C2.806 2.203 4.923.5 7.366.5h1.267c2.443 0 4.56 1.703 4.806 4.176l.423 4.496c.14 1.393.741 2.799 1.69 3.808.52.551.524 1.315.323 1.862-.202.548-.72 1.152-1.535 1.152h-3.382a2.5 2.5 0 0 1-4.917 0H1.658C.843 15.994.325 15.39.123 14.842c-.201-.547-.197-1.311.322-1.862.95-1.009 1.551-2.415 1.69-3.808L2.56 4.676ZM6.585 16a1.5 1.5 0 0 0 2.829 0H6.585Z" />
           </svg>
-          <img src="/case-study-2/avatar.png" width={120} height={120} alt="" />
+          <img loading="lazy" src="/case-study-2/avatar.png" width={120} height={120} alt="" />
         </div>
       </div>
       <div className="cs2-ui-body">
@@ -242,7 +242,7 @@ function ProductMock() {
           </svg>
           Continue Learning
         </p>
-        <img
+        <img loading="lazy"
           className="cs2-ui-art"
           src="/case-study-2/empty-courses.webp"
           width={1200}
@@ -272,7 +272,7 @@ function MotionPhone() {
   return (
     <div className="cs2-app cs2-app-tall cs2-motion">
       <div className="cs2-motion-scale">
-        <img
+        <img loading="lazy"
           className="cs2-motion-phone"
           src="/case-study-2/motion-phone.png"
           width={1450}
@@ -298,7 +298,7 @@ function MotionPhone() {
           <ul className="cs2-motion-apps">
             {motionApps.map(([label, src]) => (
               <li key={label}>
-                <img src={src} width={60} height={60} alt="" />
+                <img loading="lazy" src={src} width={60} height={60} alt="" />
                 <span>{label}</span>
               </li>
             ))}
@@ -376,7 +376,7 @@ function DashChrome({
             <span className="cs2-dash-search">
               Search Instructors, Classes, Topics and more
             </span>
-            <img src="/case-study-2/avatar.png" width={16} height={16} alt="" />
+            <img loading="lazy" src="/case-study-2/avatar.png" width={16} height={16} alt="" />
           </div>
           {children}
         </div>
@@ -596,7 +596,7 @@ export function CaseStudy2() {
             </div>
 
             <div className="cs2-frame">
-              <img
+              <img loading="lazy"
                 src="/case-study-2/hero.png"
                 width={1888}
                 height={849}
@@ -1036,7 +1036,7 @@ export function CaseStudy2() {
             <p className="cs2-next-kicker">Next Project</p>
             <div className="cs2-next-card">
               <div className="cs2-next-frame">
-                <img
+                <img loading="lazy"
                   className="cs2-next-photo"
                   src="/case-study-2/next-design-os.webp"
                   alt="Designer OS mark on a dark purple field with a glowing arc."

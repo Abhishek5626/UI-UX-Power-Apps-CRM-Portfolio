@@ -15,7 +15,7 @@ export function AgentLimitsFrame() {
         </div>
         <div className="fg-03029c">
           <div className="fg-5d451d">
-            <img alt="" className="fg-84b775" src="/case-study-4/icons/checkmark-filled.svg" />
+            <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/checkmark-filled.svg" />
           </div>
           <div className="fg-886cbc">
             <p className="fg-60a0a1">
@@ -28,7 +28,7 @@ export function AgentLimitsFrame() {
         </div>
         <div className="fg-03029c">
           <div className="fg-5d451d">
-            <img alt="" className="fg-84b775" src="/case-study-4/icons/model-builder.svg" />
+            <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/model-builder.svg" />
           </div>
           <div className="fg-886cbc">
             <p className="fg-c493a5">
@@ -41,7 +41,7 @@ export function AgentLimitsFrame() {
         </div>
         <div className="fg-03029c">
           <div className="fg-5d451d">
-            <img alt="" className="fg-84b775" src="/case-study-4/icons/chat.svg" />
+            <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/chat.svg" />
           </div>
           <div className="fg-886cbc">
             <p className="fg-c493a5">
@@ -54,7 +54,7 @@ export function AgentLimitsFrame() {
         </div>
         <div className="fg-03029c">
           <div className="fg-5d451d">
-            <img alt="" className="fg-84b775" src="/case-study-4/icons/transfer.svg" />
+            <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/transfer.svg" />
           </div>
           <div className="fg-886cbc">
             <p className="fg-c493a5">
@@ -67,7 +67,7 @@ export function AgentLimitsFrame() {
         </div>
         <div className="fg-03029c">
           <div className="fg-5d451d">
-            <img alt="" className="fg-84b775" src="/case-study-4/icons/meter.svg" />
+            <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/meter.svg" />
           </div>
           <div className="fg-886cbc">
             <p className="fg-c493a5">
@@ -83,7 +83,7 @@ export function AgentLimitsFrame() {
         <div className="fg-2d12aa">
           <div className="fg-676dbb">
             <div className="fg-6f464b">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/f2c8c00c3a.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/f2c8c00c3a.svg" />
             </div>
             <p className="fg-205b09">
               Act
@@ -132,7 +132,7 @@ export function AgentLimitsFrame() {
         <div className="fg-2d12aa">
           <div className="fg-bf0fc9">
             <div className="fg-6f464b">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/b21df4fc6a.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/b21df4fc6a.svg" />
             </div>
             <p className="fg-1bf165">
               Ask
@@ -172,7 +172,7 @@ export function AgentLimitsFrame() {
         <div className="fg-2d12aa">
           <div className="fg-a06fb7">
             <div className="fg-6f464b">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/211fe74caa.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/211fe74caa.svg" />
             </div>
             <p className="fg-5fa3ac">
               Explain
@@ -209,7 +209,7 @@ export function AgentLimitsFrame() {
         <div className="fg-2d12aa">
           <div className="fg-24b07f">
             <div className="fg-6f464b">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/d5b05de22f.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/d5b05de22f.svg" />
             </div>
             <p className="fg-9618f9">
               Stop or fall back
@@ -254,7 +254,7 @@ export function AgentLimitsFrame() {
         <div className="fg-2d12aa">
           <div className="fg-3c1061">
             <div className="fg-6f464b">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/4304d6fd93.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/4304d6fd93.svg" />
             </div>
             <p className="fg-e53a0a">
               Hand over to
@@ -291,7 +291,7 @@ export function AgentLimitsFrame() {
         <div className="fg-2d12aa">
           <div className="fg-a06fb7">
             <div className="fg-6f464b">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/211fe74caa.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/211fe74caa.svg" />
             </div>
             <p className="fg-5fa3ac">
               Be undone
@@ -522,7 +522,7 @@ export function SafeguardsFrame() {
             <div className="fg-8ce4fb">
               <div className="fg-30bda5">
                 <div className="fg-5a53f4">
-                  <img alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
+                  <img loading="lazy" alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -539,7 +539,7 @@ export function SafeguardsFrame() {
             <div className="fg-8ce4fb">
               <div className="fg-30bda5">
                 <div className="fg-5a53f4">
-                  <img alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
+                  <img loading="lazy" alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
                 </div>
               </div>
               <p className="fg-de6c68">
@@ -557,7 +557,7 @@ export function SafeguardsFrame() {
             <div className="fg-8ce4fb">
               <div className="fg-30bda5">
                 <div className="fg-5a53f4">
-                  <img alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
+                  <img loading="lazy" alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -574,7 +574,7 @@ export function SafeguardsFrame() {
             <div className="fg-8ce4fb">
               <div className="fg-30bda5">
                 <div className="fg-5a53f4">
-                  <img alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
+                  <img loading="lazy" alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -591,7 +591,7 @@ export function SafeguardsFrame() {
             <div className="fg-8ce4fb">
               <div className="fg-30bda5">
                 <div className="fg-5a53f4">
-                  <img alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
+                  <img loading="lazy" alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -608,7 +608,7 @@ export function SafeguardsFrame() {
             <div className="fg-8ce4fb">
               <div className="fg-30bda5">
                 <div className="fg-5a53f4">
-                  <img alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
+                  <img loading="lazy" alt="" className="fg-5a0a8e" src="/case-study-4/figma/9d040b9afb.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -627,7 +627,7 @@ export function SafeguardsFrame() {
             <div className="fg-4cfff4">
               <div className="fg-b5938b">
                 <div className="fg-5b80da">
-                  <img alt="" className="fg-84b775" src="/case-study-4/icons/direction-loop-left.svg" />
+                  <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/direction-loop-left.svg" />
                 </div>
               </div>
               <p className="fg-de6c68">
@@ -638,7 +638,7 @@ export function SafeguardsFrame() {
             <div className="fg-4cfff4">
               <div className="fg-b5938b">
                 <div className="fg-5b80da">
-                  <img alt="" className="fg-84b775" src="/case-study-4/icons/user-plus.svg" />
+                  <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/user-plus.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -648,7 +648,7 @@ export function SafeguardsFrame() {
             <div className="fg-4cfff4">
               <div className="fg-b5938b">
                 <div className="fg-5b80da">
-                  <img alt="" className="fg-84b775" src="/case-study-4/icons/search.svg" />
+                  <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/search.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -658,7 +658,7 @@ export function SafeguardsFrame() {
             <div className="fg-4cfff4">
               <div className="fg-b5938b">
                 <div className="fg-5b80da">
-                  <img alt="" className="fg-84b775" src="/case-study-4/icons/chat.svg" />
+                  <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/chat.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -675,7 +675,7 @@ export function SafeguardsFrame() {
             <div className="fg-4cfff4">
               <div className="fg-b5938b">
                 <div className="fg-5b80da">
-                  <img alt="" className="fg-84b775" src="/case-study-4/icons/meter.svg" />
+                  <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/meter.svg" />
                 </div>
               </div>
               <p className="fg-de6c68">
@@ -686,7 +686,7 @@ export function SafeguardsFrame() {
             <div className="fg-4cfff4">
               <div className="fg-b5938b">
                 <div className="fg-5b80da">
-                  <img alt="" className="fg-84b775" src="/case-study-4/icons/money.svg" />
+                  <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/money.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -696,7 +696,7 @@ export function SafeguardsFrame() {
             <div className="fg-4cfff4">
               <div className="fg-b5938b">
                 <div className="fg-5b80da">
-                  <img alt="" className="fg-84b775" src="/case-study-4/icons/pause.svg" />
+                  <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/pause.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -706,7 +706,7 @@ export function SafeguardsFrame() {
             <div className="fg-4cfff4">
               <div className="fg-b5938b">
                 <div className="fg-5b80da">
-                  <img alt="" className="fg-84b775" src="/case-study-4/icons/event-schedule.svg" />
+                  <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/icons/event-schedule.svg" />
                 </div>
               </div>
               <p className="fg-299b85">
@@ -758,7 +758,7 @@ export function ChannelsFrame() {
         <div className="fg-f7868d">
           <div className="fg-26293f">
             <div className="fg-470037">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/a0caff163d.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/a0caff163d.svg" />
             </div>
           </div>
         </div>
@@ -778,7 +778,7 @@ export function ChannelsFrame() {
       <div className="fg-d9d59e">
         <div className="fg-f7868d">
           <div className="fg-5d451d">
-            <img alt="" className="fg-84b775" src="/case-study-4/figma/16653c6a96.svg" />
+            <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/16653c6a96.svg" />
           </div>
         </div>
         <p className="fg-b91d7b">
@@ -798,7 +798,7 @@ export function ChannelsFrame() {
         <div className="fg-f7868d">
           <div className="fg-26293f">
             <div className="fg-470037">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/67a738392a.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/67a738392a.svg" />
             </div>
           </div>
         </div>
@@ -819,7 +819,7 @@ export function ChannelsFrame() {
         <div className="fg-f7868d">
           <div className="fg-26293f">
             <div className="fg-470037">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/1828f89807.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/1828f89807.svg" />
             </div>
           </div>
         </div>
@@ -840,7 +840,7 @@ export function ChannelsFrame() {
         <div className="fg-f7868d">
           <div className="fg-26293f">
             <div className="fg-470037">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/e5c05be3a4.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/e5c05be3a4.svg" />
             </div>
           </div>
         </div>
@@ -869,7 +869,7 @@ export function OutcomesFrame() {
       <div className="fg-16b331">
         <div className="fg-538bc6">
           <div className="fg-5b80da">
-            <img alt="" className="fg-84b775" src="/case-study-4/figma/3e0b5fcad4.svg" />
+            <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/3e0b5fcad4.svg" />
           </div>
           <p className="fg-9a35ea">
             North star
@@ -884,7 +884,7 @@ export function OutcomesFrame() {
           <div className="fg-33f4f9">
             <div className="fg-c39d4c">
               <div className="fg-a0e8ba">
-                <img alt="" className="fg-84b775" src="/case-study-4/figma/ec2cc27000.svg" />
+                <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/ec2cc27000.svg" />
               </div>
             </div>
             <p className="fg-8e16d0">
@@ -897,7 +897,7 @@ export function OutcomesFrame() {
           </p>
           <div className="fg-07a744">
             <div className="fg-7531ec">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/620c0479e9.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/620c0479e9.svg" />
             </div>
             <p className="fg-9a35ea">
               5 minutes or less to order, the median
@@ -908,7 +908,7 @@ export function OutcomesFrame() {
           <div className="fg-33f4f9">
             <div className="fg-c39d4c">
               <div className="fg-a0e8ba">
-                <img alt="" className="fg-84b775" src="/case-study-4/figma/697c01d5f5.svg" />
+                <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/697c01d5f5.svg" />
               </div>
             </div>
             <p className="fg-8e16d0">
@@ -921,7 +921,7 @@ export function OutcomesFrame() {
           </p>
           <div className="fg-07a744">
             <div className="fg-7531ec">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/620c0479e9.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/620c0479e9.svg" />
             </div>
             <p className="fg-9a35ea">
               Workshops that order again within 30 days
@@ -932,7 +932,7 @@ export function OutcomesFrame() {
           <div className="fg-33f4f9">
             <div className="fg-c39d4c">
               <div className="fg-a0e8ba">
-                <img alt="" className="fg-84b775" src="/case-study-4/figma/5c680dc1cf.svg" />
+                <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/5c680dc1cf.svg" />
               </div>
             </div>
             <p className="fg-8e16d0">
@@ -945,7 +945,7 @@ export function OutcomesFrame() {
           </p>
           <div className="fg-07a744">
             <div className="fg-7531ec">
-              <img alt="" className="fg-84b775" src="/case-study-4/figma/620c0479e9.svg" />
+              <img loading="lazy" alt="" className="fg-84b775" src="/case-study-4/figma/620c0479e9.svg" />
             </div>
             <p className="fg-9a35ea">
               More urgent orders through the agents

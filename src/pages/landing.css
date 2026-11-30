@@ -494,6 +494,15 @@ html[data-theme="dark"] .about-me-surface::before {
   color: var(--landing-project-card-label-display-on-light-ink);
 }
 
+/* Light-sky videos stay light in dark mode, so their copy stays dark to keep contrast. */
+html[data-theme="dark"] .project-card-surface.is-media.is-light:has(video) {
+  --landing-project-card-label-display-on-light-ink: #141414;
+}
+
+html[data-theme="dark"] .project-card-surface.is-media.is-light:has(video) .project-card-summary {
+  color: #3d4150;
+}
+
 .project-card-title {
   min-width: 0;
 }
@@ -987,11 +996,13 @@ html[data-theme="dark"] .about-me-place-face {
   width: max-content;
   padding: 13px 0;
   animation: project-card-badges 26s linear infinite;
+  /* At rest the keywords hold still; they scroll only while the card is pointed at or focused. */
+  animation-play-state: paused;
 }
 
 .project-card:hover .project-card-badges-track,
 .project-card:focus-visible .project-card-badges-track {
-  animation-play-state: paused;
+  animation-play-state: running;
 }
 
 .project-card-badges-set {

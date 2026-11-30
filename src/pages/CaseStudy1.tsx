@@ -151,12 +151,12 @@ function WhyStage() {
 
       <article className="cs1-chat">
         <header>
-          <img src="/case-study-1/avatar-shreyasi.webp" alt="" />
+          <img loading="lazy" src="/case-study-1/avatar-shreyasi.webp" alt="" />
           <p>Shreyasi</p>
           <WinIcons />
         </header>
         <div className="cs1-msg">
-          <img src="/case-study-1/avatar-shreyasi.webp" alt="" />
+          <img loading="lazy" src="/case-study-1/avatar-shreyasi.webp" alt="" />
           <div>
             <p className="cs1-who">
               Shreyasi <time>10:31 PM</time>
@@ -168,7 +168,7 @@ function WhyStage() {
           </div>
         </div>
         <div className="cs1-msg">
-          <img src="/case-study-1/avatar-abhishek.webp" alt="" />
+          <img loading="lazy" src="/case-study-1/avatar-abhishek.webp" alt="" />
           <div>
             <p className="cs1-who">
               Abhishek <time>10:31 PM</time>
@@ -183,12 +183,12 @@ function WhyStage() {
 
       <article className="cs1-post">
         <header>
-          <img src="/case-study-1/insight.webp" alt="" />
+          <img loading="lazy" src="/case-study-1/insight.webp" alt="" />
           <p>Livia find this insightful</p>
           <WinIcons />
         </header>
         <div className="cs1-person">
-          <img src="/case-study-1/avatar-aniket.webp" alt="" />
+          <img loading="lazy" src="/case-study-1/avatar-aniket.webp" alt="" />
           <div>
             <p className="cs1-who">
               Aniket Kale <span>2nd</span>
@@ -1077,11 +1077,11 @@ function JourneyMap() {
               <th scope="rowgroup" rowSpan={3} className="cs1-who-col">
                 <span>Key Steps</span>
                 <span>
-                  <img src="/case-study-1/persona-aspiring.png" alt="" />
+                  <img loading="lazy" src="/case-study-1/persona-aspiring.png" alt="" />
                   Aspiring Designer
                 </span>
                 <span>
-                  <img src="/case-study-1/persona-junior.png" alt="" />
+                  <img loading="lazy" src="/case-study-1/persona-junior.png" alt="" />
                   Junior Designer
                 </span>
               </th>
@@ -1165,7 +1165,7 @@ export function CaseStudy1() {
                   width={1038}
                   height={1224}
                 />
-                <img
+                <img loading="lazy"
                   src="/case-study-1/hero-ui.webp"
                   width={1024}
                   height={469}
@@ -1290,11 +1290,11 @@ export function CaseStudy1() {
               </div>
               <div className="cs1-personas">
                 <figure>
-                  <img src="/case-study-1/persona-aspiring.png" alt="" />
+                  <img loading="lazy" src="/case-study-1/persona-aspiring.png" alt="" />
                   <figcaption>Aspiring Designer</figcaption>
                 </figure>
                 <figure>
-                  <img src="/case-study-1/persona-junior.png" alt="" />
+                  <img loading="lazy" src="/case-study-1/persona-junior.png" alt="" />
                   <figcaption>Junior Designer</figcaption>
                 </figure>
               </div>

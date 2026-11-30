@@ -471,3 +471,9 @@ html[data-theme="dark"] .portfolio-nav {
     --nav-bar-pad: 20px;
   }
 }
+
+/* Its rest style removes the outline, so keyboard focus needs its own ring. */
+.portfolio-nav-toggle:focus-visible {
+  outline: 2px solid var(--theme-text);
+  outline-offset: 3px;
+}

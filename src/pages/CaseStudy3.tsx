@@ -2519,7 +2519,7 @@ function ThemeSlide({
             key={panel.src}
             style={{ background: panel.color }}
           >
-            <img src={panel.src} alt="" />
+            <img loading="lazy" src={panel.src} alt="" />
           </div>
         ))}
       </div>
@@ -2579,7 +2579,7 @@ export function CaseStudy3() {
             </div>
           </div>
           <div className="hero-frame">
-            <img
+            <img loading="lazy"
               src="/case-study-3/hero.png"
               alt="Dark dashboard layout with a sidebar and six content panels."
             />
@@ -2704,7 +2704,7 @@ export function CaseStudy3() {
                 <div className="avatar-track">
                   {Array.from({ length: 16 }, (_, index) => (
                     <figure className="avatar" key={index}>
-                      <img src="/case-study-3/persona.png" alt="" />
+                      <img loading="lazy" src="/case-study-3/persona.png" alt="" />
                       <figcaption>Aspiring Designer</figcaption>
                     </figure>
                   ))}
@@ -2749,7 +2749,7 @@ export function CaseStudy3() {
                     <div className="journey-set" key={copy} aria-hidden={copy === 1}>
                       {Array.from({ length: 8 }, (_, index) => (
                         <figure key={index}>
-                          <img src="/case-study-3/persona.png" alt="" />
+                          <img loading="lazy" src="/case-study-3/persona.png" alt="" />
                           <figcaption>Aspiring Designer</figcaption>
                         </figure>
                       ))}
@@ -2811,7 +2811,7 @@ export function CaseStudy3() {
                     {[0, 1].map((copy) => (
                       <div className="shot-set" key={copy} aria-hidden={copy === 1 || undefined}>
                         {shots.map((src, index) => (
-                          <img
+                          <img loading="lazy"
                             key={`${src}-${copy}`}
                             src={src}
                             alt={
@@ -3065,7 +3065,7 @@ export function CaseStudy3() {
           <article className="next-project" aria-labelledby="next-title">
             <p>Next Project</p>
             <div className="next-frame">
-              <img
+              <img loading="lazy"
                 src="/case-study-3/next-project.webp"
                 alt="Dark learning interface labeled Edge."
               />

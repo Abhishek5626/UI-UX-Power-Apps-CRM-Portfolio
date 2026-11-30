@@ -24,7 +24,7 @@ export function VisitorCounter() {
   const top = Object.entries(visits.countries).sort((a, b) => b[1] - a[1]).slice(0, 4)
   return (
     <div className={open ? 'visitor-counter is-open' : 'visitor-counter'}>
-      <button type="button" className="visitor-badge glass-control" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="visitor-badge glass-control" aria-label={`${visits.total.toLocaleString()} visitors`} aria-expanded={open} onClick={() => setOpen(!open)}>
         <span aria-hidden="true">👁</span> {visits.total.toLocaleString()}
       </button>
       <div className="visitor-panel glass-control" role="status">
