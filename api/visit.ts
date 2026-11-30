@@ -23,8 +23,25 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (!url || !token) return Response.json({ error: 'no_store' }, { status: 503 })
-  // Only a two-letter country code from Vercel's own header is stored; no IP or identity.
-  const country = /^[A-Z]{2}$/.test(request.headers.get('x-vercel-ip-country') ?? '') ? request.headers.get('x-vercel-ip-country')! : 'XX'
-  const [visitor] = await redis([['INCR', 'visitors:total'], ['HINCRBY', 'visitors:countries', country, 1]])
+  // From Vercel's own location headers and the user agent; no IP or identity is stored.
+  const h = (name: string) => request.headers.get(name) ?? ''
+  const country = /^[A-Z]{2}$/.test(h('x-vercel-ip-country')) ? h('x-vercel-ip-country') : 'XX'
+  const ua = h('user-agent')
+  const device = /iPad|Tablet/i.test(ua) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'mobile' : 'desktop'
+  const entry = JSON.stringify({
+    time: new Date().toISOString(),
+    site: h('host').slice(0, 60),
+    country,
+    region: h('x-vercel-ip-country-region').slice(0, 10),
+    city: decodeURIComponent(h('x-vercel-ip-city')).slice(0, 60),
+    device,
+  })
+  const [visitor] = await redis([
+    ['INCR', 'visitors:total'],
+    ['HINCRBY', 'visitors:countries', country, 1],
+    // One line per new visitor, newest first, capped so the store stays small. Read it in Upstash: visitors:log.
+    ['LPUSH', 'visitors:log', entry],
+    ['LTRIM', 'visitors:log', 0, 1999],
+  ])
   return read(Number(visitor.result))
 }
