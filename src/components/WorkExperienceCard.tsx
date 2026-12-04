@@ -67,7 +67,10 @@ function readNotch(notch: number): Position {
   const years = yearsAt(index)
   const atPresent = index >= lastNotch
   const point = atPresent ? timelineEnd : careerStart + years * yearMs
-  const matches = spans.filter((span) => point >= span.start && point <= span.end)
+  const current = spans.filter((span) => point >= span.start && point <= span.end)
+  // Between jobs, keep showing the last role rather than an empty state.
+  const latestStart = Math.max(...spans.filter((span) => span.start <= point).map((span) => span.start))
+  const matches = current.length ? current : spans.filter((span) => span.start === latestStart)
   const year = new Date(point).getUTCFullYear()
   const amount = atPresent ? statedExperienceYears : years.toFixed(1)
   const company = matches.map((span) => span.company).join(' · ')
