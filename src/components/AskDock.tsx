@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import './ask-dock.css'
 import { IconClose } from './ProjectDrawer.tsx'
-import { portfolioKey } from '../portfolio.ts'
+import { combined, domainKey, portfolioKey } from '../portfolio.ts'
 
 const calLink = 'abhishek-kashid-nqthrz/15min'
 /** Add these to show the matching buttons. A button with no value stays hidden. */
 /** Each domain site serves its own resume; the master and UI/UX sites share the design one. */
-const resumeFor: Record<string, string> = { relex: '/resume-relex.pdf', 'power-apps': '/resume-power-apps.pdf' }
-const contact = { email: '', whatsapp: '', resume: resumeFor[portfolioKey] ?? '/resume.pdf' }
+const resumeFor: Record<string, string> = { relex: '/resume-relex.pdf', 'power-apps': '/resume-power-apps.pdf', 'relex-power-apps': '/resume-relex-power-apps.pdf' }
+// Portfolio 4 also shows contact details and both LinkedIn profiles.
+const contact = combined
+  ? { email: 'abhishekkashid5626@gmail.com', whatsapp: '917045799238', resume: resumeFor['relex-power-apps'], linkedIn: [['LinkedIn · Power Platform', 'https://www.linkedin.com/in/abhishek-kashid-72b034298/'], ['LinkedIn · RELEX', 'https://www.linkedin.com/in/abhishek-kashid-relex/']] }
+  : { email: '', whatsapp: '', resume: resumeFor[portfolioKey] ?? '/resume.pdf', linkedIn: [] as string[][] }
 
 const domainSuggestions = {
   relex: [
@@ -29,7 +32,6 @@ const domainSuggestions = {
     { label: 'Teamwork', question: 'How do you work with engineers and PMs?' },
   ],
 }
-const domainKey = portfolioKey === 'relex' || portfolioKey === 'power-apps' ? portfolioKey : 'design'
 const suggestions = domainSuggestions[domainKey]
 
 const howIWorkSuggestions = {
@@ -463,6 +465,12 @@ export function AskDock({ hidden, study = null }: { hidden: boolean; study?: Ask
                   WhatsApp me
                 </a>
               ) : null}
+              {contact.linkedIn.map(([label, href]) => (
+                <a key={href} className="ask-chip" href={href} target="_blank" rel="noreferrer">
+                  <Send />
+                  {label}
+                </a>
+              ))}
               {contact.resume ? (
                 <a className="ask-chip" href={contact.resume} download="Abhishek Kashid Resume.pdf">
                   <Send />

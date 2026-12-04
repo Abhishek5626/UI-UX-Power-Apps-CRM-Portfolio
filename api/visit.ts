@@ -1,4 +1,4 @@
-/** Visitor counter, shared by all four sites. POST counts a new visitor (once per browser, decided client-side) by country; GET reads. */
+/** Visitor counter, shared by all the sites. POST counts a new visitor (once per browser, decided client-side) by country; GET reads. */
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
 const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
 
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const h = (name: string) => request.headers.get(name) ?? ''
   const country = /^[A-Z]{2}$/.test(h('x-vercel-ip-country')) ? h('x-vercel-ip-country') : 'XX'
   // Vercel opens every new deployment at its own preview address (from San Jose) to screenshot it; count only the real sites.
-  const sites = ['ui-ux-power-apps-crm-portfolio.vercel.app', 'abhishek-portfolio-ui-ux.vercel.app', 'abhishek-portfolio-power-apps.vercel.app', 'abhishek-portfolio-relex.vercel.app']
+  const sites = ['ui-ux-power-apps-crm-portfolio.vercel.app', 'abhishek-portfolio-ui-ux.vercel.app', 'abhishek-portfolio-power-apps.vercel.app', 'abhishek-portfolio-relex.vercel.app', 'abhishek-portfolio-relex-power-apps.vercel.app']
   if (!sites.includes(h('host'))) return read()
   const ua = h('user-agent')
   const device = /iPad|Tablet/i.test(ua) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'mobile' : 'desktop'

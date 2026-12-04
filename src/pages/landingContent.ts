@@ -1,4 +1,4 @@
-import { portfolio, portfolioCaseStudies, portfolioKey } from '../portfolio.ts'
+import { combined, domainKey, portfolio, portfolioCaseStudies } from '../portfolio.ts'
 
 /** Landing copy that changes with the portfolio's domain; the master and UI/UX sites share the design copy. */
 const domain = {
@@ -23,7 +23,14 @@ const domain = {
     statements: ['Building Power Apps', 'Copilot Agents', 'Automating Workflows'],
     tools: ['Microsoft Power Apps', 'Microsoft Dynamics 365', 'Claude', 'ChatGPT', 'Cursor', 'Obsidian'],
   },
-}[portfolioKey === 'relex' || portfolioKey === 'power-apps' ? portfolioKey : 'design']
+  combined: {
+    headline: 'Apps, Agents & Planning.',
+    roles: [['Power', 'Apps'], ['Copilot', 'Studio'], ['RELEX', 'F&R'], ['Supply', 'Planning']],
+    summary: 'A Power Platform and Copilot Studio developer with RELEX Forecasting & Replenishment and supply chain planning experience. Based in Navi Mumbai.',
+    statements: ['Building Power Apps', 'Copilot Agents', 'Forecast & Replenish'],
+    tools: ['Microsoft Power Apps', 'RELEX', 'Microsoft Dynamics 365', 'Figma', 'Claude', 'ChatGPT', 'Cursor', 'Obsidian'],
+  },
+}[combined ? 'combined' : domainKey]
 import type { CardIconName } from '../components/CardIcon.tsx'
 /** Crop box inside the 417×360 showcase surface, taken from the Figma image layer. */
 export type ProjectImageFrame = {
@@ -394,7 +401,7 @@ export const allProjectsContent: {
     },
     { label: 'Power Apps', filters: [
         { label: 'AI', projects: ['pmApp', 'claimApp', 'mcpAgent'] },
-        { label: 'Canvas apps', projects: ['complexApp', 'claimApp', 'pmApp'] },
+        { label: 'Canvas apps', projects: (combined ? ['claimApp', 'pmApp'] : ['complexApp', 'claimApp', 'pmApp']) as ProjectCardKey[] },
         { label: 'Integration', projects: ['mcpAgent', 'erpSync'] },
       ] },
     { label: 'RELEX', filters: [

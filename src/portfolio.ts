@@ -28,12 +28,22 @@ const portfolios = {
     projects: ['relexRollout', 'relexHypercare', 'relexExceptions'],
     categories: ['RELEX'],
   },
+  /** Portfolio 4: Power Platform leads, RELEX and supply chain second; reuses the Power Apps copy. */
+  'relex-power-apps': {
+    title: 'Abhishek Kashid · Power Apps & RELEX',
+    projects: ['pmApp', 'relexRollout', 'mcpAgent'],
+    categories: ['Power Apps', 'RELEX'],
+  },
 } as const satisfies Record<string, { title: string; projects: readonly ProjectCardKey[]; categories: readonly string[] }>
 
 export type PortfolioKey = keyof typeof portfolios
 
 const requested = import.meta.env.VITE_PORTFOLIO as string | undefined
 export const portfolioKey: PortfolioKey = requested && requested in portfolios ? (requested as PortfolioKey) : 'master'
+
+/** Whose copy a site uses: the combined site shares the Power Apps copy, UI/UX shares the master's. */
+export const domainKey = portfolioKey === 'relex' ? 'relex' : portfolioKey === 'power-apps' || portfolioKey === 'relex-power-apps' ? 'power-apps' : 'design'
+export const combined = portfolioKey === 'relex-power-apps'
 
 export const portfolio: {
   title: string

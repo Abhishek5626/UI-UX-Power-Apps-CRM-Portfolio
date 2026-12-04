@@ -1,4 +1,4 @@
-import { portfolioKey } from '../portfolio.ts'
+import { combined, domainKey } from '../portfolio.ts'
 
 export type StrategyOptionContent = {
   id: string
@@ -81,13 +81,13 @@ const designOptions: StrategyOptionContent[] = [
 
 const relexOptions: StrategyOptionContent[] = [
   { id: 'forecasting', label: 'Forecasting', description: 'Demand forecasts planners can read. I split them into baseline, seasons, promotions and price, so a change is easy to explain.' },
-  { id: 'advanced-replenishment', label: 'Advanced replenishment', description: 'Orders worked out from forecast, stock and lead time, across multiple suppliers, with every step visible to the planner.' },
+  { id: 'advanced-replenishment', label: 'Adv. replenishment', description: 'Orders worked out from forecast, stock and lead time, across multiple suppliers, with every step visible to the planner.' },
   { id: 'configuration', label: 'Configuration', description: 'Setting RELEX up around how the business really plans: hierarchies, calendars, rules and the exceptions that matter.' },
   { id: 'order-parameters', label: 'Order parameters', description: 'Safety stock, pack sizes, minimum orders and order days, tuned per product so proposals are right first time.' },
   { id: 'price-elasticity', label: 'Price elasticity', description: 'How demand moves when the price does. Planned price changes raise the forecast before the shelves run empty.' },
   { id: 'multi-supplier', label: 'Multi-supplier', description: 'One product, several suppliers. Volume shares by cost, lead time and reliability, with a backup ready.' },
   { id: 'ai-for-planners', label: 'AI for planners', description: 'AI that explains exceptions, answers questions from RELEX data and reviews orders, while planners decide.' },
-  { id: 'exception-management', label: 'Exception management', description: 'Fewer, better alerts. Planners see the risky products first and the routine ones get handled in bulk.' },
+  { id: 'exception-management', label: 'Exceptions', description: 'Fewer, better alerts. Planners see the risky products first and the routine ones get handled in bulk.' },
   { id: 'promotions', label: 'Promotions', description: 'Promotion uplift and its after-effects planned into the forecast, so stores have the stock on day one.' },
   { id: 'planner-adoption', label: 'Planner adoption', description: 'Workflows and training that get planners trusting the system instead of overriding it from spreadsheets.' },
 ]
@@ -105,9 +105,21 @@ const powerAppsOptions: StrategyOptionContent[] = [
   { id: 'process-design', label: 'Process design', description: 'I map how work really happens first, then design the app around it rather than around the form.' },
 ]
 
+const pick = (options: StrategyOptionContent[], ids: string[]) => ids.map((id) => options.find((option) => option.id === id)!)
+
+/** Portfolio 4: the core Power Platform skills, then RELEX. */
+const combinedOptions: StrategyOptionContent[] = [
+  ...pick(powerAppsOptions, ['canvas-apps', 'model-driven-apps', 'copilot-studio', 'power-automate', 'dataverse', 'power-bi']),
+  ...pick(relexOptions, ['forecasting']),
+  { id: 'replenishment', label: 'Replenishment', description: 'Store and DC replenishment on the standard RELEX setup, changed only for a clear business reason.' },
+  ...pick(relexOptions, ['advanced-replenishment']),
+  { id: 'pool-model', label: 'Pool model', description: 'Forecast pool models with automatic references, so new products start from a lookalike instead of from nothing.' },
+  ...pick(relexOptions, ['multi-supplier', 'exception-management']),
+]
+
 /** The wheel follows the portfolio's domain (src/portfolio.ts). */
-export const strategyOptions =
-  portfolioKey === 'relex' ? relexOptions : portfolioKey === 'power-apps' ? powerAppsOptions : designOptions
+export const strategyOptions = combined ? combinedOptions :
+  domainKey === 'relex' ? relexOptions : domainKey === 'power-apps' ? powerAppsOptions : designOptions
 
 export const strategyTitle =
-  portfolioKey === 'relex' ? 'Planning Strategy' : portfolioKey === 'power-apps' ? 'Power Platform' : 'Design Strategy'
+  combined ? 'Power Platform & RELEX' : domainKey === 'relex' ? 'Planning Strategy' : domainKey === 'power-apps' ? 'Power Platform' : 'Design Strategy'

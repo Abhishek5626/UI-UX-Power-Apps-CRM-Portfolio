@@ -1,5 +1,5 @@
 import type { CardIconName } from './CardIcon.tsx'
-import { portfolioKey } from '../portfolio.ts'
+import { combined, domainKey } from '../portfolio.ts'
 
 type CertArea = 'RELEX' | 'Supply chain' | 'UI UX'
 
@@ -328,4 +328,9 @@ const powerApps: typeof design = {
 }
 
 /** How I Work follows the portfolio's domain (src/portfolio.ts). */
-export const howIWorkContent = portfolioKey === 'relex' ? relex : portfolioKey === 'power-apps' ? powerApps : design
+// Portfolio 4 leaves off the RELEX and supply chain certificates until he confirms which he holds.
+const combinedSite: typeof design = {
+  ...powerApps,
+  certificates: { ...powerApps.certificates, summary: 'UI/UX certificates. Power Platform certificates are on the way.', filters: ['All', 'UI UX'], items: powerApps.certificates.items.filter((item) => item.area === 'UI UX') },
+}
+export const howIWorkContent = combined ? combinedSite : domainKey === 'relex' ? relex : domainKey === 'power-apps' ? powerApps : design

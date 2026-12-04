@@ -12,7 +12,7 @@ export type EmploymentSpan = {
   end: string
 }
 
-import { portfolioKey } from '../portfolio.ts'
+import { domainKey } from '../portfolio.ts'
 
 /** Titles from each domain's LinkedIn profile; the dates stay the resume's. */
 const domainRoles: Record<string, Record<string, string>> = {
@@ -72,7 +72,7 @@ const resumeEmployment: readonly EmploymentSpan[] = [
 
 export const employment: readonly EmploymentSpan[] = resumeEmployment.map((span) => ({
   ...span,
-  role: domainRoles[portfolioKey]?.[span.id] ?? span.role,
+  role: domainRoles[domainKey]?.[span.id] ?? span.role,
 }))
 
 /** Stated career total. It is not the sum of the dated spans above. */

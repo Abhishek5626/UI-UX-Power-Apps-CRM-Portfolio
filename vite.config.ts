@@ -11,6 +11,10 @@ const domainHtml: Record<string, { loader: string[]; description: string }> = {
     loader: ['I turn Excel and email', 'into AI-powered', 'apps and agents'],
     description: 'Abhishek Kashid, a Power Platform and Copilot Studio developer.',
   },
+  'relex-power-apps': {
+    loader: ['I build apps and agents', 'for planners', 'who run on RELEX'],
+    description: 'Abhishek Kashid, a Power Platform developer with RELEX Forecasting & Replenishment experience.',
+  },
 }
 
 const domainPage = {

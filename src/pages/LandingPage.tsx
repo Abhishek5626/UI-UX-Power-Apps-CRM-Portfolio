@@ -33,7 +33,7 @@ import {
 import { usePlayInView } from '../components/InViewVideo.tsx'
 import { TextCycle } from '../components/TextCycle.tsx'
 import { isLowPower, perfOn } from '../perf.ts'
-import { portfolio, portfolioKey } from '../portfolio.ts'
+import { domainKey, portfolio } from '../portfolio.ts'
 import { ThemeToggleVisual } from '../components/ThemeToggle.tsx'
 import { useTheme } from '../theme.tsx'
 import {
@@ -760,7 +760,7 @@ def route(proposal, normal):
     return 'planner review'`,
 ]
 
-const wallSnippets = portfolioKey === 'relex' ? relexSnippets : portfolioKey === 'power-apps' ? powerSnippets : designSnippets
+const wallSnippets = domainKey === 'relex' ? relexSnippets : domainKey === 'power-apps' ? powerSnippets : designSnippets
 
 type WallToken = { text: string; kind?: string }
 

@@ -149,7 +149,8 @@ html[data-theme="dark"] .design-strategy {
 .strategy-card-stack {
   position: absolute;
   top: 50%;
-  right: 12px;
+  /* 4px, not 12: the card itself sits 6px inside the stack, and the longest skill name needs the room. */
+  right: 4px;
   z-index: 1;
   width: 272px;
   height: 263px;

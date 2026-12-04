@@ -2,6 +2,8 @@
  * Power Apps and RELEX case studies. Client screens can't be shown, so decisions are explained
  * as diagrams; `screenshot` marks a slot for an app image still to come.
  */
+import { combined } from '../portfolio.ts'
+
 export type Diagram =
   /** Left to right; a nested list is a set of options side by side at that step. `loop` draws a return path. */
   | { steps: (string | string[])[]; loop?: string }
@@ -592,12 +594,15 @@ export const officeSupply: DomainStudy = {
   ],
 }
 
+// Portfolio 4 presents these as portfolio projects, not KPMG client work.
+const powerMeta = combined ? 'Portfolio project' : 'KPMG India'
+
 /* Power Apps: the projects on Abhishek's Power Platform LinkedIn profile, expanded into case studies. */
 
 export const pmApp: DomainStudy = {
   key: 'pm',
   title: 'AI Project Management App',
-  meta: ['KPMG India', 'Power Apps, Copilot Studio'],
+  meta: [powerMeta, 'Power Apps, Copilot Studio'],
   summary:
     'A Power Apps, Dataverse and SharePoint app for projects, tasks, timesheets and approvals. A Copilot Studio agent answers the questions managers ask most, such as what is overdue and who is blocked, and Power Automate sends the reminders nobody wants to send by hand.',
   facts: [
@@ -690,7 +695,7 @@ export const pmApp: DomainStudy = {
 export const complexApp: DomainStudy = {
   key: 'cx',
   title: 'Complex Power App Solution',
-  meta: ['KPMG India', 'Canvas app on Dataverse'],
+  meta: [powerMeta, 'Canvas app on Dataverse'],
   summary:
     'A multi-screen canvas app on Dataverse with role-based screens and security, delegation-safe Power Fx over large tables, a PCF control for bulk editing, and Power Automate driving multi-level approvals and notifications. The hard part was making it correct and fast at scale.',
   facts: [
@@ -779,7 +784,7 @@ export const complexApp: DomainStudy = {
 export const claimApp: DomainStudy = {
   key: 'dc',
   title: 'Damage Claim App with AI Intake',
-  meta: ['KPMG India', 'Power Apps, AI Builder'],
+  meta: [powerMeta, 'Power Apps, AI Builder'],
   summary:
     'A canvas app for field staff to capture photos and claim details on site. AI Builder document processing reads invoices and forms, Power Automate routes approvals, and a Copilot Studio agent gives claimants status updates without a phone call.',
   facts: [
@@ -867,7 +872,7 @@ export const claimApp: DomainStudy = {
 export const mcpAgent: DomainStudy = {
   key: 'mcp',
   title: 'MCP-Powered Copilot Agent',
-  meta: ['KPMG India', 'Copilot Studio, MCP'],
+  meta: [powerMeta, 'Copilot Studio, MCP'],
   summary:
     'A Copilot Studio agent that calls business systems through an MCP server and custom connectors, so staff can look things up and make updates from Teams instead of opening each system. The design work was making an agent that acts safely, not just one that talks.',
   facts: [
@@ -948,7 +953,7 @@ export const mcpAgent: DomainStudy = {
 export const erpSync: DomainStudy = {
   key: 'erp',
   title: 'Power Automate and ERP Integration',
-  meta: ['KPMG India', 'Power Automate, Dataverse'],
+  meta: [powerMeta, 'Power Automate, Dataverse'],
   summary:
     'Flows that sync orders, invoices and customers between Business Central or Dynamics 365 and Dataverse, with JSON parsing, error handling and retry alerts. It is the plumbing that every app and agent on top depends on, so reliability came first.',
   facts: [
