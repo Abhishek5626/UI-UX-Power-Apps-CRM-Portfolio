@@ -21,7 +21,17 @@ const domainPage = {
   name: 'domain-page',
   transformIndexHtml(html: string) {
     const page = domainHtml[process.env.VITE_PORTFOLIO ?? '']
-    if (!page) return html
+    // Link-preview card for the UI/UX site only; scrapers need absolute URLs.
+    if (!page) return html.replace('</title>', `</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://abhishek-portfolio-ui-ux.vercel.app/" />
+    <meta property="og:title" content="Abhishek Kashid | Product Designer" />
+    <meta property="og:description" content="Senior UI/UX and product designer. Portfolio and case studies." />
+    <meta property="og:image" content="https://abhishek-portfolio-ui-ux.vercel.app/og-ui-ux.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://abhishek-portfolio-ui-ux.vercel.app/og-ui-ux.jpg" />`)
     return html
       .replace(/(<p class="page-loader-text">)[\s\S]*?(<\/p>)/, `$1${page.loader.map((line) => `<span>${line}</span>`).join('')}$2`)
       .replace(/(<meta\s+name="description"\s+content=")[^"]*/, `$1${page.description}`)
