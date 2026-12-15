@@ -192,10 +192,12 @@
 
 .cs-system .cs-toc .cs-toc-name {
   font-size: var(--subtitle-size);
-  font-weight: var(--subtitle-weight);
+  font-weight: 400;
   letter-spacing: var(--subtitle-tracking);
   line-height: var(--subtitle-line);
 }
+
+.cs-system .cs-toc [aria-current] .cs-toc-name { font-weight: 500; }
 
 .cs-system .cs-toc .cs-toc-detail {
   font-size: var(--b2-size);

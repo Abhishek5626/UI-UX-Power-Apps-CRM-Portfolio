@@ -1,0 +1,1265 @@
+{
+ "screens": [
+  {
+   "key": "inbox",
+   "label": "Referral inbox",
+   "frame": [
+    1440,
+    900
+   ],
+   "boxes": [
+    {
+     "n": 1,
+     "x": 1.1111111111111112,
+     "y": 1.7777777777777777,
+     "w": 17.22222222222222,
+     "h": 96.44444444444444,
+     "label": "Floating nav panel",
+     "short": "Floating nav panel",
+     "ref": "51f96c92",
+     "crop": {
+      "l": -203.5849056603774,
+      "t": 0.0,
+      "w": 507.1698113207548,
+      "h": 100.0
+     },
+     "fin": {
+      "x": 1.1111111111111112,
+      "y": 1.7777777777777777,
+      "w": 17.22222222222222,
+      "h": 96.44444444444444
+     }
+    },
+    {
+     "n": 2,
+     "x": 20.27777777777778,
+     "y": 16.88888888888889,
+     "w": 48.333333333333336,
+     "h": 3.111111111111111,
+     "label": "Groups by who acts next",
+     "short": "Groups by who acts next",
+     "ref": "b4996a23",
+     "crop": {
+      "l": 0.0,
+      "t": -804.4642857142858,
+      "w": 100.0,
+      "h": 1708.9285714285716
+     },
+     "fin": {
+      "x": 20.27777777777778,
+      "y": 16.88888888888889,
+      "w": 48.333333333333336,
+      "h": 3.111111111111111
+     }
+    },
+    {
+     "n": 3,
+     "x": 20.27777777777778,
+     "y": 20.444444444444446,
+     "w": 48.333333333333336,
+     "h": 28.000000000000004,
+     "label": "Referral cards",
+     "short": "Referral cards",
+     "ref": "51f96c92",
+     "crop": {
+      "l": 0.0,
+      "t": -45.3000992063492,
+      "w": 100.0,
+      "h": 190.6001984126984
+     },
+     "fin": {
+      "x": 20.27777777777778,
+      "y": 20.444444444444446,
+      "w": 48.333333333333336,
+      "h": 28.000000000000004
+     }
+    },
+    {
+     "n": 2,
+     "x": 20.27777777777778,
+     "y": 50.66666666666667,
+     "w": 48.333333333333336,
+     "h": 3.111111111111111,
+     "label": "Groups by who acts next",
+     "short": "Groups by who acts next",
+     "ref": "b4996a23",
+     "crop": {
+      "l": 0.0,
+      "t": -804.4642857142858,
+      "w": 100.0,
+      "h": 1708.9285714285716
+     },
+     "fin": {
+      "x": 20.27777777777778,
+      "y": 50.66666666666667,
+      "w": 48.333333333333336,
+      "h": 3.111111111111111
+     }
+    },
+    {
+     "n": 2,
+     "x": 20.27777777777778,
+     "y": 70.22222222222221,
+     "w": 48.333333333333336,
+     "h": 3.111111111111111,
+     "label": "Groups by who acts next",
+     "short": "Groups by who acts next",
+     "ref": "b4996a23",
+     "crop": {
+      "l": 0.0,
+      "t": -804.4642857142858,
+      "w": 100.0,
+      "h": 1708.9285714285716
+     },
+     "fin": {
+      "x": 20.27777777777778,
+      "y": 70.22222222222221,
+      "w": 48.333333333333336,
+      "h": 3.111111111111111
+     }
+    },
+    {
+     "n": 4,
+     "x": 70.55555555555556,
+     "y": 1.7777777777777777,
+     "w": 28.333333333333332,
+     "h": 89.33333333333333,
+     "label": "Referral as stacked cards",
+     "short": "Referral as stacked cards",
+     "ref": "25b9fe4f",
+     "crop": {
+      "l": 0.0,
+      "t": -7.589913030268505,
+      "w": 100.0,
+      "h": 115.17982606053701
+     },
+     "fin": {
+      "x": 70.55555555555556,
+      "y": 1.7777777777777777,
+      "w": 28.333333333333332,
+      "h": 89.33333333333333
+     }
+    },
+    {
+     "n": 5,
+     "x": 70.55555555555556,
+     "y": 14.222222222222221,
+     "w": 28.333333333333332,
+     "h": 18.88888888888889,
+     "label": "What Copilot read, as rings",
+     "short": "What Copilot read, as rings",
+     "ref": "25b9fe4f",
+     "crop": {
+      "l": 0.0,
+      "t": -222.36641221374043,
+      "w": 100.0,
+      "h": 544.7328244274809
+     },
+     "fin": {
+      "x": 70.55555555555556,
+      "y": 14.222222222222221,
+      "w": 28.333333333333332,
+      "h": 18.88888888888889
+     }
+    }
+   ],
+   "design": "/case-study-19/design-inbox.webp",
+   "notes": [
+    {
+     "n": 1,
+     "text": "Floating nav panel ← Plain: navigation in its own rounded panel, with a count on every view",
+     "what": "Floating nav panel",
+     "from": "Plain: navigation in its own rounded panel, with a count on every view",
+     "why": "The front desk lives in three queues. Putting each queue in the nav with its count answers \"how much is waiting?\" before Maya opens anything, and the white panel on grey keeps the menu quiet next to the work."
+    },
+    {
+     "n": 2,
+     "text": "Groups by who acts next ← Graphite: sections like \"Needs your review\" and \"Waiting\"",
+     "what": "Groups by who acts next",
+     "from": "Graphite: sections like \"Needs your review\" and \"Waiting\"",
+     "why": "The real question at the front desk is \"what do I do next?\". Grouping by who acts next, me, the patient, nobody, answers it at a glance, and a referral visibly moves down the list as it closes. A single date-sorted list makes people scan everything."
+    },
+    {
+     "n": 3,
+     "text": "Referral cards ← Plain: threads with status and priority labels",
+     "what": "Referral cards",
+     "from": "Plain: threads with status and priority labels",
+     "why": "Urgency, the referring doctor and what's missing are on the row, so an urgent referral with a missing insurance ID stands out without opening it."
+    },
+    {
+     "n": 4,
+     "text": "Referral as stacked cards ← Bevel: soft white cards on grey, each one answering a single question",
+     "what": "Referral as stacked cards",
+     "from": "Bevel: soft white cards on grey, each one answering a single question",
+     "why": "Who is it, what did Copilot read, what does it think, what happened. One card per question lets Maya stop reading as soon as she has her answer, and the one action sits between them as a single button."
+    },
+    {
+     "n": 5,
+     "text": "What Copilot read, as rings ← Bevel: three rings for strain, recovery and sleep",
+     "what": "What Copilot read, as rings",
+     "from": "Bevel: three rings for strain, recovery and sleep",
+     "why": "Trust is the whole job here. Three rings, read, sure of, needs you, show in one glance how much Copilot did and how little is left for a person, before she reads a word of the summary."
+    }
+   ]
+  },
+  {
+   "key": "review",
+   "label": "Fax to form",
+   "frame": [
+    1440,
+    900
+   ],
+   "boxes": [
+    {
+     "n": 4,
+     "x": 19.444444444444446,
+     "y": 1.7777777777777777,
+     "w": 79.44444444444444,
+     "h": 8.222222222222223,
+     "label": "Progress and send, always in view",
+     "short": "Progress and send, always in view",
+     "ref": "c3f8b744",
+     "crop": {
+      "l": 0.0,
+      "t": -481.41891891891885,
+      "w": 100.0,
+      "h": 1062.8378378378377
+     },
+     "fin": {
+      "x": 19.444444444444446,
+      "y": 1.7777777777777777,
+      "w": 79.44444444444444,
+      "h": 8.222222222222223
+     }
+    },
+    {
+     "n": 1,
+     "x": 19.444444444444446,
+     "y": 13.333333333333334,
+     "w": 37.47938368055556,
+     "h": 77.22222222222223,
+     "label": "Fax viewer",
+     "short": "Fax viewer",
+     "ref": "c1b3504b",
+     "crop": {
+      "l": -43.30076971692924,
+      "t": 0.0,
+      "w": 186.60153943385848,
+      "h": 100.0
+     },
+     "fin": {
+      "x": 19.444444444444446,
+      "y": 13.333333333333334,
+      "w": 37.47938368055556,
+      "h": 77.22222222222223
+     }
+    },
+    {
+     "n": 2,
+     "x": 58.034939236111114,
+     "y": 11.777777777777777,
+     "w": 40.85286458333333,
+     "h": 97.33333333333334,
+     "label": "Form in EHR order",
+     "short": "Form in EHR order",
+     "ref": "c7b37f18",
+     "crop": {
+      "l": -57.88832594151698,
+      "t": 0.0,
+      "w": 215.77665188303396,
+      "h": 100.0
+     },
+     "fin": {
+      "x": 58.034939236111114,
+      "y": 11.777777777777777,
+      "w": 40.85286458333333,
+      "h": 97.33333333333334
+     }
+    },
+    {
+     "n": 3,
+     "x": 59.97938368055556,
+     "y": 27.77777777777778,
+     "w": 36.96397569444444,
+     "h": 14.444444444444443,
+     "label": "Field check",
+     "short": "Field check",
+     "ref": "1e72bbde",
+     "crop": {
+      "l": 0.0,
+      "t": -90.74744591346158,
+      "w": 100.0,
+      "h": 281.49489182692315
+     },
+     "fin": {
+      "x": 59.97938368055556,
+      "y": 27.77777777777778,
+      "w": 36.96397569444444,
+      "h": 14.444444444444443
+     }
+    },
+    {
+     "n": 3,
+     "x": 59.97938368055556,
+     "y": 58.666666666666664,
+     "w": 36.96397569444444,
+     "h": 14.444444444444443,
+     "label": "Field check",
+     "short": "Field check",
+     "ref": "1e72bbde",
+     "crop": {
+      "l": 0.0,
+      "t": -90.74744591346158,
+      "w": 100.0,
+      "h": 281.49489182692315
+     },
+     "fin": {
+      "x": 59.97938368055556,
+      "y": 58.666666666666664,
+      "w": 36.96397569444444,
+      "h": 14.444444444444443
+     }
+    }
+   ],
+   "design": "/case-study-19/design-review.webp",
+   "notes": [
+    {
+     "n": 1,
+     "text": "Fax viewer ← Mistral AI: the document beside the text pulled out of it",
+     "what": "Fax viewer",
+     "from": "Mistral AI: the document beside the text pulled out of it",
+     "why": "Staff trust a field only once they have seen where it came from. Keeping the fax on screen, with the source of each field outlined, makes that check a glance instead of a hunt."
+    },
+    {
+     "n": 2,
+     "text": "Form in EHR order ← Airwallex: document on the left, form on the right, plain labels above slim fields",
+     "what": "Form in EHR order",
+     "from": "Airwallex: document on the left, form on the right, plain labels above slim fields",
+     "why": "The fields follow the order of the clinic's patient record, so copying them across is one pass from top to bottom, not jumping around."
+    },
+    {
+     "n": 3,
+     "text": "Field check ← Revolut Business: a preview of the document next to the form",
+     "what": "Field check",
+     "from": "Revolut Business: a preview of the document next to the form",
+     "why": "When the AI is unsure, it says why and shows the exact bit of the fax, enlarged. Is it an 8 or a 3? The person decides in seconds, instead of squinting at a 200 dpi fax."
+    },
+    {
+     "n": 4,
+     "text": "Progress and send, always in view ← WRITER (Your style row): a clear primary action with lots of white space",
+     "what": "Progress and send, always in view",
+     "from": "WRITER (Your style row): a clear primary action with lots of white space",
+     "why": "The send button lives next to the count of fields still to check, at the top of the page. It stays locked until the count reaches 14, so a half-checked referral can never go out."
+    }
+   ]
+  },
+  {
+   "key": "book",
+   "label": "Patient booking",
+   "frame": [
+    390,
+    844
+   ],
+   "boxes": [
+    {
+     "n": 1,
+     "x": 4.102564102564102,
+     "y": 11.61137440758294,
+     "w": 91.7948717948718,
+     "h": 9.715639810426541,
+     "label": "Why you got this",
+     "short": "Why you got this",
+     "ref": "2256510e",
+     "crop": {
+      "l": 0.0,
+      "t": -445.04340636626705,
+      "w": 100.0,
+      "h": 990.0868127325341
+     },
+     "fin": {
+      "x": 4.102564102564102,
+      "y": 11.61137440758294,
+      "w": 91.7948717948718,
+      "h": 9.715639810426541
+     }
+    },
+    {
+     "n": 2,
+     "x": 4.102564102564102,
+     "y": 23.696682464454977,
+     "w": 91.7948717948718,
+     "h": 14.218009478672986,
+     "label": "Therapist card",
+     "short": "Therapist card",
+     "ref": "cb5374a7",
+     "crop": {
+      "l": 0.0,
+      "t": -288.5665818490246,
+      "w": 100.0,
+      "h": 677.1331636980492
+     },
+     "fin": {
+      "x": 4.102564102564102,
+      "y": 23.696682464454977,
+      "w": 91.7948717948718,
+      "h": 14.218009478672986
+     }
+    },
+    {
+     "n": 3,
+     "x": 4.102564102564102,
+     "y": 44.54976303317535,
+     "w": 91.7948717948718,
+     "h": 9.95260663507109,
+     "label": "Days with slots left",
+     "short": "Days with slots left",
+     "ref": "3993dd52",
+     "crop": {
+      "l": 0.0,
+      "t": -433.6665454986066,
+      "w": 100.0,
+      "h": 967.3330909972132
+     },
+     "fin": {
+      "x": 4.102564102564102,
+      "y": 44.54976303317535,
+      "w": 91.7948717948718,
+      "h": 9.95260663507109
+     }
+    },
+    {
+     "n": 4,
+     "x": 4.102564102564102,
+     "y": 57.345971563981045,
+     "w": 91.7948717948718,
+     "h": 31.753554502369667,
+     "label": "Time slots",
+     "short": "Time slots",
+     "ref": "69b6baa5",
+     "crop": {
+      "l": 0.0,
+      "t": -101.59697694732444,
+      "w": 100.0,
+      "h": 303.19395389464887
+     },
+     "fin": {
+      "x": 4.102564102564102,
+      "y": 57.345971563981045,
+      "w": 91.7948717948718,
+      "h": 31.753554502369667
+     }
+    },
+    {
+     "n": 5,
+     "x": 0,
+     "y": 87.67772511848341,
+     "w": 100,
+     "h": 12.322274881516588,
+     "label": "Book button",
+     "short": "Book button",
+     "ref": "6ffbe483",
+     "crop": {
+      "l": 0.0,
+      "t": -375.5725190839695,
+      "w": 100.0,
+      "h": 851.145038167939
+     },
+     "fin": {
+      "x": 0,
+      "y": 87.67772511848341,
+      "w": 100,
+      "h": 12.322274881516588
+     }
+    }
+   ],
+   "design": "/case-study-19/design-book.webp",
+   "notes": [
+    {
+     "n": 1,
+     "text": "Why you got this ← Withings Health Mate: calm greeting at the top",
+     "what": "Why you got this",
+     "from": "Withings Health Mate: calm greeting at the top",
+     "why": "A text from an unknown clinic looks like spam. Naming the doctor who referred them and why makes the link feel expected, which is what gets people to tap it."
+    },
+    {
+     "n": 2,
+     "text": "Therapist card ← Zocdoc: doctor header with insurance and location",
+     "what": "Therapist card",
+     "from": "Zocdoc: doctor header with insurance and location",
+     "why": "Patients ask who, where and \"will my insurance cover it?\" before they ask when. Answering those first removes the reason to call the front desk."
+    },
+    {
+     "n": 3,
+     "text": "Days with slots left ← Superpower: date chips that show slots left per day",
+     "what": "Days with slots left",
+     "from": "Superpower: date chips that show slots left per day",
+     "why": "Showing how many slots each day has stops people tapping into full days. Full days stay visible but are marked, never hidden, so the week still makes sense."
+    },
+    {
+     "n": 4,
+     "text": "Time slots ← Warby Parker: rounded slot cards on warm off-white",
+     "what": "Time slots",
+     "from": "Warby Parker: rounded slot cards on warm off-white",
+     "why": "Large slots, at least 48 px tall and split into morning and afternoon, are easy to hit for older patients and anyone with shaky hands."
+    },
+    {
+     "n": 5,
+     "text": "Book button ← CVS Health: one big button that repeats the chosen time",
+     "what": "Book button",
+     "from": "CVS Health: one big button that repeats the chosen time",
+     "why": "The button repeats the choice, \"Book Thu 9:10 AM\", so the patient confirms what they actually tapped. It sits in thumb reach at the bottom."
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "id": "eb1a7750",
+   "app": "Sana",
+   "group": "Your style",
+   "take": "Calm grey sidebar, one centered rounded input, quiet suggestion list. Your base mood.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "0a90064e",
+   "app": "Lindy",
+   "group": "Your style",
+   "take": "Warm gradient glow, big rounded prompt card, pill chips.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "c3f8b744",
+   "app": "WRITER",
+   "group": "Your style",
+   "take": "Soft lilac focus ring, pill action buttons, lots of white space.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Fax to form",
+     "n": 4,
+     "part": "Progress and send, always in view"
+    }
+   ]
+  },
+  {
+   "id": "fa28b1b4",
+   "app": "Perplexity",
+   "group": "Your style",
+   "take": "Warm off-white, serif reading type, sources panel on the right.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "f578bb67",
+   "app": "Perplexity",
+   "group": "Your style",
+   "take": "Soft grey filled inputs in a rounded modal; calm form styling.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "ff9b0ff4",
+   "app": "Amie",
+   "group": "Your style",
+   "take": "Pastel event blocks, rounded popover card, friendly density.",
+   "w": 768,
+   "h": 471,
+   "usedIn": []
+  },
+  {
+   "id": "2256510e",
+   "app": "Withings Health Mate",
+   "group": "Look & feel",
+   "take": "Calm greeting, rounded measurement cards, warm grey.",
+   "w": 1180,
+   "h": 2676,
+   "usedIn": [
+    {
+     "screen": "Patient booking",
+     "n": 1,
+     "part": "Why you got this"
+    }
+   ]
+  },
+  {
+   "id": "78e2bd2d",
+   "app": "Google Health (Fitbit)",
+   "group": "Look & feel",
+   "take": "Soft blue rounded metric cards and an Ask Coach button.",
+   "w": 1180,
+   "h": 2676,
+   "usedIn": []
+  },
+  {
+   "id": "25b9fe4f",
+   "app": "Bevel",
+   "group": "Look & feel",
+   "take": "Glassy rings, floating tab bar, premium health feel.",
+   "w": 1179,
+   "h": 2676,
+   "usedIn": [
+    {
+     "screen": "Referral inbox",
+     "n": 4,
+     "part": "Referral as stacked cards"
+    },
+    {
+     "screen": "Referral inbox",
+     "n": 5,
+     "part": "What Copilot read, as rings"
+    }
+   ]
+  },
+  {
+   "id": "c7b37f18",
+   "app": "Airwallex",
+   "group": "Referral extraction",
+   "take": "Document on the left, structured form on the right.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": [
+    {
+     "screen": "Fax to form",
+     "n": 2,
+     "part": "Form in EHR order"
+    }
+   ]
+  },
+  {
+   "id": "c1b3504b",
+   "app": "Mistral AI",
+   "group": "Referral extraction",
+   "take": "PDF viewer next to extracted text with Visual/Markdown tabs.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": [
+    {
+     "screen": "Fax to form",
+     "n": 1,
+     "part": "Fax viewer"
+    }
+   ]
+  },
+  {
+   "id": "1e72bbde",
+   "app": "Revolut Business",
+   "group": "Referral extraction",
+   "take": "Form plus a document preview modal.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Fax to form",
+     "n": 3,
+     "part": "Field check"
+    }
+   ]
+  },
+  {
+   "id": "51f96c92",
+   "app": "Plain",
+   "group": "Staff inbox",
+   "take": "Threads grouped by status with priority labels and counts.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": [
+    {
+     "screen": "Referral inbox",
+     "n": 1,
+     "part": "Floating nav panel"
+    },
+    {
+     "screen": "Referral inbox",
+     "n": 3,
+     "part": "Referral cards"
+    }
+   ]
+  },
+  {
+   "id": "028431e4",
+   "app": "Front",
+   "group": "Staff inbox",
+   "take": "Three panes: folders, list, conversation with internal notes.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "b4996a23",
+   "app": "Graphite",
+   "group": "Staff inbox",
+   "take": "Collapsible sections like \"Needs your review\" and \"Waiting\".",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Referral inbox",
+     "n": 2,
+     "part": "Groups by who acts next"
+    }
+   ]
+  },
+  {
+   "id": "69b6baa5",
+   "app": "Warby Parker",
+   "group": "Patient booking (mobile)",
+   "take": "Rounded date pills and slot cards on warm off-white.",
+   "w": 1179,
+   "h": 2676,
+   "usedIn": [
+    {
+     "screen": "Patient booking",
+     "n": 4,
+     "part": "Time slots"
+    }
+   ]
+  },
+  {
+   "id": "3993dd52",
+   "app": "Superpower",
+   "group": "Patient booking (mobile)",
+   "take": "Date chips showing slots left per day.",
+   "w": 1179,
+   "h": 2676,
+   "usedIn": [
+    {
+     "screen": "Patient booking",
+     "n": 3,
+     "part": "Days with slots left"
+    }
+   ]
+  },
+  {
+   "id": "6ffbe483",
+   "app": "CVS Health",
+   "group": "Patient booking (mobile)",
+   "take": "Time slot grid with a big \"Book 9:10 AM\" button.",
+   "w": 1179,
+   "h": 2676,
+   "usedIn": [
+    {
+     "screen": "Patient booking",
+     "n": 5,
+     "part": "Book button"
+    }
+   ]
+  },
+  {
+   "id": "cb5374a7",
+   "app": "Zocdoc",
+   "group": "Patient booking (mobile)",
+   "take": "Doctor header with rating, insurance and location pickers.",
+   "w": 1179,
+   "h": 2676,
+   "usedIn": [
+    {
+     "screen": "Patient booking",
+     "n": 2,
+     "part": "Therapist card"
+    }
+   ]
+  },
+  {
+   "id": "74f4187c",
+   "app": "Workable",
+   "group": "Patients",
+   "take": "Big soft avatar cards grouped A–Z, contact details in two quiet columns.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "8b3712db",
+   "app": "Deel",
+   "group": "Patients",
+   "take": "Rounded filter chips above the list, small status pill per person.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "f8925220",
+   "app": "Fresha",
+   "group": "Schedule",
+   "take": "Day view with one column per staff member under their avatar, soft appointment blocks.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "61e61ca9",
+   "app": "Square",
+   "group": "Schedule",
+   "take": "Solid rounded colour blocks per booking type, Today and date stepper in one pill row.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "5a8f6c30",
+   "app": "Midday",
+   "group": "Faxes",
+   "take": "Quiet file cards on the left, the full document preview on the right.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "1ca25170",
+   "app": "Evernote",
+   "group": "Faxes",
+   "take": "Two-line list rows (title, then source) next to a paper page preview.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "27a96864",
+   "app": "Framer",
+   "group": "Insights",
+   "take": "Calm row of 5 numbers with no boxes, one big chart, two short lists below.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "dc112aff",
+   "app": "Amplitude",
+   "group": "Insights",
+   "take": "Metric tiles with a small coloured change next to each number.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "a9e0a0c8",
+   "app": "Workable",
+   "group": "Patients",
+   "take": "Round 2 pick P3: each patient is a card with a thin progress edge; status filters on the left.",
+   "w": 768,
+   "h": 473,
+   "usedIn": []
+  },
+  {
+   "id": "20f17798",
+   "app": "Time2book",
+   "group": "Patients",
+   "take": "Round 2 pick P2: click a patient, profile drawer slides in with the referral fax as its picture.",
+   "w": 768,
+   "h": 471,
+   "usedIn": []
+  },
+  {
+   "id": "ec118178",
+   "app": "Workable",
+   "group": "Schedule",
+   "take": "Round 2 pick S5: one row per therapist across the week, soft colour blocks.",
+   "w": 768,
+   "h": 473,
+   "usedIn": []
+  },
+  {
+   "id": "a7176ed8",
+   "app": "Fresha",
+   "group": "Schedule",
+   "take": "Round 2 pick S3: big faces for today's patients, striped off hours, booking popover.",
+   "w": 768,
+   "h": 471,
+   "usedIn": []
+  },
+  {
+   "id": "ab396cd3",
+   "app": "Mercury",
+   "group": "Faxes",
+   "take": "Round 2 pick F6: details half beside the fax on a tinted half, 50/50.",
+   "w": 768,
+   "h": 473,
+   "usedIn": []
+  },
+  {
+   "id": "f3cc6753",
+   "app": "Mercury",
+   "group": "Insights",
+   "take": "Round 2 pick I3: three calm columns, one big number and a small bar list each.",
+   "w": 768,
+   "h": 473,
+   "usedIn": []
+  },
+  {
+   "id": "4180ce9b",
+   "app": "Monarch",
+   "group": "Insights",
+   "take": "Round 2 pick I2: warm weekly recap card and an ask box.",
+   "w": 768,
+   "h": 473,
+   "usedIn": []
+  }
+ ],
+ "tokens": {
+  "name": "Clinic Copilot",
+  "colors": [
+   {
+    "group": "Surface",
+    "items": [
+     {
+      "name": "surface/page",
+      "hex": "#F2F2F4",
+      "use": "Page background (cool grey)",
+      "var": "--surface-page"
+     },
+     {
+      "name": "surface/sidebar",
+      "hex": "#FFFFFF",
+      "use": "Nav panel",
+      "var": "--surface-sidebar"
+     },
+     {
+      "name": "surface/card",
+      "hex": "#FFFFFF",
+      "use": "Cards, inputs, text on accent",
+      "var": "--surface-card"
+     },
+     {
+      "name": "surface/soft",
+      "hex": "#F6F6F8",
+      "use": "Field fills, hover rows",
+      "var": "--surface-soft"
+     }
+    ]
+   },
+   {
+    "group": "Border",
+    "items": [
+     {
+      "name": "border/default",
+      "hex": "#ECECEF",
+      "use": "Hairlines, quiet borders",
+      "var": "--border-default"
+     }
+    ]
+   },
+   {
+    "group": "Text",
+    "items": [
+     {
+      "name": "text/primary",
+      "hex": "#14151A",
+      "use": "Headings, body",
+      "var": "--text-primary"
+     },
+     {
+      "name": "text/secondary",
+      "hex": "#5C5F6A",
+      "use": "Supporting text, labels",
+      "var": "--text-secondary"
+     },
+     {
+      "name": "text/tertiary",
+      "hex": "#65686F",
+      "use": "Meta, timestamps",
+      "var": "--text-tertiary"
+     }
+    ]
+   },
+   {
+    "group": "Accent",
+    "items": [
+     {
+      "name": "accent/default",
+      "hex": "#0D6E66",
+      "use": "Primary buttons, selection",
+      "var": "--accent-default"
+     },
+     {
+      "name": "accent/hover",
+      "hex": "#0A5A53",
+      "use": "Primary hover",
+      "var": "--accent-hover"
+     },
+     {
+      "name": "accent/soft",
+      "hex": "#E3F1EE",
+      "use": "Secondary buttons, selected nav",
+      "var": "--accent-soft"
+     },
+     {
+      "name": "accent/muted",
+      "hex": "#B7D9D3",
+      "use": "Progress track",
+      "var": "--accent-muted"
+     },
+     {
+      "name": "accent/avatar",
+      "hex": "#E7E9F2",
+      "use": "Avatar background",
+      "var": "--accent-avatar"
+     }
+    ]
+   },
+   {
+    "group": "Status",
+    "items": [
+     {
+      "name": "status/success/fg",
+      "hex": "#0E7A3C",
+      "use": "Booked",
+      "var": "--status-success-fg"
+     },
+     {
+      "name": "status/success/bg",
+      "hex": "#E5F6EC",
+      "use": "Booked background",
+      "var": "--status-success-bg"
+     },
+     {
+      "name": "status/running/fg",
+      "hex": "#2456D6",
+      "use": "Waiting on patient",
+      "var": "--status-running-fg"
+     },
+     {
+      "name": "status/running/bg",
+      "hex": "#E8EEFF",
+      "use": "Waiting background",
+      "var": "--status-running-bg"
+     },
+     {
+      "name": "status/failed/fg",
+      "hex": "#B83224",
+      "use": "Missing info, urgent",
+      "var": "--status-failed-fg"
+     },
+     {
+      "name": "status/failed/bg",
+      "hex": "#FDECEA",
+      "use": "Missing info background",
+      "var": "--status-failed-bg"
+     },
+     {
+      "name": "status/needs-review/fg",
+      "hex": "#9A5800",
+      "use": "Needs a check",
+      "var": "--status-needs-review-fg"
+     },
+     {
+      "name": "status/needs-review/bg",
+      "hex": "#FFF4E0",
+      "use": "Needs a check background",
+      "var": "--status-needs-review-bg"
+     }
+    ]
+   }
+  ],
+  "type": [
+   {
+    "name": "Mobile title",
+    "size": 26,
+    "weight": 600,
+    "lh": 32,
+    "sample": "Hi Daniel",
+    "font": "display"
+   },
+   {
+    "name": "Page title",
+    "size": 20,
+    "weight": 600,
+    "lh": 28,
+    "sample": "Check the referral",
+    "font": "display"
+   },
+   {
+    "name": "Name",
+    "size": 18,
+    "weight": 600,
+    "lh": 24,
+    "sample": "Daniel Reyes",
+    "font": "display"
+   },
+   {
+    "name": "Section",
+    "size": 16,
+    "weight": 600,
+    "lh": 22,
+    "sample": "Insurance",
+    "font": "display"
+   },
+   {
+    "name": "Summary",
+    "size": 15,
+    "weight": 400,
+    "lh": 22,
+    "sample": "Knee pain after a fall 3 weeks ago, X-ray clear."
+   },
+   {
+    "name": "Body",
+    "size": 14,
+    "weight": 400,
+    "lh": 20,
+    "sample": "Riverside called, the patient can only do mornings."
+   },
+   {
+    "name": "Body/Medium",
+    "size": 14,
+    "weight": 500,
+    "lh": 20,
+    "sample": "Grace Whitfield"
+   },
+   {
+    "name": "Label",
+    "size": 13,
+    "weight": 400,
+    "lh": 18,
+    "sample": "Member ID"
+   },
+   {
+    "name": "Caption",
+    "size": 12,
+    "weight": 400,
+    "lh": 16,
+    "sample": "fields read"
+   }
+  ],
+  "space": [
+   2,
+   4,
+   8,
+   12,
+   16,
+   20,
+   24,
+   32
+  ],
+  "radius": [
+   {
+    "name": "sm",
+    "px": 8
+   },
+   {
+    "name": "md",
+    "px": 14
+   },
+   {
+    "name": "lg",
+    "px": 20
+   },
+   {
+    "name": "xl",
+    "px": 24
+   },
+   {
+    "name": "full",
+    "px": 999
+   }
+  ],
+  "fonts": {
+   "display": "Plus Jakarta Sans",
+   "body": "DM Sans"
+  }
+ },
+ "copy": {
+  "button": [
+   "Send booking link",
+   "Sending",
+   "Edit field"
+  ],
+  "status": [
+   [
+    "success",
+    "Booked"
+   ],
+   [
+    "running",
+    "Waiting on patient"
+   ],
+   [
+    "failed",
+    "Missing info"
+   ],
+   [
+    "needs-review",
+    "Needs a check"
+   ]
+  ],
+  "chips": [
+   [
+    "To do",
+    10
+   ],
+   [
+    "Booked",
+    13
+   ],
+   [
+    "All",
+    23
+   ]
+  ],
+  "tabs": [
+   "Fields",
+   "Fax",
+   "History"
+  ],
+  "verdict": [
+   [
+    "circle-check",
+    "Matches the fax",
+    "success"
+   ],
+   [
+    "circle-minus",
+    "Changed it",
+    "needs-review"
+   ],
+   [
+    "circle-x",
+    "Not on the fax",
+    "failed"
+   ]
+  ],
+  "checks": [
+   "Name and date of birth match",
+   "Insurance ID checked",
+   "Reason for referral is clear"
+  ],
+  "nav": [
+   [
+    "inbox",
+    "Referrals",
+    4
+   ],
+   [
+    "calendar",
+    "Schedule",
+    0
+   ],
+   [
+    "users",
+    "Patients",
+    0
+   ],
+   [
+    "settings",
+    "Settings",
+    0
+   ]
+  ],
+  "search": "Search patients, doctors, referrals",
+  "meta": [
+   [
+    "clock",
+    "Received 8:42 AM"
+   ],
+   [
+    "stethoscope",
+    "Doctor: All"
+   ]
+  ]
+ }
+}

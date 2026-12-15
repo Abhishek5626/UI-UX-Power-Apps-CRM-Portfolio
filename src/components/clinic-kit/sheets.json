@@ -1,0 +1,202 @@
+{
+ "Patients": [
+  {
+   "n": "P1",
+   "app": "7shifts",
+   "id": "f987bea9",
+   "take": "Progress ring on every row (0/3, 2/3, 3/3) plus a Review button",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "P2",
+   "app": "Time2book",
+   "id": "20f17798",
+   "take": "Click a client: profile slides in from the right, plan shown as a photo card",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "P3",
+   "app": "Workable",
+   "id": "a9e0a0c8",
+   "take": "Each person is a card with a thin progress bar on its bottom edge",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "P4",
+   "app": "Airtable",
+   "id": "5854edde",
+   "take": "Gallery of big colourful cards instead of a table",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "P5",
+   "app": "Heidi",
+   "id": "2910fec8",
+   "take": "Real clinic app: session list, note in the middle, tasks panel on the right",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "P6",
+   "app": "Hers",
+   "id": "86231ec9",
+   "take": "Vertical journey timeline: done steps, current step, next step",
+   "w": 720,
+   "h": 442
+  }
+ ],
+ "Schedule": [
+  {
+   "n": "S1",
+   "app": "Amie",
+   "id": "ff9b0ff4",
+   "take": "Pastel blocks with a coloured left edge, floating detail popover",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "S2",
+   "app": "Amie",
+   "id": "e0aa2b7a",
+   "take": "Quick edit card opens right on the calendar",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "S3",
+   "app": "Fresha",
+   "id": "a7176ed8",
+   "take": "Therapist photo on each column, striped closed hours, booking popover",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "S4",
+   "app": "Square",
+   "id": "66ea4b9b",
+   "take": "Rounded outlined chips, one colour per role",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "S5",
+   "app": "Workable",
+   "id": "ec118178",
+   "take": "One row per person across the week, soft colour blocks",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "S6",
+   "app": "Notion",
+   "id": "5b3dd0a5",
+   "take": "Month view with small person cards and tags",
+   "w": 720,
+   "h": 442
+  }
+ ],
+ "Faxes": [
+  {
+   "n": "F1",
+   "app": "Midday",
+   "id": "20d1e422",
+   "take": "Document thumbnails in a grid, big preview with tags on the side",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "F2",
+   "app": "Mercury",
+   "id": "c8e41f03",
+   "take": "Split: match-to-patient form left, paper on a lilac background right",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "F3",
+   "app": "Mercury",
+   "id": "80359c16",
+   "take": "3 stat cards, tabs, list, detail panel",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "F4",
+   "app": "Mistral AI",
+   "id": "9d1334ff",
+   "take": "Document on one side, what the AI read on the other",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "F5",
+   "app": "Spellbook",
+   "id": "879c5906",
+   "take": "AI review chat next to the document",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "F6",
+   "app": "Mercury",
+   "id": "ab396cd3",
+   "take": "Detail drawer with the attachment and line items",
+   "w": 720,
+   "h": 443
+  }
+ ],
+ "Insights": [
+  {
+   "n": "I1",
+   "app": "Expensify",
+   "id": "f17c6f2b",
+   "take": "Warm cream page, green area chart with tooltip, soft cards",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "I2",
+   "app": "Monarch",
+   "id": "4180ce9b",
+   "take": "'Your weekly recap' card, warm accents, assistant panel",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "I3",
+   "app": "Mercury",
+   "id": "f3cc6753",
+   "take": "3 calm columns: one big number, small bar list under it",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "I4",
+   "app": "QuickBooks",
+   "id": "0da10452",
+   "take": "Summary cards, each with its own small chart",
+   "w": 720,
+   "h": 442
+  },
+  {
+   "n": "I5",
+   "app": "Featurebase",
+   "id": "22ca2a58",
+   "take": "Stat tabs on top of a soft lilac area chart",
+   "w": 720,
+   "h": 443
+  },
+  {
+   "n": "I6",
+   "app": "Plausible",
+   "id": "8a9141d6",
+   "take": "Metric tabs switch the chart, lists with highlight bars",
+   "w": 720,
+   "h": 443
+  }
+ ]
+}

@@ -70,6 +70,9 @@ const caseStudyOf: Partial<Record<ProjectCardKey, string>> = {
   claimApp: 'case-study-11',
   mcpAgent: 'case-study-12',
   erpSync: 'case-study-13',
+  agentControlRoom: 'case-study-18',
+  clinicCopilot: 'case-study-19',
+  keel: 'case-study-20',
 }
 
 /** Case studies this portfolio links to anywhere (project column, All Projects, nav). */

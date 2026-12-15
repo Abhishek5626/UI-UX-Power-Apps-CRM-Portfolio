@@ -18,6 +18,9 @@ export const projectOrder = [
   'case-study-15',
   'case-study-16',
   'case-study-17',
+  'case-study-18',
+  'case-study-19',
+  'case-study-20',
 ] as const
 
 export type ProjectId = (typeof projectOrder)[number]
@@ -40,6 +43,9 @@ export const projectTitles: Record<ProjectId, string> = {
   'case-study-15': 'SKU Recode: Sales History Migration',
   'case-study-16': 'New-Office Supply Rollout',
   'case-study-17': 'Hypercare: The Tickets I Solved',
+  'case-study-18': 'Agent Control Room',
+  'case-study-19': 'Clinic Copilot',
+  'case-study-20': 'Keel',
 }
 
 type DrawerHistoryState = {

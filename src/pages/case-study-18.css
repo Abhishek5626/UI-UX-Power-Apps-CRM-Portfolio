@@ -1,0 +1,91 @@
+/* What Agent Control Room adds to the shared case study system. */
+.cs-system .ac-shot {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.ac-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.ac-cta {
+  align-self: flex-start;
+}
+
+.ac-demo-link {
+  display: flex;
+}
+
+/* The phone shots are tall: show their top in the bento tile. */
+.cs-system .q-bento-image img[src*="case-study-18"] {
+  top: 12%;
+  left: 25%;
+  width: 50%;
+  border-radius: 12px;
+}
+
+/* Targets: a small loop in each tile that draws what its number means. */
+.ac-art { --ac: #5b5bd6; position: relative; flex: 1; display: flex; align-items: center; margin: 12px 0; min-height: 40px; }
+.ac-art i { display: block; }
+
+/* 5 min: a dot runs from the alert to resolved, the bell side red, the check side green. */
+.ac-art-path { gap: 8px; font: 600 11px/1 var(--font-family); letter-spacing: .02em; text-transform: uppercase; }
+.ac-art-path b { font-weight: 600; color: rgb(25 25 25 / 55%); }
+.ac-art-path i { position: relative; flex: 1; margin: 0 8px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 55%); overflow: visible; }
+.ac-art-path i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #e5484d, var(--ac) 50%, #30a46c); animation: ac-path 4s cubic-bezier(.65,0,.35,1) infinite; }
+.ac-art-path i::after { content: ""; position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--ac), 0 4px 10px rgb(91 91 214 / 40%); animation: ac-dot 4s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes ac-path { 0%, 8% { width: 0; } 70%, 100% { width: 100%; } }
+@keyframes ac-dot { 0%, 8% { left: 0; box-shadow: 0 0 0 3px #e5484d; } 70% { left: 100%; box-shadow: 0 0 0 3px #30a46c, 0 0 0 0 rgb(48 164 108 / 50%); } 85%, 100% { left: 100%; box-shadow: 0 0 0 3px #30a46c, 0 0 0 10px rgb(48 164 108 / 0%); } }
+
+/* 90%: ten planted errors, nine get caught one by one, one slips past. */
+.ac-art-catch { display: grid; grid-template-columns: repeat(5, 18px); gap: 6px; align-content: center; }
+.ac-art-catch i { width: 18px; height: 18px; border-radius: 5px; background: rgb(255 255 255 / 55%); animation: ac-catch 5s var(--ease, ease) infinite; animation-delay: calc(var(--i) * .22s); }
+.ac-art-catch i[data-miss] { animation-name: ac-miss; }
+@keyframes ac-catch { 0%, 5% { background: rgb(255 255 255 / 55%); scale: 1; } 12% { background: var(--ac); scale: 1.18; } 18%, 75% { background: var(--ac); scale: 1; } 90%, 100% { background: rgb(255 255 255 / 55%); } }
+@keyframes ac-miss { 0%, 10% { outline: 0 dashed transparent; } 18%, 75% { background: rgb(255 255 255 / 30%); outline: 1.5px dashed rgb(25 25 25 / 35%); outline-offset: -1.5px; } 90%, 100% { outline-color: transparent; } }
+
+/* 50+: review cards come off the top of the pile, ticked, one after another. */
+.ac-art-stack { justify-content: flex-start; }
+.ac-art-stack i { position: absolute; left: 0; width: 120px; height: 30px; border-radius: 7px; background: #fff; box-shadow: 0 4px 12px -6px rgb(40 40 120 / 40%); animation: ac-stack 3.6s var(--ease, ease) infinite; animation-delay: calc(var(--i) * -1.2s); }
+.ac-art-stack i::before { content: ""; position: absolute; left: 10px; top: 50%; width: 52px; height: 5px; margin-top: -2.5px; border-radius: 3px; background: rgb(25 25 25 / 15%); box-shadow: 0 8px 0 -1px rgb(25 25 25 / 8%); translate: 0 -3px; }
+.ac-art-stack i::after { content: ""; position: absolute; right: 9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/9px no-repeat; scale: 0; animation: ac-tick 3.6s var(--ease, ease) infinite; animation-delay: inherit; }
+@keyframes ac-stack {
+  0% { translate: 16px 0; scale: .86; opacity: 0; z-index: 1; }
+  15% { translate: 8px 0; scale: .93; opacity: .7; z-index: 2; }
+  45% { translate: 0 0; scale: 1; opacity: 1; z-index: 3; }
+  75% { translate: 0 0; scale: 1; opacity: 1; z-index: 3; }
+  100% { translate: -24px -14px; scale: 1; opacity: 0; z-index: 3; }
+}
+@keyframes ac-tick { 0%, 55% { scale: 0; } 65%, 100% { scale: 1; } }
+
+/* −30%: repeat failures shrink week by week once feedback lands. */
+.ac-art-bars { gap: 6px; align-items: flex-end; height: 48px; flex: 0 0 48px; margin-top: auto; }
+.ac-art-bars i { width: 14px; height: var(--h); border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, var(--ac), rgb(91 91 214 / 55%)); transform-origin: bottom; animation: ac-bar 4.5s var(--ease, ease) infinite; }
+.ac-art-bars i:first-child { background: rgb(229 72 77 / 75%); }
+@keyframes ac-bar { 0% { scale: 1 0; } 25%, 80% { scale: 1 1; } 100% { scale: 1 0; } }
+
+/* Phones: tiles are ~150px wide, so the art shrinks to fit instead of widening the grid. */
+.q-bento .q-metric { min-width: 0; }
+.ac-art-stack i { width: min(120px, 100%); }
+@media (max-width: 810px) {
+  .ac-art-path { font-size: 9px; gap: 4px; }
+  .ac-art-path i { margin: 0 6px; }
+  .ac-art-catch { grid-template-columns: repeat(5, 14px); gap: 5px; }
+  .ac-art-catch i { width: 14px; height: 14px; border-radius: 4px; }
+  .ac-art-bars { gap: 4px; }
+  .ac-art-bars i { width: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-art *, .ac-art *::before, .ac-art *::after { animation: none !important; }
+  .ac-art-path i::before { width: 100%; }
+  .ac-art-path i::after { left: 100%; }
+  .ac-art-catch i:not([data-miss]) { background: var(--ac); }
+  .ac-art-stack i:not(:first-child) { display: none; }
+  .ac-art-stack i::after { scale: 1; }
+}

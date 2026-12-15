@@ -355,6 +355,45 @@ export const landingCards = {
     surfacePadding: 14,
     showcaseTone: 'light',
   },
+  agentControlRoom: {
+    id: 'agent-control-room',
+    label: 'Agent Control Room',
+    summary: 'From a failed AI agent run to an approved fix',
+    href: '/case-study-18',
+    badges: ['Concept', 'AI agents', 'Run trace', 'Review queue', 'Design system', 'Coded prototype'],
+    surfacePadding: 14,
+    showcaseTone: 'light',
+    imageSrc: '/project-assets/agent-control-room.webp',
+    imageAlt: 'Agent Control Room alerts screen: a list of failed agent runs.',
+    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
+    imageRadius: '22px 0 0 0',
+  },
+  clinicCopilot: {
+    id: 'clinic-copilot',
+    label: 'Clinic Copilot',
+    summary: 'AI intake for clinics: faxed referral to booked patient',
+    href: '/case-study-19',
+    badges: ['Concept', 'Healthcare', 'AI intake', 'Human check', 'Accessible', 'Coded prototype'],
+    surfacePadding: 14,
+    showcaseTone: 'light',
+    imageSrc: '/project-assets/clinic-copilot.webp',
+    imageAlt: 'Clinic Copilot schedule screen with booked patients.',
+    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
+    imageRadius: '22px 0 0 0',
+  },
+  keel: {
+    id: 'keel',
+    label: 'Keel',
+    summary: 'A money and compliance hub for a small manufacturer',
+    href: '/case-study-20',
+    badges: ['Concept', 'Fintech', 'Four banks', 'One verification', 'Payment checks', 'Coded prototype'],
+    surfacePadding: 14,
+    showcaseTone: 'light',
+    imageSrc: '/project-assets/keel.webp',
+    imageAlt: 'Keel home screen: total cash across four accounts and what needs you.',
+    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
+    imageRadius: '22px 0 0 0',
+  },
 } as const satisfies Record<string, LandingCardContent>
 
 /**
@@ -379,6 +418,9 @@ export type ProjectCardKey =
   | 'relexSku'
   | 'officeSupply'
   | 'relexAi'
+  | 'agentControlRoom'
+  | 'clinicCopilot'
+  | 'keel'
 
 export const allProjectsContent: {
   title: string
@@ -395,8 +437,9 @@ export const allProjectsContent: {
       filters: [
         { label: 'Website', projects: ['titleColumnTop'] },
         { label: 'E-Comm', projects: ['agenticAi'] },
-        { label: 'SaaS', projects: ['titleColumnMiddle', 'titleColumnBottom'] },
-        { label: 'AI', projects: ['agenticAi', 'quikAssistant'] },
+        { label: 'SaaS', projects: ['titleColumnMiddle', 'titleColumnBottom', 'keel'] },
+        { label: 'AI', projects: ['agenticAi', 'quikAssistant', 'agentControlRoom', 'clinicCopilot'] },
+        { label: 'Concepts', projects: ['agentControlRoom', 'clinicCopilot', 'keel'] },
       ],
     },
     { label: 'Power Apps', filters: [

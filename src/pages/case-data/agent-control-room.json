@@ -1,0 +1,1550 @@
+{
+ "screens": [
+  {
+   "key": "runs",
+   "label": "Runs list",
+   "frame": [
+    1440,
+    900
+   ],
+   "boxes": [
+    {
+     "n": 1,
+     "x": 0.0,
+     "y": 0.0,
+     "w": 16.11111111111111,
+     "h": 100.0,
+     "label": "Sidebar: logo, Home, Runs, Review queue (3), Alerts (2), Agents, Settings; workspace at bottom",
+     "short": "Sidebar",
+     "ref": "eb1a7750",
+     "crop": {
+      "l": -6.426332288401253,
+      "t": 0.0,
+      "w": 626.9592476489028,
+      "h": 111.11111111111111
+     },
+     "fin": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 16.11111111111111,
+      "h": 100.0
+     }
+    },
+    {
+     "n": 2,
+     "x": 16.11111111111111,
+     "y": 0.0,
+     "w": 83.88888888888889,
+     "h": 7.111111111111111,
+     "label": "Top bar: breadcrumb · search ⌘K · New run button · avatar",
+     "short": "Top bar",
+     "ref": "1bd9f80c",
+     "crop": {
+      "l": -52.49247441300422,
+      "t": 0.0,
+      "w": 154.12402167369058,
+      "h": 2000.0
+     },
+     "fin": {
+      "x": 16.11111111111111,
+      "y": 0.0,
+      "w": 83.88888888888889,
+      "h": 7.111111111111111
+     }
+    },
+    {
+     "n": 3,
+     "x": 18.333333333333332,
+     "y": 10.666666666666668,
+     "w": 79.44444444444444,
+     "h": 5.333333333333334,
+     "label": "Title 'Runs' + filter chips: All · Running · Failed · Needs review + date range pill",
+     "short": "Title",
+     "ref": "3de1bd57",
+     "crop": {
+      "l": -21.250000000000004,
+      "t": -16.565755208333336,
+      "w": 125.00000000000003,
+      "h": 2048.1770833333335
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 10.444444444444445,
+      "w": 79.44444444444444,
+      "h": 11.555555555555555
+     }
+    },
+    {
+     "n": 4,
+     "x": 18.333333333333332,
+     "y": 18.666666666666668,
+     "w": 18.88888888888889,
+     "h": 12.444444444444445,
+     "label": "KPI card: Runs today",
+     "short": "KPI card",
+     "ref": "3de1bd57",
+     "crop": {
+      "l": -112.9032258064516,
+      "t": -108.88536866359446,
+      "w": 645.1612903225806,
+      "h": 1077.188940092166
+     },
+     "fin": {
+      "x": 18.40277777777778,
+      "y": 23.555555555555554,
+      "w": 18.819444444444443,
+      "h": 12.0
+     }
+    },
+    {
+     "n": 4,
+     "x": 38.47222222222222,
+     "y": 18.666666666666668,
+     "w": 18.88888888888889,
+     "h": 12.444444444444445,
+     "label": "KPI card: Success rate",
+     "short": "KPI card",
+     "ref": "3de1bd57",
+     "crop": {
+      "l": -208.48578665916128,
+      "t": -105.26315789473684,
+      "w": 630.4531381930763,
+      "h": 1052.6315789473683
+     },
+     "fin": {
+      "x": 38.54166666666667,
+      "y": 23.555555555555554,
+      "w": 18.88888888888889,
+      "h": 12.0
+     }
+    },
+    {
+     "n": 4,
+     "x": 58.611111111111114,
+     "y": 18.666666666666668,
+     "w": 18.88888888888889,
+     "h": 12.444444444444445,
+     "label": "KPI card: Failed runs",
+     "short": "KPI card",
+     "ref": "3de1bd57",
+     "crop": {
+      "l": -316.12903225806446,
+      "t": -108.88536866359446,
+      "w": 645.1612903225806,
+      "h": 1077.188940092166
+     },
+     "fin": {
+      "x": 58.68055555555556,
+      "y": 23.555555555555554,
+      "w": 18.819444444444443,
+      "h": 12.0
+     }
+    },
+    {
+     "n": 4,
+     "x": 78.75,
+     "y": 18.666666666666668,
+     "w": 19.02777777777778,
+     "h": 12.444444444444445,
+     "label": "KPI card: Avg duration · cost",
+     "short": "KPI card",
+     "ref": "3de1bd57",
+     "crop": {
+      "l": -416.1290322580645,
+      "t": -110.05364343317972,
+      "w": 645.1612903225806,
+      "h": 1085.1094470046082
+     },
+     "fin": {
+      "x": 78.81944444444444,
+      "y": 23.555555555555554,
+      "w": 18.819444444444443,
+      "h": 12.0
+     }
+    },
+    {
+     "n": 5,
+     "x": 18.333333333333332,
+     "y": 33.77777777777778,
+     "w": 54.166666666666664,
+     "h": 63.55555555555556,
+     "label": "Runs table: Agent · Task · Status pill · Steps · Duration · Cost · Started. Row hover shows 'Open trace'",
+     "short": "Runs table",
+     "ref": "3de1bd57",
+     "crop": {
+      "l": -57.619047619047606,
+      "t": -57.14285714285714,
+      "w": 190.47619047619045,
+      "h": 178.57142857142856
+     },
+     "fin": {
+      "x": 18.40277777777778,
+      "y": 37.77777777777778,
+      "w": 53.95833333333333,
+      "h": 57.77777777777777
+     }
+    },
+    {
+     "n": 6,
+     "x": 73.88888888888889,
+     "y": 33.77777777777778,
+     "w": 23.88888888888889,
+     "h": 63.55555555555556,
+     "label": "Selected run preview: status, trigger, last step, output snippet, Open trace button",
+     "short": "Selected run preview",
+     "ref": "1bd9f80c",
+     "crop": {
+      "l": -222.58064516129025,
+      "t": -19.354838709677413,
+      "w": 322.58064516129025,
+      "h": 133.3746898263027
+     },
+     "fin": {
+      "x": 73.88888888888889,
+      "y": 37.77777777777778,
+      "w": 23.75,
+      "h": 59.0
+     }
+    }
+   ],
+   "design": "/case-study-18/design-runs.webp",
+   "notes": [
+    {
+     "n": 1,
+     "text": "Sidebar ← Sana (Your style row): calm grey sidebar, quiet text items, small count badges.",
+     "what": "Sidebar",
+     "from": "Sana (Your style row): calm grey sidebar, quiet text items, small count badges.",
+     "why": "People switch between four jobs all day: watch runs, read a trace, review answers, handle alerts. A fixed sidebar keeps all four one click away, and count badges show where work is waiting without opening each page."
+    },
+    {
+     "n": 2,
+     "text": "Top bar ← Databricks (Runs list row): centred search, workspace and avatar on the right. Soften it with Lindy's pill buttons.",
+     "what": "Top bar",
+     "from": "Databricks (Runs list row): centred search, workspace and avatar on the right. Soften it with Lindy's pill buttons.",
+     "why": "Most visits start with a run ID or agent name pasted from Slack or an alert. Search in the centre gets there fastest, and the main action sits top right, where people look for it."
+    },
+    {
+     "n": 3,
+     "text": "Header ← n8n (Runs list row): title, subtitle, Create button. Add filter chips under it like Nextdoor (Alerts row).",
+     "what": "Header",
+     "from": "n8n (Runs list row): title, subtitle, Create button. Add filter chips under it like Nextdoor (Alerts row).",
+     "why": "The first question on this page is 'what failed?'. Filter chips with counts answer it in one click, without opening a filter menu."
+    },
+    {
+     "n": 4,
+     "text": "KPI cards ← n8n (Runs list row): label, big number, small 'last 7 days'. Round them like Gorgias (Look & feel row).",
+     "what": "KPI cards",
+     "from": "n8n (Runs list row): label, big number, small 'last 7 days'. Round them like Gorgias (Look & feel row).",
+     "why": "Four numbers give a health check before the table: volume, success rate, failures and cost. 'Last 7 days' gives each one context, so a spike reads as a spike."
+    },
+    {
+     "n": 5,
+     "text": "Table ← n8n (Runs list row). Status pills ← Vapi, but in the light theme.",
+     "what": "Table",
+     "from": "n8n (Runs list row). Status pills ← Vapi, but in the light theme.",
+     "why": "Runs are compared row by row, so a table beats cards. The status pill uses colour, dot and word together, so it still reads for colour-blind users."
+    },
+    {
+     "n": 6,
+     "text": "Preview panel ← Databricks (Runs list row): job details side panel.",
+     "what": "Preview panel",
+     "from": "Databricks (Runs list row): job details side panel.",
+     "why": "Opening a trace is a full page change. The preview lets people check a run's last step and output first, and open the trace only when something looks wrong."
+    }
+   ]
+  },
+  {
+   "key": "trace",
+   "label": "Run trace",
+   "frame": [
+    1440,
+    900
+   ],
+   "boxes": [
+    {
+     "n": 1,
+     "x": 0.0,
+     "y": 0.0,
+     "w": 16.11111111111111,
+     "h": 100.0,
+     "label": "Sidebar: logo, Home, Runs, Review queue (3), Alerts (2), Agents, Settings; workspace at bottom",
+     "short": "Sidebar",
+     "ref": "eb1a7750",
+     "crop": {
+      "l": -6.426332288401253,
+      "t": 0.0,
+      "w": 626.9592476489028,
+      "h": 111.11111111111111
+     },
+     "fin": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 16.11111111111111,
+      "h": 100.0
+     }
+    },
+    {
+     "n": 2,
+     "x": 16.11111111111111,
+     "y": 0.0,
+     "w": 83.88888888888889,
+     "h": 7.111111111111111,
+     "label": "Top bar: breadcrumb · search ⌘K · New run button · avatar",
+     "short": "Top bar",
+     "ref": "1bd9f80c",
+     "crop": {
+      "l": -52.49247441300422,
+      "t": 0.0,
+      "w": 154.12402167369058,
+      "h": 2000.0
+     },
+     "fin": {
+      "x": 16.11111111111111,
+      "y": 0.0,
+      "w": 83.88888888888889,
+      "h": 7.111111111111111
+     }
+    },
+    {
+     "n": 3,
+     "x": 18.333333333333332,
+     "y": 10.666666666666668,
+     "w": 79.44444444444444,
+     "h": 8.0,
+     "label": "Run title + status pill + meta chips (1m 11s · 11 steps · $0.04) + Flag for review / Rerun buttons",
+     "short": "Run title",
+     "ref": "a70eca33",
+     "crop": {
+      "l": -30.508474576271176,
+      "t": -112.49362445072188,
+      "w": 169.49152542372877,
+      "h": 1857.0699937225356
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 10.666666666666668,
+      "w": 79.44444444444444,
+      "h": 8.0
+     }
+    },
+    {
+     "n": 4,
+     "x": 18.333333333333332,
+     "y": 20.444444444444446,
+     "w": 79.44444444444444,
+     "h": 4.444444444444445,
+     "label": "Mini timeline: one tick per step, coloured by type (reason / tool / error)",
+     "short": "Mini timeline",
+     "ref": "a70eca33",
+     "crop": {
+      "l": -30.508474576271176,
+      "t": -434.69526836158184,
+      "w": 169.49152542372877,
+      "h": 3342.725988700564
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 20.444444444444446,
+      "w": 79.44444444444444,
+      "h": 4.444444444444445
+     }
+    },
+    {
+     "n": 5,
+     "x": 18.333333333333332,
+     "y": 26.666666666666668,
+     "w": 29.166666666666668,
+     "h": 70.66666666666667,
+     "label": "Step list: type tag (Reason / Tool / Output) · step name · time. Error step highlighted",
+     "short": "Step list",
+     "ref": "a70eca33",
+     "crop": {
+      "l": -78.26086956521739,
+      "t": -55.92656207273723,
+      "w": 434.78260869565224,
+      "h": 197.99357396773314
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 26.666666666666668,
+      "w": 29.166666666666668,
+      "h": 70.66666666666667
+     }
+    },
+    {
+     "n": 6,
+     "x": 48.61111111111111,
+     "y": 26.666666666666668,
+     "w": 31.38888888888889,
+     "h": 70.66666666666667,
+     "label": "Selected step: Input / Output / Raw tabs, message bubbles, tool call as a code block",
+     "short": "Selected step",
+     "ref": "530a288a",
+     "crop": {
+      "l": -132.65262212576474,
+      "t": -4.651162790697675,
+      "w": 237.98387247656643,
+      "h": 116.27906976744187
+     },
+     "fin": {
+      "x": 48.61111111111111,
+      "y": 26.666666666666668,
+      "w": 31.38888888888889,
+      "h": 70.66666666666667
+     }
+    },
+    {
+     "n": 7,
+     "x": 81.11111111111111,
+     "y": 26.666666666666668,
+     "w": 16.666666666666664,
+     "h": 70.66666666666667,
+     "label": "Run details: status, agent, trigger, tokens / credits, runtime, linked tools",
+     "short": "Run details",
+     "ref": "db919f38",
+     "crop": {
+      "l": -725.7272727272729,
+      "t": -25.0,
+      "w": 963.6363636363636,
+      "h": 250.0
+     },
+     "fin": {
+      "x": 81.11111111111111,
+      "y": 26.666666666666668,
+      "w": 16.666666666666664,
+      "h": 70.66666666666667
+     }
+    }
+   ],
+   "design": "/case-study-18/design-trace.webp",
+   "notes": [
+    {
+     "n": 1,
+     "text": "Sidebar ← Sana (Your style row): calm grey sidebar, quiet text items, small count badges.",
+     "what": "Sidebar",
+     "from": "Sana (Your style row): calm grey sidebar, quiet text items, small count badges.",
+     "why": "People switch between four jobs all day: watch runs, read a trace, review answers, handle alerts. A fixed sidebar keeps all four one click away, and count badges show where work is waiting without opening each page."
+    },
+    {
+     "n": 2,
+     "text": "Top bar ← Databricks (Runs list row): centred search, workspace and avatar on the right. Soften it with Lindy's pill buttons.",
+     "what": "Top bar",
+     "from": "Databricks (Runs list row): centred search, workspace and avatar on the right. Soften it with Lindy's pill buttons.",
+     "why": "Most visits start with a run ID or agent name pasted from Slack or an alert. Search in the centre gets there fastest, and the main action sits top right, where people look for it."
+    },
+    {
+     "n": 3,
+     "text": "Header ← Browserbase (Run trace row): status pill plus meta chips in one line.",
+     "what": "Header",
+     "from": "Browserbase (Run trace row): status pill plus meta chips in one line.",
+     "why": "Before reading any step, people want the verdict: did it finish, how long, how many steps, what it cost. One line keeps that above the fold, with Flag and Rerun where the decision is made."
+    },
+    {
+     "n": 4,
+     "text": "Timeline ← Browserbase: the coloured tick bar across the top.",
+     "what": "Timeline",
+     "from": "Browserbase: the coloured tick bar across the top.",
+     "why": "A long run takes a lot of scrolling. The tick bar shows the whole run at once, and a red tick shows where it broke before reading a single step."
+    },
+    {
+     "n": 5,
+     "text": "Step list ← Browserbase: tagged steps with times. For nested agents, offer a tree view like LangChain.",
+     "what": "Step list",
+     "from": "Browserbase: tagged steps with times. For nested agents, offer a tree view like LangChain.",
+     "why": "Tagging each step Reason, Tool or Error turns a wall of logs into a story people can scan. The error step is tinted so the eye lands on it first."
+    },
+    {
+     "n": 6,
+     "text": "Step detail ← LangChain: Input/Output panel. Chat bubbles and the tool-call card ← ElevenLabs.",
+     "what": "Step detail",
+     "from": "LangChain: Input/Output panel. Chat bubbles and the tool-call card ← ElevenLabs.",
+     "why": "Debugging means comparing what went in with what came out. Input and Output tabs keep both a click apart, and the tool call shows as code because that is what engineers copy."
+    },
+    {
+     "n": 7,
+     "text": "Details sidebar ← Relevance AI: label/value rows with small status chips.",
+     "what": "Details sidebar",
+     "from": "Relevance AI: label/value rows with small status chips.",
+     "why": "Agent, model, tokens and runtime are looked up, not read. Label and value rows in a narrow column keep them out of the way until needed."
+    }
+   ]
+  },
+  {
+   "key": "review",
+   "label": "Review queue",
+   "frame": [
+    1440,
+    900
+   ],
+   "boxes": [
+    {
+     "n": 1,
+     "x": 0.0,
+     "y": 0.0,
+     "w": 16.11111111111111,
+     "h": 100.0,
+     "label": "Sidebar: logo, Home, Runs, Review queue (3), Alerts (2), Agents, Settings; workspace at bottom",
+     "short": "Sidebar",
+     "ref": "eb1a7750",
+     "crop": {
+      "l": -6.426332288401253,
+      "t": 0.0,
+      "w": 626.9592476489028,
+      "h": 111.11111111111111
+     },
+     "fin": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 16.11111111111111,
+      "h": 100.0
+     }
+    },
+    {
+     "n": 2,
+     "x": 16.11111111111111,
+     "y": 0.0,
+     "w": 83.88888888888889,
+     "h": 7.111111111111111,
+     "label": "Top bar: breadcrumb · search ⌘K · New run button · avatar",
+     "short": "Top bar",
+     "ref": "1bd9f80c",
+     "crop": {
+      "l": -52.49247441300422,
+      "t": 0.0,
+      "w": 154.12402167369058,
+      "h": 2000.0
+     },
+     "fin": {
+      "x": 16.11111111111111,
+      "y": 0.0,
+      "w": 83.88888888888889,
+      "h": 7.111111111111111
+     }
+    },
+    {
+     "n": 3,
+     "x": 18.333333333333332,
+     "y": 10.666666666666668,
+     "w": 79.44444444444444,
+     "h": 5.333333333333334,
+     "label": "Title 'Review queue' + tabs: To review (12) · Approved · Rejected + 'Row 3 of 12' stepper",
+     "short": "Title",
+     "ref": "40ea921b",
+     "crop": {
+      "l": -0.6663148172582122,
+      "t": 0.0,
+      "w": 101.33262963451641,
+      "h": 1666.6666666666667
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 10.666666666666668,
+      "w": 79.44444444444444,
+      "h": 5.333333333333334
+     }
+    },
+    {
+     "n": 4,
+     "x": 18.333333333333332,
+     "y": 17.77777777777778,
+     "w": 22.22222222222222,
+     "h": 68.88888888888889,
+     "label": "Queue list: task name, agent, why it was flagged, age; checkbox per item",
+     "short": "Queue list",
+     "ref": "860b4d5d",
+     "crop": {
+      "l": -9.494949494949507,
+      "t": -37.777777777777786,
+      "w": 626.2626262626264,
+      "h": 222.22222222222229
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 17.77777777777778,
+      "w": 22.22222222222222,
+      "h": 68.88888888888889
+     }
+    },
+    {
+     "n": 5,
+     "x": 41.66666666666667,
+     "y": 17.77777777777778,
+     "w": 36.11111111111111,
+     "h": 66.66666666666666,
+     "label": "AI output under review: the answer, highlighted claims, sources and a link to the trace",
+     "short": "AI output under review",
+     "ref": "40ea921b",
+     "crop": {
+      "l": -223.09143686502176,
+      "t": -15.555555555555555,
+      "w": 371.5529753265602,
+      "h": 222.2222222222222
+     },
+     "fin": {
+      "x": 41.66666666666667,
+      "y": 17.77777777777778,
+      "w": 36.11111111111111,
+      "h": 66.66666666666666
+     }
+    },
+    {
+     "n": 6,
+     "x": 78.88888888888889,
+     "y": 17.77777777777778,
+     "w": 18.88888888888889,
+     "h": 66.66666666666666,
+     "label": "Scoring card: Correct / Partly / Wrong buttons + rubric + comment box",
+     "short": "Scoring card",
+     "ref": "40ea921b",
+     "crop": {
+      "l": -450.7769145394006,
+      "t": -73.33333333333333,
+      "w": 2130.9655937846833,
+      "h": 666.6666666666666
+     },
+     "fin": {
+      "x": 78.88888888888889,
+      "y": 17.77777777777778,
+      "w": 18.88888888888889,
+      "h": 66.66666666666666
+     }
+    },
+    {
+     "n": 7,
+     "x": 41.66666666666667,
+     "y": 86.22222222222223,
+     "w": 56.111111111111114,
+     "h": 11.11111111111111,
+     "label": "Sticky action bar: Approve (primary pill) · Edit · Rerun · Reject, with keyboard hints A / E / R",
+     "short": "Sticky action bar",
+     "ref": "b6741ae3",
+     "crop": {
+      "l": -54.614235008406396,
+      "t": -1374.9999999999986,
+      "w": 298.8978143097326,
+      "h": 1666.666666666665
+     },
+     "fin": {
+      "x": 41.66666666666667,
+      "y": 86.22222222222223,
+      "w": 56.111111111111114,
+      "h": 11.11111111111111
+     }
+    },
+    {
+     "n": 8,
+     "x": 18.333333333333332,
+     "y": 88.44444444444444,
+     "w": 22.22222222222222,
+     "h": 8.88888888888889,
+     "label": "Bulk bar (when items are ticked): Approve all · Rerun · Delete",
+     "short": "Bulk bar",
+     "ref": "860b4d5d",
+     "crop": {
+      "l": -5.555555555555556,
+      "t": -1118.7500000000005,
+      "w": 555.5555555555557,
+      "h": 1527.777777777778
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 88.44444444444444,
+      "w": 22.22222222222222,
+      "h": 8.88888888888889
+     }
+    }
+   ],
+   "design": "/case-study-18/design-review.webp",
+   "notes": [
+    {
+     "n": 1,
+     "text": "Sidebar ← Sana (Your style row): calm grey sidebar, quiet text items, small count badges.",
+     "what": "Sidebar",
+     "from": "Sana (Your style row): calm grey sidebar, quiet text items, small count badges.",
+     "why": "People switch between four jobs all day: watch runs, read a trace, review answers, handle alerts. A fixed sidebar keeps all four one click away, and count badges show where work is waiting without opening each page."
+    },
+    {
+     "n": 2,
+     "text": "Top bar ← Databricks (Runs list row): centred search, workspace and avatar on the right. Soften it with Lindy's pill buttons.",
+     "what": "Top bar",
+     "from": "Databricks (Runs list row): centred search, workspace and avatar on the right. Soften it with Lindy's pill buttons.",
+     "why": "Most visits start with a run ID or agent name pasted from Slack or an alert. Search in the centre gets there fastest, and the main action sits top right, where people look for it."
+    },
+    {
+     "n": 3,
+     "text": "Row stepper ← Braintrust (Review queue row): 'Row 1 of 2' with previous / next.",
+     "what": "Row stepper",
+     "from": "Braintrust (Review queue row): 'Row 1 of 2' with previous / next.",
+     "why": "Reviewers work through a queue, not a list. 'Row 3 of 12' with next and previous shows progress and keeps them moving without going back."
+    },
+    {
+     "n": 4,
+     "text": "Queue list ← Relevance AI (Review queue row): All / To review tabs with counts.",
+     "what": "Queue list",
+     "from": "Relevance AI (Review queue row): All / To review tabs with counts.",
+     "why": "Each item says why it was flagged, so reviewers can start with the riskiest answers instead of the oldest."
+    },
+    {
+     "n": 5,
+     "text": "Output panel ← Braintrust trace side. Sources ← Perplexity (Your style row).",
+     "what": "Output panel",
+     "from": "Braintrust trace side. Sources ← Perplexity (Your style row).",
+     "why": "The real question is 'can I trust this answer?'. Splitting the answer into claims, each linked to its source, turns that question into a checklist."
+    },
+    {
+     "n": 6,
+     "text": "Score buttons ← Braintrust: big, clear choice buttons.",
+     "what": "Score buttons",
+     "from": "Braintrust: big, clear choice buttons.",
+     "why": "Three clear choices (Correct, Partly, Wrong) are quicker to judge than a 1–10 score and give the team consistent labels. Keys 1–3 help people who review all day."
+    },
+    {
+     "n": 7,
+     "text": "Approve pill ← Higgsfield: one bright primary action, quieter secondary ones.",
+     "what": "Approve pill",
+     "from": "Higgsfield: one bright primary action, quieter secondary ones.",
+     "why": "Approve is the most common action, so it is the one bright button; Edit, Rerun and Reject stay quiet. The bar sticks, so it is in reach after reading a long answer."
+    },
+    {
+     "n": 8,
+     "text": "Bulk bar ← Relevance AI: Approve / Rerun / Delete stack.",
+     "what": "Bulk bar",
+     "from": "Relevance AI: Approve / Rerun / Delete stack.",
+     "why": "Low-risk answers often arrive in batches. Ticking several and approving once saves a click per item, and the bar only appears when something is ticked."
+    }
+   ]
+  },
+  {
+   "key": "alerts",
+   "label": "Alerts",
+   "frame": [
+    1440,
+    900
+   ],
+   "boxes": [
+    {
+     "n": 1,
+     "x": 0.0,
+     "y": 0.0,
+     "w": 16.11111111111111,
+     "h": 100.0,
+     "label": "Sidebar: logo, Home, Runs, Review queue (3), Alerts (2), Agents, Settings; workspace at bottom",
+     "short": "Sidebar",
+     "ref": "eb1a7750",
+     "crop": {
+      "l": -6.426332288401253,
+      "t": 0.0,
+      "w": 626.9592476489028,
+      "h": 111.11111111111111
+     },
+     "fin": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 16.11111111111111,
+      "h": 100.0
+     }
+    },
+    {
+     "n": 2,
+     "x": 16.11111111111111,
+     "y": 0.0,
+     "w": 83.88888888888889,
+     "h": 7.111111111111111,
+     "label": "Top bar: breadcrumb · search ⌘K · New run button · avatar",
+     "short": "Top bar",
+     "ref": "1bd9f80c",
+     "crop": {
+      "l": -52.49247441300422,
+      "t": 0.0,
+      "w": 154.12402167369058,
+      "h": 2000.0
+     },
+     "fin": {
+      "x": 16.11111111111111,
+      "y": 0.0,
+      "w": 83.88888888888889,
+      "h": 7.111111111111111
+     }
+    },
+    {
+     "n": 3,
+     "x": 18.333333333333332,
+     "y": 10.666666666666668,
+     "w": 79.44444444444444,
+     "h": 22.22222222222222,
+     "label": "Health banner: 'All agents operational' or '2 alerts firing' + 30-day error chart",
+     "short": "Health banner",
+     "ref": "d605f83d",
+     "crop": {
+      "l": -17.857142857142858,
+      "t": -74.53093998015873,
+      "w": 119.04761904761905,
+      "h": 469.9280753968254
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 10.444444444444445,
+      "w": 79.44444444444444,
+      "h": 33.111111111111114
+     }
+    },
+    {
+     "n": 4,
+     "x": 18.333333333333332,
+     "y": 34.66666666666667,
+     "w": 79.44444444444444,
+     "h": 4.888888888888889,
+     "label": "Filter chips: All · Firing · Resolved · Agent · Severity",
+     "short": "Filter chips",
+     "ref": "17cf085a",
+     "crop": {
+      "l": -22.45283018867924,
+      "t": -177.77777777777777,
+      "w": 123.85099177552009,
+      "h": 2222.222222222222
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 45.0,
+      "w": 40.27777777777778,
+      "h": 4.222222222222222
+     }
+    },
+    {
+     "n": 5,
+     "x": 18.333333333333332,
+     "y": 41.333333333333336,
+     "w": 54.166666666666664,
+     "h": 56.00000000000001,
+     "label": "Alerts table: Alert · Agent · Severity chip · Status dot (Firing / Resolved) · Started · Owner",
+     "short": "Alerts table",
+     "ref": "17cf085a",
+     "crop": {
+      "l": -238.28599801390266,
+      "t": -63.1578947368421,
+      "w": 492.79657780154304,
+      "h": 526.3157894736842
+     },
+     "fin": {
+      "x": 18.333333333333332,
+      "y": 50.66666666666667,
+      "w": 54.166666666666664,
+      "h": 46.22222222222222
+     }
+    },
+    {
+     "n": 6,
+     "x": 73.88888888888889,
+     "y": 41.333333333333336,
+     "w": 23.88888888888889,
+     "h": 56.00000000000001,
+     "label": "Incident history: recent incidents with a one-line summary and a 'Resolved' tag",
+     "short": "Incident history",
+     "ref": "d605f83d",
+     "crop": {
+      "l": -411.76042123738483,
+      "t": -125.0,
+      "w": 530.7591048705573,
+      "h": 250.0
+     },
+     "fin": {
+      "x": 73.88888888888889,
+      "y": 45.0,
+      "w": 23.88888888888889,
+      "h": 52.0
+     }
+    }
+   ],
+   "design": "/case-study-18/design-alerts.webp",
+   "notes": [
+    {
+     "n": 1,
+     "text": "Sidebar ← Sana (Your style row): calm grey sidebar, quiet text items, small count badges.",
+     "what": "Sidebar",
+     "from": "Sana (Your style row): calm grey sidebar, quiet text items, small count badges.",
+     "why": "People switch between four jobs all day: watch runs, read a trace, review answers, handle alerts. A fixed sidebar keeps all four one click away, and count badges show where work is waiting without opening each page."
+    },
+    {
+     "n": 2,
+     "text": "Top bar ← Databricks (Runs list row): centred search, workspace and avatar on the right. Soften it with Lindy's pill buttons.",
+     "what": "Top bar",
+     "from": "Databricks (Runs list row): centred search, workspace and avatar on the right. Soften it with Lindy's pill buttons.",
+     "why": "Most visits start with a run ID or agent name pasted from Slack or an alert. Search in the centre gets there fastest, and the main action sits top right, where people look for it."
+    },
+    {
+     "n": 3,
+     "text": "Health banner + chart ← OpenAI Platform (Alerts row).",
+     "what": "Health banner + chart",
+     "from": "OpenAI Platform (Alerts row).",
+     "why": "The first thing to know is 'is anything on fire?'. A one-line status and a 30-day chart answer that and show whether today is normal."
+    },
+    {
+     "n": 4,
+     "text": "Filter bar ← incident.io (Alerts row): 'created within 30 days' + Filters and views + Search + Display.",
+     "what": "Filter bar",
+     "from": "incident.io (Alerts row): 'created within 30 days' + Filters and views + Search + Display.",
+     "why": "Most visits are to see what is firing now. Firing and Resolved chips, plus agent and severity, narrow the list without typing."
+    },
+    {
+     "n": 5,
+     "text": "Alerts table ← incident.io: red 'Firing' dot and 'Urgent' chip.",
+     "what": "Alerts table",
+     "from": "incident.io: red 'Firing' dot and 'Urgent' chip.",
+     "why": "Severity and status are separate columns because 'critical but resolved' and 'warning but firing' need different responses."
+    },
+    {
+     "n": 6,
+     "text": "Incident history ← OpenAI Platform: right-hand list.",
+     "what": "Incident history",
+     "from": "OpenAI Platform: right-hand list.",
+     "why": "Recent incidents show whether this alert has happened before and how it was fixed last time, which is often the fastest fix."
+    }
+   ]
+  }
+ ],
+ "refs": [
+  {
+   "id": "eb1a7750",
+   "app": "Sana",
+   "group": "Your style",
+   "take": "Calm grey sidebar, one centered rounded input, quiet suggestion list. Your base mood.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Runs list",
+     "n": 1,
+     "part": "Sidebar"
+    },
+    {
+     "screen": "Run trace",
+     "n": 1,
+     "part": "Sidebar"
+    },
+    {
+     "screen": "Review queue",
+     "n": 1,
+     "part": "Sidebar"
+    },
+    {
+     "screen": "Alerts",
+     "n": 1,
+     "part": "Sidebar"
+    }
+   ]
+  },
+  {
+   "id": "0a90064e",
+   "app": "Lindy",
+   "group": "Your style",
+   "take": "Warm gradient glow, big rounded prompt card, pill chips.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "c3f8b744",
+   "app": "WRITER",
+   "group": "Your style",
+   "take": "Soft lilac focus ring, pill action buttons, lots of white space.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "fa28b1b4",
+   "app": "Perplexity",
+   "group": "Your style",
+   "take": "Warm off-white, serif reading type, sources panel on the right.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "f578bb67",
+   "app": "Perplexity",
+   "group": "Your style",
+   "take": "Soft grey filled inputs in a rounded modal; calm form styling.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "ff9b0ff4",
+   "app": "Amie",
+   "group": "Your style",
+   "take": "Pastel event blocks, rounded popover card, friendly density.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "133348ab",
+   "app": "Gumloop",
+   "group": "Look & feel",
+   "take": "Welcome home with big rounded agent cards; calm and airy.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "f7af1e0d",
+   "app": "Lindy",
+   "group": "Look & feel",
+   "take": "Warm glow, one rounded prompt card, pill chips.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "e7a4d4cd",
+   "app": "Gorgias",
+   "group": "Look & feel",
+   "take": "Rounded KPI and setup cards on a soft background.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "36c4bd61",
+   "app": "Relevance AI",
+   "group": "Look & feel",
+   "take": "Illustrated banner over a clean agents table.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "3de1bd57",
+   "app": "n8n",
+   "group": "Runs list",
+   "take": "KPI strip (runs, failures, time saved) above the runs table.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Runs list",
+     "n": 3,
+     "part": "Title"
+    },
+    {
+     "screen": "Runs list",
+     "n": 4,
+     "part": "KPI card"
+    },
+    {
+     "screen": "Runs list",
+     "n": 5,
+     "part": "Runs table"
+    }
+   ]
+  },
+  {
+   "id": "1bd9f80c",
+   "app": "Databricks",
+   "group": "Runs list",
+   "take": "Run duration chart + run table + job details side panel.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Runs list",
+     "n": 2,
+     "part": "Top bar"
+    },
+    {
+     "screen": "Runs list",
+     "n": 6,
+     "part": "Selected run preview"
+    },
+    {
+     "screen": "Run trace",
+     "n": 2,
+     "part": "Top bar"
+    },
+    {
+     "screen": "Review queue",
+     "n": 2,
+     "part": "Top bar"
+    },
+    {
+     "screen": "Alerts",
+     "n": 2,
+     "part": "Top bar"
+    }
+   ]
+  },
+  {
+   "id": "7c24e183",
+   "app": "Vapi",
+   "group": "Runs list",
+   "take": "Dark mode table with small success/failed status pills.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  },
+  {
+   "id": "a70eca33",
+   "app": "Browserbase",
+   "group": "Run trace",
+   "take": "Step list tagged Reason/Tool with times + mini timeline bar.",
+   "w": 1920,
+   "h": 1324,
+   "usedIn": [
+    {
+     "screen": "Run trace",
+     "n": 3,
+     "part": "Run title"
+    },
+    {
+     "screen": "Run trace",
+     "n": 4,
+     "part": "Mini timeline"
+    },
+    {
+     "screen": "Run trace",
+     "n": 5,
+     "part": "Step list"
+    }
+   ]
+  },
+  {
+   "id": "530a288a",
+   "app": "LangChain",
+   "group": "Run trace",
+   "take": "Nested span tree on the left, input/output panel on the right.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Run trace",
+     "n": 6,
+     "part": "Selected step"
+    }
+   ]
+  },
+  {
+   "id": "0789dbd3",
+   "app": "ElevenLabs",
+   "group": "Run trace",
+   "take": "Rounded test-result modal mixing chat bubbles and tool calls.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": []
+  },
+  {
+   "id": "db919f38",
+   "app": "Relevance AI",
+   "group": "Run trace",
+   "take": "Task timeline in the middle, status/credits details sidebar.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Run trace",
+     "n": 7,
+     "part": "Run details"
+    }
+   ]
+  },
+  {
+   "id": "40ea921b",
+   "app": "Braintrust",
+   "group": "Review queue",
+   "take": "Score buttons on the left, trace on the right, row stepper (1 of 2).",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": [
+    {
+     "screen": "Review queue",
+     "n": 3,
+     "part": "Title"
+    },
+    {
+     "screen": "Review queue",
+     "n": 5,
+     "part": "AI output under review"
+    },
+    {
+     "screen": "Review queue",
+     "n": 6,
+     "part": "Scoring card"
+    }
+   ]
+  },
+  {
+   "id": "860b4d5d",
+   "app": "Relevance AI",
+   "group": "Review queue",
+   "take": "Bulk select with Approve / Rerun / Delete actions.",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": [
+    {
+     "screen": "Review queue",
+     "n": 4,
+     "part": "Queue list"
+    },
+    {
+     "screen": "Review queue",
+     "n": 8,
+     "part": "Bulk bar"
+    }
+   ]
+  },
+  {
+   "id": "b6741ae3",
+   "app": "Higgsfield",
+   "group": "Review queue",
+   "take": "Inline \"waiting for your approval\" card with an Approve pill.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": [
+    {
+     "screen": "Review queue",
+     "n": 7,
+     "part": "Sticky action bar"
+    }
+   ]
+  },
+  {
+   "id": "17cf085a",
+   "app": "incident.io",
+   "group": "Alerts",
+   "take": "Alert table with Firing dot, source and Urgent priority chip.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": [
+    {
+     "screen": "Alerts",
+     "n": 4,
+     "part": "Filter chips"
+    },
+    {
+     "screen": "Alerts",
+     "n": 5,
+     "part": "Alerts table"
+    }
+   ]
+  },
+  {
+   "id": "d605f83d",
+   "app": "OpenAI Platform",
+   "group": "Alerts",
+   "take": "Uptime chart + per-service status + incident history list.",
+   "w": 1920,
+   "h": 1325,
+   "usedIn": [
+    {
+     "screen": "Alerts",
+     "n": 3,
+     "part": "Health banner"
+    },
+    {
+     "screen": "Alerts",
+     "n": 6,
+     "part": "Incident history"
+    }
+   ]
+  },
+  {
+   "id": "4ecb2d52",
+   "app": "Nextdoor",
+   "group": "Alerts",
+   "take": "Rounded alert cards with filter chips (All, Safety, Outages).",
+   "w": 1920,
+   "h": 1320,
+   "usedIn": []
+  }
+ ],
+ "tokens": {
+  "name": "Agent Control Room",
+  "colors": [
+   {
+    "group": "Surface",
+    "items": [
+     {
+      "name": "surface/page",
+      "var": "--surface-page",
+      "hex": "#FAF8F5",
+      "use": "Page background"
+     },
+     {
+      "name": "surface/sidebar",
+      "var": "--surface-sidebar",
+      "hex": "#F3F1EC",
+      "use": "Sidebar"
+     },
+     {
+      "name": "surface/card",
+      "var": "--surface-card",
+      "hex": "#FFFFFF",
+      "use": "Cards, inputs, text on accent"
+     },
+     {
+      "name": "surface/soft",
+      "var": "--surface-soft",
+      "hex": "#F6F4F0",
+      "use": "Code, answers, table header"
+     }
+    ]
+   },
+   {
+    "group": "Border",
+    "items": [
+     {
+      "name": "border/default",
+      "var": "--border-default",
+      "hex": "#ECE9E3",
+      "use": "Card and control borders"
+     }
+    ]
+   },
+   {
+    "group": "Text",
+    "items": [
+     {
+      "name": "text/primary",
+      "var": "--text-primary",
+      "hex": "#1F1E1C",
+      "use": "Headings, body"
+     },
+     {
+      "name": "text/secondary",
+      "var": "--text-secondary",
+      "hex": "#57544F",
+      "use": "Supporting text"
+     },
+     {
+      "name": "text/tertiary",
+      "var": "--text-tertiary",
+      "hex": "#76716A",
+      "use": "Meta, labels"
+     }
+    ]
+   },
+   {
+    "group": "Accent",
+    "items": [
+     {
+      "name": "accent/default",
+      "var": "--accent-default",
+      "hex": "#5B5BD6",
+      "use": "Primary actions, selection"
+     },
+     {
+      "name": "accent/hover",
+      "var": "--accent-hover",
+      "hex": "#4B4BC4",
+      "use": "Primary hover"
+     },
+     {
+      "name": "accent/soft",
+      "var": "--accent-soft",
+      "hex": "#EEEDFB",
+      "use": "Selected rows, badges"
+     },
+     {
+      "name": "accent/muted",
+      "var": "--accent-muted",
+      "hex": "#DCDAF7",
+      "use": "Chart bars"
+     },
+     {
+      "name": "accent/avatar",
+      "var": "--accent-avatar",
+      "hex": "#D9D2F5",
+      "use": "Avatar background"
+     }
+    ]
+   },
+   {
+    "group": "Status",
+    "items": [
+     {
+      "name": "status/success/fg",
+      "var": "--status-success-fg",
+      "hex": "#1A7F4B",
+      "use": "Success fg"
+     },
+     {
+      "name": "status/success/bg",
+      "var": "--status-success-bg",
+      "hex": "#E6F6EC",
+      "use": "Success bg"
+     },
+     {
+      "name": "status/running/fg",
+      "var": "--status-running-fg",
+      "hex": "#2563EB",
+      "use": "Running fg"
+     },
+     {
+      "name": "status/running/bg",
+      "var": "--status-running-bg",
+      "hex": "#E8F0FE",
+      "use": "Running bg"
+     },
+     {
+      "name": "status/failed/fg",
+      "var": "--status-failed-fg",
+      "hex": "#C2410C",
+      "use": "Failed fg"
+     },
+     {
+      "name": "status/failed/bg",
+      "var": "--status-failed-bg",
+      "hex": "#FDECEC",
+      "use": "Failed bg"
+     },
+     {
+      "name": "status/needs-review/fg",
+      "var": "--status-needs-review-fg",
+      "hex": "#B45309",
+      "use": "Needs review fg"
+     },
+     {
+      "name": "status/needs-review/bg",
+      "var": "--status-needs-review-bg",
+      "hex": "#FEF3E2",
+      "use": "Needs review bg"
+     },
+     {
+      "name": "status/firing-row",
+      "var": "--status-firing-row",
+      "hex": "#FFF8F6",
+      "use": "Row tint while an alert fires"
+     }
+    ]
+   }
+  ],
+  "type": [
+   {
+    "name": "Display",
+    "size": 28,
+    "weight": 600,
+    "lh": 34,
+    "sample": "Summarize new support tickets"
+   },
+   {
+    "name": "Title",
+    "size": 16,
+    "weight": 600,
+    "lh": 22,
+    "sample": "Agent answer"
+   },
+   {
+    "name": "Body/Semibold",
+    "size": 14,
+    "weight": 600,
+    "lh": 20,
+    "sample": "Partly correct"
+   },
+   {
+    "name": "Body/Medium",
+    "size": 14,
+    "weight": 500,
+    "lh": 20,
+    "sample": "Support Triage"
+   },
+   {
+    "name": "Body",
+    "size": 14,
+    "weight": 400,
+    "lh": 20,
+    "sample": "Refund policy allows replies under $500"
+   },
+   {
+    "name": "Label/Semibold",
+    "size": 13,
+    "weight": 600,
+    "lh": 18,
+    "sample": "HTTP 429 · Rate limited"
+   },
+   {
+    "name": "Label/Medium",
+    "size": 13,
+    "weight": 500,
+    "lh": 18,
+    "sample": "Fetch refunds API"
+   },
+   {
+    "name": "Label",
+    "size": 13,
+    "weight": 400,
+    "lh": 18,
+    "sample": "Summarize new support tickets"
+   },
+   {
+    "name": "Small/Semibold",
+    "size": 12,
+    "weight": 600,
+    "lh": 16,
+    "sample": "Needs review"
+   },
+   {
+    "name": "Small/Medium",
+    "size": 12,
+    "weight": 500,
+    "lh": 16,
+    "sample": "Last step · Output"
+   },
+   {
+    "name": "Small",
+    "size": 12,
+    "weight": 400,
+    "lh": 16,
+    "sample": "Agent retried 2× with a smaller page size"
+   },
+   {
+    "name": "Caption/Medium",
+    "size": 11,
+    "weight": 500,
+    "lh": 14,
+    "sample": "⌘K"
+   },
+   {
+    "name": "Caption/Semibold",
+    "size": 11,
+    "weight": 600,
+    "lh": 14,
+    "sample": "AK"
+   }
+  ],
+  "space": [
+   2,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   20,
+   24,
+   32
+  ],
+  "radius": [
+   {
+    "name": "sm",
+    "px": 6
+   },
+   {
+    "name": "md",
+    "px": 10
+   },
+   {
+    "name": "lg",
+    "px": 12
+   },
+   {
+    "name": "xl",
+    "px": 16
+   },
+   {
+    "name": "full",
+    "px": 999
+   }
+  ]
+ }
+}

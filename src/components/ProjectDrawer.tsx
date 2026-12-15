@@ -10,6 +10,9 @@ import {
 } from './useProjectDrawer.ts'
 import './project-drawer.css'
 
+/** Projects with a deployed prototype get a link next to the arrows. */
+const liveLinks: Partial<Record<ProjectId, string>> = { 'case-study-18': 'https://agentcontrolroom.vercel.app', 'case-study-19': 'https://cliniccopilot.vercel.app' }
+
 const sheetMs = 720
 const contentMs = 520
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
@@ -65,6 +68,15 @@ const studies = {
   ),
   'case-study-17': lazy(() =>
     import('../pages/DomainCaseStudy.tsx').then((m) => ({ default: m.CaseStudyRelexHypercare })),
+  ),
+  'case-study-18': lazy(() =>
+    import('../pages/CaseStudy18.tsx').then((m) => ({ default: m.CaseStudy18 })),
+  ),
+  'case-study-19': lazy(() =>
+    import('../pages/CaseStudy19.tsx').then((m) => ({ default: m.CaseStudy19 })),
+  ),
+  'case-study-20': lazy(() =>
+    import('../pages/CaseStudy20.tsx').then((m) => ({ default: m.CaseStudy20 })),
   ),
 } as const
 
@@ -149,7 +161,7 @@ export function useSheetKeys(panelRef: RefObject<HTMLElement | null>, onClose: (
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const panel = panelRef.current
-      if (!panel || document.querySelector('.ask-panel[open]')) return
+      if (!panel || document.querySelector('.ask-panel[open], dialog:modal')) return
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
@@ -345,8 +357,8 @@ export function ProjectDrawer({
     if (!panel) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-      // The chat is a modal of its own, so its keys stay with it.
-      if (document.querySelector('.ask-panel[open]')) return
+      // The chat, or any other open modal dialog, keeps its own keys.
+      if (document.querySelector('.ask-panel[open], dialog:modal')) return
 
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -426,6 +438,13 @@ export function ProjectDrawer({
     >
       <DrawerTools closeLabel="Close project" onClose={onClose} closeRef={closeRef} />
       <nav className="project-drawer-nav" aria-label="Projects">
+        {liveLinks[shownId] && (
+          <a className="project-drawer-glass project-drawer-live" href={liveLinks[shownId]} target="_blank" rel="noreferrer">
+            <span className="project-drawer-live-dot" aria-hidden="true" />
+            <span className="project-drawer-live-text">Live deployed prototype</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg>
+          </a>
+        )}
         <button
           className="project-drawer-glass project-drawer-control"
           type="button"

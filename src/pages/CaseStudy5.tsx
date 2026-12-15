@@ -1,5 +1,6 @@
 import { ShippedBadge } from '../components/ShippedBadge.tsx'
-import { Fragment, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
+import { Block, ChapterHead, Metric } from './caseStudyBlocks.tsx'
 import { InViewVideo } from '../components/InViewVideo.tsx'
 import { useReveal } from './caseStudyMotion.tsx'
 import { QuikDemo } from './QuikDemo.tsx'
@@ -61,57 +62,6 @@ const highlights = [
   { title: 'Light and dark', text: 'Both themes share the same structure and status colours. Many developers work in dark mode all day, so it gets the same care as light mode.', ratios: ['901 / 507'], figure: <ThemeSwitch /> },
   { title: 'Core principle', text: 'Start from the goal, not the feature. Someone says what they want to launch or fix, the assistant proposes the steps, and nothing runs until they approve it.', ratios: ['901 / 507'], figure: <ExportFlow /> },
 ]
-
-function Blank({ ratio }: { ratio: string }) {
-  return <div className="cs-media q-blank" style={{ aspectRatio: ratio }} aria-hidden="true" />
-}
-
-function Metric({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="q-metric">
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </div>
-  )
-}
-
-/** A chapter's title, as in Agentic AI: grey badge, h1-sized heading, larger body text. */
-function ChapterHead({ id, label, title, lead }: { id: string; label: string; title: string; lead: string }) {
-  return (
-    <section className="cs-block" aria-labelledby={`${id}-title`}>
-      <div className="cs-block-head">
-        <span className="cs-chapter-label">
-          <ShippedBadge>{label}</ShippedBadge>
-        </span>
-        <h2 id={`${id}-title`} className="cs-h1">
-          {title}
-        </h2>
-        <p className="cs-b1 cs-block-summary">{lead}</p>
-      </div>
-    </section>
-  )
-}
-
-/** Header, then body text, then the image. */
-function Block({ id, title, text, ratios, figure }: { id: string; title: string; text: string; ratios: string[]; figure?: ReactNode }) {
-  return (
-    <section className="cs-block" aria-labelledby={id}>
-      <div className="cs-block-head">
-        <h3 id={id} className="cs-h2">
-          {title}
-        </h3>
-        <p className="cs-b1 cs-block-summary">{text}</p>
-      </div>
-      <div className="cs-block-body">
-        {/* A figure (or an array of them) fills the image slots in order; empty slots stay as placeholders. */}
-        {ratios.map((ratio, index) => {
-          const slot = (Array.isArray(figure) ? figure : [figure])[index]
-          return slot ? <Fragment key={index}>{slot}</Fragment> : <Blank ratio={ratio} key={index} />
-        })}
-      </div>
-    </section>
-  )
-}
 
 export function CaseStudy5() {
   const rootRef = useRef<HTMLDivElement>(null)
