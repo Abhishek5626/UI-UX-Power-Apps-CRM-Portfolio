@@ -970,3 +970,166 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
   /* Rows with an icon beside their text (people cards, card headers) stack too; stat lists (.row with a number) stay rows. */
   .project-drawer .rows > .r:has(> .a-chip), .project-drawer div.a-row:has(> .a-chip) { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
 }
+
+/* Phones, round 16 picks (taste/rounds/round-16). Problem, system, timeline and work cards keep their layout. */
+@media (max-width: 760px) {
+  /* B · results, compared, decisions, screens: one column of separate cards, no outer box. */
+  .project-drawer :is(.vx-results, .vx-compared, .vx-decisions, .vx-screens) > :is(.a-card, .a-glass, .a-backdrop):not(.c10) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  .project-drawer :is(.vx-results, .vx-compared, .vx-decisions, .vx-screens) > :is(.a-card, .a-glass, .a-backdrop):not(.c10)::before,
+  .project-drawer :is(.vx-results, .vx-compared, .vx-decisions, .vx-screens) > :is(.a-card, .a-glass, .a-backdrop):not(.c10)::after { display: none !important; }
+  .project-drawer .vx-results :is(.r07 .grid, .bd .g, .r06 .grid, .r01 .side, .r10 .stk), .project-drawer .vx-compared .c08-notes { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+  .project-drawer .vx-results :is(.r07 .grid, .bd .g, .r06 .grid, .r01 .side) > *, .project-drawer .vx-compared .c08-notes > * { background: var(--card) !important; border-radius: var(--r-card) !important; box-shadow: var(--shadow) !important; padding: 16px !important; text-align: left !important; }
+  /* C · profile, limits: one card, items as rows split by a thin line. */
+  .project-drawer .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid), .project-drawer .vx-profile :is(.x09, .x12, .a-glass.x13) { display: flex !important; flex-direction: column !important; gap: 0 !important; background: var(--card) !important; border-radius: var(--r-card) !important; box-shadow: var(--shadow) !important; padding: 4px 16px !important; }
+  .project-drawer .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid) > .a-card, .project-drawer .vx-profile :is(.x09, .x12, .a-glass.x13) > * { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 12px 0 !important; }
+  .project-drawer .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid) > .a-card + .a-card, .project-drawer .vx-profile :is(.x09, .x12, .a-glass.x13) > * + * { border-top: 1px solid var(--line) !important; }
+  .project-drawer .vx-profile .x-bd { background: none !important; padding: 0 !important; box-shadow: none !important; }
+  /* Inspiration keeps its layout; each tool row reads number, then title and text, then the part it shaped. */
+  .project-drawer .vx-inspiration .x16-r { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
+  .project-drawer .vx-inspiration .x16-n { text-align: left !important; }
+}
+
+/* Phones: one type scale and 8px container padding for every component (user rule, 17 Dec).
+   Title 28 · section head 19 · statements 15 · everything else in a card 13 (titles keep their weight) · labels 12 · stand-alone numbers 24.
+   Product mock-ups, diagrams and type specimens keep their own sizes. */
+@media (max-width: 760px) {
+  .project-drawer :is(.vx, .cs4-live) :is(p, span, li, div, a, button, h4, h5, b, strong, em, td, th):not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx, .x16-th, .vx-system .fit, .vx-system .lad, .vx-system .aa) *) { font-size: 13px !important; line-height: 18px !important; }
+  .project-drawer :is(.vx, .cs4-live) :is(.a-label, .a-pill, .a-tag, small, .lozenge, .shipped-badge-label, [class*="badge"]):not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx) *) { font-size: 12px !important; line-height: 16px !important; }
+  .project-drawer :is(.vx, .cs4-live) :is(.a-mid, .a-quote, .ef-truth, .pf-merchant-value, .fg-5351d3):not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx) *) { font-size: 15px !important; line-height: 22px !important; }
+  .project-drawer :is(.vx, .cs4-live) .a-big:not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx, .vx-system .kpis) *), .project-drawer .vx .a-big:not(.vx-system .kpis *) { font-size: 24px !important; line-height: 28px !important; }
+  .project-drawer :is(.vx, .cs4-live) .a-big :is(span, small) { font-size: 13px !important; }
+  .project-drawer :where(.vx, .cs4-live, .vx-work) :where(.a-card, .a-glass, .a-panel, .a-backdrop):not(.a-card.live) { padding: 16px !important; }
+  /* Agentic AI's own parts (pf-, ef-, fg-, sx- classes) sit outside .vx: same scale. */
+  .project-drawer .cs-block-body :is(p, span, h4, strong, li):is([class*="pf-"], [class*="ef-"], [class*="fg-"], [class*="sx-"]) { font-size: 13px !important; line-height: 18px !important; }
+  .project-drawer .cs-block-body p:is(.ef-truth, .pf-merchant-value, .fg-5351d3) { font-size: 15px !important; line-height: 22px !important; }
+  .project-drawer .cs-block-body .lozenge { font-size: 12px !important; }
+  /* 8px inside the remaining containers: tab wrappers, the prev/next card, and Agentic AI's own cards. Clickable mock-ups (pg-, vp-, sr-, ts-) keep theirs. */
+  .project-drawer :is(.c15w, .x02w, .x09w, .prev, .acr-inc, .cs4-live, li.ft-number, li.cs-plan-row, aside.pf-why, .pf-agent-column, .pf-merchant-field, .pf-data-card, .td, .fg-5719d1, .fg-16b331, .jb-col, .jb-card, .sf-card, .sf-core, aside.sx-voice, .vb-card) { padding: 16px !important; }
+  /* Rows that put an icon beside their text. */
+  .project-drawer :is(li.a-row, .sf-card, .sf-foot-item, .a-panel.c08-n, .vx .hd, .x02-cap, .vx .src, .vx .rk, .vx .cap, .vx .rule) { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
+  /* Every row with an icon beside its text stacks: icon, then title, then body (stat lists included). */
+  .project-drawer .vx :is(.row, .a-row:not(span), .r, .x09-h, .x-col):has(> :is(.a-chip, .a-ico, svg)) { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
+}
+
+/* Phones, review of 17 Dec: text never above 18px with the first header biggest; containers reach the 16px page margins; nothing indented on the left. */
+@media (max-width: 760px) {
+  .project-drawer .cs-content h1.a-display { font-size: 18px !important; line-height: 24px !important; }
+  .project-drawer .cs-content h2.a-mid { font-size: 18px !important; line-height: 24px !important; }
+  .project-drawer .cs-content h3.a-title { font-size: 16px !important; line-height: 22px !important; }
+  .project-drawer .cs-content :is(.a-card, .a-glass, .a-panel) :is(h3, h4, h5).a-title { font-size: 13px !important; line-height: 18px !important; }
+  .project-drawer .cs-content .vx .a-big:not(.vx-system .kpis *) { font-size: 18px !important; line-height: 22px !important; }
+  .project-drawer .cs-content .vx .a-big :is(span, small) { font-size: 12px !important; }
+  .project-drawer .v10-toc-h b { font-size: 16px !important; }
+  /* Chapter progress dots are not needed on a phone. */
+  .project-drawer span.cnt { display: none !important; }
+  /* Backdrops only wrap cards: drop their box so the card inside lines up with the section text. */
+  .project-drawer .cs-content .vx .a-backdrop { padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; }
+  .project-drawer .cs-content .vx .a-backdrop::before, .project-drawer .cs-content .vx .a-backdrop::after { display: none !important; }
+  /* Limits, one card with rows: rows run edge to edge inside the card. */
+  .project-drawer .cs-content .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid) > .a-card, .project-drawer .cs-content .vx-profile :is(.x09, .x12, .a-glass.x13) > * { padding: 12px 0 !important; }
+  .project-drawer .cs-content .vx-limits .vis { padding-top: 0 !important; height: auto !important; min-height: 0 !important; }
+  /* Headers inside a card start at the card's edge. */
+  .project-drawer .cs-content .vx :is(.hd, .x03-hd) { padding: 0 0 4px !important; }
+  /* Lists with a picked item: only the picked one gets an inset box. */
+  .project-drawer .cs-content .vx :is(button.x02-step, button.r):not(.on) { padding-left: 0 !important; padding-right: 0 !important; }
+  .project-drawer .cs-content .vx :is(button.x02-step, button.r) { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; position: relative; }
+  .project-drawer .cs-content .vx :is(button.x02-step, button.r) .a-stack { padding-top: 0 !important; }
+  .project-drawer .cs-content .vx button.r > .a-label:last-child { position: absolute; top: 8px; right: 8px; }
+  /* What they need: icon, then left-aligned text, tick in the top-right corner. */
+  .project-drawer .cs-content .vx .goal { position: relative; align-items: flex-start !important; text-align: left !important; }
+  .project-drawer .cs-content .vx .goal :is(.a-title, p) { text-align: left !important; }
+  .project-drawer .cs-content .vx .goal .a-check { position: absolute; top: 8px; right: 8px; }
+  /* Mobbin board: source pill above, the screens as one row of tabs. */
+  .project-drawer .cs-content .vx .x03-hd > .a-row:last-child { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; height: auto !important; }
+  .project-drawer .cs-content .vx .x03-hd .a-seg { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; height: auto !important; border-radius: 999px !important; background: var(--line) !important; }
+  .project-drawer .cs-content .vx .x03-hd .a-seg::before, .project-drawer .cs-content .vx .x03-hd .a-seg::after { display: none !important; }
+  .project-drawer .cs-content .vx .x03-hd .a-seg { width: 100% !important; }
+  .project-drawer .cs-content .vx .x03-hd .a-seg > * { white-space: nowrap !important; flex: none !important; }
+  /* Tool list lines up with the screenshot above it. */
+  .project-drawer .cs-content .vx-inspiration .x16-s { padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; }
+  .project-drawer .cs-content .vx-problem .two .a-panel { gap: 6px !important; }
+  /* Next / previous: label over the chapter name, icon beside it; next sits right, previous left. */
+  .project-drawer .v10-nx.vx a.a-card.a-card { flex-direction: row !important; align-items: center !important; gap: 8px !important; padding: 16px !important; }
+  .project-drawer .v10-nx.vx a.a-card.a-card.r { justify-content: flex-end !important; text-align: right !important; }
+  .project-drawer .v10-nx.vx a.a-card.a-card.r > .a-chip { order: 2; }
+  .project-drawer .v10-nx.vx a.a-card.a-card .a-stack { align-items: inherit; gap: 2px !important; }
+  .project-drawer .v10-nx.vx a.a-card.a-card.r .a-stack { align-items: flex-end !important; }
+  .project-drawer .v10-nx.vx a.a-card.a-card .a-small { display: none !important; }
+  /* Slim scrollbar for sideways strips and tables. */
+  .project-drawer .cs-content * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 22%, transparent) transparent; }
+  .project-drawer .cs-content *::-webkit-scrollbar { height: 4px; width: 4px; }
+  .project-drawer .cs-content *::-webkit-scrollbar-track { background: transparent; }
+  .project-drawer .cs-content *::-webkit-scrollbar-thumb { background: color-mix(in srgb, currentColor 22%, transparent); border-radius: 999px; }
+}
+
+/* Phones: size hierarchy by nesting, each level a step below the one above (user rule, 17 Dec):
+   chapter heading 18 > section heading 16 > container title 14 > text in boxes inside the container 13; body one step below its title. */
+@media (max-width: 760px) {
+  :root .project-drawer .cs-content .vx .a-title.a-title:not(h3.v10-bh *, .v10-bh > h3) { font-size: 14px !important; line-height: 20px !important; }
+  :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel) :is(h3, h4, h5).a-title.a-title { font-size: 14px !important; line-height: 20px !important; }
+  :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-title, h3, h4, h5).a-title.a-title { font-size: 13px !important; line-height: 18px !important; }
+  :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-body, .a-small).a-small, :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-body, .a-small).a-body { font-size: 12px !important; line-height: 17px !important; }
+}
+@media (max-width: 760px) {
+  :root .project-drawer .cs-content h2.a-mid.a-mid { font-size: 18px !important; line-height: 24px !important; }
+  /* The flex gap spaces a container's contents; old top margins made the top padding look bigger than 10px. */
+  :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel) > :is(.a-title, .a-stack, .a-row, .a-label) { margin-top: 0 !important; }
+}
+@media (max-width: 760px) {
+  /* Numbers, quotes and lead lines inside a container follow the same ladder: never above the container title. */
+  :root .project-drawer .cs-content .vx:not(.v10-bh) :is(.a-mid, .a-big, .a-quote):is(.a-mid, .a-big, .a-quote):not(h2) { font-size: 14px !important; line-height: 20px !important; }
+  :root .project-drawer .cs-content .vx:not(.v10-bh) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-mid, .a-big, .a-quote):is(.a-mid, .a-big, .a-quote):not(h2) { font-size: 13px !important; line-height: 18px !important; }
+  :root .project-drawer .cs-content .vx:not(.v10-bh) .a-big :is(span, small) { font-size: 12px !important; }
+}
+@media (max-width: 760px) {
+  /* Limits as one card with rows: the rows sit inside the container, so their titles are one step down. */
+  :root .project-drawer .cs-content .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid) > .a-card .a-title.a-title { font-size: 13px !important; line-height: 18px !important; }
+  :root .project-drawer .cs-content .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid) > .a-card :is(.a-small, .a-body):is(.a-small, .a-body) { font-size: 12px !important; line-height: 17px !important; }
+}
+
+/* Phones, round 17 picks (taste/rounds/round-17/picks.json). The text hierarchy rule above still wins. */
+@media (max-width: 760px) {
+  /* Screen notes (Review queue): D · Padding 16, gaps 12 */
+  :root body .project-drawer .cs-content .vx.vx.vx .c08-notes{gap:12px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .c08-notes > *{padding:16px!important;gap:12px!important}
+  /* Three directions: D · Padding 16, gaps 12 */
+  :root body .project-drawer .cs-content .vx.vx.vx .c09{gap:12px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .c09 > .a-card{padding:16px!important;gap:12px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .c09 .c09-pc{padding-top:12px!important;gap:12px!important}
+  /* Design note detail (Claims, not paragraphs): D · Padding 16, gaps 12 */
+  :root body .project-drawer .cs-content .vx.vx.vx .x07{gap:12px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .x07 > .a-card{padding:16px!important;gap:12px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .x07 .p{gap:12px!important}
+  /* Design tokens cards: C · Padding 16, gaps 8 */
+  :root body .project-drawer .cs-content .vx.vx.vx .kpis{gap:8px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .kpis > .a-card{padding:16px!important;gap:8px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .kpis .a-card > *{margin:0!important}
+  /* Targets (other targets list): B · Rows: icon, title, value right */
+  :root body .project-drawer .cs-content .vx.vx.vx .r04 > *{padding:8px 0!important;border-left:0!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .r04 .rk{flex-direction:row!important;align-items:center!important;gap:8px!important;padding:8px 0!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .r04 .rk .n{display:none!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .r04 .rk .grow{flex:1!important}
+  /* Figma and CSS variables table (redesign): F · Chips: swatch and name only */
+  :root body .project-drawer .cs-content .vx.vx.vx .names,:root body .project-drawer .cs-content .vx.vx.vx .names *{min-width:0!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .names{overflow:visible!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .names .tr.th{display:none!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .names .tr .a-pill{display:none!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .names{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .names>:not(.tr){width:100%}
+  :root body .project-drawer .cs-content .vx.vx.vx .names .tr{display:flex!important;background:var(--card)!important;border-radius:16px!important;box-shadow:none!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:4px 12px 4px 4px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .names .tr>.a-small{display:none!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .names .tr .sw{border-radius:999px!important}
+  /* Components in the product (redesign, Material-style): F · Swipe sideways, one card at a time */
+  :root body .project-drawer .cs-content .vx.vx.vx .x11 .grid .ft{position:static!important;box-shadow:none!important;background:none!important;padding:0!important;transform:none!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .x11 .grid .stage{overflow-x:auto!important;min-height:0!important;height:auto!important;justify-content:start!important;justify-items:start!important;padding:16px 0!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .x11 .grid{gap:8px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .x11 .grid{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory;gap:8px!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .x11 .grid > .a-panel{flex:0 0 85%!important;background:var(--card)!important;border-radius:16px!important;box-shadow:none!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:16px!important;scroll-snap-align:start}
+  :root body .project-drawer .cs-content .vx.vx.vx .x11 .grid .ft{justify-content:space-between!important}
+  /* Demo: the whole story (redesign): E · Dots, text first, screenshot below */
+  :root body .project-drawer .cs-content .vx.vx.vx .x14 .rt .sp .a-label{display:none!important}
+  :root body .project-drawer .cs-content .vx.vx.vx .x14 .pn:not([style*="none"]){grid-template-columns:1fr!important;gap:12px!important}
+}
+@media (max-width: 760px) {
+  :root body .project-drawer .cs-content .vx.vx.vx .r07 .grid > * { padding: 16px !important; }
+}
