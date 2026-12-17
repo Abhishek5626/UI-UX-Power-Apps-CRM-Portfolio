@@ -701,11 +701,6 @@ export function ProjectFisheyeField({
       requestRender()
     }
 
-    const clearSelection = () => {
-      const selection = window.getSelection()
-      if (selection && !selection.isCollapsed) selection.removeAllRanges()
-    }
-
     const onPointerMove = (event: PointerEvent) => {
       if (FISHEYE && phone && (drag.active || event.pointerType === 'mouse')) {
         aimLens(event)
@@ -728,8 +723,6 @@ export function ProjectFisheyeField({
         // Taking capture also tells a control that had it to stand down.
         drag.moved = true
         root.dataset.dragging = 'true'
-        // Drop text the press began to select before the drag was recognised.
-        clearSelection()
         try {
           root.setPointerCapture(event.pointerId)
         } catch {

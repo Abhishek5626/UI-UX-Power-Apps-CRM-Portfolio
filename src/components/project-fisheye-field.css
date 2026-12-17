@@ -32,6 +32,9 @@ html:has(.landing-page.is-fisheye-page) {
   overflow: hidden;
   outline: none;
   cursor: grab;
+  /* A drag here pans, so text never selects: a mouse drag that may select makes Chrome hit-test the text on every move, which halved the frame rate while panning. */
+  user-select: none;
+  -webkit-user-select: none;
   /*
     The field is this page's scroll surface (the document never scrolls), so
     one-finger pans must reach its pointer handlers; pinch-zoom stays native.
@@ -39,11 +42,9 @@ html:has(.landing-page.is-fisheye-page) {
   touch-action: pinch-zoom;
 }
 
-/* Only a recognised drag blocks selection and shows the grabbing hand. */
+/* Only a recognised drag shows the grabbing hand. */
 .project-fisheye-field[data-dragging='true'] {
   cursor: grabbing !important;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 /*

@@ -32,6 +32,22 @@ export function usePlayInView(
       video.play().catch(() => {})
       return
     }
+    // The intro screen covers the page: wait for it to go, so videos don't compete with the app's own files on first load.
+    const html = document.documentElement
+    if (html.dataset.loader) {
+      const wait = new MutationObserver(() => {
+        if (html.dataset.loader) return
+        wait.disconnect()
+        start()
+      })
+      wait.observe(html, { attributes: true, attributeFilter: ['data-loader'] })
+      let stop = () => wait.disconnect()
+      const start = () => { stop = observe(video) }
+      return () => stop()
+    }
+    return observe(video)
+
+    function observe(video: HTMLVideoElement) {
     // scrollMargin carries the head start into the drawer's own scroller; rootMargin only covers the window.
     const ahead = { rootMargin: '300px', scrollMargin: '300px' }
     const prefetch = focus
@@ -54,6 +70,7 @@ export function usePlayInView(
     return () => {
       prefetch?.disconnect()
       observer.disconnect()
+    }
     }
   }, [videoRef, active, focus, wanted])
   return reducedMotion() ? 'metadata' : 'none'
