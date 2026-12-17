@@ -1,4 +1,5 @@
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
+import { Live, blk } from './caseStudyParts.tsx'
+import type { Section } from './ConceptStudy.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { VoicePath } from './VoicePath.tsx'
 
@@ -72,7 +73,8 @@ const steps: Step[] = [
   },
 ]
 
-export function CaseStudy4Prototype({ id }: { id: string }) {
+/** The scripted walkthrough: the voice path for B1 and B2, then the phone thread for the rest. */
+function PrototypePlayer() {
   const [index, setIndex] = useState(0)
   // The rebuilt voice path covers B1 and B2; later steps still use the scripted walkthrough.
   const [onVoicePath, setOnVoicePath] = useState(true)
@@ -88,18 +90,7 @@ export function CaseStudy4Prototype({ id }: { id: string }) {
   }, [index])
 
   return (
-    <div id={id} className="cs-chapter">
-      <section className="cs-block" aria-labelledby={`${id}-title`}>
-        <div className="cs-block-head">
-          <span className="cs-chapter-label"><ShippedBadge>06 Prototype</ShippedBadge></span>
-          <h2 id={`${id}-title`} className="cs-h1">
-            Play one urgent order.
-          </h2>
-          <p className="cs-b1 cs-block-summary">
-            Step through the order as the buyer, the sales rep and the approver. This is a scripted
-            walkthrough on mock data, with no live agent behind it.
-          </p>
-        </div>
+    <div className="cs4-proto">
         {onVoicePath ? (
           <VoicePath
             onContinue={(next) => {
@@ -170,7 +161,15 @@ export function CaseStudy4Prototype({ id }: { id: string }) {
         </ol>
           </>
         )}
-      </section>
     </div>
   )
+}
+
+export const prototype: Section = {
+  id: 'cs-prototype',
+  label: '06 Prototype',
+  title: 'Play one urgent order.',
+  lead: 'Step through the order as the buyer, the sales rep and the approver. This is a scripted walkthrough on mock data, with no live agent behind it.',
+  // The walkthrough carries its own words, so it is the chapter's only block.
+  blocks: [blk('', '', '', <Live><PrototypePlayer /></Live>)],
 }

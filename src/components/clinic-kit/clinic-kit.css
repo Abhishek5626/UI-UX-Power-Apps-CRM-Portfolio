@@ -176,3 +176,22 @@
   .cl-eye-row { grid-template-columns: minmax(0, 1fr) 78px; } .cl-eye-meta { display: none; } .cl-eye-l { font-size: 26px !important; text-align: left; }
   .cl-slip dl div { grid-template-columns: 110px minmax(0, 1fr); }
 }
+
+/* Mini desk (review 16 Dec): referral, two fax lines with a smudge slot each, send */
+.cl.cl-desk.one { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.cl-desk.one .cl-desk-form { list-style: none; margin: 0; padding: 8px; display: grid; gap: 8px; border-radius: 14px; background: var(--cl-card); box-shadow: 0 0 0 1px rgb(0 0 0 / 6%); }
+.cl-desk.one .cl-md-check { display: grid; grid-template-columns: 96px auto auto 1fr; align-items: center; gap: 16px; padding: 12px 12px 12px 16px; border-radius: 10px; background: var(--cl-amber-bg); }
+.cl-desk.one .cl-md-check.is-done { background: var(--cl-green-bg); }
+.cl-desk.one .cl-md-k { font-size: 13px; color: var(--cl-ink-2); }
+.cl-desk.one .cl-md-fax { font-size: 20px; line-height: 28px; font-weight: 500; color: var(--cl-ink); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.cl-desk.one .cl-md-slot { display: inline-grid; place-items: center; min-width: 26px; height: 32px; margin: 0 2px; padding: 0 4px; border-radius: 8px; vertical-align: -3px;
+  border: 1.5px dashed var(--cl-amber-fg); color: var(--cl-amber-fg); background: rgb(255 255 255 / 60%); }
+.cl-desk.one .is-done .cl-md-slot { border: 0; background: var(--cl-green); color: #fff; }
+.cl-desk.one .cl-md-check [role=radiogroup] { display: flex; gap: 8px; }
+.cl-desk.one .cl-md-check [role=radiogroup] button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border-radius: 10px; font-size: 18px; font-weight: 600; background: var(--cl-card); border: 1px solid var(--cl-line); }
+.cl-desk.one .cl-md-check [role=radiogroup] button:hover { border-color: var(--cl-teal); color: var(--cl-teal); }
+.cl-desk.one .cl-md-ch { font-size: 12px; color: var(--cl-ink-2) !important; text-decoration: underline; padding: 0 4px; }
+.cl-desk.one .cl-md-ok { color: var(--cl-green); } .cl-desk.one .cl-md-ok svg { width: 18px; height: 18px; }
+.cl-desk.one .cl-md-go { display: grid; gap: 8px; }
+.cl-desk.one .cl-md-check .cl-md-l { display: grid; gap: 2px; } .cl-desk.one .cl-md-l small { font-size: 13px; line-height: 18px; color: var(--cl-ink-2); }
+@media (max-width: 720px) { .cl-desk.one .cl-md-check { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; } .cl-desk.one .cl-md-k { grid-column: 1 / -1; } .cl-desk.one .cl-md-fax { font-size: 17px; } }

@@ -15,7 +15,7 @@ const portfolios = {
   },
   'ui-ux': {
     title: 'Abhishek Kashid · UI/UX',
-    projects: ['quikAssistant', 'agenticAi', 'titleColumnTop'],
+    projects: ['quikAssistant', 'agenticAi'],
     categories: ['Product Design / UI UX'],
   },
   'power-apps': {
@@ -73,6 +73,8 @@ const caseStudyOf: Partial<Record<ProjectCardKey, string>> = {
   agentControlRoom: 'case-study-18',
   clinicCopilot: 'case-study-19',
   keel: 'case-study-20',
+  lilt: 'case-study-21',
+  veer: 'case-study-22',
 }
 
 /** Case studies this portfolio links to anywhere (project column, All Projects, nav). */

@@ -3,10 +3,7 @@ import { Icon } from './Icon.tsx'
 import type { Ref } from './types.ts'
 import './case-kit.css'
 
-// Fixed tilts so the board looks pinned by hand but never reshuffles between renders.
-const TILT = [-2.2, 1.4, -0.8, 2, -1.5, 0.9, 1.8, -2.4, 0.5]
-
-/** The Mobbin references as a pinboard: filter by screen, hover to read the takeaway, open one to see where it went. */
+/** The Mobbin references as a ledger: filter by screen, each row says what I took and which part it became; open one to see it large. */
 export function MoodBoard({ refs, base }: { refs: Ref[]; base: string }) {
   // The product's own screens first, the shared house style last.
   const groups = [...new Set(refs.map((r) => r.group))].sort((a, b) => Number(a === 'Your style') - Number(b === 'Your style'))
@@ -27,29 +24,29 @@ export function MoodBoard({ refs, base }: { refs: Ref[]; base: string }) {
 
   return (
     <div className="ck-board">
-      <div className="ck-chips" role="tablist" aria-label="Reference group">
+      <div className="ck-lseg" role="tablist" aria-label="Reference group">
         {['All', ...groups].map((g) => (
-          <button key={g} role="tab" aria-selected={g === group} className="ck-chip" onClick={() => setGroup(g)}>
+          <button key={g} role="tab" aria-selected={g === group} onClick={() => setGroup(g)}>
             {g}
             <em>{g === 'All' ? refs.length : refs.filter((r) => r.group === g).length}</em>
           </button>
         ))}
       </div>
-      <div className="ck-pins" key={group}>
+      <ol className="ck-ledger" key={group}>
         {shown.map((r, i) => (
-          <button key={r.id} className="ck-pin" style={{ '--r': `${TILT[i % TILT.length]}deg`, '--i': i } as CSSProperties} onClick={() => setOpen(i)}>
-            <span className="ck-tape" aria-hidden="true" />
-            <span className="ck-pin-shot">
-              <img src={`${base}/refs/${r.id}.webp`} alt="" loading="lazy" width={r.w} height={r.h} />
-              <span className="ck-note">{r.take}</span>
-            </span>
-            <span className="ck-pin-cap">
-              <b>{r.app}</b>
-              <small>{r.group}</small>
-            </span>
-          </button>
+          <li key={r.id} style={{ '--i': i } as CSSProperties}>
+            <button className="ck-lrow" onClick={() => setOpen(i)} aria-label={`Open ${r.app} reference`}>
+              <span className="ck-lrow-shot"><img src={`${base}/refs/${r.id}.webp`} alt="" loading="lazy" width={r.w} height={r.h} /></span>
+              <span className="ck-lrow-text"><b>{r.app}</b><span>{r.take}</span></span>
+              <span className="ck-lrow-used">
+                {r.usedIn.length
+                  ? r.usedIn.map((u) => <span key={u.screen + u.n} className="ck-tagn"><em>{u.n}</em>{u.screen} · {u.part}</span>)
+                  : <small>Kept as mood, no single part</small>}
+              </span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <dialog ref={dialog} className="ck-light" onClose={() => setOpen(null)} onClick={(e) => e.target === e.currentTarget && setOpen(null)}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1) }}>

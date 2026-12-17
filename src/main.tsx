@@ -4,10 +4,32 @@ import App from './App.tsx'
 import './index.css'
 import './components/glass-control.css'
 import './components/card-surface.css'
+import './portfolio-v10.css' // round-12 keeps (taste board), light mode
 import { startCardNudge } from './components/cardNudge.ts'
 import { portfolio } from './portfolio.ts'
 
 document.title = portfolio.title
+
+// Dev only: ?taste=vNN&round=NN loads a token override from the taste-round server, to vote on type/spacing versions.
+if (import.meta.env.DEV) {
+  const q = new URLSearchParams(window.location.search)
+  const v = q.get('taste')
+  const r = q.get('round') ?? '06'
+  if (v && /^v\d{2}$/.test(v) && /^\d{2}$/.test(r)) {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = `http://localhost:5196/rounds/round-${r}/${v}.css`
+    document.head.append(link)
+  }
+  // ?skin=<id> loads public/skins/<id>.css, one version on the round-12 marking board.
+  const skin = q.get('skin')
+  if (skin && /^[a-z0-9-]+$/.test(skin)) {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = `/skins/${skin}.css`
+    document.head.append(link)
+  }
+}
 
 const rootElement = document.getElementById('root')
 

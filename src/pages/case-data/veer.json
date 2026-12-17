@@ -1,0 +1,418 @@
+{
+ "refs": [
+  {
+   "id": "electrys-overview",
+   "app": "Electrys (Behance)",
+   "group": "Overview",
+   "take": "The battery-usage bar split by trip, the Month / Year charge stats and the floating tab bar.",
+   "w": 900,
+   "h": 1146,
+   "usedIn": [
+    {
+     "screen": "Overview",
+     "n": 2,
+     "part": "range split by trips"
+    },
+    {
+     "screen": "Overview",
+     "n": 2,
+     "part": "charge stats"
+    }
+   ]
+  },
+  {
+   "id": "mahindra-home",
+   "app": "Mahindra Me4U",
+   "group": "Overview",
+   "take": "Kilometres and percent as the two biggest numbers, and car controls as a row of tiles.",
+   "w": 405,
+   "h": 900,
+   "usedIn": [
+    {
+     "screen": "Overview",
+     "n": 2,
+     "part": "range first"
+    },
+    {
+     "screen": "Overview",
+     "n": 2,
+     "part": "control tiles"
+    }
+   ]
+  },
+  {
+   "id": "ather-cards",
+   "app": "Ather",
+   "group": "Overview",
+   "take": "Contextual cards that say one thing about right now, like “charge to 50% by 1:06”.",
+   "w": 506,
+   "h": 900,
+   "usedIn": [
+    {
+     "screen": "Overview",
+     "n": 2,
+     "part": "the verdict for today"
+    }
+   ]
+  },
+  {
+   "id": "electrys-map",
+   "app": "Electrys (Behance)",
+   "group": "Stations",
+   "take": "A dark city with pins standing on small 3D blocks, filter chips and station cards along the bottom.",
+   "w": 900,
+   "h": 590,
+   "usedIn": [
+    {
+     "screen": "Stations",
+     "n": 3,
+     "part": "pins and station cards"
+    }
+   ]
+  },
+  {
+   "id": "plugshare-checkins",
+   "app": "PlugShare",
+   "group": "Stations",
+   "take": "Check-ins from other drivers: who charged here, when, and whether it worked.",
+   "w": 506,
+   "h": 900,
+   "usedIn": [
+    {
+     "screen": "Station",
+     "n": 4,
+     "part": "live check-ins"
+    }
+   ]
+  },
+  {
+   "id": "electrys-trip",
+   "app": "Electrys (Behance)",
+   "group": "Trips",
+   "take": "The trip-points sheet with recent places, and the Generating card with its progress bar.",
+   "w": 900,
+   "h": 809,
+   "usedIn": [
+    {
+     "screen": "New trip",
+     "n": 6,
+     "part": "points and checking card"
+    }
+   ]
+  },
+  {
+   "id": "ather-trip",
+   "app": "Ather",
+   "group": "Trips",
+   "take": "The trip check: battery at every point, and “feasible with one 15 min charge”.",
+   "w": 506,
+   "h": 900,
+   "usedIn": [
+    {
+     "screen": "Trip check",
+     "n": 7,
+     "part": "feasible in one line"
+    }
+   ]
+  },
+  {
+   "id": "electrys-charging",
+   "app": "Electrys (Behance)",
+   "group": "Charging and battery",
+   "take": "Charging details with the glowing cell bar and power curve, and the battery-capacity dot grid.",
+   "w": 900,
+   "h": 622,
+   "usedIn": [
+    {
+     "screen": "Charging",
+     "n": 8,
+     "part": "cell bar and curve"
+    },
+    {
+     "screen": "Battery",
+     "n": 9,
+     "part": "a year of readings"
+    }
+   ]
+  },
+  {
+   "id": "electrys-receipt",
+   "app": "Electrys (Behance)",
+   "group": "Payments",
+   "take": "Payment success, the session facts, the charging bars and Download PDF.",
+   "w": 900,
+   "h": 759,
+   "usedIn": [
+    {
+     "screen": "Receipt",
+     "n": 11,
+     "part": "session facts and GST"
+    }
+   ]
+  },
+  {
+   "id": "electrys-onboarding",
+   "app": "Electrys (Behance)",
+   "group": "Setup",
+   "take": "Step chips and “Pay only for what you need” plan cards.",
+   "w": 900,
+   "h": 657,
+   "usedIn": [
+    {
+     "screen": "Setup",
+     "n": 1,
+     "part": "link apps, pick a plan"
+    }
+   ]
+  },
+  {
+   "id": "electrys-kit",
+   "app": "Electrys (Behance)",
+   "group": "Your style",
+   "take": "The component sheet: black cards, the plum active tab, glossy orbs, chips and segmented bars.",
+   "w": 900,
+   "h": 1000,
+   "usedIn": []
+  }
+ ],
+ "tokens": {
+  "name": "Veer",
+  "fonts": {
+   "body": "Satoshi",
+   "display": "Satoshi"
+  },
+  "colors": [
+   {
+    "group": "Surface",
+    "items": [
+     {
+      "name": "surface/page",
+      "var": "--surface-page",
+      "hex": "#000000",
+      "use": "Screen background"
+     },
+     {
+      "name": "surface/card",
+      "var": "--surface-card",
+      "hex": "#131315",
+      "use": "Cards"
+     },
+     {
+      "name": "surface/soft",
+      "var": "--surface-soft",
+      "hex": "#1C1C1F",
+      "use": "Tiles, raised rows"
+     },
+     {
+      "name": "surface/sidebar",
+      "var": "--surface-sidebar",
+      "hex": "#272629",
+      "use": "Tab bar, chips"
+     }
+    ]
+   },
+   {
+    "group": "Border",
+    "items": [
+     {
+      "name": "border/default",
+      "var": "--border-default",
+      "hex": "#232326",
+      "use": "Dividers"
+     }
+    ]
+   },
+   {
+    "group": "Text",
+    "items": [
+     {
+      "name": "text/primary",
+      "var": "--text-primary",
+      "hex": "#F2F2F3",
+      "use": "Titles, numbers"
+     },
+     {
+      "name": "text/secondary",
+      "var": "--text-secondary",
+      "hex": "#BFC1CA",
+      "use": "Body"
+     },
+     {
+      "name": "text/tertiary",
+      "var": "--text-tertiary",
+      "hex": "#8E91A0",
+      "use": "Units, labels"
+     }
+    ]
+   },
+   {
+    "group": "Accent",
+    "items": [
+     {
+      "name": "accent/default",
+      "var": "--accent-default",
+      "hex": "#8E39FA",
+      "use": "The one main button"
+     },
+     {
+      "name": "accent/hover",
+      "var": "--accent-hover",
+      "hex": "#6E2BF2",
+      "use": "Gradient start"
+     },
+     {
+      "name": "accent/soft",
+      "var": "--accent-soft",
+      "hex": "#483654",
+      "use": "Active tab, picked chip"
+     },
+     {
+      "name": "accent/muted",
+      "var": "--accent-muted",
+      "hex": "#D57ACA",
+      "use": "Links"
+     },
+     {
+      "name": "accent/avatar",
+      "var": "--accent-avatar",
+      "hex": "#C25ADB",
+      "use": "Gradient end"
+     }
+    ]
+   },
+   {
+    "group": "Status",
+    "items": [
+     {
+      "name": "status/success/fg",
+      "var": "--status-success-fg",
+      "hex": "#68E68F",
+      "use": "Working, charging"
+     },
+     {
+      "name": "status/success/bg",
+      "var": "--status-success-bg",
+      "hex": "#1E3A2A",
+      "use": "Working tag"
+     },
+     {
+      "name": "status/running/fg",
+      "var": "--status-running-fg",
+      "hex": "#C6A4FF",
+      "use": "Busy"
+     },
+     {
+      "name": "status/running/bg",
+      "var": "--status-running-bg",
+      "hex": "#2A1E40",
+      "use": "Busy tag"
+     },
+     {
+      "name": "status/failed/fg",
+      "var": "--status-failed-fg",
+      "hex": "#F0625E",
+      "use": "Down"
+     },
+     {
+      "name": "status/failed/bg",
+      "var": "--status-failed-bg",
+      "hex": "#2B0606",
+      "use": "Down tag"
+     },
+     {
+      "name": "status/needs-review/fg",
+      "var": "--status-needs-review-fg",
+      "hex": "#F2B544",
+      "use": "Maintenance"
+     },
+     {
+      "name": "status/needs-review/bg",
+      "var": "--status-needs-review-bg",
+      "hex": "#3A2A10",
+      "use": "Maintenance tag"
+     }
+    ]
+   }
+  ],
+  "type": [
+   {
+    "name": "Hero number",
+    "size": 44,
+    "weight": 400,
+    "lh": 48,
+    "sample": "65%"
+   },
+   {
+    "name": "Number",
+    "size": 24,
+    "weight": 400,
+    "lh": 30,
+    "sample": "400 km"
+   },
+   {
+    "name": "Title",
+    "size": 20,
+    "weight": 500,
+    "lh": 26,
+    "sample": "Charging details"
+   },
+   {
+    "name": "Card title",
+    "size": 16,
+    "weight": 500,
+    "lh": 22,
+    "sample": "Range today"
+   },
+   {
+    "name": "Body",
+    "size": 15,
+    "weight": 400,
+    "lh": 21,
+    "sample": "Today’s plan is 46 km. You’ll still have 354 km left."
+   },
+   {
+    "name": "Label",
+    "size": 13,
+    "weight": 400,
+    "lh": 18,
+    "sample": "₹18 per kWh · 60 kW"
+   },
+   {
+    "name": "Small",
+    "size": 12,
+    "weight": 400,
+    "lh": 16,
+    "sample": "Plug type / Started"
+   }
+  ],
+  "space": [
+   4,
+   8,
+   12,
+   16,
+   20
+  ],
+  "radius": [
+   {
+    "name": "sm",
+    "px": 8
+   },
+   {
+    "name": "md",
+    "px": 16
+   },
+   {
+    "name": "lg",
+    "px": 22
+   },
+   {
+    "name": "xl",
+    "px": 30
+   },
+   {
+    "name": "full",
+    "px": 999
+   }
+  ]
+ }
+}

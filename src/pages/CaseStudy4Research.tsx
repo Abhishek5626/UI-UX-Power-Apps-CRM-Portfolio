@@ -1,9 +1,10 @@
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
 import { useId, useState } from 'react'
-import { DecisionNote, ShowAll } from './caseStudyParts.tsx'
-import { ResearchFlow } from './ResearchFlow.tsx'
+import { Live, Note, ShowAll, blk } from './caseStudyParts.tsx'
+import type { Section } from './ConceptStudy.tsx'
+import { ProblemV15 } from '../components/variants/Problem.tsx'
+import { LimitsV16 } from '../components/variants/Limits.tsx'
 import { FirstTest } from './FirstTest.tsx'
-import { Lozenge, lozengeForTone } from '../components/Lozenge.tsx'
+import { Lozenge } from '../components/Lozenge.tsx'
 
 type Confidence = 'High' | 'Medium' | 'Low'
 
@@ -61,215 +62,112 @@ function Star() {
   )
 }
 
-export function CaseStudy4Research({ id }: { id: string }) {
-  const [allBets, setAllBets] = useState(false)
-  const [allPlans, setAllPlans] = useState(false)
-  const uid = useId()
-  const betsId = `${uid}-bets`
-  const plansId = `${uid}-plans`
-  const shownBets = allBets ? assumptions : assumptions.filter((row) => row.key)
-  const shownStudies = allPlans ? studies : studies.filter((row) => row.key)
-  const shownMeasures = allPlans ? measures : measures.slice(0, 3)
-
+/** The studies before launch and the measures after it, each list with the old page's show-all switch. */
+function Studies() {
+  const [all, setAll] = useState(false)
+  const listId = `${useId()}-studies`
   return (
-    <div id={id} className="cs-chapter">
-      <section className="cs-block" aria-labelledby={`${id}-title`}>
-        <div className="cs-block-head">
-          <span className="cs-chapter-label"><ShippedBadge>02 Research</ShippedBadge></span>
-          <h2 id={`${id}-title`} className="cs-h1">
-            The evidence so far, and what’s left to test.
-          </h2>
-          <p className="cs-b1 cs-block-summary">
-            What the evidence shows, which bets remain, and how the 3 biggest get tested
-            before any agent orders alone.
-          </p>
-        </div>
-
-        <ResearchFlow chapterId={id} />
-      </section>
-
-      <section className="cs-block" aria-labelledby={`${id}-know`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-know`} className="cs-h2">
-            What I know
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            From published research, on the buyer side only so far. Everything else is still
-            a bet, listed below.
-          </p>
-        </div>
-        <div className="cs-block-body">
-          <div className="cs-finding">
-            <div className="cs-finding-side">
-              <Lozenge className="cs-tag">Finding</Lozenge>
-              <p className="cs-step-title">The buyer side</p>
-              <p className="cs-b2">
-                61% prefer a rep-free experience overall, yet still want a rep’s input when
-                checking that a product suits their company.
-              </p>
-              <p className="cs-b3 cs-source">Source: Gartner sales survey, June 2025, 632 buyers</p>
+    <Live>
+      <ol id={listId} className="cs-plan-list">
+        {(all ? studies : studies.filter((row) => row.key)).map((study) => (
+          <li key={study.title} className="cs-plan-row">
+            <div className="cs-plan-top">
+              <h4 className="cs-card-label">
+                {study.key ? <Star /> : null} {study.title}
+              </h4>
+              <p className="cs-b3 cs-source cs-plan-when">{study.when}</p>
             </div>
-            <div className="cs-finding-side is-design">
-              <Lozenge appearance="success" className="cs-tag">What the design does</Lozenge>
-              <p className="cs-h4">
-                A sales rep is one tap away on every order, and decides any part the rules
-                can’t confirm.
+            <p className="cs-b3">{study.decides}</p>
+            <p className="cs-b3 cs-source">
+              <strong>Go or stop:</strong> {study.gate}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <ShowAll open={all} label="Show all 6 studies" controls={listId} onToggle={() => setAll((open) => !open)} />
+    </Live>
+  )
+}
+
+function Measures() {
+  const [all, setAll] = useState(false)
+  const listId = `${useId()}-measures`
+  return (
+    <Live>
+      <ul id={listId} className="cs-plan-list">
+        <li className="cs-plan-row is-star">
+          <Lozenge appearance="success" className="cs-tag">North star</Lozenge>
+          <p className="cs-h4">Faster urgent orders, with no rise in wrong parts.</p>
+        </li>
+        {(all ? measures : measures.slice(0, 3)).map((measure) => (
+          <li key={measure.title} className="cs-plan-row">
+            <h4 className="cs-card-label">{measure.title}</h4>
+            {measure.pass ? (
+              <p className="cs-pass">
+                <span className="cs-source">Pass mark</span> {measure.pass}
               </p>
-            </div>
-          </div>
-          <div className="cs-notes">
-            <p className="cs-small cs-note-text">
-              As reported by the source. I haven’t re-run the study, and it may not apply to
-              every merchant. Checked 22 Oct 2026.
-            </p>
-            <p className="cs-callout">
-              No formal interviews yet. 3 informal calls to workshop managers in Mohali, India,
-              found some still order parts from a mobile, mostly by calling. That’s a different
-              market, so 5 calls in week 1 and the visits check it in the pilot market, the
-              Netherlands. Everything else here is published research or a labelled assumption.
-            </p>
-          </div>
-        </div>
-      </section>
+            ) : null}
+            <p className="cs-b3 cs-source">{measure.note}</p>
+          </li>
+        ))}
+      </ul>
+      <ShowAll open={all} label="Show all 14 measures" controls={listId} onToggle={() => setAll((open) => !open)} />
+    </Live>
+  )
+}
 
-      <section className="cs-block" aria-labelledby={`${id}-assume`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-assume`} className="cs-h2">
-            What I still assume
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            Not yet tested in the pilot market. Confidence is my reading of the evidence so far.
-          </p>
-        </div>
-        <div className="cs-block-body">
-          <p className="cs-small">
-            <Star /> Most important. If wrong, the design changes, so these get checked first.
-          </p>
-          <div className="cs-table-card">
-            <table id={betsId} className="cs-table">
-              <caption className="visually-hidden">What I still assume</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Assumption</th>
-                  <th scope="col">Confidence</th>
-                  <th scope="col">Tested by</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shownBets.map((row) => (
-                  <tr key={row.text}>
-                    <th scope="row">
-                      {row.key ? <Star /> : null} {row.text}
-                    </th>
-                    <td>
-                      <Lozenge appearance={lozengeForTone[row.confidence.toLowerCase()]} className="cs-confidence">
-                        {row.confidence}
-                      </Lozenge>
-                    </td>
-                    <td>{row.test}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ShowAll
-            open={allBets}
-            label="Show all 14 assumptions"
-            controls={betsId}
-            onToggle={() => setAllBets((open) => !open)}
-          />
-        </div>
-      </section>
+const ID = 'cs-research'
 
-      <section className="cs-block" aria-labelledby={`${id}-first`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-first`} className="cs-h2">
-            What we test first
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            The threshold replay. It uses past orders rather than participants, so recruiting
-            can’t delay it. Saga already reads those orders from each merchant’s ERP, which
-            turns the design’s key assumption into each merchant’s own evidence.
-          </p>
-        </div>
-        <FirstTest />
-      </section>
-
-      <div id={plansId} className="cs-plans">
-        <section className="cs-block" aria-labelledby={`${id}-before`}>
-          <div className="cs-block-head">
-            <h3 id={`${id}-before`} className="cs-h2">
-              Before launch
-            </h3>
-            <p className="cs-b1">
-              The first 12 weeks: what each study decides and what stops it. A star marks the 3
-              testing the most important bets.
-            </p>
-          </div>
-          <ol className="cs-plan-list">
-            {shownStudies.map((study) => (
-              <li key={study.title} className="cs-plan-row">
-                <div className="cs-plan-top">
-                  <h4 className="cs-card-label">
-                    {study.key ? <Star /> : null} {study.title}
-                  </h4>
-                  <p className="cs-b3 cs-source cs-plan-when">{study.when}</p>
-                </div>
-                <p className="cs-b3">{study.decides}</p>
-                <p className="cs-b3 cs-source">
-                  <strong>Go or stop:</strong> {study.gate}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="cs-block" aria-labelledby={`${id}-after`}>
-          <div className="cs-block-head">
-            <h3 id={`${id}-after`} className="cs-h2">
-              After launch
-            </h3>
-            <p className="cs-b1">
-              What the pilot measures. It passes only if the pass marks hold after 300 agent
-              orders and their return window.
-            </p>
-          </div>
-          <ul className="cs-plan-list">
-            <li className="cs-plan-row is-star">
-              <Lozenge appearance="success" className="cs-tag">North star</Lozenge>
-              <p className="cs-h4">Faster urgent orders, with no rise in wrong parts.</p>
-            </li>
-            {shownMeasures.map((measure) => (
-              <li key={measure.title} className="cs-plan-row">
-                <h4 className="cs-card-label">{measure.title}</h4>
-                {measure.pass ? (
-                  <p className="cs-pass">
-                    <span className="cs-source">Pass mark</span> {measure.pass}
-                  </p>
-                ) : null}
-                <p className="cs-b3 cs-source">{measure.note}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-      <ShowAll
-        open={allPlans}
-        label="Show all 6 studies and 14 measures"
-        controls={plansId}
-        onToggle={() => setAllPlans((open) => !open)}
-      />
-      <DecisionNote decision="Voice ships from day one, refined in a real workshop." assumption>
-        <p className="cs-b2">
-          Urgent orders often come with busy hands and no screen. Bays are loud, so calls get
-          tested and tuned there. If one speech service fails, we try another, with voice notes
-          as the backup. The test shapes how calls work, not whether they exist.
-        </p>
-      </DecisionNote>
-      <p className="cs-small cs-note-text">
-        AI drafts the synthesis. A researcher checks every quote against the recording before it
-        counts as a finding.
-      </p>
+/** limits-16: the 3 most important bets beside the ring; the old page's switch shows all 14. */
+function Bets() {
+  const [all, setAll] = useState(false)
+  const listId = `${useId()}-bets`
+  return (
+    <div id={listId} className="cs4-stack">
+      <LimitsV16 p={P}
+        ring={{ icon: 'star', title: 'Most important', label: 'If wrong, the design changes, so these get checked first.', value: assumptions.filter((a) => a.key).length, of: assumptions.length, rest: 'Others' }}
+        rows={(all ? assumptions : assumptions.filter((a) => a.key)).map((a) => ({ icon: a.key ? 'star' : 'doc', title: a.text, text: `Tested by: ${a.test}`, pill: { icon: CONF[a.confidence].icon, text: a.confidence, ac: CONF[a.confidence].ac } }))} />
+      <ShowAll open={all} label="Show all 14 assumptions" controls={listId} onToggle={() => setAll((open) => !open)} />
     </div>
   )
+}
+const P = 'saga'
+const CONF: Record<Confidence, { icon: string; ac?: boolean }> = { High: { icon: 'up', ac: true }, Medium: { icon: 'minus' }, Low: { icon: 'down' } }
+
+export const research: Section = {
+  id: ID,
+  label: '02 Research',
+  title: 'The evidence so far, and what’s left to test.',
+  lead: 'What the evidence shows, which bets remain, and how the 3 biggest get tested before any agent orders alone.',
+  blocks: [
+    blk('What I know', 'search', 'From published research, on the buyer side only so far. Everything else is still a bet, listed below.',
+      <ProblemV15 p={P} doesLabel="What the design does" cards={[{
+        icon: 'users', value: '61', unit: '%', chart: { bar: 61 },
+        text: 'prefer a rep-free experience overall, yet still want a rep’s input when checking that a product suits their company.',
+        does: 'A sales rep is one tap away on every order, and decides any part the rules can’t confirm.',
+        src: 'Source: Gartner sales survey, June 2025, 632 buyers',
+      }]} />,
+      <Note label="Finding" icon="info">
+        <p className="a-small">As reported by the source. I haven’t re-run the study, and it may not apply to every merchant. Checked 22 Oct 2026.</p>
+        <p className="a-small">
+          No formal interviews yet. 3 informal calls to workshop managers in Mohali, India, found some still order parts from a mobile, mostly by calling. That’s a different
+          market, so 5 calls in week 1 and the visits check it in the pilot market, the Netherlands. Everything else here is published research or a labelled assumption.
+        </p>
+      </Note>),
+    blk('What I still assume', 'list', 'Not yet tested in the pilot market. Confidence is my reading of the evidence so far.', <Bets />),
+    blk('What we test first', 'test', 'The threshold replay. It uses past orders rather than participants, so recruiting can’t delay it. Saga already reads those orders from each merchant’s ERP, which turns the design’s key assumption into each merchant’s own evidence.',
+      <Live><FirstTest /></Live>),
+    blk('Before launch', 'calendar', 'The first 12 weeks: what each study decides and what stops it. A star marks the 3 testing the most important bets.', <Studies />),
+    blk('After launch', 'chart', 'What the pilot measures. It passes only if the pass marks hold after 300 agent orders and their return window.', <Measures />),
+    blk('', '', '',
+      <Note label="Why I decided this" tag="Assumption" title="Voice ships from day one, refined in a real workshop.">
+        <p className="a-small">
+          Urgent orders often come with busy hands and no screen. Bays are loud, so calls get tested and tuned there. If one speech service fails, we try another, with voice
+          notes as the backup. The test shapes how calls work, not whether they exist.
+        </p>
+      </Note>,
+      <Note>
+        <p className="a-small">AI drafts the synthesis. A researcher checks every quote against the recording before it counts as a finding.</p>
+      </Note>),
+  ],
 }

@@ -360,7 +360,7 @@ export const landingCards = {
     label: 'Agent Control Room',
     summary: 'From a failed AI agent run to an approved fix',
     href: '/case-study-18',
-    badges: ['Concept', 'AI agents', 'Run trace', 'Review queue', 'Design system', 'Coded prototype'],
+    badges: ['Client project', 'AI agents', 'Run trace', 'Review queue', 'Design system', 'Coded prototype'],
     surfacePadding: 14,
     showcaseTone: 'light',
     imageSrc: '/project-assets/agent-control-room.webp',
@@ -373,7 +373,7 @@ export const landingCards = {
     label: 'Clinic Copilot',
     summary: 'AI intake for clinics: faxed referral to booked patient',
     href: '/case-study-19',
-    badges: ['Concept', 'Healthcare', 'AI intake', 'Human check', 'Accessible', 'Coded prototype'],
+    badges: ['Client project', 'Healthcare', 'AI intake', 'Human check', 'Accessible', 'Coded prototype'],
     surfacePadding: 14,
     showcaseTone: 'light',
     imageSrc: '/project-assets/clinic-copilot.webp',
@@ -386,11 +386,37 @@ export const landingCards = {
     label: 'Keel',
     summary: 'A money and compliance hub for a small manufacturer',
     href: '/case-study-20',
-    badges: ['Concept', 'Fintech', 'Four banks', 'One verification', 'Payment checks', 'Coded prototype'],
+    badges: ['Client project', 'Fintech', 'Four banks', 'One verification', 'Payment checks', 'Coded prototype'],
     surfacePadding: 14,
     showcaseTone: 'light',
     imageSrc: '/project-assets/keel.webp',
     imageAlt: 'Keel home screen: total cash across four accounts and what needs you.',
+    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
+    imageRadius: '22px 0 0 0',
+  },
+  lilt: {
+    id: 'lilt',
+    label: 'Lilt',
+    summary: 'A two-minute daily speaking coach with a calm AI orb',
+    href: '/case-study-21',
+    badges: ['Client project', 'Consumer mobile', 'Voice practice', 'Streaks', 'Blender 3D', 'Coded prototype'],
+    surfacePadding: 14,
+    showcaseTone: 'light',
+    imageSrc: '/project-assets/lilt.webp',
+    imageAlt: 'Lilt Today screen: the week of practice and one daily warm-up card.',
+    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
+    imageRadius: '22px 0 0 0',
+  },
+  veer: {
+    id: 'veer',
+    label: 'Veer',
+    summary: 'One EV app for a household’s car and scooter, with chargers that work',
+    href: '/case-study-22',
+    badges: ['Client project', 'Consumer mobile', 'Electric vehicles', 'Charger trust', 'Trip check', 'Coded prototype'],
+    surfacePadding: 14,
+    showcaseTone: 'light',
+    imageSrc: '/project-assets/veer.webp',
+    imageAlt: 'Veer Overview: range today split by trips, and a verdict that the car is good for today.',
     imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
     imageRadius: '22px 0 0 0',
   },
@@ -421,6 +447,8 @@ export type ProjectCardKey =
   | 'agentControlRoom'
   | 'clinicCopilot'
   | 'keel'
+  | 'lilt'
+  | 'veer'
 
 export const allProjectsContent: {
   title: string
@@ -435,11 +463,10 @@ export const allProjectsContent: {
     {
       label: 'Product Design / UI UX',
       filters: [
-        { label: 'Website', projects: ['titleColumnTop'] },
         { label: 'E-Comm', projects: ['agenticAi'] },
-        { label: 'SaaS', projects: ['titleColumnMiddle', 'titleColumnBottom', 'keel'] },
+        { label: 'SaaS', projects: ['titleColumnBottom', 'keel'] },
         { label: 'AI', projects: ['agenticAi', 'quikAssistant', 'agentControlRoom', 'clinicCopilot'] },
-        { label: 'Concepts', projects: ['agentControlRoom', 'clinicCopilot', 'keel'] },
+        { label: 'Client projects', projects: ['agentControlRoom', 'clinicCopilot', 'keel', 'lilt', 'veer'] },
       ],
     },
     { label: 'Power Apps', filters: [

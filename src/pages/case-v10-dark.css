@@ -1,0 +1,21 @@
+/* Dark mode for the v10 case studies (17 Dec). The atoms read tokens, so dark is a token swap plus the few
+   hand-written whites in case-v10.css. Palette values are picked on taste round 16. */
+html[data-theme="dark"] .vx {
+  --page: #0E0F12; --card: #17181C; --card-rgb: 23 24 28; --tile: #1F2025; --tile-2: #26272D; --line: rgb(255 255 255 / 8%);
+  --ink: #F2F3F5; --ink-2: #B4B7BE; --ink-3: #8E9199;
+  --ac-soft: color-mix(in srgb, var(--ac) 20%, #17181C); --ac-ink: color-mix(in srgb, var(--ac) 62%, #fff);
+  --mint: #16302A; --lilac: #2A2540; --blush: #3A2327; --sky: #1C2A40; --butter: #3A3220; --peach: #3A2A1E;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 6%), 0 8px 24px -12px rgb(0 0 0 / 60%);
+  --shadow-lift: 0 0 0 1px rgb(255 255 255 / 7%), 0 20px 40px -20px rgb(0 0 0 / 70%);
+  color-scheme: dark;
+}
+html[data-theme="dark"] .vx .a-glass { border-color: rgb(255 255 255 / 8%); }
+html[data-theme="dark"] .vx .a-mark i { background: rgb(0 0 0 / 40%); }
+html[data-theme="dark"] .vx :is(.cs4-live, .cs4-hero, .px-map .px-pain td) { background: var(--card); }
+html[data-theme="dark"] .vx[data-p=lilt] .f05-crop img + img { border-left-color: var(--card); }
+/* chapter list: the current row was tinted toward white */
+html[data-theme="dark"] .v10-page .is-current .cs-toc-row { background: color-mix(in srgb, var(--cs-next) 22%, #17181C); }
+html[data-theme="dark"] .v10-page .is-current .cs-toc-name { color: color-mix(in srgb, var(--cs-next) 45%, #fff); }
+html[data-theme="dark"] .v10-page .is-read .cs-toc-number { background: color-mix(in srgb, var(--cs-next) 24%, #17181C); color: color-mix(in srgb, var(--cs-next) 45%, #fff); }
+html[data-theme="dark"] .v10-page .v10-ring circle { stroke: color-mix(in srgb, var(--cs-next) 30%, #17181C); }
+html[data-theme="dark"] .vx .a-win > .bar { background: var(--tile); }

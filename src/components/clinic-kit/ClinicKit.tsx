@@ -198,36 +198,40 @@ export function MiniDesk() {
   const [phone, setPhone] = useState('')
   const [member, setMember] = useState('')
   const [sent, setSent] = useState(false)
-  const [filter, setFilter] = useState<'todo' | 'sent'>('todo')
   const ready = !!(phone && member)
-  const reset = () => { setPhone(''); setMember(''); setSent(false); setFilter('todo') }
-  const pick = (label: string, opts: string[], v: string, set: (s: string) => void, q: string) => (
-    <div className={`cl-md-check ${v ? 'is-done' : ''}`}>
-      <p><Ico n={v ? 'circle-check' : 'circle-alert'} />{v ? `${label}: ${v}` : q}</p>
-      {!v ? <div role="radiogroup" aria-label={label}>{opts.map((o) => <button key={o} type="button" role="radio" aria-checked={false} onClick={() => set(o)} disabled={sent}>{o}</button>)}</div> : null}
-    </div>
+  const reset = () => { setPhone(''); setMember(''); setSent(false) }
+  // Review 16 Dec (twice): the field is shown as the fax shows it, the smudged digit is a slot, and the two readings are
+  // the only buttons beside it, so "fill the smudge" reads at a glance. Filters dropped: they added a step nobody needed here.
+  const left = 2 - +!!phone - +!!member
+  const slot = (k: 'Phone' | 'Member ID', [pre, post]: [string, string], opts: string[], v: string, set: (s: string) => void) => (
+    <li className={`cl-md-check ${v ? 'is-done' : ''}`}>
+      <span className="cl-md-k">{k}</span>
+      <div className="cl-md-l">
+        <p className="cl-md-fax" aria-label={`${k}: ${pre}${v || 'smudged digit'}${post}`}>
+          {pre}<span className="cl-md-slot">{v || '?'}</span>{post}
+        </p>
+        <small>{v ? 'Checked by a person' : FAX.find((x) => x.k === k)!.ask}</small>
+      </div>
+      {v && !sent ? <button type="button" className="cl-md-ch" onClick={() => set('')}>Change</button>
+        : v ? <span className="cl-md-ok"><Ico n="check" /></span>
+        : <div role="radiogroup" aria-label={`${k}, smudged digit`}>{opts.map((o) => <button key={o} type="button" role="radio" aria-checked={false} onClick={() => set(o)}>{o}</button>)}</div>}
+    </li>
   )
   return (
-    <figure className="cl cl-desk">
-      <div className="cl-desk-list">
-        <div className="cl-chips" role="group" aria-label="Filter">
-          <button type="button" aria-pressed={filter === 'todo'} onClick={() => setFilter('todo')}>To do <em>{sent ? 0 : 1}</em></button>
-          <button type="button" aria-pressed={filter === 'sent'} onClick={() => setFilter('sent')}>Link sent <em>{sent ? 1 : 0}</em></button>
-        </div>
-        {(filter === 'todo') !== sent ? (
-          <div className="cl-desk-row">
-            <span className="cl-av">DR</span><span><b>Daniel Reyes</b><small>Knee physio · Dr. Ana Liu</small></span>
-            <span className={`cl-pill ${sent ? 'run' : 'rev'}`}><Ico n={sent ? 'send' : 'circle-alert'} />{sent ? 'Link sent' : ready ? 'Ready' : `${2 - +!!phone - +!!member} checks`}</span>
-          </div>
-        ) : <p className="cl-desk-empty">Nothing here. Try the other filter.</p>}
+    <figure className="cl cl-desk one">
+      <div className="cl-desk-row">
+        <span className="cl-av">DR</span><span><b>Daniel Reyes</b><small>Knee physio · Dr. Ana Liu</small></span>
+        <span className={`cl-pill ${sent ? 'run' : 'rev'}`}><Ico n={sent ? 'send' : 'circle-alert'} />{sent ? 'Link sent' : ready ? 'Ready' : `${left} ${left === 1 ? 'check' : 'checks'}`}</span>
       </div>
-      <div className="cl-desk-form">
-        {pick('Phone', ['…2290', '…2296'], phone, setPhone, 'Last digit of the phone: 0 or 6?')}
-        {pick('Member ID', ['448-21-907', '443-21-907'], member, setMember, 'Third digit of the member ID: 8 or 3?')}
-        <button type="button" className={`cl-send ${sent ? 'is-sent' : ''}`} disabled={!ready || sent} onClick={() => { setSent(true); setFilter('sent') }}>
+      <ol className="cl-desk-form">
+        {slot('Phone', ['(555) 014-229', ''], ['0', '6'], phone, setPhone)}
+        {slot('Member ID', ['BCX 44', '-21-907'], ['8', '3'], member, setMember)}
+      </ol>
+      <div className="cl-md-go">
+        <button type="button" className={`cl-send ${sent ? 'is-sent' : ''}`} disabled={!ready || sent} onClick={() => setSent(true)}>
           <Ico n={sent ? 'check' : ready ? 'send' : 'lock'} />{sent ? 'Booking link sent' : 'Send booking link'}
         </button>
-        <button type="button" className="cl-reset" onClick={reset}>Start again</button>
+        {sent ? <button type="button" className="cl-reset" onClick={reset}>Start again</button> : null}
       </div>
     </figure>
   )

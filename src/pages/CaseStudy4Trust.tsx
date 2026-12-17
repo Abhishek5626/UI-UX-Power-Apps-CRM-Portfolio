@@ -1,4 +1,5 @@
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
+import { Live, Note, blk } from './caseStudyParts.tsx'
+import type { Section } from './ConceptStudy.tsx'
 import { useId, useState, type CSSProperties } from 'react'
 import { ThresholdFlow } from './ThresholdFlow.tsx'
 import { AgentLimitsFrame, DecidesFrame, SafeguardsFrame } from './CaseStudyFigmaFrames.tsx'
@@ -128,97 +129,22 @@ function ThresholdDial() {
   )
 }
 
-export function CaseStudy4Trust({ id }: { id: string }) {
-  return (
-    <div id={id} className="cs-chapter">
-      <section className="cs-block" aria-labelledby={`${id}-title`}>
-        <div className="cs-block-head">
-          <span className="cs-chapter-label"><ShippedBadge>04 Trust</ShippedBadge></span>
-          <h2 id={`${id}-title`} className="cs-h1">
-            When an agent can act on its own.
-          </h2>
-          <p className="cs-b1 cs-block-summary">
-            Each part gets a fit score out of 100. At or above the merchant’s threshold, the agent
-            orders alone. From 70 up to it, the agent asks the buyer to confirm. Below 70, or on a
-            hard rule, a sales rep decides.
-          </p>
-        </div>
-      </section>
-
-      <section className="cs-block" aria-labelledby={`${id}-work`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-work`} className="cs-h2">
-            Threshold at work
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            5 orders meet 3 checks, and the fulfilment agent writes the one that passes. Each of the
-            others stops where a rule says so.
-          </p>
-        </div>
-        <div className="cs-block-body">
-          <ThresholdFlow />
-          <div className="cs-notes">
-            <p className="cs-h4">
-              Only an order passing every check gets ordered alone. Every other order stops, asks or
-              hands over, and says why.
-            </p>
-            <p className="cs-small cs-note-text">
-              Example orders from the prototype’s mock ERP. The checks follow the engine’s own rules
-              and order.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="cs-block" aria-labelledby={`${id}-limits`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-limits`} className="cs-h2">
-            Each agent’s limits
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            The same 6 words for every agent, so their limits compare at a glance.
-          </p>
-        </div>
-        <div className="cs-block-body">
-          <div className="fg-scroll" tabIndex={0} role="region" aria-label="Each agent’s limits">
-            <AgentLimitsFrame />
-          </div>
-          <p className="cs-h4">
-            A person can undo or overrule every agent. No agent approves a spend, changes a rule or
-            decides on a safety part.
-          </p>
-        </div>
-      </section>
-
-      <section className="cs-block" aria-labelledby={`${id}-try`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-try`} className="cs-h2">
-            Try the threshold
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            Fit scores stay fixed, and only the threshold moves. Take it past 90 and the water pump
-            goes from ordered to asked.
-          </p>
-        </div>
-        <div className="cs-try">
-          <ThresholdDial />
-          <DecidesFrame />
-        </div>
-      </section>
-
-      <section className="cs-block" aria-labelledby={`${id}-holds`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-holds`} className="cs-h2">
-            What always holds
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            Whatever fails, a person takes over, and both sides keep control.
-          </p>
-        </div>
-        <div className="cs-block-body">
-          <SafeguardsFrame />
-        </div>
-      </section>
-    </div>
-  )
+export const trust: Section = {
+  id: 'cs-trust',
+  label: '04 Trust',
+  title: 'When an agent can act on its own.',
+  lead: 'Each part gets a fit score out of 100. At or above the merchant’s threshold, the agent orders alone. From 70 up to it, the agent asks the buyer to confirm. Below 70, or on a hard rule, a sales rep decides.',
+  blocks: [
+    blk('Threshold at work', 'filter', '5 orders meet 3 checks, and the fulfilment agent writes the one that passes. Each of the others stops where a rule says so.',
+      <Live><ThresholdFlow /></Live>,
+      <Note title="Only an order passing every check gets ordered alone. Every other order stops, asks or hands over, and says why.">
+        <p className="a-small">Example orders from the prototype’s mock ERP. The checks follow the engine’s own rules and order.</p>
+      </Note>),
+    blk('Each agent’s limits', 'shield', 'The same 6 words for every agent, so their limits compare at a glance.',
+      <Live scroll="Each agent’s limits"><AgentLimitsFrame /></Live>,
+      <Note title="A person can undo or overrule every agent. No agent approves a spend, changes a rule or decides on a safety part." />),
+    blk('Try the threshold', 'sliders', 'Fit scores stay fixed, and only the threshold moves. Take it past 90 and the water pump goes from ordered to asked.',
+      <Live><div className="cs-try"><ThresholdDial /><DecidesFrame /></div></Live>),
+    blk('What always holds', 'lock', 'Whatever fails, a person takes over, and both sides keep control.', <SafeguardsFrame />),
+  ],
 }

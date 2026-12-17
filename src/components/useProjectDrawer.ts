@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export const projectOrder = [
+const allProjects = [
   'case-study-1',
   'case-study-2',
   'case-study-3',
@@ -21,9 +21,15 @@ export const projectOrder = [
   'case-study-18',
   'case-study-19',
   'case-study-20',
+  'case-study-21',
+  'case-study-22',
 ] as const
 
-export type ProjectId = (typeof projectOrder)[number]
+export type ProjectId = (typeof allProjects)[number]
+
+/** Archived 17 Dec (PAUx Academy, PAUX LMS): the code stays, but no link, arrow or URL opens them. */
+const archived: readonly ProjectId[] = ['case-study-1', 'case-study-2']
+export const projectOrder = allProjects.filter((id) => !archived.includes(id))
 
 export const projectTitles: Record<ProjectId, string> = {
   'case-study-1': 'PAUx Academy',
@@ -46,6 +52,8 @@ export const projectTitles: Record<ProjectId, string> = {
   'case-study-18': 'Agent Control Room',
   'case-study-19': 'Clinic Copilot',
   'case-study-20': 'Keel',
+  'case-study-21': 'Lilt',
+  'case-study-22': 'Veer',
 }
 
 type DrawerHistoryState = {

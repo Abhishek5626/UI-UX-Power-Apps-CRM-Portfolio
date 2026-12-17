@@ -1,4 +1,5 @@
-import { ShippedBadge } from '../components/ShippedBadge.tsx'
+import { Live, Note, blk } from './caseStudyParts.tsx'
+import type { Section } from './ConceptStudy.tsx'
 import { OrderPath } from './OrderPath.tsx'
 import { ChannelsFrame } from './CaseStudyFigmaFrames.tsx'
 import { JourneyBoard, type JourneyCard } from './JourneyBoard.tsx'
@@ -143,75 +144,23 @@ const merchantCards: JourneyCard[] = [
   },
 ]
 
-export function CaseStudy4Journeys({ id }: { id: string }) {
-  return (
-    <div id={id} className="cs-chapter">
-      <section className="cs-block" aria-labelledby={`${id}-title`}>
-        <div className="cs-block-head">
-          <span className="cs-chapter-label"><ShippedBadge>05 Journeys</ShippedBadge></span>
-          <h2 id={`${id}-title`} className="cs-h1">
-            Two journeys, one order.
-          </h2>
-          <p className="cs-b1 cs-block-summary">
-            The buyer’s side and the merchant’s side of the same urgent order. Where the agent
-            stops, a sales rep picks it up with the whole case in hand.
-          </p>
-        </div>
-      </section>
+const ID = 'cs-journeys'
 
-      <section className="cs-block" aria-labelledby={`${id}-follow`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-follow`} className="cs-h2">
-            Follow the order
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            The Golf in bay 2 is waiting on the lift for a water pump. Choose any step. At B4 the
-            order splits: the pump clears the threshold, and the belt kit stops.
-          </p>
-        </div>
-        <div className="cs-block-body">
-          <OrderPath
-            steps={orderPath}
-            control={control}
-            summary="Inside the threshold, the agent orders alone. On a stop, a sales rep decides, and the approver signs off anything over the limit."
-          />
-          <p className="cs-small cs-note-text">
-            Based on the prototype’s missing-fit-data path, using its mock ERP data.
-          </p>
-        </div>
-      </section>
-
-      <section className="cs-block" aria-labelledby={`${id}-steps`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-steps`} className="cs-h2">
-            Step by step
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            Both sides in full. Each card notes the study testing it, and links to the other side
-            of any handover.
-          </p>
-        </div>
-        <JourneyBoard buyer={buyerCards} merchant={merchantCards} id={id} />
-      </section>
-
-      <section className="cs-block" aria-labelledby={`${id}-channels`}>
-        <div className="cs-block-head">
-          <h3 id={`${id}-channels`} className="cs-h2">
-            Channel map
-          </h3>
-          <p className="cs-b1 cs-block-summary">
-            Who uses each channel, and for what. Every order lands in the webshop, wherever it
-            started.
-          </p>
-        </div>
-        <div className="cs-block-body">
-          <ChannelsFrame />
-          <p className="cs-small cs-note-text">
-            The same two journeys work for a food wholesaler. Only the trade data changes, with
-            allergens and pack sizes replacing car fit.
-          </p>
-        </div>
-      </section>
-    </div>
-  )
+export const journeys: Section = {
+  id: ID,
+  label: '05 Journeys',
+  title: 'Two journeys, one order.',
+  lead: 'The buyer’s side and the merchant’s side of the same urgent order. Where the agent stops, a sales rep picks it up with the whole case in hand.',
+  blocks: [
+    blk('Follow the order', 'route', 'The Golf in bay 2 is waiting on the lift for a water pump. Choose any step. At B4 the order splits: the pump clears the threshold, and the belt kit stops.',
+      <Live>
+        <OrderPath steps={orderPath} control={control} summary="Inside the threshold, the agent orders alone. On a stop, a sales rep decides, and the approver signs off anything over the limit." />
+      </Live>,
+      <Note><p className="a-small">Based on the prototype’s missing-fit-data path, using its mock ERP data.</p></Note>),
+    blk('Step by step', 'list', 'Both sides in full. Each card notes the study testing it, and links to the other side of any handover.',
+      <Live><JourneyBoard buyer={buyerCards} merchant={merchantCards} id={ID} /></Live>),
+    blk('Channel map', 'chat', 'Who uses each channel, and for what. Every order lands in the webshop, wherever it started.',
+      <ChannelsFrame />,
+      <Note><p className="a-small">The same two journeys work for a food wholesaler. Only the trade data changes, with allergens and pack sizes replacing car fit.</p></Note>),
+  ],
 }

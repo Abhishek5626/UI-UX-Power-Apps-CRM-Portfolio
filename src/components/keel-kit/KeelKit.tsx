@@ -5,7 +5,7 @@ import './keel-kit.css'
 /** Keel's case-study figures. Every screen is a real capture of portfolio-outreach/p3-prototype; boxes.json holds each
  *  data-wf part as % of its screen (tools/capture.mjs). Windows zoom with container units (cqw), so nothing is measured. */
 type Box = { n: number; x: number; y: number; w: number; h: number }
-const BOXES = boxes as unknown as Record<string, Box[]>
+export const BOXES = boxes as unknown as Record<string, Box[]>
 export const SIZE: Record<string, [number, number]> = { 'verify-5': [1440, 900], home: [1440, 1108], risk: [1440, 1340], send: [1440, 1108], debt: [1440, 1180], accounts: [1440, 1180] }
 const BASE = '/case-study-20'
 const css = (o: Record<string, string | number>) => o as CSSProperties
@@ -99,7 +99,7 @@ export function KeyFigures({ items }: { items: Figure[] }) {
 }
 
 /* ---------------------------------------------------------------- letter: eight things fold into one screen */
-const PILE: { t: string; s: string; i: string; at: [number, number, number]; warn?: boolean }[] = [
+export const PILE: { t: string; s: string; i: string; at: [number, number, number]; warn?: boolean }[] = [
   { t: 'Bank portal', s: 'Operating account', i: 'building-bank', at: [3, 6, -5] },
   { t: 'Bank portal', s: 'Tax reserve', i: 'building-bank', at: [35, 2, 3] },
   { t: 'Bank portal', s: 'Euro account', i: 'building-bank', at: [67, 9, -2] },
@@ -109,7 +109,7 @@ const PILE: { t: string; s: string; i: string; at: [number, number, number]; war
   { t: '“Our bank details changed”', s: 'Email from a supplier', i: 'mail', at: [14, 70, -2], warn: true },
   { t: 'Debt tracker', s: 'A spreadsheet from March', i: 'coins', at: [54, 72, 3] },
 ]
-const KEEL_ROWS: [string, string, string, boolean?][] = [
+export const KEEL_ROWS: [string, string, string, boolean?][] = [
   ['wallet', '$482,310.55', 'All four accounts, one balance'],
   ['shield-check', 'Verified once', 'Accepted by all three banks'],
   ['lock', 'Wire to Northline held', 'Bank details changed · call to confirm', true],
@@ -404,7 +404,7 @@ const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((
 const rgb = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)).join(' ')
 type Role = [name: string, v: string, use: string, on: string]
 /** Bento of colour roles; each tile's "Aa" chip is the colour that goes on it. */
-const TILES: Role[] = [
+export const TILES: Role[] = [
   ['Green', '#0B8752', 'The one action colour', '#FFFFFF'],
   ['Green soft', '#DDF4E8', 'Active states, good news', '#09683F'],
   ['Mint', '#BDF0D6', 'The bright tax card', '#0B2E24'],
@@ -417,12 +417,12 @@ const TILES: Role[] = [
   ['Card', '#F5F2EC', 'Warm cards and rows', '#0B2E24'],
   ['Card 2', '#ECE8E0', 'Lines and pressed rows', '#0B2E24'],
 ]
-const TYPE: [string, number, number, number, boolean?][] = [
+export const TYPE: [string, number, number, number, boolean?][] = [
   ['Display', 64, 70, 400], ['Balance', 44, 50, 400], ['Bright card', 30, 34, 400, true], ['Number', 32, 38, 400],
   ['Page title', 26, 34, 400], ['Card title', 20, 26, 500], ['Body', 14, 20, 400], ['Small', 12, 16, 400],
 ]
-const SHAPES: [string, number, string][] = [['Small', 10, 'Inputs, small buttons'], ['Medium', 12, 'Icon tiles'], ['Large', 16, 'Rows inside cards'], ['Card', 22, 'Every card'], ['Full', 999, 'Pills and chips']]
-const SPACE = [4, 6, 8, 10, 12, 16, 20]
+export const SHAPES: [string, number, string][] = [['Small', 10, 'Inputs, small buttons'], ['Medium', 12, 'Icon tiles'], ['Large', 16, 'Rows inside cards'], ['Card', 22, 'Every card'], ['Full', 999, 'Pills and chips']]
+export const SPACE = [4, 6, 8, 10, 12, 16, 20]
 const slug = (s: string) => s.toLowerCase().replace(/ /g, '-')
 
 export function Tokens() {

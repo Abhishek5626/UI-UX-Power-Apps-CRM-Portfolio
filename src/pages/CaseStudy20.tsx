@@ -1,11 +1,41 @@
+/*
+ * Variant map: round-10 kept variants (taste/rounds/round-10), as components in src/components/variants/.
+ * Picked to differ from Agent Control Room (CS18) and Clinic Copilot (CS19) wherever a kept variant fits the content.
+ *   Overview            · At a glance                       -> results-06     ResultsV06
+ *   Letter              · Priya's week, folded into one     -> problem-06     ProblemV06
+ *                       · How it is meant to feel           -> text only
+ *   Market review       · Reference, then the result        -> inspiration-09 InspirationV09 (one pair at a time, switch above)
+ *   Operating review    · The screens (one block)           -> screens-02     ScreensV02 (reused from ACR, screenshots instead of clips)
+ *                       · Verification                      -> timeline-04    TimelineV04 (reused from CC, a step per bar)
+ *   Notes               · Eight notes                       -> decisions-02   DecisionsV02 (reused from CC, pins from keel-boxes.json)
+ *   Risk management     · Try it on a real payment          -> PaymentRisk, live, in the variants' white card (SystemLive)
+ *                       · Risk factors (one block)          -> limits-08      LimitsV08
+ *   Appendix            · Colour and type (one block)       -> system-06      SystemV06
+ *   Outlook             · Targets                           -> results-01     ResultsV01
+ *                       · Demo                              -> timeline-11    TimelineV11
+ *                       · Challenges and compromises        -> limits-01      LimitsV01
+ *                       · What I would test next            -> limits-06      LimitsV06
+ *   Shell (v10 prop): opening-10, headings-05, prev/next cards, as CS18.
+ */
 import type { CSSProperties } from 'react'
 import { ConceptStudy, type Section } from './ConceptStudy.tsx'
-import { Changes, Cover, DemoPath, KeyFigures, Limits, Notes, PaymentRisk, Pile, References, RiskFactors, Screens, Targets, Tests, Tokens, Verification, type Change, type Note, type Ref, type RiskFactor, type Screen } from '../components/keel-kit/KeelKit.tsx'
+import { BOXES, KEEL_ROWS, PaymentRisk, PILE, SHAPES, SPACE, TILES, TYPE, type Note, type Ref, type RiskFactor, type Screen } from '../components/keel-kit/KeelKit.tsx'
+import { ResultsV01, ResultsV06 } from '../components/variants/Results.tsx'
+import { ProblemV06 } from '../components/variants/Problem.tsx'
+import { InspirationV09 } from '../components/variants/Inspiration.tsx'
+import { ScreensV02 } from '../components/variants/Screens.tsx'
+import { TimelineV04, TimelineV11 } from '../components/variants/Timeline.tsx'
+import { DecisionsV02, type Pin } from '../components/variants/Decisions.tsx'
+import { SystemLive, SystemV06 } from '../components/variants/System.tsx'
+import { LimitsV01, LimitsV06, LimitsV08 } from '../components/variants/Limits.tsx'
 
-/** Keel: a labelled concept, written up like the company's annual report (letter, market review, operating review,
- *  notes, risk management, statement of changes, appendix, outlook). Source: portfolio-outreach/p3-prototype. */
+/** Keel (LedgerPath): freelance client project under NDA, written up like the company's annual report (letter, market review,
+ *  operating review, notes, risk management, appendix, outlook). No review-round quotes. Source: portfolio-outreach/p3-prototype. */
 // shortcut: not deployed yet; this is the planned address, deploy before the page is published.
 const PROTOTYPE = 'https://keel-hub.vercel.app'
+const BASE = '/case-study-20'
+const P = 'keel'
+const AUTO = ['auto']
 
 const STEPS = ['Business type', 'Company details', 'Business address', 'Owners and directors', 'Your personal details', 'Photo of your ID', 'Connect your banks', 'How you use Keel', 'Review and submit', 'Sent to your banks']
 
@@ -50,26 +80,45 @@ const RISKS: RiskFactor[] = [
   { id: 'R4', risk: 'A forecast read as a promise', why: '“Debt-free by 2029” can sound certain.', guard: 'Forecast lines are dotted, and ideas need the owner’s OK to run.', screen: 'debt', n: 17 },
 ]
 
-const CHANGES: Change[] = [
-  { tag: 'Colour', icon: 'palette', phase: 'The look', before: 'r1', full: true, said: 'I don’t like the colour combination. It’s about money, the person should feel good using it. The current colours are muted and look sad.', did: 'A new look from fresh Mobbin references: a calmer, brighter green on warm cards.', screen: 'home', n: 0 },
-  { tag: 'White page', icon: 'layout', phase: 'The look', before: 'r2', full: true, said: 'The bg is white and the cards are coloured, I want it like that. The artefact looks AI generated and the gradient looks trashy.', did: 'White page with coloured cards, from Expensify. The 3D coins and the hero gradient were dropped.', screen: 'home', n: 2 },
-  { tag: 'Tabs', icon: 'tabs', phase: 'Structure', before: 'r3', said: 'Send, Transfer, Deposit are not being seen as sub-tabs, they are seen as buttons.', did: 'They moved above the cards on the left, where tabs belong, away from the primary-button spot.', screen: 'home', n: 5 },
-  { tag: 'Filters', icon: 'filter', phase: 'Structure', before: 'r4', said: 'Place the year switcher inside the card, and add some filters in the top right corner.', did: 'The range switcher moved into the chart card, and each card got a filter top right.', screen: 'home', n: 1 },
-  { tag: 'Wallet', icon: 'wallet', phase: 'Detail', before: 'r5', said: 'See Wise’s design, I want it to be exactly the same.', did: 'The accounts card was rebuilt as a wallet, with coloured cards peeking out of a pocket.', screen: 'home', n: 4 },
-  { tag: 'Gradient', icon: 'sparkles', phase: 'Detail', before: 'r6', said: 'I need badges like tabs with strokes, and a very nice looking gradient.', did: 'Tabs became outlined pills, and the tax card a soft mesh gradient.', screen: 'home', n: 3 },
-  { tag: 'Full flows', icon: 'route', phase: 'Full flows', before: 'r7', said: 'I need the full flow of the verification. The part below feels empty.', did: 'All nine verification steps were built, and Risk, Send, Debt and Transactions each got a lower section.', screen: 'risk', n: 9 },
-]
+const img = (name: string, alt: string) => ({ src: `${BASE}/${name}.webp`, alt })
+const boxOf = (screen: string, n: number) => BOXES[screen]?.find((b) => b.n === n)
+const TAB: Record<string, string> = { ...Object.fromEntries(SCREENS.map((x) => [x.key, x.tab])), 'verify-5': 'Verification' }
+const noteOf = (screen: string, n: number) => NOTES.find((x) => x.screen === screen && x.n === n)
+const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
+const KIT_ICON: Record<string, string> = { 'building-bank': 'bank', 'file-text': 'doc', mail: 'mail', coins: 'coins', wallet: 'wallet', 'shield-check': 'shield', lock: 'lock' }
 
+const REF_ICONS = ['inbox', 'chart', 'wallet', 'sun', 'route', 'bars', 'pie', 'list', 'send', 'shield', 'line', 'receipt']
+const PAIRS = REFS.map((r, k) => ({
+  app: r.app, icon: REF_ICONS[k], idea: r.idea, box: boxOf(r.screen, r.n),
+  ref: img(`refs/${r.img}`, `${r.app} reference screen, from Mobbin`),
+  result: img(r.screen, `What it became in Keel: ${r.idea}`),
+  became: noteOf(r.screen, r.n) ? `${TAB[r.screen]} · ${noteOf(r.screen, r.n)!.title}` : TAB[r.screen],
+}))
+
+const SCREEN_ICON: Record<string, string> = { home: 'wallet', risk: 'shield', send: 'send', debt: 'coins', accounts: 'receipt' }
+const STEP_ICONS = ['building', 'doc', 'pin', 'users', 'user', 'image', 'bank', 'sliders', 'checklist', 'send']
+
+// Pins for the notes: one per note, on the left edge of its part at mid-height, numbered per screen.
+const NOTE_ICON: Record<string, string> = { 'home-1': 'chart', 'home-2': 'inbox', 'home-3': 'sun', 'home-4': 'wallet', 'home-5': 'layout', 'risk-10': 'list', 'send-13': 'send', 'debt-17': 'line' }
+const NOTE_SCREENS = [...new Set(NOTES.map((x) => x.screen))].map((key) => ({
+  label: TAB[key], win: `Keel · ${TAB[key]}`, image: img(key, SCREENS.find((x) => x.key === key)!.alt),
+  pins: NOTES.filter((x) => x.screen === key).map((x, k): Pin => {
+    const b = boxOf(key, x.n)!, ref = REFS.find((r) => r.screen === key && r.n === x.n)
+    return { n: k + 1, x: b.x + 1.2, y: b.y + b.h / 2, icon: NOTE_ICON[`${key}-${x.n}`] ?? 'pin', title: x.title, text: x.text, from: `${x.from}, instead of ${lower(x.instead)}`,
+      ref: ref ? { src: `${BASE}/refs/${ref.img}.webp`, alt: `${ref.app} reference screen, from Mobbin` } : undefined }
+  }),
+}))
+
+const RISK_ICON: Record<string, string> = { R1: 'inbox', R2: 'lock', R3: 'checklist', R4: 'line' }
 const chapters = [
-  { name: 'Overview', detail: 'The year at a glance', id: 'kl-overview' },
+  { name: 'Overview', detail: 'Money in four places, one risky email', id: 'kl-overview' },
   { name: 'Letter from the designer', detail: 'Who Keel is for, and why', id: 'kl-letter' },
   { name: 'Market review', detail: 'Twelve references, and what each gave', id: 'kl-market' },
   { name: 'Operating review', detail: 'The screens, and the nine steps', id: 'kl-operating' },
   { name: 'Notes to the design', detail: 'Eight decisions, explained', id: 'kl-notes' },
   { name: 'Risk management', detail: 'A payment that reacts to its risk', id: 'kl-risk' },
-  { name: 'Statement of changes', detail: 'Seven rounds of review', id: 'kl-changes' },
   { name: 'Appendix', detail: 'Design tokens', id: 'kl-appendix' },
-  { name: 'Outlook', detail: 'Targets for a pilot', id: 'kl-outlook' },
+  { name: 'Outlook', detail: 'Targets and next tests', id: 'kl-outlook' },
 ]
 
 const sections: Section[] = [
@@ -77,10 +126,14 @@ const sections: Section[] = [
     id: 'kl-letter',
     label: 'Letter',
     title: 'To the people who run the money',
-    lead: 'Harbor Components makes parts and employs 24 people. Its finance team is one person, Priya Nair, who also does everything else.',
+    lead: 'Harbor Components makes parts and employs 24 people. Its finance team is one person, Priya Nair, who also does everything else. Her money sits in four accounts at three banks, each bank wants its own verification, and one email a week can send a payment to the wrong account.',
     blocks: [
-      { title: 'Priya’s week, folded into one screen', text: 'Four accounts at three banks, a verification form from each bank, a debt spreadsheet, and the riskiest email of the week: a supplier saying their bank details have changed. Keel answers all of it in one place, and holds money to a changed account until a person checks it.', ratios: ['auto'], figure: <Pile /> },
-      { title: 'How it is meant to feel', text: 'Quiet. A white page, warm cards, one bright card per screen for good news, and colour only where a decision is waiting. Every screen leads with one number, and every number has a sentence next to it.', ratios: [] },
+      { title: 'Priya’s week, folded into one screen', icon: 'layers', text: 'Four accounts at three banks, a verification form from each bank, a debt spreadsheet, and the riskiest email of the week: a supplier saying their bank details have changed. Keel answers all of it in one place, and holds money to a changed account until a person checks it.', ratios: AUTO, figure: (
+        <ProblemV06 p={P} win="Keel · Harbor Components"
+          pile={PILE.map((x) => ({ icon: KIT_ICON[x.i], title: x.t, small: x.s, warn: x.warn }))}
+          rows={KEEL_ROWS.map(([i, t, sm, w]) => ({ icon: KIT_ICON[i], title: t, small: sm, warn: w }))} />
+      ) },
+      { title: 'How it is meant to feel', icon: 'smile', text: 'Quiet. A white page, warm cards, one bright card per screen for good news, and colour only where a decision is waiting. Every screen leads with one number, and every number has a sentence next to it.', ratios: [] },
     ],
   },
   {
@@ -89,17 +142,24 @@ const sections: Section[] = [
     title: 'What I benchmarked, and what I kept',
     lead: 'Before designing each screen I laid Mobbin references out on a board in Figma and picked from it. Each pick gave Keel one idea, redrawn in Keel’s own type, colour and corners.',
     blocks: [
-      { title: 'Reference, then the result', text: 'Pick a reference to see the screen it came from beside the part of Keel it became.', ratios: ['auto'], figure: <References items={REFS} /> },
+      { title: 'Reference, then the result', icon: 'images', text: 'Pick a reference to see the screen it came from beside the part of Keel it became.', ratios: AUTO, figure: <InspirationV09 p={P} product="Keel" label="Twelve references" pairs={PAIRS} /> },
     ],
   },
   {
     id: 'kl-operating',
     label: 'Operating review',
     title: 'Five screens, one question each',
-    lead: 'Each screen answers one question Priya has. These are the real screens of the coded prototype: hover a screen to scroll it.',
+    lead: 'Each screen answers one question Priya has. These are the real screens of the coded prototype.',
     blocks: [
-      { title: 'The screens', text: 'Home, Risk review, Send, Debt and loans, and Transactions.', ratios: ['auto'], figure: <Screens items={SCREENS} /> },
-      { title: 'Verification, once for every bank', text: 'Nine short steps with a trail that shows what is done and what is left. Answers save as you go, and nothing reaches the banks until the last step. Step through it.', ratios: ['auto'], figure: <Verification steps={STEPS} /> },
+      // screens-02 carries the five screens, their questions and answers, so it is this block's only part.
+      { title: '', text: '', ratios: AUTO, figure: (
+        <ScreensV02 p={P} icon="window" title="The screens" small="Home, Risk review, Send, Debt and loans, and Transactions." win="Keel"
+          steps={SCREENS.map((x) => ({ icon: SCREEN_ICON[x.key], title: x.tab, text: x.q, caption: x.a, image: img(x.key, x.alt) }))} />
+      ) },
+      { title: 'Verification, once for every bank', icon: 'shield', text: 'Nine short steps with a trail that shows what is done and what is left. Answers save as you go, and nothing reaches the banks until the last step. Step through it.', ratios: AUTO, figure: (
+        <TimelineV04 p={P} win="Keel · Verification" when={(t) => `Step ${t}`}
+          moments={STEPS.map((t, j) => ({ t: String(j + 1), icon: STEP_ICONS[j], title: t, image: img(`verify-${j + 1}`, `Keel verification: ${t}`) }))} />
+      ) },
     ],
   },
   {
@@ -108,7 +168,7 @@ const sections: Section[] = [
     title: 'Notes to the design',
     lead: 'Like the notes to a set of accounts: each one explains a single line in the product, where it came from, and what it replaced.',
     blocks: [
-      { title: 'Eight notes', text: 'Pick a note and the screen flies to the part it explains.', ratios: ['auto'], figure: <Notes items={NOTES} /> },
+      { title: 'Eight notes', icon: 'note', text: 'Pick a screen, then a numbered part, to read the note that explains it.', ratios: AUTO, figure: <DecisionsV02 p={P} screens={NOTE_SCREENS} /> },
     ],
   },
   {
@@ -117,17 +177,13 @@ const sections: Section[] = [
     title: 'Holding a payment when bank details change',
     lead: 'Every payment gets a risk score from 0 to 5. The score decides what Keel does, and Priya always sees why.',
     blocks: [
-      { title: 'Try it on a real payment', text: 'Drag the score or pick a case. Low scores send as normal, middle scores send but ask Priya to look, and high scores hold the payment until someone checks.', ratios: ['auto'], figure: <PaymentRisk /> },
-      { title: 'Risk factors', text: 'Where the design itself could fail, and the part of Keel that guards against it.', ratios: ['auto'], figure: <RiskFactors items={RISKS} /> },
-    ],
-  },
-  {
-    id: 'kl-changes',
-    label: 'Changes',
-    title: 'Statement of changes',
-    lead: 'Every review round that changed the design: the feedback in the reviewer’s words, and the part of Keel it produced.',
-    blocks: [
-      { title: 'Seven rounds', text: 'From a muted first look to a white page with coloured cards, real tabs, a wallet and full flows.', ratios: ['auto'], figure: <Changes items={CHANGES} /> },
+      { title: 'Try it on a real payment', icon: 'sliders', text: 'Drag the score or pick a case. Low scores send as normal, middle scores send but ask Priya to look, and high scores hold the payment until someone checks.', ratios: AUTO, figure: <SystemLive p={P}><PaymentRisk /></SystemLive> },
+      // limits-08 carries the risk factors and their guards in its two headings, so it is this block's only part.
+      { title: '', text: '', ratios: AUTO, figure: (
+        <LimitsV08 p={P}
+          left={{ icon: 'alert', title: 'Risk factors', small: 'Where the design itself could fail', rows: RISKS.map((r) => ({ icon: RISK_ICON[r.id], label: `${r.id} · ${r.high ? 'High' : 'Medium'}`, title: r.risk, text: r.why })) }}
+          right={{ icon: 'shield', title: 'The guard in Keel', small: 'The part of Keel that guards against it', rows: RISKS.map((r) => ({ icon: 'shield', label: r.id, title: TAB[r.screen], text: r.guard })) }} />
+      ) },
     ],
   },
   {
@@ -135,11 +191,14 @@ const sections: Section[] = [
     label: 'Appendix',
     title: 'Design tokens',
     lead: 'The prototype reads every colour from one set of tokens. These are the same values, copied from its stylesheet.',
-    blocks: [
-      { title: 'Colour and type', text: 'Warm surfaces, deep green ink, one green for action and one amber for warnings. Geist for everything with a number in it; a serif only for words on the bright card.', ratios: ['auto'], figure: (
-        <Tokens />
-      ) },
-    ],
+    // system-06 carries the block's title and words in its own head, so it is the chapter's only block.
+    blocks: [{ title: '', text: '', ratios: AUTO, figure: (
+      <SystemV06 p={P} title="Colour and type"
+        small="Warm surfaces, deep green ink, one green for action and one amber for warnings. Geist for everything with a number in it; a serif only for words on the bright card."
+        colours={TILES.map(([name, hex, use]) => ({ name, hex, use }))}
+        type={TYPE.map(([name, size, line, weight, serif]) => ({ name, size, line, weight, family: serif ? 'Instrument Serif' : 'Geist', ac: serif }))}
+        shapes={SHAPES.map(([name, px, use]) => ({ name, px, use }))} space={SPACE} spaceNote="Spacing · gaps inside and between cards" />
+    ) }],
   },
 ]
 
@@ -147,18 +206,20 @@ export function CaseStudy20() {
   return (
     <ConceptStudy
       title="Keel"
-      summary="A money and compliance hub for a 24-person manufacturer: four bank accounts in one place, one verification for every bank, and a second look before money moves."
-      meta={['Product design concept', '2026, fintech']}
+      summary="A one-person finance team juggles four bank accounts, a verification form per bank, and emails saying a supplier’s bank details changed. Keel puts the money in one place, verifies the business once for every bank, and holds any payment to changed details until a person checks it."
+      meta={['Freelance client project, NDA', '2025–2026, fintech']}
       prototype={PROTOTYPE}
-      theme={{ '--q-metric': '#DDF4E8' } as CSSProperties}
-      hero={<Cover rows={[['Company', 'Harbor Components'], ['People', '24'], ['Bank accounts', '4 at 3 banks'], ['Status', 'Concept · live prototype']]} />}
-      role="Solo product designer on a self-initiated concept: references, flows, UI, the design tokens and the coded prototype with a guided tour. Tools: Mobbin, Figma, Claude Code and a capture script that measures the prototype for this case study."
+      theme={{ '--q-metric': '#DDF4E8', '--cs-next': '#0B8752', '--cs-next-hover': '#09683F' } as CSSProperties}
+      hero={<img className="cs-media ac-shot" src={`${BASE}/home.webp`} width={2000} height={1539} alt="Keel Home: total cash, what needs Priya today, the tax reserve and the accounts wallet" />}
+      role="Solo product designer on a freelance client project under NDA, with the visuals rebuilt for this portfolio: references, flows, UI, the design tokens and the coded prototype with a guided tour. Tools: Mobbin, Figma, Claude Code and a capture script that measures the prototype for this case study."
+      v10={{ p: P, heroLabel: 'Keel · Home', tools: [{ logo: 'figma', label: 'Figma' }, { label: 'Mobbin' }, { logo: 'claude', label: 'Claude Code' }],
+        icons: { glance: 'chart', targets: 'target', demo: 'play', compromises: 'alert', next: 'test' } }}
       glance={{ summary: 'The year in four figures.', bento: (
-        <KeyFigures items={[
-          { v: '6', k: 'screens in the prototype' },
-          { v: '9', k: 'steps to verify once, for every bank' },
-          { v: '8', k: 'design decisions, as notes' },
-          { v: '7', k: 'rounds of review' },
+        <ResultsV06 p={P} items={[
+          { icon: 'mobile', label: 'Screens in the prototype', value: '6' },
+          { icon: 'checklist', label: 'Steps to verify once, for every bank', value: '9' },
+          { icon: 'note', label: 'Design decisions, as notes', value: '8' },
+          { icon: 'shield', label: 'Design risks, each with a guard', value: String(RISKS.length) },
         ]} />
       ) }}
       chapters={chapters}
@@ -166,33 +227,40 @@ export function CaseStudy20() {
       outcome={{
         lead: 'Priya sees all her money in one number, verifies the business once, and no payment goes to changed bank details without a person checking.',
         targets: (
-          <Targets items={[
-            { v: 80, unit: '%', k: 'finish verification in one sitting', how: 'Time five owners from step 1 to submit, with no help.', icon: 'shield-check' },
-            { v: 100, unit: '%', k: 'of held payments decided before the 4 PM cut-off', how: 'Count held payments approved or rejected before cut-off.', icon: 'calendar-event' },
-            { v: 0, unit: '', k: 'payments sent to new bank details nobody checked', how: 'Plant changed details and see if any payment gets through.', icon: 'lock' },
-          ]} />
+          <ResultsV01 p={P} cta={{ href: PROTOTYPE, text: 'Try the live prototype' }}
+            main={{ icon: 'shield', title: 'Finish verification in one sitting', value: 80, unit: '%', howLabel: 'How we would check it', how: 'Time five owners from step 1 to submit, with no help.' }}
+            side={[
+              { icon: 'clock', label: 'Held payments decided before the 4 PM cut-off', value: '100', unit: '% · target', how: 'Count held payments approved or rejected before cut-off.', viz: 'bar' },
+              { icon: 'lock', label: 'Payments sent to new bank details nobody checked', value: '0', unit: 'target', how: 'Plant changed details and see if any payment gets through.', viz: 'ticks' },
+            ]} />
         ),
         demo: 'The prototype runs all six screens: open the paused wire from Home, check it on Risk review, step through all nine verification steps, and send a payment. A guided tour walks through it.',
         compromises: 'Three limits to keep in mind when reading this report.',
         figures: {
-          demo: <DemoPath steps={[
-            { screen: 'home', t: 'Open the paused wire' },
-            { screen: 'risk', t: 'Check it on Risk review' },
-            { screen: 'verify-5', t: 'Verify the company once' },
-            { screen: 'send', t: 'Send a payment' },
-          ]} />,
-          compromises: <Limits lead="A concept, built to be tested. Three things in it are not real yet." items={[
-            { icon: 'user', tag: 'Invented', t: 'No real company', p: 'Harbor Components, its people and every figure are invented for the demo.' },
-            { icon: 'alert-triangle', tag: 'Designed', t: 'Designed scores', p: 'The risk scores are designed values, not produced by a real model.' },
-            { icon: 'building-bank', tag: 'Simulated', t: 'No bank connections', p: 'Connecting banks and sending money are simulated.' },
-          ]} />,
-          next: <Tests items={[
-            ['Owners, not designers', 'Watch five small-business owners verify their company, and time each step.'],
-            ['A planted fake', 'Plant a changed-bank-details email and see whether owners follow the check steps.'],
-            ['Month-end from Home', 'Ask owners where last month’s money went, and see if Home answers it.'],
-          ]} />,
+          demo: (
+            <TimelineV11 p={P} cta={{ href: PROTOTYPE, text: 'Try the live prototype' }} cols={[
+              { icon: 'lock', label: 'Step 1', title: 'Open the paused wire', image: img('home', SCREENS[0].alt) },
+              { icon: 'shield', label: 'Step 2', title: 'Check it on Risk review', image: img('risk', SCREENS[1].alt) },
+              { icon: 'checklist', label: 'Step 3', title: 'Verify the company once', image: img('verify-5', `Keel verification: ${STEPS[4]}`) },
+              { icon: 'send', label: 'Step 4', title: 'Send a payment', image: img('send', SCREENS[2].alt) },
+            ]} />
+          ),
+          compromises: (
+            <LimitsV01 p={P} icon="alert" title="Read with care" small="The client stays private under NDA, so three things in this version are stand-ins." meterLabel="Stand-ins" rows={[
+              { icon: 'building', title: 'Client renamed', text: 'Harbor Components, its people and every figure stand in for the client under NDA.', pill: { icon: 'edit', text: 'NDA', tone: 'muted' } },
+              { icon: 'target', title: 'Designed scores', text: 'The risk scores are designed values, not produced by a real model.', pill: { icon: 'palette', text: 'Designed', tone: 'ac' } },
+              { icon: 'bank', title: 'No bank connections', text: 'Connecting banks and sending money are simulated.', pill: { icon: 'loop', text: 'Simulated', tone: 'warn' } },
+            ]} />
+          ),
+          next: (
+            <LimitsV06 p={P} last="A real business" tests={[
+              { icon: 'users', title: 'Owners, not designers', text: 'Watch five small-business owners verify their company, and time each step.' },
+              { icon: 'mail', title: 'A planted fake', text: 'Plant a changed-bank-details email and see whether owners follow the check steps.' },
+              { icon: 'home', title: 'Month-end from Home', text: 'Ask owners where last month’s money went, and see if Home answers it.' },
+            ]} />
+          ),
         },
-        next: 'Three tests, in order, before Keel goes near a real business.',
+        next: 'Three tests, in order, for the next round with the client.',
       }}
     />
   )

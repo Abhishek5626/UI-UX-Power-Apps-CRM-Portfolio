@@ -5,7 +5,16 @@
 */
 .text-cycle {
   display: inline-block;
-  overflow: clip;
+  /* Clip only the words stacked above and below. Sideways stays open, so a longer word is never cut
+     while the box springs to its width (and italic letters can lean past the edge). */
+  overflow-x: visible;
+  overflow-y: clip;
+  /* Soft top and bottom edge: any word still moving through the edge fades rather than being cut. */
+  /* The fade lives in 10px of extra room above and below (taken back by the negative margin),
+     so the resting word is never touched; only words sliding past the edge fade. */
+  padding-block: 10px;
+  margin-block: -10px;
+  mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
   vertical-align: top;
 }
 

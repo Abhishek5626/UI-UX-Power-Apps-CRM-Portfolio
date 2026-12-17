@@ -1,0 +1,26 @@
+/* v10 reading motion (see v10Motion.ts). Everything here is one-shot and state-driven. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A chapter tab opens with a short settle. */
+  .v10-page .cs-chapter { animation: v10-chapter 420ms cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes v10-chapter { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Blocks rise in once as they reach the reader; the cards inside follow a beat apart. */
+  .v10-page .v10-wait { opacity: 0; transform: translateY(16px); }
+  .v10-page .v10-wait.v10-in { opacity: 1; transform: none; transition: opacity 500ms ease, transform 650ms cubic-bezier(.2, .8, .2, 1); }
+  .v10-page .v10-wait .vx :is(.a-card, .a-panel, .a-glass) { opacity: 0; transform: translateY(10px) scale(.985); }
+  .v10-page .v10-wait.v10-in .vx :is(.a-card, .a-panel, .a-glass) { opacity: 1; transform: none;
+    transition: opacity 450ms ease var(--d, 0ms), transform 600ms cubic-bezier(.2, .8, .2, 1) var(--d, 0ms), box-shadow 200ms; }
+
+  /* Things you can press answer the finger: a small lift on hover, a small give on press. */
+  .v10-page .vx :is(button.a-card, button.a-panel, .a-panel[role=button]):hover { transform: translateY(-2px); }
+  .v10-page .vx :is(button, [role=tab], [role=radio]):active { transform: scale(.97); }
+  .v10-page .vx :is(button, [role=tab]) { transition: transform 160ms cubic-bezier(.2, .8, .2, 1), background-color 200ms, box-shadow 200ms, color 200ms; }
+
+  /* A tab's new content settles in instead of snapping. */
+  .v10-page .vx [aria-live] > *, .v10-page .vx [role=tabpanel] { animation: v10-swap 320ms cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes v10-swap { from { opacity: 0; transform: translateY(6px); } }
+
+  /* The section icon gives one small turn as its block arrives. */
+  .v10-page .v10-wait.v10-in .v10-bh .a-chip { animation: v10-chip 600ms cubic-bezier(.3, 1.5, .5, 1) 120ms both; }
+  @keyframes v10-chip { from { transform: scale(.7) rotate(-12deg); opacity: 0; } }
+}

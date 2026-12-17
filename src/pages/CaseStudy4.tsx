@@ -1,19 +1,37 @@
+/*
+ * Variant map: round-10 kept variants (taste/rounds/round-10), as components in src/components/variants/.
+ * The seven sub-pages (CaseStudy4Research … Vision) were tabs of this page; each now exports one ConceptStudy section.
+ *   Situation  · At a glance (north star)        -> problem-04     ProblemV04 (statement, three fact panels, no picture)
+ *              · The test case                   -> limits-08      LimitsV08 (workshop side -> merchant side, role for role) + notes
+ *              · One urgent order                -> problem-05     ProblemV05 (today -> with the agents)
+ *              · ERP decision                    -> note card (work studies' wk-why), figure-only
+ *   Research   · What I know                     -> problem-15     ProblemV15 (61%, what the design does, the source)
+ *              · What I still assume             -> limits-16      LimitsV16 (3 of 14 most important, every row with its confidence)
+ *   Proposal   · Where people decide             -> note card + wk-facts (the four roles)
+ *   Vision     · What comes first                -> limits-05      LimitsV05 (four groups, 2 by 2, each sketch marks its corner)
+ *   Everything else is the study's own live part (AgentFlow, ResearchFlow, FirstTest, ThresholdFlow, ThresholdDial, OrderPath,
+ *   JourneyBoard, the prototype, SystemFlow, TokenStory, Playground, SkillRun, VisionBoard, TeamMap and the Figma frames) in a white card.
+ *   Shell (v10 prop): opening-10 (AgentFlow, live, as the hero), headings-05, chapter nav, prev/next cards. No prototype link, no role,
+ *   no outcome: the prototype is a chapter, and the old page had neither of the others.
+ */
+import type { CSSProperties } from 'react'
 import { ShippedBadge } from '../components/ShippedBadge.tsx'
-import { useRef, useState, type MouseEvent } from 'react'
-import { CaseStudy4Journeys } from './CaseStudy4Journeys.tsx'
-import { CaseStudy4Proposal } from './CaseStudy4Proposal.tsx'
-import { CaseStudy4Prototype } from './CaseStudy4Prototype.tsx'
-import { CaseStudy4Research } from './CaseStudy4Research.tsx'
-import { CaseStudy4System } from './CaseStudy4System.tsx'
-import { CaseStudy4Trust } from './CaseStudy4Trust.tsx'
-import { CaseStudy4Vision } from './CaseStudy4Vision.tsx'
-import { Beats, useReveal } from './caseStudyMotion.tsx'
-import { DecisionNote } from './caseStudyParts.tsx'
-import './case-study-system.css'
-import './case-study-type.css'
-import { Lozenge } from '../components/Lozenge.tsx'
+import { ConceptStudy } from './ConceptStudy.tsx'
+import { AgentFlow } from './AgentFlow.tsx'
+import { Note, blk } from './caseStudyParts.tsx'
+import { ProblemV04, ProblemV05 } from '../components/variants/Problem.tsx'
+import { LimitsV08 } from '../components/variants/Limits.tsx'
+import { research } from './CaseStudy4Research.tsx'
+import { proposal } from './CaseStudy4Proposal.tsx'
+import { trust } from './CaseStudy4Trust.tsx'
+import { journeys } from './CaseStudy4Journeys.tsx'
+import { prototype } from './CaseStudy4Prototype.tsx'
+import { system } from './CaseStudy4System.tsx'
+import { vision } from './CaseStudy4Vision.tsx'
 
-/** The page's opening content; nothing else needs to change to replace it. */
+const P = 'saga'
+
+/** The page's opening content. */
 const intro = {
   status: 'Case study in progress',
   title: 'Agentic AI for B2B ordering',
@@ -21,7 +39,6 @@ const intro = {
     'A business case exploring AI agents for urgent B2B ordering. Buyers and merchants each get agents that work across WhatsApp, email and phone, within their own company’s rules.',
   metaTitle: 'Example case: AI agents for B2B ordering',
   metaDetail: 'Business case for Saga Commerce',
-  mediaLabel: 'Placeholder: add a hero image or video',
 }
 
 const northStar = {
@@ -29,18 +46,9 @@ const northStar = {
   statement: 'Faster urgent orders, with no rise in wrong parts.',
   lead: 'Agents move quickly, and always stay inside the rules of both merchant and buyer.',
   facts: [
-    {
-      title: 'Business value',
-      text: 'Urgent orders stop waiting on a sales rep, which gives reps their time back.',
-    },
-    {
-      title: 'Trust',
-      text: 'Each side’s rules hold on every single order.',
-    },
-    {
-      title: 'Measured by',
-      text: 'Time to order, with wrong-part returns staying within 1 percentage point of a sales rep’s.',
-    },
+    { icon: 'chart', title: 'Business value', text: 'Urgent orders stop waiting on a sales rep, which gives reps their time back.' },
+    { icon: 'shield', title: 'Trust', text: 'Each side’s rules hold on every single order.' },
+    { icon: 'timer', title: 'Measured by', text: 'Time to order, with wrong-part returns staying within 1 percentage point of a sales rep’s.' },
   ],
 }
 
@@ -174,21 +182,10 @@ const urgentOrder = {
   ],
 }
 
-function RouteIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path
-        d="M1.5 5.5 11 1 6.5 10.5 5.5 6.5 1.5 5.5Z"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
 
-/** Chapters without a built section are plain text until they get one. */
+const ROLE_ICON: Record<string, string> = { Buyer: 'user', Approver: 'check', 'Merchant admin': 'settings', 'Sales rep': 'phone' }
+const STEP_ICON = [['phone', 'list', 'search', 'mail', 'hourglass'], ['mic', 'chat', 'bolt', 'sliders', 'hand']]
+
 const chapters = [
   { name: 'Situation', detail: 'Where B2B buying stands', id: 'cs-situation' },
   { name: 'Research', detail: 'What I know, what to test', id: 'cs-research' },
@@ -200,242 +197,47 @@ const chapters = [
   { name: 'Vision', detail: 'Vision, team and impact', id: 'cs-vision' },
 ]
 
+const situation = [
+  blk(testCase.title, 'users', testCase.summary,
+    <LimitsV08 p={P} {...(Object.fromEntries(testCase.sides.map((side, k) => [k ? 'right' : 'left', {
+      icon: k ? 'building' : 'car', title: side.title, small: '',
+      rows: side.roles.map((role) => ({ icon: ROLE_ICON[role.label], label: role.label, title: role.title, text: role.points.join('. ') + '.' })),
+    }])) as Pick<Parameters<typeof LimitsV08>[0], 'left' | 'right'>)} />,
+    <Note label="Assumption" icon="info">
+      <p className="a-small">{testCase.assumption}</p>
+    </Note>,
+    <Note label={testCase.decisionLabel} points={testCase.decisions} />),
+  blk(urgentOrder.title, 'clock', urgentOrder.summary,
+    <ProblemV05 p={P} sides={urgentOrder.sides.map((side, k) => ({
+      title: side.title, small: side.summary, stack: STEP_ICON[k].slice(0, 3),
+      rows: [{ icon: 'timer', text: side.timing, small: `Assumption. ${side.timingDetail}` }, ...side.steps.map((step, j) => ({ icon: STEP_ICON[k][j], text: step.title, small: step.text }))],
+    })) as Parameters<typeof ProblemV05>[0]['sides']} />),
+  blk('', '', '',
+    <Note label="Why I decided this" title="The agents build on the ERP data Saga already reads.">
+      <p className="a-small">
+        An agent is only as good as its data and rules. Saga webshops already read live stock and contract prices from SAP or Dynamics; the missing piece is per-car fit
+        data, licensed from a catalogue provider. An outside WhatsApp agent has neither the live ERP data nor the merchant’s rules. Today calls and quotes happen outside
+        Saga, while with agents every decision happens on Saga and gets logged.
+      </p>
+      <p className="a-small">The SAP and Dynamics link exists in Saga today. What outside agents lack is my reading, not a study.</p>
+    </Note>),
+]
+
 export function CaseStudy4() {
-  const rootRef = useRef<HTMLDivElement>(null)
-  const [activeId, setActiveId] = useState('cs-research')
-  useReveal(rootRef, activeId)
-  const nextChapter = chapters[chapters.findIndex(({ id }) => id === activeId) + 1]
-
-  // Chapters are tabs, and a link to one that isn't rendered would change the route.
-  const onChapterLink = (event: MouseEvent) => {
-    const href = (event.target as Element).closest('a')?.getAttribute('href')
-    if (!chapters.some(({ id }) => `#${id}` === href)) return
-    event.preventDefault()
-    setActiveId(href!.slice(1))
-    rootRef.current?.closest('.project-drawer-scroll')?.scrollTo(0, 0)
-  }
-
   return (
-    <div ref={rootRef} className="cs-system" onClick={onChapterLink}>
-      <div className="cs-shell">
-        <nav className="cs-toc" aria-label="Case study sections">
-          <ol className="cs-toc-list">
-            {chapters.map(({ name, detail, id }, index) => {
-              const current = id === activeId
-              const body = (
-                <>
-                  <span className="cs-toc-number">{index + 1}</span>
-                  <span className="cs-toc-text">
-                    <span className="cs-toc-name">{name}</span>
-                    {current && detail ? <span className="cs-toc-detail">{detail}</span> : null}
-                  </span>
-                </>
-              )
-              return (
-                <li key={name} className={current ? 'is-current' : undefined}>
-                  {id ? (
-                    <a
-                      className="cs-toc-row"
-                      href={`#${id}`}
-                      aria-current={current ? 'page' : undefined}
-                    >
-                      {body}
-                    </a>
-                  ) : (
-                    <span className="cs-toc-row">{body}</span>
-                  )}
-                </li>
-              )
-            })}
-          </ol>
-          <p className="cs-toc-note">Earlier work: the first proposal</p>
-        </nav>
-
-        <div className="cs-content">
-          {/* The drawer is named by this heading, so every tab needs it. */}
-          {activeId === 'cs-situation' ? null : (
-            <h1 id="case-title" className="visually-hidden">
-              {intro.title}
-            </h1>
-          )}
-          {activeId === 'cs-situation' ? (
-          <div id="cs-situation" className="cs-chapter">
-          <section className="cs-opening" aria-labelledby="case-title">
-            <header className="cs-opening-head">
-              <div className="cs-opening-copy">
-                <span className="cs-chapter-label">
-                  <ShippedBadge>{intro.status}</ShippedBadge>
-                </span>
-                <h1 id="case-title" className="cs-h1">
-                  {intro.title}
-                </h1>
-                <p className="cs-b1 cs-opening-summary">{intro.summary}</p>
-              </div>
-              <div className="cs-opening-meta">
-                <p className="cs-meta-title">{intro.metaTitle}</p>
-                <p className="cs-meta-detail">{intro.metaDetail}</p>
-              </div>
-            </header>
-            <figure className="cs-media">
-              <figcaption className="cs-media-placeholder">{intro.mediaLabel}</figcaption>
-            </figure>
-          </section>
-
-          <section className="cs-summary" aria-labelledby="cs-north-star">
-            <Lozenge className="cs-tag">{northStar.label}</Lozenge>
-            <div className="cs-summary-copy">
-              <h2 id="cs-north-star" className="cs-h3">
-                {northStar.statement}
-              </h2>
-              <p className="cs-b2">{northStar.lead}</p>
-            </div>
-            <Beats steps=".cs-summary-fact">
-              <ul className="cs-summary-facts">
-                {northStar.facts.map((fact, index) => (
-                  <li key={fact.title} className="cs-summary-fact">
-                    <span className="cs-marker" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    <h3 className="cs-card-label">{fact.title}</h3>
-                    <p className="cs-b3">{fact.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </Beats>
-          </section>
-
-          <section className="cs-block" aria-labelledby="cs-test-case">
-            <div className="cs-block-head">
-              <h2 id="cs-test-case" className="cs-h2">
-                {testCase.title}
-              </h2>
-              <p className="cs-b1 cs-block-summary">{testCase.summary}</p>
-            </div>
-            <div className="cs-block-body">
-              <div className="cs-roles">
-                {testCase.sides.map((side) => (
-                  <div key={side.title} className={`cs-role-side is-${side.tone}`}>
-                    <p className="cs-role-header">{side.title}</p>
-                    <div className="cs-role-cards">
-                      {side.roles.map((role) => (
-                        <article key={role.label} className="cs-role-card">
-                          <div className="cs-role-head">
-                            <p className="cs-role-label">{role.label}</p>
-                            <h3 className="cs-h4">{role.title}</h3>
-                          </div>
-                          <ul className="cs-role-points">
-                            {role.points.map((point) => (
-                              <li key={point}>{point}</li>
-                            ))}
-                          </ul>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="cs-notes">
-                <Lozenge appearance="moved" className="cs-tag">Assumption</Lozenge>
-                <p className="cs-small cs-note-text">{testCase.assumption}</p>
-                <aside className="cs-decision" aria-label={testCase.decisionLabel}>
-                  <p className="cs-decision-label">
-                    <span className="cs-marker" aria-hidden="true">
-                      i
-                    </span>
-                    {testCase.decisionLabel}
-                  </p>
-                  <ul className="cs-decision-rows">
-                    {testCase.decisions.map((decision) => (
-                      <li key={decision}>{decision}</li>
-                    ))}
-                  </ul>
-                </aside>
-              </div>
-            </div>
-          </section>
-
-          <section className="cs-block" aria-labelledby="cs-urgent-order">
-            <div className="cs-block-head">
-              <h2 id="cs-urgent-order" className="cs-h2">
-                {urgentOrder.title}
-              </h2>
-              <p className="cs-b1 cs-urgent-summary">{urgentOrder.summary}</p>
-            </div>
-            <div className="cs-compare">
-              {urgentOrder.sides.map((side) => (
-                <div key={side.title} className="cs-compare-side">
-                  <div className="cs-compare-head">
-                    <span className="cs-marker" aria-hidden="true" />
-                    <h3 className="cs-step-title">{side.title}</h3>
-                    <p className="cs-small">{side.summary}</p>
-                  </div>
-                  <div className="cs-compare-timing">
-                    <div className={`cs-timing is-${side.tone}`}>
-                      <div className="cs-timing-route" aria-hidden="true">
-                        <RouteIcon />
-                        <span className="cs-timing-line" />
-                        <RouteIcon />
-                      </div>
-                      <div className="cs-timing-copy">
-                        <p className="cs-timing-label">
-                          {side.timing}
-                          <Lozenge appearance="moved" className="cs-tag">Assumption</Lozenge>
-                        </p>
-                        <p className="cs-timing-text">{side.timingDetail}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <ol className="cs-steps">
-                    {side.steps.map((step, index) => (
-                      <li key={step.title} className="cs-step">
-                        <span className="cs-marker" aria-hidden="true">
-                          {side.tone === 'after' ? '✓' : index + 1}
-                        </span>
-                        <div className="cs-step-copy">
-                          <h4 className="cs-step-title">{step.title}</h4>
-                          <p className="cs-small">{step.text}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <DecisionNote decision="The agents build on the ERP data Saga already reads.">
-            <p className="cs-b2">
-              An agent is only as good as its data and rules. Saga webshops already read live
-              stock and contract prices from SAP or Dynamics; the missing piece is per-car fit
-              data, licensed from a catalogue provider. An outside WhatsApp agent has neither the
-              live ERP data nor the merchant’s rules. Today calls and quotes happen outside Saga,
-              while with agents every decision happens on Saga and gets logged.
-            </p>
-            <p className="cs-small">
-              The SAP and Dynamics link exists in Saga today. What outside agents lack is my
-              reading, not a study.
-            </p>
-          </DecisionNote>
-          </div>
-          ) : null}
-
-          {activeId === 'cs-research' ? <CaseStudy4Research id="cs-research" /> : null}
-          {activeId === 'cs-proposal' ? <CaseStudy4Proposal id="cs-proposal" /> : null}
-          {activeId === 'cs-trust' ? <CaseStudy4Trust id="cs-trust" /> : null}
-          {activeId === 'cs-journeys' ? <CaseStudy4Journeys id="cs-journeys" /> : null}
-          {activeId === 'cs-prototype' ? <CaseStudy4Prototype id="cs-prototype" /> : null}
-          {activeId === 'cs-design-system' ? <CaseStudy4System id="cs-design-system" /> : null}
-          {activeId === 'cs-vision' ? <CaseStudy4Vision id="cs-vision" /> : null}
-          <nav className="cs-next" aria-label="Next chapter">
-            <a className="cs-next-button" href={nextChapter ? `#${nextChapter.id}` : '#cs-prototype'}>
-              {nextChapter ? `Next: ${nextChapter.name}` : 'Play the prototype'}
-            </a>
-            <p className="cs-next-text">
-              {nextChapter ? nextChapter.detail : 'That’s the whole case. See it run in the prototype.'}
-            </p>
-          </nav>
-        </div>
-      </div>
-    </div>
+    <ConceptStudy
+      title={intro.title}
+      summary={intro.summary}
+      meta={[intro.metaTitle, intro.metaDetail]}
+      theme={{ '--cs-next': '#1F5FAE', '--cs-next-hover': '#184C8C' } as CSSProperties}
+      hero={<div className="cs4-hero"><AgentFlow /></div>}
+      v10={{ p: P, heroLabel: 'Saga · Who acts, and for whom', tools: [], icons: { glance: 'target' }, badge: <ShippedBadge>{intro.status}</ShippedBadge>, metaIcons: ['ai', 'building'] }}
+      glance={{ summary: northStar.lead, more: situation, bento: (
+        <ProblemV04 p={P} icon="target" label={northStar.label} title={northStar.statement} body=""
+          panels={northStar.facts.map((f) => ({ icon: f.icon, label: f.title, value: f.text }))} />
+      ) }}
+      chapters={chapters}
+      sections={[research, proposal, trust, journeys, prototype, system, vision]}
+    />
   )
 }

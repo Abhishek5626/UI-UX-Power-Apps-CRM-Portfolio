@@ -11,7 +11,7 @@ import {
 import './project-drawer.css'
 
 /** Projects with a deployed prototype get a link next to the arrows. */
-const liveLinks: Partial<Record<ProjectId, string>> = { 'case-study-18': 'https://agentcontrolroom.vercel.app', 'case-study-19': 'https://cliniccopilot.vercel.app' }
+const liveLinks: Partial<Record<ProjectId, string>> = { 'case-study-18': 'https://agentcontrolroom.vercel.app', 'case-study-19': 'https://clinic-copilot-concept.vercel.app' }
 
 const sheetMs = 720
 const contentMs = 520
@@ -77,6 +77,12 @@ const studies = {
   ),
   'case-study-20': lazy(() =>
     import('../pages/CaseStudy20.tsx').then((m) => ({ default: m.CaseStudy20 })),
+  ),
+  'case-study-21': lazy(() =>
+    import('../pages/CaseStudy21.tsx').then((m) => ({ default: m.CaseStudy21 })),
+  ),
+  'case-study-22': lazy(() =>
+    import('../pages/CaseStudy22.tsx').then((m) => ({ default: m.CaseStudy22 })),
   ),
 } as const
 
