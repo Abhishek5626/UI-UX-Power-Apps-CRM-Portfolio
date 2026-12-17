@@ -66,7 +66,7 @@ const PICKS: Record<string, string> = {
 
 const chapters = [
   { name: 'Overview', detail: 'Referrals lost between fax and phone', id: 'cc-overview' },
-  { name: 'The brief', detail: 'What they asked, what was broken', id: 'cc-fax' },
+  { name: 'The brief', detail: 'Where referrals get lost', id: 'cc-fax' },
   { name: 'Trade-offs', detail: 'Three options, and why one', id: 'cc-choose' },
   { name: 'Every part has a reason', detail: 'Pins on the real screens', id: 'cc-parts' },
   { name: 'One referral', detail: 'Fax to booked in 23 minutes', id: 'cc-morning' },
