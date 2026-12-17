@@ -1133,3 +1133,30 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 @media (max-width: 760px) {
   :root body .project-drawer .cs-content .vx.vx.vx .r07 .grid > * { padding: 16px !important; }
 }
+@media (max-width: 760px) {
+  /* Goal tiles: icon top-left, text bottom-left, tick top-right, all on the 16px padding line. */
+  :root body .project-drawer .cs-content .vx .goal.goal { justify-content: space-between !important; align-items: flex-start !important; }
+  :root body .project-drawer .cs-content .vx .goal.goal > .a-check { top: 16px !important; right: 16px !important; }
+  :root body .project-drawer .cs-content .vx .goal.goal > .a-title { margin-top: auto !important; }
+}
+@media (max-width: 760px) {
+  /* A lone image fills its container out to the 16px padding. */
+  :root body .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel):not(:has(img ~ img, .a-frame ~ .a-frame, .a-phone ~ .a-phone)) > :is(.a-frame, .a-phone, img) { width: 100% !important; max-width: none !important; align-self: stretch !important; margin-left: 0 !important; margin-right: 0 !important; }
+  :root body .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel):not(:has(img ~ img, .a-frame ~ .a-frame)) > .a-frame img { width: 100% !important; max-width: none !important; }
+}
+@media (max-width: 760px) {
+  /* Inner wrappers add no side space: everything in a container starts on its 16px padding line. */
+  :root body .project-drawer .cs-content .vx :is(.tp, .x02-foot, .x09 .txt, .r14 .l, .x16-l, .x07 .rh, .x07 .col, .cap, .x09-h, .x09-c, .x09-f) { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; }
+  :root body .project-drawer .cs-content .vx :is(.tp, .x09-c) { background: none !important; box-shadow: none !important; }
+  :root body .project-drawer .cs-content .vx :is(.x02-list, .x11) > .a-btn { margin-left: 0 !important; }
+  /* Mobbin board: room above and below the tab row; the row scrolls inside the card with a visible bar. */
+  :root body .project-drawer .cs-content .vx .x03-hd { gap: 12px !important; padding-bottom: 12px !important; min-width: 0 !important; }
+  :root body .project-drawer .cs-content .vx .x03-hd > .a-row { min-width: 0 !important; max-width: 100% !important; gap: 12px !important; }
+  :root body .project-drawer .cs-content .vx .x03-hd .a-seg { padding-bottom: 6px !important; }
+  /* Visible slim scrollbar on every sideways strip. */
+  .project-drawer .cs-content * { scrollbar-width: auto; scrollbar-color: auto; }
+  .project-drawer .cs-content *::-webkit-scrollbar { height: 6px; width: 6px; }
+  .project-drawer .cs-content *::-webkit-scrollbar-thumb { background: rgb(0 0 0 / 22%); border-radius: 999px; }
+  html[data-theme="dark"] .project-drawer .cs-content *::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 28%); }
+  .project-drawer .cs-content *::-webkit-scrollbar-track { background: transparent; }
+}
