@@ -399,3 +399,9 @@ dialog.sheet-dialog .project-drawer-tools {
     animation: none;
   }
 }
+
+/* Phones: the bottom bar spans the same 16px edges as the top controls, so the Live pill lines up with the + button. */
+@media (max-width: 767px) {
+  .project-drawer-nav { left: max(16px, env(safe-area-inset-left)); }
+  .project-drawer-nav .project-drawer-live { flex: 1; min-width: 0; }
+}

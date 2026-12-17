@@ -362,11 +362,8 @@ export const landingCards = {
     href: '/case-study-18',
     badges: ['Client project', 'AI agents', 'Run trace', 'Review queue', 'Design system', 'Coded prototype'],
     surfacePadding: 14,
-    showcaseTone: 'light',
-    imageSrc: '/project-assets/agent-control-room.webp',
-    imageAlt: 'Agent Control Room alerts screen: a list of failed agent runs.',
-    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
-    imageRadius: '22px 0 0 0',
+    showcaseTone: 'dark',
+    videoSrc: '/project-assets/agent-control-room.mp4',
   },
   clinicCopilot: {
     id: 'clinic-copilot',
@@ -389,10 +386,7 @@ export const landingCards = {
     badges: ['Client project', 'Fintech', 'Four banks', 'One verification', 'Payment checks', 'Coded prototype'],
     surfacePadding: 14,
     showcaseTone: 'light',
-    imageSrc: '/project-assets/keel.webp',
-    imageAlt: 'Keel home screen: total cash across four accounts and what needs you.',
-    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
-    imageRadius: '22px 0 0 0',
+    videoSrc: '/project-assets/keel.mp4',
   },
   lilt: {
     id: 'lilt',
@@ -402,10 +396,7 @@ export const landingCards = {
     badges: ['Client project', 'Consumer mobile', 'Voice practice', 'Streaks', 'Blender 3D', 'Coded prototype'],
     surfacePadding: 14,
     showcaseTone: 'light',
-    imageSrc: '/project-assets/lilt.webp',
-    imageAlt: 'Lilt Today screen: the week of practice and one daily warm-up card.',
-    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
-    imageRadius: '22px 0 0 0',
+    videoSrc: '/project-assets/lilt.mp4',
   },
   veer: {
     id: 'veer',
@@ -414,11 +405,8 @@ export const landingCards = {
     href: '/case-study-22',
     badges: ['Client project', 'Consumer mobile', 'Electric vehicles', 'Charger trust', 'Trip check', 'Coded prototype'],
     surfacePadding: 14,
-    showcaseTone: 'light',
-    imageSrc: '/project-assets/veer.webp',
-    imageAlt: 'Veer Overview: range today split by trips, and a verdict that the car is good for today.',
-    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
-    imageRadius: '22px 0 0 0',
+    showcaseTone: 'dark',
+    videoSrc: '/project-assets/veer.mp4',
   },
   upskill: {
     id: 'upskill',
@@ -495,7 +483,13 @@ export const allProjectsContent: {
         { label: 'AI', projects: ['relexAi', 'relexRollout', 'relexWaste'] },
         { label: 'Supply planning', projects: ['officeSupply'] },
       ] },
-  ] as const).filter((category) => portfolio.categories.includes(category.label)),
+  ] as const)
+    .filter((category) => portfolio.categories.includes(category.label))
+    // First tab in every category: All, each of its projects once, in the order the tabs list them.
+    .map((category) => ({
+      ...category,
+      filters: [{ label: 'All', projects: [...new Set(category.filters.flatMap((filter) => filter.projects))] }, ...category.filters],
+    })),
 }
 
 /** Case studies this portfolio links to (project column, All Projects, nav, shortcuts), e.g. 'case-study-4'. */

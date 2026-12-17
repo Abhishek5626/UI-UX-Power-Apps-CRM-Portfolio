@@ -19,3 +19,14 @@ html[data-theme="dark"] .v10-page .is-current .cs-toc-name { color: color-mix(in
 html[data-theme="dark"] .v10-page .is-read .cs-toc-number { background: color-mix(in srgb, var(--cs-next) 24%, #17181C); color: color-mix(in srgb, var(--cs-next) 45%, #fff); }
 html[data-theme="dark"] .v10-page .v10-ring circle { stroke: color-mix(in srgb, var(--cs-next) 30%, #17181C); }
 html[data-theme="dark"] .vx .a-win > .bar { background: var(--tile); }
+
+/* Phone chapter bar and list: dark glass in dark mode so the chapter names stay readable. */
+@media (max-width: 720px) {
+  html[data-theme="dark"] .v10-page .cs-toc.v10-nav { background: linear-gradient(180deg, rgb(28 29 34 / 92%), rgb(20 21 25 / 90%)) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), inset 0 0 0 1px rgb(255 255 255 / 8%), 0 18px 40px -18px rgb(0 0 0 / 70%) !important; }
+  html[data-theme="dark"] .v10-page .v10-nav li:not(.is-current) > .cs-toc-row { color: #C9CDD4 !important; }
+  html[data-theme="dark"] .v10-page .v10-nav li:not(.is-current) .cs-toc-name { color: #E6E8EC !important; }
+  html[data-theme="dark"] .v10-page .v10-nav .cs-toc-number { background: rgb(255 255 255 / 8%); color: #C9CDD4; }
+  html[data-theme="dark"] .v10-page .v10-nav .cs-toc-row :is(.v10-toc-m, small) { color: #9AA1AD !important; }
+  html[data-theme="dark"] .v10-mbar small { color: #9AA1AD; }
+  html[data-theme="dark"] .v10-mbar b { color: #F2F3F5; }
+}
