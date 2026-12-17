@@ -450,16 +450,16 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
 }
 
 /*
-  The theme toggle, in the top-right corner at every width (phone frame, Figma
-  node 106-774): the real toggle scaled as one piece to 38px, above the menu's scrim (60).
+  The theme toggle, in the top-right corner at every width: the same 76 x 40 switch
+  as in a case study (portfolio-v10.css, .project-drawer-theme), above the menu's scrim (60).
 */
 .corner-theme-toggle {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
   z-index: 61;
-  width: 38px;
-  height: 38px;
+  width: 76px;
+  height: 40px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -478,12 +478,13 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
 }
 
 .corner-theme-toggle .theme-toggle {
-  --toggle-width: 56px;
+  --toggle-width: 76px;
+  --toggle-height: 40px;
+  --toggle-pad: 2px;
+  --toggle-knob: 36px;
   position: absolute;
   top: 0;
   right: 0;
-  transform: scale(0.6786);
-  transform-origin: top right;
 }
 
 .corner-theme-toggle:focus-visible {
