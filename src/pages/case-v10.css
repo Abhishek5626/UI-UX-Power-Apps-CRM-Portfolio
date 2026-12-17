@@ -722,7 +722,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* opening: AgentFlow, live, is the hero; the window takes its height */
 .v10-open[data-p=saga] .shot { height: auto; }
 .v10-open[data-p=saga] .cs4-hero { padding: 20px; background: #fff; }
-.v10-open[data-p=saga] .shipped-badge { align-self: center; padding: 10px 20px; } /* the atoms' reset zeroes it inside .vx */
+.v10-open[data-p=saga] .shipped-badge { align-self: flex-start; padding: 10px 20px; } /* the atoms' reset zeroes it inside .vx */
 /* block heads with no body text (the closing line) */
 .v10-b .v10-bh[data-p=saga] .a-body:empty { display: none; }
 /* note cards: the Assumption pill sits at the end of the label row */
@@ -757,7 +757,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .v10-open[data-p=paux] .shot { height: auto; }
 .v10-open[data-p=paux] .shot > img { height: auto; object-fit: initial; }
 .v10-open[data-p=paux] .role .mob { display: none; }
-.v10-open[data-p=paux] .shipped-badge { align-self: center; padding: 10px 20px; }
+.v10-open[data-p=paux] .shipped-badge { align-self: flex-start; padding: 10px 20px; }
 /* glance (results-07): the live-classes card is a phone screen, a little wider than the variant's 168px */
 .vx[data-p=paux] .r07 .a-glass { grid-template-columns: minmax(0, 1fr) 200px; }
 /* whole screenshots in the glass frame */
@@ -952,3 +952,21 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 }
 /* Upskill keeps two targets (one confirmed by the client), so its target row is two columns, not four with gaps */
 @media (min-width: 721px) { .vx-results[data-p=upskill] .r05 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Phones (round 15 picks): two steps smaller text, smaller left-aligned badge, cards stacked icon → title → body with 16px inside, card headers flush with the cards below. */
+@media (max-width: 760px) {
+  .project-drawer .a-display { font-size: 28px !important; line-height: 34px !important; }
+  .project-drawer h3.a-title { font-size: 19px !important; line-height: 24px !important; }
+  /* Titles inside cards sit a clear step below the section heading. */
+  .project-drawer :is(.a-card, .a-glass, .a-panel) .a-title:not(h3) { font-size: 13px !important; line-height: 18px !important; }
+  .project-drawer .a-mid { font-size: 15px !important; line-height: 22px !important; }
+  .project-drawer .a-body { font-size: 14px !important; line-height: 21px !important; }
+  .project-drawer .a-panel .a-body, .project-drawer .a-card .a-body { font-size: 13px !important; line-height: 20px !important; }
+  .project-drawer .shipped-badge { align-self: flex-start !important; padding: 6px 12px !important; }
+  .project-drawer .shipped-badge-label { font-size: 13px !important; line-height: 18px !important; }
+  .project-drawer .a-panel { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; padding: 16px !important; }
+  .project-drawer .a-card, .project-drawer .a-glass { padding: 16px !important; }
+  .project-drawer .a-card .sb.hd { padding-left: 0 !important; padding-right: 0 !important; }
+  /* Rows with an icon beside their text (people cards, card headers) stack too; stat lists (.row with a number) stay rows. */
+  .project-drawer .rows > .r:has(> .a-chip), .project-drawer div.a-row:has(> .a-chip) { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
+}
