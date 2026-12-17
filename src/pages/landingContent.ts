@@ -420,6 +420,19 @@ export const landingCards = {
     imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
     imageRadius: '22px 0 0 0',
   },
+  upskill: {
+    id: 'upskill',
+    label: 'Upskill',
+    summary: 'A mentor-led learning platform whose home picks up where each learner stopped',
+    href: '/case-study-23',
+    badges: ['Client project', 'Education', 'Desktop web', 'Learner progress', 'Monthly challenge', 'Coded prototype'],
+    surfacePadding: 14,
+    showcaseTone: 'light',
+    imageSrc: '/project-assets/upskill.webp',
+    imageAlt: 'Upskill home for Rahul: lesson 7 stopped at 17:04, the December challenge at 7 of 8, and what is up next.',
+    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
+    imageRadius: '22px 0 0 0',
+  },
 } as const satisfies Record<string, LandingCardContent>
 
 /**
@@ -449,6 +462,7 @@ export type ProjectCardKey =
   | 'keel'
   | 'lilt'
   | 'veer'
+  | 'upskill'
 
 export const allProjectsContent: {
   title: string
@@ -466,7 +480,7 @@ export const allProjectsContent: {
         { label: 'E-Comm', projects: ['agenticAi'] },
         { label: 'SaaS', projects: ['titleColumnBottom', 'keel'] },
         { label: 'AI', projects: ['agenticAi', 'quikAssistant', 'agentControlRoom', 'clinicCopilot'] },
-        { label: 'Client projects', projects: ['agentControlRoom', 'clinicCopilot', 'keel', 'lilt', 'veer'] },
+        { label: 'Client projects', projects: ['agentControlRoom', 'clinicCopilot', 'keel', 'lilt', 'veer', 'upskill'] },
       ],
     },
     { label: 'Power Apps', filters: [

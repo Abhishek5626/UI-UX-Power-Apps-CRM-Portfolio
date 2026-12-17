@@ -933,3 +933,22 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
   .cs-block-body .vx-system .x15 .names .tr { min-width: 560px; }
   .cs-block-body .vx-system .x15 .lad { flex-wrap: wrap; row-gap: 4px; }
 }
+
+/* ---- Upskill (case-study-23): raspberry accent from the prototype's --acc; variants.css is generated, so the accent lives here ---- */
+.vx[data-p=upskill] { --ac: #C8245A; --ac-soft: #FBE6EE; --ac-ink: #A81D4B; }
+.vx[data-p=upskill] button { text-align: left; }
+.vx[data-p=upskill] .x15 .tr.th > .a-row { visibility: hidden; } /* Upskill's tokens live in CSS only; there are no Figma variables to name */
+/* Upskill decisions: whole desktop screens, so the figure takes its own height (as Lilt) */
+.vx[data-p=upskill] .x07 .fit, .vx[data-p=upskill] .x07 .fit .a-frame { height: auto; }
+.vx[data-p=upskill] .x07 .fit img { height: auto; width: 100%; }
+@media (max-width: 1199px) {
+  .vx[data-p=upskill] .x14 .pn { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 720px) {
+  .cs-block-body .vx[data-p=upskill] .x14 .ph { grid-template-columns: minmax(0, 1fr); }
+  .cs-block-body .vx[data-p=upskill] .x14 { overflow-x: visible; } /* only the stops row scrolls sideways, the open screen stays put */
+  .cs-block-body .vx[data-p=upskill] .x14 .rt { grid-template-columns: repeat(14, 68px); overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
+  .cs-block-body .vx[data-p=upskill] .x14 .rt::before { display: none; }
+}
+/* Upskill keeps two targets (one confirmed by the client), so its target row is two columns, not four with gaps */
+@media (min-width: 721px) { .vx-results[data-p=upskill] .r05 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

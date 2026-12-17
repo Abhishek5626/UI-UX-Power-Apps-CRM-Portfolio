@@ -84,6 +84,9 @@ const studies = {
   'case-study-22': lazy(() =>
     import('../pages/CaseStudy22.tsx').then((m) => ({ default: m.CaseStudy22 })),
   ),
+  'case-study-23': lazy(() =>
+    import('../pages/CaseStudy23.tsx').then((m) => ({ default: m.CaseStudy23 })),
+  ),
 } as const
 
 function prefersReducedMotion() {
