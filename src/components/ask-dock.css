@@ -543,11 +543,11 @@ html:has(.project-drawer) .ask-dock {
 }
 
 @media (max-width: 760px) {
-  /* Same row as the drawer's prev/next arrows (two 40px buttons + 12px gap, 28px from the right): from the content's left edge to 12px before the arrows. */
+  /* Same row as the full-screen drawer's prev/next arrows (two 40px buttons + 12px gap, 16px from the right): from the content's left edge to 12px before the arrows. */
   html:has(.project-drawer) .ask-dock {
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 10px);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) - 2px);
     left: calc(50vw - 52px);
-    width: calc(100vw - 160px);
+    width: calc(100vw - 136px);
   }
 
   html[data-ask-dock="chat"] .portfolio-nav:not(.is-open) .portfolio-nav-toggle:not(:focus-visible) {

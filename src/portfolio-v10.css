@@ -41,7 +41,7 @@
 .project-drawer .project-drawer-live { height: 40px !important; }
 .project-drawer .project-drawer-theme { width: 76px !important; height: 40px !important; --toggle-width: 76px !important; --toggle-height: 40px !important; --toggle-pad: 2px !important; --toggle-knob: 36px !important; border-radius: 999px !important; }
 .project-drawer .project-drawer-live, .project-drawer .project-drawer-live * { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; }
-dialog.sheet-dialog.how-i-work { width: calc(100vw - 48px) !important; height: calc(100vh - 48px) !important; max-width: none !important; max-height: none !important; margin: 24px !important; border-radius: 24px !important; }
+dialog.sheet-dialog.how-i-work { width: calc(100vw - 48px) !important; height: calc(100vh - 48px) !important; max-width: none !important; max-height: none !important; min-height: 0 !important; margin: 24px !important; border-radius: 24px !important; }
 dialog.sheet-dialog.how-i-work { padding: 48px 48px 96px !important; }
 dialog.sheet-dialog.how-i-work .how-i-work-shell > .how-i-work-tabs { padding: 4px !important; border-radius: 999px !important; }
 dialog.sheet-dialog.how-i-work .all-projects-filters .how-i-work-tab { border-radius: 8px !important; height: 28px !important; padding: 0 10px !important; font-weight: 500 !important; }
@@ -154,4 +154,13 @@ dialog.cert-modal .cert-modal-close button { box-shadow: 0 0 0 1px rgb(0 0 0 / 6
 dialog.cert-modal .cert-chip { background: #E3F6EC !important; color: #09683F !important; }
 dialog.cert-modal .cert-chip:first-child::before { background: #0E9F6E !important; }
 dialog.cert-modal .cert-name { color: #111317 !important; }
+}
+/* Phones: case studies and sheets (How I Work, All Projects) are full-screen drawers sliding up from the bottom, not inset windows. */
+@media (max-width: 760px) {
+  .project-drawer { inset: 0 !important; border-radius: 0 !important; }
+  dialog.sheet-dialog.how-i-work { width: 100vw !important; height: 100dvh !important; margin: 0 !important; border-radius: 0 !important; padding: 72px 16px 96px !important; }
+  :root dialog.sheet-dialog.how-i-work.how-i-work::before { inset: 0 !important; border-radius: 0 !important; }
+  :root dialog.sheet-dialog.how-i-work.how-i-work .project-drawer-tools { top: 16px !important; right: 16px !important; background: none !important; box-shadow: none !important; }
+  dialog.sheet-dialog.how-i-work .project-drawer-control { width: 40px !important; height: 40px !important; }
+  dialog.sheet-dialog.how-i-work .project-drawer-theme { width: 76px !important; height: 40px !important; --toggle-width: 76px !important; --toggle-height: 40px !important; --toggle-pad: 2px !important; --toggle-knob: 36px !important; border-radius: 999px !important; }
 }
