@@ -49,7 +49,7 @@
 .ac-art i { display: block; }
 
 /* 5 min: a dot runs from the alert to resolved, the bell side red, the check side green. */
-.ac-art-path { gap: 8px; font: 600 11px/1 var(--font-family); }
+.ac-art-path { gap: 8px; font: 600 var(--fs-label)/var(--lh-label) var(--font-family); }
 .ac-art-path b { font-weight: 600; color: rgb(25 25 25 / 55%); }
 .ac-art-path i { position: relative; flex: 1; margin: 0 8px; height: 4px; border-radius: 2px; background: rgb(26 27 26 / 7%); overflow: visible; }
 .ac-art-path i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #e5484d, var(--ac) 50%, #30a46c); animation: ac-path 4s cubic-bezier(.65,0,.35,1) infinite; }

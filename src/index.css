@@ -89,26 +89,35 @@
   --heading-line-height: 1.25;
 
   /*
-    Type scale: the one place to change text across the site. Every text rule in the
-    stylesheets points at one of these. Tracking is in em: -0.02em is -2% in Figma. Mobile values are in the @media block below.
-    Recreated product mock-ups and monospace code text keep their own sizes.
+    Type scale (user's pick, 18 Dec 2026: desktop = board version C, phone = version A).
+    Eight steps; every text size on the site points at one of them, mock-ups included. Phone values are in the @media block below.
   */
-  --h1-size: 56px;      --h1-line: 64px;      --h1-weight: 600;      --h1-tracking: -0.05em;
-  --h2-size: 40px;      --h2-line: 44px;      --h2-weight: 600;      --h2-tracking: -0.04em;
-  --h3-size: 32px;      --h3-line: 40px;      --h3-weight: 500;      --h3-tracking: -0.02em;
-  --h4-size: 24px;      --h4-line: 32px;      --h4-weight: 600;      --h4-tracking: -0.02em;
-  --h5-size: 20px;      --h5-line: 28px;      --h5-weight: 600;      --h5-tracking: -0.02em;
-  --h6-size: 18px;      --h6-line: 26px;      --h6-weight: 600;      --h6-tracking: 0em;
-  --quote-size: 28px;   --quote-line: 39px;   --quote-weight: 400;   --quote-tracking: -0.04em;
-  --lead-size: 20px;    --lead-line: 28px;    --lead-weight: 400;    --lead-tracking: -0.02em;
-  --subtitle-size: 16px; --subtitle-line: 26px; --subtitle-weight: 600; --subtitle-tracking: 0em;
-  --b1-size: 16px;      --b1-line: 26px;      --b1-weight: 400;      --b1-tracking: 0em;
-  --b2-size: 14px;      --b2-line: 20px;      --b2-weight: 400;      --b2-tracking: 0em;
-  --label-size: 14px;   --label-line: 20px;   --label-weight: 500;   --label-tracking: 0em;
-  --b3-size: 12px;      --b3-line: 16px;      --b3-weight: 400;      --b3-tracking: 0em;
-  --b4-size: 11px;      --b4-line: 16px;      --b4-weight: 400;      --b4-tracking: 0em;
-  --overline-size: 12px; --overline-line: 16px; --overline-weight: 600; --overline-tracking: 0.05em;
-  --micro-size: 10px;   --micro-line: 14px;   --micro-weight: 400;   --micro-tracking: 0em;
+  --fs-display: 36px; --lh-display: 40px;
+  --fs-h1: 26px;      --lh-h1: 32px;
+  --fs-h2: 18px;      --lh-h2: 26px;
+  --fs-h3: 16px;      --lh-h3: 22px;
+  --fs-lead: 15px;    --lh-lead: 24px;
+  --fs-body: 15px;    --lh-body: 24px;
+  --fs-ct: 14px;      --lh-ct: 22px;
+  --fs-label: 12px;   --lh-label: 16px;
+
+  /* Older names, kept as aliases of the eight steps. */
+  --h1-size: var(--fs-display); --h1-line: var(--lh-display); --h1-weight: 500; --h1-tracking: -0.01em;
+  --h2-size: var(--fs-display); --h2-line: var(--lh-display); --h2-weight: 500; --h2-tracking: -0.01em;
+  --h3-size: var(--fs-h1);      --h3-line: var(--lh-h1);      --h3-weight: 500; --h3-tracking: -0.01em;
+  --h4-size: var(--fs-h1);      --h4-line: var(--lh-h1);      --h4-weight: 500; --h4-tracking: -0.01em;
+  --h5-size: var(--fs-h2);      --h5-line: var(--lh-h2);      --h5-weight: 500; --h5-tracking: 0em;
+  --h6-size: var(--fs-h2);      --h6-line: var(--lh-h2);      --h6-weight: 500; --h6-tracking: 0em;
+  --quote-size: var(--fs-h1);   --quote-line: var(--lh-h1);   --quote-weight: 400; --quote-tracking: -0.01em;
+  --lead-size: var(--fs-lead);  --lead-line: var(--lh-lead);  --lead-weight: 400; --lead-tracking: 0em;
+  --subtitle-size: var(--fs-h3); --subtitle-line: var(--lh-h3); --subtitle-weight: 500; --subtitle-tracking: 0em;
+  --b1-size: var(--fs-body);    --b1-line: var(--lh-body);    --b1-weight: 400; --b1-tracking: 0em;
+  --b2-size: var(--fs-ct);      --b2-line: var(--lh-ct);      --b2-weight: 400; --b2-tracking: 0em;
+  --label-size: var(--fs-ct);   --label-line: var(--lh-ct);   --label-weight: 500; --label-tracking: 0em;
+  --b3-size: var(--fs-label);   --b3-line: var(--lh-label);   --b3-weight: 400; --b3-tracking: 0em;
+  --b4-size: var(--fs-label);   --b4-line: var(--lh-label);   --b4-weight: 400; --b4-tracking: 0em;
+  --overline-size: var(--fs-label); --overline-line: var(--lh-label); --overline-weight: 500; --overline-tracking: 0em;
+  --micro-size: var(--fs-label); --micro-line: var(--lh-label); --micro-weight: 400; --micro-tracking: 0em;
 
   --space-xs: 0.5rem;
   --space-sm: 0.75rem;
@@ -119,10 +128,16 @@
   --content-width: 40rem;
 }
 
-@media (max-width: 809px) {
+@media (max-width: 760px) {
   :root {
-    --h1-size: 36px; --h1-line: 42px; --h1-tracking: -0.05em;
-    --h2-size: 32px; --h2-line: 40px; --h2-tracking: -0.02em;
+    --fs-display: 28px; --lh-display: 34px;
+    --fs-h1: 18px;      --lh-h1: 24px;
+    --fs-h2: 16px;      --lh-h2: 22px;
+    --fs-h3: 14px;      --lh-h3: 20px;
+    --fs-lead: 13px;    --lh-lead: 18px;
+    --fs-body: 13px;    --lh-body: 18px;
+    --fs-ct: 13px;      --lh-ct: 18px;
+    --fs-label: 12px;   --lh-label: 16px;
   }
 }
 
@@ -377,8 +392,8 @@ a {
 
 .hero h1 {
   margin: var(--space-xs) 0 var(--space-md);
-  font-size: 2.5rem;
-  line-height: 1.1;
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
   font-weight: 600;
 }
 
@@ -398,8 +413,8 @@ a {
 
 .section h2 {
   margin: 0 0 var(--space-md);
-  font-size: 1.35rem;
-  line-height: var(--heading-line-height);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
 }
 
 .section p {
@@ -426,8 +441,8 @@ a {
 
 .project h3 {
   margin: 0 0 var(--space-xs);
-  font-size: 1.125rem;
-  line-height: var(--heading-line-height);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
 }
 
 .project p {
@@ -481,6 +496,6 @@ a {
   }
 
   .hero h1 {
-    font-size: 2rem;
+    font-size: var(--fs-display);
   }
 }

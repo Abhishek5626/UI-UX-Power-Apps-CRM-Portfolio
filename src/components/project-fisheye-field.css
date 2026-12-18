@@ -419,14 +419,14 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
   }
 
   .mobile-hero .hero-headline {
-    font-size: min(38px, 9.67vw);
-    line-height: 1.29;
+    font-size: var(--fs-display);
+    line-height: var(--lh-display);
   }
 
   .mobile-hero .hero-role {
     display: block;
-    font-size: min(24px, 6.1vw);
-    line-height: 1.29;
+    font-size: var(--fs-display);
+    line-height: var(--lh-display);
     white-space: nowrap;
   }
 

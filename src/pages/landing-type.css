@@ -114,7 +114,12 @@ html .ask-panel * {
 }
 
 @media (max-width: 760px) {
-  .project-fisheye-field :is(.hero-headline, .hero-role-engineer, .hero-role-design, .project-card-statement) {
+  /* The home hero is the scale's Display step on phones too; the statement card stays a heading. */
+  .project-fisheye-field :is(.hero-headline, .hero-role-engineer, .hero-role-design) {
+    font-size: var(--fs-display);
+    line-height: var(--lh-display);
+  }
+  .project-fisheye-field .project-card-statement {
     font-size: var(--h3-size);
     line-height: var(--h3-line);
     font-weight: var(--h3-weight);

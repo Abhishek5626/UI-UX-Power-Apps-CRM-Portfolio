@@ -33,9 +33,9 @@ html[data-theme="dark"] .lozenge.is-moved { --lz-ink: #f2b35e; }
   box-shadow: none;
   color: var(--lz-ink);
   font-family: var(--font-family);
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--lh-label);
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;

@@ -1627,8 +1627,8 @@ html[data-theme="dark"] .cs-people {
 .cs-code {
   color: var(--cs-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  line-height: 18px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
   overflow-wrap: anywhere;
 }
 
@@ -1892,19 +1892,3 @@ html[data-theme="dark"] .cs-people {
   }
 }
 
-/*
-  Case studies 4 and 5 sit on the 4px baseline grid (Material spacing methods): every line height is a
-  multiple of 4. These override the site tokens only inside .cs-system, so other pages keep theirs for now.
-*/
-.cs-system {
-  --b1-line: 24px;
-  --subtitle-line: 24px;
-  --h6-line: 24px;
-  --quote-line: 40px;
-}
-
-@media (max-width: 809px) {
-  .cs-system {
-    --h1-line: 44px;
-  }
-}

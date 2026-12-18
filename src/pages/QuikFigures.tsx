@@ -94,6 +94,7 @@ export function ExportFlow() {
   }, [])
 
   return (
+    <div className="qx-scroll">
     <div className="qx" role="img" aria-label="The assistant walks through exporting a DynamoDB table to S3: pick the table, the bucket and the export type, then the Review panel shows the finished export and the console shows the matching command">
       <div className="qx-app" aria-hidden="true">
         <nav className="qx-rail">
@@ -179,6 +180,7 @@ export function ExportFlow() {
           </div>
         </aside>
       </div>
+    </div>
     </div>
   )
 }

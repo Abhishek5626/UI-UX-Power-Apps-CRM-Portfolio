@@ -8,21 +8,6 @@
   font-display: swap;
 }
 
-/*
-  The case-study ramp, from the "My Design" Figma frame: calmer than the landing page's scale.
-  Redefining the role tokens here retunes every rule below without touching them; the TOC keeps the global ones.
-*/
-.cs-system .cs-content {
-  --h1-size: 34px;       --h1-line: 40px;       --h1-weight: 500;       --h1-tracking: -0.06em;
-  --h4-size: 22px;       --h4-line: 28px;       --h4-weight: 500;       --h4-tracking: -0.02em;
-  --lead-size: 15px;     --lead-line: 26px;     --lead-weight: 400;     --lead-tracking: -0.02em;
-  --subtitle-size: 15px; --subtitle-line: 22px; --subtitle-weight: 500; --subtitle-tracking: 0em;
-  --b1-size: 15px;       --b1-line: 26px;       --b1-weight: 400;       --b1-tracking: -0.02em;
-  --b2-size: 14px;       --b2-line: 22px;       --b2-weight: 400;       --b2-tracking: -0.02em;
-  --b3-size: 12px;       --b3-line: 16px;       --b3-weight: 400;       --b3-tracking: 0em;
-  --micro-size: 10px;    --micro-line: 14px;    --micro-weight: 500;    --micro-tracking: -0.02em;
-}
-
 .cs-system .cs-content *,
 .cs-system .cs-toc * {
   letter-spacing: normal;
@@ -170,8 +155,8 @@
 .cs-system .cs-content .pg-tokens li,
 .cs-system .cs-content .pg-token span {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
-  line-height: 20px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 .cs-system .cs-content .td-axis span {
@@ -224,9 +209,9 @@
 
 .cs-system .cs-content .pg-row-code {
   font-family: "Departure Mono", ui-monospace, monospace;
-  font-size: 14px;
+  font-size: var(--fs-ct);
   font-weight: 400;
-  line-height: 14px;
+  line-height: var(--lh-ct);
 }
 
 .cs-system .cs-content .op-code,
@@ -764,42 +749,42 @@
 .cs-system .cs-content .ts-ref,
 .cs-system .cs-content .ts-tag {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 11px;
+  font-size: var(--fs-label);
   font-weight: 400;
-  line-height: 16px;
+  line-height: var(--lh-label);
 }
 
 .cs-system .cs-content .sr-check-person,
 .cs-system .cs-content .sr-md,
 .cs-system .cs-content .sr-md-mark {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 400;
-  line-height: 20px;
+  line-height: var(--lh-label);
 }
 
 .cs-system .cs-content .pg-token-name,
 .cs-system .cs-content .pg-token-value,
 .cs-system .cs-content .ts-hex {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 400;
-  line-height: 24px;
+  line-height: var(--lh-label);
 }
 
 .cs-system .cs-content .pg-file,
 .cs-system .cs-content .sr-file-name {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 14px;
+  font-size: var(--fs-ct);
   font-weight: 400;
-  line-height: 20px;
+  line-height: var(--lh-ct);
 }
 
 .cs-system .cs-content .sr-md-title {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 14px;
+  font-size: var(--fs-ct);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--lh-ct);
 }
 
 @media (max-width: 809px) {
@@ -934,8 +919,8 @@
 }
 
 .cs-system .cs-content .rf-card .rf-unit { text-transform: none; }
-.cs-system .cs-content .cs-step-title { font-size: 16px; }
-.cs-system .cs-content .rf-figure { font-size: 26px; line-height: 32px; letter-spacing: -0.02em; }
-.cs-system .cs-content .ft-suffix { font-size: 16px; font-weight: 600; letter-spacing: -0.04em; }
+.cs-system .cs-content .cs-step-title { font-size: var(--fs-h3); }
+.cs-system .cs-content .rf-figure { font-size: var(--fs-h1); line-height: var(--lh-h1); letter-spacing: -0.02em; }
+.cs-system .cs-content .ft-suffix { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.04em; }
 /* The frame marks emphasis with the darker ink alone, not weight */
 .cs-system .cs-content strong { font-weight: inherit; letter-spacing: inherit; }

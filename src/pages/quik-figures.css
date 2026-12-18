@@ -156,6 +156,10 @@
 }
 
 /* Export walkthrough: a live mock of the workspace, sized in container units so it scales with the slot. */
+/* The scale keeps the mock's text at 12px or more, so on phones the desktop screen keeps its width and scrolls sideways. */
+.qx-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+@media (max-width: 760px) { .qx-scroll .qx { min-width: 760px; } }
+
 .qx {
   container-type: inline-size;
   aspect-ratio: 901 / 507;
@@ -169,7 +173,7 @@
   display: flex;
   height: 100%;
   color: #2a2a2e;
-  font: 400 1.15cqw/1.45 Inter, system-ui, sans-serif;
+  font: 400 var(--fs-label)/var(--lh-label) Inter, system-ui, sans-serif;
 }
 
 .qx p { margin: 0; }
@@ -221,7 +225,7 @@
   margin: 0;
   padding: 1.4cqw 1.6cqw;
   color: #444;
-  font: 0.95cqw/1.6 ui-monospace, Menlo, monospace;
+  font: var(--fs-label)/var(--lh-label) ui-monospace, Menlo, monospace;
   white-space: pre-wrap;
 }
 
@@ -275,7 +279,7 @@
 .qx .qx-hello {
   margin: auto 0;
   color: #444;
-  font-size: 2.6cqw;
+  font-size: var(--fs-h2);
   font-weight: 500;
   line-height: 1.15;
   text-align: center;
@@ -304,7 +308,7 @@
   padding: 0;
   color: #999;
   list-style: none;
-  font-size: 0.95cqw;
+  font-size: var(--fs-label);
 }
 
 .qx-steps li::before { content: "○ "; }
@@ -313,7 +317,7 @@
 .qx-steps li.is-active { color: #2f6fd6; }
 .qx-steps li.is-active::before { content: "● "; }
 
-.qx-rows { display: grid; gap: 0.3cqw; font-size: 0.95cqw; }
+.qx-rows { display: grid; gap: 0.3cqw; font-size: var(--fs-label); }
 
 .qx-rows > div {
   display: grid;
@@ -324,7 +328,7 @@
   transition: background 0.25s, box-shadow 0.25s;
 }
 
-.qx-chips { display: flex; gap: 0.6cqw; font-size: 0.95cqw; }
+.qx-chips { display: flex; gap: 0.6cqw; font-size: var(--fs-label); }
 
 .qx-chips span {
   padding: 0.5cqw 1cqw;
@@ -389,14 +393,14 @@
 .qx .qx-label {
   margin-top: 0.4cqw;
   color: #888;
-  font-size: 0.85cqw;
+  font-size: var(--fs-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .qx-review-body code {
   color: #2f6fd6;
-  font: 0.9cqw ui-monospace, Menlo, monospace;
+  font: var(--fs-label)/var(--lh-label) ui-monospace, Menlo, monospace;
   word-break: break-all;
 }
 

@@ -539,9 +539,9 @@
   background: #242424;
   color: #f5f5f5;
   font-family: Haffer, sans-serif;
-  font-size: 14px;
+  font-size: var(--fs-ct);
   font-weight: 400;
-  line-height: 16.8px;
+  line-height: var(--lh-ct);
   white-space: nowrap;
 }
 
@@ -692,8 +692,8 @@
   .cs2 .cs2-pill {
     padding: 4.8px;
     border-radius: 5px;
-    font-size: 8px;
-    line-height: 9.6px;
+    font-size: var(--fs-label);
+    line-height: var(--lh-label);
   }
 
   .cs2 .cs2-pill-dup {
@@ -1029,9 +1029,9 @@
 
 .cs2 .cs2-ui-brand p {
   color: #fff;
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 600;
-  line-height: 10.8px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-ui-tools {
@@ -1058,9 +1058,9 @@
   justify-content: flex-start;
   width: 100%;
   color: #fff;
-  font-size: 8px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 9.6px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-ui-art {
@@ -1082,24 +1082,24 @@
 
 .cs2 .cs2-ui-empty p:nth-child(1) {
   color: #898989;
-  font-size: 6px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 7.2px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-ui-empty p:nth-child(2) {
   color: rgba(255, 255, 255, 0.8);
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 600;
-  line-height: 10.8px;
+  line-height: var(--lh-label);
   letter-spacing: -0.18px;
 }
 
 .cs2 .cs2-ui-empty p:nth-child(3) {
   color: #898989;
-  font-size: 8px;
+  font-size: var(--fs-label);
   font-weight: 400;
-  line-height: 9.6px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-ui-browse {
@@ -1112,9 +1112,9 @@
   border-radius: 461px;
   background: #5526a1;
   color: #fff;
-  font-size: 8px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 9.6px;
+  line-height: var(--lh-label);
 }
 
 @media (max-width: 1199px) {
@@ -1376,9 +1376,9 @@
 
 .cs2 .cs2-app-muted {
   color: #b8b8b8;
-  font-size: 8px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 9.6px;
+  line-height: var(--lh-label);
 }
 
 /* LMS leaderboard mock, sized from the Framer page at 1440px. */
@@ -1414,7 +1414,7 @@
   gap: 4px;
   padding-bottom: 8px;
   color: #fff;
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 
@@ -1427,7 +1427,7 @@
 .cs2 .cs2-dash-group-title {
   padding: 2px 4px 4px;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 
@@ -1438,8 +1438,8 @@
   padding: 5px 7px;
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.55);
-  font-size: 9px;
-  line-height: 10px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 /* A faint glyph where each nav icon sits in the real product. */
@@ -1477,9 +1477,9 @@
   gap: 6px;
   padding: 6px;
   color: #fff;
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 11px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-update-button {
@@ -1487,8 +1487,8 @@
   padding: 4px 3px;
   border-radius: 2px;
   background: #515151;
-  font-size: 8px;
-  line-height: 9px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-settings {
@@ -1520,8 +1520,8 @@
   min-width: 0;
   overflow: hidden;
   color: #8a8a8a;
-  font-size: 9px;
-  line-height: 22px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1568,9 +1568,9 @@
   border-radius: 461px;
   background: #5526a1;
   color: #fff;
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 10.8px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-streak {
@@ -1642,17 +1642,17 @@
 .cs2 .cs2-dash-page-title {
   color: #fff;
   font-family: Urbanist, Inter, sans-serif;
-  font-size: 16px;
+  font-size: var(--fs-h3);
   font-weight: 600;
-  line-height: 22px;
+  line-height: var(--lh-h3);
 }
 
 .cs2 .cs2-dash-page-sub {
   margin-top: 4px;
   color: #bababa;
   font-family: Urbanist, Inter, sans-serif;
-  font-size: 9px;
-  line-height: 12px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-pills {
@@ -1670,9 +1670,9 @@
   background: #2e2e2e;
   color: #ababab;
   font-family: Urbanist, Inter, sans-serif;
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 600;
-  line-height: 12px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-pills li.is-active {
@@ -1684,18 +1684,18 @@
   margin-top: 16px;
   color: #fff;
   font-family: Urbanist, Inter, sans-serif;
-  font-size: 11px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 14px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-path-sub {
   margin-top: 4px;
   color: #adadad;
   font-family: Urbanist, Inter, sans-serif;
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 500;
-  line-height: 12px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-courses {
@@ -1726,25 +1726,25 @@
   margin-top: 8px;
   color: #fff;
   font-family: Urbanist, Inter, sans-serif;
-  font-size: 10px;
+  font-size: var(--fs-label);
   font-weight: 600;
-  line-height: 12px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-course-body {
   margin-top: 4px;
   color: #898989;
-  font-size: 9px;
-  line-height: 11px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-course-progress {
   margin-top: 6px;
   color: #6f6f6f;
   font-family: Urbanist, Inter, sans-serif;
-  font-size: 9px;
+  font-size: var(--fs-label);
   font-weight: 600;
-  line-height: 11px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-showcase {
@@ -1779,9 +1779,9 @@
 .cs2 .cs2-dash-show-welcome {
   color: #ededed;
   font-family: "Basement Grotesque", Inter, sans-serif;
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 600;
-  line-height: 12px;
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-show-meta {
@@ -1801,22 +1801,22 @@
 
 .cs2 .cs2-dash-show-kicker {
   color: #ababab;
-  font-size: 10px;
-  line-height: 14px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-show-title {
   margin-top: 4px;
   color: #fff;
-  font-size: 10px;
-  line-height: 14px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-show-body {
   margin-top: 6px;
   color: #fff;
-  font-size: 9px;
-  line-height: 14px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-show-points {
@@ -1840,14 +1840,14 @@
 
 .cs2 .cs2-dash-show-value {
   color: #fff;
-  font-size: 8px;
-  line-height: 11px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 .cs2 .cs2-dash-show-label {
   color: #fff;
-  font-size: 7px;
-  line-height: 9px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
 }
 
 /* Framer's panel colour; dark mode keeps the theme surface. */
@@ -1884,8 +1884,8 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
 
   .cs2 .cs2-feature-meta-col > p:first-child {
     font-family: Haffer, Inter, sans-serif;
-    font-size: 14px;
-    line-height: 25.2px;
+    font-size: var(--fs-ct);
+    line-height: var(--lh-ct);
   }
 
   .cs2 .cs2-feature-meta-arrow {
@@ -1961,19 +1961,19 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
   .cs2 .cs2-dash-show-kicker,
   .cs2 .cs2-dash-show-title,
   .cs2 .cs2-dash-show-value {
-    font-size: 11px;
-    line-height: 15px;
+    font-size: var(--fs-label);
+    line-height: var(--lh-label);
   }
 
   .cs2 .cs2-dash-course-title,
   .cs2 .cs2-dash-path-title {
-    font-size: 13px;
-    line-height: 17px;
+    font-size: var(--fs-ct);
+    line-height: var(--lh-ct);
   }
 
   .cs2 .cs2-dash-show-label {
-    font-size: 9px;
-    line-height: 12px;
+    font-size: var(--fs-label);
+    line-height: var(--lh-label);
   }
 }
 
@@ -2107,8 +2107,8 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
 @media (max-width: 809px) {
   .cs2 .cs2-feature-cap,
   .cs2 .cs2-strategy-road {
-    font-size: 9px;
-    line-height: 14.4px;
+    font-size: var(--fs-label);
+    line-height: var(--lh-label);
     letter-spacing: -0.18px;
   }
 
@@ -2590,7 +2590,7 @@ html:not([data-theme="dark"]) .cs2 .cs2-stage {
 
 .cs2 .cs2-motion-apps span {
   color: rgba(255, 255, 255, 0.72);
-  font-size: 8px;
+  font-size: var(--fs-label);
   line-height: 1.2;
   white-space: nowrap;
 }

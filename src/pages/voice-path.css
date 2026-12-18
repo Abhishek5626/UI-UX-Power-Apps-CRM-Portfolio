@@ -767,7 +767,7 @@
   border-radius: 50%;
   background: #1f7a35;
   color: #fff;
-  font-size: 9px;
+  font-size: var(--fs-label);
 }
 
 .vp-chat-sub {

@@ -774,8 +774,8 @@ html[data-theme="dark"] .tool-logo:not(.is-color) {
 
   .hero-headline,
   .hero-role {
-    font-size: var(--h3-size);
-    line-height: var(--h3-line);
+    font-size: var(--fs-display);
+    line-height: var(--lh-display);
     font-weight: var(--h3-weight);
     letter-spacing: var(--h3-tracking);
   }
@@ -1236,8 +1236,8 @@ dialog.sheet-dialog.all-projects {
   background: radial-gradient(ellipse 70% 45% at 50% 42%, var(--tw-wash), transparent 70%);
   color: var(--tw-text);
   font-weight: 400;
-  font-size: 10px;
-  line-height: 16px;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
   font-family: "Departure Mono", ui-monospace, monospace;
   white-space: pre;
   pointer-events: none;
