@@ -38,10 +38,22 @@ if (!rootElement) {
   throw new Error('Root element #root was not found.')
 }
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+// Built pages load the main stylesheet without blocking (vite.config.ts): render once it has applied, so nothing shows unstyled.
+const appCss = document.querySelector<HTMLLinkElement>('#app-css')
+const cssReady = new Promise<void>((resolve) => {
+  if (!appCss || appCss.sheet) return resolve()
+  // The first load event is the preload finishing; the sheet exists once the swapped-in stylesheet applies.
+  appCss.addEventListener('load', () => appCss.sheet && resolve())
+  appCss.addEventListener('error', () => resolve())
+  setTimeout(resolve, 8000) // never leave the page blank
+})
+
+cssReady.then(() =>
+  createRoot(rootElement).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 )
 
 startCardNudge()

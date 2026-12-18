@@ -2079,6 +2079,15 @@ export function LandingPage() {
   // The sheets bring their own theme toggle and close, so the page's floating ones step aside.
   const sheetOpen = allProjectsOpener !== null || howIWorkOpener !== null
 
+  // A case study link opens straight into the drawer: the cards under it are built only once it first closes,
+  // so phones spend their start-up on the case study. The deep-link skip (index.html) ends then too.
+  const [homeReady, setHomeReady] = useState(() => !document.documentElement.dataset.deep)
+  useEffect(() => {
+    if (projectId) return
+    delete document.documentElement.dataset.deep
+    setHomeReady(true)
+  }, [projectId])
+
   // A sheet's frosted glass shows the page blurred: its loops and videos hold until it closes.
   useEffect(() => {
     if (!perfOn('holdBehindSheets')) return
@@ -2222,7 +2231,7 @@ export function LandingPage() {
           .join(' ')}
       >
         <AccessibleHero />
-        {isMobile ? (
+        {!homeReady ? null : isMobile ? (
         <main
           id={drawerPresent ? undefined : 'main'}
           className="landing-fisheye-main"

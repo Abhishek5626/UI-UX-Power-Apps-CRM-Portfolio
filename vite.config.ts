@@ -38,7 +38,25 @@ const domainPage = {
   },
 }
 
+/**
+ * The main stylesheet must not hold back the intro screen (index.html styles it inline): load it as a
+ * preload that turns itself into a stylesheet. main.tsx waits for it to apply before rendering the app.
+ */
+const nonBlockingCss = {
+  name: 'non-blocking-css',
+  apply: 'build' as const,
+  transformIndexHtml: {
+    order: 'post' as const,
+    handler: (html: string) =>
+      html.replace(
+        /<link rel="stylesheet" crossorigin href="(\/assets\/index-[^"]+\.css)">/,
+        `<link id="app-css" rel="preload" as="style" crossorigin href="$1" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" crossorigin href="$1"></noscript>`,
+      ),
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), domainPage],
+  plugins: [react(), domainPage, nonBlockingCss],
 })

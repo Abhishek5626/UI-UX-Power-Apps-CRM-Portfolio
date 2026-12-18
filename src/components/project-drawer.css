@@ -23,6 +23,12 @@
     landing-skip 0s 0.72s both;
 }
 
+/* Opened straight from a link: nothing slides, so skip the page at once instead of after the slide. */
+html[data-deep] .landing-stage-canvas.is-covered {
+  animation: none;
+  content-visibility: hidden;
+}
+
 @keyframes landing-skip {
   to {
     content-visibility: hidden;
