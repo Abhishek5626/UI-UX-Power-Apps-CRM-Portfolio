@@ -373,10 +373,7 @@ export const landingCards = {
     badges: ['Client project', 'Healthcare', 'AI intake', 'Human check', 'Accessible', 'Coded prototype'],
     surfacePadding: 14,
     showcaseTone: 'light',
-    imageSrc: '/project-assets/clinic-copilot.webp',
-    imageAlt: 'Clinic Copilot schedule screen with booked patients.',
-    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
-    imageRadius: '22px 0 0 0',
+    videoSrc: '/project-assets/clinic-copilot.mp4',
   },
   keel: {
     id: 'keel',
