@@ -108,7 +108,7 @@ html[data-theme='dark'] .testimonial-surface::before {
 .testimonial-avatar-initials {
   display: grid;
   place-items: center;
-  font-size: var(--fs-h2);
+  font-size: var(--fs-title-lg);
   font-weight: 600;
   color: var(--testimonial-name, currentColor);
 }

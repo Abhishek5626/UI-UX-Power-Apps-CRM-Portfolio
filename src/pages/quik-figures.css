@@ -279,7 +279,7 @@
 .qx .qx-hello {
   margin: auto 0;
   color: #444;
-  font-size: var(--fs-h2);
+  font-size: var(--fs-title-lg);
   font-weight: 500;
   line-height: 1.15;
   text-align: center;

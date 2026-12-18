@@ -6,7 +6,7 @@
 :is(.about-me-card,.project-card:not(.is-showcase),.work-experience,.music-card,.testimonial-card) { padding: 0 !important; border: 0 !important; }
 :is(.project-card:not(.is-showcase),.about-me-card,.work-experience,.music-card) .project-card-icon.card-icon-frame { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
 :is(.project-card:not(.is-showcase),.about-me-card) .project-card-header { height: 36px !important; }
-:is(.project-card:not(.is-showcase) .project-card-label,.about-me-card .project-card-label,.work-experience-label,.music-card-label) { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; letter-spacing: -0.01em !important; }
+:is(.project-card:not(.is-showcase) .project-card-label,.about-me-card .project-card-label,.work-experience-label,.music-card-label) { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; letter-spacing: -0.01em !important; }
 :is(.about-me-card,.project-card:not(.is-showcase),.work-experience,.music-card,.testimonial-card) { padding: 0 !important; border: 0 !important; }
 :is(.about-me-card,.project-card:not(.is-showcase),.work-experience,.music-card,.testimonial-card), :is(.about-me-surface,.project-card:not(.is-showcase)>.project-card-surface,.work-experience-surface,.music-card-surface,.testimonial-surface) { border-radius: 20px !important; }
 :is(.about-me-surface,.project-card:not(.is-showcase)>.project-card-surface,.work-experience-surface,.music-card-surface,.testimonial-surface) { padding: 20px !important; }
@@ -17,22 +17,22 @@
 .project-card.is-showcase .project-card-surface { padding: 4px !important; border-radius: 20px !important; }
 .project-card.is-showcase .project-card-surface > .project-card-media.is-video { inset: 4px !important; width: auto !important; height: auto !important; border-radius: 16px !important; overflow: hidden !important; }
 .project-card.is-showcase .project-card-title { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; letter-spacing: -0.01em !important; }
-.project-card.is-showcase .project-card-summary { font-family: Inter, system-ui, sans-serif !important; font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+.project-card.is-showcase .project-card-summary { font-family: Inter, system-ui, sans-serif !important; font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
 .hero-current-badge { font-weight: 500 !important; }
 .hero-current-badge.is-now { gap: 6px !important; }
 .hero-current-badge.is-now::before { content: '' !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; }
 .hero-current-badge { border-radius: 6px !important; height: 22px !important; padding: 0 8px !important; font-weight: 500 !important; }
-.about-me-how-i-work { height: 32px !important; padding: 0 14px !important; border-radius: 999px !important; font-weight: 500 !important; font-size: var(--fs-ct) !important; }
+.about-me-how-i-work { height: 32px !important; padding: 0 14px !important; border-radius: 999px !important; font-weight: 500 !important; font-size: var(--fs-body-md) !important; }
 .about-me-card .project-card-header { height: 32px !important; }
 .portfolio-nav-card { border: 0 !important; border-radius: 20px !important; }
-.portfolio-nav-card-label { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; letter-spacing: -0.01em !important; }
+.portfolio-nav-card-label { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; letter-spacing: -0.01em !important; }
 .ask-dock .ask-glass { border: 0 !important; border-radius: 20px !important; }
 .ask-dock .ask-tint { border-radius: 18px !important; }
 .ask-dock .ask-glass, .ask-dock .ask-tint, .ask-dock .ask-open { border-radius: 999px !important; }
 .ask-dock .ask-dock-resume { border: 0 !important; }
 .ask-dock, .ask-dock * { font-family: Inter, system-ui, sans-serif !important; }
 .ask-panel { border: 0 !important; border-radius: 24px !important; }
-.ask-new { height: 32px !important; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; font-weight: 500 !important; font-size: var(--fs-ct) !important; }
+.ask-new { height: 32px !important; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; font-weight: 500 !important; font-size: var(--fs-body-md) !important; }
 .ask-compose .ask-chip { border: 0 !important; }
 .ask-form { border-radius: 16px !important; outline: 0 !important; border: 0 !important; }
 :is(.project-drawer, dialog.sheet-dialog) .project-drawer-glass::after, .portfolio-nav-toggle-face::after { display: none !important; }
@@ -46,31 +46,31 @@ dialog.sheet-dialog.how-i-work { padding: 48px 48px 96px !important; }
 dialog.sheet-dialog.how-i-work .how-i-work-shell > .how-i-work-tabs { padding: 4px !important; border-radius: 999px !important; }
 dialog.sheet-dialog.how-i-work .all-projects-filters .how-i-work-tab { border-radius: 8px !important; height: 28px !important; padding: 0 10px !important; font-weight: 500 !important; }
 dialog.sheet-dialog.how-i-work .how-i-work-heading { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; letter-spacing: -0.02em !important; }
-dialog.sheet-dialog.how-i-work .how-i-work-heading { font-size: var(--fs-h1) !important; line-height: var(--lh-h1) !important; }
+dialog.sheet-dialog.how-i-work .how-i-work-heading { font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; }
 dialog.sheet-dialog.how-i-work .how-i-work-heading { font-weight: 400 !important; letter-spacing: -0.03em !important; }
-dialog.sheet-dialog.how-i-work .how-i-work-summary { font-size: var(--fs-body) !important; line-height: var(--lh-body) !important; }
+dialog.sheet-dialog.how-i-work .how-i-work-summary { font-size: var(--fs-body-lg) !important; line-height: var(--lh-body-lg) !important; }
 dialog.sheet-dialog.how-i-work .how-i-work-summary { max-width: 56ch !important; }
 dialog.sheet-dialog.how-i-work .is-certificates { display: flex !important; flex-direction: column !important; }
 dialog.sheet-dialog.how-i-work .is-certificates .all-projects-filters { order: 1 !important; margin-top: 4px !important; }
 dialog.sheet-dialog.how-i-work .is-certificates .cert-grid { order: 2 !important; }
 dialog.sheet-dialog.how-i-work .how-i-work-item { border: 0 !important; border-radius: 20px !important; }
-dialog.sheet-dialog.how-i-work .how-i-work-item-title { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
-dialog.sheet-dialog.how-i-work .how-i-work-item-body { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+dialog.sheet-dialog.how-i-work .how-i-work-item-title { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
+dialog.sheet-dialog.how-i-work .how-i-work-item-body { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
 dialog.sheet-dialog.how-i-work .is-best-where .how-i-work-tag { width: 28px !important; height: 28px !important; border-radius: 999px !important; padding: 0 !important; display: grid !important; place-items: center !important; }
 dialog.sheet-dialog.how-i-work .process-card { border: 0 !important; border-radius: 20px !important; }
 dialog.sheet-dialog.how-i-work .process-marker { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
-dialog.sheet-dialog.how-i-work .process-card-title { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
+dialog.sheet-dialog.how-i-work .process-card-title { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
 dialog.sheet-dialog.how-i-work .process-timing { border-radius: 6px !important; font-size: var(--fs-label) !important; font-weight: 500 !important; }
-dialog.sheet-dialog.how-i-work :is(.process-card-body, .process-card-list) { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+dialog.sheet-dialog.how-i-work :is(.process-card-body, .process-card-list) { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
 dialog.sheet-dialog.how-i-work .process-steps { gap: 16px !important; }
 dialog.sheet-dialog.how-i-work .cert-card { border: 0 !important; border-radius: 20px !important; padding: 20px !important; }
 dialog.sheet-dialog.how-i-work .cert-card .cert-chip { display: inline-flex !important; align-items: center !important; gap: 6px !important; border-radius: 6px !important; font-weight: 500 !important; }
 dialog.sheet-dialog.how-i-work .cert-card .cert-chip::before { content: '' !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; }
 dialog.sheet-dialog.how-i-work .cert-card .cert-logo-tile { width: 48px !important; height: 48px !important; border-radius: 12px !important; }
 dialog.sheet-dialog.how-i-work .cert-card .cert-logo-tile img { width: 36px !important; height: 36px !important; }
-dialog.sheet-dialog.how-i-work .cert-card .cert-name { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-h2) !important; line-height: var(--lh-h2) !important; }
-dialog.sheet-dialog.how-i-work .cert-view { display: inline-flex !important; align-items: center !important; height: 32px !important; padding: 0 14px !important; border-radius: 999px !important; font-size: var(--fs-ct) !important; font-weight: 500 !important; }
-dialog.sheet-dialog.how-i-work .cert-view { display: inline-flex !important; align-items: center !important; height: 32px !important; padding: 0 14px !important; border-radius: 999px !important; font-size: var(--fs-ct) !important; font-weight: 500 !important; }
+dialog.sheet-dialog.how-i-work .cert-card .cert-name { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-title-lg) !important; line-height: var(--lh-title-lg) !important; }
+dialog.sheet-dialog.how-i-work .cert-view { display: inline-flex !important; align-items: center !important; height: 32px !important; padding: 0 14px !important; border-radius: 999px !important; font-size: var(--fs-body-md) !important; font-weight: 500 !important; }
+dialog.sheet-dialog.how-i-work .cert-view { display: inline-flex !important; align-items: center !important; height: 32px !important; padding: 0 14px !important; border-radius: 999px !important; font-size: var(--fs-body-md) !important; font-weight: 500 !important; }
 dialog.sheet-dialog.how-i-work .cert-grid { gap: 16px !important; }
 dialog.cert-modal { border-radius: 20px !important; }
 dialog.cert-modal .cert-modal-image { border-radius: 20px 0 0 20px !important; }
@@ -79,7 +79,7 @@ dialog.cert-modal .cert-modal-close button { width: 36px !important; height: 36p
 dialog.cert-modal .cert-modal-close button { width: 40px !important; height: 40px !important; border: 0 !important; }
 dialog.cert-modal .cert-chip { display: inline-flex !important; align-items: center !important; gap: 6px !important; border-radius: 6px !important; font-weight: 500 !important; font-size: var(--fs-label) !important; }
 dialog.cert-modal .cert-chip:first-child::before { content: '' !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; }
-dialog.cert-modal .cert-name { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-h1) !important; line-height: var(--lh-h1) !important; }
+dialog.cert-modal .cert-name { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; }
 html:not([data-theme="dark"]) {
 :is(.about-me-card,.project-card:not(.is-showcase),.work-experience,.music-card,.testimonial-card) { background: none !important; }
 :is(.about-me-surface,.project-card:not(.is-showcase)>.project-card-surface,.work-experience-surface,.music-card-surface,.testimonial-surface) { box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 20px 40px -20px rgb(16 24 40 / 22%) !important; }
@@ -165,17 +165,17 @@ dialog.cert-modal .cert-name { color: #111317 !important; }
 
 /* How I Work uses the case-study type ladder (measured on the Clinic Copilot chapters, 18 Dec):
    section heading = chapter heading, intro = lead, card title = title inside a case-study card, card text = text in a card. */
-dialog.sheet-dialog.how-i-work .how-i-work-heading { font-size: var(--fs-h1) !important; line-height: var(--lh-h1) !important; font-weight: 500 !important; letter-spacing: -0.01em !important; }
-dialog.sheet-dialog.how-i-work .how-i-work-summary { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
-dialog.sheet-dialog.how-i-work :is(.how-i-work-item-title, .process-card-title, .cert-card .cert-name) { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; font-weight: 500 !important; letter-spacing: normal !important; }
-dialog.sheet-dialog.how-i-work h5.process-card-title.process-card-title, dialog.sheet-dialog.how-i-work .cert-card .cert-benefit-title { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; font-weight: 500 !important; }
-dialog.sheet-dialog.how-i-work :is(.how-i-work-item-body, .process-card-body, .process-card-list, .cert-benefit-body) { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+dialog.sheet-dialog.how-i-work .how-i-work-heading { font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; font-weight: 500 !important; letter-spacing: -0.01em !important; }
+dialog.sheet-dialog.how-i-work .how-i-work-summary { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
+dialog.sheet-dialog.how-i-work :is(.how-i-work-item-title, .process-card-title, .cert-card .cert-name) { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; font-weight: 500 !important; letter-spacing: normal !important; }
+dialog.sheet-dialog.how-i-work h5.process-card-title.process-card-title, dialog.sheet-dialog.how-i-work .cert-card .cert-benefit-title { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; font-weight: 500 !important; }
+dialog.sheet-dialog.how-i-work :is(.how-i-work-item-body, .process-card-body, .process-card-list, .cert-benefit-body) { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
 @media (max-width: 760px) {
-  dialog.sheet-dialog.how-i-work .how-i-work-heading { font-size: var(--fs-h1) !important; line-height: var(--lh-h1) !important; }
-  dialog.sheet-dialog.how-i-work .how-i-work-summary { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
-  dialog.sheet-dialog.how-i-work :is(.how-i-work-item-title, .process-card-title, .cert-card .cert-name) { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
-  dialog.sheet-dialog.how-i-work h5.process-card-title.process-card-title, dialog.sheet-dialog.how-i-work .cert-card .cert-benefit-title { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
-  dialog.sheet-dialog.how-i-work :is(.how-i-work-item-body, .process-card-body, .process-card-list, .cert-benefit-body) { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+  dialog.sheet-dialog.how-i-work .how-i-work-heading { font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; }
+  dialog.sheet-dialog.how-i-work .how-i-work-summary { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
+  dialog.sheet-dialog.how-i-work :is(.how-i-work-item-title, .process-card-title, .cert-card .cert-name) { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
+  dialog.sheet-dialog.how-i-work h5.process-card-title.process-card-title, dialog.sheet-dialog.how-i-work .cert-card .cert-benefit-title { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
+  dialog.sheet-dialog.how-i-work :is(.how-i-work-item-body, .process-card-body, .process-card-list, .cert-benefit-body) { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
 }
 html:not([data-theme="dark"]) dialog.sheet-dialog.how-i-work .cert-benefit-title { color: #111317 !important; }
 html:not([data-theme="dark"]) dialog.sheet-dialog.how-i-work .cert-benefit-body { color: #4A4E56 !important; }

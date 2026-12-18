@@ -209,9 +209,9 @@
 
 .cs-system .cs-content .pg-row-code {
   font-family: "Departure Mono", ui-monospace, monospace;
-  font-size: var(--fs-ct);
+  font-size: var(--fs-body-md);
   font-weight: 400;
-  line-height: var(--lh-ct);
+  line-height: var(--lh-body-md);
 }
 
 .cs-system .cs-content .op-code,
@@ -775,16 +775,16 @@
 .cs-system .cs-content .pg-file,
 .cs-system .cs-content .sr-file-name {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: var(--fs-ct);
+  font-size: var(--fs-body-md);
   font-weight: 400;
-  line-height: var(--lh-ct);
+  line-height: var(--lh-body-md);
 }
 
 .cs-system .cs-content .sr-md-title {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: var(--fs-ct);
+  font-size: var(--fs-body-md);
   font-weight: 600;
-  line-height: var(--lh-ct);
+  line-height: var(--lh-body-md);
 }
 
 @media (max-width: 809px) {
@@ -919,8 +919,8 @@
 }
 
 .cs-system .cs-content .rf-card .rf-unit { text-transform: none; }
-.cs-system .cs-content .cs-step-title { font-size: var(--fs-h3); }
-.cs-system .cs-content .rf-figure { font-size: var(--fs-h1); line-height: var(--lh-h1); letter-spacing: -0.02em; }
-.cs-system .cs-content .ft-suffix { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.04em; }
+.cs-system .cs-content .cs-step-title { font-size: var(--fs-title-md); }
+.cs-system .cs-content .rf-figure { font-size: var(--fs-headline); line-height: var(--lh-headline); letter-spacing: -0.02em; }
+.cs-system .cs-content .ft-suffix { font-size: var(--fs-title-md); font-weight: 600; letter-spacing: -0.04em; }
 /* The frame marks emphasis with the darker ink alone, not weight */
 .cs-system .cs-content strong { font-weight: inherit; letter-spacing: inherit; }

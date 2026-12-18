@@ -16,10 +16,10 @@
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
 
-        // Every full load of the landing page; a case study deep link goes straight in.
+        // Every full load of the landing page; a case study or design-system link goes straight in.
         // A case study deep link: the home page under it is never seen, so it skips layout until the drawer closes.
         if (/^#\/?case-study/.test(location.hash)) document.documentElement.dataset.deep = "on";
-        if (!/^#\/?case-study/.test(location.hash)) {
+        if (!/^#\/?(case-study|design-system)/.test(location.hash)) {
           var root = document.documentElement;
           root.dataset.loader = "on";
           // The app never booted (a failed script): don't leave the screen up.

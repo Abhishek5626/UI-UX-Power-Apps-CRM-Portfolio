@@ -1107,8 +1107,8 @@
   background: var(--cs-diagram-tool);
   color: var(--cs-diagram-tool-ink);
   font-family: Haffer, Inter, sans-serif;
-  font-size: var(--fs-ct);
-  line-height: var(--lh-ct);
+  font-size: var(--fs-body-md);
+  line-height: var(--lh-body-md);
 }
 
 .tool-used {
@@ -1120,7 +1120,7 @@
   background: var(--cs-diagram-tool);
   color: var(--cs-diagram-tool-ink);
   font-family: Haffer, Inter, sans-serif;
-  font-size: var(--fs-ct);
+  font-size: var(--fs-body-md);
 }
 
 .tobe-row {
@@ -1197,9 +1197,9 @@
   border-radius: 88px;
   color: var(--cs-diagram-white-ink);
   font-family: Satoshi, Inter, sans-serif;
-  font-size: var(--fs-ct);
+  font-size: var(--fs-body-md);
   font-weight: 600;
-  line-height: var(--lh-ct);
+  line-height: var(--lh-body-md);
   white-space: nowrap;
 }
 
@@ -1607,9 +1607,9 @@
   margin-top: 48px;
   color: var(--cs-connected-ink);
   font-family: Satoshi, Inter, sans-serif;
-  font-size: var(--fs-ct);
+  font-size: var(--fs-body-md);
   font-weight: 500;
-  line-height: var(--lh-ct);
+  line-height: var(--lh-body-md);
 }
 
 .profile-row {
@@ -2080,8 +2080,8 @@
 
   .case-study .piece-layer > button {
     padding: calc(12px / var(--piece-scale, 1));
-    font-size: var(--fs-h3);
-    line-height: var(--lh-h3);
+    font-size: var(--fs-title-md);
+    line-height: var(--lh-title-md);
   }
 
   /* A vertical swipe scrolls the page; a sideways drag picks a piece up. */
@@ -2221,7 +2221,7 @@
   }
 
   .case-study .meta-grid dd {
-    font-size: var(--fs-ct);
+    font-size: var(--fs-body-md);
     white-space: nowrap;
   }
 }

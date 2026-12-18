@@ -5,7 +5,7 @@
 /* ---- opening-10 ---- */
 .v10-open { position: relative; display: flex; flex-direction: column; gap: var(--s8); padding-bottom: var(--s6); }
 .v10-open .copy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s4); max-width: 680px; margin: 0 auto; }
-.v10-open .copy .a-body { font-size: var(--fs-h3); line-height: var(--lh-h3); color: var(--ink-2); }
+.v10-open .copy .a-body { font-size: var(--fs-title-md); line-height: var(--lh-title-md); color: var(--ink-2); }
 .v10-open .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
 .v10-open .copy .a-btn { margin-top: var(--s2); height: 44px; padding: 0 20px; }
 .v10-open .shot { height: 560px; }
@@ -22,13 +22,13 @@
 .v10-ch .seg { display: flex; gap: 3px; }
 .v10-ch .seg i { width: 14px; height: 6px; border-radius: var(--r-pill); background: var(--tile); }
 .v10-ch .seg i.on { background: var(--ac); }
-.v10-ch .a-mid { font-size: var(--fs-h1); line-height: var(--lh-h1); }
-.v10-ch .ld { max-width: 720px; margin-top: var(--s3); font-size: var(--fs-h3); line-height: var(--lh-h3); color: var(--ink-2); }
+.v10-ch .a-mid { font-size: var(--fs-headline); line-height: var(--lh-headline); }
+.v10-ch .ld { max-width: 720px; margin-top: var(--s3); font-size: var(--fs-title-md); line-height: var(--lh-title-md); color: var(--ink-2); }
 
 /* ---- headings-05: block head, icon on top, then title, then body ---- */
 .v10-bh { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); }
-.v10-bh .a-title { font-size: var(--fs-h2); line-height: var(--lh-h2); }
-.v10-bh .a-body { max-width: 720px; margin-top: calc(-1 * var(--s1)); color: var(--ink-2); font-size: var(--fs-body); line-height: var(--lh-body); }
+.v10-bh .a-title { font-size: var(--fs-title-lg); line-height: var(--lh-title-lg); }
+.v10-bh .a-body { max-width: 720px; margin-top: calc(-1 * var(--s1)); color: var(--ink-2); font-size: var(--fs-body-lg); line-height: var(--lh-body-lg); }
 .v10-b .cs-block-body { display: flex; flex-direction: column; gap: 16px; } /* literal: the --s tokens only exist inside .vx */
 /* one gap from a block's words to its figure, as headings-05 (20px); the shell's 18px gap plus a head margin doubled it */
 .cs-block.v10-b { gap: 20px; }
@@ -91,7 +91,7 @@
 .vx-feedback .f16 { grid-template-columns: 1fr 1fr; }
 .vx-feedback .f16 .k { display: none; }
 .vx-feedback .f16 .s { grid-column: auto; }
-.vx-feedback .f16 .a-quote { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+.vx-feedback .f16 .a-quote { font-size: var(--fs-title-md); line-height: var(--lh-title-md); }
 .vx-feedback .f16 .q { gap: var(--s4); }
 /* The "after" screenshot sets the feedback card's height, so it is cropped to its top. */
 .vx-feedback .f16 .s .a-win img { height: 260px; object-fit: cover; object-position: top; }
@@ -120,13 +120,13 @@
 
 /* Text size inside cards (user, 16 Dec): a sentence in a card is never bigger than the section title (20px);
    a stand-alone number may be bigger, but at most 32px. */
-.cs-block-body .vx:not(.vx-results) .a-mid { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: -.01em; }
+.cs-block-body .vx:not(.vx-results) .a-mid { font-size: var(--fs-title-lg); line-height: var(--lh-title-lg); letter-spacing: -.01em; }
 .cs-block-body .vx .a-big { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: -.03em; }
 
 /* Agent Control Room components, built live (user, 16 Dec: no cut-out screenshots). Prototype look: warm greys, near-black selected. */
 .acr-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #EFEEEA; }
-.acr-seg button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; font: 500 var(--fs-ct)/var(--lh-ct) Inter; color: #3A3A36; background: none; cursor: pointer; transition: background .15s, color .15s; }
-.acr-seg.sm button { height: 30px; padding: 0 12px; font-size: var(--fs-ct); }
+.acr-seg button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter; color: #3A3A36; background: none; cursor: pointer; transition: background .15s, color .15s; }
+.acr-seg.sm button { height: 30px; padding: 0 12px; font-size: var(--fs-body-md); }
 .acr-seg button:hover { background: #fff; }
 .acr-seg button.on { background: #1C1C1A; color: #fff; }
 .acr-seg .a-ico { width: 16px; height: 16px; }
@@ -138,7 +138,7 @@
 .acr-seg .acr-dot { color: #B4485A; }
 .acr-search { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 260px; height: 40px; padding: 0 6px 0 14px; border-radius: 999px; background: #EFEEEA; color: #6B6A65; }
 .acr-search:focus-within { box-shadow: 0 0 0 2px #C2540C40; }
-.acr-search input { flex: 1; min-width: 0; border: 0; background: none; font: 400 var(--fs-ct)/var(--lh-ct) Inter; color: #1C1C1A; outline: none; }
+.acr-search input { flex: 1; min-width: 0; border: 0; background: none; font: 400 var(--fs-body-md)/var(--lh-body-md) Inter; color: #1C1C1A; outline: none; }
 .acr-search kbd { font: 500 var(--fs-label)/var(--lh-label) Inter; padding: 5px 7px; border-radius: 8px; background: #fff; color: #6B6A65; }
 .acr-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .acr-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font: 500 var(--fs-label)/var(--lh-label) Inter; }
@@ -148,7 +148,7 @@
 .acr-inc { display: grid; grid-template-columns: 6px 1fr; column-gap: 10px; row-gap: 2px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #EFEEEA; min-width: 220px; }
 .acr-inc .acr-dot { color: #B4485A; }
 .acr-inc b, .acr-inc .acr-t:last-child { grid-column: 2; }
-.acr-inc b { font: 500 var(--fs-ct)/var(--lh-ct) Inter; color: #1C1C1A; }
+.acr-inc b { font: 500 var(--fs-body-md)/var(--lh-body-md) Inter; color: #1C1C1A; }
 .acr-inc .acr-t { font: 400 var(--fs-label)/var(--lh-label) Inter; color: #6B6A65; }
 
 /* On a phone: smaller screen picks, no repeated title and text, so the card ends with the phone. */
@@ -183,9 +183,9 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .v10-page .is-current .cs-toc-row { padding-block: 12px; box-shadow: 0 0 0 1px rgb(16 24 40 / 8%), 0 1px 2px rgb(16 24 40 / 6%); } /* same selected look as the Design notes list */
 .v10-page .cs-toc-number { width: 22px; height: 22px; font: 500 var(--fs-label)/var(--lh-label) Inter; color: #6B6A65; }
 .v10-page .is-current .cs-toc-number { background: var(--cs-next); color: #fff; }
-.v10-page .cs-toc-name { font: 400 var(--fs-body)/var(--lh-body) Inter; letter-spacing: 0; }
+.v10-page .cs-toc-name { font: 400 var(--fs-body-lg)/var(--lh-body-lg) Inter; letter-spacing: 0; }
 .v10-page .is-current .cs-toc-name { font-weight: 500; }
-.v10-page .cs-toc-detail { font: 400 var(--fs-ct)/var(--lh-ct) Inter; letter-spacing: 0; }
+.v10-page .cs-toc-detail { font: 400 var(--fs-body-md)/var(--lh-body-md) Inter; letter-spacing: 0; }
 
 /* ---- Clinic Copilot (CS19) on round-10 variants: layout fits only, same atoms and rules as ACR ---- */
 .v10-b:has(.v10-bh) .cs-block-body :is(
@@ -240,7 +240,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .vx-timeline .x05.steps .fx:last-of-type { margin-bottom: 20px; }
 /* feedback-11: the list of rounds beside the open round; its screen sits under the words */
 .vx-feedback .f11.cc { grid-template-columns: 260px minmax(0, 1fr); gap: 16px; }
-.vx-feedback .f11.cc .a-quote { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+.vx-feedback .f11.cc .a-quote { font-size: var(--fs-title-md); line-height: var(--lh-title-md); }
 .vx-feedback .f11.cc .f11-img.a-frame.glass { padding: 4px; margin-top: var(--s2); }
 .vx-feedback .f11.cc .f11-img img { display: block; width: 100%; height: auto; border-radius: 10px; }
 /* system-14 rows are buttons; the live front desk sits in the variants' white card, its own grey ground removed */
@@ -260,7 +260,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* Chapter nav, round 11 pick (nav-29, 16 Dec): minutes left on top, read chapters light orange with a check,
    a ring fills around the current number as you scroll, current row a soft accent pill, hover peeks a chapter's line. */
 .v10-toc-h { display: flex; flex-direction: column; gap: 2px; padding: 12px 12px 14px; margin-bottom: 6px; border-bottom: 1px solid rgb(16 24 40 / 6%); }
-.v10-toc-h b { font: 500 var(--fs-h2)/var(--lh-h2) Inter; letter-spacing: -0.01em; color: var(--cs-toc-text); font-variant-numeric: tabular-nums; }
+.v10-toc-h b { font: 500 var(--fs-title-lg)/var(--lh-title-lg) Inter; letter-spacing: -0.01em; color: var(--cs-toc-text); font-variant-numeric: tabular-nums; }
 .v10-toc-h small { font: 400 var(--fs-label)/var(--lh-label) Inter; color: var(--cs-toc-detail); }
 .v10-page .is-current .cs-toc-row { background: color-mix(in srgb, var(--cs-next) 12%, #fff); box-shadow: none; }
 .v10-page .is-current .cs-toc-name { color: color-mix(in srgb, var(--cs-next) 85%, #000); }
@@ -361,7 +361,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .vx-system .live .kl-pay { box-shadow: 0 0 0 1px rgb(0 0 0 / 6%); }
 .vx-system .live .kl-dial { padding: 18px; border-radius: 14px; box-shadow: 0 0 0 1px rgb(0 0 0 / 6%); }
 .vx-system .live .kl-dial-top b { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: -.03em; }
-.vx-system .live .kl-pay-h strong { font-size: var(--fs-h1); line-height: var(--lh-h1); }
+.vx-system .live .kl-pay-h strong { font-size: var(--fs-headline); line-height: var(--lh-headline); }
 .vx-system .live :is(.kl-av, .kl-state b) { font-weight: 500; }
 .vx-system .live .kl-cases button[aria-pressed="true"] { background: var(--ac-soft); color: var(--ac-ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac) 28%, transparent); }
 /* limits-08 as risk and guard: row for row, so the two lists line up */
@@ -388,9 +388,9 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
   .v10-mbar .v10-ring { position: static; width: 28px; height: 28px; flex: none; }
   .v10-mbar .t { display: flex; flex-direction: column; flex: 1; min-width: 0; }
   .v10-mbar small { font: 400 var(--fs-label)/var(--lh-label) Inter; color: #6B6A65; font-variant-numeric: tabular-nums; }
-  .v10-mbar b { font: 500 var(--fs-h3)/var(--lh-h3) Inter; letter-spacing: -0.01em; color: var(--cs-toc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v10-mbar b { font: 500 var(--fs-title-md)/var(--lh-title-md) Inter; letter-spacing: -0.01em; color: var(--cs-toc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .v10-mbar .all { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 40px; padding: 0 10px 0 14px; border-radius: 999px;
-    background: color-mix(in srgb, var(--cs-next) 10%, #fff); color: color-mix(in srgb, var(--cs-next) 85%, #000); font: 500 var(--fs-ct)/var(--lh-ct) Inter; }
+    background: color-mix(in srgb, var(--cs-next) 10%, #fff); color: color-mix(in srgb, var(--cs-next) 85%, #000); font: 500 var(--fs-body-md)/var(--lh-body-md) Inter; }
   .v10-mbar .all .a-ico { width: 16px; height: 16px; transform: rotate(90deg); transition: transform 250ms cubic-bezier(.2,.8,.2,1); }
   .v10-nav.open .v10-mbar .all .a-ico { transform: rotate(-90deg); }
   .v10-page .v10-nav .v10-toc-h { display: none; }
@@ -476,7 +476,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .vx-feedback .f10w > .a-seg b { white-space: nowrap; flex: none; } /* labels stay whole; the row scrolls sideways on a phone */
 .vx-feedback .f10w > .f10 { width: 100%; box-sizing: border-box; padding: 20px; display: block; }
 .vx-feedback .f10 .w { max-width: none; display: flex; flex-direction: column; gap: 16px; }
-.vx-feedback .f10 .a-quote { font-size: var(--fs-h2); line-height: var(--lh-h2); }
+.vx-feedback .f10 .a-quote { font-size: var(--fs-title-lg); line-height: var(--lh-title-lg); }
 .vx-feedback .f10 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .vx-feedback .f10 .pair.wide { grid-template-columns: minmax(0, 1fr); }
 .vx-feedback .f10 .pair .a-stack { gap: 8px; }
@@ -710,7 +710,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* ---- Agentic AI (CS4, CaseStudy4*.tsx) on round-10 variants, accent `saga`: layout fits only ---- */
 /* the study's own live parts (diagrams, demos, Figma frames' companions) in a plain white card, outside .vx so their styles stay */
 .cs4-live { background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 1px 2px rgb(16 24 40/4%), 0 8px 24px -12px rgb(16 24 40/10%); min-width: 0; }
-.cs4-side { margin: 8px 0 -4px; font: 500 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; color: #4A4E56; }
+.cs4-side { margin: 8px 0 -4px; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; color: #4A4E56; }
 .cs4-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .cs4-two > .vx, .cs4-two .wk-why { height: 100%; }
 /* the parts that bring their own frame (white, 1px line, 16px corners) lose it, so the white card is their only frame */
@@ -730,7 +730,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* north star (problem-04, no picture): three fact panels in a row, sentences at title size, no empty body line */
 .vx[data-p=saga] .x04 .a-glass { width: 100%; }
 .vx[data-p=saga] .x04 .two { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cs-block-body .vx[data-p=saga] .x04 .two .a-mid { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: -.01em; }
+.cs-block-body .vx[data-p=saga] .x04 .two .a-mid { font-size: var(--fs-title-md); line-height: var(--lh-title-md); letter-spacing: -.01em; }
 .vx[data-p=saga] .x04 .a-body:empty, .vx[data-p=saga] .x08 .hd .a-small:empty { display: none; }
 /* what comes first (limits-05): the block head names it, so the card's own empty head goes */
 .vx[data-p=saga] .x05 > .hd { display: none; }
@@ -785,9 +785,9 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .vx[data-p=paux] .x07 .a-card.nest { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* journey map, live: light cells, the stages on top, the two personas on the left, pain points in a warm red; scrolls sideways when narrow */
 .px-map { min-width: 880px; font-family: Inter, system-ui, sans-serif; }
-.px-map-cap { margin: 0 0 8px; font: 500 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; color: #4A4E56; text-align: center; }
+.px-map-cap { margin: 0 0 8px; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; color: #4A4E56; text-align: center; }
 .px-map table { width: 100%; border-collapse: separate; border-spacing: 8px; table-layout: fixed; }
-.px-map th, .px-map td { padding: 10px 12px; border-radius: 12px; font: 400 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; text-align: left; vertical-align: top; color: #1D1F24; }
+.px-map th, .px-map td { padding: 10px 12px; border-radius: 12px; font: 400 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; text-align: left; vertical-align: top; color: #1D1F24; }
 .px-map thead td { background: none; }
 .px-map thead th { background: #F3E8FB; color: #5E2589; font-weight: 500; text-align: center; vertical-align: middle; }
 .px-map tbody td { background: #F4F5F7; }
@@ -812,7 +812,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .cs4-live .cs1-modules { display: flex; flex-direction: column; gap: 20px; padding: 20px; border-radius: 16px; background: #0B031A; font-family: Inter, system-ui, sans-serif; }
 .cs4-live:has(> .cs1-modules) { padding: 8px; }
 .cs1-modules-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.cs1-modules-filter { margin: 0; padding: 8px 14px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 6%); color: rgb(255 255 255 / 82%); font: 500 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; cursor: pointer; }
+.cs1-modules-filter { margin: 0; padding: 8px 14px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 6%); color: rgb(255 255 255 / 82%); font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; cursor: pointer; }
 .cs1-modules-filter:hover, .cs1-modules-filter.is-active { background: #8B3DC8; color: #fff; }
 .cs1-modules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .cs1-modules-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 10px 10px 12px; border-radius: 14px; background: rgb(255 255 255 / 5%); }
@@ -821,13 +821,13 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .cs1-modules-meta { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 2px; }
 .cs1-modules-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cs1-modules-copy p, .cs1-modules-copy h3 { margin: 0; }
-.cs1-modules-number, .cs1-modules-category { color: rgb(255 255 255 / 66%); font: 400 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; }
-.cs1-modules-title { color: #fff; font: 500 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; }
+.cs1-modules-number, .cs1-modules-category { color: rgb(255 255 255 / 66%); font: 400 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; }
+.cs1-modules-title { color: #fff; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; }
 .cs1-modules-chevron { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: rgb(255 255 255 / 8%); color: #fff; cursor: pointer; transition: transform .2s; }
 .cs1-modules-chevron span { width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
 .cs1-modules-chevron.is-open { transform: rotate(180deg); }
-.cs1-modules-empty { margin: 0; color: rgb(255 255 255 / 70%); font: 400 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; text-align: center; }
-.cs1-modules-more { align-self: center; padding: 10px 22px; border: 0; border-radius: 999px; background: #8B3DC8; color: #fff; font: 500 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; cursor: pointer; }
+.cs1-modules-empty { margin: 0; color: rgb(255 255 255 / 70%); font: 400 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; text-align: center; }
+.cs1-modules-more { align-self: center; padding: 10px 22px; border: 0; border-radius: 999px; background: #8B3DC8; color: #fff; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; cursor: pointer; }
 .cs1-modules-more:disabled { background: rgb(255 255 255 / 10%); color: rgb(255 255 255 / 70%); cursor: default; }
 .cs1-modules :focus-visible { outline: 2px solid #C99BEB; outline-offset: 2px; }
 /* proof tiles: the two numbers, then the three promises */
@@ -925,7 +925,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
   .cs-block-body .vx-compared .c10 .c10-hd :is(.a-small, .a-pill) { white-space: normal; text-align: center; overflow-wrap: anywhere; }
   .cs-block-body .vx-compared .c10 .c10-hd .a-pill { height: auto; padding: 4px 6px; line-height: 14px; }
   .cs-block-body .vx .c10-hd .a-small, .cs-block-body .vx .c10-hd { font-size: var(--fs-label); line-height: var(--lh-label); }
-  .cs-block-body .vx .c10-k { font-size: var(--fs-ct); line-height: var(--lh-ct); gap: 8px; }
+  .cs-block-body .vx .c10-k { font-size: var(--fs-body-md); line-height: var(--lh-body-md); gap: 8px; }
   .cs-block-body .vx .c10-k .a-chip { display: none; }
 }
 /* Phones: the token table (system-15) keeps readable columns and scrolls sideways inside its card; the type samples wrap. */
@@ -956,14 +956,14 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* Phones (round 15 picks): two steps smaller text, smaller left-aligned badge, cards stacked icon → title → body with 16px inside, card headers flush with the cards below. */
 @media (max-width: 760px) {
   .project-drawer .a-display { font-size: var(--fs-display) !important; line-height: var(--lh-display) !important; }
-  .project-drawer h3.a-title { font-size: var(--fs-h1) !important; line-height: var(--lh-h1) !important; }
+  .project-drawer h3.a-title { font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; }
   /* Titles inside cards sit a clear step below the section heading. */
-  .project-drawer :is(.a-card, .a-glass, .a-panel) .a-title:not(h3) { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
-  .project-drawer .a-mid { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
-  .project-drawer .a-body { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
-  .project-drawer .a-panel .a-body, .project-drawer .a-card .a-body { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+  .project-drawer :is(.a-card, .a-glass, .a-panel) .a-title:not(h3) { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
+  .project-drawer .a-mid { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
+  .project-drawer .a-body { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
+  .project-drawer .a-panel .a-body, .project-drawer .a-card .a-body { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
   .project-drawer .shipped-badge { align-self: flex-start !important; padding: 6px 12px !important; }
-  .project-drawer .shipped-badge-label { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+  .project-drawer .shipped-badge-label { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
   .project-drawer .a-panel { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; padding: 16px !important; }
   .project-drawer .a-card, .project-drawer .a-glass { padding: 16px !important; }
   .project-drawer .a-card .sb.hd { padding-left: 0 !important; padding-right: 0 !important; }
@@ -993,15 +993,15 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
    Title 28 · section head 19 · statements 15 · everything else in a card 13 (titles keep their weight) · labels 12 · stand-alone numbers 24.
    Product mock-ups, diagrams and type specimens keep their own sizes. */
 @media (max-width: 760px) {
-  .project-drawer :is(.vx, .cs4-live) :is(p, span, li, div, a, button, h4, h5, b, strong, em, td, th):not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx, .x16-th, .vx-system .fit, .vx-system .lad, .vx-system .aa) *) { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+  .project-drawer :is(.vx, .cs4-live) :is(p, span, li, div, a, button, h4, h5, b, strong, em, td, th):not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx, .x16-th, .vx-system .fit, .vx-system .lad, .vx-system .aa) *) { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
   .project-drawer :is(.vx, .cs4-live) :is(.a-label, .a-pill, .a-tag, small, .lozenge, .shipped-badge-label, [class*="badge"]):not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx) *) { font-size: var(--fs-label) !important; line-height: var(--lh-label) !important; }
-  .project-drawer :is(.vx, .cs4-live) :is(.a-mid, .a-quote, .ef-truth, .pf-merchant-value, .fg-5351d3):not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx) *) { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
+  .project-drawer :is(.vx, .cs4-live) :is(.a-mid, .a-quote, .ef-truth, .pf-merchant-value, .fg-5351d3):not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx) *) { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
   .project-drawer :is(.vx, .cs4-live) .a-big:not(:is(.a-card.live, .a-win, .qd, .a-frame, figure.af, .fx, .vx-system .kpis) *), .project-drawer .vx .a-big:not(.vx-system .kpis *) { font-size: var(--fs-display) !important; line-height: var(--lh-display) !important; }
-  .project-drawer :is(.vx, .cs4-live) .a-big :is(span, small) { font-size: var(--fs-ct) !important; }
+  .project-drawer :is(.vx, .cs4-live) .a-big :is(span, small) { font-size: var(--fs-body-md) !important; }
   .project-drawer :where(.vx, .cs4-live, .vx-work) :where(.a-card, .a-glass, .a-panel, .a-backdrop):not(.a-card.live) { padding: 16px !important; }
   /* Agentic AI's own parts (pf-, ef-, fg-, sx- classes) sit outside .vx: same scale. */
-  .project-drawer .cs-block-body :is(p, span, h4, strong, li):is([class*="pf-"], [class*="ef-"], [class*="fg-"], [class*="sx-"]) { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
-  .project-drawer .cs-block-body p:is(.ef-truth, .pf-merchant-value, .fg-5351d3) { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
+  .project-drawer .cs-block-body :is(p, span, h4, strong, li):is([class*="pf-"], [class*="ef-"], [class*="fg-"], [class*="sx-"]) { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
+  .project-drawer .cs-block-body p:is(.ef-truth, .pf-merchant-value, .fg-5351d3) { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
   .project-drawer .cs-block-body .lozenge { font-size: var(--fs-label) !important; }
   /* 8px inside the remaining containers: tab wrappers, the prev/next card, and Agentic AI's own cards. Clickable mock-ups (pg-, vp-, sr-, ts-) keep theirs. */
   .project-drawer :is(.c15w, .x02w, .x09w, .prev, .acr-inc, .cs4-live, li.ft-number, li.cs-plan-row, aside.pf-why, .pf-agent-column, .pf-merchant-field, .pf-data-card, .td, .fg-5719d1, .fg-16b331, .jb-col, .jb-card, .sf-card, .sf-core, aside.sx-voice, .vb-card) { padding: 16px !important; }
@@ -1014,12 +1014,12 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* Phones, review of 17 Dec: text never above 18px with the first header biggest; containers reach the 16px page margins; nothing indented on the left. */
 @media (max-width: 760px) {
   .project-drawer .cs-content h1.a-display { font-size: var(--fs-display) !important; line-height: var(--lh-display) !important; }
-  .project-drawer .cs-content h2.a-mid { font-size: var(--fs-h1) !important; line-height: var(--lh-h1) !important; }
-  .project-drawer .cs-content h3.a-title { font-size: var(--fs-h2) !important; line-height: var(--lh-h2) !important; }
-  .project-drawer .cs-content :is(.a-card, .a-glass, .a-panel) :is(h3, h4, h5).a-title { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
-  .project-drawer .cs-content .vx .a-big:not(.vx-system .kpis *) { font-size: var(--fs-h1) !important; line-height: var(--lh-h1) !important; }
+  .project-drawer .cs-content h2.a-mid { font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; }
+  .project-drawer .cs-content h3.a-title { font-size: var(--fs-title-lg) !important; line-height: var(--lh-title-lg) !important; }
+  .project-drawer .cs-content :is(.a-card, .a-glass, .a-panel) :is(h3, h4, h5).a-title { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
+  .project-drawer .cs-content .vx .a-big:not(.vx-system .kpis *) { font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; }
   .project-drawer .cs-content .vx .a-big :is(span, small) { font-size: var(--fs-label) !important; }
-  .project-drawer .v10-toc-h b { font-size: var(--fs-h2) !important; }
+  .project-drawer .v10-toc-h b { font-size: var(--fs-title-lg) !important; }
   /* Chapter progress dots are not needed on a phone. */
   .project-drawer span.cnt { display: none !important; }
   /* Backdrops only wrap cards: drop their box so the card inside lines up with the section text. */
@@ -1065,25 +1065,25 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* Phones: size hierarchy by nesting, each level a step below the one above (user rule, 17 Dec):
    chapter heading 18 > section heading 16 > container title 14 > text in boxes inside the container 13; body one step below its title. */
 @media (max-width: 760px) {
-  :root .project-drawer .cs-content .vx .a-title.a-title:not(h3.v10-bh *, .v10-bh > h3) { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
-  :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel) :is(h3, h4, h5).a-title.a-title { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
-  :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-title, h3, h4, h5).a-title.a-title { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+  :root .project-drawer .cs-content .vx .a-title.a-title:not(h3.v10-bh *, .v10-bh > h3) { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
+  :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel) :is(h3, h4, h5).a-title.a-title { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
+  :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-title, h3, h4, h5).a-title.a-title { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
   :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-body, .a-small).a-small, :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-body, .a-small).a-body { font-size: var(--fs-label) !important; line-height: var(--lh-label) !important; }
 }
 @media (max-width: 760px) {
-  :root .project-drawer .cs-content h2.a-mid.a-mid { font-size: var(--fs-h1) !important; line-height: var(--lh-h1) !important; }
+  :root .project-drawer .cs-content h2.a-mid.a-mid { font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; }
   /* The flex gap spaces a container's contents; old top margins made the top padding look bigger than 10px. */
   :root .project-drawer .cs-content .vx :is(.a-card, .a-glass, .a-panel) > :is(.a-title, .a-stack, .a-row, .a-label) { margin-top: 0 !important; }
 }
 @media (max-width: 760px) {
   /* Numbers, quotes and lead lines inside a container follow the same ladder: never above the container title. */
-  :root .project-drawer .cs-content .vx:not(.v10-bh) :is(.a-mid, .a-big, .a-quote):is(.a-mid, .a-big, .a-quote):not(h2) { font-size: var(--fs-h3) !important; line-height: var(--lh-h3) !important; }
-  :root .project-drawer .cs-content .vx:not(.v10-bh) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-mid, .a-big, .a-quote):is(.a-mid, .a-big, .a-quote):not(h2) { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+  :root .project-drawer .cs-content .vx:not(.v10-bh) :is(.a-mid, .a-big, .a-quote):is(.a-mid, .a-big, .a-quote):not(h2) { font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; }
+  :root .project-drawer .cs-content .vx:not(.v10-bh) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-card, .a-glass, .a-panel, .goal) :is(.a-mid, .a-big, .a-quote):is(.a-mid, .a-big, .a-quote):not(h2) { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
   :root .project-drawer .cs-content .vx:not(.v10-bh) .a-big :is(span, small) { font-size: var(--fs-label) !important; }
 }
 @media (max-width: 760px) {
   /* Limits as one card with rows: the rows sit inside the container, so their titles are one step down. */
-  :root .project-drawer .cs-content .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid) > .a-card .a-title.a-title { font-size: var(--fs-ct) !important; line-height: var(--lh-ct) !important; }
+  :root .project-drawer .cs-content .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid) > .a-card .a-title.a-title { font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; }
   :root .project-drawer .cs-content .vx-limits :is(.x08 .pair, .x16 .grid, .x05 .grid, .x12 .grid, .x06 .grid) > .a-card :is(.a-small, .a-body):is(.a-small, .a-body) { font-size: var(--fs-label) !important; line-height: var(--lh-label) !important; }
 }
 
@@ -1198,9 +1198,9 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* journey map, live: light cells, phases on top, touchpoints in three columns, opportunities along the bottom; scrolls sideways when narrow */
 .qa-map { min-width: 560px; font-family: Inter, system-ui, sans-serif; }
 .qa-map p { margin: 0; }
-.qa-map-cap { margin-bottom: 12px !important; font: 500 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; color: #4A4E56; text-align: left; } /* left, so a phone sees it before scrolling */
+.qa-map-cap { margin-bottom: 12px !important; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; color: #4A4E56; text-align: left; } /* left, so a phone sees it before scrolling */
 .qa-map-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.qa-map-g > p, .qa-map .tp { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 12px; border-radius: 12px; font: 400 var(--fs-ct)/var(--lh-ct) Inter, sans-serif; text-align: center; color: #1D1F24; }
+.qa-map-g > p, .qa-map .tp { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 12px; border-radius: 12px; font: 400 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; text-align: center; color: #1D1F24; }
 .qa-map .ph { background: #E0F2F7; color: #0B5F75; font-weight: 500; }
 .qa-map .lb { background: #F4F5F7; font-weight: 500; }
 .qa-map .tps { grid-column: 2 / span 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

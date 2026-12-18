@@ -131,9 +131,9 @@
 .cs-system .sr-md-title {
   color: var(--fx-ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--fs-ct);
+  font-size: var(--fs-body-md);
   font-weight: 600;
-  line-height: var(--lh-ct);
+  line-height: var(--lh-body-md);
 }
 
 .sr-md-mark {

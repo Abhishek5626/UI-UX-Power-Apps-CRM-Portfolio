@@ -5,6 +5,8 @@ import './index.css'
 import './components/glass-control.css'
 import './components/card-surface.css'
 import './portfolio-v10.css' // round-12 keeps (taste board), light mode
+import './design-system/design-system.css'
+import './design-system/adopt.css' // site controls on the design-system specs
 import { startCardNudge } from './components/cardNudge.ts'
 import { startVideoUnlock } from './components/videoUnlock.ts'
 import { portfolio } from './portfolio.ts'

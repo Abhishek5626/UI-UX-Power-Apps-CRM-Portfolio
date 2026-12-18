@@ -1,0 +1,118 @@
+/*
+  Puts the site's existing controls on the design-system specs (design-system.css, documented at #/design-system).
+  Only size, shape, type and state change; every control keeps its place and job. Product mock screens are left alone:
+  they show each client's own UI. Loaded last, so it uses the same !important level as portfolio-v10.css.
+*/
+
+/* html:root matches the weight of portfolio-v10.css's html:not([data-theme=dark]) block, so these win by coming later. */
+html:root {
+/* Button: one height. The case-study opener had 44. */
+.v10-open :is(.copy, .side) .a-btn { height: var(--sys-control-md) !important; padding: 0 18px !important; }
+
+/* Ask dock: "Book a call" (primary) and "Download resume" (secondary) become small buttons, 32 tall. */
+.ask-compose .ask-chip {
+  height: var(--sys-control-sm) !important; min-height: 0 !important; padding: 0 12px !important;
+  border-radius: var(--sys-radius-full) !important; font: 500 var(--fs-body-md)/1 var(--font-family, Inter), system-ui, sans-serif !important;
+}
+.ask-compose .ask-chip:first-child { padding: 0 14px !important; box-shadow: none !important; }
+
+/* "View certificate" is an action: secondary button, small. */
+dialog.sheet-dialog.how-i-work .cert-view {
+  height: var(--sys-control-sm) !important; padding: 0 14px !important; border-radius: var(--sys-radius-full) !important;
+  background: var(--sys-surface-card) !important; color: var(--sys-text-primary) !important;
+  box-shadow: inset 0 0 0 1px var(--sys-border-strong) !important; font-weight: 500 !important;
+}
+dialog.sheet-dialog.how-i-work .cert-view:hover { background: color-mix(in srgb, var(--sys-surface-card) 92%, var(--sys-text-primary)) !important; }
+
+/* "Completed" is a status: badge, in the lozenge's shape. */
+:is(dialog.sheet-dialog.how-i-work .cert-card, dialog.cert-modal) .cert-chip {
+  height: 22px !important; min-height: 0 !important; padding: 0 8px !important; border-radius: var(--sys-radius-full) !important;
+  border: 1px solid color-mix(in oklab, currentColor 16%, transparent) !important;
+  font: 500 var(--fs-label)/1 var(--font-family, Inter), system-ui, sans-serif !important;
+}
+
+/* H.01 index labels are tags. The round numbers in "I work best where" stay: they are list markers. */
+dialog.sheet-dialog.how-i-work .how-i-work-tag:not(.is-best-where *) {
+  height: 26px !important; padding: 0 10px !important; border-radius: var(--sys-radius-full) !important;
+  font: 500 var(--fs-label)/1 var(--font-family, Inter), system-ui, sans-serif !important;
+}
+
+/* Glass tabs (How I Work, All Projects categories) and sub tabs (All Projects types, certificate areas) keep their
+   round-12 look; they are the reference. Case-study pick-one rows (a-seg) become sub tabs in the project's colour. */
+.vx .a-seg.a-seg.a-seg, dialog.sheet-dialog.how-i-work .how-i-work-panel.is-certificates > .all-projects-filters {
+  height: auto !important; background: var(--sys-surface-glass) !important; -webkit-backdrop-filter: blur(14px) saturate(1.9) !important; backdrop-filter: blur(14px) saturate(1.9) !important;
+  box-shadow: var(--sys-glass-edge) !important; border-radius: 19px !important; padding: 4px !important; gap: 4px !important;
+  width: max-content !important; max-width: 100% !important; flex-wrap: wrap !important;
+}
+.vx .a-seg.a-seg.a-seg::before, .vx .a-seg.a-seg.a-seg::after { display: none !important; }
+.vx .a-seg.a-seg.a-seg :is(b, button[role="tab"], button) {
+  height: 30px !important; min-height: 0 !important; padding: 0 10px !important; border-radius: var(--sys-radius-sm) !important;
+  background: var(--tile) !important; color: var(--ink-2) !important; box-shadow: none !important;
+  font: 500 var(--fs-label)/1 var(--font-family, Inter), system-ui, sans-serif !important; white-space: nowrap;
+}
+.vx .a-seg.a-seg.a-seg :is(b, button):is(.on, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"]) {
+  background: var(--ac-soft) !important; color: var(--ac-ink) !important;
+}
+
+/* Phones: sub-tab rows stay on one line and scroll sideways. */
+@media (max-width: 760px) {
+  .vx .a-seg.a-seg.a-seg, dialog.sheet-dialog.how-i-work .how-i-work-panel.is-certificates > .all-projects-filters { flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; }
+}
+/* Sub tabs are 30 tall everywhere, as in All Projects. */
+dialog.sheet-dialog .all-projects-filters .how-i-work-tab.how-i-work-tab { height: 30px !important; min-height: 0 !important; padding: 0 10px !important; border-radius: var(--sys-radius-sm) !important; }
+
+/* "Run this step" is a ghost button, small. */
+.jb-run.jb-run { height: var(--sys-control-sm) !important; padding: 0 10px !important; border-radius: var(--sys-radius-full) !important; }
+
+/* The dock's own "Download resume" sits beside 40px icon buttons: a standard 40px button. */
+.ask-dock .ask-dock-resume { height: var(--sys-control-md) !important; min-height: 0 !important; padding: 0 18px !important; border-radius: var(--sys-radius-full) !important; }
+
+/* Buttons never squeeze below 40 in a tight row. */
+.vx .a-btn { flex-shrink: 0 !important; min-height: var(--sys-control-md) !important; }
+
+/* Badges hold 22 tall wherever they sit. */
+.lozenge.lozenge.lozenge.lozenge.lozenge { min-height: 22px !important; }
+
+/* Navigation button: large icon button, 48 on desktop and 40 on phones (it was 46.8 and 38). The tap area is unchanged. */
+.portfolio-nav-toggle-face.portfolio-nav-toggle-face { width: var(--sys-control-lg) !important; height: var(--sys-control-lg) !important; }
+@media (max-width: 760px) { .portfolio-nav-toggle-face.portfolio-nav-toggle-face { width: var(--sys-control-md) !important; height: var(--sys-control-md) !important; } }
+
+/* Text field: the Ask box, 48 tall with the card corner (it was 46 and 16). */
+.ask-form.ask-form { min-height: var(--sys-control-lg) !important; border-radius: var(--sys-radius-lg) !important; }
+
+/* ---------- Spacing: stack rules. Internal is always smaller than external (Curtis, Space in Design Systems). ----------
+   text group 4 · block title to its text 8 · heading to lead 12 · icon to text 12 · inside a card 12-16
+   · block to block 40 · chapter to the Next row 48 */
+
+/* A text group (label, title, text, a big number) inside one item: 4 between lines. Stacks holding cards keep their gap. */
+.vx .a-stack:not(:has(> :not(.a-label, .a-small, .a-title, .a-body, .a-big, .a-pill, .a-tag, p, span, b, small, strong, em, h3, h4, h5, h6))),
+.v10-nx .a-stack, .v10-open .role .a-stack, .v10-toc-h, .cs-toc-text,
+.project-drawer .v10-nx.vx a.a-card.a-card .a-stack { gap: var(--sys-space-1) !important; }
+/* A group led by a block title (title-lg): 8 under the title. */
+.vx .a-stack:has(> .a-mid):not(:has(> :not(.a-mid, .a-label, .a-small, .a-body, .a-pill, .a-tag, p, span, b, small))) { gap: var(--sys-space-2) !important; }
+@media (max-width: 760px) { .v10-mbar .t { gap: var(--sys-space-1) !important; } }
+/* A stat card: the label row sits 8 above its big number. */
+.vx .a-card:has(> .a-big) { gap: var(--sys-space-2) !important; }
+.vx .a-card:has(> .a-big) > :has(+ .a-big) { margin-bottom: 0 !important; }
+/* A decision card: title row, then its text 4 below. */
+.vx .wk-d.wk-d { gap: var(--sys-space-1) !important; }
+.vx .wk-d.wk-d > .a-row { margin-bottom: 0 !important; }
+
+/* An icon chip and the text beside or under it: 12. */
+.vx :is(.a-panel, .a-card, .a-stack):has(> .a-chip) { gap: var(--sys-space-3) !important; }
+@media (max-width: 760px) {
+  .project-drawer .cs-content .vx :is(button.x02-step, button.r, .r):has(> .a-chip) { gap: var(--sys-space-3) !important; }
+}
+
+/* Chapter rhythm: block to block 40 on every width (was 42 / 40); the chapter to the Previous / Next row 48 (was 92 / 64). */
+.cs-system .cs-chapter, .cs-chapter.cs-chapter { --cs-chapter-gap: 40px !important; gap: 40px !important; }
+.cs-system .cs-content, .project-drawer .cs-content.cs-content { gap: var(--sys-space-12) !important; }
+.cs-system .cs-next { margin-top: -12px !important; }
+
+/* How I Work: the same stack rules inside its cards. */
+dialog.sheet-dialog .cert-names { gap: var(--sys-space-1) !important; }
+dialog.sheet-dialog .cert-benefit { gap: var(--sys-space-1) !important; }
+dialog.sheet-dialog .cert-card-body { gap: var(--sys-space-4) !important; }
+dialog.sheet-dialog .cert-card { gap: var(--sys-space-4) !important; }
+dialog.sheet-dialog .how-i-work-item { gap: var(--sys-space-1) !important; }
+}

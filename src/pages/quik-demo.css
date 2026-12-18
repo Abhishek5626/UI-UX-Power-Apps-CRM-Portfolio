@@ -131,8 +131,8 @@
   border-block: 1px solid color-mix(in srgb, #e9e9e9, #2a2c31 var(--qd-m));
   background: color-mix(in srgb, #fff, #17181b var(--qd-m));
   font-family: Geist, Inter, sans-serif;
-  font-size: var(--fs-ct);
-  line-height: var(--lh-ct);
+  font-size: var(--fs-body-md);
+  line-height: var(--lh-body-md);
   white-space: nowrap;
 }
 
@@ -290,8 +290,8 @@
   border-block: 1px solid color-mix(in srgb, #e9e9e9, #2a2c31 var(--qd-m));
   background: color-mix(in srgb, #fff, #17181b var(--qd-m));
   font-family: Geist, Inter, sans-serif;
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
 }
 
 .qd-stage {

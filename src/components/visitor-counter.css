@@ -1,5 +1,5 @@
 /* Top-left on desktop (the field starts lower to make room); beside the top "+" button on phones. */
-.visitor-counter { position: fixed; z-index: 40; left: 16px; top: 16px; font-size: var(--fs-ct); line-height: var(--lh-ct); }
+.visitor-counter { position: fixed; z-index: 40; left: 16px; top: 16px; font-size: var(--fs-body-md); line-height: var(--lh-body-md); }
 .visitor-badge { display: none; }
 .visitor-panel { display: flex; align-items: center; gap: 12px; height: 38px; box-sizing: border-box; padding: 0 14px; border-radius: 99px; white-space: nowrap; }
 .visitor-panel > span { opacity: 0.8; }

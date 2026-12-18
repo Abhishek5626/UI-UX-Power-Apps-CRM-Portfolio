@@ -90,30 +90,31 @@
 
   /*
     Type scale (user's pick, 18 Dec 2026: desktop = board version C, phone = version A).
-    Eight steps; every text size on the site points at one of them, mock-ups included. Phone values are in the @media block below.
+    Seven text roles, named like Material 3: display, headline, title-lg, title-md, body-lg, body-md, label.
+    Every text size on the site points at one of them, mock-ups included. Phone values are in the @media block below.
+    The design-system page (#/design-system) documents when to use each.
   */
   --fs-display: 36px; --lh-display: 40px;
-  --fs-h1: 26px;      --lh-h1: 32px;
-  --fs-h2: 18px;      --lh-h2: 26px;
-  --fs-h3: 16px;      --lh-h3: 22px;
-  --fs-lead: 15px;    --lh-lead: 24px;
-  --fs-body: 15px;    --lh-body: 24px;
-  --fs-ct: 14px;      --lh-ct: 22px;
+  --fs-headline: 26px;      --lh-headline: 32px;
+  --fs-title-lg: 18px;      --lh-title-lg: 26px;
+  --fs-title-md: 16px;      --lh-title-md: 22px;
+  --fs-body-lg: 15px;    --lh-body-lg: 24px;
+  --fs-body-md: 14px;      --lh-body-md: 22px;
   --fs-label: 12px;   --lh-label: 16px;
 
   /* Older names, kept as aliases of the eight steps. */
   --h1-size: var(--fs-display); --h1-line: var(--lh-display); --h1-weight: 500; --h1-tracking: -0.01em;
   --h2-size: var(--fs-display); --h2-line: var(--lh-display); --h2-weight: 500; --h2-tracking: -0.01em;
-  --h3-size: var(--fs-h1);      --h3-line: var(--lh-h1);      --h3-weight: 500; --h3-tracking: -0.01em;
-  --h4-size: var(--fs-h1);      --h4-line: var(--lh-h1);      --h4-weight: 500; --h4-tracking: -0.01em;
-  --h5-size: var(--fs-h2);      --h5-line: var(--lh-h2);      --h5-weight: 500; --h5-tracking: 0em;
-  --h6-size: var(--fs-h2);      --h6-line: var(--lh-h2);      --h6-weight: 500; --h6-tracking: 0em;
-  --quote-size: var(--fs-h1);   --quote-line: var(--lh-h1);   --quote-weight: 400; --quote-tracking: -0.01em;
-  --lead-size: var(--fs-lead);  --lead-line: var(--lh-lead);  --lead-weight: 400; --lead-tracking: 0em;
-  --subtitle-size: var(--fs-h3); --subtitle-line: var(--lh-h3); --subtitle-weight: 500; --subtitle-tracking: 0em;
-  --b1-size: var(--fs-body);    --b1-line: var(--lh-body);    --b1-weight: 400; --b1-tracking: 0em;
-  --b2-size: var(--fs-ct);      --b2-line: var(--lh-ct);      --b2-weight: 400; --b2-tracking: 0em;
-  --label-size: var(--fs-ct);   --label-line: var(--lh-ct);   --label-weight: 500; --label-tracking: 0em;
+  --h3-size: var(--fs-headline);      --h3-line: var(--lh-headline);      --h3-weight: 500; --h3-tracking: -0.01em;
+  --h4-size: var(--fs-headline);      --h4-line: var(--lh-headline);      --h4-weight: 500; --h4-tracking: -0.01em;
+  --h5-size: var(--fs-title-lg);      --h5-line: var(--lh-title-lg);      --h5-weight: 500; --h5-tracking: 0em;
+  --h6-size: var(--fs-title-lg);      --h6-line: var(--lh-title-lg);      --h6-weight: 500; --h6-tracking: 0em;
+  --quote-size: var(--fs-headline);   --quote-line: var(--lh-headline);   --quote-weight: 400; --quote-tracking: -0.01em;
+  --lead-size: var(--fs-body-lg);  --lead-line: var(--lh-body-lg);  --lead-weight: 400; --lead-tracking: 0em;
+  --subtitle-size: var(--fs-title-md); --subtitle-line: var(--lh-title-md); --subtitle-weight: 500; --subtitle-tracking: 0em;
+  --b1-size: var(--fs-body-lg);    --b1-line: var(--lh-body-lg);    --b1-weight: 400; --b1-tracking: 0em;
+  --b2-size: var(--fs-body-md);      --b2-line: var(--lh-body-md);      --b2-weight: 400; --b2-tracking: 0em;
+  --label-size: var(--fs-body-md);   --label-line: var(--lh-body-md);   --label-weight: 500; --label-tracking: 0em;
   --b3-size: var(--fs-label);   --b3-line: var(--lh-label);   --b3-weight: 400; --b3-tracking: 0em;
   --b4-size: var(--fs-label);   --b4-line: var(--lh-label);   --b4-weight: 400; --b4-tracking: 0em;
   --overline-size: var(--fs-label); --overline-line: var(--lh-label); --overline-weight: 500; --overline-tracking: 0em;
@@ -131,12 +132,11 @@
 @media (max-width: 760px) {
   :root {
     --fs-display: 28px; --lh-display: 34px;
-    --fs-h1: 18px;      --lh-h1: 24px;
-    --fs-h2: 16px;      --lh-h2: 22px;
-    --fs-h3: 14px;      --lh-h3: 20px;
-    --fs-lead: 13px;    --lh-lead: 18px;
-    --fs-body: 13px;    --lh-body: 18px;
-    --fs-ct: 13px;      --lh-ct: 18px;
+    --fs-headline: 18px;      --lh-headline: 24px;
+    --fs-title-lg: 16px;      --lh-title-lg: 22px;
+    --fs-title-md: 14px;      --lh-title-md: 20px;
+    --fs-body-lg: 13px;    --lh-body-lg: 18px;
+    --fs-body-md: 13px;      --lh-body-md: 18px;
     --fs-label: 12px;   --lh-label: 16px;
   }
 }
@@ -413,8 +413,8 @@ a {
 
 .section h2 {
   margin: 0 0 var(--space-md);
-  font-size: var(--fs-h2);
-  line-height: var(--lh-h2);
+  font-size: var(--fs-title-lg);
+  line-height: var(--lh-title-lg);
 }
 
 .section p {
@@ -441,8 +441,8 @@ a {
 
 .project h3 {
   margin: 0 0 var(--space-xs);
-  font-size: var(--fs-h2);
-  line-height: var(--lh-h2);
+  font-size: var(--fs-title-lg);
+  line-height: var(--lh-title-lg);
 }
 
 .project p {
