@@ -11,7 +11,14 @@ import {
 import './project-drawer.css'
 
 /** Projects with a deployed prototype get a link next to the arrows. */
-const liveLinks: Partial<Record<ProjectId, string>> = { 'case-study-18': 'https://agentcontrolroom.vercel.app', 'case-study-19': 'https://clinic-copilot-concept.vercel.app' }
+const liveLinks: Partial<Record<ProjectId, string>> = {
+  'case-study-18': 'https://agentcontrolroom.vercel.app',
+  'case-study-19': 'https://clinic-copilot-concept.vercel.app',
+  'case-study-20': 'https://keel-hub.vercel.app',
+  'case-study-21': 'https://lilt-coach.vercel.app',
+  'case-study-22': 'https://veer-ev.vercel.app',
+  'case-study-23': 'https://upskill-learning-delta.vercel.app',
+}
 
 const sheetMs = 720
 const contentMs = 520

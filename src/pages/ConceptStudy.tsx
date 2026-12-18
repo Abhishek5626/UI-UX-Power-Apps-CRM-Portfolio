@@ -60,6 +60,13 @@ export function ConceptStudy({ title, summary, meta, prototype, hero, role, glan
   const [read, setRead] = useState(0)
   // Phone nav (round 11c, pick 8): one glass row that slides away while scrolling down, back on scroll up or at the end.
   const [open, setOpen] = useState(false)
+  const navRef = useRef<HTMLElement>(null)
+  const closedH = useRef(0)
+  // Phones: the open chapter list hangs over the page instead of pushing it down.
+  useEffect(() => {
+    const n = navRef.current
+    if (n) n.style.marginBottom = open && closedH.current ? `${closedH.current - n.offsetHeight}px` : ''
+  }, [open])
   const [gone, setGone] = useState(false)
   useEffect(() => {
     const el = rootRef.current?.closest('.project-drawer-scroll')
@@ -100,9 +107,9 @@ export function ConceptStudy({ title, summary, meta, prototype, hero, role, glan
   return (
     <div ref={rootRef} className={v10 ? 'cs-system q-page v10-page' : 'cs-system q-page'} style={theme} onClick={onChapterLink}>
       <div className="cs-shell">
-        <nav className={v10 ? `cs-toc v10-nav${open ? ' open' : gone ? ' gone' : ''}` : 'cs-toc'} aria-label="Case study sections">
+        <nav ref={navRef} className={v10 ? `cs-toc v10-nav${open ? ' open' : gone ? ' gone' : ''}` : 'cs-toc'} aria-label="Case study sections">
           {v10 ? (
-            <button type="button" className="v10-mbar" aria-expanded={open} aria-controls={`${p}-toc-list`} onClick={() => setOpen((o) => !o)}>
+            <button type="button" className="v10-mbar" aria-expanded={open} aria-controls={`${p}-toc-list`} onClick={() => { if (!open && navRef.current) closedH.current = navRef.current.offsetHeight; setOpen((o) => !o) }}>
               <svg className="v10-ring" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" pathLength="100" /><circle className="f" cx="13" cy="13" r="11" pathLength="100" style={{ strokeDashoffset: 100 - read * 100 }} /></svg>
               <span className="t"><small>Chapter {at + 1} of {chapters.length} · {left} min left</small><b>{chapters[at].name}</b></span>
               <span className="all">All {chapters.length} <Ico n="arrow" s /></span>

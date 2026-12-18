@@ -2319,9 +2319,10 @@ export function LandingPage() {
       ) : null}
       <AskDock
         // A new key on opening a sheet resets the dock, so the nav button shows rather than the chat bar left over from panning.
-        key={howIWorkOpener ? 'how-i-work' : allProjectsOpener ? 'all-projects' : (askStudy ?? 'site')}
+        key={howIWorkOpener ? 'how-i-work' : allProjectsOpener ? 'all-projects' : (projectId ?? 'site')}
         study={howIWorkOpener ? 'how-i-work' : askStudy}
-        hidden={drawerPresent && !askStudy}
+        // Every case study has it; those without their own questions answer from the whole site.
+        hidden={false}
       />
       <PortfolioNav
         onHowIWork={isMobile && !drawerPresent ? setHowIWorkOpener : undefined}

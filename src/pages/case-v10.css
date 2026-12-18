@@ -1160,3 +1160,9 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
   html[data-theme="dark"] .project-drawer .cs-content *::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 28%); }
   .project-drawer .cs-content *::-webkit-scrollbar-track { background: transparent; }
 }
+@media (max-width: 760px) {
+  /* One main button everywhere: 44px tall (tap size), hugging its label. */
+  :root body .project-drawer .cs-content .vx a.a-btn.a-btn { height: 44px !important; min-height: 44px !important; width: auto !important; align-self: flex-start !important; flex: none !important; padding: 0 20px !important; }
+  /* Pills keep their label on one line instead of squeezing into a tall stack. */
+  :root body .project-drawer .cs-content .vx .c10-hd .a-pill { flex: none !important; white-space: nowrap !important; }
+}

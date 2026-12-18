@@ -52,8 +52,8 @@ function Steps({ d }: { d: Extract<Diagram, { steps: unknown }> }) {
       <ol aria-label="Diagram">
         {d.steps.map((step, k) => (
           <li key={k} className={Array.isArray(step) ? 'g' : undefined}>
-            {(Array.isArray(step) ? step : [step]).map((t) => (
-              <span className="a-panel" key={t}>
+            {(Array.isArray(step) ? step : [step]).map((t, j) => (
+              <span className="a-panel" key={`${t}-${j}`}>
                 <span className="a-chip sm">
                   <Ico n={ico(t)} />
                 </span>
@@ -173,8 +173,8 @@ function DiagramView({ d }: { d: Diagram }) {
 
 const Points = ({ items }: { items: string[] }) => (
   <ul className="a-card wk-d wk-pts">
-    {items.map((t) => (
-      <li key={t} className="a-row">
+    {items.map((t, i) => (
+      <li key={`${t}-${i}`} className="a-row">
         <span className="a-check">
           <Ico n="tick" s />
         </span>
@@ -239,8 +239,8 @@ function DomainCaseStudy({ study }: { study: DomainStudy }) {
         <Vx fam="work" p={P}>
           <div className="wk-stack">
             <dl className="a-card nest wk-d wk-facts">
-              {study.facts.map(([label, value]) => (
-                <div className="a-panel" key={label}>
+              {study.facts.map(([label, value], i) => (
+                <div className="a-panel" key={`${label}-${i}`}>
                   <dt className="a-label">{label}</dt>
                   <dd className="a-title">{value}</dd>
                 </div>

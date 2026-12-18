@@ -402,6 +402,10 @@ dialog.sheet-dialog .project-drawer-tools {
 
 /* Phones: the bottom bar spans the same 16px edges as the top controls, so the Live pill lines up with the + button. */
 @media (max-width: 767px) {
-  .project-drawer-nav { left: max(16px, env(safe-area-inset-left)); }
+  .project-drawer-nav:has(.project-drawer-live) { left: max(16px, env(safe-area-inset-left)); } /* only with the Live pill; otherwise the arrows stay bottom-right */
   .project-drawer-nav .project-drawer-live { flex: 1; min-width: 0; }
 }
+
+/* While reading (scrolling down) the Ask bar takes the Live pill's place; scrolling up brings the pill back. */
+.project-drawer-nav .project-drawer-live { transition: opacity 240ms, translate 320ms cubic-bezier(.2,.8,.2,1); }
+html[data-ask-dock="chat"] .project-drawer-nav .project-drawer-live { opacity: 0; translate: 0 calc(100% + 40px); pointer-events: none; }

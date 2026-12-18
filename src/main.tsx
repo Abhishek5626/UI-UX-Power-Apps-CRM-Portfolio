@@ -6,6 +6,7 @@ import './components/glass-control.css'
 import './components/card-surface.css'
 import './portfolio-v10.css' // round-12 keeps (taste board), light mode
 import { startCardNudge } from './components/cardNudge.ts'
+import { startVideoUnlock } from './components/videoUnlock.ts'
 import { portfolio } from './portfolio.ts'
 
 document.title = portfolio.title
@@ -44,3 +45,5 @@ createRoot(rootElement).render(
 )
 
 startCardNudge()
+
+startVideoUnlock()
