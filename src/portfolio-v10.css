@@ -35,11 +35,11 @@
 .ask-new { height: 32px !important; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; font-weight: 500 !important; font-size: 13px !important; }
 .ask-compose .ask-chip { border: 0 !important; }
 .ask-form { border-radius: 16px !important; outline: 0 !important; border: 0 !important; }
-.project-drawer .project-drawer-glass::after, .portfolio-nav-toggle-face::after { display: none !important; }
+:is(.project-drawer, dialog.sheet-dialog) .project-drawer-glass::after, .portfolio-nav-toggle-face::after { display: none !important; }
 .project-drawer { inset: 12px !important; border-radius: 24px !important; overflow: hidden !important; }
-.project-drawer .project-drawer-control { width: 40px !important; height: 40px !important; }
+:is(.project-drawer, dialog.sheet-dialog) .project-drawer-control { width: 40px !important; height: 40px !important; }
 .project-drawer .project-drawer-live { height: 40px !important; }
-.project-drawer .project-drawer-theme { width: 76px !important; height: 40px !important; --toggle-width: 76px !important; --toggle-height: 40px !important; --toggle-pad: 2px !important; --toggle-knob: 36px !important; border-radius: 999px !important; }
+:is(.project-drawer, dialog.sheet-dialog) .project-drawer-theme { width: 76px !important; height: 40px !important; --toggle-width: 76px !important; --toggle-height: 40px !important; --toggle-pad: 2px !important; --toggle-knob: 36px !important; border-radius: 999px !important; }
 .project-drawer .project-drawer-live, .project-drawer .project-drawer-live * { font-family: Inter, system-ui, sans-serif !important; font-weight: 500 !important; }
 dialog.sheet-dialog.how-i-work { width: calc(100vw - 48px) !important; height: calc(100vh - 48px) !important; max-width: none !important; max-height: none !important; min-height: 0 !important; margin: 24px !important; border-radius: 24px !important; }
 dialog.sheet-dialog.how-i-work { padding: 48px 48px 96px !important; }
@@ -119,9 +119,9 @@ html:not([data-theme="dark"]) {
 .ask-compose .ask-chip:first-child * { color: #fff !important; }
 .ask-form { box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 1px 2px rgb(16 24 40 / 4%), 0 8px 24px -12px rgb(16 24 40 / 10%) !important; }
 .ask-form:focus-within { box-shadow: 0 0 0 1px rgb(42 69 200 / 45%), 0 0 0 4px #E8ECFB !important; }
-.project-drawer .project-drawer-glass, .portfolio-nav-toggle-face { background: rgb(255 255 255 / 56%) !important; backdrop-filter: blur(14px) saturate(1.9) !important; -webkit-backdrop-filter: blur(14px) saturate(1.9) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 95%), inset 0 0 0 1px rgb(255 255 255 / 55%), 0 0 0 1px rgb(16 24 40 / 7%), 0 18px 40px -18px rgb(60 40 20 / 38%) !important; }
+:is(.project-drawer, dialog.sheet-dialog) .project-drawer-glass, .portfolio-nav-toggle-face { background: rgb(255 255 255 / 56%) !important; backdrop-filter: blur(14px) saturate(1.9) !important; -webkit-backdrop-filter: blur(14px) saturate(1.9) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 95%), inset 0 0 0 1px rgb(255 255 255 / 55%), 0 0 0 1px rgb(16 24 40 / 7%), 0 18px 40px -18px rgb(60 40 20 / 38%) !important; }
 .project-drawer { box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 20px 40px -20px rgb(16 24 40 / 22%), 0 0 0 1px rgb(0 0 0 / 6%) !important; }
-.project-drawer .project-drawer-control { color: #4A4E56 !important; }
+:is(.project-drawer, dialog.sheet-dialog) .project-drawer-control { color: #4A4E56 !important; }
 dialog.sheet-dialog.how-i-work::before { background: rgb(246 247 249 / 72%) !important; backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important; }
 dialog.sheet-dialog.how-i-work::before { backdrop-filter: blur(40px) saturate(1.3) !important; -webkit-backdrop-filter: blur(40px) saturate(1.3) !important; }
 dialog.sheet-dialog.how-i-work { background: #F6F7F9 !important; box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 20px 40px -20px rgb(16 24 40 / 22%) !important; }
@@ -161,6 +161,4 @@ dialog.cert-modal .cert-name { color: #111317 !important; }
   dialog.sheet-dialog.how-i-work { width: 100vw !important; height: 100dvh !important; margin: 0 !important; border-radius: 0 !important; padding: 72px 16px 96px !important; }
   :root dialog.sheet-dialog.how-i-work.how-i-work::before { inset: 0 !important; border-radius: 0 !important; }
   :root dialog.sheet-dialog.how-i-work.how-i-work .project-drawer-tools { top: 16px !important; right: 16px !important; background: none !important; box-shadow: none !important; }
-  dialog.sheet-dialog.how-i-work .project-drawer-control { width: 40px !important; height: 40px !important; }
-  dialog.sheet-dialog.how-i-work .project-drawer-theme { width: 76px !important; height: 40px !important; --toggle-width: 76px !important; --toggle-height: 40px !important; --toggle-pad: 2px !important; --toggle-knob: 36px !important; border-radius: 999px !important; }
 }

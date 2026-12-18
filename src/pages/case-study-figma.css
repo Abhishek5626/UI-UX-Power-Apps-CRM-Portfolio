@@ -24,7 +24,8 @@
 .cs-system .fg-9c3581 { position:absolute;background-color:#fff4f4;height:25px;left:0;border-radius:13px;top:13px;width:59px }
 .cs-system .fg-45cd6b { word-break:break-word;font-weight:var(--label-weight);letter-spacing: var(--label-tracking);line-height:var(--label-line);min-width:100%;position:relative;flex-shrink:0;color:#686868;font-size:var(--label-size);width:min-content;white-space:pre-wrap }
 .cs-system .fg-e7ec54 { margin-bottom:0 }
-.cs-system .fg-31ad33 { line-height:20px;color:#f00000 }
+.cs-system .fg-31ad33 { line-height:20px;color:#C81E1E }
+html[data-theme="dark"] .cs-system .fg-31ad33 { color:#FF8A80 }
 .cs-system .fg-982a44 { line-height:20px;color:#202020 }
 .cs-system .fg-366726 { word-break:break-word;font-weight:var(--label-weight);letter-spacing: var(--label-tracking);line-height:var(--label-line);position:relative;flex-shrink:0;color:#686868;font-size:var(--label-size);width:100% }
 .cs-system .fg-288ee6 { font-weight:400;line-height:20px }
@@ -37,7 +38,7 @@
 .cs-system .fg-5fa3ac { word-break:break-word;font-weight:var(--b1-weight);letter-spacing: var(--b1-tracking);line-height:var(--b1-line);position:relative;flex-shrink:0;color:#202020;font-size:var(--b1-size);white-space:nowrap }
 .cs-system .fg-14f32d { border-color:#e2e7e5;border-style:solid;border-top-width:0.7px;align-content:stretch;display:flex;align-items:flex-start;position:relative;flex-shrink:0;width:100%;min-height:91px }
 .cs-system .fg-24b07f { background-color:#fff4f4;align-content:stretch;display:flex;gap:9px;height:27px;align-items:center;padding-left:9px;padding-right:15px;position:relative;border-radius:20px;flex-shrink:0 }
-.cs-system .fg-9618f9 { word-break:break-word;font-weight:var(--b1-weight);letter-spacing: var(--b1-tracking);line-height:var(--b1-line);position:relative;flex-shrink:0;color:#f00000;font-size:var(--b1-size);white-space:nowrap }
+.cs-system .fg-9618f9 { word-break:break-word;font-weight:var(--b1-weight);letter-spacing: var(--b1-tracking);line-height:var(--b1-line);position:relative;flex-shrink:0;color:#C81E1E;font-size:var(--b1-size);white-space:nowrap }
 .cs-system .fg-1ec868 { border-color:#e2e7e5;border-style:solid;border-top-width:0.7px;align-content:stretch;display:flex;align-items:flex-start;position:relative;flex-shrink:0;width:100%;min-height:68px }
 .cs-system .fg-3c1061 { background-color:#eceaff;align-content:stretch;display:flex;gap:9px;height:27px;align-items:center;padding-left:9px;padding-right:15px;position:relative;border-radius:20px;flex-shrink:0 }
 .cs-system .fg-e53a0a { word-break:break-word;font-weight:var(--b1-weight);letter-spacing: var(--b1-tracking);line-height:var(--b1-line);position:relative;flex-shrink:0;color:#4434b5;font-size:var(--b1-size);white-space:nowrap }

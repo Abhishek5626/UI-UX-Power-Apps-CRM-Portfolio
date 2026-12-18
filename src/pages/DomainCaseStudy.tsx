@@ -106,7 +106,7 @@ function Bar({ d }: { d: Extract<Diagram, { bar: unknown }> }) {
     <div className="a-card wk-d wk-bar">
       <div className="segs">
         {d.bar.map((x, k) => (
-          <div key={x.label} style={{ flexGrow: x.size, '--w': `${(x.size / max) * 100}%`, '--o': 1 - k * 0.2 } as CSSProperties}>
+          <div key={k} style={{ flexGrow: x.size, '--w': `${(x.size / max) * 100}%`, '--o': 1 - k * 0.2 } as CSSProperties}>
             <i aria-hidden="true" />
             <span className="a-title">{x.label}</span>
             {x.detail ? <span className="a-small">{x.detail}</span> : null}

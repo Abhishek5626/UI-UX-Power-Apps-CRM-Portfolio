@@ -224,6 +224,8 @@ export function ConceptStudy({ title, summary, meta, prototype, hero, role, glan
               )}
               {v10 ? (
                 <>
+                  {/* Keeps heading levels in order for screen readers: the blocks below are h3s under this chapter. */}
+                  <h2 className="visually-hidden">Overview</h2>
                   <Block id={`${p}-glance`} title="At a glance" text={glance.summary} ratios={['auto']} figure={glance.bento} {...vh(v10.icons.glance)} />
                   {glance.more?.map((block, index) => (
                     <Block key={block.title || index} id={`${p}-more-${index}`} title={block.title} text={block.text} ratios={block.ratios} figure={block.figure} {...vh(block.icon)} />

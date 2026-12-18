@@ -85,7 +85,7 @@
   --color-border: var(--theme-border);
   --color-focus: var(--theme-text);
 
-  --font-family: "Open Runde", Inter, system-ui, sans-serif;
+  --font-family: Inter, system-ui, sans-serif;
   --heading-line-height: 1.25;
 
   /*

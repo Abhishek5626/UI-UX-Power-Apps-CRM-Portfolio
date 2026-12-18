@@ -66,7 +66,8 @@ export function usePlayInView(
       },
       focus ? { threshold: [0, FOCUS_RATIO] } : { rootMargin: '200px', scrollMargin: '200px' },
     )
-    observer.observe(video)
+    // A card crops its video, so less than 60% of the video is ever visible: measure the card instead.
+    observer.observe(video.closest('.project-card-surface') ?? video)
     return () => {
       prefetch?.disconnect()
       observer.disconnect()

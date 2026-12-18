@@ -113,7 +113,8 @@ function ProjectCardVideo({ src, covered }: { src: string; covered: boolean }) {
       // A touch carries no hover to end it: panning away hands the video back to focus.
       if (moving) setWanted(false)
     }
-    const onHold = (event: Event) => setHeld((event as CustomEvent<boolean>).detail)
+    // The hold is for the page under a sheet; cards inside the All Projects sheet itself keep playing.
+    const onHold = (event: Event) => setHeld((event as CustomEvent<boolean>).detail && !videoRef.current?.closest('.all-projects'))
     field?.addEventListener('fisheye-motion', onMotion)
     window.addEventListener('landing-hold', onHold)
     return () => {
@@ -2052,7 +2053,7 @@ function CornerThemeToggle() {
       aria-label={isDark ? 'Dark Mode' : heroContent.themeLabel}
       onClick={toggleTheme}
     >
-      <ThemeToggleVisual />
+      <ThemeToggleVisual className="is-compact" />
     </button>
   )
 }

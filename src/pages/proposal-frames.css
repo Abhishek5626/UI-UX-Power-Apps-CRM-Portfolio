@@ -129,7 +129,7 @@
 }
 
 .cs-system .pf-agent-label p {
-  color: #7c7c7c;
+  color: #62666E; /* #7c7c7c was 4.2:1, under the 4.5:1 minimum */
   font-size: var(--label-size);
   font-weight: var(--label-weight);
   line-height: var(--label-line);
@@ -398,4 +398,8 @@ html[data-theme="dark"] .pf-tag {
   .pf-agent-column.is-never {
     border-radius: 0 0 12px 12px;
   }
+}
+
+html[data-theme="dark"] .cs-system .pf-agent-label p {
+  color: #9AA1AD;
 }

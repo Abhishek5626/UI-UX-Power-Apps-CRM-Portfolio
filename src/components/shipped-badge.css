@@ -9,7 +9,7 @@
   padding: 10px 20px;
   border-radius: 999px;
   color: var(--shipped-badge-ink);
-  font-family: "Open Runde", Inter, sans-serif;
+  font-family: var(--font-family);
   font-size: var(--b3-size);
   font-weight: var(--b3-weight);
   letter-spacing: var(--b3-tracking);

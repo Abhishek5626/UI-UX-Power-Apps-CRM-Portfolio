@@ -269,7 +269,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .v10-ring { position: absolute; inset: -2px; width: 26px; height: 26px; transform: rotate(-90deg); }
 .v10-ring circle { fill: none; stroke: color-mix(in srgb, var(--cs-next) 18%, #fff); stroke-width: 2.5; }
 .v10-ring .f { stroke: var(--cs-next); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset 150ms linear; }
-.v10-toc-m { flex: none; margin-left: auto; font: 400 12px/22px Inter; color: #73726D; font-variant-numeric: tabular-nums; }
+.v10-toc-m { flex: none; margin-left: auto; font: 400 12px/22px Inter; color: #62666E; font-variant-numeric: tabular-nums; }
 .v10-toc-m .a-ico { width: 14px; height: 14px; color: var(--cs-next); vertical-align: -2px; }
 .v10-page li:not(.is-current) .cs-toc-detail { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 220ms cubic-bezier(.2,.8,.2,1), opacity 200ms; }
 .v10-page li:not(.is-current) .cs-toc-row:hover .cs-toc-detail { max-height: 44px; opacity: 1; }
@@ -1254,3 +1254,13 @@ html[data-theme="dark"] .cs4-live:has(.qa-map) { background: #17181C; }
   .cs-block-body .vx[data-p=qa] .x01 .a-panel .a-chip { grid-row: span 2; margin: 0; }
   .vx-work[data-p=qa] .qa-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
+
+/* Touch: controls drawn smaller than 24px get an invisible hit area up to 44px tall, so a finger can land on them (WCAG 2.5.8). Looks unchanged. */
+@media (pointer: coarse) {
+  .vx-timeline .x04.mo .tr button, .vx-timeline .x05.steps .ax button, .cs-system .jb-link { position: relative; }
+  .vx-timeline .x04.mo .tr button::before, .vx-timeline .x05.steps .ax button::before { content: ""; position: absolute; inset: -14px 0; }
+  .cs-system .jb-link::before { content: ""; position: absolute; inset: -13px -4px; }
+}
+
+/* Agentic AI's older figures drew inner cards at 16px; the system's inner-card radius is 14px (--r-panel). */
+.cs-system :is(.cs4-live, .cs4-hero) :is(.af-agent, .af-node, .pf-merchant, .tf-agent, .op-node, .jb-col, .jb-card, .fg-row, .sf-card, .sf-core, .sf-channel, .ef, .ts-stage, .ts-ring, .sx-states, .sx-voice, .pg-card, .sr-phone, .sr-quick-button, .vb-card, .vb-me, .fg-frame-OutcomesFrame) { border-radius: 14px; }

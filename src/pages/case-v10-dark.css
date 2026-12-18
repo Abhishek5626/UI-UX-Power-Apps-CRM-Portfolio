@@ -1,6 +1,6 @@
 /* Dark mode for the v10 case studies (17 Dec). The atoms read tokens, so dark is a token swap plus the few
    hand-written whites in case-v10.css. Palette values are picked on taste round 16. */
-html[data-theme="dark"] .vx {
+html[data-theme="dark"] :is(.vx, .cs4-live, .cs4-hero) {
   --page: #0E0F12; --card: #17181C; --card-rgb: 23 24 28; --tile: #1F2025; --tile-2: #26272D; --line: rgb(255 255 255 / 8%);
   --ink: #F2F3F5; --ink-2: #B4B7BE; --ink-3: #8E9199;
   --ac-soft: color-mix(in srgb, var(--ac) 20%, #17181C); --ac-ink: color-mix(in srgb, var(--ac) 62%, #fff);
@@ -11,7 +11,9 @@ html[data-theme="dark"] .vx {
 }
 html[data-theme="dark"] .vx .a-glass { border-color: rgb(255 255 255 / 8%); }
 html[data-theme="dark"] .vx .a-mark i { background: rgb(0 0 0 / 40%); }
-html[data-theme="dark"] .vx :is(.cs4-live, .cs4-hero, .px-map .px-pain td) { background: var(--card); }
+/* Agentic AI's figures sit outside .vx, so they take the dark tokens directly. */
+html[data-theme="dark"] :is(.cs4-live, .cs4-hero, .vx .px-map .px-pain td) { background: var(--card); color: var(--ink); }
+html[data-theme="dark"] .cs-system :is(.cs4-live, .cs4-hero) :is(.af-agent, .sf-core, .ts-stage, .vb-card, .tf-agent) { background: var(--tile); }
 html[data-theme="dark"] .vx[data-p=lilt] .f05-crop img + img { border-left-color: var(--card); }
 /* chapter list: the current row was tinted toward white */
 html[data-theme="dark"] .v10-page .is-current .cs-toc-row { background: color-mix(in srgb, var(--cs-next) 22%, #17181C); }
@@ -20,13 +22,30 @@ html[data-theme="dark"] .v10-page .is-read .cs-toc-number { background: color-mi
 html[data-theme="dark"] .v10-page .v10-ring circle { stroke: color-mix(in srgb, var(--cs-next) 30%, #17181C); }
 html[data-theme="dark"] .vx .a-win > .bar { background: var(--tile); }
 
+/* Chapter minutes: the light grey falls under 4.5:1 on the dark chapter tint, at every width. */
+html[data-theme="dark"] .v10-page .v10-nav .cs-toc-row :is(.v10-toc-m, small) { color: #9AA1AD !important; }
+
 /* Phone chapter bar and list: dark glass in dark mode so the chapter names stay readable. */
 @media (max-width: 720px) {
   html[data-theme="dark"] .v10-page .cs-toc.v10-nav { background: linear-gradient(180deg, rgb(28 29 34 / 92%), rgb(20 21 25 / 90%)) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), inset 0 0 0 1px rgb(255 255 255 / 8%), 0 18px 40px -18px rgb(0 0 0 / 70%) !important; }
   html[data-theme="dark"] .v10-page .v10-nav li:not(.is-current) > .cs-toc-row { color: #C9CDD4 !important; }
   html[data-theme="dark"] .v10-page .v10-nav li:not(.is-current) .cs-toc-name { color: #E6E8EC !important; }
   html[data-theme="dark"] .v10-page .v10-nav .cs-toc-number { background: rgb(255 255 255 / 8%); color: #C9CDD4; }
-  html[data-theme="dark"] .v10-page .v10-nav .cs-toc-row :is(.v10-toc-m, small) { color: #9AA1AD !important; }
   html[data-theme="dark"] .v10-mbar small { color: #9AA1AD; }
   html[data-theme="dark"] .v10-mbar b { color: #F2F3F5; }
 }
+
+/* Agentic AI's Figma-exported screens are drawn with fixed light-mode inks, so in dark mode they stay light, like a screenshot. */
+html[data-theme="dark"] .cs-system [class*="fg-frame-"] { background: #fff; color: #202020; border-radius: 14px; --cs-text: #191919; --cs-note: #fff9f1; --cs-focus: #403e3e; --cs-divider: #e3e3e3; --cs-before: #fff5f5; }
+html[data-theme="dark"] .cs-system [class*="fg-frame-"] :is(.fg-9618f9, .fg-31ad33) { color: #C81E1E; }
+/* Captions under the v10 figures were set in light-mode grey. */
+html[data-theme="dark"] :is(.cs4-side, .px-map-cap, .qa-map-cap, .px-map .px-who-h, .px-map .px-pain td span) { color: #B4B7BE; }
+/* Keel's risk dial sits on the dark card (its payment card stays white), so its quiet labels need a light grey. */
+html[data-theme="dark"] .kl-risk .kl-dial { --kl-ink-3: #9AA1AD; }
+/* Agentic AI: agent names and the quiet notes in the voice path and skill phone were light-mode inks. */
+html[data-theme="dark"] .vp-agent-name { color: #F3C26B; }
+html[data-theme="dark"] .vp-agent-name.is-buyer { color: #8FB4FF; }
+html[data-theme="dark"] .vp-agent-name.is-forest { color: #7FD3A0; }
+html[data-theme="dark"] .vp { --vp-quiet: #9AA1AD; }
+/* The "in the prototype" steps (problem x14) mixed their tint with white, so in dark mode white titles sat on a pale card. */
+html[data-theme="dark"] .vx .x14 .a-panel.on { background: var(--ac-soft); }
