@@ -85,6 +85,48 @@ export function ProblemV04({ icon, label, title, body, panels, image, p }: {
   )
 }
 
+/** problem-01: a statement with a soft ringed mark on the right, then three evidence tiles. The mark holds an icon or a small picture. */
+export function ProblemV01({ label, title, body, mark, tiles, p }: {
+  label?: string; title?: string; body?: ReactNode; mark: { icon?: string; image?: ReactNode }; tiles: { icon: string; label?: string; text: string; ac?: boolean }[]; p?: string
+}) {
+  return (
+    <Vx fam="problem" p={p}>
+      <div className="a-card nest x01">
+        <div className="hd">
+          <div className="a-stack">
+            {label ? <p className="a-label">{label}</p> : null}
+            {title ? <p className="a-mid">{title}</p> : null}
+            {body ? <div className="a-body">{body}</div> : null}
+          </div>
+          <svg width="132" height="96" viewBox="0 0 132 96" fill="none" aria-hidden="true" className="mk">
+            <circle cx="66" cy="48" r="46" stroke="var(--ac-soft)" strokeWidth="1.5" />
+            <circle cx="66" cy="48" r="34" stroke="var(--ac-soft)" strokeWidth="1.5" />
+            <circle cx="66" cy="48" r="22" fill="var(--ac-soft)" />
+            {mark.image ? (
+              <foreignObject x="48" y="30" width="36" height="36">{mark.image}</foreignObject>
+            ) : (
+              <g transform="translate(56 38)" color="var(--ac-ink)">
+                <use href={`/variants/icons.svg#${mark.icon ?? 'spark'}`} width="20" height="20" />
+              </g>
+            )}
+          </svg>
+        </div>
+        <div className="tiles">
+          {tiles.map((t) => (
+            <div className="a-panel" key={t.text}>
+              <span className={t.ac ? 'a-chip' : 'a-chip n'}>
+                <Ico n={t.icon} />
+              </span>
+              {t.label ? <p className="a-label">{t.label}</p> : null}
+              <p className="a-body ink">{t.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Vx>
+  )
+}
+
 /** problem-05: two nested cards side by side, how it is done today and the better way, an arrow between. */
 type Side05 = { title: string; small: string; stack: string[]; rows: { icon: string; text: string; small?: string }[] }
 export function ProblemV05({ sides, p }: { sides: [Side05, Side05]; p?: string }) {

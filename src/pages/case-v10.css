@@ -18,7 +18,7 @@
 
 /* ---- headings-05: chapter head ---- */
 .v10-ch .tr { display: flex; align-items: center; justify-content: space-between; gap: var(--s6); }
-.v10-ch .cnt { display: flex; align-items: center; gap: var(--s3); flex: none; margin-right: 104px; } /* clear of the drawer's floating theme + close buttons */
+.v10-ch .cnt { display: flex; align-items: center; gap: var(--s3); flex: none; margin-right: 136px; } /* clear of the drawer's floating theme + close buttons */
 .v10-ch .seg { display: flex; gap: 3px; }
 .v10-ch .seg i { width: 14px; height: 6px; border-radius: var(--r-pill); background: var(--tile); }
 .v10-ch .seg i.on { background: var(--ac); }
@@ -1165,4 +1165,92 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
   :root body .project-drawer .cs-content .vx a.a-btn.a-btn { height: 44px !important; min-height: 44px !important; width: auto !important; align-self: flex-start !important; flex: none !important; padding: 0 20px !important; }
   /* Pills keep their label on one line instead of squeezing into a tall stack. */
   :root body .project-drawer .cs-content .vx .c10-hd .a-pill { flex: none !important; white-space: nowrap !important; }
+}
+
+/* ---- Enterprise QA Platform (CS3, CaseStudy3.tsx) on round-10 variants, accent `qa`: layout fits only ---- */
+/* opening: hero.png whole in its window; the role pills are roles, so no tool mark; badge padding as the work studies */
+.v10-open[data-p=qa] .shot { height: auto; }
+.v10-open[data-p=qa] .shot > img { height: auto; object-fit: initial; }
+.v10-open[data-p=qa] .mob { display: none; }
+.v10-open[data-p=qa] .shipped-badge { align-self: flex-start; padding: 10px 20px; } /* the atoms' reset zeroes it inside .vx */
+/* block heads with no body text */
+.v10-b .v10-bh[data-p=qa] .a-body:empty { display: none; }
+/* glance (profile-14): three numbers, no empty space under the grey line */
+.vx[data-p=qa].vx-profile .x14 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vx[data-p=qa].vx-profile .x14 .stat { min-height: 0; }
+/* deliverables: a label, then the pills */
+.vx-work[data-p=qa] .qa-dl { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; }
+.vx-work[data-p=qa] .qa-dl > .a-row { gap: 10px; }
+.vx[data-p=qa] .qa-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.vx-work[data-p=qa] .qa-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* interview themes: the two people of each theme, then the theme */
+.vx-work[data-p=qa] .qa-theme { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.vx-work[data-p=qa] .qa-avs { display: flex; margin-bottom: 8px; }
+.vx-work[data-p=qa] .qa-avs img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--card); }
+.vx-work[data-p=qa] .qa-avs img + img { margin-left: -12px; }
+.vx-work[data-p=qa] .qa-theme blockquote { margin: 0; }
+/* key questions: three cards in a row */
+.vx-work[data-p=qa] .qa-qs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.vx-work[data-p=qa] .qa-qs > .a-card { display: flex; flex-direction: column; gap: 12px; }
+/* problem-01 as the persona questions: the persona picture in the ringed mark */
+.vx[data-p=qa] .x01 .hd .qa-pills { margin-top: 4px; }
+.vx[data-p=qa] .x01 .qa-mk { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--card); }
+/* journey map, live: light cells, phases on top, touchpoints in three columns, opportunities along the bottom; scrolls sideways when narrow */
+.qa-map { min-width: 560px; font-family: Inter, system-ui, sans-serif; }
+.qa-map p { margin: 0; }
+.qa-map-cap { margin-bottom: 12px !important; font: 500 13px/18px Inter, sans-serif; color: #4A4E56; text-align: left; } /* left, so a phone sees it before scrolling */
+.qa-map-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.qa-map-g > p, .qa-map .tp { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 12px; border-radius: 12px; font: 400 13px/18px Inter, sans-serif; text-align: center; color: #1D1F24; }
+.qa-map .ph { background: #E0F2F7; color: #0B5F75; font-weight: 500; }
+.qa-map .lb { background: #F4F5F7; font-weight: 500; }
+.qa-map .tps { grid-column: 2 / span 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 720px) { :root body .project-drawer .qa-map { min-width: 0 !important; } :root body .project-drawer :is(.qa-map-g, .qa-map .tps) { display: flex !important; flex-direction: column !important; gap: 8px !important; } :root body .project-drawer .qa-map .lb { justify-content: flex-start; min-height: 0; padding: 12px 0 0; background: none !important; color: #4A4E56; } html[data-theme="dark"] .project-drawer .qa-map .lb { color: #B4B7BE !important; } } /* phones: stage, how and opportunity stack in one column */
+.qa-map .tp { background: #F4F5F7; }
+.qa-map .op { grid-column: 2 / span 3; background: #E3F6EC; color: #0E6B42; font-weight: 500; }
+html[data-theme="dark"] .cs4-live .qa-map :is(.lb, .tp) { background: #1F2025; color: #F2F3F5; }
+html[data-theme="dark"] .cs4-live .qa-map .ph { background: #12313A; color: #9FD8E8; }
+html[data-theme="dark"] .cs4-live .qa-map .op { background: #16302A; color: #9FE0BE; }
+html[data-theme="dark"] .cs4-live .qa-map-cap { color: #B4B7BE; }
+html[data-theme="dark"] .cs4-live:has(.qa-map) { background: #17181C; }
+/* competitor screens: whole, four in a row */
+.vx-work[data-p=qa] .qa-shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.vx-work[data-p=qa] .qa-shots img { width: 100%; height: auto; }
+/* pain point beside the tools */
+.vx-work[data-p=qa] :is(.qa-pain, .qa-tools) { display: flex; flex-direction: column; gap: 12px; }
+.vx-work[data-p=qa] .qa-tools > .a-label { flex: 1; } /* label on top, the tool pills on the card's foot, level with the pain point's last line */
+.vx-work[data-p=qa] .qa-tools .mob { width: 14px; height: 14px; border-radius: 4px; background: var(--ink-3); opacity: .35; flex: none; }
+/* use cases as rows */
+.vx-work[data-p=qa] .qa-rows { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.vx-work[data-p=qa] .qa-rows .a-row { gap: 12px; align-items: center; }
+/* to-be improvements and IA modules: four tiles in a row */
+.vx-work[data-p=qa] .qa-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.vx-work[data-p=qa] .qa-tiles > * { display: flex; flex-direction: column; gap: 12px; }
+/* MVP story map: label column, then the pills */
+.vx-work[data-p=qa] .qa-mvp { display: flex; flex-direction: column; gap: 12px; }
+.vx-work[data-p=qa] .qa-mvp .rw { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
+/* IA: the modules, the legend underneath */
+.vx-work[data-p=qa] .qa-ia { display: flex; flex-direction: column; gap: 16px; }
+.vx-work[data-p=qa] .qa-ia .qa-tiles { gap: 8px; }
+.vx-work[data-p=qa] .qa-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 20px; }
+.vx-work[data-p=qa] .qa-legend .a-row { gap: 8px; }
+.vx-work[data-p=qa] .qa-legend i { width: 12px; height: 12px; border-radius: 4px; background: var(--ac); flex: none; }
+/* reflection: three note cards in a row */
+.vx-work[data-p=qa] .qa-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.vx-work[data-p=qa] .qa-notes .wk-why .a-chip { margin-bottom: 4px; }
+@media (max-width: 1199px) {
+  .vx-work[data-p=qa] .qa-shots, .vx-work[data-p=qa] .qa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vx-work[data-p=qa] .qa-notes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .cs-block-body .vx[data-p=qa].vx-profile .x14, .cs-block-body .vx[data-p=qa] .x01 .tiles { grid-template-columns: minmax(0, 1fr); }
+  .vx[data-p=qa] .x01 .hd { padding: 0 0 12px; }
+  .vx[data-p=qa] .x01 .hd > svg { display: none; }
+  .vx-work[data-p=qa] :is(.qa-two, .qa-qs, .qa-rows) { grid-template-columns: minmax(0, 1fr); }
+  .vx-work[data-p=qa] .qa-mvp .rw { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* phones: icon beside its words (rows, questions, personas), so the cards stay short; the four screens two by two */
+  :root body .project-drawer .cs-content .vx-work[data-p=qa] .qa-rows .a-row { flex-direction: row !important; align-items: center !important; }
+  .vx-work[data-p=qa] .qa-qs > .a-card { flex-direction: row; align-items: center; }
+  .cs-block-body .vx[data-p=qa] .x01 .a-panel { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; }
+  .cs-block-body .vx[data-p=qa] .x01 .a-panel .a-chip { grid-row: span 2; margin: 0; }
+  .vx-work[data-p=qa] .qa-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }

@@ -132,3 +132,45 @@ export function ProfileV13({ sides, rows, foot, p }: {
     </Vx>
   )
 }
+
+/** profile-14: number cards, each an icon, the big number, a grey line, then a small chart of it (a bar for a percentage).
+ *  The board's "what it does" panel and source line are optional; its backdrop is dropped (no backdrops). */
+export function ProfileV14({ cards, p }: { cards: { icon: string; value: string; unit?: string; text: string; bar?: number; panel?: { label: string; text: string }; src?: string }[]; p?: string }) {
+  return (
+    <Vx fam="profile" p={p}>
+      <div className="x14">
+        {cards.map((c) => (
+          <div className="a-card" key={c.text}>
+            <span className="a-chip">
+              <Ico n={c.icon} />
+            </span>
+            <p className="a-big">
+              {c.value}
+              {c.unit ? <small>{c.unit}</small> : null}
+            </p>
+            <p className="a-body stat">{c.text}</p>
+            {c.bar != null ? (
+              <div className="viz" aria-hidden="true">
+                <div className="a-bar">
+                  <i style={{ width: `${c.bar}%` }} />
+                </div>
+              </div>
+            ) : null}
+            {c.panel ? (
+              <div className="a-panel ac">
+                <p className="a-label">{c.panel.label}</p>
+                <p className="a-small" style={{ marginTop: 'var(--s1)' }}>{c.panel.text}</p>
+              </div>
+            ) : null}
+            {c.src ? (
+              <div className="src">
+                <Ico n="book" s />
+                <span className="a-label">{c.src}</span>
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </Vx>
+  )
+}
