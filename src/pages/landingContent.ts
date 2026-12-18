@@ -413,10 +413,7 @@ export const landingCards = {
     badges: ['Client project', 'Education', 'Desktop web', 'Learner progress', 'Monthly challenge', 'Coded prototype'],
     surfacePadding: 14,
     showcaseTone: 'light',
-    imageSrc: '/project-assets/upskill.webp',
-    imageAlt: 'Upskill home for Rahul: lesson 7 stopped at 17:04, the December challenge at 7 of 8, and what is up next.',
-    imageFrame: { left: '6.8345%', top: '26.9444%', width: '93.1655%', height: '73.0556%' },
-    imageRadius: '22px 0 0 0',
+    videoSrc: '/project-assets/upskill.mp4',
   },
 } as const satisfies Record<string, LandingCardContent>
 
