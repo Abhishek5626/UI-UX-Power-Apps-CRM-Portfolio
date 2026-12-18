@@ -162,3 +162,22 @@ dialog.cert-modal .cert-name { color: #111317 !important; }
   :root dialog.sheet-dialog.how-i-work.how-i-work::before { inset: 0 !important; border-radius: 0 !important; }
   :root dialog.sheet-dialog.how-i-work.how-i-work .project-drawer-tools { top: 16px !important; right: 16px !important; background: none !important; box-shadow: none !important; }
 }
+
+/* How I Work uses the case-study type ladder (measured on the Clinic Copilot chapters, 18 Dec):
+   section heading = chapter heading, intro = lead, card title = title inside a case-study card, card text = text in a card. */
+dialog.sheet-dialog.how-i-work .how-i-work-heading { font-size: 32px !important; line-height: 36px !important; font-weight: 500 !important; letter-spacing: -0.01em !important; }
+dialog.sheet-dialog.how-i-work .how-i-work-summary { font-size: 16px !important; line-height: 26px !important; }
+dialog.sheet-dialog.how-i-work :is(.how-i-work-item-title, .process-card-title, .cert-card .cert-name) { font-size: 16px !important; line-height: 22px !important; font-weight: 500 !important; letter-spacing: normal !important; }
+dialog.sheet-dialog.how-i-work h5.process-card-title.process-card-title, dialog.sheet-dialog.how-i-work .cert-card .cert-benefit-title { font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; }
+dialog.sheet-dialog.how-i-work :is(.how-i-work-item-body, .process-card-body, .process-card-list, .cert-benefit-body) { font-size: 14px !important; line-height: 22px !important; }
+@media (max-width: 760px) {
+  dialog.sheet-dialog.how-i-work .how-i-work-heading { font-size: 18px !important; line-height: 24px !important; }
+  dialog.sheet-dialog.how-i-work .how-i-work-summary { font-size: 13px !important; line-height: 18px !important; }
+  dialog.sheet-dialog.how-i-work :is(.how-i-work-item-title, .process-card-title, .cert-card .cert-name) { font-size: 14px !important; line-height: 20px !important; }
+  dialog.sheet-dialog.how-i-work h5.process-card-title.process-card-title, dialog.sheet-dialog.how-i-work .cert-card .cert-benefit-title { font-size: 13px !important; line-height: 18px !important; }
+  dialog.sheet-dialog.how-i-work :is(.how-i-work-item-body, .process-card-body, .process-card-list, .cert-benefit-body) { font-size: 13px !important; line-height: 18px !important; }
+}
+html:not([data-theme="dark"]) dialog.sheet-dialog.how-i-work .cert-benefit-title { color: #111317 !important; }
+html:not([data-theme="dark"]) dialog.sheet-dialog.how-i-work .cert-benefit-body { color: #4A4E56 !important; }
+/* A stand-in logo (no image) is a label, a step below the card title, and fits its 48px tile. */
+dialog.sheet-dialog.how-i-work .cert-card .cert-logo-tile > span { font-size: 12px !important; line-height: 14px !important; font-weight: 600 !important; text-align: center !important; }
