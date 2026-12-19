@@ -1517,11 +1517,15 @@ const shuffled = <T,>(list: readonly T[]) => {
   }
   return out
 }
+const designCards = new Set(
+  allProjectsContent.categories.find((category) => category.label === 'Product Design / UI UX')?.filters.flatMap((filter) => filter.projects) ?? [],
+)
 // Domain sites morph too (user, 19 Dec): their own cards first, then the rest of their All Projects.
 const siteCards = new Set(allProjectsContent.categories.flatMap((category) => category.filters.flatMap((filter) => filter.projects)))
 const morphPool: readonly ProjectCardKey[] =
   portfolioKey === 'master'
-    ? shuffled(caseStudyCards)
+    ? // Design projects only on the main site (user, 20 Dec): no RELEX or Power Apps cards in the column.
+      shuffled(caseStudyCards.filter((key) => designCards.has(key)))
     : [
         ...portfolio.projects,
         ...shuffled(
