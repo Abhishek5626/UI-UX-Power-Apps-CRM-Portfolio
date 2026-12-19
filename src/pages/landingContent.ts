@@ -204,14 +204,7 @@ export const landingCards = {
     badges: ['Paperless', 'Workshops', '20+ interviews', 'Journey maps', 'Audit-ready', '86% fewer errors'],
     surfacePadding: 14,
     showcaseTone: 'light',
-    imageSrc: '/project-assets/enterprise-qa-platform.webp',
-    imageAlt: 'Dark enterprise dashboard with a sidebar and a grid of panels.',
-    imageFrame: {
-      left: '3.8374%',
-      top: '26.9444%',
-      width: '122.782%',
-      height: '105.2778%',
-    },
+    videoSrc: '/project-assets/enterprise-qa-platform.mp4',
   },
   agenticAi: {
     id: 'agentic-ai',
