@@ -437,17 +437,15 @@ function ToolGrid({ tools }: { tools: readonly LandingTool[] }) {
 
     // Watch the grid's on-screen origin for the length of the flight.
     const takeOff = root.getBoundingClientRect()
-    let monitor = 0
     let finished = false
 
     const stopWatching = () => {
       finished = true
-      if (monitor) cancelAnimationFrame(monitor)
-      monitor = 0
+      window.removeEventListener('fisheye-motion', interrupt, true)
       window.removeEventListener('wheel', checkMoved)
       window.removeEventListener('keydown', checkMoved)
       window.removeEventListener('pointermove', checkMoved)
-      window.removeEventListener('resize', checkMoved)
+      window.removeEventListener('resize', interrupt)
     }
 
     // The grid moved under the clones: drop the flight and show the real
@@ -488,16 +486,15 @@ function ToolGrid({ tools }: { tools: readonly LandingTool[] }) {
       }
     }
 
-    const tick = () => {
-      checkMoved()
-      if (!finished && !cancelled) monitor = requestAnimationFrame(tick)
-    }
-    monitor = requestAnimationFrame(tick)
-    // Events catch moves even when frames are throttled (background tabs).
+    // The board announces every move (drag, wheel, keys, glide), so no per-frame layout reads:
+    // polling the grid's position every frame cost up to 15ms a frame during the flight (20 Dec).
+    // Input events still check (the phone lens follows the finger without moving the board),
+    // but only when something happens, never every frame.
+    window.addEventListener('fisheye-motion', interrupt, true)
     window.addEventListener('wheel', checkMoved, { passive: true })
     window.addEventListener('keydown', checkMoved)
     window.addEventListener('pointermove', checkMoved, { passive: true })
-    window.addEventListener('resize', checkMoved)
+    window.addEventListener('resize', interrupt)
 
     void Promise.all(
       animations.map((anim) => anim.finished.catch(() => undefined)),
@@ -1153,14 +1150,19 @@ function MorphProjectCard({ slot, slots, pool, ...rest }: { slot: number; slots:
   }, [previous, slot])
   return (
     <div ref={ref} className="morph-slot">
-      {previous !== null ? (
-        <div className="morph-slot-out" aria-hidden="true" key={`out-${previous}`}>
-          <ProjectCard card={landingCards[pool[previous]!]} />
-        </div>
-      ) : null}
-      <div className="morph-slot-in" key={index}>
-        <ProjectCard card={landingCards[pool[index]!]} {...rest} />
-      </div>
+      {/* Keyed by pool index, so the leaving card keeps its DOM (and playing video) and only changes role;
+          re-creating it for the exit doubled the work of every swap. The new card comes after, so nothing moves. */}
+      {(previous === null ? [index] : [previous, index]).map((i) =>
+        i === index ? (
+          <div className="morph-slot-in" key={i}>
+            <ProjectCard card={landingCards[pool[i]!]} {...rest} />
+          </div>
+        ) : (
+          <div className="morph-slot-out" aria-hidden="true" key={i}>
+            <ProjectCard card={landingCards[pool[i]!]} />
+          </div>
+        ),
+      )}
     </div>
   )
 }
@@ -2019,30 +2021,48 @@ function useTileHover(rootRef: RefObject<HTMLElement | null>) {
         return
       }
 
+      next?.classList.add('is-tile-active')
+      // Once per frame, however many tiles the pointer crossed: measuring and moving every tile
+      // on each crossing cost 10-30ms per event (perf sweep, 20 Dec).
+      if (!repelFrame) repelFrame = requestAnimationFrame(repel)
+    }
+
+    let repelFrame = 0
+    const setRepel = (tile: HTMLElement, x: string, y: string) => {
+      if (tile.style.getPropertyValue('--repel-x') === x && tile.style.getPropertyValue('--repel-y') === y) return
+      tile.style.setProperty('--repel-x', x)
+      tile.style.setProperty('--repel-y', y)
+    }
+    const repel = () => {
+      repelFrame = 0
+      const next = activeTile
       const tiles = [...root.querySelectorAll<HTMLElement>('[data-repel]')]
       const origin = next ? centerOf(next) : null
       // Every read before any write: interleaving them forced a layout per tile.
-      const centers = origin ? tiles.map(centerOf) : []
+      const rects = origin ? tiles.map((tile) => tile.getBoundingClientRect()) : []
+      const width = window.innerWidth
+      const height = window.innerHeight
 
       tiles.forEach((tile, index) => {
         if (!origin || !next || tile.contains(next)) {
-          tile.style.removeProperty('--repel-x')
-          tile.style.removeProperty('--repel-y')
+          setRepel(tile, '', '')
           return
         }
-        const [x, y] = centers[index]
-        const dx = x - origin[0]
-        const dy = y - origin[1]
+        const rect = rects[index]
+        // Off-screen copies stay put: nobody sees them move, and each one cost a restyle.
+        if (rect.right < 0 || rect.bottom < 0 || rect.left > width || rect.top > height) {
+          setRepel(tile, '', '')
+          return
+        }
+        const dx = rect.left + rect.width / 2 - origin[0]
+        const dy = rect.top + rect.height / 2 - origin[1]
         const distance = Math.hypot(dx, dy)
         if (!distance) {
           return
         }
         const push = Math.min(5000 / distance, 30)
-        tile.style.setProperty('--repel-x', `${(dx / distance) * push}px`)
-        tile.style.setProperty('--repel-y', `${(dy / distance) * push}px`)
+        setRepel(tile, `${((dx / distance) * push).toFixed(1)}px`, `${((dy / distance) * push).toFixed(1)}px`)
       })
-
-      next?.classList.add('is-tile-active')
     }
 
     const onPointerOver = (event: PointerEvent) => {
@@ -2099,6 +2119,7 @@ function useTileHover(rootRef: RefObject<HTMLElement | null>) {
       root.removeEventListener('focusin', onFocusIn)
       root.removeEventListener('focusout', onFocusOut)
       reducedMotion.removeEventListener('change', onMotionChange)
+      cancelAnimationFrame(repelFrame)
       activeTile?.classList.remove('is-tile-active')
       clearRepel()
     }
