@@ -1418,3 +1418,8 @@ html:not([data-theme="dark"]) .project-drawer .vx {
 @media (max-width: 760px) { .project-drawer .v10-open .copy > .a-body { font-size: 17px; line-height: 25.5px; } }
 /* His reading column (564px). Spacing between elements stays the case study's own (user, 19 Dec). */
 .project-drawer .v10-bh .a-body { max-width: 564px; }
+/* Body text steps down with its heading (user, 19 Dec; tried on Keel first):
+   B1 under the chapter title, B2 under a section heading, B3 inside cards. */
+.project-drawer .v10-ch > .a-body.ld { font-size: 16px !important; line-height: 27.2px !important; }
+.project-drawer .v10-bh > .a-body { font-size: 15px !important; line-height: 22.5px !important; }
+:root:root:root body .project-drawer.project-drawer.project-drawer .cs-block-body.cs-block-body.cs-block-body :is(.a-body, .a-small) { font-size: 14px !important; line-height: 21px !important; }
