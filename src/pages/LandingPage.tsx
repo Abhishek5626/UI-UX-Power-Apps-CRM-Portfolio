@@ -1074,12 +1074,20 @@ function AiGraph() {
   )
 }
 
-const MORPH_EVERY_MS = 9000 // each slot changes every 9s, the 3 slots 3s apart
-const MORPH_MS = 900
+const MORPH_EVERY_MS = 7000 // each slot changes every 7s (user: 9s stayed too long), the slots apart
+const MORPH_OUT_MS = 560
+// The new card starts once the old one has mostly gone, so the two never pass through each other.
+const MORPH_IN_DELAY_MS = 460
+const MORPH_IN_MS = 1100
+
+// The board tells everyone when it moves; no slot starts a change mid-drag.
+let boardMoving = false
+if (typeof window !== 'undefined') window.addEventListener('fisheye-motion', (e) => { boardMoving = (e as CustomEvent<boolean>).detail }, true)
 
 /**
- * Version f: a project slot that changes to the next project in turn. The old card blurs up and away
- * while the new one rises in, both in the same tile. Slots step through the pool 3 apart, so they never match.
+ * Morph (user's vote, 19 Dec), now with the page's opening swoop (user, 19 Dec): the old card flies out
+ * past the nearest screen edge and the next one flies in from there, the same move and easing as the entrance.
+ * The slot keeps its size, so no other card moves; the swoop rides inside the tile, so a drag carries it along.
  */
 function MorphProjectCard({ slot, slots, pool, ...rest }: { slot: number; slots: number; pool: readonly ProjectCardKey[] } & Omit<Parameters<typeof ProjectCard>[0], 'card'>) {
   const [index, setIndex] = useState(slot)
@@ -1093,23 +1101,58 @@ function MorphProjectCard({ slot, slots, pool, ...rest }: { slot: number; slots:
       const el = ref.current
       const busy =
         document.hidden ||
+        boardMoving ||
         !el?.closest('.is-entrance-done') ||
         // Phones keep :hover on the last-tapped card, which would freeze it.
         (el.matches(':hover') && window.matchMedia('(hover: hover)').matches) ||
         document.querySelector('.project-drawer, dialog[open]') !== null
       if (!busy) {
-        setPrevious(indexRef.current)
+        const r = el!.getBoundingClientRect()
+        const seen = r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight
+        if (seen) setPrevious(indexRef.current)
         indexRef.current = (indexRef.current + slots) % pool.length
         setIndex(indexRef.current)
-        window.setTimeout(() => setPrevious(null), MORPH_MS)
       }
       timer = window.setTimeout(tick, MORPH_EVERY_MS)
     }
     timer = window.setTimeout(tick, 4000 + slot * (MORPH_EVERY_MS / 3))
     return () => window.clearTimeout(timer)
   }, [pool.length, slot, slots])
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (previous === null || !el) return
+    const r = el.getBoundingClientRect()
+    const narrow = innerWidth < 768
+    let [ox, oy] = entranceOffset(r, innerWidth / 2, innerHeight / 2, narrow ? 0.55 : entranceOffsetFactor,
+      narrow ? Math.min(innerWidth, innerHeight) * 0.55 : Math.max(innerWidth, innerHeight) * 0.7, narrow ? 96 : 160)
+    // Phones: the column is dead centre, so cards leave and arrive from alternating sides, like the entrance.
+    if (narrow && Math.abs(r.left + r.width / 2 - innerWidth / 2) < r.width / 4) [ox, oy] = [(slot % 2 ? 1 : -1) * innerWidth * 0.6, oy * 0.3]
+    // A curve, not a diagonal (user, 20 Dec): sideways and vertical travel run as separate animations
+    // (`transform` and `translate` compose) with different easings, so the path bends; scale gives depth,
+    // a small tilt that settles gives it personality.
+    const tilt = (ox >= 0 ? 1 : -1) * 7
+    const outEl = el.querySelector<HTMLElement>('.morph-slot-out')
+    const inEl = el.querySelector<HTMLElement>('.morph-slot-in')
+    const outOpts = { duration: MORPH_OUT_MS, fill: 'both' } as const
+    const inOpts = { duration: MORPH_IN_MS, delay: MORPH_IN_DELAY_MS, fill: 'backwards' } as const
+    const anims = [
+      // Leaving: sinks back first, then sweeps sideways — an arc away.
+      outEl?.animate([{ translate: '0 0' }, { translate: `0 ${oy * 0.45}px` }], { ...outOpts, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' }),
+      outEl?.animate([{ transform: 'none' }, { transform: `translateX(${ox * 0.45}px) rotate(${tilt * 0.6}deg)` }], { ...outOpts, easing: 'cubic-bezier(0.75, 0, 0.9, 0.35)' }),
+      outEl?.animate([{ scale: '1', opacity: 1 }, { opacity: 0.15, offset: 0.7 }, { scale: '0.92', opacity: 0 }], { ...outOpts, easing: 'ease-in' }),
+      // Arriving: sweeps in sideways fast, drops into place later — an arc in, with a soft overshoot on scale.
+      inEl?.animate([{ transform: `translateX(${ox}px) rotate(${tilt}deg)` }, { transform: 'none' }], { ...inOpts, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }),
+      inEl?.animate([{ translate: `0 ${oy}px` }, { translate: '0 0' }], { ...inOpts, easing: 'cubic-bezier(0.55, 0, 0.25, 1)' }),
+      inEl?.animate([{ scale: '0.9', opacity: 0 }, { opacity: 1, offset: 0.35 }, { scale: '1.015', offset: 0.7 }, { scale: '1', opacity: 1 }], { ...inOpts, easing: 'ease-out' }),
+    ]
+    const done = window.setTimeout(() => setPrevious(null), MORPH_IN_DELAY_MS + MORPH_IN_MS)
+    return () => {
+      window.clearTimeout(done)
+      for (const anim of anims) anim?.cancel()
+    }
+  }, [previous, slot])
   return (
-    <div ref={ref} className={previous === null ? 'morph-slot is-still' : 'morph-slot'}>
+    <div ref={ref} className="morph-slot">
       {previous !== null ? (
         <div className="morph-slot-out" aria-hidden="true" key={`out-${previous}`}>
           <ProjectCard card={landingCards[pool[previous]!]} />

@@ -1591,9 +1591,5 @@ html[data-baked-edge] .project-card-media.is-video .is-edge {
 .morph-slot { position: relative; width: 100%; height: 100%; }
 .morph-slot-in, .morph-slot-out { position: absolute; inset: 0; }
 .morph-slot-in > *, .morph-slot-out > * { height: 100%; }
-.morph-slot-out { pointer-events: none; animation: morph-out 900ms cubic-bezier(0.7, 0, 0.84, 0) both; }
-.morph-slot-in { animation: morph-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.morph-slot.is-still .morph-slot-in { animation: none; }
-@keyframes morph-out { to { opacity: 0; filter: blur(12px); transform: translateY(-16px) scale(0.97); } }
-@keyframes morph-in { from { opacity: 0; filter: blur(14px); transform: translateY(20px) scale(0.97); } }
-@media (prefers-reduced-motion: reduce) { .morph-slot-in, .morph-slot-out { animation: none; } }
+/* Driven from MorphProjectCard with the entrance swoop; the leaving card can't be clicked and flies on top. */
+.morph-slot-out { pointer-events: none; z-index: 1; }
