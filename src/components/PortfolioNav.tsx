@@ -150,6 +150,10 @@ export function PortfolioNav({ phone = false, onHowIWork, onAllProjects }: Portf
                       onClick={closeMenu}
                     >
                       {body}
+                      {/* Links leave the page: a 45° arrow in the corner says so, in place of an underline. */}
+                      <span className="portfolio-nav-card-arrow" aria-hidden="true">
+                        {icon('M5 11 11 5M6 5h5v5')}
+                      </span>
                     </a>
                   ) : (
                     <button
