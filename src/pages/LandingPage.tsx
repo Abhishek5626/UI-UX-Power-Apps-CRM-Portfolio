@@ -2143,6 +2143,9 @@ function CornerThemeToggle() {
   )
 }
 
+/** The site's guide: loaded only once the cards have landed. */
+const MascotGuide = lazy(() => import('../components/mascot/MascotGuide.tsx'))
+
 export function LandingPage() {
   const pageRef = useRef<HTMLDivElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
@@ -2417,6 +2420,11 @@ export function LandingPage() {
       {!drawerPresent ? <ProgressiveBlur mode="fixed" /> : null}
       {!drawerPresent && !sheetOpen ? <CornerThemeToggle /> : null}
       {!drawerPresent && !sheetOpen ? <VisitorCounter /> : null}
+      {entranceDone && !drawerPresent && !sheetOpen ? (
+        <Suspense fallback={null}>
+          <MascotGuide />
+        </Suspense>
+      ) : null}
       {allProjectsOpener ? (
         <AllProjectsDialog
           opener={allProjectsOpener}
