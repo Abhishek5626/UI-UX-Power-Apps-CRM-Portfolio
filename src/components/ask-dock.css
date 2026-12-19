@@ -542,10 +542,28 @@ html[data-drawer] .ask-dock {
   }
 }
 
+/* In a case study the bar is exactly as tall as the 40px prev/next arrows and sits on their row (user, 20 Dec):
+   2px glass + 2px ring around a 32px field. The arrows sit 32px inside the drawer, which is inset 12px. */
+html[data-drawer] .ask-dock {
+  bottom: calc(12px + max(32px, env(safe-area-inset-bottom)));
+}
+
+html[data-drawer] .ask-dock .ask-glass,
+html[data-drawer] .ask-dock .ask-tint {
+  padding: 2px;
+}
+
+html[data-drawer] .ask-dock .ask-open {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 0;
+  padding-block: 0;
+}
+
 @media (max-width: 760px) {
   /* Same row as the full-screen drawer's prev/next arrows (two 40px buttons + 12px gap, 16px from the right): from the content's left edge to 12px before the arrows. */
   html[data-drawer] .ask-dock {
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) - 2px);
+    bottom: max(16px, env(safe-area-inset-bottom));
     left: calc(50vw - 52px);
     width: calc(100vw - 136px);
   }
@@ -554,10 +572,11 @@ html[data-drawer] .ask-dock {
     transform: translateY(calc(-100% - 60px));
   }
 
-  /* Figma 292:59, 331 by 50. The field and button are 30 tall, with 44px tap areas. */
+  /* Full width on the page's 16px margins, from the nav button's left edge to the theme toggle's right (user, 20 Dec).
+     The field and button share it; both are 30 tall, with 44px tap areas. */
   .ask-dock {
     bottom: max(12px, env(safe-area-inset-bottom));
-    width: min(331px, calc(100vw - 24px));
+    width: calc(100vw - 32px);
   }
 
   .ask-glass {

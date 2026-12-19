@@ -1481,7 +1481,7 @@ const phoneFisheyeLayout: FisheyeLayout = {
   maxScale: 1.45,
   strips: [
     {
-      height: 3539,
+      height: 3594,
       items: [
         { item: 0, x: 16, y: 61, w: 361, h: 252 }, // 1 Hero, with Currently at under the summary; About Me 22px below it
         { item: 1, x: 16, y: 335, w: 361, h: 321 }, // 2 About Me
@@ -1489,14 +1489,14 @@ const phoneFisheyeLayout: FisheyeLayout = {
         { item: 3, x: 16, y: 1015, w: 361, h: 323 }, // 4 Agentic AI
         { item: 4, x: 16, y: 1356, w: 361, h: 323 }, // 5 Power Apps + CRM
         { item: 13, x: 16, y: 1697, w: 361, h: 52 }, // All Projects
-        { item: 5, x: 16, y: 1767, w: 361, h: 208 }, // Tools
-        { item: 6, x: 16, y: 1993, w: 361, h: 158 }, // Building in Code
-        { item: 7, x: 16, y: 2169, w: 361, h: 158 }, // Designing AI Product
-        { item: 8, x: 16, y: 2345, w: 361, h: 158 }, // Storytelling + Play
-        { item: 9, x: 16, y: 2521, w: 361, h: 212 }, // Testimonial
-        { item: 10, x: 16, y: 2751, w: 361, h: 191 }, // Current
-        { item: 11, x: 16, y: 2960, w: 361, h: 200 }, // Music: small turntable beside controls
-        { item: 12, x: 16, y: 3178, w: 361, h: 300 }, // Design Strategy: wheel only
+        { item: 5, x: 16, y: 1767, w: 361, h: 263 }, // Tools: tall enough for 6px-gap squares across a 430px phone (user, 20 Dec)
+        { item: 6, x: 16, y: 2048, w: 361, h: 158 }, // Building in Code
+        { item: 7, x: 16, y: 2224, w: 361, h: 158 }, // Designing AI Product
+        { item: 8, x: 16, y: 2400, w: 361, h: 158 }, // Storytelling + Play
+        { item: 9, x: 16, y: 2576, w: 361, h: 212 }, // Testimonial
+        { item: 10, x: 16, y: 2806, w: 361, h: 191 }, // Current
+        { item: 11, x: 16, y: 3015, w: 361, h: 200 }, // Music: small turntable beside controls
+        { item: 12, x: 16, y: 3233, w: 361, h: 300 }, // Design Strategy: wheel only
       ],
     },
   ],

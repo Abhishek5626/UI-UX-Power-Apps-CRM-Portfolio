@@ -387,10 +387,16 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
     width: 56%;
   }
 
-  /* Capped so two rows leave the same 16px under the logos as at the sides. */
+  /* Equal squares 6px apart across the full width (user, 20 Dec). The card is tall enough for a
+     430px phone; on narrower ones the spare height goes above the logos, not below. */
   .is-mobile-stack .project-fisheye-tile .tool-grid {
-    grid-template-columns: repeat(4, minmax(0, 64px));
-    justify-content: space-between;
+    gap: 6px;
+    justify-content: center;
+    align-content: end;
+  }
+
+  .is-mobile-stack .project-fisheye-tile .project-card-tools-shipped .tool-tile {
+    width: min(calc((100cqw - 18px) / 4), calc((100cqh - 6px) / 2));
   }
 
   /* Small pills over a flat card: a blur re-run every frame of a pan shows nothing. */
