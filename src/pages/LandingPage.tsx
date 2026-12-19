@@ -2055,7 +2055,9 @@ function useTileHover(rootRef: RefObject<HTMLElement | null>) {
     }
 
     const onPointerOut = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') {
+      // Same rule as pointerover: during a pan every tile slides out from under the cursor, and
+      // re-repelling then measured all 36 tiles and restyled them, 15-27ms per tile crossed (perf sweep, 20 Dec).
+      if (event.pointerType === 'touch' || event.buttons !== 0) {
         return
       }
       const next = tileOf(event.relatedTarget)

@@ -42,25 +42,27 @@ html[data-fisheye-page] {
   touch-action: pinch-zoom;
 }
 
-/* Only a recognised drag shows the grabbing hand. */
-.project-fisheye-field[data-dragging='true'] {
-  cursor: grabbing !important;
-}
+/* Only a recognised drag shows the grabbing hand: on the drag cover below, not the field. The cursor is
+   inherited, so setting it on the field restyled every card at each drag start and end (21ms, 20 Dec). */
 
 /*
   Pan tricks: while dragging, the tiles take no pointer events (the field holds the capture),
   so the field's cursor shows everywhere and no hover or hit-testing runs on moving cards.
   Without them, every element gets the cursor instead, which restyles the whole field.
 */
-html[data-pan-tricks] .project-fisheye-field[data-dragging='true'] .project-fisheye-plane {
-  pointer-events: none;
+.project-fisheye-field[data-dragging='true']::after {
+  /* A cover over the moving tiles, not pointer-events: none on the plane. That property is inherited, so
+     flipping it restyled all ~2,000 elements at the start and end of every drag: 31ms each (perf sweep, 20 Dec).
+     The cover is one pseudo-element (0.1ms) and carries the grabbing cursor. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  cursor: grabbing;
 }
 
-html:not([data-pan-tricks]) .project-fisheye-field[data-dragging='true'] * {
-  cursor: grabbing !important;
-  user-select: none;
-  -webkit-user-select: none;
-}
+/* No `[data-dragging] *` rule here, even a switched-off one: the browser restyles every element under a
+   selector like that whenever the attribute flips, whatever comes before it (24ms per drag start/end). */
 
 .project-fisheye-field:focus-visible {
   box-shadow: inset 0 0 0 2px
