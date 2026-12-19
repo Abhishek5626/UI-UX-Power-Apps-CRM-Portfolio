@@ -220,7 +220,7 @@ export function MiniDesk() {
   return (
     <figure className="cl cl-desk one">
       <div className="cl-desk-row">
-        <span className="cl-av">DR</span><span><b>Daniel Reyes</b><small>Knee physio · Dr. Ana Liu</small></span>
+        <span className="cl-av">DR</span><span><b>Daniel Reyes</b><small>Knee physio · <span style={{ whiteSpace: 'nowrap' }}>Dr. Ana Liu</span></small></span>
         <span className={`cl-pill ${sent ? 'run' : 'rev'}`}><Ico n={sent ? 'send' : 'circle-alert'} />{sent ? 'Link sent' : ready ? 'Ready' : `${left} ${left === 1 ? 'check' : 'checks'}`}</span>
       </div>
       <ol className="cl-desk-form">

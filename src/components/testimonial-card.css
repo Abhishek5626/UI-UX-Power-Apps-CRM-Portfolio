@@ -5,7 +5,7 @@
   min-width: 0;
   min-height: 191px;
   margin: 0;
-  padding: 2px;
+  padding: 4px;
   border: 1px solid var(--landing-glass-border);
   border-radius: 18px;
   background: transparent;
@@ -72,7 +72,7 @@ html[data-theme='dark'] .testimonial-surface::before {
 .testimonial-body {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
   width: 100%;
 }
@@ -91,7 +91,7 @@ html[data-theme='dark'] .testimonial-surface::before {
   box-sizing: border-box;
   width: 61px;
   height: 61px;
-  padding: 2px;
+  padding: 4px;
   border-radius: 99px;
   background: var(--testimonial-avatar-bg);
 }

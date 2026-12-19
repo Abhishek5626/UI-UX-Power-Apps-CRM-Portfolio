@@ -11,7 +11,7 @@ export const Viz = {
   swatches: (hex: string[]) => <div className="dots">{hex.map((h) => <i key={h} style={{ background: h }} />)}</div>,
   spacing: (px: number[]) => <div className="bars">{px.map((h) => <i key={h} style={{ height: h }} />)}</div>,
   radii: (px: number[]) => <div className="rads">{px.map((r, k) => <i key={k} style={{ borderRadius: r }} />)}</div>,
-  sizes: (px: number[]) => <div className="lad">{px.map((s) => <span key={s} style={{ font: `400 ${s}px/1 Inter` }}>Aa</span>)}</div>,
+  sizes: (px: number[]) => <div className="lad">{px.map((s) => <span key={s} style={{ font: `400 ${Math.max(s, 12)}px/1 var(--font-family)` }}>Aa</span>)}</div>,
 }
 
 function Copy({ text }: { text: string }) {
@@ -67,7 +67,7 @@ export function SystemV15({ kpis, title, text, tokens, p }: { kpis: Kpi[]; title
             </div>
           </div>
           <div className="tr th">
-            <span className="a-row" style={{ gap: 6 }}>
+            <span className="a-row" style={{ gap: 8 }}>
               <Logo n="figma" size={14} />
               <span className="a-label">Figma variable</span>
             </span>

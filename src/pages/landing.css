@@ -37,7 +37,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   /* Fixed outer gutters; cards flex to fill the remaining width. */
-  padding: 42px var(--landing-gutter) 34px;
+  padding: 44px var(--landing-gutter) 36px;
   background-color: var(--landing-page-bg);
   color: var(--landing-ink);
   font-family: var(--font-family);
@@ -180,7 +180,7 @@ html[data-theme="dark"] .about-me-surface::before {
 .hero-introduction {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .hero-heading-block {
@@ -209,7 +209,7 @@ html[data-theme="dark"] .about-me-surface::before {
 .hero-role-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .hero-role {
@@ -234,7 +234,7 @@ html[data-theme="dark"] .about-me-surface::before {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0 0 0 auto;
   color: var(--landing-label);
   font-family: var(--font-family);
@@ -250,7 +250,7 @@ html[data-theme="dark"] .about-me-surface::before {
   display: inline-flex;
   align-items: center;
   height: 26px;
-  padding: 0 9px;
+  padding: 0 8px;
   border-radius: 999px;
   font-size: var(--b3-size);
   line-height: var(--b3-line);
@@ -300,7 +300,7 @@ html[data-theme="dark"] .about-me-surface::before {
 
 .landing-statement-row {
   display: flex;
-  gap: 22px;
+  gap: 24px;
 }
 
 .landing-statement-row .project-card,
@@ -317,7 +317,7 @@ html[data-theme="dark"] .about-me-surface::before {
   position: relative;
   display: flex;
   min-width: 0;
-  padding: 2px;
+  padding: 4px;
   border: 1px solid var(--landing-glass-border);
   border-radius: 18px;
   background: transparent;
@@ -557,10 +557,10 @@ html[data-theme="dark"] .project-card-surface.is-media.is-light:has(video) .proj
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 8px;
+  gap: 12px 8px;
   /* Figma runs the grid 12.5px from the card edge, past the 17px surface inset. */
   width: calc(100% + 8px);
-  margin: -3px -4px 0;
+  margin: -4px -4px 0;
   padding: 0;
   list-style: none;
 }
@@ -738,7 +738,7 @@ html[data-theme="dark"] .tool-logo:not(.is-color) {
   line-height: var(--h2-line);
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1199px) {
   .landing-page {
     --landing-gutter: 28px;
   }
@@ -808,7 +808,7 @@ html[data-theme="dark"] .tool-logo:not(.is-color) {
   display: flex;
   width: 100%;
   min-width: 0;
-  padding: 2px;
+  padding: 4px;
   border: 1px solid var(--landing-glass-border);
   border-radius: 18px;
   background: transparent;
@@ -994,7 +994,7 @@ html[data-theme="dark"] .about-me-place-face {
 .project-card-badges-track {
   display: flex;
   width: max-content;
-  padding: 13px 0;
+  padding: 12px 0;
   animation: project-card-badges 26s linear infinite;
   /* At rest the keywords hold still; they scroll only while the card is pointed at or focused. */
   animation-play-state: paused;
@@ -1014,8 +1014,8 @@ html[data-theme="dark"] .about-me-place-face {
 
 .project-card-badge {
   flex: none;
-  padding: 6px 10px;
-  border-radius: 25px;
+  padding: 8px 12px;
+  border-radius: 24px;
   background: linear-gradient(
     134deg,
     rgb(253 253 253 / 0.66) 8%,
@@ -1088,7 +1088,7 @@ html[data-theme="dark"] .project-card-badge,
 }
 
 .all-projects-flow.is-stroke {
-  padding: 1.5px;
+  padding: 0px;
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -1126,7 +1126,7 @@ html[data-theme="dark"] .project-card-badge,
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 14px 10px;
+  padding: 16px 12px;
   border-radius: 12px;
 }
 
@@ -1182,8 +1182,8 @@ dialog.sheet-dialog.all-projects {
 
 .all-projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 423px));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
   animation: all-projects-grid-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -1293,7 +1293,7 @@ html[data-theme="dark"] .project-card-surface.is-spacious > .project-card-text-w
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 14px;
+  padding: 16px;
 }
 
 /* Sharp in the middle, a blurred copy taking over toward the edges of the ellipse. */
@@ -1437,7 +1437,7 @@ html[data-theme="dark"] .project-card-surface.is-spacious > .ai-graph {
   top: calc(100% + 4px);
   left: 50%;
   width: max-content;
-  padding: 2px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--ai-label-line);
   border-radius: 99px;
   background: var(--ai-label-bg);

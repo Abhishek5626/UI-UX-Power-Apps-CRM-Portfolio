@@ -225,7 +225,7 @@ html[data-theme="dark"] .vb {
 
 .vb-owner svg {
   flex: 0 0 auto;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .vb-me {
@@ -329,7 +329,7 @@ html[data-theme="dark"] .vb {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .cs-system .vb {
     padding: 24px 16px;
   }

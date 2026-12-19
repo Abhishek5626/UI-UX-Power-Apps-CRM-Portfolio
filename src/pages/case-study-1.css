@@ -2139,7 +2139,7 @@ html[data-theme='dark'] .cs1-results-body > p {
   margin-inline: auto;
 }
 
-@media (min-width: 901px) {
+@media (min-width: 1200px) {
   /* LinkedIn-style post: 18px between header, profile and post text. */
   .cs1 .cs1-person {
     margin-top: 18px;
@@ -2235,7 +2235,7 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   .cs1 .cs-column {
     max-width: calc(100% - 32px);
     /* Reference at 375px: 58px between sections. */
@@ -2900,7 +2900,7 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   .cs1-proof {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     height: 560px;
@@ -2912,7 +2912,7 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 760px) {
   .cs1-modules-grid {
     grid-template-columns: 1fr;
   }
@@ -2947,7 +2947,7 @@ html[data-theme='dark'] .cs1-results-body > p {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   /* The cover image already holds the portal, so the video would sit unseen behind it. */
   .cs1-glow {
     display: none;
@@ -2980,7 +2980,7 @@ html[data-theme='dark'] .cs1-results-body > p {
 }
 
 /* Phones follow the Framer reference's order, type and colours. */
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   .cs1 {
     --cs1-title: #3b3b3b;
     --cs1-heading: #171717;
@@ -3331,7 +3331,7 @@ html[data-theme='dark'] .cs1-results-body > p {
   gap: 18px;
 }
 
-@media (min-width: 901px) {
+@media (min-width: 1200px) {
   .cs1 .cs1-owner > .cs1-owner-head + *,
   .cs1 .cs1-strategy > .cs1-strategy-head + * {
     margin-top: 18px;
@@ -3339,7 +3339,7 @@ html[data-theme='dark'] .cs1-results-body > p {
 }
 
 /* On phones these two sections keep a row gap, so the margin makes up the difference. */
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   .cs1 .cs1-owner > .cs1-owner-head + * {
     margin-top: -8px;
   }

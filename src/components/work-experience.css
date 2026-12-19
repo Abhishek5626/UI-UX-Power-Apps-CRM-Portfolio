@@ -3,7 +3,7 @@
   min-width: 0;
   width: 100%;
   min-height: 191px;
-  padding: 2px;
+  padding: 4px;
   border: 1px solid var(--landing-glass-border);
   border-radius: 18px;
   background: transparent;
@@ -16,7 +16,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   /* Comfortable, even inset; the card keeps its Figma height (191px). */
   padding: 16px;
@@ -138,7 +138,7 @@ html[data-theme='dark'] .work-experience-surface::before {
   flex: none;
   width: 3px;
   height: 100%;
-  margin: 0 5px;
+  margin: 0 4px;
 }
 
 .work-experience-tick {
@@ -189,7 +189,7 @@ html[data-theme='dark'] .work-experience-surface::before {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 

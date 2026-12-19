@@ -223,8 +223,8 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
   quote is longer, so clamp it to the same two lines rather than grow the card.
 */
 .project-fisheye-tile .testimonial-surface {
-  gap: 13px;
-  padding: 10px;
+  gap: 12px;
+  padding: 12px;
   overflow: hidden;
 }
 
@@ -328,7 +328,7 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
 }
 
 .project-fisheye-links:focus-within a {
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: var(--theme-surface);
   box-shadow: var(--theme-glass-shadow);
@@ -410,7 +410,7 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 8px;
   }
 
   .mobile-hero .hero-headline,
@@ -437,7 +437,7 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
 
   /* Phones: under the summary, left-aligned, instead of beside the role. */
   .mobile-hero .hero-current {
-    margin: 14px 0 0;
+    margin: 16px 0 0;
   }
 
   html[data-mobile-nav='hidden'] .corner-theme-toggle:not(:focus-visible) {

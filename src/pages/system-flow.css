@@ -101,7 +101,7 @@
 .sf-core-head {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .cs-system .sf-layers {
@@ -170,7 +170,7 @@
   gap: 8px;
   margin: 0 -8px -8px;
   padding: 8px;
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--fx-chip);
   color: var(--fx-ink);
   font-size: var(--overline-size);
@@ -330,7 +330,7 @@
 
 .sf-foot-text strong {
   display: block;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
   color: var(--fx-ink);
   font-size: var(--subtitle-size);
   font-weight: var(--subtitle-weight);
@@ -405,7 +405,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .cs-system .sf {
     padding: 48px 16px 16px;
   }

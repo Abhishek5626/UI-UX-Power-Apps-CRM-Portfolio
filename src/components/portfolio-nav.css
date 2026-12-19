@@ -25,7 +25,7 @@
   --nav-bar-pad: 44px;
   --nav-toggle-w: 38px;
   /* Figma "Desktop - 2": 194×207 cards, 18px apart, shrinking to fit. */
-  --nav-bar-gap: 18px;
+  --nav-bar-gap: 20px;
   --nav-card-gap: 18px;
   --nav-card-w: min(
     194px,
@@ -280,17 +280,17 @@ html[data-theme="dark"] .portfolio-nav {
 }
 
 /* The row's cards shrink with the screen before it would clip. */
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   .portfolio-nav {
     --nav-bar-pad: 28px;
   }
 }
 
 /* Phones: a 2x2 grid, since four cards in a row can't fit their labels. */
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .portfolio-nav {
     --nav-bar-pad: 16px;
-    --nav-bar-gap: 10px;
+    --nav-bar-gap: 12px;
     --nav-card-gap: 8px;
     --nav-card-w: min(
       194px,
@@ -466,7 +466,7 @@ html[data-theme="dark"] .portfolio-nav {
   }
 }
 
-@media (width > 760px) and (max-width: 900px) {
+@media (width > 760px) and (max-width: 1199px) {
   .portfolio-nav {
     --nav-bar-pad: 20px;
   }

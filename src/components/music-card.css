@@ -20,7 +20,7 @@
   min-width: 0;
   width: 100%;
   min-height: 191px;
-  padding: 2px;
+  padding: 4px;
   border: 1px solid var(--landing-glass-border);
   border-radius: 18px;
   background: transparent;
@@ -45,7 +45,7 @@ html[data-theme="dark"] .music-card {
   grid-template-rows: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
-  padding: 10px 16px 10px 10px;
+  padding: 12px 16px 12px 12px;
   overflow: hidden;
   border-radius: 18px;
   background: var(--theme-surface);
@@ -272,7 +272,7 @@ html[data-theme="dark"] .music-card-deck {
 }
 
 .music-card-artist {
-  margin-top: 2px;
+  margin-top: 4px;
   color: var(--mc-soft);
   font-size: var(--label-size);
   line-height: var(--label-line);
@@ -301,7 +301,7 @@ html[data-theme="dark"] .music-card-deck {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 20px;
 }
 
 html .music-card .music-card-play {
@@ -324,7 +324,7 @@ html .music-card .music-card-play {
 .music-card-play-icon {
   display: block;
   flex: none;
-  margin-left: 2px;
+  margin-left: 4px;
 }
 
 .music-card-pause-icon {
@@ -371,7 +371,7 @@ html .music-card .music-card-play {
 .music-card-seek {
   flex: 1;
   min-width: 0;
-  padding: 11px 0;
+  padding: 12px 0;
   border-radius: 6px;
   cursor: pointer;
   touch-action: pan-y;
@@ -454,7 +454,7 @@ html .music-card .music-card-play {
 @media (max-width: 760px) {
   .music-card-surface {
     gap: 12px;
-    padding: 10px 12px 10px 10px;
+    padding: 12px 12px 12px 12px;
   }
 
   .music-card-deck {

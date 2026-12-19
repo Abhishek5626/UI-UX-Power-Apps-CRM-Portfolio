@@ -78,7 +78,7 @@ html[data-theme="dark"] .ft {
 }
 
 .ft-suffix {
-  margin-left: 2px;
+  margin-left: 4px;
   color: var(--fx-ink-3);
   font-size: var(--label-size);
   line-height: var(--label-line);
@@ -89,7 +89,7 @@ html[data-theme="dark"] .ft {
 .ft-body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -226,7 +226,7 @@ html[data-theme="dark"] .ft {
   top: 16px;
   left: calc((32px + 12px + 100% + 24px) / 2);
   z-index: 2;
-  padding: 2px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--ft-hairline);
   border-radius: 999px;
   background: color-mix(in oklab, var(--fx-card) 94%, transparent);
@@ -258,7 +258,7 @@ html[data-theme="dark"] .ft {
   text-wrap: pretty;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .ft {
     --ft-trace-from: scaleY(0);
     --rf-light-end: translateY(100%);
@@ -293,7 +293,7 @@ html[data-theme="dark"] .ft {
   .ft-step {
     display: grid;
     grid-template-columns: 32px minmax(0, 1fr);
-    gap: 2px 12px;
+    gap: 4px 12px;
     padding-bottom: 16px;
   }
 

@@ -335,7 +335,7 @@ export function ProblemV15({ cards, doesLabel, p }: {
               </div>
             </div>
             <div className="a-panel">
-              <p className="a-label a-row" style={{ gap: 6 }}>
+              <p className="a-label a-row" style={{ gap: 8 }}>
                 <Ico n="bolt" s />
                 {doesLabel}
               </p>

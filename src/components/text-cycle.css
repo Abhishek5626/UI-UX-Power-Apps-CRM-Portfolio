@@ -10,11 +10,11 @@
   overflow-x: visible;
   overflow-y: clip;
   /* Soft top and bottom edge: any word still moving through the edge fades rather than being cut. */
-  /* The fade lives in 10px of extra room above and below (taken back by the negative margin),
+  /* The fade lives in 4px of extra room above and below (taken back by the negative margin), no more than the gap to the headline,
      so the resting word is never touched; only words sliding past the edge fade. */
-  padding-block: 10px;
-  margin-block: -10px;
-  mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
+  padding-block: 4px;
+  margin-block: -4px;
+  mask-image: linear-gradient(transparent, #000 4px, #000 calc(100% - 4px), transparent);
   vertical-align: top;
 }
 

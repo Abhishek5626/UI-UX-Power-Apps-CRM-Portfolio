@@ -233,7 +233,7 @@ html[data-deep] .landing-stage-canvas.is-covered {
   align-items: center;
   gap: 8px;
   height: var(--control-size);
-  padding: 0 18px 0 16px;
+  padding: 0 20px 0 16px;
   border-radius: 999px;
   font-size: var(--fs-body-md);
   font-weight: 500;
@@ -314,7 +314,7 @@ html[data-deep] .landing-stage-canvas.is-covered {
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 761px) {
   .project-drawer-tools {
     top: max(32px, env(safe-area-inset-top));
     right: max(32px, env(safe-area-inset-right));
@@ -407,7 +407,7 @@ dialog.sheet-dialog .project-drawer-tools {
 }
 
 /* Phones: the bottom bar spans the same 16px edges as the top controls, so the Live pill lines up with the + button. */
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .project-drawer-nav:has(.project-drawer-live) { left: max(16px, env(safe-area-inset-left)); } /* only with the Live pill; otherwise the arrows stay bottom-right */
   .project-drawer-nav .project-drawer-live { flex: 1; min-width: 0; }
 }

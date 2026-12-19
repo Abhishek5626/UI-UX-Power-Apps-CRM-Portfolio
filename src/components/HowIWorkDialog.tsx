@@ -377,11 +377,11 @@ export function HowIWorkDialog({
   )
 }
 
-/** A certificate's issuer logo in its 77px tile; the area's name stands in until a logo exists. */
+/** A certificate's issuer logo in its 77px tile; the area's name (initials when it would wrap in the tile) stands in until a logo exists. */
 function CertLogo({ logo, area }: { logo: string | null; area: string }) {
   return (
     <span className="cert-logo-tile">
-      {logo ? <img src={logo} alt="" width={77} height={77} /> : <span aria-hidden="true">{area}</span>}
+      {logo ? <img src={logo} alt="" width={77} height={77} /> : <span aria-hidden="true">{area.length > 6 ? area.split(' ').map((w) => w[0]).join('').toUpperCase() : area}</span>}
     </span>
   )
 }

@@ -47,7 +47,7 @@ function measure(board: HTMLElement) {
     const x = last.right + 16
     const y1 = last.cy
     const y2 = second.cy
-    loop = { d: `M ${last.right + 4} ${y1} H ${x - 6} Q ${x} ${y1} ${x} ${y1 - 6} V ${y2 + 6} Q ${x} ${y2} ${x - 6} ${y2} H ${second.right + 6}`, word: [dots[2].cx + 150, dots[3].top - 24], left: true }
+    loop = { d: `M ${last.right + 4} ${y1} H ${x - 6} Q ${x} ${y1} ${x} ${y1 - 6} V ${y2 + 6} Q ${x} ${y2} ${x - 6} ${y2} H ${second.right + 6}`, word: [x, (y1 + y2) / 2], left: false, upright: true } // upright on the side line: the gutter is narrower than the label
   } else {
     const y = last.bottom + 24
     const x1 = last.cx
@@ -61,6 +61,7 @@ function measure(board: HTMLElement) {
     word.style.left = `${spot.word[0]}px`
     word.style.top = `${spot.word[1]}px`
     word.classList.toggle('is-left', spot.left)
+    word.style.transform = 'upright' in spot && spot.upright ? 'translate(-50%, -50%) rotate(-90deg)' : ''
   })
 }
 

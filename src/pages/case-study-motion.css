@@ -187,7 +187,7 @@ html[data-theme="dark"] .fx-pill.is-rule {
 /* The label sitting on a wire. */
 .fx-word {
   position: absolute;
-  padding: 2px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--fx-hairline);
   border-radius: 999px;
   background: color-mix(in oklab, var(--fx-card) 94%, transparent);
@@ -270,7 +270,7 @@ html[data-theme="dark"] .fx-pill.is-rule {
   }
 }
 
-@media (max-width: 809px) {
+@media (max-width: 760px) {
   .fx-play {
     min-height: 44px;
   }

@@ -1,9 +1,9 @@
 /* Dark mode for the v10 case studies (17 Dec). The atoms read tokens, so dark is a token swap plus the few
    hand-written whites in case-v10.css. Palette values are picked on taste round 16. */
 html[data-theme="dark"] :is(.vx, .cs4-live, .cs4-hero) {
-  --page: #0E0F12; --card: #17181C; --card-rgb: 23 24 28; --tile: #1F2025; --tile-2: #26272D; --line: rgb(255 255 255 / 8%);
-  --ink: #F2F3F5; --ink-2: #B4B7BE; --ink-3: #8E9199;
-  --ac-soft: color-mix(in srgb, var(--ac) 20%, #17181C); --ac-ink: color-mix(in srgb, var(--ac) 62%, #fff);
+  --page: var(--sys-surface-page); --card: var(--sys-surface-card); --card-rgb: 28 28 30; --tile: var(--sys-surface-tile); --tile-2: #3a3a3c; --line: var(--sys-border-subtle);
+  --ink: var(--sys-text-primary); --ink-2: var(--sys-text-secondary); --ink-3: var(--sys-text-tertiary);
+  --ac-soft: color-mix(in srgb, var(--ac) 20%, #1c1c1e); --ac-ink: color-mix(in srgb, var(--ac) 62%, #fff);
   --mint: #16302A; --lilac: #2A2540; --blush: #3A2327; --sky: #1C2A40; --butter: #3A3220; --peach: #3A2A1E;
   --shadow: 0 0 0 1px rgb(255 255 255 / 6%), 0 8px 24px -12px rgb(0 0 0 / 60%);
   --shadow-lift: 0 0 0 1px rgb(255 255 255 / 7%), 0 20px 40px -20px rgb(0 0 0 / 70%);
@@ -26,7 +26,7 @@ html[data-theme="dark"] .vx .a-win > .bar { background: var(--tile); }
 html[data-theme="dark"] .v10-page .v10-nav .cs-toc-row :is(.v10-toc-m, small) { color: #9AA1AD !important; }
 
 /* Phone chapter bar and list: dark glass in dark mode so the chapter names stay readable. */
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   html[data-theme="dark"] .v10-page .cs-toc.v10-nav { background: linear-gradient(180deg, rgb(28 29 34 / 92%), rgb(20 21 25 / 90%)) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), inset 0 0 0 1px rgb(255 255 255 / 8%), 0 18px 40px -18px rgb(0 0 0 / 70%) !important; }
   html[data-theme="dark"] .v10-page .v10-nav li:not(.is-current) > .cs-toc-row { color: #C9CDD4 !important; }
   html[data-theme="dark"] .v10-page .v10-nav li:not(.is-current) .cs-toc-name { color: #E6E8EC !important; }

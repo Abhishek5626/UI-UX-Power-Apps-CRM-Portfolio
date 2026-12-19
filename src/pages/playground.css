@@ -43,7 +43,7 @@ html[data-theme="dark"] .pg {
 .pg-sizes {
   display: flex;
   flex: none;
-  padding: 3px;
+  padding: 4px;
   border-radius: 100px;
   background: var(--pg-track);
 }
@@ -129,7 +129,7 @@ html[data-theme="dark"] .pg {
   display: flex;
   flex: 1 1 200px;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -373,7 +373,7 @@ html[data-theme="dark"] .pg {
 .pg-mail {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   padding: 16px 16px;
 }
 
@@ -537,7 +537,7 @@ button.pg-action {
 }
 
 .pg-sizes {
-  padding: 2px;
+  padding: 4px;
 }
 
 .pg-sizes .pg-option {

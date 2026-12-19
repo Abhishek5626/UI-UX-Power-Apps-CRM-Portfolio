@@ -460,7 +460,7 @@ export function DesignStrategyCard() {
       showImmediate(index)
     }
 
-    const narrow = window.matchMedia('(max-width: 553px)')
+    const narrow = window.matchMedia('(max-width: 760px)')
     const cycleMs = () => (narrow.matches ? autoIntervalMs - 3750 : autoIntervalMs)
     const sweepMs = () => (narrow.matches ? 1000 : 4750)
 

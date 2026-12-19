@@ -1,7 +1,7 @@
 /* Top-left on desktop (the field starts lower to make room); beside the top "+" button on phones. */
 .visitor-counter { position: fixed; z-index: 40; left: 16px; top: 16px; font-size: var(--fs-body-md); line-height: var(--lh-body-md); }
 .visitor-badge { display: none; }
-.visitor-panel { display: flex; align-items: center; gap: 12px; height: 38px; box-sizing: border-box; padding: 0 14px; border-radius: 99px; white-space: nowrap; }
+.visitor-panel { display: flex; align-items: center; gap: 12px; height: 38px; box-sizing: border-box; padding: 0 16px; border-radius: 99px; white-space: nowrap; }
 .visitor-panel > span { opacity: 0.8; }
 .visitor-flags { display: flex; gap: 8px; }
 
@@ -9,7 +9,7 @@
 @media (max-width: 760px) {
   .visitor-counter { left: 62px; bottom: auto; top: max(16px, env(safe-area-inset-top)); }
   .visitor-badge { display: inline-flex; gap: 4px; align-items: center; height: 38px; padding: 0 12px; border-radius: 99px; font: inherit; color: inherit; }
-  .visitor-panel { display: none; position: absolute; top: 46px; left: 0; height: auto; padding: 10px 14px; border-radius: 16px; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .visitor-panel { display: none; position: absolute; top: 46px; left: 0; height: auto; padding: 12px 16px; border-radius: 16px; flex-direction: column; align-items: flex-start; gap: 4px; }
   .visitor-counter.is-open .visitor-panel { display: flex; }
   /* Slides away with the "+" button when scrolling down (same rule as portfolio-nav.css). */
   .visitor-counter { transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1); }

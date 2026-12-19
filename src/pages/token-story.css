@@ -326,7 +326,7 @@
 
 .ts-segment {
   display: inline-flex;
-  padding: 3px;
+  padding: 4px;
   border-radius: 999px;
   background: color-mix(in oklab, var(--fx-ink) 6%, transparent);
 }
@@ -470,7 +470,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .cs-system .ts {
     padding: 24px 16px;
   }

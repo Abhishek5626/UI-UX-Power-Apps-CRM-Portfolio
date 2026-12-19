@@ -787,7 +787,7 @@
   line-height: var(--lh-body-md);
 }
 
-@media (max-width: 809px) {
+@media (max-width: 760px) {
   .cs-system .cs-content :is(.cs-h1) {
     font-size: var(--h1-size);
     line-height: var(--h1-line);

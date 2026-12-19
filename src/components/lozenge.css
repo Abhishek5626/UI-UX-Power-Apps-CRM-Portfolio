@@ -3,7 +3,7 @@
   and a faint tint of that colour behind. One ink per meaning; the tint is mixed from it, so light and dark stay in step.
   The class repeats so it outranks the case-study role rules (up to 0,4,0) that still style the hooks it keeps.
 */
-.lozenge { --lz-ink: #5c5c5c; }
+.lozenge { --lz-ink: var(--sys-text-secondary); }
 .lozenge.is-success { --lz-ink: #1f7a45; }
 .lozenge.is-removed { --lz-ink: #c0392b; }
 .lozenge.is-inprogress { --lz-ink: #2f5fd0; }
@@ -21,11 +21,11 @@ html[data-theme="dark"] .lozenge.is-moved { --lz-ink: #f2b35e; }
   --lz-tint: color-mix(in oklab, var(--lz-ink) 10%, transparent);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   box-sizing: border-box;
   height: auto;
   min-height: 0;
-  padding: 2px 8px;
+  padding: 4px 8px;
   border: 1px solid color-mix(in oklab, var(--lz-ink) 16%, transparent);
   border-radius: 999px;
   /* The tint over an optional solid backdrop, for pills that sit on a line (--lozenge-backdrop). */

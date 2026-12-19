@@ -38,7 +38,7 @@ html[data-theme="dark"] .vr {
 .vr .vr-st span { color: var(--accent); }
 .vr .vr-h { font: 500 var(--fs-headline)/var(--lh-headline) var(--sans); letter-spacing: -.02em; color: var(--ink); }
 .vr .vr-title { font: 500 var(--fs-title-lg)/var(--lh-title-lg) var(--sans); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
-.vr .vr-label { display: flex; align-items: center; gap: 6px; font-size: var(--fs-body-md); line-height: var(--lh-body-md); color: var(--ink-3); }
+.vr .vr-label { display: flex; align-items: center; gap: 8px; font-size: var(--fs-body-md); line-height: var(--lh-body-md); color: var(--ink-3); }
 .vr .vr-label .vr-i { width: 16px; height: 16px; color: var(--accent); }
 .vr .vr-meta { font-size: var(--fs-body-md); line-height: var(--lh-body-md); color: var(--ink-3); }
 .vr .vr-big { display: flex; align-items: baseline; gap: 8px; font: 500 var(--fs-display)/var(--lh-display) var(--sans); letter-spacing: -.045em; color: var(--ink); }
@@ -57,11 +57,11 @@ html[data-theme="dark"] .vr { --shadow: inset 0 0 0 1px rgb(255 255 255 / 6%); -
 .vr .vr-card-head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
 .vr .vr-well { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: var(--well); color: var(--ink); }
 .vr .vr-foot { display: block; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); font-size: var(--fs-body-md); line-height: var(--lh-body-md); color: var(--ink-3); }
-.vr .vr-foot b { margin-right: 6px; color: var(--accent); }
+.vr .vr-foot b { margin-right: 8px; color: var(--accent); }
 .vr .vr-chip-ic { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 999px; color: var(--accent); background: var(--plum); }
 .vr .vr-chip-ic .vr-i { width: 20px; height: 20px; }
 .vr .vr-pairs { display: flex; flex-direction: column; gap: 16px; }
-.vr .vr-pairs div { display: flex; flex-direction: column; gap: 2px; }
+.vr .vr-pairs div { display: flex; flex-direction: column; gap: 4px; }
 .vr .vr-pairs dt { font-size: var(--fs-body-md); line-height: var(--lh-body-md); color: var(--ink-3); }
 .vr .vr-pairs dd { font-size: var(--fs-body-lg); line-height: var(--lh-body-lg); color: var(--ink); }
 .vr .vr-stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -120,7 +120,7 @@ html[data-theme="dark"] .vr .vr-tag.is-simulated { color: var(--amber); backgrou
 
 /* ---------- outcome ---------- */
 .vr .vr-demo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.vr .vr-demo p { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--ink); font-weight: 500; }
+.vr .vr-demo p { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--ink); font-weight: 500; }
 .vr .vr-demo .vr-n { width: 26px; height: 26px; font-size: var(--fs-label); }
 .vr .vr-card .vr-bar { height: 8px; border-radius: 999px; background: var(--well); overflow: hidden; }
 .vr .vr-card .vr-bar i { display: block; height: 100%; border-radius: inherit; background: var(--violet); }
@@ -131,13 +131,13 @@ html[data-theme="dark"] .vr .vr-tag.is-simulated { color: var(--amber); backgrou
 .vr .is-simulated > .vr-chip-ic { color: #8A5A06; background: #FCEFD3; }
 .vr .is-not > .vr-chip-ic { color: var(--ink-2); background: var(--well); }
 
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   .vr .vr-grid-2, .vr .vr-grid-3 { grid-template-columns: minmax(0, 1fr); }
   .vr .vr-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vr .vr-trip { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
   .vr .vr-stop { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .vr .vr-card { padding: 20px; border-radius: 20px; }
   .vr .vr-grid-4 { grid-template-columns: minmax(0, 1fr); }
   .vr .vr-big { font-size: var(--fs-display); line-height: var(--lh-display); }
@@ -155,5 +155,5 @@ html[data-theme="dark"] .vr .vr-tag.is-simulated { color: var(--amber); backgrou
 /* a phone capture inside the shared ReviewTimeline canvas (outside .vr) */
 .vr-shot { display: flex; justify-content: center; height: 440px; }
 .vr-shot img { height: 100%; width: auto; border-radius: 12px; box-shadow: 0 10px 30px -14px rgb(0 0 0 / 40%); }
-@media (max-width: 600px) { .vr-shot { height: 360px; } }
+@media (max-width: 760px) { .vr-shot { height: 360px; } }
 .vr .vr-card .vr-progress .vr-bar { background: var(--raise-2); }

@@ -149,7 +149,7 @@ html[data-theme="dark"] .cs-system {
 }
 
 .cs-toc-list .is-current {
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .cs-toc-row {
@@ -195,7 +195,7 @@ li:not(.is-current) > .cs-toc-row {
 .cs-toc-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -282,7 +282,7 @@ li:not(.is-current) > a.cs-toc-row:active {
   /* About 45px above the "Next" button, as in the Figma frame: more than the chapter's 44px block gap, so it never reads as part of the last block. */
   margin-top: -56px;
   /* 24px from the last note to the divider, 26px from the divider to the button (Figma 421:17). */
-  padding-top: 26px;
+  padding-top: 28px;
   border-top: 1px solid var(--fx-hairline);
 }
 
@@ -349,12 +349,12 @@ li:not(.is-current) > a.cs-toc-row:active {
 
 /* Section 1: 10px from the page title to the lead, then 18px to whatever comes next. */
 .cs-chapter > .cs-block:first-child > .cs-block-head {
-  gap: 10px;
+  gap: 12px;
 }
 
 /* 12px from the badge to the title */
 .cs-chapter > .cs-block:first-child > .cs-block-head > .cs-chapter-label {
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 /* A "show all" belongs to the list above it, and a closing note to the decision above it. */
@@ -367,7 +367,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 }
 
 .cs-chapter > .cs-block:first-child:has(> .cs-block-head:last-child) + * {
-  margin-top: calc(18px - var(--cs-chapter-gap));
+  margin-top: calc(20px - var(--cs-chapter-gap));
 }
 
 .cs-chapter-label .shipped-badge {
@@ -627,13 +627,13 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-block {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .cs-block-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .cs-block-summary {
@@ -643,12 +643,12 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-block-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 /* A one-line note that opens a section's content sits closer to the lead (12px) and 18px above what it introduces. */
 .cs-block-body > .cs-small:first-child {
-  margin-top: -6px;
+  margin-top: -8px;
   margin-bottom: 4px;
 }
 
@@ -738,7 +738,7 @@ li:not(.is-current) > a.cs-toc-row:active {
 .cs-notes {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .cs-note-text {
@@ -1320,7 +1320,7 @@ html[data-theme="dark"] .cs-people {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   padding: 12px 24px;
   border-radius: 16px;
 }
@@ -1766,7 +1766,7 @@ html[data-theme="dark"] .cs-people {
   }
 }
 
-@media (max-width: 809px) {
+@media (max-width: 760px) {
   /* Room for the floating buttons, which cover the page's bottom corners here. */
   .cs-system {
     padding-inline: 16px;
@@ -1881,7 +1881,7 @@ html[data-theme="dark"] .cs-people {
 }
 
 /* Phones: three columns squeeze longer chapter names to one word a line, so use two; long words wrap instead of spilling out. */
-@media (max-width: 599px) {
+@media (max-width: 760px) {
   .cs-toc-list li:not(.is-current) {
     flex-basis: calc((100% - 8px) / 2);
   }

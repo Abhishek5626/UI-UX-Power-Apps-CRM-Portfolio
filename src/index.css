@@ -32,20 +32,20 @@
   Change these variables to edit color, typography, spacing, and content width.
 */
 :root {
-  --theme-page: #f0f0f0;
+  --theme-page: #f5f5f7;
   --theme-surface: #ffffff;
-  --theme-surface-raised: #f3f3f3;
-  --theme-chip: #ebebeb;
-  --theme-text: #121212;
-  --theme-text-muted: #666666;
-  --theme-border: #ebebeb;
-  --theme-border-strong: #d9d9d9;
+  --theme-surface-raised: #f5f5f7;
+  --theme-chip: #e8e8ed;
+  --theme-text: #1d1d1f;
+  --theme-text-muted: #66666b;
+  --theme-border: #e8e8ed;
+  --theme-border-strong: #d2d2d7;
   --theme-accent: #00c950;
   --theme-accent-ink: #0f3d22;
   --theme-knob: #ffffff;
-  --theme-knob-ink: #121212;
-  --theme-icon: #666666;
-  --theme-icon-muted: #9e9e9e;
+  --theme-knob-ink: #1d1d1f;
+  --theme-icon: #66666b;
+  --theme-icon-muted: #86868b;
   --theme-stat: rgba(255, 255, 255, 0.79);
   /* Glass button tokens — tuned to glass-button.learnframer.site */
   --theme-glass-blur: 10px;
@@ -85,40 +85,42 @@
   --color-border: var(--theme-border);
   --color-focus: var(--theme-text);
 
-  --font-family: Inter, system-ui, sans-serif;
+  --font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --heading-line-height: 1.25;
 
   /*
     Type scale (user's pick, 18 Dec 2026: desktop = board version C, phone = version A).
     Seven text roles, named like Material 3: display, headline, title-lg, title-md, body-lg, body-md, label.
-    Every text size on the site points at one of them, mock-ups included. Phone values are in the @media block below.
+    Every text size on the site points at one of them, mock-ups included. Tablet and phone values are in the @media blocks below.
     The design-system page (#/design-system) documents when to use each.
   */
-  --fs-display: 36px; --lh-display: 40px;
-  --fs-headline: 26px;      --lh-headline: 32px;
-  --fs-title-lg: 18px;      --lh-title-lg: 26px;
-  --fs-title-md: 16px;      --lh-title-md: 22px;
-  --fs-body-lg: 15px;    --lh-body-lg: 24px;
-  --fs-body-md: 14px;      --lh-body-md: 22px;
-  --fs-label: 12px;   --lh-label: 16px;
+  --fs-display: 40px;   --lh-display: 44px;   --ls-display: -0.022em;
+  --fs-headline: 28px;  --lh-headline: 34px;  --ls-headline: -0.021em;
+  --fs-title-lg: 21px;  --lh-title-lg: 28px;  --ls-title-lg: -0.017em;
+  --fs-title-md: 17px;  --lh-title-md: 24px;  --ls-title-md: -0.013em;
+  --fs-body-lg: 17px;   --lh-body-lg: 26px;   --ls-body-lg: -0.011em;
+  --fs-body-md: 14px;   --lh-body-md: 20px;   --ls-body-md: -0.006em;
+  --fs-label: 12px;     --lh-label: 16px;     --ls-label: 0em;
+  /* Weights: Apple-style semibold headings, regular reading text, medium labels. */
+  --fw-heading: 600; --fw-title: 600; --fw-body: 400; --fw-label: 500;
 
   /* Older names, kept as aliases of the eight steps. */
-  --h1-size: var(--fs-display); --h1-line: var(--lh-display); --h1-weight: 500; --h1-tracking: -0.01em;
-  --h2-size: var(--fs-display); --h2-line: var(--lh-display); --h2-weight: 500; --h2-tracking: -0.01em;
-  --h3-size: var(--fs-headline);      --h3-line: var(--lh-headline);      --h3-weight: 500; --h3-tracking: -0.01em;
-  --h4-size: var(--fs-headline);      --h4-line: var(--lh-headline);      --h4-weight: 500; --h4-tracking: -0.01em;
-  --h5-size: var(--fs-title-lg);      --h5-line: var(--lh-title-lg);      --h5-weight: 500; --h5-tracking: 0em;
-  --h6-size: var(--fs-title-lg);      --h6-line: var(--lh-title-lg);      --h6-weight: 500; --h6-tracking: 0em;
-  --quote-size: var(--fs-headline);   --quote-line: var(--lh-headline);   --quote-weight: 400; --quote-tracking: -0.01em;
-  --lead-size: var(--fs-body-lg);  --lead-line: var(--lh-body-lg);  --lead-weight: 400; --lead-tracking: 0em;
-  --subtitle-size: var(--fs-title-md); --subtitle-line: var(--lh-title-md); --subtitle-weight: 500; --subtitle-tracking: 0em;
-  --b1-size: var(--fs-body-lg);    --b1-line: var(--lh-body-lg);    --b1-weight: 400; --b1-tracking: 0em;
-  --b2-size: var(--fs-body-md);      --b2-line: var(--lh-body-md);      --b2-weight: 400; --b2-tracking: 0em;
-  --label-size: var(--fs-body-md);   --label-line: var(--lh-body-md);   --label-weight: 500; --label-tracking: 0em;
-  --b3-size: var(--fs-label);   --b3-line: var(--lh-label);   --b3-weight: 400; --b3-tracking: 0em;
-  --b4-size: var(--fs-label);   --b4-line: var(--lh-label);   --b4-weight: 400; --b4-tracking: 0em;
-  --overline-size: var(--fs-label); --overline-line: var(--lh-label); --overline-weight: 500; --overline-tracking: 0em;
-  --micro-size: var(--fs-label); --micro-line: var(--lh-label); --micro-weight: 400; --micro-tracking: 0em;
+  --h1-size: var(--fs-display); --h1-line: var(--lh-display); --h1-weight: var(--fw-heading); --h1-tracking: var(--ls-display);
+  --h2-size: var(--fs-display); --h2-line: var(--lh-display); --h2-weight: var(--fw-heading); --h2-tracking: var(--ls-display);
+  --h3-size: var(--fs-headline);      --h3-line: var(--lh-headline);      --h3-weight: var(--fw-heading); --h3-tracking: var(--ls-headline);
+  --h4-size: var(--fs-headline);      --h4-line: var(--lh-headline);      --h4-weight: var(--fw-heading); --h4-tracking: var(--ls-headline);
+  --h5-size: var(--fs-title-lg);      --h5-line: var(--lh-title-lg);      --h5-weight: var(--fw-heading); --h5-tracking: var(--ls-title-lg);
+  --h6-size: var(--fs-title-lg);      --h6-line: var(--lh-title-lg);      --h6-weight: var(--fw-heading); --h6-tracking: var(--ls-title-lg);
+  --quote-size: var(--fs-headline);   --quote-line: var(--lh-headline);   --quote-weight: 400; --quote-tracking: var(--ls-headline);
+  --lead-size: var(--fs-body-lg);  --lead-line: var(--lh-body-lg);  --lead-weight: 400; --lead-tracking: var(--ls-body-lg);
+  --subtitle-size: var(--fs-title-md); --subtitle-line: var(--lh-title-md); --subtitle-weight: var(--fw-title); --subtitle-tracking: var(--ls-title-md);
+  --b1-size: var(--fs-body-lg);    --b1-line: var(--lh-body-lg);    --b1-weight: 400; --b1-tracking: var(--ls-body-lg);
+  --b2-size: var(--fs-body-md);      --b2-line: var(--lh-body-md);      --b2-weight: 400; --b2-tracking: var(--ls-body-md);
+  --label-size: var(--fs-body-md);   --label-line: var(--lh-body-md);   --label-weight: 500; --label-tracking: var(--ls-body-md);
+  --b3-size: var(--fs-label);   --b3-line: var(--lh-label);   --b3-weight: 400; --b3-tracking: var(--ls-label);
+  --b4-size: var(--fs-label);   --b4-line: var(--lh-label);   --b4-weight: 400; --b4-tracking: var(--ls-label);
+  --overline-size: var(--fs-label); --overline-line: var(--lh-label); --overline-weight: 500; --overline-tracking: var(--ls-label);
+  --micro-size: var(--fs-label); --micro-line: var(--lh-label); --micro-weight: 400; --micro-tracking: var(--ls-label);
 
   --space-xs: 0.5rem;
   --space-sm: 0.75rem;
@@ -129,15 +131,24 @@
   --content-width: 40rem;
 }
 
+/* Tablet (761–1199): headings step down, reading text stays as on desktop. Breakpoints: phone ≤760, tablet 761–1199, desktop ≥1200. */
+@media (min-width: 761px) and (max-width: 1199px) {
+  :root {
+    --fs-display: 34px;   --lh-display: 40px;
+    --fs-headline: 24px;  --lh-headline: 30px;
+    --fs-title-lg: 19px;  --lh-title-lg: 26px;
+  }
+}
+
 @media (max-width: 760px) {
   :root {
-    --fs-display: 28px; --lh-display: 34px;
-    --fs-headline: 18px;      --lh-headline: 24px;
-    --fs-title-lg: 16px;      --lh-title-lg: 22px;
-    --fs-title-md: 14px;      --lh-title-md: 20px;
-    --fs-body-lg: 13px;    --lh-body-lg: 18px;
-    --fs-body-md: 13px;      --lh-body-md: 18px;
-    --fs-label: 12px;   --lh-label: 16px;
+    --fs-display: 30px;   --lh-display: 36px;   --ls-display: -0.021em;
+    --fs-headline: 22px;  --lh-headline: 28px;  --ls-headline: -0.019em;
+    --fs-title-lg: 19px;  --lh-title-lg: 24px;  --ls-title-lg: -0.016em;
+    --fs-title-md: 16px;  --lh-title-md: 22px;  --ls-title-md: -0.012em;
+    --fs-body-lg: 16px;   --lh-body-lg: 24px;   --ls-body-lg: -0.011em;
+    --fs-body-md: 14px;   --lh-body-md: 20px;   --ls-body-md: -0.006em;
+    --fs-label: 12px;     --lh-label: 16px;     --ls-label: 0em;
   }
 }
 
@@ -152,12 +163,12 @@
   --landing-hero-current-badge-past-ink: #22337a;
   --landing-project-card-surface-media-dark-bg: #050119;
   --landing-project-card-label-display-ink: #fff;
-  --landing-project-card-label-display-on-light-ink: #1a1a1a;
-  --landing-project-card-summary-ink: #9a9a9a;
+  --landing-project-card-label-display-on-light-ink: var(--sys-text-primary);
+  --landing-project-card-summary-ink: var(--sys-text-tertiary);
   --landing-project-card-icon-on-media-ink: #141414;
   --landing-about-me-how-i-work-ink: #2a45c8;
   --landing-about-me-photo-bg: #fff;
-  --landing-project-card-badge-ink: #3a3838;
+  --landing-project-card-badge-ink: var(--sys-text-secondary);
   --landing-badge-on-dark: rgb(255 255 255 / 0.12);
   --landing-badge-on-dark-ink: #f1f1f4;
   --landing-all-projects-card-action-ink: #2a50db;
@@ -180,37 +191,37 @@
   --cs-diagram-white-ink: #fff;
   --cs-diagram-row: #262626;
   --cs-mvp-pills-bg: #333;
-  --cs-next-project-ink: #303030;
+  --cs-next-project-ink: var(--sys-text-primary);
   --cs-next-frame-bg: #111;
-  --cs-connected-ink: #9ba1a5;
+  --cs-connected-ink: var(--sys-text-tertiary);
   --ask-backdrop: rgb(0 0 0 / 28%);
   --ask-avatar-bg: #fff;
   --ask-avatar-badge-border: #fff;
-  --ask-avatar-badge-ink: #000;
+  --ask-avatar-badge-ink: var(--sys-text-primary);
   --ask-new-border: #4f4f4f;
-  --ask-dock-ink: #1d1d22;
+  --ask-dock-ink: var(--sys-text-primary);
   --card-surface-dark: #1a1a1a;
-  --strategy-ink: #211b1c;
-  --strategy-option-ink: #6b6666;
+  --strategy-ink: var(--sys-text-primary);
+  --strategy-option-ink: var(--sys-text-tertiary);
   --strategy-arrow-ink: #2b2525;
   --glass-modules-filter-ink: #fff;
   --hiw-cert-logo-tile-bg: #ffffff;
-  --hiw-cert-logo-tile-ink: #383737;
+  --hiw-cert-logo-tile-ink: var(--sys-text-secondary);
   --music-card-spindle-bg: #f4f4f4;
   --music-card-arm-head-bg: #e5484d;
-  --shipped-badge-ink: #121212;
+  --shipped-badge-ink: var(--sys-text-primary);
   --shipped-badge-on-media-ink: #fff;
   --shipped-dot: #22c55e;
-  --card-label-ink: #2f2d2d;
+  --card-label-ink: var(--sys-text-primary);
   --testimonial-avatar-bg: #d1e3ff;
   --testimonial-avatar-face-bg: #fff;
-  --testimonial-name-ink: #444141;
-  --testimonial-role-ink: #767676;
-  --testimonial-quote-ink: #545454;
-  --work-experience-year-ink: #6e6d6d;
+  --testimonial-name-ink: var(--sys-text-secondary);
+  --testimonial-role-ink: var(--sys-text-tertiary);
+  --testimonial-quote-ink: var(--sys-text-secondary);
+  --work-experience-year-ink: var(--sys-text-tertiary);
   --work-scale-ink: rgba(18, 18, 18, 0.55);
   --work-accent: #ea580c;
-  --work-experience-company-ink: #666;
+  --work-experience-company-ink: var(--sys-text-tertiary);
 }
 
 html[data-theme="dark"] {
@@ -227,13 +238,13 @@ html[data-theme="dark"] {
 
 html[data-theme="dark"] {
   --theme-page: #000000;
-  --theme-surface: #161616;
-  --theme-surface-raised: #141414;
-  --theme-chip: #2a2a2a;
-  --theme-text: #ffffff;
-  --theme-text-muted: #9e9e9e;
-  --theme-border: #2a2a2a;
-  --theme-border-strong: #333333;
+  --theme-surface: #1c1c1e;
+  --theme-surface-raised: #2c2c2e;
+  --theme-chip: #2c2c2e;
+  --theme-text: #f5f5f7;
+  --theme-text-muted: #a1a1a6;
+  --theme-border: #2c2c2e;
+  --theme-border-strong: #3a3a3c;
   --theme-stat: rgba(255, 255, 255, 0.08);
   --theme-glass: linear-gradient(
     -75deg,
@@ -322,6 +333,11 @@ body {
   font-family: var(--font-family);
   font-size: var(--b1-size);
   line-height: var(--b1-line);
+  letter-spacing: var(--ls-body-lg);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   transition:
     background-color var(--theme-duration) var(--theme-ease),
     color var(--theme-duration) var(--theme-ease);
@@ -486,7 +502,7 @@ a {
   margin: 0;
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 760px) {
   .content {
     width: min(100% - (2 * var(--space-md)), var(--content-width));
   }
@@ -499,3 +515,7 @@ a {
     font-size: var(--fs-display);
   }
 }
+
+/* Apple-style rag: headings balance their lines, running text never leaves one word alone on the last line. */
+:where(h1, h2, h3, h4, h5, h6, button, .a-title, .a-h, [class*="title"]) { text-wrap: balance; }
+:where(p, li, dd, figcaption, blockquote, small, label) { text-wrap: pretty; }

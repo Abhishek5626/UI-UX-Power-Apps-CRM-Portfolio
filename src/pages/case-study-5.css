@@ -104,7 +104,7 @@ html[data-theme="dark"] .cs-system {
 }
 
 /* Phones stack the opening as Agentic AI does: title, text, then role. */
-@media (max-width: 809px) {
+@media (max-width: 760px) {
   .q-intro .cs-opening-head {
     display: contents;
   }
@@ -114,7 +114,7 @@ html[data-theme="dark"] .cs-system {
   }
 }
 
-@media (max-width: 810px) {
+@media (max-width: 760px) {
   .q-bento {
     grid-template-columns: 1fr 1fr;
   }

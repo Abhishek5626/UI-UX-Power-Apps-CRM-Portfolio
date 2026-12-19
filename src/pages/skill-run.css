@@ -379,7 +379,7 @@
 .sr-check-icons {
   display: flex;
   flex: none;
-  gap: 2px;
+  gap: 4px;
 }
 
 .sr-check-icons span,
@@ -441,7 +441,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .sr-bar .fx-play {
     min-height: 44px;
   }

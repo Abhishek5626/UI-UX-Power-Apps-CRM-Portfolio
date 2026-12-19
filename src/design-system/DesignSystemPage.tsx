@@ -33,26 +33,26 @@ function Switch() {
   return <button className="ds-switch" role="switch" aria-checked={on} aria-label="Dark mode" onClick={() => setOn(!on)} />
 }
 
-const TYPE: [role: string, desk: string, phone: string, weight: number, colour: string, use: string][] = [
-  ['display', '36 / 40', '28 / 34', 500, 'text-primary', 'Page and hero titles. One per screen.'],
-  ['headline', '26 / 32', '18 / 24', 500, 'text-primary', 'Chapter headings in a case study, section titles on home.'],
-  ['title-lg', '18 / 26', '16 / 22', 500, 'text-primary', 'Block headings inside a chapter; dialog titles.'],
-  ['title-md', '16 / 22', '14 / 20', 500, 'text-primary', 'Card titles, list-item titles.'],
-  ['body-lg', '15 / 24', '13 / 18', 400, 'text-secondary', 'Running text and the lead line under a heading.'],
-  ['body-md', '14 / 22', '13 / 18', 400, 'text-secondary', 'Text inside cards; button and glass-tab labels (at 500).'],
-  ['label', '12 / 16', '12 / 16', 400, 'text-tertiary', 'Meta, captions, tags, badges, axis labels. The floor: nothing smaller.'],
+const TYPE: [role: string, desk: string, tab: string, phone: string, weight: number, track: string, colour: string, use: string][] = [
+  ['display', '40 / 44', '34 / 40', '30 / 36', 600, '−2.2%', 'text-primary', 'Page and hero titles. One per screen.'],
+  ['headline', '28 / 34', '24 / 30', '22 / 28', 600, '−2.1%', 'text-primary', 'Chapter headings in a case study, section titles on home.'],
+  ['title-lg', '21 / 28', '19 / 26', '19 / 24', 600, '−1.7%', 'text-primary', 'Block headings inside a chapter; dialog titles.'],
+  ['title-md', '17 / 24', '17 / 24', '16 / 22', 600, '−1.3%', 'text-primary', 'Card titles, list-item titles.'],
+  ['body-lg', '17 / 26', '17 / 26', '16 / 24', 400, '−1.1%', 'text-secondary', 'Running text and the lead line under a heading.'],
+  ['body-md', '14 / 20', '14 / 20', '14 / 20', 400, '−0.6%', 'text-secondary', 'Text inside cards; button and glass-tab labels (at 500).'],
+  ['label', '12 / 16', '12 / 16', '12 / 16', 500, '0', 'text-tertiary', 'Meta, captions, tags, badges, axis labels. The floor: nothing smaller.'],
 ]
 
 const COLOURS: [token: string, light: string, dark: string, use: string][] = [
-  ['text-primary', '#111317', '#F2F3F5', 'Headings, titles, key numbers'],
-  ['text-secondary', '#4A4E56', '#B4B7BE', 'Body and supporting text'],
-  ['text-tertiary', '#62666E', '#9AA1AD', 'Labels, meta, captions'],
+  ['text-primary', '#1D1D1F', '#F5F5F7', 'Headings, titles, key numbers'],
+  ['text-secondary', '#515154', '#C7C7CC', 'Body and supporting text'],
+  ['text-tertiary', '#66666B', '#98989D', 'Labels, meta, captions (AA on white, page and chips)'],
   ['text-on-accent', '#FFFFFF', '#FFFFFF', 'Text on the accent fill'],
-  ['surface-page', '#F6F7F9', '#0E0F12', 'Page background'],
-  ['surface-card', '#FFFFFF', '#17181C', 'Cards, dialogs, drawers'],
-  ['surface-tile', '#F4F5F7', '#1F2025', 'Filled cards, sub tabs, tracks'],
-  ['border-subtle', '0 0 0 / 6%', '255 / 8%', 'Dividers, card edges'],
-  ['border-strong', '0 0 0 / 14%', '255 / 18%', 'Secondary button, outlined card'],
+  ['surface-page', '#F5F5F7', '#000000', 'Page background'],
+  ['surface-card', '#FFFFFF', '#1C1C1E', 'Cards, dialogs, drawers'],
+  ['surface-tile', '#F5F5F7', '#2C2C2E', 'Filled cards, sub tabs, tracks'],
+  ['border-subtle', '0 0 0 / 8%', '255 / 10%', 'Dividers, card edges'],
+  ['border-strong', '#D2D2D7', '#424245', 'Secondary button, outlined card'],
   ['accent', '#2A45C8', '#6F86F0', 'Primary button, selected state, focus ring, links'],
 ]
 
@@ -102,24 +102,25 @@ const DOCS: Doc[] = [
     </section>,
   },
   {
-    id: 'typography', name: 'Typography', group: 'Foundations', summary: 'Inter, seven roles. Headings 500, text 400. Phone sizes apply at 760px and below.',
+    id: 'typography', name: 'Typography', group: 'Foundations', summary: 'Inter with optical sizing, seven roles. Semibold headings, regular text, tighter tracking as size grows (Apple’s approach). Three breakpoints: phone ≤760, tablet 761–1199, desktop ≥1200.',
     overview: <section className="dsp-section">
       <div className="dsp-type">
-        {TYPE.map(([role, desk, phone, w, colour, use]) => (
+        {TYPE.map(([role, desk, tab, phone, w, track, colour, use]) => (
           <div key={role} className="dsp-type-row">
             <p className={`ds-${role} dsp-type-sample`}>{role === 'label' ? 'Q2 2025 · Sole designer' : role.startsWith('body') ? 'People stopped checking the sheet because it lied.' : 'Fewer missed alerts'}</p>
             <dl className="dsp-type-meta">
               <div><dt className="ds-label">Role</dt><dd className="ds-title-md">{role}</dd></div>
               <div><dt className="ds-label">Desktop</dt><dd className="ds-body-md">{desk}</dd></div>
+              <div><dt className="ds-label">Tablet</dt><dd className="ds-body-md">{tab}</dd></div>
               <div><dt className="ds-label">Phone</dt><dd className="ds-body-md">{phone}</dd></div>
-              <div><dt className="ds-label">Weight · colour</dt><dd className="ds-body-md">{w} · {colour}</dd></div>
+              <div><dt className="ds-label">Weight · tracking · colour</dt><dd className="ds-body-md">{w} · {track} · {colour}</dd></div>
             </dl>
             <p className="ds-body-md dsp-type-use">{use}</p>
           </div>
         ))}
       </div>
     </section>,
-    specs: [['Font', 'Inter, system-ui fallback', '—'], ['Size + line height', 'per role, above', '--fs-<role> / --lh-<role>'], ['Heading tracking', '−0.01em (display, headline)', '—'], ['Measure', '68ch max for body-lg', '—'], ['Numbers', 'tabular figures in tables and counters', 'font-variant-numeric']],
+    specs: [['Font', 'Inter, optical sizing on; SF Pro / Segoe UI fallback', '--font-family'], ['Size + line height', 'per role, above', '--fs-<role> / --lh-<role>'], ['Tracking', 'per role: −2.2% at 40px down to 0 at 12px', '--ls-<role>'], ['Weight', 'headings and titles 600, text 400, labels 500', '--fw-heading / -title / -body / -label'], ['Measure', '68ch max for body-lg', '—'], ['Numbers', 'tabular figures in tables and counters', 'font-variant-numeric']],
     dos: ['Use the role that matches the element’s job, not the size you want.', 'Let size and weight carry hierarchy; keep headings and body in the same family.'],
     donts: ['Set a px size in a component. Point it at a role.', 'Go below 12px, even in mock screens. Scale the mock instead.', 'Use a serif or mono face for numbers or labels.'],
     replaces: 'h1–h6, b1–b4, lead, subtitle, quote, overline, micro: 19 names for 7 sizes.',
@@ -146,9 +147,9 @@ const DOCS: Doc[] = [
   {
     id: 'shape', name: 'Shape', group: 'Foundations', summary: 'Corners shrink as things nest. Controls are fully round.',
     overview: <section className="dsp-section"><div className="dsp-row dsp-shapes">
-      {[['none', 0], ['xs', 6], ['sm', 8], ['md', 12], ['lg', 14], ['xl', 22], ['full', 999]].map(([n, v]) => <div key={n} className="dsp-shape"><span style={{ borderRadius: v as number }} /><p className="ds-title-md">{n}</p><p className="ds-label">{v === 999 ? 'pill' : `${v}px`}</p></div>)}
+      {[['none', 0], ['xs', 6], ['sm', 8], ['md', 12], ['lg', 12], ['xl', 18], ['sheet', 24], ['full', 999]].map(([n, v]) => <div key={n} className="dsp-shape"><span style={{ borderRadius: v as number }} /><p className="ds-title-md">{n}</p><p className="ds-label">{v === 999 ? 'pill' : `${v}px`}</p></div>)}
     </div></section>,
-    specs: [['Buttons, glass tabs, tags, badges, switch', 'full', '--sys-radius-full'], ['Sub tabs', 'sm · 8px', '--sys-radius-sm'], ['Code, small marks', 'xs · 6px', '--sys-radius-xs'], ['Boxes inside tiles', 'sm · 8px', '--sys-radius-sm'], ['Tiles, list rows, media in cards', 'md · 12px', '--sys-radius-md'], ['Filled and outlined cards, text field', 'lg · 14px', '--sys-radius-lg'], ['Drawer, sheet', '24px', '—'], ['Elevated cards', 'xl · 22px', '--sys-radius-xl']],
+    specs: [['Buttons, glass tabs, tags, badges, switch', 'full', '--sys-radius-full'], ['Sub tabs', 'sm · 8px', '--sys-radius-sm'], ['Code, small marks', 'xs · 6px', '--sys-radius-xs'], ['Boxes inside tiles', 'sm · 8px', '--sys-radius-sm'], ['Tiles, list rows, media in cards', 'md · 12px', '--sys-radius-md'], ['Filled and outlined cards, text field', 'lg · 12px', '--sys-radius-lg'], ['Drawer, sheet', '24px', '—'], ['Elevated cards', 'xl · 18px', '--sys-radius-xl'], ['Inside a box', 'never larger than the box around it, less its padding', '—']],
     replaces: 'Pills drawn with 999, 100, 99 and 50px; status chips with 6 and 8px.',
   },
   {
@@ -167,7 +168,7 @@ const DOCS: Doc[] = [
       <section className="dsp-section">
         <h2 className="ds-headline">Three kinds of space</h2>
         <div className="dsp-grid-3">
-          {[['Inset', 'Padding inside a box. Cards 20 (16 on phones); buttons “squish”: 0 18, less above than beside.'], ['Stack', 'The vertical gap between things one under another: the ladder above.'], ['Inline', 'The gap between things side by side: 4 between tabs and tags, 8 between an icon and its label, 12 between buttons.']].map(([t, d]) => <div key={t} className="ds-card is-outlined"><h3 className="ds-title-md">{t}</h3><p className="ds-body-md">{d}</p></div>)}
+          {[['Inset', 'Padding inside a box. Cards 24 on desktop, 20 on tablets, 16 on phones; buttons “squish”: 0 20, less above than beside.'], ['Stack', 'The vertical gap between things one under another: the ladder above.'], ['Inline', 'The gap between things side by side: 4 between tabs and tags, 8 between an icon and its label, 12 between buttons.']].map(([t, d]) => <div key={t} className="ds-card is-outlined"><h3 className="ds-title-md">{t}</h3><p className="ds-body-md">{d}</p></div>)}
         </div>
       </section>
       <section className="dsp-section">
@@ -177,7 +178,7 @@ const DOCS: Doc[] = [
         </div>
       </section>
     </>,
-    specs: [['Text group (label, title, text)', '4', '--sys-space-1'], ['Block title → text', '8', '--sys-space-2'], ['Heading → lead; icon → text; inside a card', '12', '--sys-space-3'], ['Card → card; card sections', '16', '--sys-space-4'], ['Block heading → content; card padding (desktop)', '20', '--sys-space-5'], ['Card padding (phone)', '16', '--sys-space-4'], ['Block → block', '40', '--sys-space-10'], ['Chapter → Previous / Next', '48', '--sys-space-12'], ['Page sides', 'equal left and right', '—'], ['Line height', 'part of the gap: measure box to box, not baseline', '—']],
+    specs: [['Text group (label, title, text)', '4', '--sys-space-1'], ['Block title → text', '8', '--sys-space-2'], ['Heading → lead; icon → text; inside a card', '12', '--sys-space-3'], ['Card → card; card sections', '16', '--sys-space-4'], ['Block heading → content', '24 · tablet 20 · phone 16', '--sys-head-gap'], ['Card padding', '24 · tablet 20 · phone 16', '--sys-card-pad'], ['Block → block', '48 · tablet 40 · phone 32', '--sys-block-gap'], ['Page sides', '48 · tablet 32 · phone 16, equal left and right', '--sys-page-pad'], ['Breakpoints', 'phone ≤ 760 · tablet 761–1199 · desktop ≥ 1200', '—'], ['Tap target', 'at least 44 × 44', '--sys-control-touch'], ['Line height', 'part of the gap: measure box to box, not baseline', '—']],
     dos: ['Pick the gap by relationship, not by eye.', 'Make the gap above a heading larger than the gap below it.'],
     donts: ['Use the same gap at two levels; that flattens the hierarchy.', 'Add a one-off gap (6, 10, 22, 42) for one block.'],
     replaces: 'Card title → text at 2, 4 and 8; label → title at 0–20; blocks 42 apart on desktop and 40 on phones; the Next row 92 below the chapter.',
@@ -196,7 +197,7 @@ const DOCS: Doc[] = [
       <Stage label="Primary · Secondary · Ghost"><div className="dsp-row"><a className="ds-button" href="#/design-system/button">Try the live prototype <Arrow /></a><button className="ds-button is-secondary">Download resume</button><button className="ds-button is-ghost">Play again</button></div></Stage>
       <Stage label="Small (32) · disabled"><div className="dsp-row"><button className="ds-button is-sm"><Plus /> Add</button><button className="ds-button is-secondary is-sm">Cancel</button><button className="ds-button" disabled>Sending…</button></div></Stage>
     </>,
-    specs: [['Height', '40 · small 32', '--sys-control-md / -sm'], ['Side padding', '18 · small 14 · ghost 12', '—'], ['Corner', 'full', '--sys-radius-full'], ['Label', 'body-md, 500', '--fs-body-md'], ['Icon', '16, gap 8, after the label', '--sys-space-2'], ['Primary fill', 'accent / text-on-accent', '--sys-accent'], ['Secondary', 'card fill, 1px border-strong, text-primary', '--sys-border-strong'], ['Hover · pressed', '8% · 12% layer, press scales to .98', '--sys-state-*'], ['Focus', '2px accent ring, 2px offset', '--sys-focus'], ['Disabled', '38% opacity', '--sys-state-disabled'], ['Phone touch target', 'a lone small button grows to 44 tall', '—']],
+    specs: [['Height', '40 · small 32', '--sys-control-md / -sm'], ['Side padding', '20 · small 16 · ghost 12', '—'], ['Corner', 'full', '--sys-radius-full'], ['Label', 'body-md, 500', '--fs-body-md'], ['Icon', '16, gap 8, after the label', '--sys-space-2'], ['Primary fill', 'accent / text-on-accent', '--sys-accent'], ['Secondary', 'card fill, 1px border-strong, text-primary', '--sys-border-strong'], ['Hover · pressed', '8% · 12% layer, press scales to .98', '--sys-state-*'], ['Focus', '2px accent ring, 2px offset', '--sys-focus'], ['Disabled', '38% opacity', '--sys-state-disabled'], ['Phone touch target', 'a lone small button grows to 44 tall', '—']],
     dos: ['One primary button per view.', 'Start the label with a verb: “Open the prototype”.', 'Keep the arrow for buttons that leave the page.'],
     donts: ['Use black for the primary fill; it is the project accent.', 'Stretch the height to fit a layout (39, 44): pick 40 or 32.'],
     replaces: 'a-btn at 44px in the opener, the ask-dock buttons at 38, cert-view as a tinted pill, jb-run at 28.',
@@ -284,7 +285,7 @@ const DOCS: Doc[] = [
   {
     id: 'text-field', name: 'Text field', group: 'Components', summary: 'Takes a typed question: the Ask box.',
     overview: <Stage label="Rest · focused when you click in"><div className="dsp-field-demo"><label className="ds-field"><input placeholder="What have you shipped recently?" aria-label="Ask a question" /><button className="ds-icon-button" aria-label="Send"><Arrow /></button></label></div></Stage>,
-    specs: [['Height', '48', '—'], ['Corner', 'lg · 14', '--sys-radius-lg'], ['Padding', '16 left, 8 right', '—'], ['Text', 'body-md; placeholder tertiary', '--fs-body-md'], ['Rest', '1px border-strong', '--sys-border-strong'], ['Focus', '2px accent', '--sys-accent'], ['Send', 'icon button 32, accent fill', '.ds-icon-button']],
+    specs: [['Height', '48', '—'], ['Corner', 'lg · 12', '--sys-radius-lg'], ['Padding', '16 left, 8 right', '—'], ['Text', 'body-md; placeholder tertiary', '--fs-body-md'], ['Rest', '1px border-strong', '--sys-border-strong'], ['Focus', '2px accent', '--sys-accent'], ['Send', 'icon button 32, accent fill', '.ds-icon-button']],
     dos: ['Write the placeholder as an example question.'],
     donts: ['Use the placeholder as the only label; give it aria-label.'],
     replaces: 'The Ask box at 46px with a 16px corner.',
@@ -306,7 +307,7 @@ const DOCS: Doc[] = [
       <div className="ds-card is-filled"><h3 className="ds-title-md">Look first</h3><p className="ds-body-md">Agents propose; a person approves before anything is sent.</p></div>
       <div className="ds-card is-outlined"><h3 className="ds-title-md">Material 3</h3><p className="ds-body-md">Role names and state layers.</p></div>
     </div></Stage>,
-    specs: [['Elevated', 'surface-card, level 1, corner xl 22, padding 20 (16 phone)', '--sys-radius-xl'], ['Filled', 'surface-tile, no shadow, corner lg 14, padding 16', '--sys-radius-lg'], ['Outlined', '1px border-strong, corner lg 14, padding 16', '--sys-border-strong'], ['Content gap', '12', '--sys-space-3'], ['Title', 'title-md', '--fs-title-md'], ['Text', 'body-md', '--fs-body-md']],
+    specs: [['Elevated', 'surface-card, level 1, corner xl 18, padding 24 · 20 · 16', '--sys-radius-xl'], ['Filled', 'surface-tile, no shadow, corner lg 14, padding 16', '--sys-radius-lg'], ['Outlined', '1px border-strong, corner lg 14, padding 16', '--sys-border-strong'], ['Content gap', '12', '--sys-space-3'], ['Title', 'title-md', '--fs-title-md'], ['Text', 'body-md', '--fs-body-md']],
     dos: ['One big number with a grey unit; label above the value.'],
     donts: ['Nest an elevated card in an elevated card; the inner one is filled.'],
   },

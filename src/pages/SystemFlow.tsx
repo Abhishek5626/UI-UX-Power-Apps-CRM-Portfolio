@@ -46,7 +46,7 @@ const captions = {
   results: 'What ships is measured, and the results go back into the doc.',
 }
 
-type Spot = { d: string; word?: [number, number] }
+type Spot = { d: string; word?: [number, number]; upright?: boolean }
 
 /** Every wire's shape, using the reference's rules against the cards as they are laid out now. */
 function measure(board: HTMLElement) {
@@ -91,6 +91,7 @@ function measure(board: HTMLElement) {
     results = {
       d: `M ${outs[0].right + 5} ${y1} H ${x - 8} Q ${x} ${y1} ${x} ${y1 - 8} V ${y2 + 8} Q ${x} ${y2} ${x - 8} ${y2} H ${cards[0].right + 5}`,
       word: [x, y2 + (y1 - y2) * 0.44],
+      upright: true, // the side gutter is narrower than the label, so it runs along the line
     }
   } else {
     const from = outs[0].left + 13
@@ -112,6 +113,7 @@ function measure(board: HTMLElement) {
     if (word && spot.word) {
       word.style.left = `${spot.word[0]}px`
       word.style.top = `${spot.word[1]}px`
+      word.style.transform = spot.upright ? 'translate(-50%, -50%) rotate(-90deg)' : ''
     }
   })
 }

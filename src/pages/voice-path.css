@@ -190,6 +190,7 @@
   width: 64px;
   height: 64px;
   border: 1px solid var(--vp-chip-border);
+  padding: 0;
   border-radius: 50%;
   background: var(--vp-card);
   color: var(--vp-text);
@@ -280,7 +281,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding: 20px 16px 8px;
   text-align: center;
 }
@@ -338,7 +339,7 @@
 .vp-line {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   animation: fx-arrive 600ms var(--vp-ease);
   transition: font-size var(--vp-enter) var(--vp-ease), color var(--vp-enter) var(--vp-ease);
 }
@@ -902,7 +903,7 @@
 .vp-receipt-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -1007,7 +1008,7 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
   overflow: hidden;
 }
@@ -1295,7 +1296,7 @@
 .vp-agent-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .vp-agent-name {
@@ -1402,7 +1403,7 @@
   box-sizing: border-box;
   width: 20px;
   height: 20px;
-  margin-top: 2px;
+  margin-top: 4px;
   border-radius: 50%;
   font-size: var(--b3-size);
   line-height: var(--b3-line);
@@ -1447,7 +1448,7 @@
 .vp-check-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
   text-wrap: pretty;
 }
@@ -1642,13 +1643,13 @@
   }
 }
 
-@media (min-width: 1200px) and (max-width: 1399px) {
+@media (min-width: 1200px) and (max-width: 1439px) {
   .vp-phone {
     width: 400px;
   }
 }
 
-@media (max-width: 809px) {
+@media (max-width: 760px) {
   .vp-deck {
     width: 100%;
   }

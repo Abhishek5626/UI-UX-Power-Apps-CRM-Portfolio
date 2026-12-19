@@ -90,7 +90,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 0 12px 0 calc(var(--tf-inset) - 1px);
+  padding: 0 12px 0 var(--tf-inset);
   color: var(--fx-ink);
   font-size: var(--subtitle-size);
   font-weight: var(--subtitle-weight);
@@ -103,7 +103,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 0 8px 0 calc(var(--tf-inset) - 1px);
+  padding: 0 8px 0 var(--tf-inset);
 }
 
 .tf-check + .tf-check {
@@ -325,7 +325,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .cs-system .tf {
     padding: 48px 16px 16px;
   }

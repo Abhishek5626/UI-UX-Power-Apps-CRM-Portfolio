@@ -20,7 +20,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--sys-radius-xl);
   background: transparent;
   color: var(--theme-text);
   animation: how-i-work-in 280ms cubic-bezier(0.25, 1, 0.5, 1);
@@ -100,7 +100,7 @@ html[data-theme="dark"] .how-i-work::backdrop {
 
 .how-i-work-tab {
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 0;
   border-radius: 999px;
   background: color-mix(in srgb, var(--hiw-tab) 30%, transparent);
@@ -157,6 +157,8 @@ html[data-theme="dark"] .how-i-work::backdrop {
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  /* Panels shown together (a tab plus Certificates) sit one section gap apart. */
+  row-gap: var(--sys-block-gap, 48px);
 }
 
 .how-i-work-panel {
@@ -165,7 +167,7 @@ html[data-theme="dark"] .how-i-work::backdrop {
   flex-direction: column;
   gap: 16px;
   min-height: 0;
-  padding: 14px;
+  padding: 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -198,7 +200,7 @@ html[data-theme="dark"] .how-i-work::backdrop {
 .how-i-work-intro {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .how-i-work-heading {
@@ -262,7 +264,7 @@ html[data-theme="dark"] .how-i-work::backdrop {
   align-self: flex-start;
   min-width: 24px;
   height: 20px;
-  padding: 0 6px;
+  padding: 0 8px;
   box-sizing: border-box;
   border-radius: 6px;
   background: var(--hiw-panel);
@@ -274,7 +276,7 @@ html[data-theme="dark"] .how-i-work::backdrop {
   line-height: var(--micro-line);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 761px) {
   .how-i-work-panel.is-process {
     flex-direction: row;
     align-items: flex-start;
@@ -311,7 +313,7 @@ html[data-theme="dark"] .how-i-work::backdrop {
 /* As a full-screen sheet the panel fills it, with the case study pages' padding. */
 /* Top padding centres the 36px tabs on the drawer controls' row (measured centre: 55.5px), so the page starts on that row. */
 dialog.sheet-dialog.how-i-work {
-  padding: 38px 46px 96px;
+  padding: 40px 48px 96px;
 }
 
 /* No outer box in the sheet: the content sits straight on the glass. */
@@ -320,7 +322,7 @@ dialog.sheet-dialog .how-i-work-shell {
   min-height: 100%;
   max-height: none;
   /* 22px below the tabs-and-controls row; the controls end 5px lower than the tabs. */
-  gap: 27px;
+  gap: 28px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -328,7 +330,7 @@ dialog.sheet-dialog .how-i-work-shell {
   background: none;
 }
 
-@media (max-width: 809px) {
+@media (max-width: 760px) {
   dialog.sheet-dialog.how-i-work {
     padding-inline: 16px;
   }
@@ -337,11 +339,11 @@ dialog.sheet-dialog .how-i-work-shell {
 /* Phones: the nav button and controls fill the top row, so the tabs start on the row below. */
 @media (max-width: 760px) {
   dialog.sheet-dialog.how-i-work {
-    padding-top: 78px;
+    padding-top: 80px;
   }
 
   dialog.sheet-dialog .how-i-work-shell {
-    gap: 23px;
+    gap: 24px;
   }
 }
 
@@ -428,7 +430,7 @@ dialog.sheet-dialog .how-i-work-tag {
   --cert-strong: #383737;
   --cert-heading: #403e3e;
   --cert-chip: #d8f7e1;
-  --cert-chip-ink: #494e47;
+  --cert-chip-ink: var(--sys-text-secondary);
   --cert-link: #0e6fff;
   --cert-image: #f4f4f4;
 }
@@ -448,7 +450,7 @@ html[data-theme="dark"] .how-i-work {
 }
 
 dialog.sheet-dialog .how-i-work-panel.is-certificates {
-  gap: 26px;
+  gap: 28px;
 }
 
 /* The panel scrolls, so it clips: a negative top margin here cut the chips' tops off. */
@@ -467,14 +469,14 @@ dialog.sheet-dialog .how-i-work-panel.is-certificates {
 .cert-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 26px;
+  gap: 28px;
 }
 
 .cert-card {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 18px;
+  padding: 20px;
   border: 1px solid var(--cert-edge);
   border-radius: 18px;
   background: var(--cert-card);
@@ -511,7 +513,7 @@ dialog.sheet-dialog .how-i-work-panel.is-certificates {
 }
 
 .cert-chip {
-  padding: 6px 8px;
+  padding: 8px 8px;
   border-radius: 4px;
   background: var(--cert-chip);
   color: var(--cert-chip-ink);
@@ -525,14 +527,14 @@ dialog.sheet-dialog .how-i-work-panel.is-certificates {
 .cert-card-body {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
 }
 
 .cert-names,
 .cert-modal-names {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .how-i-work .cert-code,
@@ -573,8 +575,8 @@ dialog.sheet-dialog .how-i-work-panel.is-certificates {
 .cert-score {
   display: flex;
   align-items: flex-end;
-  gap: 11px;
-  padding: 22px 0;
+  gap: 12px;
+  padding: 24px 0;
   border-block: 1px solid var(--cert-edge);
   color: var(--cert-title);
   font-size: var(--b3-size);
@@ -594,7 +596,7 @@ dialog.sheet-dialog .how-i-work-panel.is-certificates {
 .cert-benefit {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .cert-benefit-title {
@@ -667,7 +669,7 @@ dialog.cert-modal::backdrop {
   flex: 1 1 586px;
   place-items: center;
   min-width: 0;
-  padding: 42px;
+  padding: 44px;
   border-radius: 18px 0 0 18px;
   background: var(--cert-image);
 }
@@ -693,8 +695,8 @@ dialog.cert-modal::backdrop {
   display: flex;
   flex: 0 1 434px;
   flex-direction: column;
-  gap: 22px;
-  padding: 18px 18px 22px;
+  gap: 24px;
+  padding: 20px 20px 24px;
   border: 1px solid var(--cert-edge);
   border-radius: 0 18px 18px 0;
   background: var(--cert-card);
@@ -705,13 +707,13 @@ dialog.cert-modal::backdrop {
 }
 
 .cert-modal-names .cert-issuer {
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .cert-modal-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 .cert-modal-chips .cert-chip {
@@ -730,8 +732,8 @@ dialog.cert-modal::backdrop {
 .cert-modal-covers ul {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-left: 18px;
+  gap: 16px;
+  padding-left: 20px;
   color: var(--cert-body);
   font-size: var(--b3-size);
   line-height: var(--b3-line);
@@ -783,7 +785,7 @@ dialog.cert-modal::backdrop {
   .cert-modal-image {
     flex: none;
     min-height: 240px;
-    padding: 42px 24px;
+    padding: 44px 24px;
     border-radius: 18px 18px 0 0;
   }
 
@@ -809,7 +811,7 @@ dialog.cert-modal::backdrop {
 
   dialog.sheet-dialog .how-i-work-tabs:not(.all-projects-filters) .how-i-work-tab {
     flex: 1 1 auto;
-    padding: 0 10px;
+    padding: 0 12px;
     font-size: var(--b2-size);
     line-height: var(--b2-line);
     font-weight: var(--b2-weight);
@@ -836,9 +838,9 @@ dialog.cert-modal::backdrop {
   --process-card-edge: var(--cert-edge);
   --process-chip: #f0eeea;
   --process-marker: #f5f5f5;
-  --process-text: #242320;
+  --process-text: var(--sys-text-primary);
   --process-meta: #53514d;
-  --process-muted: #76736e;
+  --process-muted: var(--sys-text-tertiary);
 }
 
 html[data-theme="dark"] .how-i-work {
@@ -852,7 +854,7 @@ html[data-theme="dark"] .how-i-work {
 }
 
 dialog.sheet-dialog .how-i-work-panel.is-method {
-  gap: 26px;
+  gap: 28px;
 }
 
 /* The frame breaks the summary after its first sentence; narrow screens wrap as usual. */
@@ -957,7 +959,7 @@ html[data-theme="dark"] .process-marker .card-icon-frame {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 8px 12px;
 }
 
 .how-i-work .process-card-title {
@@ -979,7 +981,7 @@ html[data-theme="dark"] .process-marker .card-icon-frame {
 }
 
 .process-timing {
-  padding: 4.5px 12px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: var(--process-chip);
   color: var(--process-text);

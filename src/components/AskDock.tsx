@@ -157,8 +157,31 @@ function Avatar({ size }: { size: 'large' | 'small' }) {
   )
 }
 
-export function AskDock({ hidden, study = null }: { hidden: boolean; study?: AskStudy | null }) {
-  const copy = study ? askStudies[study] : null
+// Case studies without their own questions, and All Projects: the bot answers from the whole site, so the questions name the project.
+function pageCopy(title: string | null) {
+  if (!title) return {
+    greeting: 'I’m Abhishek’s AI assistant. Ask me anything about these projects.',
+    prompt: 'Which project should I read first?',
+    suggestions: [
+      { label: 'Start here', question: 'Which project should I read first?' },
+      { label: 'AI work', question: 'Which projects are about AI agents?' },
+      { label: 'Enterprise', question: 'Which projects were for large companies?' },
+    ],
+  }
+  return {
+    greeting: `I’m Abhishek’s AI assistant. Ask me anything about the ${title} case study.`,
+    prompt: `What is the outcome of ${title}?`,
+    suggestions: [
+      { label: 'Outcome', question: `What is the outcome of ${title}?` },
+      { label: 'Problem', question: `What problem does ${title} solve?` },
+      { label: 'Role', question: `What did Abhishek do on ${title}?` },
+    ],
+  }
+}
+
+export function AskDock({ hidden, study = null, page }: { hidden: boolean; study?: AskStudy | null; page?: string | null }) {
+  const copy = study ? askStudies[study] : page !== undefined ? pageCopy(page) : null
+  const onPage = Boolean(study) || page !== undefined
   const [showing, setShowing] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
@@ -358,11 +381,11 @@ export function AskDock({ hidden, study = null }: { hidden: boolean; study?: Ask
               <span className="ask-open-text">
                 <Sparkles size={16} />
                 <span className="ask-prompt is-wide">{copy?.prompt ?? 'What have you shipped recently?'}</span>
-                <span className="ask-prompt is-narrow">{copy ? 'Ask about this work' : 'Ask about my work'}</span>
+                <span className="ask-prompt is-narrow">{study === 'how-i-work' ? 'Ask about this work' : page === null ? 'Ask about these projects' : copy ? 'Ask about this case study' : 'Ask about my work'}</span>
               </span>
               <Arrow size={24} />
             </button>
-            {contact.resume && !study ? (
+            {contact.resume && !onPage ? (
               <a className="ask-chip ask-dock-resume" href={contact.resume} download="Abhishek Kashid Resume.pdf">
                 {/* Glow and iridescent ring (ask-dock.css); spans, as the phone layout uses ::before for the tap area. */}
                 <span className="ask-resume-ring" aria-hidden="true" />

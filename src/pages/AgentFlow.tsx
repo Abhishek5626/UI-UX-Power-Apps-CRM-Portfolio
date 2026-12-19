@@ -39,7 +39,7 @@ const wires = [
   { word: 'rules', tone: INK, to: 'ordering', phone: true },
 ]
 
-type Spot = { d: string; word: [number, number]; ring: [number, number] }
+type Spot = { d: string; word: [number, number]; ring: [number, number]; upright?: boolean }
 
 /** Every wire's shape, using the reference's rules against the cards as they are laid out now. */
 function measure(board: HTMLElement) {
@@ -65,6 +65,7 @@ function measure(board: HTMLElement) {
       d: `M ${review.right} ${review.cy} H ${x - 10} Q ${x} ${review.cy} ${x} ${review.cy - 10} V ${setup.cy + 10} Q ${x} ${setup.cy} ${x - 10} ${setup.cy} H ${setup.right}`,
       word: [x, (review.cy + setup.cy) / 2],
       ring: [setup.right, setup.cy],
+      upright: true, // the side gutter is narrower than the label, so it runs along the line
     }
     spots = wires.map(({ word }) => (word === 'order' ? drop(ordering, fulfilment) : word === 'log' ? drop(fulfilment, review) : word === 'suggest' ? loop : word === 'rules' ? drop(setup, ordering) : null))
   } else {
@@ -129,6 +130,7 @@ function measure(board: HTMLElement) {
     const word = group.querySelector<HTMLElement>('.fx-word')!
     word.style.left = `${spot.word[0]}px`
     word.style.top = `${spot.word[1]}px`
+    word.style.transform = spot.upright ? 'translate(-50%, -50%) rotate(-90deg)' : ''
     const ring = group.querySelector<HTMLElement>('.fx-wire-ring')!
     ring.style.left = `${spot.ring[0]}px`
     ring.style.top = `${spot.ring[1]}px`

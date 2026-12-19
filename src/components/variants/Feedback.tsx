@@ -62,7 +62,7 @@ export function FeedbackV16({ rounds, latest, after, p }: {
               <span className="a-av">
                 <Ico n="user" s />
               </span>
-              <div className="a-stack" style={{ gap: 2 }}>
+              <div className="a-stack" style={{ gap: 4 }}>
                 <span className="a-small">{latest.who}</span>
                 <span className="a-label">{latest.project}</span>
               </div>
@@ -235,7 +235,7 @@ export function FeedbackV05({ rounds, p }: { rounds: Round05[]; p?: string }) {
                   <span className="a-av">
                     <Ico n="user" s />
                   </span>
-                  <div className="a-stack" style={{ gap: 2 }}>
+                  <div className="a-stack" style={{ gap: 4 }}>
                     <span className="a-small">{r.who}</span>
                     <span className="a-label">{r.whoLabel}</span>
                   </div>
@@ -275,7 +275,7 @@ export function FeedbackV10({ rounds, p }: { rounds: Round10[]; p?: string }) {
               <span className="a-av">
                 <Ico n="user" s />
               </span>
-              <div className="a-stack" style={{ gap: 2 }}>
+              <div className="a-stack" style={{ gap: 4 }}>
                 <span className="a-small">{r.who}</span>
                 <span className="a-label">{r.whoLabel}</span>
               </div>

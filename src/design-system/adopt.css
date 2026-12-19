@@ -7,20 +7,20 @@
 /* html:root matches the weight of portfolio-v10.css's html:not([data-theme=dark]) block, so these win by coming later. */
 html:root {
 /* Button: one height. The case-study opener had 44. */
-.v10-open :is(.copy, .side) .a-btn { height: var(--sys-control-md) !important; padding: 0 18px !important; }
+.v10-open :is(.copy, .side) .a-btn { height: var(--sys-control-md) !important; padding: 0 20px !important; }
 
 /* Ask dock: "Book a call" (primary) and "Download resume" (secondary) become small buttons, 32 tall. */
 .ask-compose .ask-chip {
   height: var(--sys-control-sm) !important; min-height: 0 !important; padding: 0 12px !important;
   border-radius: var(--sys-radius-full) !important; font: 500 var(--fs-body-md)/1 var(--font-family, Inter), system-ui, sans-serif !important;
 }
-.ask-compose .ask-chip:first-child { padding: 0 14px !important; box-shadow: none !important; }
+.ask-compose .ask-chip:first-child { padding: 0 16px !important; box-shadow: none !important; }
 
 /* "View certificate" is an action: secondary button, small. */
 dialog.sheet-dialog.how-i-work .cert-view {
-  height: var(--sys-control-sm) !important; padding: 0 14px !important; border-radius: var(--sys-radius-full) !important;
+  height: var(--sys-control-sm) !important; padding: 0 16px !important; border-radius: var(--sys-radius-full) !important;
   background: var(--sys-surface-card) !important; color: var(--sys-text-primary) !important;
-  box-shadow: inset 0 0 0 1px var(--sys-border-strong) !important; font-weight: 500 !important;
+  box-shadow: inset 0 0 0 1px var(--sys-border-strong) !important; font-weight: 500 !important; line-height: var(--lh-body-md) !important;
 }
 dialog.sheet-dialog.how-i-work .cert-view:hover { background: color-mix(in srgb, var(--sys-surface-card) 92%, var(--sys-text-primary)) !important; }
 
@@ -28,13 +28,13 @@ dialog.sheet-dialog.how-i-work .cert-view:hover { background: color-mix(in srgb,
 :is(dialog.sheet-dialog.how-i-work .cert-card, dialog.cert-modal) .cert-chip {
   height: 22px !important; min-height: 0 !important; padding: 0 8px !important; border-radius: var(--sys-radius-full) !important;
   border: 1px solid color-mix(in oklab, currentColor 16%, transparent) !important;
-  font: 500 var(--fs-label)/1 var(--font-family, Inter), system-ui, sans-serif !important;
+  font: 500 var(--fs-label)/var(--lh-label) var(--font-family) !important;
 }
 
 /* H.01 index labels are tags. The round numbers in "I work best where" stay: they are list markers. */
 dialog.sheet-dialog.how-i-work .how-i-work-tag:not(.is-best-where *) {
-  height: 26px !important; padding: 0 10px !important; border-radius: var(--sys-radius-full) !important;
-  font: 500 var(--fs-label)/1 var(--font-family, Inter), system-ui, sans-serif !important;
+  height: 26px !important; padding: 0 12px !important; border-radius: var(--sys-radius-full) !important;
+  font: 500 var(--fs-label)/var(--lh-label) var(--font-family) !important;
 }
 
 /* Glass tabs (How I Work, All Projects categories) and sub tabs (All Projects types, certificate areas) keep their
@@ -46,9 +46,9 @@ dialog.sheet-dialog.how-i-work .how-i-work-tag:not(.is-best-where *) {
 }
 .vx .a-seg.a-seg.a-seg::before, .vx .a-seg.a-seg.a-seg::after { display: none !important; }
 .vx .a-seg.a-seg.a-seg :is(b, button[role="tab"], button) {
-  height: 30px !important; min-height: 0 !important; padding: 0 10px !important; border-radius: var(--sys-radius-sm) !important;
+  height: 30px !important; min-height: 0 !important; padding: 0 12px !important; border-radius: var(--sys-radius-sm) !important;
   background: var(--tile) !important; color: var(--ink-2) !important; box-shadow: none !important;
-  font: 500 var(--fs-label)/1 var(--font-family, Inter), system-ui, sans-serif !important; white-space: nowrap;
+  font: 500 var(--fs-label)/var(--lh-label) var(--font-family) !important; white-space: nowrap;
 }
 .vx .a-seg.a-seg.a-seg :is(b, button):is(.on, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"]) {
   background: var(--ac-soft) !important; color: var(--ac-ink) !important;
@@ -59,13 +59,13 @@ dialog.sheet-dialog.how-i-work .how-i-work-tag:not(.is-best-where *) {
   .vx .a-seg.a-seg.a-seg, dialog.sheet-dialog.how-i-work .how-i-work-panel.is-certificates > .all-projects-filters { flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; }
 }
 /* Sub tabs are 30 tall everywhere, as in All Projects. */
-dialog.sheet-dialog .all-projects-filters .how-i-work-tab.how-i-work-tab { height: 30px !important; min-height: 0 !important; padding: 0 10px !important; border-radius: var(--sys-radius-sm) !important; }
+dialog.sheet-dialog .all-projects-filters .how-i-work-tab.how-i-work-tab { height: 30px !important; min-height: 0 !important; padding: 0 12px !important; border-radius: var(--sys-radius-sm) !important; }
 
 /* "Run this step" is a ghost button, small. */
-.jb-run.jb-run { height: var(--sys-control-sm) !important; padding: 0 10px !important; border-radius: var(--sys-radius-full) !important; }
+.jb-run.jb-run { height: var(--sys-control-sm) !important; padding: 0 12px !important; border-radius: var(--sys-radius-full) !important; }
 
 /* The dock's own "Download resume" sits beside 40px icon buttons: a standard 40px button. */
-.ask-dock .ask-dock-resume { height: var(--sys-control-md) !important; min-height: 0 !important; padding: 0 18px !important; border-radius: var(--sys-radius-full) !important; }
+.ask-dock .ask-dock-resume { height: var(--sys-control-md) !important; min-height: 0 !important; padding: 0 20px !important; border-radius: var(--sys-radius-full) !important; }
 
 /* Buttons never squeeze below 40 in a tight row. */
 .vx .a-btn { flex-shrink: 0 !important; min-height: var(--sys-control-md) !important; }
@@ -94,9 +94,16 @@ dialog.sheet-dialog .all-projects-filters .how-i-work-tab.how-i-work-tab { heigh
 /* A stat card: the label row sits 8 above its big number. */
 .vx .a-card:has(> .a-big) { gap: var(--sys-space-2) !important; }
 .vx .a-card:has(> .a-big) > :has(+ .a-big) { margin-bottom: 0 !important; }
-/* A decision card: title row, then its text 4 below. */
-.vx .wk-d.wk-d { gap: var(--sys-space-1) !important; }
+/* A note card (icon + label row, then text): 12 under the row, as icon → text. */
+.vx .wk-d.wk-d { gap: var(--sys-space-3) !important; }
 .vx .wk-d.wk-d > .a-row { margin-bottom: 0 !important; }
+/* An icon stacked above its label (phones stack the header row): 12, as icon → text. Side-by-side gaps are unchanged. */
+.vx .a-row:has(> .a-chip) { row-gap: var(--sys-space-3) !important; }
+/* Comparison column heads: icon 12 above the title (their gap is 8). */
+.vx-compared .c10-hd > .a-chip { margin-bottom: var(--sys-space-1) !important; }
+/* Any card led by an icon header row: 12 under that row, so the icon never touches the text. */
+.vx :is(.a-card, .a-panel, .a-glass):has(> :is(.a-row, .a-hd, .hd, header):first-child .a-chip) { row-gap: var(--sys-space-3) !important; }
+.vx :is(.a-card, .a-panel, .a-glass):not(.wk-d) > :is(.a-row, .a-hd, .hd, header):first-child:has(.a-chip) { margin-bottom: 0 !important; }
 
 /* An icon chip and the text beside or under it: 12. */
 .vx :is(.a-panel, .a-card, .a-stack):has(> .a-chip) { gap: var(--sys-space-3) !important; }
@@ -115,4 +122,27 @@ dialog.sheet-dialog .cert-benefit { gap: var(--sys-space-1) !important; }
 dialog.sheet-dialog .cert-card-body { gap: var(--sys-space-4) !important; }
 dialog.sheet-dialog .cert-card { gap: var(--sys-space-4) !important; }
 dialog.sheet-dialog .how-i-work-item { gap: var(--sys-space-1) !important; }
+
+/* Line height always matches the text step (scan 19 Dec). */
+.kl-av, :is(.kl-, [class*=kl-]) :is(li.is-ok, li.is-no, small:not(.kl-state small)) { line-height: var(--lh-label) !important; }
+.lt .lt-btn { line-height: var(--lh-body-md) !important; }
+/* CS3 journey-map cells: text never touches the cell edge (phones lost the padding). */
+.qa-map :is(.qa-map-g > p, .tp, .op) { padding: 12px 16px !important; }
+/* Small indicator buttons (carousel steps) keep a 44px tap area (Apple HIG) without changing their look. */
+.vx button:empty { position: relative; }
+.vx button:empty::after { content: ''; position: absolute; inset: -14px -4px; }
 }
+
+/* Sideways scrollers fade at the edge that still has content, so a cut-off row reads as "scroll", never as clipped. */
+@property --edge-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --edge-r { syntax: '<length>'; inherits: false; initial-value: 0px; } /* 0 = no fade when the box does not scroll (timeline inactive) */
+@keyframes sys-edge-fade { 0% { --edge-l: 0px; --edge-r: 32px; } 4% { --edge-l: 32px; } 96% { --edge-r: 32px; } 100% { --edge-l: 32px; --edge-r: 0px; } }
+@supports (animation-timeline: scroll(self inline)) {
+  .project-drawer :is(.fg-scroll, .cs-block-body .vx .x01.a-card, .cs-block-body .vx .x15 .names, .cs-block-body .vx .x14, .cs-block-body [role=tablist]) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--edge-l), #000 calc(100% - var(--edge-r)), transparent);
+    animation: sys-edge-fade linear both; animation-timeline: scroll(self inline);
+  }
+}
+
+/* Chapter lists: numbers and details stay AA on the tinted active row in every case study's palette. */
+html:root .project-drawer :is(.cs-toc-number, .cs-toc-detail, .v10-toc-m) { color: var(--sys-text-secondary) !important; }

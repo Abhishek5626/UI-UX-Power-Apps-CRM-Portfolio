@@ -27,6 +27,7 @@ import { howIWorkContent } from '../components/howIWorkContent.ts'
 import { DrawerTools, ProjectDrawer, useSheetKeys } from '../components/ProjectDrawer.tsx'
 import {
   projectFromHash,
+  projectTitles,
   useProjectDrawer,
   type ProjectId,
 } from '../components/useProjectDrawer.ts'
@@ -567,7 +568,8 @@ function ProjectCardHeader({ card }: { card: LandingCardContent }) {
           </span>
           {card.summary ? <p className="project-card-summary">{card.summary}</p> : null}
         </span>
-        {card.status ? <ShippedBadge onMedia>{card.status}</ShippedBadge> : null}
+        {/* On a light showcase the badge sits on white, so it takes the light look. */}
+        {card.status ? <ShippedBadge onMedia={!light}>{card.status}</ShippedBadge> : null}
       </span>
     )
   }
@@ -2331,6 +2333,7 @@ export function LandingPage() {
         // A new key on opening a sheet resets the dock, so the nav button shows rather than the chat bar left over from panning.
         key={howIWorkOpener ? 'how-i-work' : allProjectsOpener ? 'all-projects' : (projectId ?? 'site')}
         study={howIWorkOpener ? 'how-i-work' : askStudy}
+        page={howIWorkOpener || askStudy ? undefined : projectId ? projectTitles[projectId] : allProjectsOpener ? null : undefined}
         // Every case study has it; those without their own questions answer from the whole site.
         hidden={false}
       />
