@@ -125,7 +125,7 @@
 
 /* Agent Control Room components, built live (user, 16 Dec: no cut-out screenshots). Prototype look: warm greys, near-black selected. */
 .acr-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #EFEEEA; }
-.acr-seg button { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px; border-radius: 999px; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter; color: var(--sys-text-secondary); background: none; cursor: pointer; transition: background .15s, color .15s; }
+.acr-seg button { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px; border-radius: 999px; font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); color: var(--sys-text-secondary); background: none; cursor: pointer; transition: background .15s, color .15s; }
 .acr-seg.sm button { height: 30px; padding: 0 12px; font-size: var(--fs-body-md); }
 .acr-seg button:hover { background: #fff; }
 .acr-seg button.on { background: #1C1C1A; color: #fff; }
@@ -138,18 +138,18 @@
 .acr-seg .acr-dot { color: #B4485A; }
 .acr-search { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 260px; height: 40px; padding: 0 8px 0 16px; border-radius: 999px; background: #EFEEEA; color: var(--sys-text-tertiary); }
 .acr-search:focus-within { box-shadow: 0 0 0 2px #C2540C40; }
-.acr-search input { flex: 1; min-width: 0; border: 0; background: none; font: 400 var(--fs-body-md)/var(--lh-body-md) Inter; color: var(--sys-text-primary); outline: none; }
-.acr-search kbd { font: 500 var(--fs-label)/var(--lh-label) Inter; padding: 4px 8px; border-radius: 8px; background: #fff; color: var(--sys-text-tertiary); }
+.acr-search input { flex: 1; min-width: 0; border: 0; background: none; font: 400 var(--fs-body-md)/var(--lh-body-md) var(--font-family); color: var(--sys-text-primary); outline: none; }
+.acr-search kbd { font: 500 var(--fs-label)/var(--lh-label) var(--font-family); padding: 4px 8px; border-radius: 8px; background: #fff; color: var(--sys-text-tertiary); }
 .acr-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.acr-pill { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 12px; border-radius: 999px; font: 500 var(--fs-label)/var(--lh-label) Inter; }
+.acr-pill { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 12px; border-radius: 999px; font: 500 var(--fs-label)/var(--lh-label) var(--font-family); }
 .acr-pill.crit { background: #F6DDE0; color: #A33A4C; }
 .acr-pill.warn { background: #FBEBD3; color: #8F5A12; }
 .acr-pill.ok { background: #DDF0E2; color: #276B3E; }
 .acr-inc { display: grid; grid-template-columns: 6px 1fr; column-gap: 12px; row-gap: 4px; align-items: center; padding: 12px 16px; border-radius: 12px; background: #EFEEEA; min-width: 220px; }
 .acr-inc .acr-dot { color: #B4485A; }
 .acr-inc b, .acr-inc .acr-t:last-child { grid-column: 2; }
-.acr-inc b { font: 500 var(--fs-body-md)/var(--lh-body-md) Inter; color: var(--sys-text-primary); }
-.acr-inc .acr-t { font: 400 var(--fs-label)/var(--lh-label) Inter; color: var(--sys-text-tertiary); }
+.acr-inc b { font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); color: var(--sys-text-primary); }
+.acr-inc .acr-t { font: 400 var(--fs-label)/var(--lh-label) var(--font-family); color: var(--sys-text-tertiary); }
 
 /* On a phone: smaller screen picks, no repeated title and text, so the card ends with the phone. */
 .vx-screens .x03.two .x03-cap .a-mid, .vx-screens .x03.two .x03-cap .a-body { display: none; }
@@ -181,11 +181,11 @@ html:not([data-theme="dark"]) .v10-page { --cs-toc: #fff; --cs-toc-border: trans
 .v10-page li:not(.is-current) > .cs-toc-row { opacity: 1; color: var(--sys-text-secondary); }
 html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var(--theme-text-muted); }
 .v10-page .is-current .cs-toc-row { padding-block: 12px; box-shadow: 0 0 0 1px rgb(16 24 40 / 8%), 0 1px 2px rgb(16 24 40 / 6%); } /* same selected look as the Design notes list */
-.v10-page .cs-toc-number { width: 22px; height: 22px; font: 500 var(--fs-label)/var(--lh-label) Inter; color: var(--sys-text-tertiary); }
+.v10-page .cs-toc-number { width: 22px; height: 22px; font: 500 var(--fs-label)/var(--lh-label) var(--font-family); color: var(--sys-text-tertiary); }
 .v10-page .is-current .cs-toc-number { background: var(--cs-next); color: #fff; }
-.v10-page .cs-toc-name { font: 400 var(--fs-body-lg)/var(--lh-body-lg) Inter; letter-spacing: 0; }
+.v10-page .cs-toc-name { font: 400 var(--fs-body-lg)/var(--lh-body-lg) var(--font-family); letter-spacing: 0; }
 .v10-page .is-current .cs-toc-name { font-weight: 500; }
-.v10-page .cs-toc-detail { font: 400 var(--fs-body-md)/var(--lh-body-md) Inter; letter-spacing: 0; }
+.v10-page .cs-toc-detail { font: 400 var(--fs-body-md)/var(--lh-body-md) var(--font-family); letter-spacing: 0; }
 
 /* ---- Clinic Copilot (CS19) on round-10 variants: layout fits only, same atoms and rules as ACR ---- */
 .v10-b:has(.v10-bh) .cs-block-body :is(
@@ -260,8 +260,8 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* Chapter nav, round 11 pick (nav-29, 16 Dec): minutes left on top, read chapters light orange with a check,
    a ring fills around the current number as you scroll, current row a soft accent pill, hover peeks a chapter's line. */
 .v10-toc-h { display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 16px; margin-bottom: 8px; border-bottom: 1px solid rgb(16 24 40 / 6%); }
-.v10-toc-h b { font: 500 var(--fs-title-lg)/var(--lh-title-lg) Inter; letter-spacing: -0.01em; color: var(--cs-toc-text); font-variant-numeric: tabular-nums; }
-.v10-toc-h small { font: 400 var(--fs-label)/var(--lh-label) Inter; color: var(--cs-toc-detail); }
+.v10-toc-h b { font: 500 var(--fs-title-lg)/var(--lh-title-lg) var(--font-family); letter-spacing: -0.01em; color: var(--cs-toc-text); font-variant-numeric: tabular-nums; }
+.v10-toc-h small { font: 400 var(--fs-label)/var(--lh-label) var(--font-family); color: var(--cs-toc-detail); }
 .v10-page .is-current .cs-toc-row { background: color-mix(in srgb, var(--cs-next) 12%, #fff); box-shadow: none; }
 .v10-page .is-current .cs-toc-name { color: color-mix(in srgb, var(--cs-next) 85%, #000); }
 .v10-page .is-current .cs-toc-number { position: relative; background: none; color: var(--cs-next); }
@@ -269,7 +269,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .v10-ring { position: absolute; inset: -2px; width: 26px; height: 26px; transform: rotate(-90deg); }
 .v10-ring circle { fill: none; stroke: color-mix(in srgb, var(--cs-next) 18%, #fff); stroke-width: 2.5; }
 .v10-ring .f { stroke: var(--cs-next); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset 150ms linear; }
-.v10-toc-m { flex: none; margin-left: auto; font: 400 var(--fs-label)/var(--lh-label) Inter; color: var(--sys-text-tertiary); font-variant-numeric: tabular-nums; }
+.v10-toc-m { flex: none; margin-left: auto; font: 400 var(--fs-label)/var(--lh-label) var(--font-family); color: var(--sys-text-tertiary); font-variant-numeric: tabular-nums; }
 .v10-toc-m .a-ico { width: 14px; height: 14px; color: var(--cs-next); vertical-align: -2px; }
 .v10-page li:not(.is-current) .cs-toc-detail { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 220ms cubic-bezier(.2,.8,.2,1), opacity 200ms; }
 .v10-page li:not(.is-current) .cs-toc-row:hover .cs-toc-detail { max-height: 44px; opacity: 1; }
@@ -387,10 +387,10 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
   .v10-mbar:focus-visible { outline: 2px solid var(--cs-next); outline-offset: -2px; border-radius: var(--sys-radius-xl); }
   .v10-mbar .v10-ring { position: static; width: 28px; height: 28px; flex: none; }
   .v10-mbar .t { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-  .v10-mbar small { font: 400 var(--fs-label)/var(--lh-label) Inter; color: var(--sys-text-tertiary); font-variant-numeric: tabular-nums; }
-  .v10-mbar b { font: 500 var(--fs-title-md)/var(--lh-title-md) Inter; letter-spacing: -0.01em; color: var(--cs-toc-text); text-wrap: balance; }
+  .v10-mbar small { font: 400 var(--fs-label)/var(--lh-label) var(--font-family); color: var(--sys-text-tertiary); font-variant-numeric: tabular-nums; }
+  .v10-mbar b { font: 500 var(--fs-title-md)/var(--lh-title-md) var(--font-family); letter-spacing: -0.01em; color: var(--cs-toc-text); text-wrap: balance; }
   .v10-mbar .all { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 40px; padding: 0 12px 0 16px; border-radius: 999px;
-    background: color-mix(in srgb, var(--cs-next) 10%, #fff); color: color-mix(in srgb, var(--cs-next) 85%, #000); font: 500 var(--fs-body-md)/var(--lh-body-md) Inter; }
+    background: color-mix(in srgb, var(--cs-next) 10%, #fff); color: color-mix(in srgb, var(--cs-next) 85%, #000); font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); }
   .v10-mbar .all .a-ico { width: 16px; height: 16px; transform: rotate(90deg); transition: transform 250ms cubic-bezier(.2,.8,.2,1); }
   .v10-nav.open .v10-mbar .all .a-ico { transform: rotate(-90deg); }
   .v10-page .v10-nav .v10-toc-h { display: none; }
@@ -626,7 +626,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .vx-work .wk-bar .tot { margin-top: 12px; color: var(--ink-2); }
 /* chart: the old SVGs in the card's type and accent */
 .vx-work .wk-chart svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; overflow: visible; }
-.vx-work .wk-chart text { font: 400 var(--fs-label)/var(--lh-label) Inter, sans-serif; fill: var(--ink-3); }
+.vx-work .wk-chart text { font: 400 var(--fs-label)/var(--lh-label) var(--font-family); fill: var(--ink-3); }
 .vx-work .wk-chart text.ac { fill: var(--ac-ink); font-weight: 500; }
 .vx-work .wk-chart .ax { fill: none; stroke: var(--ink-3); stroke-opacity: .5; stroke-width: 1.2; }
 .vx-work .wk-chart .ds { fill: none; stroke: var(--ink-3); stroke-opacity: .5; stroke-dasharray: 4 4; }
@@ -710,7 +710,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* ---- Agentic AI (CS4, CaseStudy4*.tsx) on round-10 variants, accent `saga`: layout fits only ---- */
 /* the study's own live parts (diagrams, demos, Figma frames' companions) in a plain white card, outside .vx so their styles stay */
 .cs4-live { background: #fff; border-radius: var(--sys-radius-xl); padding: 20px; box-shadow: 0 1px 2px rgb(16 24 40/4%), 0 8px 24px -12px rgb(16 24 40/10%); min-width: 0; }
-.cs4-side { margin: 8px 0 -4px; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; color: var(--sys-text-secondary); }
+.cs4-side { margin: 8px 0 -4px; font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); color: var(--sys-text-secondary); }
 .cs4-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .cs4-two > .vx, .cs4-two .wk-why { height: 100%; }
 /* the parts that bring their own frame (white, 1px line, 16px corners) lose it, so the white card is their only frame */
@@ -784,10 +784,10 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* limits-07: two issues beside the lead panel */
 .vx[data-p=paux] .x07 .a-card.nest { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* journey map, live: light cells, the stages on top, the two personas on the left, pain points in a warm red; scrolls sideways when narrow */
-.px-map { min-width: 880px; font-family: Inter, system-ui, sans-serif; }
-.px-map-cap { margin: 0 0 8px; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; color: var(--sys-text-secondary); text-align: center; }
+.px-map { min-width: 880px; font-family: var(--font-family); }
+.px-map-cap { margin: 0 0 8px; font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); color: var(--sys-text-secondary); text-align: center; }
 .px-map table { width: 100%; border-collapse: separate; border-spacing: 8px; table-layout: fixed; }
-.px-map th, .px-map td { padding: 12px 12px; border-radius: 12px; font: 400 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; text-align: left; vertical-align: top; color: var(--sys-text-primary); }
+.px-map th, .px-map td { padding: 12px 12px; border-radius: 12px; font: 400 var(--fs-body-md)/var(--lh-body-md) var(--font-family); text-align: left; vertical-align: top; color: var(--sys-text-primary); }
 .px-map thead td { background: none; }
 .px-map thead th { background: #F3E8FB; color: #5E2589; font-weight: 500; text-align: center; vertical-align: middle; }
 .px-map tbody td { background: #F4F5F7; }
@@ -809,10 +809,10 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .vx[data-p=paux] .x03 .a-phone img { background: #0B031A; }
 .vx[data-p=paux] .x03-cap .a-body:empty { display: none; }
 /* course modules, live: the site's own dark section, flat (no gradient ground) */
-.cs4-live .cs1-modules { display: flex; flex-direction: column; gap: 20px; padding: 20px; border-radius: 16px; background: #0B031A; font-family: Inter, system-ui, sans-serif; }
+.cs4-live .cs1-modules { display: flex; flex-direction: column; gap: 20px; padding: 20px; border-radius: 16px; background: #0B031A; font-family: var(--font-family); }
 .cs4-live:has(> .cs1-modules) { padding: 8px; }
 .cs1-modules-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.cs1-modules-filter { margin: 0; padding: 8px 16px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 6%); color: rgb(255 255 255 / 82%); font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; cursor: pointer; }
+.cs1-modules-filter { margin: 0; padding: 8px 16px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 6%); color: rgb(255 255 255 / 82%); font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); cursor: pointer; }
 .cs1-modules-filter:hover, .cs1-modules-filter.is-active { background: #8B3DC8; color: #fff; }
 .cs1-modules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .cs1-modules-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px 12px 12px; border-radius: 14px; background: rgb(255 255 255 / 5%); }
@@ -821,13 +821,13 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .cs1-modules-meta { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 4px; }
 .cs1-modules-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .cs1-modules-copy p, .cs1-modules-copy h3 { margin: 0; }
-.cs1-modules-number, .cs1-modules-category { color: rgb(255 255 255 / 66%); font: 400 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; }
-.cs1-modules-title { color: #fff; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; }
+.cs1-modules-number, .cs1-modules-category { color: rgb(255 255 255 / 66%); font: 400 var(--fs-body-md)/var(--lh-body-md) var(--font-family); }
+.cs1-modules-title { color: #fff; font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); }
 .cs1-modules-chevron { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: rgb(255 255 255 / 8%); color: #fff; cursor: pointer; transition: transform .2s; }
 .cs1-modules-chevron span { width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
 .cs1-modules-chevron.is-open { transform: rotate(180deg); }
-.cs1-modules-empty { margin: 0; color: rgb(255 255 255 / 70%); font: 400 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; text-align: center; }
-.cs1-modules-more { align-self: center; padding: 12px 24px; border: 0; border-radius: 999px; background: #8B3DC8; color: #fff; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; cursor: pointer; }
+.cs1-modules-empty { margin: 0; color: rgb(255 255 255 / 70%); font: 400 var(--fs-body-md)/var(--lh-body-md) var(--font-family); text-align: center; }
+.cs1-modules-more { align-self: center; padding: 12px 24px; border: 0; border-radius: 999px; background: #8B3DC8; color: #fff; font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); cursor: pointer; }
 .cs1-modules-more:disabled { background: rgb(255 255 255 / 10%); color: rgb(255 255 255 / 70%); cursor: default; }
 .cs1-modules :focus-visible { outline: 2px solid #C99BEB; outline-offset: 2px; }
 /* proof tiles: the two numbers, then the three promises */
@@ -1199,11 +1199,11 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .vx[data-p=qa] .x01 .hd .qa-pills { margin-top: 4px; }
 .vx[data-p=qa] .x01 .qa-mk { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--card); }
 /* journey map, live: light cells, phases on top, touchpoints in three columns, opportunities along the bottom; scrolls sideways when narrow */
-.qa-map { min-width: 560px; font-family: Inter, system-ui, sans-serif; }
+.qa-map { min-width: 560px; font-family: var(--font-family); }
 .qa-map p { margin: 0; }
-.qa-map-cap { margin-bottom: 12px !important; font: 500 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; color: var(--sys-text-secondary); text-align: left; } /* left, so a phone sees it before scrolling */
+.qa-map-cap { margin-bottom: 12px !important; font: 500 var(--fs-body-md)/var(--lh-body-md) var(--font-family); color: var(--sys-text-secondary); text-align: left; } /* left, so a phone sees it before scrolling */
 .qa-map-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.qa-map-g > p, .qa-map .tp { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 12px; border-radius: 12px; font: 400 var(--fs-body-md)/var(--lh-body-md) Inter, sans-serif; text-align: center; color: var(--sys-text-primary); }
+.qa-map-g > p, .qa-map .tp { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 12px; border-radius: 12px; font: 400 var(--fs-body-md)/var(--lh-body-md) var(--font-family); text-align: center; color: var(--sys-text-primary); }
 .qa-map .ph { background: #E0F2F7; color: #0B5F75; font-weight: 500; }
 .qa-map .lb { background: #F4F5F7; font-weight: 500; }
 .qa-map .tps { grid-column: 2 / span 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1276,3 +1276,145 @@ html[data-theme="dark"] .cs4-live:has(.qa-map) { background: #17181C; }
   :root body .project-drawer .cs-content .vx-compared .c10-col { margin: 0 2px; }
   :root body .project-drawer .cs-content .vx-compared .c10-hd .a-pill { flex: none !important; white-space: normal !important; max-width: 100%; height: auto !important; padding: 4px 8px !important; text-align: center; }
 }
+/*
+  Phones: the nesting scale 18 > 16 > 14 > 13. The flat 14px rules above shrink everything in a case-study card;
+  a top-level card's title steps back up to 16, and a panel heading to 18. Titles of cards nested in cards stay 14.
+  The repeated selectors only out-rank those !important rules.
+*/
+@media (max-width: 760px) {
+  :root:root:root body .project-drawer.project-drawer.project-drawer .cs-content.cs-content.cs-content :is(
+    .a-title, .a-mid, .cs-card-label, .cs-h4, .ft-name, .jb-card-title, .ef-title, .pf-agent-name, .pf-merchant-name,
+    .pf-why-title, .pf-data-title, .op-cell-head, .jb-why-title, .sx-voice-title, .sf-ai, .ef-truth, .fg-5351d3,
+    .pf-merchant-value, .vb-name, .af-name, .op-name, .sf-name, .vp-agent-name, .tf-agent-name,
+    .fg-10a927, .fg-4d3530, .fg-53cefa, .fg-60a0a1, .fg-6a0805, .fg-b91d7b, .fg-c493a5
+  ):not(:is(.a-card, .a-glass, .a-panel) :is(.a-card, .a-glass, .a-panel) *):not(.v10-bh > .a-title, h2.a-mid) {
+    font-size: var(--fs-title-md) !important; line-height: var(--lh-title-md) !important; letter-spacing: var(--ls-title-md) !important;
+  }
+  /* A card's one big number stays the biggest thing in it. */
+  :root:root:root body .project-drawer.project-drawer.project-drawer .cs-content.cs-content.cs-content :is(.a-big, .ft-figure) {
+    font-size: var(--fs-headline) !important; line-height: var(--lh-headline) !important; letter-spacing: var(--ls-headline) !important;
+  }
+  :root:root:root body .project-drawer.project-drawer.project-drawer .cs-content.cs-content.cs-content :is(.jb-title, .vp-title) {
+    font-size: var(--fs-title-lg) !important; line-height: var(--lh-title-lg) !important; letter-spacing: var(--ls-title-lg) !important;
+  }
+}
+
+/*
+  User, 19 Dec: no bold inside a container. Titles in cards are medium (500), text is regular; section heads (.v10-bh) keep theirs.
+  Rows in a card with a head step one level down from it (head title-md > row title body-md > row text label), so sizes are never equal.
+*/
+.project-drawer .cs-block-body {
+  --fw-title: 500; --fw-heading: 500;
+  --subtitle-weight: 500; --h1-weight: 500; --h2-weight: 500; --h3-weight: 500; --h4-weight: 500; --h5-weight: 500; --h6-weight: 500;
+}
+:root:root:root body .project-drawer.project-drawer.project-drawer .cs-content.cs-content.cs-content.cs-content :is(.a-card, .a-glass, .a-panel):has(> .hd, > .top > .hd) :is(.rows, .x02-step) .a-title {
+  font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; letter-spacing: normal !important;
+}
+:root:root:root body .project-drawer.project-drawer.project-drawer .cs-content.cs-content.cs-content.cs-content :is(.a-card, .a-glass, .a-panel):has(> .hd, > .top > .hd) :is(.rows, .x02-step) .a-small {
+  font-size: max(var(--fs-label), 13px) !important; line-height: 18px !important; /* 13, never below: it is reading text */
+}
+/* The last hard-coded heavy weights inside containers (CS19 stepper, CS22 component cards). */
+.project-drawer .cs-block-body :is(button, b, strong, .ck-avatar) { font-weight: 500; }
+
+/*
+  User, 19 Dec: a misty wash behind every case study (blue sky top-left, a warm glow up top, a sage band below), much lighter than its reference.
+  It sits on the drawer, which does not scroll, so the content glides over a still backdrop. Dark mode keeps its solid page.
+*/
+html:not([data-theme="dark"]) .project-drawer:has(.v10-page) {
+  background:
+    radial-gradient(40% 36% at 64% 4%, rgb(255 230 204 / 0.5), transparent 70%),
+    radial-gradient(55% 50% at 0% 0%, rgb(214 228 241 / 0.6), transparent 72%),
+    radial-gradient(90% 42% at 50% 64%, rgb(221 237 226 / 0.5), transparent 72%),
+    radial-gradient(60% 40% at 100% 100%, rgb(214 228 241 / 0.35), transparent 70%),
+    #fbfbfb !important;
+}
+html:not([data-theme="dark"]) .v10-page { background: transparent; }
+
+/* "Became" chip: white with a hairline (user, 19 Dec), even padding, and 12px corners so a 2-line wrap still looks like one chip. */
+.project-drawer .vx-inspiration .x09-f .a-pill.ac {
+  height: auto; min-height: 32px; max-width: 100%; padding: 6px 12px; border-radius: 12px; white-space: normal;
+  background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04);
+}
+.project-drawer .vx-inspiration .x09-f .a-pill.ac svg { flex: none; color: var(--ac-ink); }
+html[data-theme="dark"] .project-drawer .vx-inspiration .x09-f .a-pill.ac { background: var(--tile); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+
+/* =====================================================================
+   Case studies in Adam Perlis's type and colour (adamperlis.com, measured 19 Dec 2026
+   from "How I built Gaia", "My process" and the Gaia case study). Scoped to the case-study drawer.
+   Font: Apple's system font (SF Pro) first, Inter with optical sizing elsewhere, as on his site.
+   Two weights only (400, 500); hierarchy from size and colour; tracking about -1.4%.
+   ===================================================================== */
+.project-drawer {
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", Inter, system-ui, sans-serif;
+  font-family: var(--font-family);
+  font-optical-sizing: auto;
+
+  --fs-display: 56px;   --lh-display: 58.8px; --ls-display: -0.014em;  /* page title */
+  --fs-headline: 32px;  --lh-headline: 36.8px; --ls-headline: -0.025em; /* section heading */
+  --fs-title-lg: 19px;  --lh-title-lg: 28.5px; --ls-title-lg: -0.015em; /* sub-heading */
+  --fs-title-md: 15px;  --lh-title-md: 22.5px; --ls-title-md: -0.014em; /* card / list heading */
+  --fs-body-lg: 17px;   --lh-body-lg: 28.9px; --ls-body-lg: -0.014em;  /* reading text */
+  --fs-body-md: 15px;   --lh-body-md: 22.5px; --ls-body-md: -0.014em;  /* card text */
+  --fs-label: 13px;     --lh-label: 19.5px;   --ls-label: -0.014em;    /* captions, labels */
+  --fw-heading: 500; --fw-title: 500; --fw-body: 400; --fw-label: 400;
+
+  /* The older aliases resolve at :root, so they are re-pointed here. */
+  --h1-size: var(--fs-display); --h1-line: var(--lh-display); --h1-weight: 500; --h1-tracking: var(--ls-display);
+  --h2-size: var(--fs-display); --h2-line: var(--lh-display); --h2-weight: 500; --h2-tracking: var(--ls-display);
+  --h3-size: var(--fs-headline); --h3-line: var(--lh-headline); --h3-weight: 500; --h3-tracking: var(--ls-headline);
+  --h4-size: var(--fs-headline); --h4-line: var(--lh-headline); --h4-weight: 500; --h4-tracking: var(--ls-headline);
+  --h5-size: var(--fs-title-lg); --h5-line: var(--lh-title-lg); --h5-weight: 500; --h5-tracking: var(--ls-title-lg);
+  --h6-size: var(--fs-title-lg); --h6-line: var(--lh-title-lg); --h6-weight: 500; --h6-tracking: var(--ls-title-lg);
+  --quote-size: 28px; --quote-line: 36.4px; --quote-weight: 500; --quote-tracking: -0.02em;      /* his pull line */
+  --lead-size: 20px; --lead-line: 27.5px; --lead-weight: 400; --lead-tracking: -0.014em;          /* his lede */
+  --subtitle-size: var(--fs-title-md); --subtitle-line: var(--lh-title-md); --subtitle-weight: 500; --subtitle-tracking: var(--ls-title-md);
+  --b1-size: var(--fs-body-lg); --b1-line: var(--lh-body-lg); --b1-weight: 400; --b1-tracking: var(--ls-body-lg);
+  --b2-size: var(--fs-body-md); --b2-line: var(--lh-body-md); --b2-weight: 400; --b2-tracking: var(--ls-body-md);
+  --label-size: var(--fs-body-md); --label-line: var(--lh-body-md); --label-weight: 500; --label-tracking: var(--ls-body-md);
+  --b3-size: var(--fs-label); --b3-line: var(--lh-label); --b3-weight: 400; --b3-tracking: var(--ls-label);
+  --b4-size: var(--fs-label); --b4-line: var(--lh-label); --b4-weight: 400; --b4-tracking: var(--ls-label);
+  --overline-size: var(--fs-label); --overline-line: var(--lh-label); --overline-weight: 400; --overline-tracking: var(--ls-label);
+  --micro-size: var(--fs-label); --micro-line: var(--lh-label); --micro-weight: 400; --micro-tracking: var(--ls-label);
+}
+@media (min-width: 761px) and (max-width: 1199px) {
+  .project-drawer { --fs-display: 44px; --lh-display: 46.2px; --fs-headline: 28px; --lh-headline: 32.2px; }
+}
+@media (max-width: 760px) {
+  .project-drawer {
+    --fs-display: 32px; --lh-display: 33.6px; --ls-display: -0.03em;
+    --fs-headline: 24px; --lh-headline: 27.6px; --ls-headline: -0.025em;
+  }
+}
+/* His colours, light mode: near-black ink, one warm grey, white page, warm-grey panels, no shadows.
+   His body grey #8A8A85 is 3.4:1 on white (fails WCAG AA), so text uses the nearest warm grey
+   that passes (#74746F, 4.6:1); #8A8A85 stays for borders and decoration only. */
+html:not([data-theme="dark"]) .project-drawer {
+  --sys-text-primary: #161615; --sys-text-secondary: #74746f; --sys-text-tertiary: #74746f;
+  --theme-text: #161615; --theme-text-muted: #74746f; --color-text: #161615; --color-text-muted: #74746f;
+  --ink: #161615; --ink-2: #74746f; --ink-3: #74746f;
+  --sys-surface-page: #fff; --sys-surface-card: #f5f5f2; --sys-surface-tile: #efefeb;
+  --sys-border-subtle: rgb(22 22 21 / 8%);
+  color: #161615;
+}
+html:not([data-theme="dark"]) .project-drawer:has(.v10-page) { background: #fff !important; }
+html:not([data-theme="dark"]) .project-drawer .vx {
+  --card-rgb: 245 245 242;
+  --shadow: none; --shadow-lift: none;
+}
+/* Weights: his headings are 500, never bold. */
+.project-drawer :is(h1, h2, h3, h4, h5, h6, b, strong) { font-weight: 500; }
+.project-drawer :is(h1, h2, h3) { text-wrap: balance; }
+/* Big numbers: his stat style (44px, tight). */
+.project-drawer .cs-block-body .vx .a-big { font-size: 44px; line-height: 44px; letter-spacing: -0.03em; font-weight: 500; }
+@media (max-width: 760px) { .project-drawer .cs-block-body .vx .a-big { font-size: 36px; line-height: 36px; } }
+/* Tracking: his -1.4% on every line nothing else sets (zero specificity, so explicit values still win). */
+/* case-study.css resets every line in .cs-content to normal; his tracking replaces that reset. */
+.project-drawer .cs-system :is(.cs-content, .cs-toc) * { letter-spacing: -0.014em; }
+.project-drawer .cs-system .cs-content :is(h1, .a-display) { letter-spacing: var(--ls-display); }
+.project-drawer .cs-system .cs-content :is(h2, .a-mid) { letter-spacing: var(--ls-headline); }
+.project-drawer .cs-system .cs-content .vx .a-big { letter-spacing: -0.03em; }
+/* His lede under the page title: 20px grey. */
+.project-drawer .v10-open .copy > .a-body { font-size: 20px; line-height: 27.5px; text-wrap: pretty; }
+@media (max-width: 760px) { .project-drawer .v10-open .copy > .a-body { font-size: 17px; line-height: 25.5px; } }
+/* His reading column (564px). Spacing between elements stays the case study's own (user, 19 Dec). */
+.project-drawer .v10-bh .a-body { max-width: 564px; }

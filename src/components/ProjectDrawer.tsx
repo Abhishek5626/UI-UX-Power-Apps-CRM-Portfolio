@@ -243,6 +243,14 @@ export function ProjectDrawer({
   const scrollRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const previousPresent = useRef<ProjectId | null>(null)
+  // Marks <html> while the drawer is up, for CSS outside it. An html:has(.project-drawer) rule re-checked
+  // the whole page on every small DOM change.
+  const drawerShown = Boolean(presentId && shownId)
+  useLayoutEffect(() => {
+    if (!drawerShown) return
+    document.documentElement.toggleAttribute('data-drawer', true)
+    return () => document.documentElement.removeAttribute('data-drawer')
+  }, [drawerShown])
 
   if (
     projectId &&

@@ -141,14 +141,15 @@
 }
 
 @media (max-width: 760px) {
+  /* Phones: section heading 18 > card title 16 > body 14 > label 13, one step per level of nesting (never equal). */
   :root {
     --fs-display: 30px;   --lh-display: 36px;   --ls-display: -0.021em;
     --fs-headline: 22px;  --lh-headline: 28px;  --ls-headline: -0.019em;
-    --fs-title-lg: 19px;  --lh-title-lg: 24px;  --ls-title-lg: -0.016em;
+    --fs-title-lg: 18px;  --lh-title-lg: 24px;  --ls-title-lg: -0.016em;
     --fs-title-md: 16px;  --lh-title-md: 22px;  --ls-title-md: -0.012em;
     --fs-body-lg: 16px;   --lh-body-lg: 24px;   --ls-body-lg: -0.011em;
     --fs-body-md: 14px;   --lh-body-md: 20px;   --ls-body-md: -0.006em;
-    --fs-label: 12px;     --lh-label: 16px;     --ls-label: 0em;
+    --fs-label: 13px;     --lh-label: 16px;     --ls-label: 0em;
   }
 }
 

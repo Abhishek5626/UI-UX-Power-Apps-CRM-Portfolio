@@ -34,7 +34,7 @@ import {
 import { usePlayInView } from '../components/InViewVideo.tsx'
 import { TextCycle } from '../components/TextCycle.tsx'
 import { isLowPower, perfOn } from '../perf.ts'
-import { domainKey, portfolio } from '../portfolio.ts'
+import { domainKey, portfolio, portfolioKey } from '../portfolio.ts'
 import { ThemeToggleVisual } from '../components/ThemeToggle.tsx'
 import { useTheme } from '../theme.tsx'
 import {
@@ -42,7 +42,7 @@ import {
   type FisheyeLayout,
 } from '../components/ProjectFisheyeField.tsx'
 import { aboutMeCard, heroContent, landingCards, allProjectsContent, shownCaseStudies } from './landingContent.ts'
-import type { LandingCardContent, LandingTool } from './landingContent.ts'
+import type { LandingCardContent, LandingTool, ProjectCardKey } from './landingContent.ts'
 // The All Projects sheet shares How I Work's sheet styles, so they load with the page, not with that lazy sheet.
 import '../components/how-i-work.css'
 import './landing.css'
@@ -387,9 +387,11 @@ function ToolGrid({ tools }: { tools: readonly LandingTool[] }) {
       layer.setAttribute('aria-hidden', 'true')
       document.body.appendChild(layer)
 
+      // Read every logo's box before adding any clone: reading after each append forced a layout per logo.
+      const rects = faces.map((face) => face.getBoundingClientRect())
       for (let index = 0; index < faces.length; index += 1) {
         const face = faces[index]
-        const rect = face.getBoundingClientRect()
+        const rect = rects[index]!
         if (rect.width < 1 || rect.height < 1) continue
 
         const clone = face.cloneNode(true) as HTMLElement
@@ -826,6 +828,8 @@ function wallChar(char: string, distance: number, front: number, decrypting: boo
  * Text is written straight to the DOM on a timer (no React render per tick) and
  * pauses while the card is off-screen. Decorative, so hidden from screen readers.
  */
+let wallMetrics: { viewW: number; width: number; height: number; charWidth: number } | null = null
+
 function TextWall() {
   const rootRef = useRef<HTMLSpanElement>(null)
   const [snippet, setSnippet] = useState(() => Math.floor(Math.random() * wallSnippetTokens.length))
@@ -846,13 +850,16 @@ function TextWall() {
 
     // Each character's distance from the card's centre, in half-widths and half-heights,
     // so the wave front is an ellipse that matches the card. offset* ignores fisheye scaling.
-    const width = root.offsetWidth
-    const height = root.offsetHeight
-    const probe = document.createElement('span')
-    probe.textContent = 'M'.repeat(20)
-    root.querySelector('.project-card-text-wall-layer')?.append(probe)
-    const charWidth = probe.offsetWidth / 20 || 6
-    probe.remove()
+    // Every copy of the card is the same size at one window width, so measure once per width:
+    // measuring on each copy's mount forced two layouts mid-pan.
+    if (wallMetrics?.viewW !== window.innerWidth) {
+      const probe = document.createElement('span')
+      probe.textContent = 'M'.repeat(20)
+      root.querySelector('.project-card-text-wall-layer')?.append(probe)
+      wallMetrics = { viewW: window.innerWidth, width: root.offsetWidth, height: root.offsetHeight, charWidth: probe.offsetWidth / 20 || 6 }
+      probe.remove()
+    }
+    const { width, height, charWidth } = wallMetrics
     const lineHeight = 16
     const padding = 14
     const top = (height - lines.length * lineHeight) / 2
@@ -1064,6 +1071,53 @@ function AiGraph() {
         </span>
       ))}
     </span>
+  )
+}
+
+const MORPH_EVERY_MS = 9000 // each slot changes every 9s, the 3 slots 3s apart
+const MORPH_MS = 900
+
+/**
+ * Version f: a project slot that changes to the next project in turn. The old card blurs up and away
+ * while the new one rises in, both in the same tile. Slots step through the pool 3 apart, so they never match.
+ */
+function MorphProjectCard({ slot, pool, ...rest }: { slot: number; pool: readonly ProjectCardKey[] } & Omit<Parameters<typeof ProjectCard>[0], 'card'>) {
+  const [index, setIndex] = useState(slot)
+  const [previous, setPrevious] = useState<number | null>(null)
+  const indexRef = useRef(slot)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (window.matchMedia(reducedMotionQuery).matches) return
+    let timer = 0
+    const tick = () => {
+      const el = ref.current
+      const busy =
+        document.hidden ||
+        !el?.closest('.is-entrance-done') ||
+        el.matches(':hover') ||
+        document.querySelector('.project-drawer, dialog[open]') !== null
+      if (!busy) {
+        setPrevious(indexRef.current)
+        indexRef.current = (indexRef.current + 3) % pool.length
+        setIndex(indexRef.current)
+        window.setTimeout(() => setPrevious(null), MORPH_MS)
+      }
+      timer = window.setTimeout(tick, MORPH_EVERY_MS)
+    }
+    timer = window.setTimeout(tick, 4000 + slot * (MORPH_EVERY_MS / 3))
+    return () => window.clearTimeout(timer)
+  }, [pool.length, slot])
+  return (
+    <div ref={ref} className={previous === null ? 'morph-slot is-still' : 'morph-slot'}>
+      {previous !== null ? (
+        <div className="morph-slot-out" aria-hidden="true" key={`out-${previous}`}>
+          <ProjectCard card={landingCards[pool[previous]!]} />
+        </div>
+      ) : null}
+      <div className="morph-slot-in" key={index}>
+        <ProjectCard card={landingCards[pool[index]!]} {...rest} />
+      </div>
+    </div>
   )
 }
 
@@ -1403,14 +1457,31 @@ const phoneFisheyeLayout: FisheyeLayout = {
 }
 
 /**
- * The domain portfolio (src/portfolio.ts) fills 1 to 3 project slots: items 10–12 on desktop,
- * 2–4 on phone. Unused slots leave the layout and the column closes up, so nothing shows a gap.
- * The three slot children always render (repeating the first card); only placed ones are seen.
+ * The project column (user's vote, 19 Dec: "Morph"). On the main site its 3 slots stay put and take turns
+ * changing to the next case study, from every case study shuffled on each visit (MorphProjectCard).
+ * Domain sites keep their own 1 to 3 cards from src/portfolio.ts, still.
  */
-const slotCount = portfolio.projects.length
-const projectSlots = [0, 1, 2].map((slot) => portfolio.projects[slot] ?? portfolio.projects[0]!)
+const caseStudyCards = (Object.keys(landingCards) as ProjectCardKey[]).filter((key) => {
+  const card = landingCards[key] as LandingCardContent
+  return Boolean(card.videoSrc && card.href?.startsWith('/case-study'))
+})
+const shuffled = <T,>(list: readonly T[]) => {
+  const out = [...list]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[out[i], out[j]] = [out[j]!, out[i]!]
+  }
+  return out
+}
+const morphColumn = portfolioKey === 'master'
+const morphPool: readonly ProjectCardKey[] = morphColumn ? shuffled(caseStudyCards) : []
+const projectSlots: readonly ProjectCardKey[] = morphColumn ? morphPool.slice(0, 3) : portfolio.projects
+const phoneSlots = projectSlots
+const slotCount = projectSlots.length
+/** Desktop: the right-hand strip holds the projects 384px apart, then View All; it loops on its own height. */
 const desktopLayout: FisheyeLayout = (() => {
   const [left, projects] = fisheyeLayout.strips
+  const first = projects!.items[0]!
   const allProjects = projects!.items.find((rect) => rect.item === 13)!
   return {
     ...fisheyeLayout,
@@ -1418,23 +1489,32 @@ const desktopLayout: FisheyeLayout = (() => {
       left!,
       {
         height: slotCount * 384 + allProjects.h,
-        items: [...projects!.items.filter((rect) => rect.item >= 10 && rect.item < 10 + slotCount), { ...allProjects, y: slotCount * 384 }],
+        items: [
+          ...projectSlots.map((_, i) => ({ ...first, item: 10 + i, y: i * 384 })),
+          { ...allProjects, item: 10 + slotCount, y: slotCount * 384 },
+        ],
       },
     ],
   }
 })()
+/** Phone: the 3 Figma project slots (items 2 to 4, 341px apart) become slotCount slots; everything after moves along. */
 const phoneLayout: FisheyeLayout = (() => {
   const strip = phoneFisheyeLayout.strips[0]!
-  const dropped = strip.items.filter((rect) => rect.item >= 2 + slotCount && rect.item <= 4)
-  if (dropped.length === 0) return phoneFisheyeLayout
-  const from = dropped[0]!.y
-  const shift = dropped.reduce((sum, rect) => sum + rect.h + 18, 0)
+  const slot = strip.items.find((rect) => rect.item === 2)!
+  const step = 341
+  const count = phoneSlots.length
+  const shift = (count - 3) * step
+  const after = strip.items.filter((rect) => rect.item >= 5)
   return {
     ...phoneFisheyeLayout,
     strips: [
       {
-        height: strip.height - shift,
-        items: strip.items.filter((rect) => !dropped.includes(rect)).map((rect) => (rect.y > from ? { ...rect, y: rect.y - shift } : rect)),
+        height: strip.height + shift,
+        items: [
+          ...strip.items.filter((rect) => rect.item < 2),
+          ...phoneSlots.map((_, i) => ({ ...slot, item: 2 + i, y: slot.y + i * step })),
+          ...after.map((rect) => ({ ...rect, item: rect.item + count - 3, y: rect.y + shift })),
+        ],
       },
     ],
   }
@@ -1771,7 +1851,9 @@ function useCardEntrance(
 
       const animations: Animation[] = tiles.map((el, index) => {
         const rect = el.getBoundingClientRect()
-        const [ox, oy] = entranceOffset(rect, cx, cy, factor, maxTravel, minTravel)
+        let [ox, oy] = entranceOffset(rect, cx, cy, factor, maxTravel, minTravel)
+        // Phones: the main column sits dead centre, so it would only rise and fall. Its cards come in from alternating sides, like desktop.
+        if (narrow && Math.abs(rect.left + rect.width / 2 - cx) < rect.width / 4) ox = (index % 2 ? 1 : -1) * viewW * 0.6
         el.getAnimations().forEach((anim) => anim.cancel())
         return el.animate(
           [
@@ -1904,7 +1986,8 @@ function useTileHover(rootRef: RefObject<HTMLElement | null>) {
     }
 
     const onPointerOver = (event: PointerEvent) => {
-      if (event.pointerType === 'touch' || !finePointer.matches) {
+      // A held button means a pan: tiles slide under the cursor, and repelling them each time cost layouts.
+      if (event.pointerType === 'touch' || !finePointer.matches || event.buttons !== 0) {
         return
       }
       pointerTile = tileOf(event.target)
@@ -2065,6 +2148,11 @@ export function LandingPage() {
   const openerRef = useRef<HTMLElement | null>(null)
   const { projectId, open, close } = useProjectDrawer()
   const askStudy = projectId && projectId in askStudies ? (projectId as AskStudy) : null
+  // Locks the document scroll (CSS). An html:has() rule did this, but made every card's text change re-check the whole page's styles.
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-fisheye-page', true)
+    return () => document.documentElement.removeAttribute('data-fisheye-page')
+  }, [])
   const [drawerPresent, setDrawerPresent] = useState(
     () => projectFromHash(window.location.hash) !== null,
   )
@@ -2111,6 +2199,13 @@ export function LandingPage() {
   const openProject = (id: ProjectId, opener: HTMLElement) => {
     openerRef.current = opener
     open(id)
+  }
+
+  // Closing a case study lands on All Projects, so the next study is one click away.
+  const closeProject = () => {
+    openerRef.current = null
+    close()
+    setAllProjectsOpener(document.querySelector<HTMLElement>('.all-projects-card-action') ?? document.body)
   }
 
   const fieldLinks = [
@@ -2251,9 +2346,13 @@ export function LandingPage() {
                 onHowIWork={setHowIWorkOpener}
               />
             </div>
-            {projectSlots.map((key, slot) => (
-              <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
-            ))}
+            {phoneSlots.map((key, slot) =>
+              morphColumn ? (
+                <MorphProjectCard key={slot} slot={slot} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
+              ) : (
+                <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
+              ),
+            )}
             <ProjectCard card={landingCards.toolsShipped} />
             <ProjectCard card={landingCards.buildingInCode} />
             <ProjectCard card={landingCards.designingAiProduct} />
@@ -2300,9 +2399,13 @@ export function LandingPage() {
             <WorkExperienceCard />
             <MusicCard />
             <TestimonialCard />
-            {projectSlots.map((key, slot) => (
-              <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
-            ))}
+            {projectSlots.map((key, slot) =>
+              morphColumn ? (
+                <MorphProjectCard key={slot} slot={slot} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
+              ) : (
+                <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
+              ),
+            )}
             <AllProjectsCard onOpen={setAllProjectsOpener} />
           </ProjectFisheyeField>
         </main>
@@ -2341,11 +2444,11 @@ export function LandingPage() {
         onHowIWork={isMobile && !drawerPresent ? setHowIWorkOpener : undefined}
         activeProject={projectId}
         onOpenProject={open}
-        onCloseProject={close}
+        onCloseProject={closeProject}
       />
       <ProjectDrawer
         projectId={projectId}
-        onClose={close}
+        onClose={closeProject}
         onSelect={open}
         onPresenceChange={setDrawerPresent}
       />

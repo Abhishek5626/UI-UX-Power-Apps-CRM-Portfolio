@@ -504,9 +504,9 @@ html[data-theme="dark"] .jb {
 .jb-label {
   position: absolute;
   z-index: 2;
-  max-width: 136px;
-  padding: 8px 12px;
+  padding: 4px 12px;
   border-radius: 999px;
+  white-space: nowrap; /* a wire label is one line, like the others */
   background: var(--cs-surface);
   box-shadow: 0 0 0 1px rgb(31 61 46 / 10%), 0 1px 2px rgb(31 61 46 / 6%);
   color: var(--jb-ink);

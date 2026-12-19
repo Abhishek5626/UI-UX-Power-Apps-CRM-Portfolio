@@ -531,12 +531,12 @@ html[data-ask-dock="chat"] .portfolio-nav:not(.is-open) .portfolio-nav-toggle:no
   padding-bottom: 140px;
 }
 
-html:has(.project-drawer) .ask-dock {
+html[data-drawer] .ask-dock {
   width: min(540px, calc(100vw - 300px));
 }
 
 @media (min-width: 1200px) {
-  html:has(.project-drawer) .ask-dock {
+  html[data-drawer] .ask-dock {
     left: calc(50% + 148px);
     width: min(540px, calc(100vw - 596px));
   }
@@ -544,7 +544,7 @@ html:has(.project-drawer) .ask-dock {
 
 @media (max-width: 760px) {
   /* Same row as the full-screen drawer's prev/next arrows (two 40px buttons + 12px gap, 16px from the right): from the content's left edge to 12px before the arrows. */
-  html:has(.project-drawer) .ask-dock {
+  html[data-drawer] .ask-dock {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) - 2px);
     left: calc(50vw - 52px);
     width: calc(100vw - 136px);

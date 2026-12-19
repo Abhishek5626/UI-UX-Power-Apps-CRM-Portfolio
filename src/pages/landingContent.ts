@@ -405,7 +405,7 @@ export const landingCards = {
     href: '/case-study-23',
     badges: ['Client project', 'Education', 'Desktop web', 'Learner progress', 'Monthly challenge', 'Coded prototype'],
     surfacePadding: 14,
-    showcaseTone: 'light',
+    showcaseTone: 'dark',
     videoSrc: '/project-assets/upskill.mp4',
   },
 } as const satisfies Record<string, LandingCardContent>

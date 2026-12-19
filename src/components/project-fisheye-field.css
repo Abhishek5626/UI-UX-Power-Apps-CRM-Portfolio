@@ -2,7 +2,7 @@
 
 /* The field pans itself; the document must never scroll underneath it
    (the collapsed nav panel otherwise extends the page past the fold). */
-html:has(.landing-page.is-fisheye-page) {
+html[data-fisheye-page] {
   overflow: hidden;
 }
 

@@ -921,6 +921,51 @@
 .cs-system .cs-content .rf-card .rf-unit { text-transform: none; }
 .cs-system .cs-content .cs-step-title { font-size: var(--fs-title-md); }
 .cs-system .cs-content .rf-figure { font-size: var(--fs-headline); line-height: var(--lh-headline); letter-spacing: -0.02em; }
-.cs-system .cs-content .ft-suffix { font-size: var(--fs-title-md); font-weight: 600; letter-spacing: -0.04em; }
+.cs-system .cs-content .ft-suffix { font-size: var(--fs-title-md); font-weight: 500; letter-spacing: -0.04em; }
 /* The frame marks emphasis with the darker ink alone, not weight */
 .cs-system .cs-content strong { font-weight: inherit; letter-spacing: inherit; }
+
+/*
+  Agentic AI (CS4): one hierarchy inside every card. Section heading (title-lg) > card title (title-md, 500)
+  > body (body-md, 400) > label (label, 500). Text inside a card is never as big or as bold as the card's title,
+  and a paragraph keeps one weight and one colour.
+*/
+html:root .cs-system .cs-content :is(
+  .ef-gate-text, .ef-text, .jb-sub, .jb-points li, .op-cell-text, .pf-agent-text, .pf-merchant-text, .pg-limits,
+  .sx-states-text, .sx-voice-note, .sx-voice-text, .vp-copy, .af-does, .ft-text, .op-caption-text, .sf-caption-text,
+  .ts-caption-text, .td-note, .vb-me-text, .fg-299b85, .fg-5f0d0e, .fg-8bc640, .fg-982a44, .fg-9efd2d, .fg-c81ff7,
+  .fg-288ee6, .fg-31ad33, .fg-a04927, .fg-b2767c, .fg-e5c330, .fg-6d71c9, .fg-fbbf2b, .pf-body
+) {
+  font-size: var(--fs-body-md); line-height: var(--lh-body-md); letter-spacing: var(--ls-body-md); font-weight: 400;
+}
+/* Names and values in rows, and the buttons of mock screens: body size, medium weight. */
+html:root .cs-system .cs-content :is(
+  .tf-part, .tf-fit, .td-name, .td-fit, .sr-quick-button, .ts-button, .jb-why, .pg-option, .td-part,
+  .fg-225c3d, .fg-288a3f, .fg-bf81d7, .op-side, .jb-side-pill, .vp-receipt-name, .vp-receipt-price, strong.ts-note, .tm-row-text
+) {
+  font-size: var(--fs-body-md); line-height: var(--lh-body-md); letter-spacing: var(--ls-body-md); font-weight: 500;
+}
+/* Statements that lead a card are its title, not a headline above the section's own. */
+html:root .cs-system .cs-content :is(.pf-merchant-value, .ef-truth, .vb-name, .fg-5351d3) {
+  font-size: var(--fs-title-md); line-height: var(--lh-title-md); letter-spacing: var(--ls-title-md); font-weight: 500;
+}
+html:root .cs-system .cs-content .td-result-text {
+  font-size: var(--fs-title-md); line-height: var(--lh-title-md); letter-spacing: var(--ls-title-md); font-weight: 500;
+}
+/* Key points in a list keep the list's weight and colour. */
+html:root .cs-system .cs-content .jb-points li.is-bold { font-weight: 400; color: inherit; }
+/* Wire labels match the other wire words. */
+html:root .cs-system .cs-content .jb-label {
+  font-size: var(--fs-label); line-height: var(--lh-label); letter-spacing: 0; font-weight: 500;
+}
+/* Emphasis inside a paragraph: a touch heavier, same colour, never a second voice. */
+html:root .cs-system .cs-content :is(p, li, dd, span) > :is(strong, b, .fg-d7d8a9, .fg-5f0d0e, .fg-982a44, .fg-e5c330), html:root .cs-system .cs-content .ef-example > span {
+  color: inherit; font-weight: 500; font-size: inherit; line-height: inherit;
+}
+/* The skill file reads as text: the mono face stays only for code and token names. */
+html:root .cs-system .cs-content :is(.sr-md, .sr-md-title) { font-family: var(--font-family); }
+html:root .cs-system .cs-content .sr-md { font-size: var(--fs-body-md); line-height: var(--lh-body-md); }
+html:root .cs-system .cs-content .sr-md-title { font-size: var(--fs-title-md); line-height: var(--lh-title-md); font-weight: 500; }
+/* Measure pills: hug their text and wrap inside the column instead of running past it. */
+html:root .cs-system .cs-content .fg-07a744 { height: auto; min-height: 26px; max-width: 100%; flex-shrink: 1; padding-block: 4px; }
+html:root .cs-system .cs-content .fg-07a744 * { white-space: normal; min-width: 0; }

@@ -1,3 +1,7 @@
+/* Non-inherited: setting these on a card restyles only the card, not its whole subtree. */
+@property --repel-x { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --repel-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
 @font-face {
   font-family: "Aeonik Pro";
   src: url("/fonts/aeonik-pro.woff2") format("woff2");
@@ -1159,6 +1163,17 @@ html[data-theme="dark"] .project-card-badge,
   border-radius: inherit;
 }
 
+/* The surface's children are position: relative, which would shrink that click area to the words. */
+.all-projects-card-surface > .all-projects-card-action { position: static; }
+
+/* ...so the card, not the words, shows the pointer and the keyboard ring. */
+.all-projects-card { cursor: pointer; }
+.all-projects-card-action:focus-visible { outline: none; }
+.all-projects-card:has(.all-projects-card-action:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
 /* All Projects sheet (Figma 352-843). */
 /* All Projects sheet (Figma 352-843): laid out by How I Work's sheet classes (how-i-work.css). */
 dialog.sheet-dialog.all-projects {
@@ -1571,3 +1586,14 @@ html[data-baked-edge] .project-card-media.is-video .is-edge {
   .ai-graph .ai-graph-lines path { stroke-dashoffset: 0; }
   .ai-graph .ai-graph-lines path.ai-graph-flow { display: none; }
 }
+
+/* Version f (?col=f): a project slot changing card. Both cards share the tile; the old one blurs up and out, the new one rises in. */
+.morph-slot { position: relative; width: 100%; height: 100%; }
+.morph-slot-in, .morph-slot-out { position: absolute; inset: 0; }
+.morph-slot-in > *, .morph-slot-out > * { height: 100%; }
+.morph-slot-out { pointer-events: none; animation: morph-out 900ms cubic-bezier(0.7, 0, 0.84, 0) both; }
+.morph-slot-in { animation: morph-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.morph-slot.is-still .morph-slot-in { animation: none; }
+@keyframes morph-out { to { opacity: 0; filter: blur(12px); transform: translateY(-16px) scale(0.97); } }
+@keyframes morph-in { from { opacity: 0; filter: blur(14px); transform: translateY(20px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .morph-slot-in, .morph-slot-out { animation: none; } }

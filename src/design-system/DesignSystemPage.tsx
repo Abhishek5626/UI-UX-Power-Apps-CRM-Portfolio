@@ -36,11 +36,11 @@ function Switch() {
 const TYPE: [role: string, desk: string, tab: string, phone: string, weight: number, track: string, colour: string, use: string][] = [
   ['display', '40 / 44', '34 / 40', '30 / 36', 600, '−2.2%', 'text-primary', 'Page and hero titles. One per screen.'],
   ['headline', '28 / 34', '24 / 30', '22 / 28', 600, '−2.1%', 'text-primary', 'Chapter headings in a case study, section titles on home.'],
-  ['title-lg', '21 / 28', '19 / 26', '19 / 24', 600, '−1.7%', 'text-primary', 'Block headings inside a chapter; dialog titles.'],
-  ['title-md', '17 / 24', '17 / 24', '16 / 22', 600, '−1.3%', 'text-primary', 'Card titles, list-item titles.'],
+  ['title-lg', '21 / 28', '19 / 26', '18 / 24', 600, '−1.7%', 'text-primary', 'Block headings inside a chapter; dialog titles.'],
+  ['title-md', '17 / 24', '17 / 24', '16 / 22', 600, '−1.3%', 'text-primary', 'Card titles, list-item titles. Text inside a card is body-md: never as big or bold as its title.'],
   ['body-lg', '17 / 26', '17 / 26', '16 / 24', 400, '−1.1%', 'text-secondary', 'Running text and the lead line under a heading.'],
   ['body-md', '14 / 20', '14 / 20', '14 / 20', 400, '−0.6%', 'text-secondary', 'Text inside cards; button and glass-tab labels (at 500).'],
-  ['label', '12 / 16', '12 / 16', '12 / 16', 500, '0', 'text-tertiary', 'Meta, captions, tags, badges, axis labels. The floor: nothing smaller.'],
+  ['label', '12 / 16', '12 / 16', '13 / 16', 500, '0', 'text-tertiary', 'Meta, captions, tags, badges, axis labels. The floor: nothing smaller.'],
 ]
 
 const COLOURS: [token: string, light: string, dark: string, use: string][] = [

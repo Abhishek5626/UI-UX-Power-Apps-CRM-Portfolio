@@ -36,10 +36,14 @@ function measure(board: HTMLElement) {
   const stacked = getComputedStyle(board.querySelector('.tf-in')!).display === 'none'
   return [...board.querySelectorAll('.tf-row')].map((row, i) => {
     const pill = row.querySelector('.fx-pill')!.getBoundingClientRect()
-    const x1 = stacked ? 0 : row.querySelector('.tf-card')!.getBoundingClientRect().right - origin.left + 8
+    const x1 = stacked ? 0 : row.querySelector('.tf-card')!.getBoundingClientRect().right - origin.left + 12
     const x2 = pill.left - origin.left
     const y = pill.top - origin.top + pill.height / 2
-    const d = `M ${x1} ${y} H ${x2}`
+    // The wires' svg can sit off the board's edge: draw in its own coordinates so the gaps are what they say.
+    const svg = board.querySelector('.tf-wires')!.getBoundingClientRect()
+    const dx = svg.left - origin.left
+    const dy = svg.top - origin.top
+    const d = `M ${x1 - dx} ${y - dy} H ${x2 - dx}`
     board.querySelectorAll(`[data-tf-line="${i}"]`).forEach((line) => line.setAttribute('d', d))
     board.querySelector<HTMLElement>(`[data-tf-light="${i}"]`)!.style.offsetPath = `path("${d}")`
     const ring = board.querySelector<HTMLElement>(`[data-tf-ring="${i}"]`)!

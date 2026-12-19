@@ -429,7 +429,7 @@ html[data-theme="dark"] .portfolio-nav {
     inset: -3px;
   }
 
-  html[data-mobile-nav='hidden']:not(:has(.project-drawer))
+  html[data-mobile-nav='hidden']:not([data-drawer])
     .portfolio-nav:not(.is-open)
     .portfolio-nav-toggle:not(:focus-visible) {
     transform: translate3d(
