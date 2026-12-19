@@ -1,37 +1,33 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import type { ProjectId } from './useProjectDrawer.ts'
+import type { ReactNode } from 'react'
 import { howIWorkContent } from './howIWorkContent.ts'
-import { portfolioNavItems, type PortfolioNavItem } from './navContent.ts'
+import { menuLinks } from './AskDock.tsx'
 import { ProgressiveBlur } from './ProgressiveBlur.tsx'
 import './portfolio-nav.css'
 
 type PortfolioNavProps = {
-  activeProject?: ProjectId | null
-  onOpenProject?: (id: ProjectId) => void
-  onCloseProject?: () => void
-  /** Phone menu only (Figma node 106-774); gets the element to refocus. */
-  onHowIWork?: (opener: HTMLElement) => void
+  /** Phone layout (Figma node 106-774): top blur, and the panel's empty space closes the menu. */
+  phone?: boolean
+  /** Each gets the element to refocus when its sheet closes. */
+  onHowIWork: (opener: HTMLElement) => void
+  onAllProjects: (opener: HTMLElement) => void
 }
 
-/** Open stagger from the Framer source: 0.10 / 0.15 / 0.20 / 0.25s */
-const openDelays = ['0.1s', '0.15s', '0.2s', '0.25s'] as const
-/** Close stagger from the Framer source: 0.15 / 0.10 / 0.05 / 0s */
-const closeDelays = ['0.15s', '0.1s', '0.05s', '0s'] as const
+/** Open stagger from the Framer source, 0.05s apart; closing runs it backwards. */
+const openDelays = ['0.05s', '0.1s', '0.15s', '0.2s', '0.25s'] as const
+const closeDelays = ['0.2s', '0.15s', '0.1s', '0.05s', '0s'] as const
 
-function isItemActive(item: PortfolioNavItem, activeProject?: ProjectId | null) {
-  return (
-    item.destination.kind === 'project' &&
-    activeProject === item.destination.projectId
-  )
-}
+const icon = (d: string) => (
+  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+)
 
-export function PortfolioNav({
-  activeProject = null,
-  onOpenProject,
-  onCloseProject,
-  onHowIWork,
-}: PortfolioNavProps) {
+type MenuItem = { id: string; label: string; icon: ReactNode } & ({ href: string; download?: boolean; external?: boolean } | { open: (opener: HTMLElement) => void })
+
+/** The menu (user, 20 Dec): resume, design system, LinkedIn, How I Work, All Projects. */
+export function PortfolioNav({ phone = false, onHowIWork, onAllProjects }: PortfolioNavProps) {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
@@ -63,27 +59,13 @@ export function PortfolioNav({
 
   const closeMenu = () => setOpen(false)
 
-  const activateItem = (item: PortfolioNavItem) => {
-    closeMenu()
-
-    const { destination } = item
-    if (destination.kind === 'section') {
-      onCloseProject?.()
-      requestAnimationFrame(() => {
-        const section = document.getElementById(destination.sectionId)
-        // The phone sheet pans itself and cancels this; otherwise scroll.
-        const unhandled = section?.dispatchEvent(
-          new Event('fisheye-reveal', { bubbles: true, cancelable: true }),
-        )
-        if (unhandled) {
-          section?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-      })
-      return
-    }
-
-    onOpenProject?.(destination.projectId)
-  }
+  const items: MenuItem[] = [
+    { id: 'resume', label: 'Download resume', icon: icon('M8 2v8m0 0 3-3m-3 3L5 7M3 13h10'), href: menuLinks.resume, download: true },
+    { id: 'design-system', label: 'View design system', icon: icon('M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z'), href: '#/design-system' },
+    { id: 'linkedin', label: 'Connect with me', icon: icon('M4 6.5v5.5M4 4v.01M7 12V6.5m0 2.5c0-1.4 1-2.5 2.4-2.5S12 7.6 12 9v3'), href: menuLinks.linkedIn, external: true },
+    { id: 'how-i-work', label: howIWorkContent.title, icon: icon('M2.5 4h11M2.5 8h7M2.5 12h4'), open: onHowIWork },
+    { id: 'all-projects', label: 'All Projects', icon: icon('M2 5.5h12v7.5H2zM4 3h8'), open: onAllProjects },
+  ]
 
   return (
     <div className={open ? 'portfolio-nav is-open' : 'portfolio-nav'}>
@@ -119,7 +101,7 @@ export function PortfolioNav({
           </span>
         </button>
 
-        {onHowIWork ? (
+        {phone ? (
           <ProgressiveBlur mode="absolute" className="portfolio-nav-top-blur" />
         ) : null}
 
@@ -132,7 +114,7 @@ export function PortfolioNav({
           // The phone panel covers the scrim, so its empty space must close too.
           onClick={(event) => {
             if (
-              onHowIWork &&
+              phone &&
               event.target instanceof Element &&
               !event.target.closest('.portfolio-nav-card')
             ) {
@@ -144,65 +126,44 @@ export function PortfolioNav({
             Site navigation
           </p>
           <ul className="portfolio-nav-list">
-            {onHowIWork ? (
-              <li
-                className="portfolio-nav-item"
-                style={
-                  {
-                    '--nav-open-delay': '0.05s',
-                    '--nav-close-delay': '0.2s',
-                  } as CSSProperties
-                }
-              >
-                <button
-                  type="button"
-                  className="portfolio-nav-card"
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => {
-                    closeMenu()
-                    if (toggleRef.current) onHowIWork(toggleRef.current)
-                  }}
-                >
-                  <span className="portfolio-nav-card-icon" aria-hidden="true">
-                    A
-                  </span>
-                  <span className="portfolio-nav-card-label">
-                    {howIWorkContent.title}
-                  </span>
-                </button>
-              </li>
-            ) : null}
-            {portfolioNavItems.map((item, index) => {
-              const active = isItemActive(item, activeProject)
+            {items.map((item, index) => {
+              const body = (
+                <>
+                  <span className="portfolio-nav-card-icon" aria-hidden="true">{item.icon}</span>
+                  <span className="portfolio-nav-card-label">{item.label}</span>
+                </>
+              )
               return (
                 <li
                   key={item.id}
                   className="portfolio-nav-item"
-                  style={
-                    {
-                      '--nav-open-delay': openDelays[index] ?? '0.25s',
-                      '--nav-close-delay': closeDelays[index] ?? '0s',
-                    } as CSSProperties
-                  }
+                  style={{ '--nav-open-delay': openDelays[index], '--nav-close-delay': closeDelays[index] } as CSSProperties}
                 >
-                  <button
-                    type="button"
-                    className={
-                      active
-                        ? 'portfolio-nav-card is-active'
-                        : 'portfolio-nav-card'
-                    }
-                    tabIndex={open ? 0 : -1}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => activateItem(item)}
-                  >
-                    <span className="portfolio-nav-card-icon" aria-hidden="true">
-                      {item.icon}
-                    </span>
-                    <span className="portfolio-nav-card-label">
-                      {item.label}
-                    </span>
-                  </button>
+                  {'href' in item ? (
+                    <a
+                      className="portfolio-nav-card"
+                      href={item.href}
+                      tabIndex={open ? 0 : -1}
+                      download={item.download ? '' : undefined}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                      onClick={closeMenu}
+                    >
+                      {body}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      className="portfolio-nav-card"
+                      tabIndex={open ? 0 : -1}
+                      onClick={() => {
+                        closeMenu()
+                        if (toggleRef.current) item.open(toggleRef.current)
+                      }}
+                    >
+                      {body}
+                    </button>
+                  )}
                 </li>
               )
             })}

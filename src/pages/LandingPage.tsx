@@ -2252,16 +2252,24 @@ export function LandingPage() {
     }
   }, [drawerPresent])
 
+  // Closing a case study goes back where it was opened from (user, 20 Dec): All Projects if from there, else home.
+  const fromAllProjects = useRef(false)
   const openProject = (id: ProjectId, opener: HTMLElement) => {
     openerRef.current = opener
+    fromAllProjects.current = false
     open(id)
   }
+  const openFromAllProjects = (id: ProjectId, opener: HTMLElement) => {
+    openProject(id, opener)
+    fromAllProjects.current = true
+  }
 
-  // Closing a case study lands on All Projects, so the next study is one click away.
   const closeProject = () => {
-    openerRef.current = null
+    const back = fromAllProjects.current
+    fromAllProjects.current = false
+    if (back) openerRef.current = null
     close()
-    setAllProjectsOpener(document.querySelector<HTMLElement>('.all-projects-card-action') ?? document.body)
+    if (back) setAllProjectsOpener(document.querySelector<HTMLElement>('.all-projects-card-action') ?? document.body)
   }
 
   const fieldLinks = [
@@ -2477,7 +2485,7 @@ export function LandingPage() {
         <AllProjectsDialog
           opener={allProjectsOpener}
           onClose={() => setAllProjectsOpener(null)}
-          onOpenProject={openProject}
+          onOpenProject={openFromAllProjects}
         />
       ) : null}
       {howIWorkOpener ? (
@@ -2497,10 +2505,16 @@ export function LandingPage() {
         hidden={false}
       />
       <PortfolioNav
-        onHowIWork={isMobile && !drawerPresent ? setHowIWorkOpener : undefined}
-        activeProject={projectId}
-        onOpenProject={open}
-        onCloseProject={closeProject}
+        phone={isMobile && !drawerPresent}
+        // From inside a case study, the sheet opens once the study has closed.
+        onHowIWork={(opener) => {
+          if (drawerPresent) close()
+          setHowIWorkOpener(opener)
+        }}
+        onAllProjects={(opener) => {
+          if (drawerPresent) close()
+          setAllProjectsOpener(opener)
+        }}
       />
       <ProjectDrawer
         projectId={projectId}

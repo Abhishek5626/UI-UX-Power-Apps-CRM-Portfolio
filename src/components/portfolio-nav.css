@@ -247,6 +247,9 @@ html[data-theme="dark"] .portfolio-nav {
   border-color: var(--theme-text-muted);
 }
 
+/* Links (resume, design system, LinkedIn) look exactly like the button cards. */
+a.portfolio-nav-card { text-decoration: none; color: inherit; }
+
 .portfolio-nav-card:focus-visible {
   outline: 2px solid var(--theme-text);
   outline-offset: 2px;
