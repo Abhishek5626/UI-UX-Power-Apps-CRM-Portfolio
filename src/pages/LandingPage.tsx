@@ -1081,7 +1081,7 @@ const MORPH_MS = 900
  * Version f: a project slot that changes to the next project in turn. The old card blurs up and away
  * while the new one rises in, both in the same tile. Slots step through the pool 3 apart, so they never match.
  */
-function MorphProjectCard({ slot, pool, ...rest }: { slot: number; pool: readonly ProjectCardKey[] } & Omit<Parameters<typeof ProjectCard>[0], 'card'>) {
+function MorphProjectCard({ slot, slots, pool, ...rest }: { slot: number; slots: number; pool: readonly ProjectCardKey[] } & Omit<Parameters<typeof ProjectCard>[0], 'card'>) {
   const [index, setIndex] = useState(slot)
   const [previous, setPrevious] = useState<number | null>(null)
   const indexRef = useRef(slot)
@@ -1094,11 +1094,12 @@ function MorphProjectCard({ slot, pool, ...rest }: { slot: number; pool: readonl
       const busy =
         document.hidden ||
         !el?.closest('.is-entrance-done') ||
-        el.matches(':hover') ||
+        // Phones keep :hover on the last-tapped card, which would freeze it.
+        (el.matches(':hover') && window.matchMedia('(hover: hover)').matches) ||
         document.querySelector('.project-drawer, dialog[open]') !== null
       if (!busy) {
         setPrevious(indexRef.current)
-        indexRef.current = (indexRef.current + 3) % pool.length
+        indexRef.current = (indexRef.current + slots) % pool.length
         setIndex(indexRef.current)
         window.setTimeout(() => setPrevious(null), MORPH_MS)
       }
@@ -1106,7 +1107,7 @@ function MorphProjectCard({ slot, pool, ...rest }: { slot: number; pool: readonl
     }
     timer = window.setTimeout(tick, 4000 + slot * (MORPH_EVERY_MS / 3))
     return () => window.clearTimeout(timer)
-  }, [pool.length, slot])
+  }, [pool.length, slot, slots])
   return (
     <div ref={ref} className={previous === null ? 'morph-slot is-still' : 'morph-slot'}>
       {previous !== null ? (
@@ -1473,9 +1474,21 @@ const shuffled = <T,>(list: readonly T[]) => {
   }
   return out
 }
-const morphColumn = portfolioKey === 'master'
-const morphPool: readonly ProjectCardKey[] = morphColumn ? shuffled(caseStudyCards) : []
-const projectSlots: readonly ProjectCardKey[] = morphColumn ? morphPool.slice(0, 3) : portfolio.projects
+// Domain sites morph too (user, 19 Dec): their own cards first, then the rest of their All Projects.
+const siteCards = new Set(allProjectsContent.categories.flatMap((category) => category.filters.flatMap((filter) => filter.projects)))
+const morphPool: readonly ProjectCardKey[] =
+  portfolioKey === 'master'
+    ? shuffled(caseStudyCards)
+    : [
+        ...portfolio.projects,
+        ...shuffled(
+          (Object.keys(landingCards) as ProjectCardKey[]).filter(
+            (key) => siteCards.has(key) && !portfolio.projects.includes(key) && (landingCards[key] as LandingCardContent).href?.startsWith('/case-study'),
+          ),
+        ),
+      ]
+const projectSlots: readonly ProjectCardKey[] = portfolioKey === 'master' ? morphPool.slice(0, 3) : portfolio.projects
+const morphColumn = morphPool.length > projectSlots.length
 const phoneSlots = projectSlots
 const slotCount = projectSlots.length
 /** Desktop: the right-hand strip holds the projects 384px apart, then View All; it loops on its own height. */
@@ -2348,7 +2361,7 @@ export function LandingPage() {
             </div>
             {phoneSlots.map((key, slot) =>
               morphColumn ? (
-                <MorphProjectCard key={slot} slot={slot} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
+                <MorphProjectCard key={slot} slot={slot} slots={slotCount} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
               ) : (
                 <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
               ),
@@ -2401,7 +2414,7 @@ export function LandingPage() {
             <TestimonialCard />
             {projectSlots.map((key, slot) =>
               morphColumn ? (
-                <MorphProjectCard key={slot} slot={slot} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
+                <MorphProjectCard key={slot} slot={slot} slots={slotCount} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
               ) : (
                 <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
               ),
