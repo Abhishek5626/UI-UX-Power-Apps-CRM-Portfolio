@@ -33,7 +33,7 @@ function BlinkEye() {
         <ellipse cx="12" cy="6.4" rx="9" ry="4.6" fill={`url(#${id}sheen)`} clipPath={`url(#${id}clip)`} />
         <g className="visitor-eye-pupil">
           <circle cx="12" cy="12" r="3.6" fill={`url(#${id}iris)`} />
-          <circle cx="12" cy="12" r="1.9" fill="currentColor" />
+          <circle cx="12" cy="12" r="1.9" fill="var(--visitor-eye-pupil)" />
           <circle cx="11.2" cy="11.2" r="0.6" fill="#fff" fillOpacity="0.9" />
         </g>
         {/* Rim: a thin bright edge, like the light catching a glass lip. */}
