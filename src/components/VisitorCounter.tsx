@@ -21,10 +21,6 @@ function BlinkEye() {
           <stop offset="0" stopColor="#fff" stopOpacity="0.75" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
-        <radialGradient id={`${id}iris`} cx="0.4" cy="0.35" r="0.75">
-          <stop offset="0" stopColor="var(--visitor-eye-ring)" stopOpacity="0.95" />
-          <stop offset="1" stopColor="var(--visitor-eye-ring)" stopOpacity="0.6" />
-        </radialGradient>
         <clipPath id={`${id}clip`}><path d={eye} /></clipPath>
       </defs>
       <g className="visitor-eye-lid">
@@ -32,9 +28,8 @@ function BlinkEye() {
         {/* Frost: a soft light across the upper lid, kept inside the eye. */}
         <ellipse cx="12" cy="6.4" rx="9" ry="4.6" fill={`url(#${id}sheen)`} clipPath={`url(#${id}clip)`} />
         <g className="visitor-eye-pupil">
-          <circle cx="12" cy="12" r="3.6" fill={`url(#${id}iris)`} />
-          <circle cx="12" cy="12" r="1.9" fill="var(--visitor-eye-pupil)" />
-          <circle cx="11.2" cy="11.2" r="0.6" fill="#fff" fillOpacity="0.9" />
+          {/* Just a full white circle, no ring around it (user, 20 Dec). */}
+          <circle cx="12" cy="12" r="3.2" fill="#fff" />
         </g>
         {/* Rim: a thin bright edge, like the light catching a glass lip. */}
         <path d={eye} fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="0.8" />
