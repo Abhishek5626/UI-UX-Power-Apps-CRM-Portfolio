@@ -1441,8 +1441,8 @@ const fisheyeLayout: FisheyeLayout = {
         { item: 2, x: 0, y: 498, w: 281, h: 317 }, // 20 taller so the left column still ends level with the middle one
         { item: 3, x: 303, y: 498, w: 281, h: 317 },
         { item: 4, x: 608, y: 0, w: 315, h: 351 },
-        { item: 5, x: 608, y: 375, w: 315, h: 209 },
-        { item: 6, x: 608, y: 608, w: 315, h: 207 },
+        { item: 5, x: 608, y: 375, w: 315, h: 255 }, // Tools: tall enough for 6px-gap squares at the widest scale (user, 20 Dec)
+        { item: 6, x: 608, y: 654, w: 315, h: 161 }, // Storytelling + Play gives Tools those 46px; the column still ends at 815
         { item: 7, x: 0, y: 839, w: 449.5, h: 191 },
         { item: 8, x: 473.5, y: 839, w: 449.5, h: 191 },
         { item: 9, x: 0, y: 1054, w: 923, h: 191 },

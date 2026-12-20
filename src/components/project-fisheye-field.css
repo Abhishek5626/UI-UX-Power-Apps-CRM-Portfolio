@@ -263,17 +263,20 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
   min-height: 0;
 }
 
+/* Equal squares 6px apart across the full width (user, 20 Dec). Card heights are fixed while widths
+   scale, so each card is tall enough for its widest scale; any spare height goes above the logos. */
 .project-fisheye-tile .project-card-tools-shipped .tool-grid {
   flex: 1 1 0;
   min-height: 0;
   container-type: size;
   grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  align-content: center;
+  gap: 6px;
+  justify-content: center;
+  align-content: end;
 }
 
 .project-fisheye-tile .project-card-tools-shipped .tool-tile {
-  width: min(calc((100cqw - 24px) / 4), calc((100cqh - 10px) / 2));
+  width: min(calc((100cqw - 18px) / 4), calc((100cqh - 6px) / 2));
 }
 
 /* About Me: the photo takes whatever height the header and flags leave. */
@@ -387,17 +390,7 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
     width: 56%;
   }
 
-  /* Equal squares 6px apart across the full width (user, 20 Dec). The card is tall enough for a
-     430px phone; on narrower ones the spare height goes above the logos, not below. */
-  .is-mobile-stack .project-fisheye-tile .tool-grid {
-    gap: 6px;
-    justify-content: center;
-    align-content: end;
-  }
-
-  .is-mobile-stack .project-fisheye-tile .project-card-tools-shipped .tool-tile {
-    width: min(calc((100cqw - 18px) / 4), calc((100cqh - 6px) / 2));
-  }
+  /* The old 64px cap is gone: phones use the shared 6px-gap squares above (the card is sized for a 430px phone). */
 
   /* Small pills over a flat card: a blur re-run every frame of a pan shows nothing. */
   html .is-mobile-stack .project-fisheye-tile .shipped-badge,
