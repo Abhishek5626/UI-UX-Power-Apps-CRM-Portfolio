@@ -434,7 +434,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 /* problem-14: the card head is the count pill and the bar (the block head carries the title) */
 .vx-problem .x14 .hd { padding: 0 0 12px; }
 .vx-problem .x14 .hd .a-pill { align-self: flex-start; }
-.vx[data-p=lilt] .x14 .a-panel.on { background: #F5F7FE; } /* the accent soft at 45% on white, as a literal */
+.vx[data-p=lilt] .x14 .a-panel.on { background: #FDF5FA; } /* the accent soft at 45% on white, as a literal */
 .vx-problem .x14 .seg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .vx-problem .x14 .seg i { height: 6px; border-radius: var(--r-pill); background: var(--tile); }
 .vx-problem .x14 .seg i.on { background: var(--ac); }
