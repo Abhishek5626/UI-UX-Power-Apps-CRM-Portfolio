@@ -5,13 +5,17 @@ type Visits = { total: number; number: number | null; countries: Record<string, 
 const flag = (cc: string) => (cc === 'XX' ? '🌐' : String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))))
 
 /** Blinking eye (aicssanimations.com "Eye Icon Blink", user's pick 20 Dec): the lid squashes, then the pupil
- *  glances left and right. Loops on its own, in the portfolio blue (visitor-counter.css). */
+ *  glances left and right. Loops on its own; black in light mode, white in dark (visitor-counter.css). */
 function BlinkEye() {
   return (
-    <svg className="visitor-eye" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="visitor-eye" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
       <g className="visitor-eye-lid">
-        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-        <circle className="visitor-eye-pupil" cx="12" cy="12" r="3" />
+        {/* Filled (user, 20 Dec): a solid eye, a ring in the pill's colour, a solid pupil; ring and pupil glance together. */}
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        <g className="visitor-eye-pupil">
+          <circle cx="12" cy="12" r="3.6" fill="var(--visitor-eye-ring)" />
+          <circle cx="12" cy="12" r="1.9" fill="currentColor" />
+        </g>
       </g>
     </svg>
   )

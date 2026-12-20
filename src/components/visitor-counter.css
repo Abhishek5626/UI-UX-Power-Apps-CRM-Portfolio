@@ -5,8 +5,8 @@
 .visitor-panel > span { opacity: 0.8; }
 .visitor-flags { display: flex; gap: 12px; }
 .visitor-flags > span { display: inline-flex; align-items: center; gap: 4px; }
-.visitor-eye { flex: none; display: block; color: #2a45c8; }
-html[data-theme="dark"] .visitor-eye { color: #8aa4ff; }
+.visitor-eye { flex: none; display: block; color: #161615; --visitor-eye-ring: #fff; }
+html[data-theme="dark"] .visitor-eye { color: #fff; --visitor-eye-ring: #161615; }
 .visitor-eye-lid, .visitor-eye-pupil { transform-box: view-box; transform-origin: 50% 50%; }
 /* Always on (user, 20 Dec), not only on hover like the original. */
 .visitor-eye-lid { animation: visitor-eye-lid 2.4s ease-in-out infinite; }
