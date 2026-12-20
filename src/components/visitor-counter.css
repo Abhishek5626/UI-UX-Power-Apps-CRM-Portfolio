@@ -5,7 +5,22 @@
 .visitor-panel > span { opacity: 0.8; }
 .visitor-flags { display: flex; gap: 12px; }
 .visitor-flags > span { display: inline-flex; align-items: center; gap: 4px; }
-.visitor-eye { flex: none; display: block; }
+.visitor-eye { flex: none; display: block; color: #2a45c8; }
+html[data-theme="dark"] .visitor-eye { color: #8aa4ff; }
+.visitor-eye-lid, .visitor-eye-pupil { transform-box: view-box; transform-origin: 50% 50%; }
+/* Always on (user, 20 Dec), not only on hover like the original. */
+.visitor-eye-lid { animation: visitor-eye-lid 2.4s ease-in-out infinite; }
+.visitor-eye-pupil { animation: visitor-eye-look 2.4s ease-in-out infinite; }
+@keyframes visitor-eye-lid {
+  0%, 12%, 100% { transform: scaleY(1); }
+  6% { transform: scaleY(0.08); }
+}
+@keyframes visitor-eye-look {
+  0%, 18%, 90%, 100% { transform: translateX(0); }
+  30%, 45% { transform: translateX(-11%); }
+  60%, 78% { transform: translateX(11%); }
+}
+@media (prefers-reduced-motion: reduce) { .visitor-eye-lid, .visitor-eye-pupil { animation: none; } }
 
 /* Phones: a badge beside the top "+" button; tap to show the panel below it. */
 @media (max-width: 760px) {

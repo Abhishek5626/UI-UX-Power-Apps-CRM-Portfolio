@@ -1,29 +1,18 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import './visitor-counter.css'
 
 type Visits = { total: number; number: number | null; countries: Record<string, number> }
 const flag = (cc: string) => (cc === 'XX' ? '🌐' : String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))))
 
-/** Monochrome glass eye (user, 20 Dec): drawn in the text colour, a see-through body, a shaded iris and a white catch-light. */
-function GlassEye() {
-  const id = useId()
+/** Blinking eye (aicssanimations.com "Eye Icon Blink", user's pick 20 Dec): the lid squashes, then the pupil
+ *  glances left and right. Loops on its own, in the portfolio blue (visitor-counter.css). */
+function BlinkEye() {
   return (
-    <svg className="visitor-eye" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="currentColor" stopOpacity="0.08" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0.28" />
-        </linearGradient>
-        <radialGradient id={`${id}i`} cx="0.38" cy="0.34" r="0.8">
-          <stop offset="0" stopColor="currentColor" stopOpacity="0.35" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0.95" />
-        </radialGradient>
-      </defs>
-      <path d="M12 5.2c-5.2 0-8.9 4-10.1 5.9a1.6 1.6 0 0 0 0 1.8C3.1 14.8 6.8 18.8 12 18.8s8.9-4 10.1-5.9a1.6 1.6 0 0 0 0-1.8C20.9 9.2 17.2 5.2 12 5.2Z" fill={`url(#${id}b)`} stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.3" />
-      <path d="M4.6 9.6C6.4 7.9 8.9 6.5 12 6.5s5.6 1.4 7.4 3.1" fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="1" strokeLinecap="round" />
-      <circle cx="12" cy="12" r="4.1" fill={`url(#${id}i)`} />
-      <circle cx="12" cy="12" r="1.7" fill="currentColor" />
-      <ellipse cx="10.5" cy="10.4" rx="1.3" ry="1" fill="#fff" fillOpacity="0.9" />
+    <svg className="visitor-eye" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <g className="visitor-eye-lid">
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+        <circle className="visitor-eye-pupil" cx="12" cy="12" r="3" />
+      </g>
     </svg>
   )
 }
@@ -49,7 +38,7 @@ export function VisitorCounter() {
   return (
     <div className={open ? 'visitor-counter is-open' : 'visitor-counter'}>
       <button type="button" className="visitor-badge glass-control" aria-label={`${visits.total.toLocaleString()} visitors`} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <GlassEye /> {visits.total.toLocaleString()}
+        <BlinkEye /> {visits.total.toLocaleString()}
       </button>
       <div className="visitor-panel glass-control" role="status">
         <strong>{visits.total.toLocaleString()} visitors</strong>
