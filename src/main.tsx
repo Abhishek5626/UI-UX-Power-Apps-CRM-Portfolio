@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
@@ -50,10 +50,27 @@ const cssReady = new Promise<void>((resolve) => {
   setTimeout(resolve, 8000) // never leave the page blank
 })
 
+// Staging-only marking board for the intro's chrome (?metal-board); remove once a take is picked.
+const MetalBoard = lazy(() => import('./components/mascot/MetalBoard.tsx'))
+const metalBoard = new URLSearchParams(window.location.search).has('metal-board')
+// Staging-only marking board for the guide's gradient skin (?mascot-board); remove once a take is picked.
+const MascotBoard = lazy(() => import('./components/mascot/MascotBoard.tsx'))
+const mascotBoard = new URLSearchParams(window.location.search).has('mascot-board')
+
 cssReady.then(() =>
   createRoot(rootElement).render(
     <StrictMode>
-      <App />
+      {mascotBoard ? (
+        <Suspense fallback={null}>
+          <MascotBoard />
+        </Suspense>
+      ) : metalBoard ? (
+        <Suspense fallback={null}>
+          <MetalBoard />
+        </Suspense>
+      ) : (
+        <App />
+      )}
     </StrictMode>,
   ),
 )

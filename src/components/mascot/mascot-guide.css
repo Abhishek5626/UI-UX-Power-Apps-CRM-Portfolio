@@ -1,16 +1,26 @@
-/* The site's guide. Fixed over the board, below the drawer and sheets (they unmount him). */
+/* The site's guide, beside the theme switch (61). The drawer and sheets unmount him. */
 .mascot {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 40;
+  z-index: 62;
   width: var(--mascot-size);
   height: var(--mascot-size);
   pointer-events: none;
-  /* A flight with a little overshoot, like something light landing. */
-  transition: transform 900ms cubic-bezier(0.34, 1.25, 0.5, 1);
+  /* Moves between seats are hops on an arc, run from MascotGuide (WAAPI), so no transition here. */
   will-change: transform;
 }
+
+/* Centre stage after the entry terminal, then shrinks as he flies up to his seat. */
+.mascot-grow { transition: scale 1000ms cubic-bezier(0.45, 0, 0.2, 1); } /* the hop's own ease, no bounce: they move as one */
+.mascot.is-centre .mascot-grow { scale: var(--mascot-grow); }
+.mascot.is-chat,
+.mascot.is-centre { z-index: 64; } /* above the frost (63): in the intro he hatched under it and vanished, 20 Dec */
+.mascot[hidden],
+.mascot-chat[hidden] { display: none; }
+.mascot.is-chat .mascot-grow { scale: var(--mascot-chat); }
+.mascot.is-docked:is(.is-fuming-1, .is-fuming-2) .mascot-grow { scale: 1.45; }
+.mascot.is-chat .mascot-line { display: none; }
 
 .mascot-orb {
   position: relative;
@@ -23,29 +33,48 @@
   background: none;
   cursor: pointer;
   pointer-events: auto;
-  filter: drop-shadow(0 10px 18px rgb(11 135 82 / 22%)) drop-shadow(0 2px 4px rgb(0 0 0 / 10%));
-  transition: scale 220ms cubic-bezier(0.34, 1.6, 0.5, 1);
+  -webkit-tap-highlight-color: transparent; /* no grey box on tap (iOS) */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: scale 200ms cubic-bezier(0.25, 1, 0.5, 1);
 }
-.mascot-orb:hover { scale: 1.08; }
-.mascot-orb:active { scale: 0.94; }
+/* A soft contact shadow under him. (A drop-shadow filter re-blurred his live canvas every frame: too slow.) */
+.mascot-orb::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -10%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(70 50 140 / 22%), transparent);
+  pointer-events: none;
+}
+@media (hover: hover) { .mascot-orb:hover { scale: 1.04; } } /* hover only with a real pointer: a tap left phones stuck at the hover size */
+.mascot-orb:active { scale: 0.96; }
+.mascot-orb:focus { outline: none; }
 .mascot-orb:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
 
-.mascot-metal,
-.mascot-face {
+/* Drawn at the big size and scaled down, so the metal stays sharp at both sizes. */
+.mascot-body {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  top: 0;
+  left: 0;
+  width: calc(var(--mascot-size) / var(--mascot-k));
+  height: calc(var(--mascot-size) / var(--mascot-k));
+  scale: var(--mascot-k);
+  transform-origin: 0 0;
 }
-.mascot-metal { border-radius: 50%; }
-
-.mascot-eyes { transition: transform 180ms ease-out; }
-.mascot-eyes ellipse { fill: #0c2318; }
-.mascot-eyes .is-blink { transform: scaleY(0.12); transform-origin: 50% 45px; }
-.mascot-mouth { fill: #0c2318; }
-.mascot-mouth.is-smile { fill: none; stroke: #0c2318; stroke-width: 3.2; stroke-linecap: round; }
-.mascot-wear { animation: mascot-pop 360ms cubic-bezier(0.34, 1.6, 0.5, 1) both; }
+/* The 3D head's canvas: wider and taller than him, so the hat and headphones have room (head = 65% of its height). */
+.mascot-stage {
+  position: absolute;
+  inset: calc(var(--mascot-size) / var(--mascot-k) * -0.27);
+  pointer-events: none;
+}
+/* The liquid metal his chrome reflects: rendered, never shown. */
+.mascot-source { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0; pointer-events: none; }
 
 /* His line, beside him like a chat reply: words light up as he says them. */
 .mascot-line {
@@ -54,35 +83,112 @@
   width: max-content;
   max-width: min(280px, 70vw);
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 86%);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 8px 24px -12px rgb(0 0 0 / 22%);
+  /* Frosted glass speech bubble with a soft tail pointing up at him (user, 20 Dec: "like SMS messages"). */
+  --tail-x: 50%;
+  --glass: rgb(255 255 255 / 72%);
+  padding: 11px 16px;
+  border-radius: 18px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), inset 0 0 0 1px rgb(255 255 255 / 45%), 0 10px 30px -14px rgb(60 40 110 / 30%);
   color: #c6c6c0;
   font: 400 15px/22.5px var(--font-family);
   letter-spacing: -0.014em;
   translate: 0 -50%;
-  animation: mascot-line-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: opacity 200ms ease, scale 200ms ease;
+  animation: mascot-line-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards; /* backwards: `both` froze its opacity, so it ignored the scroll hide (20 Dec) */
+  transition: opacity 600ms cubic-bezier(0.4, 0, 0.6, 1); /* fades only, in fast, out slow (adamperlis.com) */
 }
-.mascot.is-left .mascot-line { right: calc(100% + 12px); text-align: right; transform-origin: right center; }
-.mascot.is-right .mascot-line { left: calc(100% + 12px); transform-origin: left center; }
-.mascot.is-below .mascot-line { top: calc(100% + 10px); right: -8px; translate: none; transform-origin: top right; }
+/* Docked: under him, its right edge on the page's right margin (under the switch). */
+/* The tail: one soft flare out of the bubble's top edge, concave sides into a rounded tip, so it reads as part of
+   the bubble (centre stage: centred under him). */
+.mascot-line::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 0.5px);
+  left: var(--tail-x, 50%);
+  width: 28px;
+  height: 11px;
+  margin-left: -14px;
+  background: var(--glass);
+  -webkit-mask: var(--tail) center / 100% 100% no-repeat;
+  mask: var(--tail) center / 100% 100% no-repeat;
+  --tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 11'%3E%3Cpath d='M0 11c6.4 0 9-2.4 10.6-6.2C11.6 2.2 12.6.8 14 .8s2.4 1.4 3.4 4C19 8.6 21.6 11 28 11z'/%3E%3C/svg%3E");
+}
+/* Docked: he's the one talking, like a message: the tail sits ~10% in from the bubble's right edge, right under
+   his middle, and his right edge lines up with the bubble's (user, 20 Dec). */
+.mascot.is-docked .mascot-line {
+  --tail-in: 28px;
+  --tail-x: calc(100% - var(--tail-in));
+  top: calc(100% + 14px);
+  right: calc(var(--mascot-size) / 2 - var(--tail-in));
+  translate: none;
+  transform-origin: var(--tail-x) top;
+}
+/* Centre stage: centred under the big orb. */
+.mascot.is-centre .mascot-line {
+  top: calc(50% + var(--mascot-size) * var(--mascot-grow) / 2 + 16px);
+  left: 50%;
+  translate: -50% 0;
+  text-align: center;
+  transform-origin: top center;
+}
 .mascot-line span { transition: color 180ms ease; }
 .mascot-line .is-said { color: #161615; }
-.mascot.is-moving .mascot-line { opacity: 0; scale: 0.96; }
+/* No blur filter: on iOS a filter over the bubble's backdrop-filter left a frosted ghost box behind (20 Dec). */
+.mascot-line.is-hushed { opacity: 0; pointer-events: none; transition: opacity 560ms cubic-bezier(0.4, 0, 0.6, 1); } /* fade only, no drift; done before it leaves the page at 600 ms */
+/* Angry he grows (1.45 docked, 1.3 more centre stage), so his words sit lower and clear of him (user, 20 Dec). */
+.mascot.is-docked:is(.is-fuming-1, .is-fuming-2) .mascot-line { top: calc(100% + var(--mascot-size) * 0.3 + 18px + 84px); } /* follows his fuming step down */
+.mascot.is-temper.is-centre .mascot-line { top: calc(50% + var(--mascot-size) * var(--mascot-grow) * 0.68 + 32px); }
+
+/* Temper steam: soft 3D puffs in his lilac and pink, rendered in Blender (blender/mascot/puffs.py) as a 48-frame
+   loop on one 8 x 6 sprite sheet, stepped through with background-position: one image, 60 fps, nothing to compute. */
+.mascot-smoke {
+  position: absolute;
+  left: 50%;
+  bottom: 70%; /* born just behind the crown of his head */
+  width: calc(var(--mascot-size) * 1.5);
+  aspect-ratio: 192 / 320;
+  translate: -50% 0;
+  pointer-events: none;
+  overflow: hidden;
+  animation: mascot-smoke-in 450ms ease-out backwards;
+}
+/* Rows step down (outer), frames step across (inner): translate only, so the compositor plays it with no repaint
+   (a stepped background-position repainted the big sheet every frame: ~8 fps lost, 20 Dec). */
+.mascot-smoke i { display: block; width: 100%; height: 600%; animation: mascot-smoke-y 2000ms steps(6) infinite; }
+.mascot-smoke img { display: block; width: 800%; height: 100%; max-width: none; animation: mascot-smoke-x 333.33ms steps(8) infinite; }
+.mascot-smoke.is-1 { opacity: 0.8; scale: 0.82; transform-origin: 50% 100%; }
+/* Fuming in his seat he dips a little, so the steam has room under the top edge (it rose off-screen, 20 Dec). */
+.mascot.is-docked.is-temper .mascot-grow { translate: 0 84px; }
+@keyframes mascot-smoke-x { to { translate: -100% 0; } }
+@keyframes mascot-smoke-y { to { translate: 0 -100%; } }
+@keyframes mascot-smoke-in { from { opacity: 0; } }
+
+
 
 html[data-theme='dark'] .mascot-line {
-  background: rgb(28 28 30 / 82%);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), 0 8px 24px -12px rgb(0 0 0 / 60%);
+  --glass: rgb(28 28 30 / 72%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 0 0 1px rgb(255 255 255 / 6%), 0 10px 30px -14px rgb(0 0 0 / 60%);
   color: #5c5c60;
 }
 html[data-theme='dark'] .mascot-line .is-said { color: #f5f5f7; }
 
-/* Born from the hero card: a drop that swells, wobbles and settles. */
+/* Born in his seat (no intro this visit): a drop that swells, wobbles and settles. */
 .mascot.is-born .mascot-orb { animation: mascot-born 1100ms cubic-bezier(0.34, 1.5, 0.5, 1) both; }
+/* Hatched from the terminal's orb: already full size, so a wobble and his face arriving. */
+/* Hatched: hidden until his head has painted; MascotGuide then fades him in over the gate's orb. */
+.mascot.is-hatched .mascot-stage { opacity: 0; }
+/* Hatching: above the gate (90), so his head paints over its solid orb and the orb leaves unseen beneath him (20 Dec). */
+.mascot.is-hatched.is-centre { z-index: 95; }
+
+/* Phones: rides away with the theme switch when the page scrolls down. */
+@media (max-width: 760px) {
+  html[data-mobile-nav='hidden'] .mascot.is-docked .mascot-grow { translate: 0 -96px; }
+  /* His line goes with him (user, 20 Dec: it was left floating alone). */
+  html[data-mobile-nav='hidden'] .mascot.is-docked .mascot-line { opacity: 0; translate: 0 -96px; pointer-events: none; transition: opacity 200ms ease, translate 280ms cubic-bezier(0.4, 0, 0.2, 1); }
+  .mascot-grow { transition: scale 900ms cubic-bezier(0.34, 1.15, 0.5, 1), translate 280ms cubic-bezier(0.4, 0, 0.2, 1); }
+}
 
 @keyframes mascot-born {
   0% { scale: 0; filter: blur(8px); }
@@ -90,13 +196,18 @@ html[data-theme='dark'] .mascot-line .is-said { color: #f5f5f7; }
   75% { scale: 0.94 1.06; }
   100% { scale: 1; }
 }
-@keyframes mascot-pop {
-  from { opacity: 0; transform: translateY(-6px) scale(0.8); }
-  to { opacity: 1; transform: none; }
+@keyframes mascot-hatch {
+  0% { scale: 1; }
+  35% { scale: 1.1 0.92; }
+  65% { scale: 0.96 1.04; }
+  100% { scale: 1; }
+}
+@keyframes mascot-face-in {
+  from { opacity: 0; translate: 0 6px; }
 }
 @keyframes mascot-line-in {
-  from { opacity: 0; scale: 0.94; }
-  to { opacity: 1; scale: 1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 760px) {
@@ -105,8 +216,140 @@ html[data-theme='dark'] .mascot-line .is-said { color: #f5f5f7; }
 
 @media (prefers-reduced-motion: reduce) {
   .mascot,
-  .mascot-eyes { transition: none; }
+  .mascot-grow { transition: none; }
   .mascot.is-born .mascot-orb,
-  .mascot-line,
-  .mascot-wear { animation: none; }
+  .mascot.is-hatched .mascot-orb,
+  .mascot.is-hatched .mascot-stage,
+  .mascot-line { animation: none; }
+  .mascot-smoke { display: none; }
 }
+
+/* Opened up (user, 20 Dec, after a Dribbble AI voice-chat shot): the page blurs under a pastel frost,
+   he floats big in the middle, his words light up below, and two glass controls sit under them. */
+.mascot-chat {
+  position: fixed;
+  top: calc(max(176px / 2 + 24px, 34vh) + 176px / 2 + 32px);
+  left: 50%;
+  z-index: 64;
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+  width: min(640px, calc(100vw - 32px));
+  translate: -50% 0;
+  animation: mascot-chat-in 600ms 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.mascot-chat-line {
+  min-height: 3lh;
+  margin: 0;
+  color: rgb(22 22 21 / 18%);
+  font: 500 30px/38px var(--font-family);
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+.mascot-chat-line span { transition: color 220ms ease; }
+.mascot-chat-line .is-said { color: #161615; }
+/* The words being said right now: a pink-to-lilac glow, like the shot's "and confident". */
+.mascot-chat-line .is-now {
+  background: linear-gradient(90deg, #e3579f, #9a6bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme='dark'] .mascot-chat-line { color: rgb(245 245 247 / 22%); }
+html[data-theme='dark'] .mascot-chat-line .is-said { color: #f5f5f7; }
+.mascot-chat-actions { display: flex; align-items: center; gap: 12px; }
+.mascot-chat-close {
+  display: inline-grid;
+  place-items: center;
+  height: 52px;
+  border: 0;
+  background: rgb(255 255 255 / 62%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), 0 0 0 1px rgb(0 0 0 / 5%), 0 10px 24px -14px rgb(60 40 120 / 40%);
+  color: #161615;
+  cursor: pointer;
+  transition: scale 200ms cubic-bezier(0.25, 1, 0.5, 1), background-color 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+/* The chromatic button (MetalButton), a size up for the stage. */
+.mascot-chat-cta.metal-button { padding: 14px 24px; font-size: 15px; line-height: 20px; }
+/* Close sits top-right, where it usually is (user, 20 Dec); above the gift card too. */
+.mascot-chat-close { position: fixed; top: 20px; right: 20px; z-index: 67; width: 44px; height: 44px; border-radius: 50%; animation: gift-fade 400ms 300ms ease both; }
+.mascot-chat-close[hidden] { display: none; }
+/* The gift: a glass pill (secondary), its icon in the pink-to-lilac of his words. */
+.mascot-chat-actions > * { white-space: nowrap; flex: none; }
+/* Gift-wrapped (user, 20 Dec): no icon; a ribbon of his pink-lilac-blue runs round the glass pill. */
+.mascot-gift {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(rgb(255 255 255 / 70%), rgb(255 255 255 / 70%)) padding-box,
+    linear-gradient(115deg, #ff9fc9, #ad97ff 50%, #86c9ff) border-box;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), 0 0 0 1px rgb(0 0 0 / 5%), 0 10px 24px -14px rgb(60 40 120 / 40%);
+  color: #161615;
+  font: 500 15px/20px var(--font-family);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+@media (hover: hover) { .mascot-gift:hover { scale: 1.03; } }
+.mascot-gift:active { scale: 0.97; }
+.mascot-gift:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+html[data-theme='dark'] .mascot-gift { background: linear-gradient(rgb(40 40 46 / 80%), rgb(40 40 46 / 80%)) padding-box, linear-gradient(115deg, #ff9fc9, #ad97ff 50%, #86c9ff) border-box; color: #f5f5f7; }
+@media (hover: hover) { .mascot-chat-close:hover { scale: 1.04; } }
+.mascot-chat-close:active { scale: 0.96; }
+.mascot-chat-close { -webkit-tap-highlight-color: transparent; }
+.mascot-chat-close:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+html[data-theme='dark'] .mascot-chat-close { background: rgb(40 40 46 / 70%); color: #f5f5f7; }
+@media (max-width: 639px) {
+  .mascot-chat { gap: 24px; }
+  .mascot-chat-line { font-size: 17px; line-height: 25px; }
+}
+@keyframes mascot-chat-in { from { opacity: 0; translate: -50% 16px; filter: blur(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mascot-chat { animation: none; }
+}
+
+
+/* The gift card takes the stage: he and his words step back. */
+.mascot-chat,
+.mascot .mascot-grow { transition: opacity 400ms ease, scale 1000ms cubic-bezier(0.45, 0, 0.2, 1), translate 280ms cubic-bezier(0.4, 0, 0.2, 1); } /* keeps the scroll slide (it vanished, 20 Dec) */
+.mascot-chat.is-gifting,
+.mascot.is-gifting .mascot-grow { opacity: 0; pointer-events: none; }
+
+/* The pixel dissolve (quake.ts), over the board, under him. */
+.mascot-pixels { position: fixed; inset: 0; z-index: 64; width: 100vw; height: 100vh; pointer-events: none; }
+
+/* Temper: centre stage over a light frost (veil.is-temper), above the pixel wave. */
+.mascot.is-temper { z-index: 65; }
+.mascot.is-temper.is-centre .mascot-grow { scale: calc(var(--mascot-grow) * 1.3); }
+/* The Easter egg badge, above his chat line. */
+/* Found the egg: a toast that slides down from the top, holds, and slides away (3.4 s, removed after). */
+.mascot-toast {
+  position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; z-index: 70;
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px 10px 12px; border-radius: 999px;
+  font: 500 14px/20px var(--font-family); color: #b4234a; white-space: nowrap;
+  background: linear-gradient(135deg, rgb(255 236 242 / 92%), rgb(244 234 255 / 92%));
+  -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgb(225 29 72 / 14%), 0 12px 32px -14px rgb(225 29 72 / 50%);
+  translate: -50% 0;
+  animation: mascot-toast 3400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mascot-toast .mascot-egg { width: 11px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(160deg, #ff8fab, #e11d48); }
+html[data-theme='dark'] .mascot-toast { color: #ffb3c6; background: linear-gradient(135deg, rgb(90 30 50 / 82%), rgb(60 40 100 / 82%)); }
+@keyframes mascot-toast {
+  0% { opacity: 0; transform: translateY(-140%); }
+  14% { opacity: 1; transform: translateY(0); }
+  84% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-140%); }
+}
+@media (prefers-reduced-motion: reduce) { .mascot-toast { animation: mascot-toast-fade 3400ms linear both; } }
+@keyframes mascot-toast-fade { 0%, 100% { opacity: 0; } 8%, 90% { opacity: 1; } }
+

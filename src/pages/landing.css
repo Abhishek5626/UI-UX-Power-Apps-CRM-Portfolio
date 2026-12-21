@@ -1291,15 +1291,13 @@ html[data-theme="dark"] .project-card-surface.is-spacious > .project-card-text-w
 
 /* Lit tokens (a few always, and any the wave front is passing) override the syntax colour. */
 .project-card-text-wall i {
-  transition: color 0.35s ease, text-shadow 0.35s ease;
+  transition: color 0.35s ease; /* no text-shadow transition, one shadow: re-blurring glyph glows each frame cost ~25 fps at rest (21 Dec) */
 }
 
 .project-card-text-wall .is-glow,
 .project-card-text-wall .is-wave {
   color: var(--tw-glow);
-  text-shadow:
-    0 0 6px var(--tw-glow-shadow),
-    0 0 14px var(--tw-glow-shadow);
+  text-shadow: 0 0 8px var(--tw-glow-shadow);
 }
 
 .project-card-text-wall-layer {

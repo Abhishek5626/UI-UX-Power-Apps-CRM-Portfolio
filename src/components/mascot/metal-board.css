@@ -1,0 +1,82 @@
+/* The ten-take marking board (MetalBoard.tsx). Staging only. */
+.metal-board {
+  min-height: 100vh;
+  padding: 48px 24px 64px;
+  background: var(--theme-page);
+  color: var(--theme-text);
+  font-family: var(--font-family);
+}
+.metal-board header { max-width: 1240px; margin: 0 auto 32px; }
+.metal-board h1 { margin: 0 0 8px; font: 500 32px/40px var(--font-family); letter-spacing: -0.02em; }
+.metal-board header p { margin: 0; color: var(--theme-text-muted, #74746f); font-size: 15px; line-height: 22px; }
+.metal-board .metal-board-picks { margin-top: 12px; color: var(--theme-text); font-weight: 500; }
+
+.metal-board-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.take { margin: 0; padding: 12px 12px 16px; border-radius: 24px; background: var(--theme-surface, #fff); box-shadow: 0 0 0 1px rgb(0 0 0 / 5%); }
+.take.is-picked { box-shadow: 0 0 0 2px #2fb47a; }
+
+.take-stage { position: relative; aspect-ratio: 1; }
+.take-metal { position: absolute; inset: 0; }
+.take-term {
+  position: absolute;
+  inset: 11.2% 11.7% 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.take-text { color: #fff; mix-blend-mode: difference; font: 500 11px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.take-text p { margin: 0 0 4px; }
+.take-text .is-dim { opacity: 0.6; }
+.take-text .is-faint { opacity: 0.5; }
+.take-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 12.8px;
+  background: rgb(255 255 255 / 80%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #8a8a85;
+  font: 400 13px/19.5px var(--font-family);
+}
+.take-hint kbd { padding: 4px 8px; border-radius: 6px; background: #efefeb; color: #161615; font: 400 13px/19.5px ui-monospace, 'SF Mono', Menlo, monospace; }
+
+.take figcaption { display: flex; align-items: center; gap: 12px; padding: 12px 4px 0; }
+.take-id { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--theme-surface-raised, #f5f5f7); font: 500 15px/1 var(--font-family); }
+.take-name { display: flex; flex: 1; flex-direction: column; font: 500 15px/20px var(--font-family); }
+.take-name small { color: var(--theme-text-muted, #74746f); font: 400 13px/18px var(--font-family); }
+.take-pick {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--theme-surface-raised, #f5f5f7);
+  color: var(--theme-text);
+  font: 500 13px/1 var(--font-family);
+  cursor: pointer;
+}
+.take-pick[aria-pressed='true'] { background: #2fb47a; color: #fff; }
+.take-hint,
+.take-hint .metal-button { white-space: nowrap; }
+.metal-board-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+
+/* The gradient-skin board (MascotBoard.tsx): a live head on a soft stage. */
+.take-head {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: radial-gradient(80% 80% at 50% 40%, #ffffff, #f1f1f4);
+  cursor: pointer;
+}
+.take-head-canvas { position: absolute; inset: 0; }

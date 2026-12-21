@@ -32,3 +32,8 @@ scripts/card-loops/clouds/
 scripts/card-loops/frames/
 scripts/card-loops/out/
 scripts/card-loops/.chrome/
+
+# Blender: keep the scripts, never the renders and caches (GBs)
+blender/**
+!blender/**/
+!blender/**/*.py

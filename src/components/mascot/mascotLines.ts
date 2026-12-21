@@ -5,7 +5,9 @@
  */
 export const MASCOT_NAME = 'Glint'
 
-export const introLine = `Oh, hello. I'm ${MASCOT_NAME}. I live in this portfolio and give the tours. Drag the board, I'll follow.`
+/** Hatched: a quick hello centre stage (like Buddy's "Oh! Hi!"), then the rest once he's in his seat. */
+export const helloLine = `Oh! Hi! I'm ${MASCOT_NAME}.`
+export const introLine = "I give the tours here. Drag the board, I'll follow."
 
 /** Matched against the focused card's classes, first match wins. */
 export const cardLines: readonly [selector: string, line: string][] = [
@@ -30,10 +32,27 @@ export const projectLines = [
   'Open it, I’ll wait here. Looking shiny.',
 ] as const
 
-/** Tap him: he spins into the next outfit and says why. */
-export const outfitLines = [
-  'Back to just me. Liquid, and proud of it.',
-  'Shades on. Too much shine otherwise.',
-  'Headphones. I’m listening. To nothing. I have no ears.',
-  'Party hat. Every shipped project is a party.',
-] as const
+/** Tap him: one full turn into the next outfit (Buddy's order), then a line about it. Drafts for the user's OK. */
+export const OUTFITS = ['dapper', 'artist', 'cool', 'build', 'royal', 'cosy', 'wizard', 'party', 'none'] as const
+export const outfitLines: Record<(typeof OUTFITS)[number], string> = {
+  dapper: 'Top hat and bow tie. This portfolio has a dress code.',
+  artist: 'A beret. Very designer. Very French. Very me.',
+  cool: 'Shades and headphones. Focus mode, on.',
+  build: 'Hard hat on. He builds it in code, I supervise.',
+  royal: 'A crown. Ruler of this tiny corner.',
+  cosy: 'Beanie season. Soft hat, soft me.',
+  wizard: 'Wizard hat. Figma to code, like magic. Almost.',
+  party: 'Party hat! Every shipped project gets one.',
+  none: 'Back to just me. Soft, round, and proud of it.',
+}
+
+/** Temper (user, 20 Dec): quick taps annoy him, more make him angry, keep going and he opens up. Drafts. */
+export const annoyedLines = ['Easy. I am right here.', 'That is a lot of tapping.', 'Are you testing me?']
+export const angryLines = ['Okay. Now I am getting hot.', 'One more and I am coming over there.']
+export const crackLines = ['Still going? Something is about to crack.', 'I am cracking. Literally.']
+export const furyLine = 'THAT. IS. IT. I am boiling over here!'
+export const dareLine = 'Psst. Tap me fast. I dare you.'
+export const eggLine = `You found it! You found my Easter egg! Look, I cracked. I'm ${MASCOT_NAME}, Abhishek's AI guide. Right now he's looking for his next UI/UX role. Got one in mind? Tell him on LinkedIn, he reads every message.`
+export const chatLine = `Fine, you have my full attention. I'm ${MASCOT_NAME}, Abhishek's AI guide. Right now he's looking for his next UI/UX role. Got one in mind? Tell him on LinkedIn, he reads every message.`
+export const goodbyeLine = 'Thanks for hearing me out.'
+export const LINKEDIN = 'https://www.linkedin.com/in/abhishekkkashidd/'

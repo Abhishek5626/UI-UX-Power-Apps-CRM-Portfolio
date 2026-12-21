@@ -12,7 +12,7 @@ import {
 } from 'react'
 import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { pageLoaderDone, startPageLoader } from '../pageLoader.ts'
+import { gatePassed, gateWanted } from '../components/mascot/entryGate.ts'
 import { AboutMeCard } from '../components/AboutMeCard.tsx'
 import { DesignStrategyCard } from '../components/DesignStrategyCard.tsx'
 import { ShippedBadge } from '../components/ShippedBadge.tsx'
@@ -1849,12 +1849,15 @@ function useCardEntrance(
       root.classList.add('is-entrance-pending')
       stage?.classList.add('is-entrance-pending')
 
+      // Read every card's box before starting any animation: measuring after each animate() forced a full style
+      // pass per card, and froze the page for most of a second as the intro handed over.
+      const rects = tiles.map((el) => el.getBoundingClientRect())
+      for (const el of tiles) el.getAnimations().forEach((anim) => anim.cancel())
       const animations: Animation[] = tiles.map((el, index) => {
-        const rect = el.getBoundingClientRect()
+        const rect = rects[index]!
         let [ox, oy] = entranceOffset(rect, cx, cy, factor, maxTravel, minTravel)
         // Phones: the main column sits dead centre, so it would only rise and fall. Its cards come in from alternating sides, like desktop.
         if (narrow && Math.abs(rect.left + rect.width / 2 - cx) < rect.width / 4) ox = (index % 2 ? 1 : -1) * viewW * 0.6
-        el.getAnimations().forEach((anim) => anim.cancel())
         return el.animate(
           [
             { transform: `translate3d(${ox}px, ${oy}px, 0)`, opacity: 0 },
@@ -1899,11 +1902,10 @@ function useCardEntrance(
       }
     }
 
-    // The loader goes first; the cards start swooping only once it has gone.
-    startPageLoader(root)
+    // The entry terminal is the loading screen; the cards start swooping once it lets the page through.
     let stopEntrance: (() => void) | undefined
     let disposed = false
-    void pageLoaderDone.then(() => {
+    void gatePassed.then(() => {
       if (!disposed) stopEntrance = runEntrance()
     })
     return () => {
@@ -2145,6 +2147,8 @@ function CornerThemeToggle() {
 
 /** The site's guide: loaded only once the cards have landed. */
 const MascotGuide = lazy(() => import('../components/mascot/MascotGuide.tsx'))
+/** The terminal intro, once per tab on the home page; he hatches from it. */
+const EntryGate = lazy(() => import('../components/mascot/EntryGate.tsx'))
 
 export function LandingPage() {
   const pageRef = useRef<HTMLDivElement>(null)
@@ -2167,6 +2171,11 @@ export function LandingPage() {
   const markEntranceDone = useCallback(() => setEntranceDone(true), [])
   useCardEntrance(pageRef, markEntranceDone)
   const isMobile = useMobileLayout()
+  // The intro's steps: the page shows through (cards swoop), then he hatches from its metal, then it's gone.
+  const [gate, setGate] = useState<'open' | 'reveal' | 'hatch' | 'done' | 'none'>(() => (gateWanted ? 'open' : 'none'))
+  const revealGate = useCallback(() => setGate('reveal'), [])
+  const hatchGate = useCallback(() => setGate('hatch'), [])
+  const closeGate = useCallback(() => setGate('done'), [])
   const [howIWorkOpener, setHowIWorkOpener] = useState<HTMLElement | null>(null)
   const [allProjectsOpener, setAllProjectsOpener] = useState<HTMLElement | null>(null)
   // The sheets bring their own theme toggle and close, so the page's floating ones step aside.
@@ -2420,9 +2429,15 @@ export function LandingPage() {
       {!drawerPresent ? <ProgressiveBlur mode="fixed" /> : null}
       {!drawerPresent && !sheetOpen ? <CornerThemeToggle /> : null}
       {!drawerPresent && !sheetOpen ? <VisitorCounter /> : null}
-      {entranceDone && !drawerPresent && !sheetOpen ? (
+      {/* Kept mounted once shown (hidden after): unmounting their WebGL canvases froze the page for ~1 s. */}
+      {gate !== 'none' ? (
         <Suspense fallback={null}>
-          <MascotGuide />
+          <EntryGate onReveal={revealGate} onHatch={hatchGate} onDone={closeGate} gone={gate === 'done'} />
+        </Suspense>
+      ) : null}
+      {(gate === 'none' ? entranceDone : gate === 'hatch' || gate === 'done') ? (
+        <Suspense fallback={null}>
+          <MascotGuide fromGate={gate !== 'none'} hidden={drawerPresent || sheetOpen} />
         </Suspense>
       ) : null}
       {allProjectsOpener ? (

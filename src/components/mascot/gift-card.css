@@ -1,0 +1,315 @@
+/* The golden ticket (GiftCard.tsx). Every moving thing animates transform or opacity only, so it holds 60 fps. */
+.gift {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px 16px;
+  color: #f7ecd2;
+  animation: gift-fade 600ms ease both;
+}
+.gift[hidden] { display: none; }
+
+/* A dark stage so the gold glows: slow light rays turning behind it, a warm bloom and a violet underglow. */
+.gift-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(70% 60% at 50% 45%, #2a1d10 0%, #120d0a 55%, #08070a 100%);
+  pointer-events: none;
+}
+.gift-rays {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 160vmax;
+  height: 160vmax;
+  margin: -80vmax 0 0 -80vmax;
+  background: repeating-conic-gradient(from 0deg, rgb(255 214 140 / 0%) 0deg 7deg, rgb(255 222 160 / 16%) 9deg, rgb(255 214 140 / 0%) 12deg 19deg, rgb(200 170 255 / 10%) 21deg, rgb(255 214 140 / 0%) 24deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, #000 8%, rgb(0 0 0 / 40%) 30%, transparent 62%);
+  mask: radial-gradient(closest-side, #000 8%, rgb(0 0 0 / 40%) 30%, transparent 62%);
+  animation: gift-turn 120s linear infinite;
+}
+.gift-bloom {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34vmin 30vmin at 50% 44%, rgb(255 200 110 / 34%), transparent 70%),
+    radial-gradient(40vmin 18vmin at 50% 72%, rgb(150 110 255 / 22%), transparent 70%);
+}
+
+.gift-stage { position: relative; perspective: 1100px; padding: 12px; }
+.gift-fly { position: relative; animation: gift-in 1500ms cubic-bezier(0.16, 1, 0.3, 1) both; transform-style: preserve-3d; }
+/* The ticket (21 Dec): a polished gold slab rendered in Blender (blender/ticket/premium.py, post.py), three stills:
+   front, back and its glow. Tilt and turn are CSS transforms; nothing here repaints while it moves. */
+.gift-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --sx: 0%;
+  position: relative;
+  display: block;
+  width: min(300px, 72vw, calc((100dvh - 230px) * 0.7046));
+  aspect-ratio: 885 / 1256; /* the render's card box (site.json) */
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.gift-card:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 8px; border-radius: 12px; }
+/* Its glow: warm at the edge, pink-violet outside (baked from the render), breathing a little. */
+.gift-glow {
+  position: absolute;
+  /* site.json glow_inset_pct: an img doesn't stretch between insets, so its box is set outright */
+  left: -75.14%;
+  top: -49.04%;
+  width: 248.59%;
+  height: 201.43%;
+  max-width: none;
+  pointer-events: none;
+  animation: gift-breathe 3.2s 1.5s ease-in-out infinite alternate;
+}
+.gift-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 900ms cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+.gift-card.is-flipped .gift-inner { transform: rotateY(180deg); }
+.gift-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.gift-face > img { display: block; width: 100%; height: 100%; }
+.gift-back { transform: rotateY(180deg); }
+/* The visitor number, stamped in ink on the stub's blank line; matrix3d (GiftCard.tsx) lays it on the tilted card. */
+.gift-stamp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 27px;
+  transform-origin: 0 0;
+  color: rgb(34 18 6 / 88%);
+  font: 600 13px/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* Light across the polish, in the card's own shape: once as it lands, then following the pointer. */
+.gift-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: var(--shape) center / 100% 100% no-repeat; /* the front render, set in GiftCard.tsx */
+  mask: var(--shape) center / 100% 100% no-repeat;
+}
+.gift-sheen::before {
+  content: '';
+  position: absolute;
+  inset: -10% -80%;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 250 225 / 30%) 48%, rgb(255 255 245 / 50%) 50%, rgb(255 250 225 / 30%) 52%, transparent 60%);
+  transform: translateX(var(--sx));
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gift-shine {
+  position: absolute;
+  inset: -10% -80%;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 240 / 80%) 50%, transparent 58%);
+  translate: -100% 0;
+  animation: gift-shine 1200ms 1150ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.gift-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Gold confetti, like the medal pin's video: a shower of tiny flakes from the top edge as the ticket lands,
+   fluttering down across the whole screen, gone in about 4 s. Once per opening. */
+.gift-confetti { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.gift-confetti i {
+  position: absolute;
+  top: -16px;
+  left: var(--l);
+  opacity: 0;
+  animation: gift-fall var(--t) var(--d) cubic-bezier(0.33, 0.12, 0.6, 1) both;
+}
+.gift-confetti b {
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 1px;
+  background: var(--g);
+  animation: gift-flutter var(--ft) var(--d) ease-in-out infinite alternate both;
+}
+
+.gift-hint { position: relative; margin: 0; color: rgb(247 236 210 / 55%); font: 400 13px/16px var(--font-family); }
+/* Claim (the metal button) and Keep exploring side by side on every width, one line each. */
+.gift-actions { position: relative; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 12px; animation: gift-up 600ms 1000ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.gift-actions > * { flex: none; white-space: nowrap; }
+.gift-cta.metal-button { padding: 14px 24px; font-size: 15px; line-height: 20px; }
+/* Keep exploring: the chat's "Your gift" pill (.mascot-gift in mascot-guide.css), copied: a ribbon round frosted glass. */
+.gift-keep {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(rgb(255 255 255 / 70%), rgb(255 255 255 / 70%)) padding-box,
+    linear-gradient(115deg, #ff9fc9, #ad97ff 50%, #86c9ff) border-box;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), 0 0 0 1px rgb(0 0 0 / 5%), 0 10px 24px -14px rgb(60 40 120 / 40%);
+  color: #161615;
+  font: 500 15px/20px var(--font-family);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+@media (hover: hover) { .gift-keep:hover { scale: 1.03; } }
+.gift-keep:active { scale: 0.97; }
+.gift-keep:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+html[data-theme='dark'] .gift-keep { background: linear-gradient(rgb(40 40 46 / 80%), rgb(40 40 46 / 80%)) padding-box, linear-gradient(115deg, #ff9fc9, #ad97ff 50%, #86c9ff) border-box; color: #f5f5f7; }
+.gift-later {
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 0 0 1px rgb(255 255 255 / 8%);
+  color: #f7ecd2;
+  font: 500 15px/20px var(--font-family);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gift-later:focus-visible,
+.gift-claim-back:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 3px; }
+
+/* Claim: one field, the whole screen, nothing else. */
+.gift-claim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(10 8 8 / 82%);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  animation: gift-fade 400ms ease both;
+}
+.gift-claim-form,
+.gift-claim-done { display: grid; justify-items: start; gap: 12px; width: min(560px, 100%); animation: gift-up 500ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.gift-claim-glint { position: relative; display: block; width: 64px; height: 64px; margin: 0 0 8px -6px; }
+.gift-claim-glint canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gift-field .metal-button.gift-send { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 14px 20px; font-size: 15px; line-height: 20px; color: #161615; } /* as "Claim your ticket" */
+html[data-theme='dark'] .gift-field .metal-button.gift-send { color: #f5f5f7; }
+.gift-field .metal-button.gift-send:disabled { opacity: 0.6; cursor: progress; }
+.gift-claim-big { margin: 0; color: #fff7e2; font: 600 32px/40px var(--font-family); letter-spacing: -0.02em; }
+.gift-claim-small { margin: 0 0 20px; color: rgb(247 236 210 / 62%); font: 400 15px/22px var(--font-family); }
+.gift-field { display: flex; align-items: center; gap: 12px; width: 100%; padding-bottom: 12px; border-bottom: 1.5px solid rgb(255 226 160 / 45%); transition: border-color 200ms ease; }
+.gift-field:focus-within { border-color: #ffd98a; }
+.gift-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: #fff7e2;
+  font: 500 24px/32px var(--font-family);
+  letter-spacing: -0.01em;
+  caret-color: #ffd98a;
+}
+.gift-field input::placeholder { color: rgb(247 236 210 / 28%); }
+.gift-field button:not(.metal-button) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #fff0bd, #e0ab45 50%, #b57d22);
+  color: #3e2706;
+  cursor: pointer;
+  transition: scale 200ms cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+.gift-field button:hover { scale: 1.05; }
+.gift-field button:active { scale: 0.95; }
+.gift-field button:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 3px; }
+.gift-field button:disabled { opacity: 0.6; cursor: progress; }
+.gift-claim-error { margin: 4px 0 0; color: #ffb3a8; font: 400 14px/20px var(--font-family); }
+.gift-claim-error a { color: inherit; }
+.gift-claim-back { margin-top: 16px; padding: 4px 0; border: 0; background: none; color: rgb(247 236 210 / 62%); font: 500 14px/20px var(--font-family); cursor: pointer; }
+.gift-claim-done .gift-claim-small { margin-bottom: 12px; }
+
+@keyframes gift-fade { from { opacity: 0; } }
+@keyframes gift-turn { to { rotate: 360deg; } }
+@keyframes gift-in {
+  0% { opacity: 0; transform: translateY(46vh) rotateX(24deg) rotateY(-540deg) scale(0.55); }
+  30% { opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes gift-shine { to { translate: 100% 0; } }
+@keyframes gift-up { from { opacity: 0; translate: 0 12px; } }
+@keyframes gift-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx), 104vh, 0); }
+}
+@keyframes gift-flutter {
+  from { transform: translateX(calc(var(--sw) * -1)) rotate(var(--r0)) rotateX(0deg); }
+  to { transform: translateX(var(--sw)) rotate(calc(var(--r0) + 140deg)) rotateX(320deg); }
+}
+@keyframes gift-breathe { to { opacity: 0.78; transform: scale(0.97); } }
+
+@media (max-width: 639px) {
+  .gift { gap: 16px; }
+  .gift-actions { gap: 10px; }
+  .gift-cta.metal-button { padding: 14px 18px; }
+  .gift-keep { padding: 0 18px; }
+  .gift-claim-big { font-size: 24px; line-height: 30px; }
+  .gift-field input { font-size: 20px; line-height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift, .gift-fly, .gift-shine, .gift-glow, .gift-actions, .gift-rays, .gift-claim, .gift-claim-form, .gift-claim-done { animation: none; }
+  .gift-confetti { display: none; }
+  .gift-card, .gift-inner { transition: none; }
+}
+
+/* 20 Dec rework (user: "the background effect is very cheap", "why black in white mode?"): no rays; the page
+   frosts behind the ticket in its own theme, and the ticket throws a warm glow, like the Adidas pin's. */
+.gift-sky {
+  background: rgb(248 246 242 / 72%);
+  -webkit-backdrop-filter: blur(28px) saturate(1.15);
+  backdrop-filter: blur(28px) saturate(1.15);
+}
+html:not([data-theme='dark']) .gift { color: #2b2014; }
+html:not([data-theme='dark']) .gift-hint { color: rgb(43 32 20 / 55%); }
+html:not([data-theme='dark']) .gift-later { background: rgb(255 255 255 / 70%); color: #2b2014; box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), 0 0 0 1px rgb(43 32 20 / 10%), 0 6px 18px -10px rgb(43 32 20 / 30%); }
+html:not([data-theme='dark']) .gift-claim { background: rgb(250 248 244 / 86%); }
+html:not([data-theme='dark']) .gift-claim-big,
+html:not([data-theme='dark']) .gift-field input { color: #1f170d; }
+html:not([data-theme='dark']) .gift-claim-small,
+html:not([data-theme='dark']) .gift-claim-back { color: rgb(43 32 20 / 62%); }
+html:not([data-theme='dark']) .gift-field { border-bottom-color: rgb(160 112 30 / 45%); }
+html:not([data-theme='dark']) .gift-field input::placeholder { color: rgb(43 32 20 / 30%); }
+html:not([data-theme='dark']) .gift-claim-error { color: #b4232f; }
+html:not([data-theme='dark']) .gift-later:focus-visible,
+html:not([data-theme='dark']) .gift-claim-back:focus-visible { outline-color: #b47a1c; }
+html[data-theme='dark'] .gift-sky { background: rgb(8 7 8 / 88%); }

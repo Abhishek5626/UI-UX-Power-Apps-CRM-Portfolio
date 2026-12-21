@@ -16,20 +16,20 @@
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
 
-        // Every full load of the landing page; a case study or design-system link goes straight in.
         // A case study deep link: the home page under it is never seen, so it skips layout until the drawer closes.
         if (/^#\/?case-study/.test(location.hash)) document.documentElement.dataset.deep = "on";
-        if (!/^#\/?(case-study|design-system)/.test(location.hash)) {
-          var root = document.documentElement;
-          root.dataset.loader = "on";
-          // The app never booted (a failed script): don't leave the screen up.
-          setTimeout(function () {
-            if (root.dataset.loader === "on") delete root.dataset.loader;
-          }, 10000);
+        // The terminal intro is coming (entryGate.ts decides the same way): keep the page out of sight from the first
+        // paint, or the header and nav flash before the intro has loaded.
+        else if (!/metal-board|mascot-board/.test(location.search)) {
+          var seen = false;
+          try { seen = sessionStorage.getItem("entry-gate") === "seen" && !/[?&]intro/.test(location.search); } catch (error) {}
+          if (!seen) document.documentElement.dataset.gate = "open";
         }
       })();
     </script>
     <style>
+      html[data-gate="open"] #root { visibility: hidden; }
+      html[data-gate="open"] .entry-gate { visibility: visible; }
       html,
       body {
         background: #f0f0f0;
@@ -45,117 +45,6 @@
         font-weight: 400;
         font-style: normal;
         font-display: swap;
-      }
-
-      #page-loader {
-        --page-loader-bg: #f0f0f0;
-        --page-loader-ink: #121212;
-        --page-loader-pad: clamp(16px, 2.8vw, 40px);
-        --page-loader-ease: cubic-bezier(0.76, 0, 0.24, 1);
-        display: none;
-        position: fixed;
-        z-index: 1000;
-        inset: 0;
-        overflow: hidden;
-        background: var(--page-loader-bg);
-        color: var(--page-loader-ink);
-        font-family: "Aeonik Pro", Inter, sans-serif;
-        font-weight: 400;
-        /* Nothing here is interactive, so input and focus reach the page. */
-        pointer-events: none;
-        transition: transform 800ms var(--page-loader-ease);
-      }
-
-      html[data-theme="dark"] #page-loader {
-        --page-loader-bg: #000000;
-        --page-loader-ink: #ffffff;
-      }
-
-      /* The loader covers the page, so it skips painting it (phones spent seconds on unseen frames). */
-      html[data-loader="running"] #root {
-        visibility: hidden;
-      }
-
-      html[data-loader] #page-loader {
-        display: block;
-      }
-
-      .page-loader-text {
-        margin: 0;
-        padding: var(--page-loader-pad);
-        font-size: clamp(32px, 6.6vw, 100px);
-        line-height: 0.92;
-        text-transform: uppercase;
-        transition: opacity 300ms ease;
-      }
-
-      .page-loader-text span {
-        display: inline;
-      }
-
-      .page-loader-percent {
-        position: absolute;
-        bottom: var(--page-loader-pad);
-        left: var(--page-loader-pad);
-        font-size: clamp(56px, 7.6vw, 110px);
-        font-variant-numeric: tabular-nums;
-        letter-spacing: -0.04em;
-        line-height: 1.1;
-        transform: translateX(
-          calc(
-            var(--page-loader-progress, 0) *
-              (100vw - 100% - 2 * var(--page-loader-pad))
-          )
-        );
-        transition: opacity 300ms ease;
-      }
-
-      .page-loader-panel {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--page-loader-ink);
-        color: var(--page-loader-bg);
-        font-size: clamp(32px, 5vw, 72px);
-        letter-spacing: -0.03em;
-        transform: translateY(100%);
-        transition: transform 500ms var(--page-loader-ease) 300ms;
-      }
-
-      #page-loader.is-exit .page-loader-text,
-      #page-loader.is-exit .page-loader-percent {
-        opacity: 0;
-      }
-
-      #page-loader.is-exit .page-loader-panel {
-        transform: none;
-      }
-
-      #page-loader.is-leaving {
-        transform: translateY(-100%);
-      }
-
-      @media (min-width: 761px) {
-        .page-loader-text span {
-          display: block;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        #page-loader {
-          transition: opacity 200ms linear;
-        }
-
-        .page-loader-percent {
-          transform: none;
-        }
-
-        #page-loader.is-leaving {
-          opacity: 0;
-          transform: none;
-        }
       }
     </style>
     <link
@@ -186,15 +75,6 @@
     <title>Abhishek Kashid</title>
   </head>
   <body>
-    <div id="page-loader" aria-hidden="true">
-      <p class="page-loader-text">
-        <span>I build diverse software,</span>
-        <span>spanning wearables</span>
-        <span>and mobile applications</span>
-      </p>
-      <div class="page-loader-percent">0%</div>
-      <div class="page-loader-panel">Abhishek Kashid</div>
-    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
