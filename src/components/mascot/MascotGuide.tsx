@@ -3,6 +3,7 @@ import { LINKEDIN, MASCOT_NAME, OUTFITS, angryLines, annoyedLines, chatLine, egg
 import { SKIN } from './chrome.ts'
 import { MetalButton } from './MetalButton.tsx'
 import { GiftCard } from './GiftCard.tsx'
+import { freezeFilms } from './films.ts'
 import { quake } from './quake.ts'
 import type { Head } from './buddyHead.ts'
 import './veil.css'
@@ -58,6 +59,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
   const [toast, setToast] = useState(false) // found the Easter egg: a toast slides in from the top, then leaves
   // Pestered past his temper, he storms to centre stage (only then does the page frost); taps there crack the egg.
   const [storm, setStorm] = useState(false)
+  const [spinning, setSpinning] = useState(false)
   const seat = chat ? chatSeat() : centre || storm ? centreSeat() : dockSeat()
   const [line, setLine] = useState('')
   const [shown, setShown] = useState(0)
@@ -262,6 +264,8 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       if (now < spinUntil.current) return head.poke()
       const next = OUTFITS[((OUTFITS as readonly string[]).indexOf(head.outfit) + 1) % OUTFITS.length]
       spinUntil.current = now + head.spin(next)
+      setSpinning(true)
+      window.setTimeout(() => setSpinning(false), spinUntil.current - now)
       return
     }
     const t = temper.current
@@ -336,6 +340,8 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     const next = OUTFITS[((OUTFITS as readonly string[]).indexOf(head.outfit) + 1) % OUTFITS.length]
     const ms = head.spin(next)
     spinUntil.current = now + ms
+    setSpinning(true)
+    window.setTimeout(() => setSpinning(false), ms)
     t.slow++
     window.setTimeout(() => say(t.slow === 3 ? dareLine : outfitLines[next]), ms * 0.55)
   }
@@ -357,6 +363,9 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
   }, [centre, chat, storm])
 
   useEffect(() => headRef.current?.pause(hidden), [hidden])
+  // While he moves or talks, the card films hold still (see films.ts): they cost him half his frames.
+  const busy = !hidden && (spinning || !!line || fume > 0 || storm || centre || chat || gift)
+  useEffect(() => (busy ? freezeFilms() : undefined), [busy])
   // Re-seat once the study's drawer has finished sliding in, and again as it starts to leave (home, not its header).
   useEffect(() => {
     const reseat = () => setViewport((n) => n + 1)
