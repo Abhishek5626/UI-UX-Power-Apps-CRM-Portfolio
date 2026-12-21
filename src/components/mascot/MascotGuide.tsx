@@ -27,14 +27,20 @@ const HOLD_MS = 600 // press and hold: straight to the chat
 
 type Seat = { x: number; y: number }
 /** Beside the theme switch (76 wide, 16 from the corner), centred on its 40px height. */
-const dockSeat = (): Seat => ({ x: innerWidth - 16 - 76 - 10 - DOCK, y: 16 + 20 - DOCK / 2 })
+const dockSeat = (): Seat => {
+  // In a case study he sits left of the study's own theme switch (user, 21 Dec: he stays on case-study screens).
+  const t = document.querySelector('.project-drawer:not(.is-exiting) .theme-toggle')?.getBoundingClientRect()
+  if (t?.width) return { x: t.left - 10 - DOCK, y: t.top + t.height / 2 - DOCK / 2 }
+  return { x: innerWidth - 16 - 76 - 10 - DOCK, y: 16 + 20 - DOCK / 2 }
+}
 const centreSeat = (): Seat => ({ x: innerWidth / 2 - DOCK / 2, y: innerHeight / 2 - DOCK / 2 })
 /** Opened up: centre, lifted so his words and buttons fit below. */
 const chatSeat = (): Seat => ({ x: innerWidth / 2 - DOCK / 2, y: Math.max(CHAT / 2 + 24, innerHeight * 0.34) - DOCK / 2 })
 
-/** `hidden`: a case-study drawer or sheet is open; he's paused and out of sight, not unmounted (see buddyHead pause). */
+/** `hidden`: a sheet is open; he's paused and out of sight, not unmounted (see buddyHead pause).
+ *  `study`: a case study is open; he hops to its header. */
 /** Smoke wisps: fixed spreads of size, drift, swirl and timing, so the cloud looks natural, not in step. */
-export default function MascotGuide({ fromGate = false, hidden = false }: { fromGate?: boolean; hidden?: boolean }) {
+export default function MascotGuide({ fromGate = false, hidden = false, study = false }: { fromGate?: boolean; hidden?: boolean; study?: boolean }) {
   const [birth] = useState(() => !born)
   const [centre, setCentre] = useState(() => birth && fromGate)
   const [, setViewport] = useState(0)
@@ -351,6 +357,20 @@ export default function MascotGuide({ fromGate = false, hidden = false }: { from
   }, [centre, chat, storm])
 
   useEffect(() => headRef.current?.pause(hidden), [hidden])
+  // Re-seat once the study's drawer has finished sliding in, and again as it starts to leave (home, not its header).
+  useEffect(() => {
+    const reseat = () => setViewport((n) => n + 1)
+    const drawer = study ? document.querySelector('.project-drawer') : null
+    if (!drawer) return reseat()
+    let live = true
+    void Promise.allSettled(drawer.getAnimations().map((a) => a.finished)).then(() => live && reseat())
+    const watch = new MutationObserver(reseat)
+    watch.observe(drawer, { attributes: true, attributeFilter: ['class'] })
+    return () => {
+      live = false
+      watch.disconnect()
+    }
+  }, [study])
 
   // Opened up: Esc closes, the page under the veil stays put.
   useEffect(() => {

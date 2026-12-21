@@ -2528,7 +2528,7 @@ export function LandingPage() {
       ) : null}
       {(gate === 'none' ? entranceDone : gate === 'hatch' || gate === 'done') ? (
         <Suspense fallback={null}>
-          <MascotGuide fromGate={gate !== 'none'} hidden={drawerPresent || sheetOpen} />
+          <MascotGuide fromGate={gate !== 'none'} hidden={sheetOpen} study={drawerPresent} />
         </Suspense>
       ) : null}
       {allProjectsOpener ? (

@@ -21,7 +21,9 @@ export function quake(x: number, y: number, strength: 1 | 2) {
   const push = strength === 2 ? 90 : 60 // px outward
   const lift = strength === 2 ? 60 : 40 // px toward the viewer
   const tip = strength === 2 ? 12 : 9 // deg
-  for (const card of document.querySelectorAll<HTMLElement>('[data-repel]')) {
+  // Under an open case study the board's cards can't be seen: shaking them would only cost frames.
+  const covered = !!document.querySelector('.project-drawer')
+  for (const card of covered ? [] : document.querySelectorAll<HTMLElement>('[data-repel]')) {
     const r = card.getBoundingClientRect()
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue
     const cx = r.left + r.width / 2 - x
@@ -56,12 +58,14 @@ const LOOSE = [
 
 function loose(x: number, y: number, far: number, strength: 1 | 2) {
   const push = strength === 2 ? 38 : 26 // px: big enough to read on a phone (18/12 looked still, 20 Dec)
+  const study = document.querySelector('.project-drawer')
   let n = 0
   const done = new Set<HTMLElement>()
   const jobs: [HTMLElement, number, DOMRect][] = []
   for (const found of document.querySelectorAll<HTMLElement>(LOOSE)) {
     if (n >= 80) break // shortcut: caps the work per wave; raise if bigger pages need every piece
     if (found.closest('.mascot, .mascot-chat')) continue
+    if (study && !found.closest('.project-drawer')) continue // the board under a case study can't be seen
     // Inline boxes can't move (the phone headline is inline, 20 Dec): shake the block that holds them.
     let el = found
     while (el.parentElement && getComputedStyle(el).display === 'inline') el = el.parentElement
