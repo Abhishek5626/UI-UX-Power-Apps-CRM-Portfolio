@@ -12,6 +12,12 @@ const contact = combined
   ? { email: 'abhishekkashid5626@gmail.com', whatsapp: '917045799238', resume: resumeFor['relex-power-apps'], linkedIn: [['LinkedIn · Power Platform', 'https://www.linkedin.com/in/abhishek-kashid-72b034298/'], ['LinkedIn · RELEX', 'https://www.linkedin.com/in/abhishek-kashid-relex/']] }
   : { email: '', whatsapp: '', resume: resumeFor[portfolioKey] ?? '/resume.pdf', linkedIn: [] as string[][] }
 
+/** The site menu's resume and LinkedIn links: this site's own resume; the combined site uses its Power Platform profile. */
+export const menuLinks = {
+  resume: contact.resume,
+  linkedIn: contact.linkedIn[0]?.[1] ?? 'https://www.linkedin.com/in/abhishekkkashidd/',
+}
+
 const domainSuggestions = {
   relex: [
     { label: 'Current role', question: 'What do you do on RELEX rollouts at KPMG?' },

@@ -42,11 +42,17 @@ export function TextCycle({ items }: { items: readonly ReactNode[] }) {
     const last = words.length - 1
     let index = 0
     let timer = 0
+    // Widths are read once (and again after a resize), not at every change: each read forced
+    // a layout of the whole board, mid-frame (perf sweep, 20 Dec).
+    let widths: number[] | null = null
+    const forget = () => { widths = null }
+    window.addEventListener('resize', forget)
 
     const show = (next: number) => {
+      widths ??= words.map((word) => word.offsetWidth)
       const from = words[index]
       const to = words[next]
-      const width = `${to.offsetWidth}px`
+      const width = `${widths[next]}px`
       if (next === 0) {
         // Framer's reset tween has no duration: whatever is still settling stops where it is.
         root.getAnimations({ subtree: true }).forEach((animation) => animation.cancel())
@@ -56,7 +62,7 @@ export function TextCycle({ items }: { items: readonly ReactNode[] }) {
         from.animate({ opacity: [1, 0] }, options)
         to.animate({ opacity: [0, 1] }, options)
         // Width is a layout property, animated on purpose: the theme pill beside it follows.
-        root.animate({ width: [`${from.offsetWidth}px`, width] }, options)
+        root.animate({ width: [`${widths[index]}px`, width] }, options)
       }
       // End states go inline, so no animation has to hold them with fill.
       track.style.translate = `0 ${-100 * next}%`
@@ -85,6 +91,7 @@ export function TextCycle({ items }: { items: readonly ReactNode[] }) {
     return () => {
       observer.disconnect()
       window.clearTimeout(timer)
+      window.removeEventListener('resize', forget)
     }
   }, [items])
 

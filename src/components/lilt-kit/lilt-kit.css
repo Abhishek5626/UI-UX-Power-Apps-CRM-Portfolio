@@ -9,8 +9,8 @@
 .lt {
   --ink: #141414; --ink-2: #545454; --ink-3: #6B6B6B; --mute: #6E6E6E;
   --tile: #F5F3F8; --tile-2: #ECE9F1; --line: #E9E6EF; --line-2: #D9D4E2;
-  --blue: #3B6FE0; --blue-dk: #2E5BC4; --blue-soft: #E8EEFC; --caramel: #E0682A;
-  --sky: linear-gradient(180deg, #C2C4FF 0%, #E6D3F3 45%, #FFD3C4 78%, #FFF3EC 100%);
+  --blue: #E86AB0; --blue-dk: #D2559C; --blue-soft: #FBE3F1; /* ConJoin pink since 20 Dec */ --caramel: #E0682A;
+  --sky: linear-gradient(180deg, #E9C6F5 0%, #F9CFE0 34%, #FDDDC2 62%, #FFF5DE 100%);
   --peach: linear-gradient(135deg, #FFD6BE, #FFB4A9); --butter: linear-gradient(135deg, #FFECB4, #DDF1AA);
   --aqua: linear-gradient(135deg, #B8EEE5, #ABCBFF); --lilac: linear-gradient(135deg, #D8CDFF, #FFC6E2);
   --blooms: radial-gradient(50% 36% at 0% 0%, #FFE1D2 0, transparent 70%), radial-gradient(50% 36% at 100% 100%, #E2DAFF 0, transparent 70%), radial-gradient(40% 30% at 100% 30%, #D6F3EA 0, transparent 70%);
@@ -252,3 +252,17 @@ html[data-theme="dark"] .lt figcaption { color: var(--sys-text-secondary); } /* 
 @media (prefers-reduced-motion: reduce) {
   .lt *, .lt *::before, .lt *::after { animation: none !important; transition: none !important; }
 }
+
+/* the flat streak flame, as in p4-prototype/conjoin.css (.lf-*) */
+.lt .lt-ff-stage { display: grid; place-items: center; }
+.lt .lt-ff { width: min(132px, 70%); height: auto; aspect-ratio: 4 / 5; overflow: visible; }
+.lt .lt-ff-body { transform-box: view-box; transform-origin: 60px 146px; animation: lt-ff-ignite 1s cubic-bezier(.34, 1.56, .64, 1) .1s both; filter: drop-shadow(0 10px 14px rgb(242 106 42 / 28%)); }
+@keyframes lt-ff-ignite { 0% { transform: scale(.2, .1); opacity: 0; } 40% { opacity: 1; } }
+.lt .lt-ff-o { fill: #FF9445; } .lt .lt-ff-osh { fill: #F26A2A; } .lt .lt-ff-hl { fill: #FFA65C; } .lt .lt-ff-y { fill: #FFD45C; } .lt .lt-ff-ysh { fill: #FFB53B; }
+.lt .lt-ff-tex { mix-blend-mode: soft-light; opacity: .45; }
+.lt .lt-ff-shadow { fill: #C46A35; opacity: .2; }
+.lt .lt-ff-face path { fill: none; stroke: #4A1E5C; stroke-width: 3.4; stroke-linecap: round; }
+.lt .lt-ff-face ellipse { fill: #FF7FA8; opacity: .5; }
+.lt .lt-ff-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: lt-ff-blink 5.2s ease-in-out 1.4s infinite; }
+@keyframes lt-ff-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.15); } }
+@media (prefers-reduced-motion: reduce) { .lt .lt-ff animate { display: none; } .lt .lt-ff-body, .lt .lt-ff-eye { animation: none; } }

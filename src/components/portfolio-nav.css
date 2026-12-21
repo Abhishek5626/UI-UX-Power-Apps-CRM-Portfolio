@@ -247,6 +247,26 @@ html[data-theme="dark"] .portfolio-nav {
   border-color: var(--theme-text-muted);
 }
 
+/* Links (resume, design system, LinkedIn) look exactly like the button cards. */
+a.portfolio-nav-card { text-decoration: none; color: inherit; }
+.portfolio-nav-card-arrow {
+  /* Fills the card and reuses its padding (two values: block inline), so the arrow sits in the
+     top-right corner exactly as far in as the icon sits from the top-left. */
+  position: absolute;
+  inset: 0;
+  padding: var(--nav-card-pad);
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  pointer-events: none;
+  color: var(--theme-text-muted);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms ease;
+}
+.portfolio-nav-card-arrow > svg { margin: 7px; }
+.portfolio-nav-card:hover .portfolio-nav-card-arrow,
+.portfolio-nav-card:focus-visible .portfolio-nav-card-arrow { color: var(--theme-text); transform: translate(2px, -2px); }
+@media (prefers-reduced-motion: reduce) { .portfolio-nav-card-arrow { transition: none; } }
+
 .portfolio-nav-card:focus-visible {
   outline: 2px solid var(--theme-text);
   outline-offset: 2px;

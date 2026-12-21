@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/check-pan-css.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@paper-design/shaders-react": "^0.0.84",
+    "@paper-design/shaders-react": "0.0.84",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

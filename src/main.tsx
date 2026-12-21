@@ -78,3 +78,6 @@ cssReady.then(() =>
 startCardNudge()
 
 startVideoUnlock()
+// Chrome rings on primary buttons: its own chunk with the shader, loaded once the page has settled (Safari has no requestIdleCallback).
+const startMetal = () => void import('./components/metal/metalButtons.tsx').then((m) => m.startMetalButtons())
+window.addEventListener('load', () => (typeof window.requestIdleCallback === 'function' ? requestIdleCallback(startMetal, { timeout: 3000 }) : setTimeout(startMetal, 1500)), { once: true })

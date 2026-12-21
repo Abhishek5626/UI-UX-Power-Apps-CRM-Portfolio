@@ -1,0 +1,56 @@
+/* Primary buttons in a ring of chrome (metalButtons.tsx). Ring, glass and halo values from the intro's Run button.
+   .is-metal is set after the first chrome frame is drawn, so without WebGL every button keeps its old look. */
+.is-metal {
+  --metal-ink: #161615;
+  --metal-glass: rgb(255 255 255 / 42%);
+  --metal-glass-hover: rgb(255 255 255 / 22%);
+  --metal-glass-line: rgb(255 255 255 / 80%);
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+html[data-theme="dark"] .is-metal {
+  --metal-ink: #fff;
+  --metal-glass: rgb(22 22 26 / 58%);
+  --metal-glass-hover: rgb(22 22 26 / 38%);
+  --metal-glass-line: rgb(255 255 255 / 22%);
+}
+/* !important and a tripled class: the old fills and inks (portfolio-v10.css, ask-dock.css, variants.css, adopt.css) are
+   !important themselves, the strongest being html:not([data-theme="dark"]) .ask-dock .ask-dock-resume. */
+html body .is-metal.is-metal.is-metal.is-metal {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--metal-ink) !important;
+  filter: none !important;
+}
+html body .is-metal.is-metal.is-metal.is-metal :not(.metal-fx, .metal-fx *) { color: var(--metal-ink) !important; }
+
+.metal-fx { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.metal-ring,
+.metal-halo {
+  position: absolute;
+  top: -18px;
+  left: -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 36px);
+  pointer-events: none;
+}
+.metal-halo { opacity: 0.45; filter: blur(7px); transition: opacity 450ms cubic-bezier(0.25, 1, 0.5, 1); }
+.is-metal:is(:hover, :focus-visible) .metal-halo { opacity: 0.9; }
+.metal-glass {
+  position: absolute;
+  inset: 2.5px;
+  background: var(--metal-glass);
+  -webkit-backdrop-filter: blur(9px) saturate(1.5);
+  backdrop-filter: blur(9px) saturate(1.5);
+  box-shadow: inset 0 1px var(--metal-glass-line), inset 0 -1px rgb(22 22 21 / 6%);
+  transition: background-color 450ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.is-metal:is(:hover, :focus-visible) .metal-glass { background: var(--metal-glass-hover); }
+/* Not drawn yet (or no WebGL): nothing of the effect shows. */
+:not(.is-metal) > .metal-fx { display: none; }
+/* While the board pans the dock already drops its glass; the button's own blur goes too. */
+html[data-panning] .metal-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* The shader the rings copy: off screen, never seen itself. */
+.metal-source { position: fixed; top: 0; left: 0; z-index: -1; width: 280px; height: 80px; opacity: 0; pointer-events: none; }

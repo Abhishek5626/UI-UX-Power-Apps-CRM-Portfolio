@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import './lilt-kit.css'
 
 /** Lilt's case-study figures, laid out like slides: Mira's statement headlines and colours, Brainly's walkthrough with
@@ -207,36 +207,57 @@ export function MotionRounds({ rounds }: { rounds: Round[] }) {
   )
 }
 
-/** Both final loops, played and paused together, with a labelled frame slider. Both are 120 frames, 4 seconds at 30 fps. */
-export function FilmStrip() {
-  const orb = useRef<HTMLVideoElement>(null), flame = useRef<HTMLVideoElement>(null)
-  const [f, setF] = useState(0)
-  const [play, setPlay] = useState(false)
-  const [frozen] = useState(safari)
-  useEffect(() => {
-    const vids = [orb.current, flame.current]
-    if (!play) { vids.forEach((v) => v?.pause()); return }
-    vids.forEach((v) => v?.play())
-    let raf = 0
-    const tick = () => { if (orb.current) setF(Math.floor(orb.current.currentTime * 30) % 120); raf = requestAnimationFrame(tick) }
-    tick()
-    return () => cancelAnimationFrame(raf)
-  }, [play])
-  const seek = (n: number) => { setPlay(false); setF(n); [orb.current, flame.current].forEach((v) => { if (v) v.currentTime = n / 30 }) }
-  if (frozen) return <div className="lt"><div className="lt-panel"><img className="lt-strip-still" src={`${BASE}/rounds/blender-flame.webp`} alt="Eight frames of the Blender flame across its loop" /></div></div>
+// the streak flame (prototype, 20 Dec 2026): flat tones, grain inside, it changes shape as it burns (SVG morph, as in p4-prototype/index.html)
+const OUT = ['M60 4C74 28 108 50 108 96C108 126 86 146 60 146C34 146 12 126 12 96C12 74 23 60 33 50C35 64 41 72 49 75C43 50 47 26 60 4Z',
+  'M55 2C72 26 108 50 108 96C108 126 86 146 60 146C34 146 12 126 12 96C12 74 22 58 31 46C35 62 41 71 49 74C42 48 43 24 55 2Z',
+  'M64 7C76 30 108 52 108 96C108 126 86 146 60 146C34 146 12 126 12 96C12 75 24 62 34 53C36 65 42 73 50 76C45 52 51 29 64 7Z']
+const INN = ['M60 58C70 74 88 86 88 108C88 126 76 138 60 138C44 138 32 126 32 108C32 90 50 78 60 58Z',
+  'M57 52C69 71 88 86 88 108C88 126 76 138 60 138C44 138 32 126 32 108C32 88 48 75 57 52Z',
+  'M63 61C72 77 88 87 88 108C88 126 76 138 60 138C44 138 32 126 32 108C32 91 52 81 63 61Z']
+const FLK = ['M92 26C98 40 106 50 103 66C101 75 93 78 87 75C92 62 87 44 92 26Z', 'M97 20C102 36 108 50 104 66C101 75 93 78 87 75C93 60 90 40 97 20Z']
+const SPL = '.45 0 .55 1'
+const Morph = ({ v, dur, times }: { v: string[]; dur: string; times: string }) => (
+  <animate attributeName="d" dur={dur} repeatCount="indefinite" calcMode="spline" keyTimes={times} keySplines={Array(v.length).fill(SPL).join(';')} values={[...v, v[0]].join(';')} />
+)
+export function FlatFlame() {
+  const id = useId().replace(/:/g, '')
+  return (
+    <svg className="lt-ff" viewBox="0 0 120 150" aria-hidden="true">
+      <defs>
+        <path id={`${id}o`} d={OUT[0]}><Morph v={OUT} dur="3.3s" times="0;.35;.7;1" /></path>
+        <path id={`${id}i`} d={INN[0]}><Morph v={INN} dur="2.4s" times="0;.4;.75;1" /></path>
+        <path id={`${id}f`} d={FLK[0]}><Morph v={FLK} dur="2.7s" times="0;.5;1" /></path>
+        <clipPath id={`${id}co`}><use href={`#${id}o`} /></clipPath>
+        <clipPath id={`${id}ci`}><use href={`#${id}i`} /></clipPath>
+        <filter id={`${id}g`} x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves={2} stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -.6" /></filter>
+      </defs>
+      <ellipse className="lt-ff-shadow" cx="60" cy="147" rx="30" ry="3.5" />
+      <g className="lt-ff-body">
+        <use className="lt-ff-osh" href={`#${id}f`} />
+        <use className="lt-ff-o" href={`#${id}o`} />
+        <g clipPath={`url(#${id}co)`}><ellipse className="lt-ff-osh" cx="112" cy="104" rx="40" ry="66" /><ellipse className="lt-ff-hl" cx="10" cy="100" rx="12" ry="34" /></g>
+        <use className="lt-ff-y" href={`#${id}i`} />
+        <g clipPath={`url(#${id}ci)`}><ellipse className="lt-ff-ysh" cx="96" cy="114" rx="22" ry="40" /></g>
+        <rect className="lt-ff-tex" width="120" height="150" filter={`url(#${id}g)`} clipPath={`url(#${id}co)`} />
+        <path d="M28 70C23 79 21 88 22 98" stroke="#fff" strokeOpacity=".75" strokeWidth="5.5" strokeLinecap="round" fill="none" /><circle cx="36" cy="58" r="3" fill="#fff" fillOpacity=".75" />
+        <g className="lt-ff-face"><path className="lt-ff-eye" d="M46 109q4.5-5.5 9 0" /><path className="lt-ff-eye" d="M65 109q4.5-5.5 9 0" /><path d="M54 118q6 5.5 12 0" /><ellipse cx="42" cy="118" rx="5.5" ry="3.2" /><ellipse cx="78" cy="118" rx="5.5" ry="3.2" /></g>
+      </g>
+    </svg>
+  )
+}
+
+/** The two things that move on their own: the Blender orb (a video loop) and the flat flame (live SVG). The button lights the flame again. */
+export function MotionPair() {
+  const [lit, setLit] = useState(0)
   return (
     <div className="lt">
       <div className="lt-panel lt-stack">
         <div className="lt-pair">
-          <figure><div className="lt-frame is-sky is-tall"><video ref={orb} src={`${BASE}/media/orb.webm`} muted loop playsInline preload="auto" aria-label="The Blender orb" /></div><figcaption>The orb</figcaption></figure>
-          <figure><div className="lt-frame is-sky is-tall"><video ref={flame} src={`${BASE}/media/flame-loop.webm`} muted loop playsInline preload="auto" aria-label="The Blender flame" /></div><figcaption>The flame</figcaption></figure>
+          <figure><div className="lt-frame is-sky is-tall"><Loop name="orb" poster="orb" label="The Blender orb, breathing" /></div><figcaption>The orb, rendered in Blender</figcaption></figure>
+          <figure><div className="lt-frame is-sky is-tall lt-ff-stage"><FlatFlame key={lit} /></div><figcaption>The flame, drawn flat</figcaption></figure>
         </div>
         <div className="lt-film-ctl">
-          <button type="button" className="lt-btn is-primary" onClick={() => setPlay((p) => !p)}><Ico n={play ? 'pause-fill' : 'play-fill'} />{play ? 'Pause' : 'Play'}</button>
-          <label className="lt-slider">
-            <span>Frame <b>{f + 1}</b> of 120</span>
-            <input type="range" min={0} max={119} value={f} onChange={(e) => seek(+e.target.value)} />
-          </label>
+          <button type="button" className="lt-btn is-primary" onClick={() => setLit((n) => n + 1)}><Ico n="fire-fill" />Light the flame again</button>
         </div>
       </div>
     </div>

@@ -7,7 +7,7 @@
  *   Listening         · Twelve references, by screen      -> inspiration-15 InspirationV15 (picked screen lists what each reference gave)
  *   Run-through       · The first session (one block)     -> screens-03     ScreensV03 (reused from ACR)
  *   Coach's notes     · The notes                         -> decisions-07   DecisionsV07 (reused from ACR, whole screens with a ring)
- *                     · Frame by frame                    -> FilmStrip, live, in the variants' white card (SystemLive)
+ *                     · Both, live                        -> MotionPair (Blender orb loop + live SVG flame), in the variants' white card (SystemLive)
  *                     · How each model is built           -> compared-11    ComparedV11 (orb and flame, nothing chosen)
  *   Voice kit         · Colour, type, icons and motion    -> system-10      SystemV10 (no backdrop)
  *   Next session      · Targets                           -> results-10     ResultsV10
@@ -18,7 +18,7 @@
  */
 import type { CSSProperties } from 'react'
 import { ConceptStudy, type Section } from './ConceptStudy.tsx'
-import { FilmStrip, type Moment, type Note, type Ref } from '../components/lilt-kit/LiltKit.tsx'
+import { FlatFlame, MotionPair, type Moment, type Note, type Ref } from '../components/lilt-kit/LiltKit.tsx'
 import { ResultsV07, ResultsV10 } from '../components/variants/Results.tsx'
 import { ProblemV14 } from '../components/variants/Problem.tsx'
 import { InspirationV15 } from '../components/variants/Inspiration.tsx'
@@ -57,22 +57,22 @@ const REFS: Ref[] = [
 const MOMENTS: Moment[] = [
   { title: 'Choose what to work on', text: 'The coach asks one question under a small glass orb. Pick up to three goals: each chosen tile takes its own pastel gradient and a tick, and the button counts them.', shots: [
     { img: 'onboarding', alt: 'Goals: the question under the orb, nothing picked yet' }, { img: 'goals-picked', alt: 'Goals: two tiles picked, the button says Continue with 2 goals' }] },
-  { title: 'One thing to do today', text: 'The week sits at the top, one daily warm-up card below it, and Start speaking is the only blue button on the screen.', shots: [
+  { title: 'One thing to do today', text: 'The week sits at the top, then one daily warm-up card: a weekend calendar, a sleepy sun and How was it?, set like stickers on a grainy sky. Start speaking is the only pink button on the screen.', shots: [
     { img: 'today', alt: 'Today: the week, the daily warm-up card and Quick practice' }] },
   { title: 'Read it out loud', text: 'A short paragraph about your weekend. Tap the mic and each word lights up as you reach it, while the orb speeds up and the wave grows through the colours.', shots: [
     { img: 'practice', alt: 'Practice: the paragraph to read and the mic button' }, { img: 'practice-live', alt: 'Practice while speaking: words light up and the wave grows' }] },
-  { title: 'Light the flame', text: 'The flame lights, the count rolls from 11 to 12 and Thursday ticks in. Back on Today, the card says see you tomorrow.', shots: [
+  { title: 'Light the flame', text: 'The flame lights and flickers, the count rolls from 11 to 12 and Thursday ticks in. Back on Today, the card shows your take as a colour wave and says see you tomorrow.', shots: [
     { img: 'streak', alt: 'Streak: the flame and a twelve-day count' }, { img: 'today-done', alt: 'Today, done: the card says see you tomorrow' }] },
 ]
 
 const NOTES: Note[] = [
   { screen: 'onboarding', n: 1, title: 'A coach with no face', text: 'The coach is a small glass orb that breathes. People who freeze when they speak do not need someone staring at them.', from: 'Headspace’s sky' },
   { screen: 'onboarding', n: 3, title: 'Picked, and you can tell', text: 'A chosen goal gets its own pastel gradient and a tick. A fourth pick gently shakes its head instead of showing an error.', from: 'Clue’s tinted tiles' },
-  { screen: 'today', n: 5, title: 'One card, one button', text: 'Today has one big card and Start speaking is the only blue button on the screen. Everything else is quiet.', from: 'Bloom’s daily card' },
+  { screen: 'today', n: 5, title: 'One card, one button', text: 'Today has one big card and Start speaking is the only pink button on the screen. The stickers say what today is about before you read a word.', from: 'Bloom’s daily card' },
   { screen: 'today', n: 4, title: 'The week, not the year', text: 'Done days fill with a pastel and today is dark. The streak chip sits top right, small.', from: 'Speak’s week dots and streak chip' },
   { screen: 'practice', n: 10, title: 'Never lose your place', text: 'Each word lights up as you reach it, and the rest wait in grey. Big text, no scrolling.', from: 'Meta AI’s read-aloud screen' },
   { screen: 'practice', n: 11, title: 'See your own voice', text: 'The wave grows while you speak and settles into the shape of your take when you stop.', from: 'Hinge’s voice prompt' },
-  { screen: 'streak', n: 13, title: 'A flame you earn', text: 'The flame lights only when today’s practice is done. The number rolls up once, then everything rests.', from: 'Speak’s flame and Finch’s rays' },
+  { screen: 'streak', n: 13, title: 'A flame you earn', text: 'The flame lights only when today’s practice is done. It flickers and changes shape as it burns; the number rolls up once, then rests.', from: 'Speak’s flame' },
   { screen: 'streak', n: 14, title: 'Nothing to lose sleep over', text: 'The week card says four days in a row and what tomorrow brings. No sharing, no warnings about losing the streak.', from: 'Finch’s week card' },
 ]
 
@@ -106,17 +106,17 @@ const NOTE_SHOT: Record<string, string> = { 'onboarding-1': 'onboarding', 'onboa
 const NOTE_ICON = ['ai', 'check', 'mic', 'calendar', 'book', 'wave', 'spark', 'heart']
 
 const RECIPE = [
-  { name: 'The orb', icon: 'ai', media: 'orb', icons: ['shapes', 'palette', 'bulb', 'loop'], steps: [
+  { name: 'The orb', icon: 'ai', media: 'orb', alt: 'The Blender orb', icons: ['shapes', 'palette', 'bulb', 'loop'], steps: [
     ['A thin glass shell', 'Clear with a glossy edge that gets stronger at the rim; the back faces stay clear so no grey ring forms.'],
     ['A colour cloud inside', 'Two slowly turning noises through peach, coral, rose and lilac, glowing like light, not fog.'],
     ['Studio light', 'One window light top-left, a lilac rim, and a soft horizon for the edge to catch.'],
     ['A seamless loop', '120 frames, exported as video with a see-through background.'],
   ] },
-  { name: 'The flame', icon: 'spark', media: 'flame', icons: ['edit', 'cube', 'palette', 'wave'], steps: [
-    ['Drawn first', 'Three outlines from the approved design: the outer flame with its left tongue, the inner flame and the white core.'],
-    ['Puffed into 3D', 'Each outline is filled, given depth and smoothed, so it reads soft rather than sculpted.'],
-    ['Coloured by height', 'Deep orange at the base to gold at the tips, mostly glowing light.'],
-    ['Sway and ignite', 'A gentle lean and reach that loops cleanly, after a one-second intro that grows it just past full size.'],
+  { name: 'The flame', icon: 'spark', media: 'flame', alt: 'The flat flame, live', icons: ['edit', 'palette', 'loop', 'smile'], steps: [
+    ['Drawn flat', 'Three SVG outlines: the outer flame with its tongues, the yellow heart and one loose flick on the right.'],
+    ['Cel shading and grain', 'One darker tone clipped to the right side, a highlight on the left, and a soft grain inside, like the stickers on Today.'],
+    ['It burns', 'Each outline morphs between three shapes on its own timing, so the flame never repeats in step.'],
+    ['A face', 'Two eyes that blink now and then and a small smile. It lights with a spring, and a tap makes it hop.'],
   ] },
 ]
 
@@ -126,7 +126,7 @@ const chapters = [
   { name: 'Listening', detail: 'Twelve references, by screen', id: 'lt-listening' },
   { name: 'Run-through', detail: 'The first session, step by step', id: 'lt-run' },
   { name: 'Coach’s notes', detail: 'Eight decisions, explained', id: 'lt-notes' },
-  { name: 'Finding the motion', detail: 'A calm orb and flame', id: 'lt-motion' },
+  { name: 'Finding the motion', detail: 'A glass orb and a flat flame', id: 'lt-motion' },
   { name: 'Voice kit', detail: 'Colour, type, icons and motion rules', id: 'lt-kit' },
   { name: 'Next session', detail: 'Targets and next tests', id: 'lt-next' },
 ]
@@ -183,12 +183,12 @@ const sections: Section[] = [
   {
     id: 'lt-motion',
     label: 'Finding the motion',
-    title: 'A calm orb and flame',
-    lead: 'The orb and the flame are the only two things in Lilt that move on their own, so they had to feel calm and expensive. CSS and live WebGL versions looked fake, so both were modelled and rendered in Blender.',
+    title: 'A glass orb and a flat flame',
+    lead: 'The orb and the flame are the only two things in Lilt that move on their own. CSS and live WebGL orbs looked fake, so the orb was modelled and rendered in Blender. The 3D flame lacked character next to the cartoon stickers on Today, so it was redrawn flat, as live SVG.',
     blocks: [
-      { title: 'Frame by frame', icon: 'play', text: 'Both final loops are 120 frames: four seconds at 30 frames a second. Press Play, or drag the slider to step through them.', ratios: AUTO, figure: <SystemLive p={P}><FilmStrip /></SystemLive> },
-      { title: 'How each model is built', icon: 'cube', text: 'Simple on purpose. Detailed models looked fake, so each model is a few soft shapes and good light.', ratios: AUTO, figure: (
-        <ComparedV11 p={P} cards={RECIPE.map((m) => ({ icon: m.icon, title: m.name, media: <img src={`${BASE}/media/${m.media}.png`} alt={`The Blender ${m.media}`} loading="lazy" />,
+      { title: 'Both, live', icon: 'play', text: 'The orb is a 120-frame Blender loop. The flame is drawn in the page, its three outlines changing shape on their own timings. Press the button to light it again.', ratios: AUTO, figure: <SystemLive p={P}><MotionPair /></SystemLive> },
+      { title: 'How each model is built', icon: 'cube', text: 'Simple on purpose: the orb is a few soft shapes and good light, the flame a few flat shapes and one face.', ratios: AUTO, figure: (
+        <ComparedV11 p={P} cards={RECIPE.map((m) => ({ icon: m.icon, title: m.name, media: m.media === 'flame' ? <div className="lt lt-ff-stage" role="img" aria-label={m.alt}><FlatFlame /></div> : <img src={`${BASE}/media/${m.media}.png`} alt={m.alt} loading="lazy" />,
           rows: m.steps.map(([t, x], k) => ({ icon: m.icons[k], title: t, text: x })) }))} />
       ) },
     ],
@@ -197,18 +197,18 @@ const sections: Section[] = [
     id: 'lt-kit',
     label: 'Voice kit',
     title: 'Lilt’s own voice',
-    lead: 'Lilt’s look borrows from Mira, a finance app shot on Behance: its fonts, its blue and its soft sky, with brighter pastels and a blue main button. These are the values from the prototype’s stylesheet.',
+    lead: 'Lilt’s look borrows from ConJoin, an AI health assistant shot on Behance: a serif with one italic word, plum ink, a pink main button and grainy pastel skies. These are the values from the prototype’s stylesheet.',
     blocks: [
-      { title: 'Colour, type, icons and motion', icon: 'palette', text: 'Blue for the one action on each screen, a pastel gradient for each goal, day and progress bar, flame orange only for the streak, and a lilac-to-peach sky behind the coach. Newsreader for headings, Geist for everything else.', ratios: AUTO, figure: (
-        <SystemV10 p={P} title="Type and colour" small="One blue, bright pastels."
+      { title: 'Colour, type, icons and motion', icon: 'palette', text: 'Pink for the one action on each screen, plum for words, a pastel gradient for each goal, day and progress bar, flame orange only for the streak, and a grainy lilac-to-butter sky. Libre Baskerville for headings, Manrope for everything else.', ratios: AUTO, figure: (
+        <SystemV10 p={P} title="Type and colour" small="One pink, grainy pastels."
           colours={[
-            { name: 'Blue', value: '#3B6FE0', use: 'The one main button, ticks and links', swatch: '#3B6FE0', copy: true },
-            { name: 'Ink', value: '#141414', use: 'Words and today’s marker', swatch: '#141414', copy: true },
-            { name: 'Pastels', value: 'Peach, butter, aqua, lilac', use: 'Goals, days and progress', swatch: 'linear-gradient(90deg, #FFD6BE, #FFECB4, #B8EEE5, #D8CDFF)' },
-            { name: 'Flame', value: '#FFC03D to #E9631E', use: 'The streak, nothing else', swatch: 'linear-gradient(160deg, #FFC03D, #E9631E)' },
-            { name: 'Sky', value: '#C2C4FF to #FFD3C4', use: 'Behind the coach', swatch: 'linear-gradient(180deg, #C2C4FF, #E6D3F3 45%, #FFD3C4 78%, #FFF3EC)' },
+            { name: 'Pink', value: '#E86AB0', use: 'The one main button, ticks and links', swatch: '#E86AB0', copy: true },
+            { name: 'Plum', value: '#4A1E5C', use: 'Words and today’s marker', swatch: '#4A1E5C', copy: true },
+            { name: 'Pastels', value: 'Rose, peach, butter, olive, lilac', use: 'Goals, days and the voice wave', swatch: 'linear-gradient(90deg, #F9A8D4, #FBC59A 30%, #F8DD8E 52%, #C7DA8A 72%, #CDA8F0)' },
+            { name: 'Flame', value: '#FFD45C to #F26A2A', use: 'The streak, nothing else', swatch: 'linear-gradient(160deg, #FFD45C, #FF9445 55%, #F26A2A)' },
+            { name: 'Sky', value: '#E9C6F5 to #FFF5DE', use: 'Behind the coach and the streak, with grain', swatch: 'linear-gradient(180deg, #E9C6F5, #F9CFE0 34%, #FDDDC2 62%, #FFF5DE)' },
           ]}
-          type={[{ icon: 'type', label: 'Headings', text: 'Newsreader, for headings you read slowly' }, { icon: 'doc', label: 'Everything else', text: 'Geist, for every number, label and line of text' }]}
+          type={[{ icon: 'type', label: 'Headings', text: 'Libre Baskerville, for headings, with one word in italic' }, { icon: 'doc', label: 'Everything else', text: 'Manrope, for every number, label and line of text' }]}
           icons={['home-5-fill', 'mic-fill', 'bar-chart-box-line', 'user-line', 'fire-fill'].map((n) => ({ src: `${BASE}/icons/${n}.svg`, alt: n }))}
           iconsText="Remix Icon, filled for the current tab and line for the rest. Content icons stay small and one colour."
           rules={[
@@ -228,7 +228,7 @@ export function CaseStudy21() {
       summary="A daily speaking coach for people who freeze when it is their turn to talk: two minutes a day, out loud, with a calm AI coach and a streak that never nags."
       meta={['Freelance client project, NDA', '2025–2026, consumer mobile']}
       prototype={PROTOTYPE}
-      theme={{ '--q-metric': '#E8EEFC', '--cs-next': '#3B6FE0', '--cs-next-hover': '#2E5BC4' } as CSSProperties}
+      theme={{ '--q-metric': '#FBE3F1', '--cs-next': '#E86AB0', '--cs-next-hover': '#D2559C' } as CSSProperties}
       hero={
         <div className="lt-hero">
           <img src={`${BASE}/goals-picked.webp`} width={780} height={1688} alt="Goals: pick up to three things to get better at" />
@@ -236,7 +236,7 @@ export function CaseStudy21() {
           <img src={`${BASE}/streak.webp`} width={780} height={1688} alt="Streak: the flame and a twelve-day count" />
         </div>
       }
-      role="Solo product designer on a freelance client project under NDA, with the visuals rebuilt for this portfolio: references, flows, UI, the 3D orb and flame in Blender, and the coded prototype with a guided tour. Tools: Mobbin, Dribbble, Figma, Blender and Claude Code, plus a capture script that measures the prototype for this case study."
+      role="Solo product designer on a freelance client project under NDA, with the visuals rebuilt for this portfolio: references, flows, UI, the 3D orb in Blender, the flat SVG flame, and the coded prototype with a guided tour. Tools: Mobbin, Dribbble, Figma, Blender and Claude Code, plus a capture script that measures the prototype for this case study."
       v10={{ p: P, heroLabel: 'Lilt · Goals, Today and Streak',
         tools: [{ logo: 'figma', label: 'Figma' }, { label: 'Mobbin' }, { logo: 'dribbble', label: 'Dribbble' }, { logo: 'blender', label: 'Blender' }, { logo: 'claude', label: 'Claude Code' }],
         icons: { glance: 'chart', targets: 'target', demo: 'play', compromises: 'alert', next: 'test' } }}

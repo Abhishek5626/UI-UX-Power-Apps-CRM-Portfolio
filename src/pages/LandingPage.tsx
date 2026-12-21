@@ -437,17 +437,15 @@ function ToolGrid({ tools }: { tools: readonly LandingTool[] }) {
 
     // Watch the grid's on-screen origin for the length of the flight.
     const takeOff = root.getBoundingClientRect()
-    let monitor = 0
     let finished = false
 
     const stopWatching = () => {
       finished = true
-      if (monitor) cancelAnimationFrame(monitor)
-      monitor = 0
+      window.removeEventListener('fisheye-motion', interrupt, true)
       window.removeEventListener('wheel', checkMoved)
       window.removeEventListener('keydown', checkMoved)
       window.removeEventListener('pointermove', checkMoved)
-      window.removeEventListener('resize', checkMoved)
+      window.removeEventListener('resize', interrupt)
     }
 
     // The grid moved under the clones: drop the flight and show the real
@@ -488,16 +486,15 @@ function ToolGrid({ tools }: { tools: readonly LandingTool[] }) {
       }
     }
 
-    const tick = () => {
-      checkMoved()
-      if (!finished && !cancelled) monitor = requestAnimationFrame(tick)
-    }
-    monitor = requestAnimationFrame(tick)
-    // Events catch moves even when frames are throttled (background tabs).
+    // The board announces every move (drag, wheel, keys, glide), so no per-frame layout reads:
+    // polling the grid's position every frame cost up to 15ms a frame during the flight (20 Dec).
+    // Input events still check (the phone lens follows the finger without moving the board),
+    // but only when something happens, never every frame.
+    window.addEventListener('fisheye-motion', interrupt, true)
     window.addEventListener('wheel', checkMoved, { passive: true })
     window.addEventListener('keydown', checkMoved)
     window.addEventListener('pointermove', checkMoved, { passive: true })
-    window.addEventListener('resize', checkMoved)
+    window.addEventListener('resize', interrupt)
 
     void Promise.all(
       animations.map((anim) => anim.finished.catch(() => undefined)),
@@ -1074,14 +1071,22 @@ function AiGraph() {
   )
 }
 
-const MORPH_EVERY_MS = 9000 // each slot changes every 9s, the 3 slots 3s apart
-const MORPH_MS = 900
+const MORPH_EVERY_MS = 7000 // each slot changes every 7s (user: 9s stayed too long), the slots apart
+const MORPH_OUT_MS = 560
+// The new card starts once the old one has mostly gone, so the two never pass through each other.
+const MORPH_IN_DELAY_MS = 460
+const MORPH_IN_MS = 1100
+
+// The board tells everyone when it moves; no slot starts a change mid-drag.
+let boardMoving = false
+if (typeof window !== 'undefined') window.addEventListener('fisheye-motion', (e) => { boardMoving = (e as CustomEvent<boolean>).detail }, true)
 
 /**
- * Version f: a project slot that changes to the next project in turn. The old card blurs up and away
- * while the new one rises in, both in the same tile. Slots step through the pool 3 apart, so they never match.
+ * Morph (user's vote, 19 Dec), now with the page's opening swoop (user, 19 Dec): the old card flies out
+ * past the nearest screen edge and the next one flies in from there, the same move and easing as the entrance.
+ * The slot keeps its size, so no other card moves; the swoop rides inside the tile, so a drag carries it along.
  */
-function MorphProjectCard({ slot, pool, ...rest }: { slot: number; pool: readonly ProjectCardKey[] } & Omit<Parameters<typeof ProjectCard>[0], 'card'>) {
+function MorphProjectCard({ slot, slots, pool, ...rest }: { slot: number; slots: number; pool: readonly ProjectCardKey[] } & Omit<Parameters<typeof ProjectCard>[0], 'card'>) {
   const [index, setIndex] = useState(slot)
   const [previous, setPrevious] = useState<number | null>(null)
   const indexRef = useRef(slot)
@@ -1093,30 +1098,71 @@ function MorphProjectCard({ slot, pool, ...rest }: { slot: number; pool: readonl
       const el = ref.current
       const busy =
         document.hidden ||
+        boardMoving ||
         !el?.closest('.is-entrance-done') ||
-        el.matches(':hover') ||
+        // Phones keep :hover on the last-tapped card, which would freeze it.
+        (el.matches(':hover') && window.matchMedia('(hover: hover)').matches) ||
         document.querySelector('.project-drawer, dialog[open]') !== null
       if (!busy) {
-        setPrevious(indexRef.current)
-        indexRef.current = (indexRef.current + 3) % pool.length
+        const r = el!.getBoundingClientRect()
+        const seen = r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight
+        if (seen) setPrevious(indexRef.current)
+        indexRef.current = (indexRef.current + slots) % pool.length
         setIndex(indexRef.current)
-        window.setTimeout(() => setPrevious(null), MORPH_MS)
       }
       timer = window.setTimeout(tick, MORPH_EVERY_MS)
     }
     timer = window.setTimeout(tick, 4000 + slot * (MORPH_EVERY_MS / 3))
     return () => window.clearTimeout(timer)
-  }, [pool.length, slot])
+  }, [pool.length, slot, slots])
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (previous === null || !el) return
+    const r = el.getBoundingClientRect()
+    const narrow = innerWidth < 768
+    let [ox, oy] = entranceOffset(r, innerWidth / 2, innerHeight / 2, narrow ? 0.55 : entranceOffsetFactor,
+      narrow ? Math.min(innerWidth, innerHeight) * 0.55 : Math.max(innerWidth, innerHeight) * 0.7, narrow ? 96 : 160)
+    // Phones: the column is dead centre, so cards leave and arrive from alternating sides, like the entrance.
+    if (narrow && Math.abs(r.left + r.width / 2 - innerWidth / 2) < r.width / 4) [ox, oy] = [(slot % 2 ? 1 : -1) * innerWidth * 0.6, oy * 0.3]
+    // A curve, not a diagonal (user, 20 Dec): sideways and vertical travel run as separate animations
+    // (`transform` and `translate` compose) with different easings, so the path bends; scale gives depth,
+    // a small tilt that settles gives it personality.
+    const tilt = (ox >= 0 ? 1 : -1) * 7
+    const outEl = el.querySelector<HTMLElement>('.morph-slot-out')
+    const inEl = el.querySelector<HTMLElement>('.morph-slot-in')
+    const outOpts = { duration: MORPH_OUT_MS, fill: 'both' } as const
+    const inOpts = { duration: MORPH_IN_MS, delay: MORPH_IN_DELAY_MS, fill: 'backwards' } as const
+    const anims = [
+      // Leaving: sinks back first, then sweeps sideways — an arc away.
+      outEl?.animate([{ translate: '0 0' }, { translate: `0 ${oy * 0.45}px` }], { ...outOpts, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' }),
+      outEl?.animate([{ transform: 'none' }, { transform: `translateX(${ox * 0.45}px) rotate(${tilt * 0.6}deg)` }], { ...outOpts, easing: 'cubic-bezier(0.75, 0, 0.9, 0.35)' }),
+      outEl?.animate([{ scale: '1', opacity: 1 }, { opacity: 0.15, offset: 0.7 }, { scale: '0.92', opacity: 0 }], { ...outOpts, easing: 'ease-in' }),
+      // Arriving: sweeps in sideways fast, drops into place later — an arc in, with a soft overshoot on scale.
+      inEl?.animate([{ transform: `translateX(${ox}px) rotate(${tilt}deg)` }, { transform: 'none' }], { ...inOpts, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }),
+      inEl?.animate([{ translate: `0 ${oy}px` }, { translate: '0 0' }], { ...inOpts, easing: 'cubic-bezier(0.55, 0, 0.25, 1)' }),
+      inEl?.animate([{ scale: '0.9', opacity: 0 }, { opacity: 1, offset: 0.35 }, { scale: '1.015', offset: 0.7 }, { scale: '1', opacity: 1 }], { ...inOpts, easing: 'ease-out' }),
+    ]
+    const done = window.setTimeout(() => setPrevious(null), MORPH_IN_DELAY_MS + MORPH_IN_MS)
+    return () => {
+      window.clearTimeout(done)
+      for (const anim of anims) anim?.cancel()
+    }
+  }, [previous, slot])
   return (
-    <div ref={ref} className={previous === null ? 'morph-slot is-still' : 'morph-slot'}>
-      {previous !== null ? (
-        <div className="morph-slot-out" aria-hidden="true" key={`out-${previous}`}>
-          <ProjectCard card={landingCards[pool[previous]!]} />
-        </div>
-      ) : null}
-      <div className="morph-slot-in" key={index}>
-        <ProjectCard card={landingCards[pool[index]!]} {...rest} />
-      </div>
+    <div ref={ref} className="morph-slot">
+      {/* Keyed by pool index, so the leaving card keeps its DOM (and playing video) and only changes role;
+          re-creating it for the exit doubled the work of every swap. The new card comes after, so nothing moves. */}
+      {(previous === null ? [index] : [previous, index]).map((i) =>
+        i === index ? (
+          <div className="morph-slot-in" key={i}>
+            <ProjectCard card={landingCards[pool[i]!]} {...rest} />
+          </div>
+        ) : (
+          <div className="morph-slot-out" aria-hidden="true" key={i}>
+            <ProjectCard card={landingCards[pool[i]!]} />
+          </div>
+        ),
+      )}
     </div>
   )
 }
@@ -1395,8 +1441,8 @@ const fisheyeLayout: FisheyeLayout = {
         { item: 2, x: 0, y: 498, w: 281, h: 317 }, // 20 taller so the left column still ends level with the middle one
         { item: 3, x: 303, y: 498, w: 281, h: 317 },
         { item: 4, x: 608, y: 0, w: 315, h: 351 },
-        { item: 5, x: 608, y: 375, w: 315, h: 209 },
-        { item: 6, x: 608, y: 608, w: 315, h: 207 },
+        { item: 5, x: 608, y: 375, w: 315, h: 255 }, // Tools: tall enough for 6px-gap squares at the widest scale (user, 20 Dec)
+        { item: 6, x: 608, y: 654, w: 315, h: 161 }, // Storytelling + Play gives Tools those 46px; the column still ends at 815
         { item: 7, x: 0, y: 839, w: 449.5, h: 191 },
         { item: 8, x: 473.5, y: 839, w: 449.5, h: 191 },
         { item: 9, x: 0, y: 1054, w: 923, h: 191 },
@@ -1435,7 +1481,7 @@ const phoneFisheyeLayout: FisheyeLayout = {
   maxScale: 1.45,
   strips: [
     {
-      height: 3539,
+      height: 3594,
       items: [
         { item: 0, x: 16, y: 61, w: 361, h: 252 }, // 1 Hero, with Currently at under the summary; About Me 22px below it
         { item: 1, x: 16, y: 335, w: 361, h: 321 }, // 2 About Me
@@ -1443,14 +1489,14 @@ const phoneFisheyeLayout: FisheyeLayout = {
         { item: 3, x: 16, y: 1015, w: 361, h: 323 }, // 4 Agentic AI
         { item: 4, x: 16, y: 1356, w: 361, h: 323 }, // 5 Power Apps + CRM
         { item: 13, x: 16, y: 1697, w: 361, h: 52 }, // All Projects
-        { item: 5, x: 16, y: 1767, w: 361, h: 208 }, // Tools
-        { item: 6, x: 16, y: 1993, w: 361, h: 158 }, // Building in Code
-        { item: 7, x: 16, y: 2169, w: 361, h: 158 }, // Designing AI Product
-        { item: 8, x: 16, y: 2345, w: 361, h: 158 }, // Storytelling + Play
-        { item: 9, x: 16, y: 2521, w: 361, h: 212 }, // Testimonial
-        { item: 10, x: 16, y: 2751, w: 361, h: 191 }, // Current
-        { item: 11, x: 16, y: 2960, w: 361, h: 200 }, // Music: small turntable beside controls
-        { item: 12, x: 16, y: 3178, w: 361, h: 300 }, // Design Strategy: wheel only
+        { item: 5, x: 16, y: 1767, w: 361, h: 263 }, // Tools: tall enough for 6px-gap squares across a 430px phone (user, 20 Dec)
+        { item: 6, x: 16, y: 2048, w: 361, h: 158 }, // Building in Code
+        { item: 7, x: 16, y: 2224, w: 361, h: 158 }, // Designing AI Product
+        { item: 8, x: 16, y: 2400, w: 361, h: 158 }, // Storytelling + Play
+        { item: 9, x: 16, y: 2576, w: 361, h: 212 }, // Testimonial
+        { item: 10, x: 16, y: 2806, w: 361, h: 191 }, // Current
+        { item: 11, x: 16, y: 3015, w: 361, h: 200 }, // Music: small turntable beside controls
+        { item: 12, x: 16, y: 3233, w: 361, h: 300 }, // Design Strategy: wheel only
       ],
     },
   ],
@@ -1473,9 +1519,25 @@ const shuffled = <T,>(list: readonly T[]) => {
   }
   return out
 }
-const morphColumn = portfolioKey === 'master'
-const morphPool: readonly ProjectCardKey[] = morphColumn ? shuffled(caseStudyCards) : []
-const projectSlots: readonly ProjectCardKey[] = morphColumn ? morphPool.slice(0, 3) : portfolio.projects
+const designCards = new Set(
+  allProjectsContent.categories.find((category) => category.label === 'Product Design / UI UX')?.filters.flatMap((filter) => filter.projects) ?? [],
+)
+// Domain sites morph too (user, 19 Dec): their own cards first, then the rest of their All Projects.
+const siteCards = new Set(allProjectsContent.categories.flatMap((category) => category.filters.flatMap((filter) => filter.projects)))
+const morphPool: readonly ProjectCardKey[] =
+  portfolioKey === 'master'
+    ? // Design projects only on the main site (user, 20 Dec): no RELEX or Power Apps cards in the column.
+      shuffled(caseStudyCards.filter((key) => designCards.has(key)))
+    : [
+        ...portfolio.projects,
+        ...shuffled(
+          (Object.keys(landingCards) as ProjectCardKey[]).filter(
+            (key) => siteCards.has(key) && !portfolio.projects.includes(key) && (landingCards[key] as LandingCardContent).href?.startsWith('/case-study'),
+          ),
+        ),
+      ]
+const projectSlots: readonly ProjectCardKey[] = portfolioKey === 'master' ? morphPool.slice(0, 3) : portfolio.projects
+const morphColumn = morphPool.length > projectSlots.length
 const phoneSlots = projectSlots
 const slotCount = projectSlots.length
 /** Desktop: the right-hand strip holds the projects 384px apart, then View All; it loops on its own height. */
@@ -1961,30 +2023,48 @@ function useTileHover(rootRef: RefObject<HTMLElement | null>) {
         return
       }
 
+      next?.classList.add('is-tile-active')
+      // Once per frame, however many tiles the pointer crossed: measuring and moving every tile
+      // on each crossing cost 10-30ms per event (perf sweep, 20 Dec).
+      if (!repelFrame) repelFrame = requestAnimationFrame(repel)
+    }
+
+    let repelFrame = 0
+    const setRepel = (tile: HTMLElement, x: string, y: string) => {
+      if (tile.style.getPropertyValue('--repel-x') === x && tile.style.getPropertyValue('--repel-y') === y) return
+      tile.style.setProperty('--repel-x', x)
+      tile.style.setProperty('--repel-y', y)
+    }
+    const repel = () => {
+      repelFrame = 0
+      const next = activeTile
       const tiles = [...root.querySelectorAll<HTMLElement>('[data-repel]')]
       const origin = next ? centerOf(next) : null
       // Every read before any write: interleaving them forced a layout per tile.
-      const centers = origin ? tiles.map(centerOf) : []
+      const rects = origin ? tiles.map((tile) => tile.getBoundingClientRect()) : []
+      const width = window.innerWidth
+      const height = window.innerHeight
 
       tiles.forEach((tile, index) => {
         if (!origin || !next || tile.contains(next)) {
-          tile.style.removeProperty('--repel-x')
-          tile.style.removeProperty('--repel-y')
+          setRepel(tile, '', '')
           return
         }
-        const [x, y] = centers[index]
-        const dx = x - origin[0]
-        const dy = y - origin[1]
+        const rect = rects[index]
+        // Off-screen copies stay put: nobody sees them move, and each one cost a restyle.
+        if (rect.right < 0 || rect.bottom < 0 || rect.left > width || rect.top > height) {
+          setRepel(tile, '', '')
+          return
+        }
+        const dx = rect.left + rect.width / 2 - origin[0]
+        const dy = rect.top + rect.height / 2 - origin[1]
         const distance = Math.hypot(dx, dy)
         if (!distance) {
           return
         }
         const push = Math.min(5000 / distance, 30)
-        tile.style.setProperty('--repel-x', `${(dx / distance) * push}px`)
-        tile.style.setProperty('--repel-y', `${(dy / distance) * push}px`)
+        setRepel(tile, `${((dx / distance) * push).toFixed(1)}px`, `${((dy / distance) * push).toFixed(1)}px`)
       })
-
-      next?.classList.add('is-tile-active')
     }
 
     const onPointerOver = (event: PointerEvent) => {
@@ -1997,7 +2077,9 @@ function useTileHover(rootRef: RefObject<HTMLElement | null>) {
     }
 
     const onPointerOut = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') {
+      // Same rule as pointerover: during a pan every tile slides out from under the cursor, and
+      // re-repelling then measured all 36 tiles and restyled them, 15-27ms per tile crossed (perf sweep, 20 Dec).
+      if (event.pointerType === 'touch' || event.buttons !== 0) {
         return
       }
       const next = tileOf(event.relatedTarget)
@@ -2039,6 +2121,7 @@ function useTileHover(rootRef: RefObject<HTMLElement | null>) {
       root.removeEventListener('focusin', onFocusIn)
       root.removeEventListener('focusout', onFocusOut)
       reducedMotion.removeEventListener('change', onMotionChange)
+      cancelAnimationFrame(repelFrame)
       activeTile?.classList.remove('is-tile-active')
       clearRepel()
     }
@@ -2208,16 +2291,24 @@ export function LandingPage() {
     }
   }, [drawerPresent])
 
+  // Closing a case study goes back where it was opened from (user, 20 Dec): All Projects if from there, else home.
+  const fromAllProjects = useRef(false)
   const openProject = (id: ProjectId, opener: HTMLElement) => {
     openerRef.current = opener
+    fromAllProjects.current = false
     open(id)
   }
+  const openFromAllProjects = (id: ProjectId, opener: HTMLElement) => {
+    openProject(id, opener)
+    fromAllProjects.current = true
+  }
 
-  // Closing a case study lands on All Projects, so the next study is one click away.
   const closeProject = () => {
-    openerRef.current = null
+    const back = fromAllProjects.current
+    fromAllProjects.current = false
+    if (back) openerRef.current = null
     close()
-    setAllProjectsOpener(document.querySelector<HTMLElement>('.all-projects-card-action') ?? document.body)
+    if (back) setAllProjectsOpener(document.querySelector<HTMLElement>('.all-projects-card-action') ?? document.body)
   }
 
   const fieldLinks = [
@@ -2360,7 +2451,7 @@ export function LandingPage() {
             </div>
             {phoneSlots.map((key, slot) =>
               morphColumn ? (
-                <MorphProjectCard key={slot} slot={slot} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
+                <MorphProjectCard key={slot} slot={slot} slots={slotCount} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
               ) : (
                 <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
               ),
@@ -2413,7 +2504,7 @@ export function LandingPage() {
             <TestimonialCard />
             {projectSlots.map((key, slot) =>
               morphColumn ? (
-                <MorphProjectCard key={slot} slot={slot} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
+                <MorphProjectCard key={slot} slot={slot} slots={slotCount} pool={morphPool} activeProject={projectId} onOpenProject={openProject} />
               ) : (
                 <ProjectCard key={slot} card={landingCards[key]} activeProject={projectId} onOpenProject={openProject} />
               ),
@@ -2444,7 +2535,7 @@ export function LandingPage() {
         <AllProjectsDialog
           opener={allProjectsOpener}
           onClose={() => setAllProjectsOpener(null)}
-          onOpenProject={openProject}
+          onOpenProject={openFromAllProjects}
         />
       ) : null}
       {howIWorkOpener ? (
@@ -2464,10 +2555,16 @@ export function LandingPage() {
         hidden={false}
       />
       <PortfolioNav
-        onHowIWork={isMobile && !drawerPresent ? setHowIWorkOpener : undefined}
-        activeProject={projectId}
-        onOpenProject={open}
-        onCloseProject={closeProject}
+        phone={isMobile && !drawerPresent}
+        // From inside a case study, the sheet opens once the study has closed.
+        onHowIWork={(opener) => {
+          if (drawerPresent) close()
+          setHowIWorkOpener(opener)
+        }}
+        onAllProjects={(opener) => {
+          if (drawerPresent) close()
+          setAllProjectsOpener(opener)
+        }}
       />
       <ProjectDrawer
         projectId={projectId}
