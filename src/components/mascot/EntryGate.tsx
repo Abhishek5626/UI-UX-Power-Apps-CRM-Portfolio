@@ -46,9 +46,16 @@ const ORB = 132 // matched to his 3D head's drawn size at centre stage (measured
 /** The two outlines as the same 96 points, so CSS can morph one into the other (user, 20 Dec: it should become his
     shape, not a circle). Points in % of the stage; the shape fills 87% of it, as the window does. */
 const N = 96
+// Corners concentric with the screen inside (user, 21 Dec: outer radius = inner radius + the gap between them, as
+// 8 px outside 6 px with a 2 px gap): screen 12.8 px + the ~5.2% bezel, as a share of the metal's side (0.87 of the stage).
+const CORNER = 0.084 // of the side
 const square = (a: number) => {
-  const c = Math.cos(a), s = Math.sin(a), n = 6 // a superellipse: a rounded square
-  return 1 / (Math.abs(c) ** n + Math.abs(s) ** n) ** (1 / n)
+  // Where a ray from the centre meets a rounded square of half-side 1 and corner radius k.
+  const k = CORNER * 2, x = Math.abs(Math.cos(a)), y = Math.abs(Math.sin(a))
+  const flat = 1 / Math.max(x, y)
+  if (Math.min(x, y) * flat <= 1 - k) return flat
+  const b = (1 - k) * (x + y)
+  return b + Math.sqrt(b * b - (2 * (1 - k) ** 2 - k * k))
 }
 // His head's front outline (buddyHead: HEAD 1.12 x 1.1, 8 lobes, valleys 0.13 deep).
 const flower = (a: number) => 1 - 0.13 * (1 - Math.abs(Math.cos(4 * a))) ** 1.4
@@ -70,7 +77,7 @@ export function maskImage(kind: 'window' | 'orb') {
   const o = (512 - side) / 2
   ctx.fillStyle = '#000'
   ctx.beginPath()
-  if (kind === 'window') ctx.roundRect(o, o, side, side, side * 0.14)
+  if (kind === 'window') ctx.roundRect(o, o, side, side, side * CORNER)
   else outline('flower').forEach(([x, y], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, (x / 100) * 512, (y / 100) * 512))
   ctx.fill()
   return c.toDataURL('image/png')
