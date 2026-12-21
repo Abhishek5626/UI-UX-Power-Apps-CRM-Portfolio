@@ -107,7 +107,7 @@ function loose(x: number, y: number, far: number, strength: 1 | 2) {
  * edge, each tile a little early or late), pop to full size, hold a moment and fade, so a band of pixels travels out.
  */
 function pixels(x: number, y: number, far: number, strength: 1 | 2) {
-  const dpr = Math.min(devicePixelRatio || 1, 2)
+  const dpr = 1 // square tiles need no extra sharpness; a 1.25–2× full-screen canvas cost frames (perf, 21 Dec)
   document.querySelector('.mascot-pixels')?.remove() // one wave at a time: each blow stacked another full-screen canvas
   const canvas = document.createElement('canvas')
   canvas.className = 'mascot-pixels'
@@ -138,25 +138,38 @@ function pixels(x: number, y: number, far: number, strength: 1 | 2) {
         a: (0.55 + Math.random() * 0.45) * PEAK * Math.max(0.45, 1 - d / (far * 1.3)),
       })
     }
-  const end = Math.max(...tiles.map((t) => t.at)) + LIFE
+  tiles.sort((a, b) => (a.c < b.c ? -1 : a.c > b.c ? 1 : 0)) // one fillStyle change per colour, not per tile
+  const end = tiles.reduce((m, t) => Math.max(m, t.at), 0) + LIFE
   const start = performance.now()
+  let drawn = -1e9
   const tick = (now: number) => {
     const t = now - start
-    ctx.clearRect(0, 0, innerWidth, innerHeight)
     if (t > end || !canvas.isConnected) return canvas.remove()
+    // Thousands of tiles: at most ~72 redraws a second (every other frame at 144 Hz, every frame at 60), so the rest of
+    // the page keeps its frames.
+    if (now - drawn < 12) return void requestAnimationFrame(tick)
+    drawn = now
+    ctx.clearRect(0, 0, innerWidth, innerHeight)
+    // Two passes so the colour is set ~once per frame per colour, not twice per tile (thousands of tiles).
+    const lit: [number, number, number, number][] = []
+    let fill = ''
     for (const p of tiles) {
       const age = (t - p.at) / LIFE
       if (age < 0 || age >= 1) continue
       const pop = Math.min(1, age / 0.14) // grow in quick
       const s = (CELL - 1.5) * (0.45 + 0.55 * (1 - (1 - pop) ** 3))
       const o = (CELL - s) / 2
-      ctx.globalAlpha = p.a * (age < 0.14 ? pop : (1 - (age - 0.14) / 0.86) ** 1.4)
-      ctx.fillStyle = p.c
+      const a = p.a * (age < 0.14 ? pop : (1 - (age - 0.14) / 0.86) ** 1.4)
+      if (fill !== p.c) ctx.fillStyle = fill = p.c
+      ctx.globalAlpha = a
       ctx.fillRect(p.x + o, p.y + o, s, s)
-      // A lit top edge, so each tile reads as a frosted glass pixel, not a flat swatch.
-      ctx.globalAlpha *= 0.6
-      ctx.fillStyle = '#ffffff'
-      ctx.fillRect(p.x + o, p.y + o, s, 1)
+      lit.push([p.x + o, p.y + o, s, a * 0.6])
+    }
+    // A lit top edge, so each tile reads as a frosted glass pixel, not a flat swatch.
+    ctx.fillStyle = '#ffffff'
+    for (const [lx, ly, ls, la] of lit) {
+      ctx.globalAlpha = la
+      ctx.fillRect(lx, ly, ls, 1)
     }
     requestAnimationFrame(tick)
   }
