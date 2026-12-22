@@ -1,0 +1,97 @@
+/* Studio hero: values from the user's Figma export (Hero Section.json, 22 Dec). */
+/* Figma's Inter is 3.19: its widths match the frame to the pixel, Google's Inter 4 runs 2–4px narrow. */
+@font-face { font-family: 'Inter Figma'; src: url('/fonts/inter3-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Inter Figma'; src: url('/fonts/inter3-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+:has(> .studio) { container-type: inline-size; } /* full page width, scrollbar excluded */
+.hs {
+  width: 100cqw; margin-left: calc(50% - 50cqw); box-sizing: border-box;
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  padding: 162px 0 74px; background: #fff; color: #000;
+  font-family: 'Inter Figma', Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+}
+.hs-text { width: 623px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+/* Chip: Figma box, Reflect's star and its inner glow on hover. */
+.hs-chip {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 8px;
+  border: 1px solid #f2f2f2; border-radius: 18px; background: #fff;
+  box-shadow: 2px 2px 14px rgba(0, 0, 0, .04), inset 0 -7px 11px rgba(164, 143, 255, .12);
+  transition: box-shadow .45s cubic-bezier(.6, .6, 0, 1);
+  font-size: 12px; line-height: 15px; font-weight: 400; letter-spacing: -.02em; color: #272727;
+}
+.hs-chip:hover { box-shadow: 2px 2px 14px rgba(0, 0, 0, .04), inset 0 -7px 11px rgba(164, 143, 255, .24); }
+.hs-chip-dot { width: 19px; height: 19px; border-radius: 50%; background: #f3f3f3; display: grid; place-items: center; flex: none; }
+
+.hs-copy { display: flex; flex-direction: column; align-items: center; gap: 22px; width: 100%; }
+.hs-h1 { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .25em; font-size: 48px; font-weight: 500; letter-spacing: -.04em; }
+.hs-row { display: flex; align-items: center; justify-content: center; gap: .1667em; line-height: 1.2083; white-space: nowrap; }
+.hs-one { font-size: .9167em; line-height: 1.2045; }
+.hs-slot { flex: none; width: 2.0208em; height: 1.1042em; border-radius: .1667em; background: #f1f1f1; }
+.hs-body { margin: 0; font-size: 16px; line-height: 26px; letter-spacing: -.02em; color: #424242; text-align: center; }
+
+/* CTA: Reflect's button build (36px, r8, gradient ring, inner glow, 0.2s hover crossfade), light. */
+.hs-ctas { display: flex; gap: 12px; justify-content: center; margin-top: 10px; } /* 18 gap + 10 = 28 below the body */
+.hs-btn {
+  position: relative; isolation: isolate; display: inline-block; height: 36px; box-sizing: border-box; padding: 8px 16px;
+  border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.hs-btn::before, .hs-btn::after, .hs-btn-border { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; }
+.hs-btn::before, .hs-btn::after { transition: opacity .2s cubic-bezier(.6, .6, 0, 1); }
+.hs-btn::after { opacity: 0; }
+.hs-btn:hover::before { opacity: 0; }
+.hs-btn:hover::after { opacity: 1; }
+.hs-btn:focus-visible { outline: 2px solid #712fff; outline-offset: 2px; }
+.hs-btn.is-primary { color: #fff; }
+.hs-btn.is-primary::before { background: linear-gradient(rgba(60, 8, 126, 0), rgba(60, 8, 126, .32)), #712fff; box-shadow: inset 0 0 12px rgba(191, 151, 255, .44); }
+.hs-btn.is-primary::after { background: linear-gradient(rgba(60, 8, 126, 0), rgba(60, 8, 126, .42)), #712fff; box-shadow: inset 0 0 12px rgba(207, 184, 255, .64); }
+.hs-btn.is-primary .hs-btn-border { z-index: 0; pointer-events: none; padding: 1px;
+  background: linear-gradient(rgba(207, 184, 255, .24), rgba(207, 184, 255, 0)), linear-gradient(rgba(207, 184, 255, .32), rgba(207, 184, 255, .32));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0); }
+.hs-btn.is-secondary { color: #272727; }
+.hs-btn.is-secondary::before { background: linear-gradient(rgba(113, 47, 255, 0), rgba(113, 47, 255, .04)), #fff; box-shadow: inset 0 0 12px rgba(113, 47, 255, .06); }
+.hs-btn.is-secondary::after { background: linear-gradient(rgba(113, 47, 255, 0), rgba(113, 47, 255, .06)), #fbfaff; box-shadow: inset 0 0 12px rgba(113, 47, 255, .1); }
+.hs-btn.is-secondary .hs-btn-border { z-index: 0; pointer-events: none; border: 1px solid rgba(28, 20, 60, .1); }
+
+/* Card: Figma box; Butter's timeline maths for the five slots (72% tall, 1.5% padding, space-between). */
+.hs-card { position: relative; width: min(1029px, calc(100% - 32px)); aspect-ratio: 1029 / 281; margin-top: 58px; border-radius: 28px; background: #f1f1f1; }
+.hs-pause { position: absolute; left: 22px; top: 22px; width: 33px; height: 33px; border-radius: 6px; background: #3c3c3c; }
+.hs-label { position: absolute; left: 70px; top: 25px; font-size: 14px; line-height: 26px; letter-spacing: -.02em; color: #8f8f8f; }
+.hs-cslots { position: absolute; left: 0; right: 0; bottom: 0; height: 72%; box-sizing: border-box; padding: 1.5%; display: flex; justify-content: space-between; }
+.hs-cslot { height: 100%; aspect-ratio: 1; }
+
+/* Flying tiles (positioned by HeroStudio.tsx). */
+.hs-tiles { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; z-index: 2; }
+.hs-tile { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; }
+.hs-skin { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.hs-face { position: absolute; left: 50%; top: 50%; width: var(--hs-t, 172px); height: var(--hs-t, 172px); display: grid; place-items: center; transform-origin: 50% 50%; }
+.hs-face svg { width: 44%; height: 44%; }
+.hs-tile.is-claude .hs-skin { background: #d97757; color: #fff; }
+.hs-tile.is-figma .hs-skin { background: #1e1e1e; }
+.hs-tile.is-figma .hs-face svg { width: 30%; height: 45%; }
+.hs-tile.is-github .hs-skin { background: #0d1117; color: #fff; }
+.hs-tile.is-gpt .hs-skin { background: #10a37f; color: #fff; }
+.hs-tile.is-glint .hs-skin { background: linear-gradient(#f4f1ff, #e4f1fb); }
+.hs-seat { width: 100%; height: 100%; }
+
+/* Glint's line, above tile 5 once the tiles land. */
+.hs-say {
+  position: absolute; z-index: 3; margin: 0; padding: 8px 12px; border-radius: 14px; white-space: nowrap;
+  background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(28, 20, 60, .1), inset 0 0 0 1px rgba(255, 255, 255, .7);
+  font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: -.01em; color: #272727;
+  translate: -50% calc(-100% - 10px); opacity: 0; scale: .9; transform-origin: 50% 100%;
+  transition: opacity .25s ease, scale .35s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none;
+}
+.hs-say::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; translate: -50% 0; rotate: 45deg; background: inherit; border-radius: 0 0 3px 0; }
+.hs-say.is-on { opacity: 1; scale: 1; }
+
+@media (max-width: 767px) {
+  .hs { padding: 96px 0 56px; }
+  .hs-text { padding: 0 16px; box-sizing: border-box; }
+  .hs-h1 { font-size: clamp(30px, 8.4vw, 48px); }
+  .hs-row { flex-wrap: wrap; row-gap: .25em; white-space: normal; }
+  .hs-card { aspect-ratio: auto; margin-top: 40px; padding-top: 64px; border-radius: 24px; }
+  .hs-cslots { position: static; height: auto; padding: 0 8px 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .hs-cslot { height: auto; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .hs-say { transition: none; } }

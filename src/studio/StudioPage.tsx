@@ -3,6 +3,7 @@ import type { Head, Outfit } from '../components/mascot/buddyHead.ts'
 import '../design-system/design-system.css'
 import './studio.css'
 import { HeroCopy, HeroMix } from './HeroCopies.tsx'
+import { HeroStudio } from './HeroStudio.tsx'
 
 /** Placeholder: a fact only Abhishek can fill in. Shown tinted so it cannot ship unnoticed. */
 const Ph = ({ children }: { children: string }) => <span className="st-ph">[{children}]</span>
@@ -130,8 +131,7 @@ const Bg = ({ kind }: { kind: string }) => (
   </div>
 )
 /** Glint, the portfolio mascot, as this page's guide. Read-only use of the mascot module. */
-// shortcut: 'cosy' (beanie) stands in until the mascot session adds the freelancer hoodie outfit.
-const GUIDE_OUTFIT: Outfit = 'cosy'
+const GUIDE_OUTFIT: Outfit = 'hoodie'
 function Glint({ size = 160, cls = '' }: { size?: number; cls?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -168,6 +168,7 @@ function Hero({ v }: { v: number }) {
       <Ctas />
     </div>
   )
+  if (v === 27) return <HeroStudio />
   if (v >= 23) return <HeroMix n={v - 22} glint={size => <Glint size={size} />} />
   if (v >= 11) return <HeroCopy n={v - 10} glint={<Glint size={300} />} />
   if (v >= 7) return (
@@ -518,7 +519,7 @@ function Close({ v }: { v: number }) {
 const SECTIONS: Record<string, (p: { v: number; shot: boolean }) => ReactNode> = { nav: Nav, hero: Hero, today: Today, offer: Offer, steps: Steps, work: Work, plans: Plans, who: Who, faq: Faq, cta: Close }
 type Key = 'nav' | 'hero' | 'today' | 'offer' | 'steps' | 'work' | 'plans' | 'who' | 'faq' | 'cta'
 // Default version of each section; the vote board's picks go here.
-const PICK: Record<Key, number> = { nav: 0, hero: 0, today: 0, offer: 0, steps: 0, work: 0, plans: 0, who: 0, faq: 0, cta: 0 }
+const PICK: Record<Key, number> = { nav: 0, hero: 27, today: 0, offer: 0, steps: 0, work: 0, plans: 0, who: 0, faq: 0, cta: 0 }
 
 // v4–v6: frosted remixes. [base version, background]; versions not listed draw themselves.
 const FX: Partial<Record<Key, Record<number, [number, string]>>> = {
