@@ -61,7 +61,7 @@ export function freezePage(): () => void {
     }
   }
   hold()
-  const again = window.setInterval(hold, 400) // the page starts new ones (text cycles) meanwhile
+  const again = window.setInterval(hold, 1500) // the page starts new ones (text cycles) meanwhile; a scan of every animation costs a frame, so not often
   return () => {
     window.clearInterval(again)
     for (const a of held) if (a.playState === 'paused') a.play()

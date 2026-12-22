@@ -1861,10 +1861,12 @@ function useCardEntrance(
       const viewW = window.innerWidth
       const viewH = window.innerHeight
       // Only cards on screen at load swoop; off-screen copies just appear.
+      const seen = new Map<Element, DOMRect>()
       const tiles = Array.from(
         root.querySelectorAll<HTMLElement>('[data-entrance]'),
       ).filter((el) => {
         const rect = el.getBoundingClientRect()
+        seen.set(el, rect)
         return (
           rect.right > 0 && rect.bottom > 0 && rect.left < viewW && rect.top < viewH
         )
@@ -1898,7 +1900,9 @@ function useCardEntrance(
 
       // Read every card's box before starting any animation: measuring after each animate() forced a full style
       // pass per card, and froze the page for most of a second as the intro handed over.
-      const rects = tiles.map((el) => el.getBoundingClientRect())
+      // The boxes from the visibility check: the pending classes don't move anything, and measuring again after
+      // them forced a second whole-page style pass right as the intro handed over (phone trace, 22 Dec).
+      const rects = tiles.map((el) => seen.get(el)!)
       for (const el of tiles) el.getAnimations().forEach((anim) => anim.cancel())
       const animations: Animation[] = tiles.map((el, index) => {
         const rect = rects[index]!

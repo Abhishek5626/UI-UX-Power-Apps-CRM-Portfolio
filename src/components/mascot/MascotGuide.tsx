@@ -264,6 +264,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     temper.current.level = 0
     chatRef.current = true
     setChatMounted(true)
+    setGiftMounted(true) // its 3D ticket builds while he talks
     setChat(true)
     void import('./ticketGL.ts').then((m) => m.preloadTicket()) // the gift's ticket, fetched while he talks
     head?.setHeat(0)

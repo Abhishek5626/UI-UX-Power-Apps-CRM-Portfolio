@@ -209,6 +209,7 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
 
   // Shaders built off the main thread before the first frame, so opening the card doesn't stall (audit, 22 Dec).
   await renderer.compileAsync(scene, camera).catch(() => {})
+  renderer.render(scene, camera) // one hidden frame uploads the textures now, not on the first visible frame
 
   return {
     tilt(x, y) {

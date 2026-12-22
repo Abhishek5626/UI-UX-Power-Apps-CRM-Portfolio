@@ -93,10 +93,13 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
   const ticket = useRef<import('./ticketGL.ts').Ticket | null>(null)
   const [glOn, setGlOn] = useState(false)
   useEffect(() => {
-    if (!open || !glRef.current) return
-    if (ticket.current) return ticket.current.move(glRef.current)
+    if (!glRef.current) return
+    if (ticket.current) return open ? ticket.current.move(glRef.current) : undefined
     let gone = false
-    void import('./ticketGL.ts')
+    // Built ahead, while he talks (the card is mounted with the chat): building it on open (light map, shaders,
+    // texture upload) stalled the fly-in to ~8 fps on a phone-speed CPU (audit, 22 Dec).
+    let wait = 0
+    const build = () => void import('./ticketGL.ts')
       .then((m) => m.mountTicket(glRef.current!, { number: no, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }))
       .then((t) => {
         if (gone) return t.dispose()
@@ -104,8 +107,11 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
         setGlOn(true)
       })
       .catch(() => {}) // the stills stay
+    if (open) build()
+    else wait = window.setTimeout(() => (window.requestIdleCallback ?? setTimeout)(build), 1800) // after the chat's own entrance
     return () => {
       gone = true
+      window.clearTimeout(wait)
     }
   }, [open, no])
   useEffect(() => ticket.current?.show(open), [open, glOn])

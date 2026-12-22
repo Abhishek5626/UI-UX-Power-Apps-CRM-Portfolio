@@ -28,8 +28,9 @@
       })();
     </script>
     <style>
-      html[data-gate="open"] #root { visibility: hidden; }
-      html[data-gate="open"] .entry-gate { visibility: visible; }
+      /* Opacity on the gate's siblings, not visibility on #root: visibility is inherited, so lifting it on Enter
+         restyled all ~3,000 elements in one frame (≈400 ms on a phone-speed CPU, 22 Dec). */
+      html[data-gate="open"] #root > :not(.entry-gate) { opacity: 0 !important; pointer-events: none; }
       html,
       body {
         background: #f0f0f0;

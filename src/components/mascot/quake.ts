@@ -16,7 +16,6 @@ const COLOURS = ['#b91c1c', '#dc2626', '#ef4444', '#f87171', '#e11d48', '#dc2626
 export function quake(x: number, y: number, strength: 1 | 2, reach = 1) {
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * reach
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  pixels(x, y, far, strength)
   const force = 0.3 + 0.7 * reach // the first blow is gentle; each click hits harder (user, 22 Dec)
 
   // The cards: jerked away as the front hits (fast), lifted and tipped, a breaking-up flicker, then home (slow).
@@ -25,8 +24,12 @@ export function quake(x: number, y: number, strength: 1 | 2, reach = 1) {
   const tip = (strength === 2 ? 12 : 9) * force // deg
   // Under an open case study the board's cards can't be seen: shaking them would only cost frames.
   const covered = !!document.querySelector('.project-drawer')
-  for (const card of covered ? [] : document.querySelectorAll<HTMLElement>('[data-repel]')) {
-    const r = card.getBoundingClientRect()
+  // Every box is read before anything is written: a read after an animate() or the pixel canvas forced a full
+  // style and layout pass per card (≈200 ms a tap on a phone-speed CPU, 22 Dec).
+  const cards = (covered ? [] : [...document.querySelectorAll<HTMLElement>('[data-repel]')]).map((card) => [card, card.getBoundingClientRect()] as const)
+  const bits = looseRead(x, y, far)
+  pixels(x, y, far, strength)
+  for (const [card, r] of cards) {
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue
     const cx = r.left + r.width / 2 - x
     const cy = r.top + r.height / 2 - y
@@ -48,7 +51,7 @@ export function quake(x: number, y: number, strength: 1 | 2, reach = 1) {
       { duration: strength === 2 ? 1700 : 1400, delay: d / SPEED, easing: 'linear' },
     )
   }
-  loose(x, y, far, strength, force)
+  looseWrite(bits, x, y, far, strength, force)
 }
 
 // The small things shake loose too (user, 20 Dec): headings, body text, badges, the corner controls and the ask bar.
@@ -59,8 +62,7 @@ const LOOSE = [
   '[data-repel] :is(h2, h3, [class*="badge"], [class*="chip"], [class*="pill"], [class*="tag"])',
 ].join(',')
 
-function loose(x: number, y: number, far: number, strength: 1 | 2, force: number) {
-  const push = (strength === 2 ? 30 : 20) * force // px: big enough to read on a phone (18/12 looked still, 20 Dec)
+function looseRead(x: number, y: number, far: number) {
   const study = document.querySelector('.project-drawer')
   let n = 0
   const done = new Set<HTMLElement>()
@@ -81,7 +83,12 @@ function loose(x: number, y: number, far: number, strength: 1 | 2, force: number
     n++
     jobs.push([el, base, r])
   }
-  // Writes only after every read (perf, 20 Dec: reading between animate() calls forced ~35 ms of layout).
+  return jobs
+}
+
+// Writes only after every read (perf, 20 Dec: reading between animate() calls forced ~35 ms of layout).
+function looseWrite(jobs: [HTMLElement, number, DOMRect][], x: number, y: number, far: number, strength: 1 | 2, force: number) {
+  const push = (strength === 2 ? 30 : 20) * force // px: big enough to read on a phone (18/12 looked still, 20 Dec)
   for (const [el, base, r] of jobs) {
     const cx = r.left + r.width / 2 - x
     const cy = r.top + r.height / 2 - y
