@@ -76,6 +76,7 @@ const STACK: { name: string; cls: string; face: ReactNode; ghost: ReactNode }[] 
   { name: 'Glint', cls: 'is-glint', face: null, ghost: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="9" cy="11" r="1.2" fill="currentColor" /><circle cx="15" cy="11" r="1.2" fill="currentColor" /><path d="M9.5 14.5q2.5 2 5 0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg> },
 ]
 
+type Rect4 = { x: number; y: number; w: number; h: number }
 // Wiza's floating particles: about 9 dots a layer (two layers), 1–2px, white at 10–70%, drifting and fading.
 function Particles() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -172,8 +173,11 @@ export function HeroStudio() {
     let followUntil = 0
     // A packed tile sits on its spot in the badge's stack (and follows it while the badge springs).
     const start = (i: number): Box => { const c = rel(minis[i]); return sq(c.x, c.y, c.w) }
+    // Real 3D for the four tool tiles and the card (stack3d.ts). It loads after first paint; without WebGL the flat tiles stay.
+    let gl: { layout: (card: Rect4, wells: Rect4[], top: number) => void; tile: (i: number, b: Box, f: number) => void; dispose: () => void } | null = null, gone = false
     const paint = (i: number) => {
       const b = cur[i], t = tiles[i], k = Math.min(b.w, b.h) / T
+      if (gl && i < 4) gl.tile(i, b, (b.w - 15) / Math.max(1, T - 15)) // a tile grows from 15px in the badge to its well: that is its flight progress
       t.style.transform = `translate(${b.x}px, ${b.y}px) rotate(${b.rot}deg)`
       t.style.width = `${b.w}px`
       t.style.height = `${b.h}px`
@@ -316,6 +320,7 @@ export function HeroStudio() {
       T = wells[0].getBoundingClientRect().width || 1
       el.style.setProperty('--hs-t', `${T}px`)
       wells.forEach(w => { w.style.clipPath = squircle(w.offsetWidth, w.offsetHeight, 0.26 * w.offsetWidth, 1) })
+      gl?.layout(rel(cardEl), wells.map(rel), rel(chipEl).y)
       if (!raf) tiles.forEach((_, i) => { tracks[i] = []; cur[i] = docked ? well(i) : start(i); paint(i) })
       // Glint's line floats above him: the tail (10% in from the right) points down at his head.
       const b = rel(wells[4]); const rl = rel(el.querySelector<HTMLElement>('.hs-ruler')!); bubble.style.left = `${b.x + b.w * 0.68}px`; bubble.style.top = `${rl.y - 4}px` // above the ruler, so the playhead's 5s end and the keyframes stay in view
@@ -324,7 +329,14 @@ export function HeroStudio() {
     const ro = new ResizeObserver(() => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; snap() } })
     ro.observe(el)
     void document.fonts.ready.then(() => { snap(); begin(mode) })
-    return () => { chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
+    void import('./stack3d.ts').then(m => {
+      if (gone) return
+      try { gl = m.mountStack3D(el) } catch { return }
+      el.classList.add('is-3d')
+      gl.layout(rel(cardEl), wells.map(rel), rel(chipEl).y)
+      tiles.forEach((_, i) => paint(i))
+    })
+    return () => { gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
 
   const choose = (d: Dock) => { setDock(d); api.current?.start(d) }

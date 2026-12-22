@@ -173,3 +173,10 @@
   .hs-pick, .hs-hint, .hs-time, .hs-div, .hs-dur, .hs-sec, .hs-ghost-name { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hs-say { transition: none; } }
+
+/* Real 3D stack (stack3d.ts): one canvas under the card's text for the tray, one over it for the tiles. */
+.hs-gl { position: absolute; pointer-events: none; }
+.hs-gl-front { z-index: 2; }
+.hs.is-3d .hs-card { background: none; }
+.hs.is-3d .hs-cslot { background: none; box-shadow: none; }
+.hs.is-3d .hs-tile:not(.is-glint) .hs-skin { opacity: 0; }
