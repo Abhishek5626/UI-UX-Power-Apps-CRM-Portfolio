@@ -21,6 +21,8 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 let born = false
 
 const DOCK = 44 // drawn size beside the theme switch (40 tall); he's rendered at BIG and scaled down, so it stays crisp
+// Shockwave reach per temper level (3 = first blow … 7 = the whole board).
+const REACH: Record<number, number> = { 3: 0.3, 4: 0.45, 5: 0.65, 6: 0.85, 7: 1 }
 const BIG = 112 // centre-stage size, the same as the gate's orb
 const CHAT = 176 // his size when he opens up; also the size he's drawn at, so every size stays crisp
 const QUICK_MS = 2000 // taps closer than this count as pestering
@@ -296,7 +298,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     }
     const blow = (strength: 1 | 2) => {
       const r = orbRef.current?.getBoundingClientRect()
-      if (r) quake(r.left + r.width / 2, r.top + r.height / 2, strength)
+      if (r) quake(r.left + r.width / 2, r.top + r.height / 2, strength, REACH[t.level] ?? 1)
     }
     if (t.level >= 8) {
       setFume(0)

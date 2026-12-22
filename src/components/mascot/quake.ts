@@ -12,8 +12,9 @@ const SPEED = 0.9 // px per ms the front travels: a little slow, so it can be wa
 const COLOURS = ['#b91c1c', '#dc2626', '#ef4444', '#f87171', '#e11d48', '#dc2626', '#ef4444', '#fb7185', '#991b1b', '#ef4444']
 
 /** From the point (x, y) on screen: where he stands, centre stage, when he blows. */
-export function quake(x: number, y: number, strength: 1 | 2) {
-  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+/** `reach` 0..1: how far the shockwave travels (user, 22 Dec: a few cards first, wider with every click). */
+export function quake(x: number, y: number, strength: 1 | 2, reach = 1) {
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * reach
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   pixels(x, y, far, strength)
 
@@ -29,6 +30,7 @@ export function quake(x: number, y: number, strength: 1 | 2) {
     const cx = r.left + r.width / 2 - x
     const cy = r.top + r.height / 2 - y
     const d = Math.hypot(cx, cy) || 1
+    if (d > far) continue
     const [ux, uy] = [cx / d, cy / d]
     const k = Math.max(0.5, 1 - d / (far * 1.5))
     const spin = (ux * uy >= 0 ? 1 : -1) * (strength === 2 ? 3 : 2) * k
@@ -73,6 +75,7 @@ function loose(x: number, y: number, far: number, strength: 1 | 2) {
     done.add(el)
     const base = parseFloat(getComputedStyle(el).rotate) || 0 // keep a piece's own tilt (the Ex-Real badge)
     const r = el.getBoundingClientRect()
+    if (Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) > far) continue
     if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue
     n++
     jobs.push([el, base, r])
