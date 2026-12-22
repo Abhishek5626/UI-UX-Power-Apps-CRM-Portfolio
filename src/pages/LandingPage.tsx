@@ -1905,7 +1905,8 @@ function useCardEntrance(
       // The boxes from the visibility check: the pending classes don't move anything, and measuring again after
       // them forced a second whole-page style pass right as the intro handed over (phone trace, 22 Dec).
       const rects = tiles.map((el) => seen.get(el)!)
-      for (const el of tiles) el.getAnimations().forEach((anim) => anim.cancel())
+      // Gathered first, then cancelled: each getAnimations() after a cancel() forced a restyle (13 a load).
+      for (const anim of tiles.flatMap((el) => el.getAnimations())) anim.cancel()
       const animations: Animation[] = tiles.map((el, index) => {
         const rect = rects[index]!
         let [ox, oy] = entranceOffset(rect, cx, cy, factor, maxTravel, minTravel)
