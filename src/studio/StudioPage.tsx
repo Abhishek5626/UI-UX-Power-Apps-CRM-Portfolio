@@ -122,6 +122,11 @@ const Ribbon = ({ cls = '' }: { cls?: string }) => {
   const w = ['Research', 'Figma', 'Design systems', 'React', 'Vercel', 'Websites', 'Product UI', 'Prototypes']
   return <div className={`st-ribbon ${cls}`} aria-hidden="true"><div>{[...w, ...w].map((t, i) => <span key={i}>{t}</span>)}</div></div>
 }
+const Bg = ({ kind }: { kind: string }) => (
+  <div className={`st-bg is-${kind}`} aria-hidden="true">
+    {kind === 'photo' ? <img src="/case-study-20/home.webp" alt="" /> : kind === 'portrait' ? <img src="/landing/about-me-portrait.webp" alt="" /> : <><i /><i /><i /><i /><i /></>}
+  </div>
+)
 const Glass = ({ src, alt, cls = '' }: { src: string; alt: string; cls?: string }) => <div className={`st-glass ${cls}`}><img src={src} alt={alt} /></div>
 
 function Hero({ v }: { v: number }) {
@@ -132,6 +137,17 @@ function Hero({ v }: { v: number }) {
       <p className="ds-body-lg">I’m Abhishek. I design and build websites and product UI for small teams of 10 to 50 people: research, Figma and front-end code, from one person.</p>
       <Ctas />
     </div>
+  )
+  if (v >= 4) return (
+    <section className={`st-hero is-v${v}`}>
+      <Bg kind={v === 4 ? 'blobs' : v === 5 ? 'hills' : 'orb'} />
+      {v === 4 ? <div className="st-frost-card">{text}</div> : text}
+      {v === 6 ? <Ribbon /> : null}
+      <div className="st-hero-stage">
+        <Glass src="/case-study-19/shot-patients.webp" alt="Clinic Copilot patients screen, designed and built by Abhishek" cls="st-hero-glass" />
+        {v === 5 ? ['Designed in Figma', 'Built in React', 'Live on Vercel'].map((t, i) => <span key={t} className={`st-fchip is-c${i}`}><I d={CHECK} />{t}</span>) : null}
+      </div>
+    </section>
   )
   if (v === 3) return (
     <section className="st-hero is-v3">
@@ -204,6 +220,13 @@ const Mini = ({ k }: { k: number }) => k === 0 ? (
 function Offer({ v }: { v: number }) {
   const [tab, setTab] = useState(0)
   const head = <Head tag="The offer" title="One person, from first sketch to shipped code." body="You get a designer who also builds, so what you approve in Figma is what goes live." />
+  if (v === 6) return (
+    <section className="st-sec is-v6" id="offer">
+      <span className="st-3d is-a" aria-hidden="true" /><span className="st-3d is-b" aria-hidden="true" /><span className="st-3d is-c" aria-hidden="true" />
+      {head}
+      <div className="st-grid is-2 st-narrow">{offer.map(([t, b, d]) => <article className="st-vcard" key={t}><span className="st-ic"><I d={d} /></span><h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p></article>)}</div>
+    </section>
+  )
   if (v === 2) return (
     <section className="st-sec is-v2" id="offer">{head}
       <div className="st-show">
@@ -244,6 +267,19 @@ const stepArt = [
 function Steps({ v }: { v: number }) {
   const [on, setOn] = useState(0)
   const head = <Head tag="How it works" title="Five steps, starting with a free look at your site." />
+  if (v === 6) return (
+    <section className="st-sec is-v6" id="process">{head}
+      <div className="st-hub">
+        <ol className="st-hub-side">{steps.slice(0, 3).map(([t, b], i) => <li key={t} className="st-vcard"><span className="ds-label st-num">0{i + 1}</span><b className="ds-title-md">{t}</b><span className="ds-body-md">{b}</span></li>)}</ol>
+        <div className="st-glass st-hub-core">
+          <div className="st-hub-half"><span className="ds-label">Design</span><img src="/case-study-18/figma-screens.webp" alt="" /></div>
+          <span className="st-hub-link" aria-hidden="true"><I d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18" /></span>
+          <div className="st-hub-half"><span className="ds-label">Code</span><pre className="st-code">{'<Button tone="primary">\n  Book a call\n</Button>'}</pre></div>
+        </div>
+        <ol className="st-hub-side" start={4}>{steps.slice(3).map(([t, b], i) => <li key={t} className="st-vcard"><span className="ds-label st-num">0{i + 4}</span><b className="ds-title-md">{t}</b><span className="ds-body-md">{b}</span></li>)}</ol>
+      </div>
+    </section>
+  )
   if (v === 2) return (
     <section className="st-sec is-v2 is-left" id="process">{head}
       <div className="st-glass st-flow">
@@ -340,6 +376,19 @@ const principles = [
 function Who({ v }: { v: number }) {
   const tags = <div className="st-tags">{['Research', 'Figma', 'React', 'Vercel'].map(t => <span className="ds-tag" key={t}>{t}</span>)}</div>
   const head = <Head tag="Who" title="Who you work with." />
+  if (v === 6) return (
+    <section className="st-sec is-v6">{head}
+      <article className="st-glass st-idcard">
+        <img src="/landing/about-me-portrait.webp" alt="Abhishek on a city street" />
+        <div className="st-copy">
+          <div className="st-id-top"><h3 className="ds-title-lg">Abhishek Kashid</h3><span className="ds-badge is-success">Taking <Ph>N</Ph> clients</span></div>
+          <p className="ds-body-md">UX/UI designer and design engineer. You talk to the person doing the work, every time.</p>
+          <ol className="st-timeline"><li><span className="ds-label">Before</span><b className="ds-title-md">KPMG</b></li><li><span className="ds-label">Now</span><b className="ds-title-md">Freelance and contract</b></li></ol>
+          {tags}
+        </div>
+      </article>
+    </section>
+  )
   if (v === 2) return (
     <section className="st-sec is-v2">{head}
       <p className="st-story">
@@ -391,6 +440,16 @@ function Close({ v }: { v: number }) {
   const h = <h2 className="ds-headline">Send me your site. I’ll tell you what I’d fix first.</h2>
   const p = <p className="ds-body-lg">Free, and no call needed.</p>
   const go = <a className="ds-button" href="#contact">Get a free audit <Ph>EMAIL OR BOOKING LINK</Ph></a>
+  if (v === 6) return (
+    <section className="st-sec st-close3 is-v6" id="contact">
+      <div className="st-close-text"><h2 className="ds-headline">Send me your site. <span className="st-gtext">I’ll tell you what I’d fix first.</span></h2>{p}{go}</div>
+      <div className="st-glass st-chat" aria-label="Example of an audit reply">
+        <span className="ds-label">Example</span>
+        <span className="st-bub is-me">Hi, here’s our site: yourcompany.com</span>
+        <span className="st-bub">Thanks. Three things I’d fix first: 1. say what you do in the first line, 2. put pricing one click away, 3. use one button style.</span>
+      </div>
+    </section>
+  )
   if (v === 2) return (
     <section className="st-sec st-close2" id="contact">
       <h2 className="ds-display">Let’s talk.</h2>
@@ -420,6 +479,19 @@ type Key = 'nav' | 'hero' | 'today' | 'offer' | 'steps' | 'work' | 'plans' | 'wh
 // Default version of each section; the vote board's picks go here.
 const PICK: Record<Key, number> = { nav: 0, hero: 0, today: 0, offer: 0, steps: 0, work: 0, plans: 0, who: 0, faq: 0, cta: 0 }
 
+// v4–v6: frosted remixes. [base version, background]; versions not listed draw themselves.
+const FX: Partial<Record<Key, Record<number, [number, string]>>> = {
+  nav: { 4: [1, 'blobs'], 5: [2, 'hills'], 6: [3, 'photo'] },
+  today: { 4: [3, 'blobs'], 5: [1, 'hills'], 6: [2, 'orb'] },
+  offer: { 4: [1, 'blobs'], 5: [2, 'photo'], 6: [6, 'aurora'] },
+  steps: { 4: [1, 'blobs'], 5: [3, 'aurora'], 6: [6, 'hills'] },
+  work: { 4: [1, 'blobs'], 5: [3, 'orb'], 6: [2, 'hills'] },
+  plans: { 4: [1, 'blobs'], 5: [2, 'aurora'], 6: [3, 'hills'] },
+  who: { 4: [1, 'portrait'], 5: [3, 'orb'], 6: [6, 'blobs'] },
+  faq: { 4: [1, 'blobs'], 5: [2, 'hills'], 6: [3, 'aurora'] },
+  cta: { 4: [3, 'blobs'], 5: [2, 'hills'], 6: [6, 'orb'] },
+}
+
 export default function StudioPage() {
   // The first-visit intro gate (index.html) hides #root; this page has no intro, so open it.
   useEffect(() => { delete document.documentElement.dataset.gate }, [])
@@ -430,7 +502,10 @@ export default function StudioPage() {
   return (
     <main className={`studio${only ? ' is-shot' : ''}`}>
       <div className="st-frame">
-        {keys.map(k => { const S = SECTIONS[k]; return <S key={k} v={only ? Number(q.get('v') ?? 0) : PICK[k]} shot={!!only} /> })}
+        {keys.map(k => {
+          const S = SECTIONS[k], v = only ? Number(q.get('v') ?? 0) : PICK[k], fx = FX[k]?.[v]
+          return fx ? <div className={`st-fx is-${k}`} key={k}><Bg kind={fx[1]} /><S v={fx[0]} shot={!!only} /></div> : <S key={k} v={v} shot={!!only} />
+        })}
       </div>
     </main>
   )
