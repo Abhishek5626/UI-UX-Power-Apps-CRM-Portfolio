@@ -1308,10 +1308,10 @@ html[data-theme="dark"] .cs4-live:has(.qa-map) { background: #17181C; }
   --subtitle-weight: 500; --h1-weight: 500; --h2-weight: 500; --h3-weight: 500; --h4-weight: 500; --h5-weight: 500; --h6-weight: 500;
 }
 :root:root:root body .project-drawer.project-drawer.project-drawer .cs-content.cs-content.cs-content.cs-content :is(.a-card, .a-glass, .a-panel):has(> .hd, > .top > .hd) :is(.rows, .x02-step) .a-title {
-  font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; letter-spacing: normal !important;
+  font-size: var(--fs-body-md) !important; line-height: var(--lh-body-md) !important; letter-spacing: var(--ls-body-md) !important;
 }
 :root:root:root body .project-drawer.project-drawer.project-drawer .cs-content.cs-content.cs-content.cs-content :is(.a-card, .a-glass, .a-panel):has(> .hd, > .top > .hd) :is(.rows, .x02-step) .a-small {
-  font-size: max(var(--fs-label), 13px) !important; line-height: 18px !important; /* 13, never below: it is reading text */
+  font-size: var(--fs-label) !important; line-height: var(--lh-label) !important;
 }
 /* The last hard-coded heavy weights inside containers (CS19 stepper, CS22 component cards). */
 .project-drawer .cs-block-body :is(button, b, strong, .ck-avatar) { font-weight: 500; }
@@ -1341,13 +1341,15 @@ html[data-theme="dark"] .project-drawer .vx-inspiration .x09-f .a-pill.ac { back
 /* =====================================================================
    Case studies in Adam Perlis's type and colour (adamperlis.com, measured 19 Dec 2026
    from "How I built Gaia", "My process" and the Gaia case study). Scoped to the case-study drawer.
-   Font: Apple's system font (SF Pro) first, Inter with optical sizing elsewhere, as on his site.
+   Font: Inter, as in the Figma file (see below).
    Two weights only (400, 500); hierarchy from size and colour; tracking about -1.4%.
    ===================================================================== */
 .project-drawer {
-  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", Inter, system-ui, sans-serif;
+  /* Inter first, as in the "Case study type" Figma file (user, 22 Dec): SF Pro installed on Windows drew every line in its Display cut.
+     Optical sizing off = Figma's Inter (the text cut at every size). */
+  --font-family: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-family: var(--font-family);
-  font-optical-sizing: auto;
+  font-optical-sizing: none;
 
   --fs-display: 56px;   --lh-display: 58.8px; --ls-display: -0.014em;  /* page title */
   --fs-headline: 32px;  --lh-headline: 36.8px; --ls-headline: -0.025em; /* section heading */
@@ -1376,6 +1378,8 @@ html[data-theme="dark"] .project-drawer .vx-inspiration .x09-f .a-pill.ac { back
   --overline-size: var(--fs-label); --overline-line: var(--lh-label); --overline-weight: 400; --overline-tracking: var(--ls-label);
   --micro-size: var(--fs-label); --micro-line: var(--lh-label); --micro-weight: 400; --micro-tracking: var(--ls-label);
 }
+/* The many `font:` shorthands reset optical sizing to auto, so it is held off on every line. */
+.project-drawer * { font-optical-sizing: none !important; }
 @media (min-width: 761px) and (max-width: 1199px) {
   .project-drawer { --fs-display: 44px; --lh-display: 46.2px; --fs-headline: 28px; --lh-headline: 32.2px; }
 }
@@ -1412,6 +1416,7 @@ html:not([data-theme="dark"]) .project-drawer .vx {
 .project-drawer .cs-system :is(.cs-content, .cs-toc) * { letter-spacing: -0.014em; }
 .project-drawer .cs-system .cs-content :is(h1, .a-display) { letter-spacing: var(--ls-display); }
 .project-drawer .cs-system .cs-content :is(h2, .a-mid) { letter-spacing: var(--ls-headline); }
+.project-drawer .cs-system .cs-content .cs-block-body .vx:not(.vx-results, .v10-bh) .a-mid:not(h2) { letter-spacing: -0.014em; } /* set at sub-heading size, so sub-heading tracking */
 .project-drawer .cs-system .cs-content .vx .a-big { letter-spacing: -0.03em; }
 /* His lede under the page title: 20px grey. */
 .project-drawer .v10-open .copy > .a-body { font-size: 20px; line-height: 27.5px; text-wrap: pretty; }
