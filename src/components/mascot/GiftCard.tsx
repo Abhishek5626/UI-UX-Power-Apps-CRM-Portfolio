@@ -93,7 +93,8 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
   const ticket = useRef<import('./ticketGL.ts').Ticket | null>(null)
   const [glOn, setGlOn] = useState(false)
   useEffect(() => {
-    if (!open || ticket.current || !glRef.current) return
+    if (!open || !glRef.current) return
+    if (ticket.current) return ticket.current.move(glRef.current)
     let gone = false
     void import('./ticketGL.ts')
       .then((m) => m.mountTicket(glRef.current!, { number: no, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }))

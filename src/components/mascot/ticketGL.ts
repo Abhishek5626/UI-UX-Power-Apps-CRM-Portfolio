@@ -69,6 +69,8 @@ export type Ticket = {
   tilt(x: number | null, y: number | null): void
   flip(on: boolean): void
   show(on: boolean): void
+  /** Into a new box (the card's fly-in remounts its box on every open). */
+  move(host: HTMLElement): void
   dispose(): void
 }
 
@@ -149,9 +151,10 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
   slab.add(front, back, stub)
 
   // Size: the canvas is larger than the ticket (it tilts out of its box), so fit the ticket's height to 1/1.45 of it.
+  let box = host
   const fit = () => {
-    const w = host.clientWidth
-    const h = host.clientHeight
+    const w = box.clientWidth
+    const h = box.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
@@ -204,6 +207,9 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
     }
   }
 
+  // Shaders built off the main thread before the first frame, so opening the card doesn't stall (audit, 22 Dec).
+  await renderer.compileAsync(scene, camera).catch(() => {})
+
   return {
     tilt(x, y) {
       pointer = x !== null
@@ -215,6 +221,13 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
       if (opts.reduced) now.flip = target.flip
     },
     show: run,
+    move(next) {
+      if (next === box) return
+      resize.unobserve(box)
+      box = next
+      box.append(canvas)
+      resize.observe(box)
+    },
     dispose() {
       run(false)
       resize.disconnect()
