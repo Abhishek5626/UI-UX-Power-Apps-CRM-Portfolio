@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { Head, Outfit } from '../components/mascot/buddyHead.ts'
 import '../design-system/design-system.css'
 import './studio.css'
+import { HeroCopy } from './HeroCopies.tsx'
 
 /** Placeholder: a fact only Abhishek can fill in. Shown tinted so it cannot ship unnoticed. */
 const Ph = ({ children }: { children: string }) => <span className="st-ph">[{children}]</span>
@@ -127,6 +129,34 @@ const Bg = ({ kind }: { kind: string }) => (
     {kind === 'photo' ? <img src="/case-study-20/home.webp" alt="" /> : kind === 'portrait' ? <img src="/landing/about-me-portrait.webp" alt="" /> : <><i /><i /><i /><i /><i /></>}
   </div>
 )
+/** Glint, the portfolio mascot, as this page's guide. Read-only use of the mascot module. */
+// shortcut: 'cosy' (beanie) stands in until the mascot session adds the freelancer hoodie outfit.
+const GUIDE_OUTFIT: Outfit = 'cosy'
+function Glint({ size = 160, cls = '' }: { size?: number; cls?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    let head: Head | null = null, off = false
+    void Promise.all([import('../components/mascot/buddyHead.ts'), import('../components/mascot/chrome.ts')]).then(([{ mountHead }, { SKIN }]) => {
+      if (off || !ref.current) return
+      head = mountHead(ref.current, () => null, matchMedia('(prefers-reduced-motion: reduce)').matches, SKIN)
+      head.spin(GUIDE_OUTFIT)
+    })
+    return () => { off = true; head?.dispose() }
+  }, [])
+  return <div ref={ref} className={`st-glint ${cls}`} style={{ width: size, height: size }} aria-hidden="true" />
+}
+const Say = ({ children, cls = '' }: { children: ReactNode; cls?: string }) => <p className={`st-say ds-body-md ${cls}`}>{children}</p>
+const GUIDE: Partial<Record<Key, string>> = {
+  nav: 'Pick what you need. I’ll take you there.',
+  today: 'Most teams try one of these first. Here’s where each falls short.',
+  offer: 'This is what you get. One person does all four.',
+  steps: 'Five steps. The first one is free.',
+  work: 'Real client work. Open one to see how it was made.',
+  plans: 'Start free. Pay only when there’s something to build.',
+  who: 'That’s Abhishek. He made me too.',
+  faq: 'These come up most. Ask the rest on a call.',
+  cta: 'Send your site. I’ll pass it straight to Abhishek.',
+}
 const Glass = ({ src, alt, cls = '' }: { src: string; alt: string; cls?: string }) => <div className={`st-glass ${cls}`}><img src={src} alt={alt} /></div>
 
 function Hero({ v }: { v: number }) {
@@ -137,6 +167,16 @@ function Hero({ v }: { v: number }) {
       <p className="ds-body-lg">I’m Abhishek. I design and build websites and product UI for small teams of 10 to 50 people: research, Figma and front-end code, from one person.</p>
       <Ctas />
     </div>
+  )
+  if (v >= 11) return <HeroCopy n={v - 10} glint={<Glint size={300} />} />
+  if (v >= 7) return (
+    <section className={`st-hero is-v${v}`}>
+      <Bg kind={v === 7 ? 'hills' : v === 8 ? 'blobs' : 'orb'} />
+      {v === 7 ? <div className="st-guide-hero"><Glint size={260} /><Say cls="is-up">Hi, I’m Glint. Abhishek sent me to show you around.</Say></div> : null}
+      {v === 9 ? <div className="st-guide-core"><Glint size={300} /></div> : null}
+      {v === 8 ? <div className="st-hero8">{text}<div className="st-hero8-art"><Glint size={200} cls="is-perch" /><Say cls="is-left">Psst. This screen is real client work.</Say><Glass src="/case-study-19/shot-patients.webp" alt="Clinic Copilot patients screen, designed and built by Abhishek" /></div></div> : text}
+      {v === 9 ? <><Say cls="is-center">I’m Glint. Scroll, and I’ll walk you through it.</Say><Ribbon /></> : null}
+    </section>
   )
   if (v >= 4) return (
     <section className={`st-hero is-v${v}`}>
@@ -481,15 +521,15 @@ const PICK: Record<Key, number> = { nav: 0, hero: 0, today: 0, offer: 0, steps: 
 
 // v4–v6: frosted remixes. [base version, background]; versions not listed draw themselves.
 const FX: Partial<Record<Key, Record<number, [number, string]>>> = {
-  nav: { 4: [1, 'blobs'], 5: [2, 'hills'], 6: [3, 'photo'] },
-  today: { 4: [3, 'blobs'], 5: [1, 'hills'], 6: [2, 'orb'] },
-  offer: { 4: [1, 'blobs'], 5: [2, 'photo'], 6: [6, 'aurora'] },
-  steps: { 4: [1, 'blobs'], 5: [3, 'aurora'], 6: [6, 'hills'] },
-  work: { 4: [1, 'blobs'], 5: [3, 'orb'], 6: [2, 'hills'] },
-  plans: { 4: [1, 'blobs'], 5: [2, 'aurora'], 6: [3, 'hills'] },
-  who: { 4: [1, 'portrait'], 5: [3, 'orb'], 6: [6, 'blobs'] },
-  faq: { 4: [1, 'blobs'], 5: [2, 'hills'], 6: [3, 'aurora'] },
-  cta: { 4: [3, 'blobs'], 5: [2, 'hills'], 6: [6, 'orb'] },
+  nav: { 4: [1, 'blobs'], 5: [2, 'hills'], 6: [3, 'photo'], 7: [1, 'hills'] },
+  today: { 4: [3, 'blobs'], 5: [1, 'hills'], 6: [2, 'orb'], 7: [3, 'hills'] },
+  offer: { 4: [1, 'blobs'], 5: [2, 'photo'], 6: [6, 'aurora'], 7: [1, 'aurora'] },
+  steps: { 4: [1, 'blobs'], 5: [3, 'aurora'], 6: [6, 'hills'], 7: [1, 'hills'] },
+  work: { 4: [1, 'blobs'], 5: [3, 'orb'], 6: [2, 'hills'], 7: [1, 'aurora'] },
+  plans: { 4: [1, 'blobs'], 5: [2, 'aurora'], 6: [3, 'hills'], 7: [1, 'hills'] },
+  who: { 4: [1, 'portrait'], 5: [3, 'orb'], 6: [6, 'blobs'], 7: [6, 'aurora'] },
+  faq: { 4: [1, 'blobs'], 5: [2, 'hills'], 6: [3, 'aurora'], 7: [1, 'hills'] },
+  cta: { 4: [3, 'blobs'], 5: [2, 'hills'], 6: [6, 'orb'], 7: [3, 'aurora'] },
 }
 
 export default function StudioPage() {
@@ -504,7 +544,8 @@ export default function StudioPage() {
       <div className="st-frame">
         {keys.map(k => {
           const S = SECTIONS[k], v = only ? Number(q.get('v') ?? 0) : PICK[k], fx = FX[k]?.[v]
-          return fx ? <div className={`st-fx is-${k}`} key={k}><Bg kind={fx[1]} /><S v={fx[0]} shot={!!only} /></div> : <S key={k} v={v} shot={!!only} />
+          const guide = v === 7 && GUIDE[k], side = Object.keys(SECTIONS).indexOf(k) % 2 ? 'is-l' : 'is-r'
+          return fx ? <div className={`st-fx is-${k}${guide ? ` has-guide ${side}` : ''}`} key={k}><Bg kind={fx[1]} />{guide ? <div className="st-guide"><i className="st-trail" aria-hidden="true" /><Glint size={120} /><Say>{guide}</Say></div> : null}<S v={fx[0]} shot={!!only} /></div> : <S key={k} v={v} shot={!!only} />
         })}
       </div>
     </main>
