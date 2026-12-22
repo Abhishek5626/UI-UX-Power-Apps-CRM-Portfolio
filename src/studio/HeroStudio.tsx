@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Head } from '../components/mascot/buddyHead.ts'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
 import './hero-studio.css'
@@ -41,6 +41,8 @@ const EASE = {
   out: (t: number) => 1 - (1 - t) ** 3,
   inOut: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
   out1: (t: number) => 1 - (1 - t) ** 2,
+  // GSAP's elastic.out(1, 0.3)
+  elastic: (t: number) => (t === 0 || t === 1 ? t : 2 ** (-10 * t) * Math.sin(((t * 10 - 0.75) * 2 * Math.PI) / 3) + 1),
 }
 type Box = { x: number; y: number; w: number; h: number; r: number; s: number; rot: number }
 type Track = { keys: (keyof Box)[]; to: Partial<Box>; t0: number; dur: number; ease: (t: number) => number; from?: Partial<Box> }
@@ -49,9 +51,9 @@ const Sparkle = () => (
   <svg viewBox="3 3.5 18.5 17" width="13" height="12" aria-hidden="true">
     <defs><linearGradient id="hs-spark" x1="3" y1="20" x2="21.5" y2="20.0025" gradientUnits="userSpaceOnUse"><stop stopColor="#E59CFF" /><stop offset=".5" stopColor="#BA9CFF" /><stop offset="1" stopColor="#9CB2FF" /></linearGradient></defs>
     <g fill="url(#hs-spark)">
-      <path d="M9 6.5C9 6.32741 8.86009 6.1875 8.6875 6.1875C7.65196 6.1875 6.8125 5.34804 6.8125 4.3125C6.8125 4.13991 6.67259 4 6.5 4C6.32741 4 6.1875 4.13991 6.1875 4.3125C6.1875 5.34804 5.34804 6.1875 4.3125 6.1875C4.13991 6.1875 4 6.32741 4 6.5C4 6.67259 4.13991 6.8125 4.3125 6.8125C5.34804 6.8125 6.1875 7.65196 6.1875 8.6875C6.1875 8.86009 6.32741 9 6.5 9C6.67259 9 6.8125 8.86009 6.8125 8.6875C6.8125 7.65196 7.65196 6.8125 8.6875 6.8125C8.86009 6.8125 9 6.67259 9 6.5Z" />
-      <path d="M16.5 6C16.5 5.72386 16.2761 5.5 16 5.5C15.7239 5.5 15.5 5.72386 15.5 6C15.5 8.48488 13.4852 10.5 11 10.5C10.7239 10.5 10.5 10.7239 10.5 11C10.5 11.2761 10.7239 11.5 11 11.5C13.4853 11.5 15.5 13.5142 15.5 16C15.5 16.2761 15.7239 16.5 16 16.5C16.2761 16.5 16.5 16.2761 16.5 16C16.5 13.5141 18.5141 11.5 21 11.5C21.2761 11.5 21.5 11.2761 21.5 11C21.5 10.7239 21.2761 10.5 21 10.5C18.5142 10.5 16.5 8.48492 16.5 6Z" />
-      <path d="M7.5 12.5C7.5 12.2239 7.27614 12 7 12C6.72386 12 6.5 12.2239 6.5 12.5C6.5 14.1569 5.15686 15.5 3.5 15.5C3.22386 15.5 3 15.7239 3 16C3 16.2761 3.22386 16.5 3.5 16.5C5.15686 16.5 6.5 17.8431 6.5 19.5C6.5 19.7761 6.72386 20 7 20C7.27614 20 7.5 19.7761 7.5 19.5C7.5 17.8431 8.84314 16.5 10.5 16.5C10.7761 16.5 11 16.2761 11 16C11 15.7239 10.7761 15.5 10.5 15.5C8.84314 15.5 7.5 14.1569 7.5 12.5Z" />
+      <path className="hs-star" style={{ "--n": 0 } as CSSProperties} d="M9 6.5C9 6.32741 8.86009 6.1875 8.6875 6.1875C7.65196 6.1875 6.8125 5.34804 6.8125 4.3125C6.8125 4.13991 6.67259 4 6.5 4C6.32741 4 6.1875 4.13991 6.1875 4.3125C6.1875 5.34804 5.34804 6.1875 4.3125 6.1875C4.13991 6.1875 4 6.32741 4 6.5C4 6.67259 4.13991 6.8125 4.3125 6.8125C5.34804 6.8125 6.1875 7.65196 6.1875 8.6875C6.1875 8.86009 6.32741 9 6.5 9C6.67259 9 6.8125 8.86009 6.8125 8.6875C6.8125 7.65196 7.65196 6.8125 8.6875 6.8125C8.86009 6.8125 9 6.67259 9 6.5Z" />
+      <path className="hs-star" style={{ "--n": 1 } as CSSProperties} d="M16.5 6C16.5 5.72386 16.2761 5.5 16 5.5C15.7239 5.5 15.5 5.72386 15.5 6C15.5 8.48488 13.4852 10.5 11 10.5C10.7239 10.5 10.5 10.7239 10.5 11C10.5 11.2761 10.7239 11.5 11 11.5C13.4853 11.5 15.5 13.5142 15.5 16C15.5 16.2761 15.7239 16.5 16 16.5C16.2761 16.5 16.5 16.2761 16.5 16C16.5 13.5141 18.5141 11.5 21 11.5C21.2761 11.5 21.5 11.2761 21.5 11C21.5 10.7239 21.2761 10.5 21 10.5C18.5142 10.5 16.5 8.48492 16.5 6Z" />
+      <path className="hs-star" style={{ "--n": 2 } as CSSProperties} d="M7.5 12.5C7.5 12.2239 7.27614 12 7 12C6.72386 12 6.5 12.2239 6.5 12.5C6.5 14.1569 5.15686 15.5 3.5 15.5C3.22386 15.5 3 15.7239 3 16C3 16.2761 3.22386 16.5 3.5 16.5C5.15686 16.5 6.5 17.8431 6.5 19.5C6.5 19.7761 6.72386 20 7 20C7.27614 20 7.5 19.7761 7.5 19.5C7.5 17.8431 8.84314 16.5 10.5 16.5C10.7761 16.5 11 16.2761 11 16C11 15.7239 10.7761 15.5 10.5 15.5C8.84314 15.5 7.5 14.1569 7.5 12.5Z" />
     </g>
   </svg>
 )
@@ -109,20 +111,22 @@ function Particles() {
   return <canvas className="hs-wiza-dots" ref={ref} aria-hidden="true" />
 }
 
-type Dock = 'drop' | 'click' | 'chip' | 'deal' | 'drag' | 'headline'
-const DOCKS: { k: Dock; label: string; hint?: string }[] = [
+type Dock = 'drop' | 'chip' | 'button' | 'deck' | 'spring'
+const DOCKS: { k: Dock; label: string }[] = [
   { k: 'drop', label: '1 · Drop in' },
-  { k: 'click', label: '2 · Click to dock', hint: 'Click anywhere to dock the stack' },
-  { k: 'chip', label: '3 · From the chip' },
-  { k: 'deal', label: '4 · Glint deals' },
-  { k: 'drag', label: '5 · Drag to dock', hint: 'Drag each tool into its slot' },
-  { k: 'headline', label: '6 · From the headline' },
+  { k: 'chip', label: '2 · From the chip' },
+  { k: 'button', label: '3 · Out of the button' },
+  { k: 'deck', label: '4 · Deck fans out' },
+  { k: 'spring', label: '5 · Spring up' },
 ]
-// Where the tiles wait in "Click" and "Drag": in the empty margins beside the headline (x from the centre, y from the top; size × tile).
-const SCATTER = [{ x: -470, y: 190, k: 0.62, r: -12 }, { x: 470, y: 170, k: 0.62, r: 10 }, { x: -430, y: 420, k: 0.58, r: 9 }, { x: 445, y: 400, k: 0.58, r: -8 }, { x: 330, y: 470, k: 0.52, r: 6 }]
 // Butter's readout: elapsed with hundredths in white, the total in whole seconds in grey ("00:01.25 / 00:12").
 const whole = (ms: number) => `00:${String(Math.ceil(ms / 1000)).padStart(2, '0')}`
 const clock = (ms: number) => { const s = Math.max(0, ms) / 1000; return `00:${String(Math.floor(s)).padStart(2, '0')}.${String(Math.floor((s % 1) * 100)).padStart(2, '0')}` }
+const DockIcon = ({ out }: { out: boolean }) => (
+  <svg viewBox="0 0 24 24" width="50%" height="50%" aria-hidden="true" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {out ? <><path d="M12 15V4" /><path d="M7.5 8.5 12 4l4.5 4.5" /><path d="M5 20h14" /></> : <><path d="M12 4v11" /><path d="M7.5 10.5 12 15l4.5-4.5" /><path d="M5 20h14" /></>}
+  </svg>
+)
 
 export function HeroStudio() {
   const root = useRef<HTMLElement>(null)
@@ -130,12 +134,14 @@ export function HeroStudio() {
   const say = useRef<HTMLParagraphElement>(null)
   const seat = useRef<HTMLDivElement>(null)
   const time = useRef<HTMLSpanElement>(null)
+  const chip = useRef<HTMLParagraphElement>(null)
   const head = useRef<Head | null>(null)
   const [dock, setDock] = useState<Dock>(() => {
     const k = new URLSearchParams(location.hash.split('?')[1] ?? '').get('dock')
     return DOCKS.some(d => d.k === k) ? (k as Dock) : 'drop'
   })
-  const api = useRef<{ start: (d: Dock) => void } | null>(null)
+  const [isIn, setIsIn] = useState(false)
+  const api = useRef<{ start: (d: Dock) => void; toggle: () => void } | null>(null)
 
   // Glint in tile 5, in the freelancer hoodie.
   useEffect(() => {
@@ -149,31 +155,31 @@ export function HeroStudio() {
   }, [])
 
   useLayoutEffect(() => {
-    const el = root.current!, cardEl = card.current!, bubble = say.current!, clockEl = time.current!
+    const el = root.current!, bubble = say.current!, clockEl = time.current!, chipEl = chip.current!
     const tiles = [...el.querySelectorAll<HTMLElement>('.hs-tile')]
     const wells = [...el.querySelectorAll<HTMLElement>('.hs-cslot')]
     const minis = [...el.querySelectorAll<HTMLElement>('.hs-chip-stack i')]
-    const slots = [...el.querySelectorAll<HTMLElement>('.hs-slot')]
+    const cta = el.querySelector<HTMLElement>('.hs-wiza')!
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const cur: Box[] = tiles.map(() => ({ x: 0, y: 0, w: 0, h: 0, r: 0, s: 1, rot: 0 }))
     const tracks: Track[][] = tiles.map(() => [])
-    const docked = tiles.map(() => false)
-    let mode: Dock = 'drop', T = 1, raf = 0, sayTimer = 0, t0 = 0, total = 0, live = false
+    let mode: Dock = 'drop', T = 1, raf = 0, sayTimer = 0, t0 = 0, total = 0, live = false, docked = false, gen = 0
     const timers: number[] = []
-    const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms))
+    const later = (fn: () => void, ms: number) => { const g = gen; timers.push(window.setTimeout(() => { if (g === gen) fn() }, ms)) }
 
     const rel = (n: HTMLElement) => { const a = n.getBoundingClientRect(), o = el.getBoundingClientRect(); return { x: a.left - o.left, y: a.top - o.top, w: a.width, h: a.height } }
     const well = (i: number): Box => { const b = rel(wells[i]); return { ...b, r: 0.26 * b.w, s: 1, rot: 0 } }
-    const square = (b: { x: number; y: number; w: number; h: number }, rot = 0): Box => ({ ...b, r: 0.26 * Math.min(b.w, b.h), s: 1, rot })
+    const sq = (x: number, y: number, w: number, rot = 0): Box => ({ x, y, w, h: w, r: 0.26 * w, s: 1, rot })
     const phone = () => el.clientWidth < 768
-    // Each version's waiting pose.
+    const m = () => (phone() && mode !== 'spring' ? 'drop' : mode)
+    // Each version's waiting pose (and where the reverse goes back to).
     const start = (i: number): Box => {
-      const m = phone() ? 'drop' : mode
-      if (m === 'click' || m === 'drag') { const p = SCATTER[i], w = T * p.k; return square({ x: el.clientWidth / 2 + p.x - w / 2, y: p.y - w / 2, w, h: w }, p.r) }
-      if (m === 'chip') return square(rel(minis[i]))
-      if (m === 'headline') { const b = rel(slots[Math.min(i, slots.length - 1)]); return { ...b, r: parseFloat(getComputedStyle(slots[0]).borderTopLeftRadius), s: 0, rot: 0, ...(i >= slots.length ? { y: -el.getBoundingClientRect().top - b.h - 24 } : {}) } }
-      if (m === 'deal' && i < 4) return well(4)
-      const b = well(i); return { ...b, y: -el.getBoundingClientRect().top - b.h - 24 } // just above the top edge of the screen
+      const b = well(i), cx = b.x + b.w / 2, cy = b.y + b.h / 2
+      if (m() === 'chip') { const c = rel(minis[i]); return sq(c.x, c.y, c.w) }
+      if (m() === 'button') { const c = rel(cta), w = 6; return sq(c.x + c.w / 2 - w / 2, c.y + c.h / 2 - w / 2, w) }
+      if (m() === 'deck') { const c = well(2), o = (i - 2) * 3; return sq(c.x + o, c.y - o * 0.6, c.w, [-7, 5, -3, 6, 0][i]) }
+      if (m() === 'spring') return sq(cx, cy, 0)
+      return { ...b, y: -el.getBoundingClientRect().top - b.h - 24 } // just above the top edge of the screen
     }
     const paint = (i: number) => {
       const b = cur[i], t = tiles[i], k = Math.min(b.w, b.h) / T
@@ -182,7 +188,7 @@ export function HeroStudio() {
       t.style.height = `${b.h}px`
       const skin = t.firstElementChild as HTMLElement
       skin.style.clipPath = squircle(b.w, b.h, b.r, b.s)
-      skin.style.boxShadow = `inset 0 0 ${0.03 * innerWidth * k}px #fff` // Butter: blur = 0.15 × min(20vw, 280/1400 vw)
+      if (i < 4) skin.style.boxShadow = `inset 0 0 ${0.03 * innerWidth * k}px #fff` // Butter: blur = 0.15 × min(20vw, 280/1400 vw); Glint has no tile
       ;(skin.firstElementChild as HTMLElement).style.transform = `translate(-50%, -50%) scale(${k})`
     }
     const talk = (on: boolean) => {
@@ -191,7 +197,6 @@ export function HeroStudio() {
       head.current?.setTalking(on)
       if (on) sayTimer = window.setTimeout(() => head.current?.setTalking(false), 1400)
     }
-    const checkAll = () => { if (docked.every(Boolean) && !el.classList.contains('is-landed')) { el.classList.add('is-landed'); talk(true) } }
     const frame = (now: number) => {
       let busy = false
       tiles.forEach((_, i) => {
@@ -207,98 +212,75 @@ export function HeroStudio() {
       })
       if (live) clockEl.innerHTML = `${clock(Math.min(total, now - t0))} <i>/ ${whole(total)}</i>`
       if (!busy) live = false
-      raf = busy || drag ? requestAnimationFrame(frame) : 0
+      raf = busy ? requestAnimationFrame(frame) : 0
     }
     const run = () => { if (!raf) raf = requestAnimationFrame(frame) }
-    // Butter's flight into a tile's well.
-    const fly = (i: number, delay: number, dur = 1500) => {
+    // Butter's flight (1.5s power2.inOut, ±15° tilt in and out) to a pose.
+    const fly = (i: number, to: Box, delay: number, dur = 1500, ease = EASE.inOut, tilt = true) => {
       const s0 = performance.now() + delay
-      tracks[i] = [
-        { keys: ['x', 'y', 'w', 'h', 'r', 's'], to: well(i), t0: s0, dur, ease: EASE.inOut },
+      tracks[i] = [{ keys: ['x', 'y', 'w', 'h', 'r', 's', 'rot'], to, t0: s0, dur, ease }]
+      if (tilt) tracks[i].push(
         { keys: ['rot'], to: { rot: 15 * (2 * Math.random() - 1) }, t0: s0, dur: dur / 2, ease: EASE.in },
-        { keys: ['rot'], to: { rot: 0 }, t0: s0 + dur / 2, dur: dur / 2, ease: EASE.out },
-      ]
-      later(() => { docked[i] = true; checkAll() }, delay + dur)
+        { keys: ['rot'], to: { rot: to.rot }, t0: s0 + dur / 2, dur: dur / 2, ease: EASE.out },
+      )
       run()
     }
-    const clockStart = (ms: number) => { t0 = performance.now(); total = ms; live = true; run() }
-    const dockAll = (order: number[], gap: number) => {
-      if (reduced) { tiles.forEach((_, i) => { cur[i] = well(i); docked[i] = true; paint(i) }); checkAll(); return }
-      clockStart(1500 + gap * (order.length - 1))
-      order.forEach((i, n) => fly(i, n * gap))
+    const clockRun = (ms: number) => { t0 = performance.now(); total = ms; live = true; run() }
+
+    // The chip: an elastic resize between the tool stack and Reflect's star, the stars flying in from around it.
+    const chipTo = (stack: boolean) => { chipEl.classList.toggle('is-stack', stack); chipEl.classList.toggle('is-stars-out', stack) }
+
+    const setIn = (v: boolean) => { docked = v; setIsIn(v); el.classList.toggle('is-landed', v) }
+    // Forward: into the wells.
+    const dockIn = () => {
+      setIn(true)
+      const order = m() === 'deck' ? [4, 2, 1, 3, 0] : [0, 1, 2, 3, 4]
+      if (reduced) { tiles.forEach((_, i) => { tracks[i] = []; cur[i] = well(i); paint(i) }); if (m() === 'chip') chipTo(false); talk(true); return }
+      let end = 0
+      order.forEach((i, n) => {
+        if (m() === 'spring') { fly(i, well(i), n * 80, 900, EASE.elastic, false); end = n * 80 + 900 }
+        else if (m() === 'deck') { fly(i, well(i), 250 + n * 120, 1100); end = 250 + n * 120 + 1100 }
+        else { fly(i, well(i), n * 100); end = n * 100 + 1500 }
+      })
+      if (m() === 'chip') later(() => chipTo(false), 550)
+      clockRun(end)
+      later(() => talk(true), end)
     }
-    const place = () => tiles.forEach((_, i) => { tracks[i] = []; cur[i] = docked[i] ? well(i) : start(i); paint(i) })
-    let waiting = false
+    // Reverse: back to where they came from.
+    const dockOut = () => {
+      setIn(false)
+      talk(false)
+      if (reduced) { if (m() === 'chip') chipTo(true); later(() => tiles.forEach((_, i) => { tracks[i] = []; cur[i] = start(i); paint(i) }), 50); return }
+      const order = [4, 3, 2, 1, 0]
+      const go = () => {
+        let end = 0
+        order.forEach((i, n) => {
+          if (m() === 'spring') { fly(i, start(i), n * 60, 420, EASE.in, false); end = n * 60 + 420 }
+          else if (m() === 'deck') { fly(i, start(i), n * 90, 900); end = n * 90 + 900 }
+          else { fly(i, start(i), n * 80); end = n * 80 + 1500 }
+        })
+        clockRun(end)
+      }
+      if (m() === 'chip') { chipTo(true); later(go, 800) } // the chip springs open first, then the tools fly back into it
+      else go()
+    }
     const begin = (d: Dock) => {
       mode = d
+      gen++
       timers.splice(0).forEach(clearTimeout)
-      docked.fill(false)
-      el.classList.remove('is-landed')
-      el.dataset.dock = phone() ? 'drop' : d
       talk(false)
       cancelAnimationFrame(raf); raf = 0
+      el.dataset.dock = m()
+      chipEl.classList.add('is-still')
+      chipTo(m() === 'chip')
+      void chipEl.offsetWidth
+      chipEl.classList.remove('is-still')
+      tiles.forEach((t, i) => { t.style.zIndex = m() === 'deck' ? String(i === 4 ? 6 : 5 - Math.abs(i - 2)) : ''; tracks[i] = []; cur[i] = start(i); paint(i) })
+      setIn(false)
       clockEl.innerHTML = `${clock(0)} <i>/ ${whole(1900)}</i>`
-      tiles.forEach(t => { t.style.zIndex = '' })
-      place()
-      waiting = false
-      const m = phone() ? 'drop' : d
-      if (m === 'drop' || m === 'headline') later(() => dockAll([0, 1, 2, 3, 4], 100), m === 'drop' ? 200 : 900)
-      if (m === 'chip') later(() => dockAll([0, 1, 2, 3, 4], 120), 900)
-      if (m === 'click' || m === 'drag') waiting = true
-      if (m === 'deal') {
-        tiles[4].style.zIndex = '2'
-        clockStart(1500 + 400 + 3 * 350 + 1500)
-        fly(4, 200)
-        ;[3, 2, 1, 0].forEach((i, n) => later(() => fly(i, 0), 200 + 1500 + 200 + n * 350))
-      }
+      later(dockIn, m() === 'drop' ? 200 : 900)
     }
-    api.current = { start: begin }
-
-    // 2 · Click: a click anywhere docks the stack.
-    const onClick = (e: PointerEvent) => {
-      if (mode !== 'click' || !waiting || (e.target as HTMLElement).closest('.hs-pick, .hs-pause')) return
-      waiting = false
-      dockAll([0, 1, 2, 3, 4], 100)
-    }
-    // 5 · Drag: pick a tile up, drop it near its slot and it docks; anywhere else it floats back.
-    let drag: { i: number; dx: number; dy: number } | null = null
-    const onDown = (e: PointerEvent) => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>('.hs-tile')
-      if (mode !== 'drag' || !t || phone()) return
-      const i = tiles.indexOf(t)
-      if (docked[i]) return
-      e.preventDefault()
-      const o = el.getBoundingClientRect()
-      const w = well(i).w
-      tracks[i] = [{ keys: ['w', 'h', 'r', 'rot'], to: { w, h: w, r: 0.26 * w, rot: 0 }, t0: performance.now(), dur: 250, ease: EASE.out }]
-      drag = { i, dx: e.clientX - o.left - cur[i].x - cur[i].w / 2, dy: e.clientY - o.top - cur[i].y - cur[i].h / 2 }
-      t.classList.add('is-held')
-      run()
-    }
-    const onMove = (e: PointerEvent) => {
-      if (!drag) return
-      const o = el.getBoundingClientRect(), b = cur[drag.i]
-      b.x = e.clientX - o.left - drag.dx - b.w / 2
-      b.y = e.clientY - o.top - drag.dy - b.h / 2
-    }
-    const onUp = () => {
-      if (!drag) return
-      const { i } = drag, b = cur[i], w = well(i)
-      drag = null
-      tiles[i].classList.remove('is-held')
-      const near = Math.hypot(b.x + b.w / 2 - (w.x + w.w / 2), b.y + b.h / 2 - (w.y + w.h / 2)) < w.w * 0.9
-      if (near) { tracks[i] = [{ keys: ['x', 'y', 'w', 'h', 'r', 's', 'rot'], to: w, t0: performance.now(), dur: 450, ease: EASE.out }]; later(() => { docked[i] = true; checkAll() }, 450) }
-      else tracks[i] = [{ keys: ['x', 'y', 'w', 'h', 'r', 's', 'rot'], to: start(i), t0: performance.now(), dur: 600, ease: EASE.inOut }]
-      run()
-    }
-    // Butter's pause button plays the dock again.
-    const onReplay = () => begin(mode)
-    const pause = el.querySelector<HTMLElement>('.hs-pause')!
-    pause.addEventListener('click', onReplay)
-    addEventListener('pointerdown', onClick)
-    el.addEventListener('pointerdown', onDown)
-    addEventListener('pointermove', onMove)
-    addEventListener('pointerup', onUp)
+    api.current = { start: begin, toggle: () => { gen++; timers.splice(0).forEach(clearTimeout); if (docked) dockOut(); else dockIn() } }
 
     const snap = () => {
       // Figma sizes a text box without the last letter's tracking, rounded up: match it so the 8px gaps land where Figma has them.
@@ -309,31 +291,26 @@ export function HeroStudio() {
       T = wells[0].getBoundingClientRect().width || 1
       el.style.setProperty('--hs-t', `${T}px`)
       wells.forEach(w => { w.style.clipPath = squircle(w.offsetWidth, w.offsetHeight, 0.26 * w.offsetWidth, 1) })
-      if (!raf) place()
-      // Glint's line: in the controls row, right-aligned over tile 5.
-      const b = rel(wells[4]), c = rel(cardEl); bubble.style.left = `${b.x + b.w}px`; bubble.style.top = `${c.y + c.w * 0.012}px`
+      if (!raf) tiles.forEach((_, i) => { tracks[i] = []; cur[i] = docked ? well(i) : start(i); paint(i) })
+      // Glint's line sits on his head: the tail (10% in from the right) points down at the top of it.
+      const b = rel(wells[4]); bubble.style.left = `${b.x + b.w * 0.68}px`; bubble.style.top = `${b.y + b.h * 0.12}px`
     }
     let lastW = 0
     const ro = new ResizeObserver(() => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; snap() } })
     ro.observe(el)
     void document.fonts.ready.then(() => { snap(); begin(mode) })
-    return () => {
-      cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect()
-      pause.removeEventListener('click', onReplay); removeEventListener('pointerdown', onClick); el.removeEventListener('pointerdown', onDown)
-      removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp)
-    }
+    return () => { gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
 
   const choose = (d: Dock) => { setDock(d); api.current?.start(d) }
-  const hint = DOCKS.find(d => d.k === dock)?.hint
   const slot = <i className="hs-slot" />
+  const back = dock === 'chip' ? 'Send the stack back to the chip' : 'Undock the stack'
   return (
     <section className="hs" ref={root} data-dock={dock}>
       <div className="hs-text">
-        <p className="hs-chip">
-          <span className="hs-chip-dot"><Sparkle /></span>
-          <span className="hs-chip-stack" aria-hidden="true">{STACK.map(s => <i key={s.name} />)}</span>
-          One Man Design Agency
+        <p className="hs-chip" ref={chip}>
+          <span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span><span className="hs-chip-stack" aria-hidden="true">{STACK.map(s => <i key={s.name} />)}</span></span>
+          <span className="hs-chip-text">One Man Design Agency</span>
         </p>
         <div className="hs-copy">
           <h1 className="hs-h1" aria-label="This is the Header 1 with nice Images">
@@ -350,11 +327,10 @@ export function HeroStudio() {
       </div>
       {/* Butter's timeline panel, 1:1 (sizes in 1/1372 of its width). */}
       <div className="hs-card" ref={card}>
-        <button className="hs-pause" type="button" aria-label="Play the dock again"><i /><i /></button>
+        <button className="hs-pause" type="button" aria-label={isIn ? back : 'Dock the stack'} title={isIn ? back : 'Dock the stack'} onClick={() => api.current?.toggle()}><DockIcon out={isIn} /></button>
         <span className="hs-time" ref={time}>00:00.00 <i>/ 00:02</i></span>
         <i className="hs-div" aria-hidden="true" />
         <span className="hs-dur">Stack <b>5</b> tools</span>
-        {hint && <span className="hs-hint">{hint}</span>}
         <div className="hs-ruler" aria-hidden="true">
           {Array.from({ length: 7 }, (_, n) => <span className="hs-sec" key={n} style={{ left: `calc(var(--u) * ${27.5 + n * 219.4})` }}>{n}s</span>)}
           {Array.from({ length: 6 }, (_, n) => [-2, -1, 0, 1, 2].map(k => <i className="hs-tick" key={`${n}${k}`} style={{ left: `calc(var(--u) * ${137.2 + n * 219.4 + k * 34.25})` }} />))}
