@@ -13,6 +13,10 @@ const COLOURS = ['#b91c1c', '#dc2626', '#ef4444', '#f87171', '#e11d48', '#dc2626
 
 /** From the point (x, y) on screen: where he stands, centre stage, when he blows. */
 /** `reach` 0..1: how far the shockwave travels (user, 22 Dec: a few cards first, wider with every click). */
+// The field skips its off-screen tiles (content-visibility: hidden); measuring a card in one forced that tile's whole
+// layout, ~3 ms a card and ~80 ms a tap, only to find it off screen (phone audit, 23 Dec).
+const offstage = (el: Element) => el.closest<HTMLElement>('.project-fisheye-tile')?.style.contentVisibility === 'hidden'
+
 export function quake(x: number, y: number, strength: 1 | 2, reach = 1) {
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * reach
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -26,7 +30,7 @@ export function quake(x: number, y: number, strength: 1 | 2, reach = 1) {
   const covered = !!document.querySelector('.project-drawer')
   // Every box is read before anything is written: a read after an animate() or the pixel canvas forced a full
   // style and layout pass per card (≈200 ms a tap on a phone-speed CPU, 22 Dec).
-  const cards = (covered ? [] : [...document.querySelectorAll<HTMLElement>('[data-repel]')]).map((card) => [card, card.getBoundingClientRect()] as const)
+  const cards = (covered ? [] : [...document.querySelectorAll<HTMLElement>('[data-repel]')]).filter((c) => !offstage(c)).map((card) => [card, card.getBoundingClientRect()] as const)
   const bits = looseRead(x, y, far)
   pixels(x, y, far, strength)
   for (const [card, r] of cards) {
@@ -69,7 +73,7 @@ function looseRead(x: number, y: number, far: number) {
   const jobs: [HTMLElement, number, DOMRect][] = []
   for (const found of document.querySelectorAll<HTMLElement>(LOOSE)) {
     if (n >= 80) break // shortcut: caps the work per wave; raise if bigger pages need every piece
-    if (found.closest('.mascot, .mascot-chat')) continue
+    if (found.closest('.mascot, .mascot-chat') || offstage(found)) continue
     if (study && !found.closest('.project-drawer')) continue // the board under a case study can't be seen
     // Inline boxes can't move (the phone headline is inline, 20 Dec): shake the block that holds them.
     let el = found
@@ -159,7 +163,7 @@ function pixels(x: number, y: number, far: number, strength: 1 | 2) {
     // the page keeps its frames.
     if (now - drawn < 12) return void requestAnimationFrame(tick)
     drawn = now
-    ctx.clearRect(0, 0, innerWidth, innerHeight)
+    ctx.clearRect(0, 0, canvas.width, canvas.height) // not innerWidth: read in a frame, it forced a full restyle (33x a tantrum)
     // Two passes so the colour is set ~once per frame per colour, not twice per tile (thousands of tiles).
     const lit: [number, number, number, number][] = []
     let fill = ''

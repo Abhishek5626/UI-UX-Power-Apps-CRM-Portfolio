@@ -1865,6 +1865,8 @@ function useCardEntrance(
       const tiles = Array.from(
         root.querySelectorAll<HTMLElement>('[data-entrance]'),
       ).filter((el) => {
+        // Off-screen field tiles are skipped (content-visibility: hidden): measuring one forced its whole layout.
+        if (el.closest<HTMLElement>('.project-fisheye-tile')?.style.contentVisibility === 'hidden') return false
         const rect = el.getBoundingClientRect()
         seen.set(el, rect)
         return (
