@@ -74,6 +74,9 @@ export type Ticket = {
   dispose(): void
 }
 
+// Built ahead while he talks, in short steps with a pause between, so no one step stalls his words (phone audit, 22 Dec).
+const breathe = () => new Promise<void>((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 30)))
+
 export async function mountTicket(host: HTMLElement, opts: { number: string | null; reduced: boolean }): Promise<Ticket> {
   const [model, light, printTex, backTex, foilTex] = await preloadTicket()
   for (const t of [printTex, backTex, foilTex]) t.anisotropy = 8
@@ -86,6 +89,7 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
   canvas.className = 'gift-gl'
   host.append(canvas)
 
+  await breathe() // after the context
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
   light.mapping = THREE.EquirectangularReflectionMapping
@@ -93,6 +97,7 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
   scene.environmentRotation.set(0, Math.PI / 2, 0) // the big softbox across the gold, as in render G
   pmrem.dispose()
   scene.environmentIntensity = 1.35 // side-on and from the back it went dark brown
+  await breathe() // after the light map
 
   const camera = new THREE.PerspectiveCamera(26, 1, 1, 60)
   const lin = (r: number, g: number, b: number) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace)
@@ -209,6 +214,7 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
 
   // Shaders built off the main thread before the first frame, so opening the card doesn't stall (audit, 22 Dec).
   await renderer.compileAsync(scene, camera).catch(() => {})
+  await breathe()
   renderer.render(scene, camera) // one hidden frame uploads the textures now, not on the first visible frame
 
   return {
