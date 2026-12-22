@@ -119,8 +119,6 @@ const DOCKS: { k: Dock; label: string; hint?: string }[] = [
   { k: 'arc', label: '3 · Swing out' },
   { k: 'tap', label: '4 · Tap the badge', hint: 'Tap the badge to unpack my stack' },
 ]
-// Butter's readout: elapsed with hundredths in white, the total in whole seconds in grey ("00:01.25 / 00:12").
-const whole = (ms: number) => `00:${String(Math.ceil(ms / 1000)).padStart(2, '0')}`
 const clock = (ms: number) => { const s = Math.max(0, ms) / 1000; return `00:${String(Math.floor(s)).padStart(2, '0')}.${String(Math.floor((s % 1) * 100)).padStart(2, '0')}` }
 const DockIcon = ({ out }: { out: boolean }) => (
   <svg viewBox="0 0 24 24" width="50%" height="50%" aria-hidden="true" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -204,7 +202,7 @@ export function HeroStudio() {
         })
         paint(i)
       })
-      if (live) clockEl.innerHTML = `${clock(Math.min(total, now - t0))} <i>/ ${whole(total)}</i>`
+      if (live) { const e = Math.min(1, (now - t0) / total); setP(dir > 0 ? e : 1 - e) }
       if (!busy) live = false
       raf = busy || now < followUntil ? requestAnimationFrame(frame) : 0
     }
@@ -223,7 +221,20 @@ export function HeroStudio() {
       )
       run()
     }
-    const clockRun = (ms: number) => { t0 = performance.now(); total = ms; live = true; run() }
+    // The timeline: the dock plays as a 5-second clip. Playhead + filled range run 0s → 5s on the way in and back on the way out;
+    // passed seconds light up, and each tool leaves a keyframe at the moment it lands.
+    const cardEl = card.current!
+    const secs = [...cardEl.querySelectorAll<HTMLElement>('.hs-sec')]
+    const keys = [...cardEl.querySelectorAll<HTMLElement>('.hs-key')]
+    let dir = 1, keyAt = tiles.map(() => 1)
+    const setP = (p: number) => {
+      cardEl.style.setProperty('--p', String(p))
+      clockEl.innerHTML = `${clock(p * 5000)} <i>/ 00:05</i>`
+      secs.forEach((el, n) => el.classList.toggle('is-past', n <= p * 5 + 1e-3))
+      keys.forEach((el, i) => el.classList.toggle('is-on', p >= keyAt[i] - 1e-3))
+    }
+    const placeKeys = (at: number[]) => { keyAt = at; keys.forEach((el, i) => el.style.setProperty('--k', String(at[i]))) }
+    const clockRun = (ms: number, d = 1) => { t0 = performance.now(); total = ms; dir = d; live = true; run() }
 
     // The badge: its lead springs (elastic) to fit the tools still packed in it; empty, it shows Reflect's stars, which fly back in and sparkle.
     const lead = chipEl.querySelector<HTMLElement>('.hs-chip-lead')!
@@ -245,15 +256,17 @@ export function HeroStudio() {
     // Forward: out of the badge into the wells.
     const dockIn = () => {
       setIn(true)
-      if (reduced) { tiles.forEach((_, i) => { home[i] = false; tracks[i] = []; cur[i] = well(i); paint(i) }); setChip(); talk(true); return }
+      if (reduced) { tiles.forEach((_, i) => { home[i] = false; tracks[i] = []; cur[i] = well(i); paint(i) }); setChip(); setP(1); talk(true); return }
       let end = 0
+      const lands: number[] = []
       if (m() === 'pop') {
         // One tool at a time; the badge springs smaller after each one leaves.
-        tiles.forEach((_, i) => { later(() => leave(i), i * 420); fly(i, well(i), i * 420, 1300); end = i * 420 + 1300 })
+        tiles.forEach((_, i) => { later(() => leave(i), i * 420); fly(i, well(i), i * 420, 1300); end = lands[i] = i * 420 + 1300 })
       } else {
-        tiles.forEach((_, i) => { fly(i, well(i), i * 100, 1500, m() === 'arc' ? 1 : 0); end = i * 100 + 1500 })
+        tiles.forEach((_, i) => { fly(i, well(i), i * 100, 1500, m() === 'arc' ? 1 : 0); end = lands[i] = i * 100 + 1500 })
         later(() => { tiles.forEach((_, i) => { home[i] = false }); setChip() }, 550)
       }
+      placeKeys(lands.map(t => t / end))
       clockRun(end)
       later(() => talk(true), end)
     }
@@ -270,7 +283,7 @@ export function HeroStudio() {
         let end = 0
         ;[4, 3, 2, 1, 0].forEach((i, n) => { fly(i, start(i), n * 80, 1500, m() === 'arc' ? -1 : 0); end = n * 80 + 1500 })
         later(back, end)
-        clockRun(end)
+        clockRun(end, -1)
       }, 800)
     }
     const begin = (d: Dock) => {
@@ -287,7 +300,7 @@ export function HeroStudio() {
       chipEl.classList.remove('is-still')
       tiles.forEach((_, i) => { tracks[i] = []; cur[i] = start(i); paint(i) })
       setIn(false)
-      clockEl.innerHTML = `${clock(0)} <i>/ ${whole(1900)}</i>`
+      setP(0)
       if (d !== 'tap') later(dockIn, 900)
     }
     const onChip = () => { if (mode === 'tap' && !docked) { gen++; timers.splice(0).forEach(clearTimeout); dockIn() } else sparkle() }
@@ -305,7 +318,7 @@ export function HeroStudio() {
       wells.forEach(w => { w.style.clipPath = squircle(w.offsetWidth, w.offsetHeight, 0.26 * w.offsetWidth, 1) })
       if (!raf) tiles.forEach((_, i) => { tracks[i] = []; cur[i] = docked ? well(i) : start(i); paint(i) })
       // Glint's line floats above him: the tail (10% in from the right) points down at his head.
-      const b = rel(wells[4]); bubble.style.left = `${b.x + b.w * 0.68}px`; bubble.style.top = `${b.y - 4}px` // just above his tile, clear of his head
+      const b = rel(wells[4]); const rl = rel(el.querySelector<HTMLElement>('.hs-ruler')!); bubble.style.left = `${b.x + b.w * 0.68}px`; bubble.style.top = `${rl.y - 4}px` // above the ruler, so the playhead's 5s end and the keyframes stay in view
     }
     let lastW = 0
     const ro = new ResizeObserver(() => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; snap() } })
@@ -349,6 +362,8 @@ export function HeroStudio() {
           {Array.from({ length: 7 }, (_, n) => <span className="hs-sec" key={n} style={{ left: `calc(var(--u) * ${27.5 + n * 219.4})` }}>{n}s</span>)}
           {Array.from({ length: 6 }, (_, n) => [-2, -1, 0, 1, 2].map(k => <i className="hs-tick" key={`${n}${k}`} style={{ left: `calc(var(--u) * ${137.2 + n * 219.4 + k * 34.25})` }} />))}
           <i className="hs-range" />
+          {STACK.map(s => <i className={`hs-key ${s.cls}`} key={s.name} title={`${s.name} docked`} />)}
+          <i className="hs-head" />
         </div>
         <div className="hs-cslots">
           {STACK.map(s => <span className="hs-cslot" key={s.name}><span className="hs-ghost">{s.ghost}</span><span className="hs-ghost-name">{s.name}</span></span>)}

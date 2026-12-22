@@ -104,9 +104,21 @@
 .hs-ruler { position: absolute; left: 0; right: 0; top: calc(var(--u) * 81); height: calc(var(--u) * 29); }
 .hs-sec { position: absolute; top: 50%; translate: -50% -50%; z-index: 1; font-size: calc(var(--u) * 11); line-height: 1; font-weight: 600; color: #fff; }
 .hs-tick { position: absolute; top: calc(var(--u) * 10); width: calc(var(--u) * 1.5); height: calc(var(--u) * 9); border-radius: 1px; background: #3a3a3a; }
-.hs-range { position: absolute; left: calc(var(--u) * 140); width: calc(var(--u) * 510); top: 0; bottom: 0; border-radius: calc(var(--u) * 6); background: #3c3c3c; }
+.hs-ruler { --x0: calc(var(--u) * 27.5); --span: calc(var(--u) * 1097); } /* 0s and the 5 seconds the dock plays over */
+/* Butter's grey range bar is the played part of the clip: it grows from 0s with the playhead. */
+.hs-range { position: absolute; left: calc(var(--x0) - var(--u) * 14); width: calc(var(--u) * 28 + var(--span) * var(--p, 0)); top: 0; bottom: 0; border-radius: calc(var(--u) * 6); background: #3c3c3c; }
 .hs-range::before, .hs-range::after { content: ''; position: absolute; top: calc(var(--u) * 9); width: calc(var(--u) * 1.5); height: calc(var(--u) * 12); background: #fff; }
 .hs-range::before { left: calc(var(--u) * 1); } .hs-range::after { right: calc(var(--u) * 1); }
+/* The playhead: a white line with a cap, from the ruler down to the top of the wells. */
+.hs-head { position: absolute; z-index: 2; left: calc(var(--x0) + var(--span) * var(--p, 0)); top: calc(var(--u) * -4); width: calc(var(--u) * 2); height: calc(var(--u) * 52); translate: -50% 0; border-radius: 1px; background: #fff; box-shadow: 0 0 calc(var(--u) * 8) rgba(255, 255, 255, .45); pointer-events: none; }
+.hs-head::before { content: ''; position: absolute; left: 50%; top: 0; width: calc(var(--u) * 10); height: calc(var(--u) * 10); translate: -50% 0; border-radius: calc(var(--u) * 3) calc(var(--u) * 3) 50% 50%; background: #fff; }
+/* Seconds the playhead has not reached yet sit back in grey. */
+.hs-sec { color: #5c5c5c; transition: color .2s; }
+.hs-sec.is-past { color: #fff; }
+/* A keyframe for each tool, at the moment it landed, in its own colour. */
+.hs-key { position: absolute; z-index: 1; left: calc(var(--x0) + var(--span) * var(--k, 1)); bottom: calc(var(--u) * -9); width: calc(var(--u) * 8); height: calc(var(--u) * 8); translate: -50% 0; rotate: 45deg; border-radius: calc(var(--u) * 1.5); box-shadow: 0 0 0 calc(var(--u) * 1.5) #151515; scale: 0; opacity: 0; transition: scale .35s cubic-bezier(.34, 1.56, .64, 1), opacity .15s; }
+.hs-key.is-on { scale: 1; opacity: 1; }
+.hs-key.is-claude { background: #d97757; } .hs-key.is-figma { background: #a259ff; } .hs-key.is-github { background: #f0f6fc; } .hs-key.is-gpt { background: #10a37f; } .hs-key.is-glint { background: #b9a6ff; }
 /* The wells: Butter's tile row (18.41% wide, 1.5% padding, edge to edge); each one shows its tool, faint, until it docks. */
 .hs-cslots { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 1.5%; display: flex; justify-content: space-between; }
 .hs-cslot { flex: none; position: relative; width: calc(18.41% / .97); aspect-ratio: 1; display: grid; place-items: center; background: #1b1b1b; box-shadow: inset 0 0 0 calc(var(--u) * 1.5) rgba(255, 255, 255, .06), inset 0 calc(var(--u) * 10) calc(var(--u) * 24) rgba(0, 0, 0, .35); color: rgba(255, 255, 255, .14); }
