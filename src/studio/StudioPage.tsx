@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Head, Outfit } from '../components/mascot/buddyHead.ts'
 import '../design-system/design-system.css'
 import './studio.css'
-import { HeroCopy } from './HeroCopies.tsx'
+import { HeroCopy, HeroMix } from './HeroCopies.tsx'
 
 /** Placeholder: a fact only Abhishek can fill in. Shown tinted so it cannot ship unnoticed. */
 const Ph = ({ children }: { children: string }) => <span className="st-ph">[{children}]</span>
@@ -168,6 +168,7 @@ function Hero({ v }: { v: number }) {
       <Ctas />
     </div>
   )
+  if (v >= 23) return <HeroMix n={v - 22} glint={size => <Glint size={size} />} />
   if (v >= 11) return <HeroCopy n={v - 10} glint={<Glint size={300} />} />
   if (v >= 7) return (
     <section className={`st-hero is-v${v}`}>

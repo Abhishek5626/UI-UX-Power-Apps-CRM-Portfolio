@@ -157,3 +157,70 @@ export function HeroCopy({ n, glint }: { n: number; glint?: ReactNode }) {
   }
 }
 export const HERO_COPIES = ['Reflect', 'Wope', 'Firecrawl', 'Havu', 'Hoplite', 'Telli', 'Arcade', 'Runlayer', 'ReadMe', 'Weave', 'Cap', 'Finta']
+
+// Round-3 hero mixes (user's overall feedback, 22 Dec): Glint big in the hero, chip → heading → body → CTA,
+// icon tiles inside the heading, liked looks only (Reflect, Wope, Firecrawl, ReadMe, Weave), glow kept calm.
+const Tile = ({ d, cls = '' }: { d: string; cls?: string }) => <span className={`hm-tile ${cls}`} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></span>
+const PEN = 'M4 20l4-1 11-11-3-3L5 16l-1 4ZM14 6l3 3'
+const CODE = 'M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14'
+const SPARK = 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18'
+const HM_H1 = (cls = '') => <h1 className={cls}>Senior design <Tile d={PEN} /> and real code <Tile d={CODE} cls="is-2" /> for teams that don’t have one yet.</h1>
+const Bubble = ({ children, cls = '' }: { children: ReactNode; cls?: string }) => <p className={`hm-say ${cls}`}>{children}</p>
+const HM_CTA = (b1 = 'hc-btn', b2 = 'hc-btn is-2') => <div className="hc-row"><a className={b1} href="#contact">Book an intro call</a><a className={b2} href="#work">See the work</a></div>
+
+export function HeroMix({ n, glint }: { n: number; glint: (size: number) => ReactNode }) {
+  if (n === 1) return ( // Reflect, calmer: Glint is the glowing core
+    <section className="hc hm hm-1">
+      <Nav cls="is-pill" end={<><a href="#contact">Free audit</a><a className="hc-btn" href="#contact">Book a call</a></>} />
+      <div className="hc-center">
+        <div className="hm-core">{glint(240)}<i className="hm-ring" aria-hidden="true" /></div>
+        <Bubble cls="is-top">Hi, I’m Glint. I’ll walk you through how Abhishek works.</Bubble>
+        <span className="hc-chip"><b>✦</b> Taking <Ph>N</Ph> clients for <Ph>MONTH</Ph></span>
+        {HM_H1()}<p>{SUB}</p>{HM_CTA()}
+      </div>
+    </section>
+  )
+  if (n === 2) return ( // Wope: Glint perched on the app window, violet arches
+    <section className="hc hm hm-2">
+      <Nav cls="" end={<><a href="#contact">Free audit</a><a className="hc-btn is-ghost" href="#contact">Book a call</a></>} />
+      <div className="hc-center">
+        <span className="hc-chip">Taking <Ph>N</Ph> clients for <Ph>MONTH</Ph></span>
+        <h1>Design <span className="hc-key">+</span> code<br /><span className="hc-key">=</span> <em>one person.</em></h1>
+        <p>{SUB}</p>{HM_CTA('hc-btn is-ghost', 'hc-btn is-ghost')}
+      </div>
+      <div className="hc-stage"><div className="hc-beams" />
+        <div className="hm-perch">{glint(200)}<Bubble cls="is-left">This screen is real client work. Want the tour?</Bubble></div>
+        <div className="hc-window"><div className="hc-tabs"><i /><i /><i /><span>studio.abhishek</span></div><Shot src="/case-study-20/home.webp" /></div></div>
+    </section>
+  )
+  if (n === 3) return ( // Firecrawl: Glint in a lit grid cell, orange accents, audit box
+    <section className="hc hm hm-3">
+      <div className="hc-gridlines" aria-hidden="true"><i /><i /></div>
+      <Nav cls="" end={<a className="hc-btn is-dark" href="#contact">Book a call</a>} />
+      <div className="hc-center">
+        <div className="hm-cell">{glint(200)}<span className="hm-tag">[ GLINT ]</span></div>
+        <Bubble cls="is-top is-dark">Paste your site. I’ll get Abhishek to look at it.</Bubble>
+        <span className="hc-chip">Taking <Ph>N</Ph> clients for <Ph>MONTH</Ph> ›</span>
+        <h1>Senior design <Tile d={PEN} cls="is-fire" /> and real code <Tile d={CODE} cls="is-fire" /> <em>from one person</em></h1>
+        <p>{SUB}</p>{HM_CTA('hc-btn', 'hc-btn is-dark')}
+        <form className="hc-search" onSubmit={e => e.preventDefault()}><input placeholder="yourcompany.com" aria-label="Your website" /><div><span className="is-on">Audit</span><span>Redesign</span><span>Product UI</span><span>System</span><button aria-label="Send">→</button></div></form>
+      </div>
+    </section>
+  )
+  return ( // ReadMe blueprint: Glint selected like a design object on the canvas
+    <section className="hc hm hm-4">
+      <Nav cls="is-centre" end={<><a href="#contact">Free audit</a><a className="hc-btn" href="#contact">Book a call</a></>} />
+      <div className="hc-blueprint" aria-hidden="true" />
+      <div className="hm-canvas">
+        <div className="hm-select">{glint(220)}<i /><i /><i /><i /><span className="hm-size">Glint · 220 × 220</span></div>
+        <Bubble cls="is-right">Yes, he designed me too. Scroll and I’ll show you the rest.</Bubble>
+      </div>
+      <div className="hc-center">
+        <span className="hc-mono is-chip">01. TAKING <Ph>N</Ph> CLIENTS</span>
+        <div className="hc-box"><h1>Your product is better <Tile d={SPARK} cls="is-violet" /><br /><em>with a designer who codes</em> <Tile d={CODE} cls="is-violet" /></h1></div>
+        <p>{SUB}</p>
+        <form className="hc-email" onSubmit={e => e.preventDefault()}><input placeholder="yourcompany.com" aria-label="Your website" /><button className="hc-btn">Get a free audit →</button></form>
+      </div>
+    </section>
+  )
+}
