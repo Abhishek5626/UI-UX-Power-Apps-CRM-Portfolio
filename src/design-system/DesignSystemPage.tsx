@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTheme } from '../theme.tsx'
 import './design-system.css'
 import './design-system-page.css'
+import { Vx, Ico } from '../components/variants/parts.tsx'
 
 /* The design-system reference, laid out like m3.material.io: a left rail of pages, each component page has
    Overview / Specs / Guidelines tabs. Route: #/design-system/<page>/<tab>. */
@@ -310,6 +311,15 @@ const DOCS: Doc[] = [
     specs: [['Elevated', 'surface-card, level 1, corner xl 18, padding 24 · 20 · 16', '--sys-radius-xl'], ['Filled', 'surface-tile, no shadow, corner lg 14, padding 16', '--sys-radius-lg'], ['Outlined', '1px border-strong, corner lg 14, padding 16', '--sys-border-strong'], ['Content gap', '12', '--sys-space-3'], ['Title', 'title-md', '--fs-title-md'], ['Text', 'body-md', '--fs-body-md']],
     dos: ['One big number with a grey unit; label above the value.'],
     donts: ['Nest an elevated card in an elevated card; the inner one is filled.'],
+  },
+  {
+    id: 'card-group', name: 'Card group', group: 'Components', summary: 'A row or grid of separate cards with no outer panel, as in Keel’s “At a glance”. Each card stands on the page by itself.',
+    overview: <Stage label="Separate outlined cards"><Vx fam="results"><div className="a-group" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', '--card': '#F5F5F2' } as CSSProperties}>
+      {([['mobile', 'Screens in the prototype', '6'], ['checklist', 'Steps to verify once', '9'], ['shield', 'Design risks, each with a guard', '4']] as const).map(([i, k, v]) => <div className="a-card" key={k} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span className="a-chip sm"><Ico n={i} /></span><span className="a-label">{k}</span><span className="a-big">{v}</span></div>)}
+    </div></Vx></Stage>,
+    specs: [['Grid', 'no fill, no padding, gap 12', '.a-group'], ['Card', 'surface #F5F5F2, 1px line ring, corner 18, padding 20 (16 on phones)', '.a-group > .a-card'], ['Order inside a card', 'icon tile, grey label, then the big number or content', '—']],
+    dos: ['Put .a-group on the grid itself; the family keeps its own columns, content and motion.', 'Phones: one column of full-width cards, 16px padding.'],
+    donts: ['Wrap the cards in another panel or card.'],
   },
   {
     id: 'tooltip', name: 'Tooltip', group: 'Components', summary: 'A short hint on hover or focus. Never holds a button or link.',

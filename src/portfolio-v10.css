@@ -181,3 +181,8 @@ html:not([data-theme="dark"]) dialog.sheet-dialog.how-i-work .cert-benefit-title
 html:not([data-theme="dark"]) dialog.sheet-dialog.how-i-work .cert-benefit-body { color: #4A4E56 !important; }
 /* A stand-in logo (no image) is a label, a step below the card title, and fits its 48px tile. */
 dialog.sheet-dialog.how-i-work .cert-card .cert-logo-tile > span { font-size: var(--fs-label) !important; line-height: var(--lh-label) !important; font-weight: 600 !important; text-align: center !important; }
+
+/* Showcase cards: same 20px inset (4px frame + 16px) and the same 36px glass shape icon as the other cards. */
+.project-card.is-showcase .project-card-header.is-overlay { padding: 16px !important; }
+.project-card.is-showcase .project-card-icon.card-icon-frame { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
+.project-card.is-showcase .project-card-icon.card-icon-frame { border-radius: 50% !important; } /* project cards only: a circle (user, 22 Dec) */

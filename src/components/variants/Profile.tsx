@@ -138,7 +138,7 @@ export function ProfileV13({ sides, rows, foot, p }: {
 export function ProfileV14({ cards, p }: { cards: { icon: string; value: string; unit?: string; text: string; bar?: number; panel?: { label: string; text: string }; src?: string }[]; p?: string }) {
   return (
     <Vx fam="profile" p={p}>
-      <div className="x14">
+      <div className="x14 a-group">
         {cards.map((c) => (
           <div className="a-card" key={c.text}>
             <span className="a-chip">
