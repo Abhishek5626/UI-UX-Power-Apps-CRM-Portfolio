@@ -287,7 +287,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
   .cs-block-body .vx-limits :is(.grid, .a-card.nest), .cs-block-body .vx-system .grid { grid-template-columns: minmax(0, 1fr) !important; }
   .cs-block-body .vx :is(.kpis, .goals) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .cs-block-body .vx-screens .x03.two .a-phone { max-width: 220px; margin: 0 auto; }
-  .cs-block-body .vx :is(.x01.a-card, .c10, .x15 .names, .x14) { overflow-x: auto; }
+  .cs-block-body .vx :is(.x01.a-card, .c10, .x15 .names, .x14:not(.a-group)) { overflow-x: auto; }
   .cs-block-body .vx :is(.x01 .g, .x01 .sel, .c10-g) { min-width: 640px; }
   .cs-block-body .vx-results .r14 .fl { flex-wrap: wrap; row-gap: 12px; }
   .cs-block-body .vx-screens .x02-foot { flex-direction: column; align-items: stretch; }

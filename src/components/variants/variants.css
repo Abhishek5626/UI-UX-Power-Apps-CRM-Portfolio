@@ -73,13 +73,11 @@
 .vx .a-panel.ac{background:var(--card);box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 28%,transparent)}
 .vx .a-card.nest{padding:var(--s2);border-radius:var(--r-card)}
 .vx .a-card.nest>.a-panel,.vx .a-card.nest .a-panel{border-radius:var(--r-panel)}
-/* a-group: a row/grid of separate cards held in one grey panel (Keel "At a glance" look, 22 Dec). Put it on the grid itself; .vx.vx outranks each family's own grid gap. */
-.vx.vx .a-group{background:var(--card);border-radius:var(--r-card);padding:var(--s5);gap:var(--s2)}
-.vx.vx .a-group>.a-card{background:var(--raised);border-radius:var(--r-panel);padding:var(--s5);box-shadow:0 0 0 1px var(--line)}
-/* Cards inside a grey panel take the page fill so each reads as its own card (user, 22 Dec); :where keeps tinted .on/.ac panels. */
-.vx :where(.a-card) .a-panel:not(.ac),.vx :where(.a-card) .a-panel.ac{background:var(--raised)}
-.vx{--raised:var(--page)} html[data-theme="dark"] .vx{--raised:var(--tile)}
-@media (max-width:760px){.vx.vx .a-group{padding:var(--s4)}.vx.vx .a-group>.a-card{padding:var(--s4)}}
+/* a-group: a row/grid of separate cards, no outer panel (user, 22 Dec). Put it on the grid itself; .vx.vx outranks each family's own grid gap. */
+.vx.vx.vx .a-group{gap:var(--s3)}
+.vx.vx .a-group>:is(.a-card,.a-panel){background:var(--card);border-radius:var(--r-card);padding:var(--s5)}
+.vx.vx .a-group>:is(.a-card,.a-panel:not(.ac)){box-shadow:0 0 0 1px var(--line)}
+@media (max-width:760px){.vx.vx .a-group>:is(.a-card,.a-panel){padding:var(--s4)}}
 .vx .a-ico{width:20px;height:20px;flex:none;color:currentColor;stroke-width:1.5}
 .vx .a-ico.s{width:16px;height:16px}
 .vx .a-ico.l{width:24px;height:24px}
@@ -208,7 +206,7 @@
 .vx-results .r12 .hh .a-chip{width:100%}
 .vx-results .r12 .a-foot{margin-top:auto}
 .vx-results .r14{display:grid;grid-template-columns:5fr 6fr;gap:var(--s2)}
-.vx-results .r14 .l{display:flex;flex-direction:column;gap:var(--s5);align-items:flex-start;padding:var(--s5)}
+.vx-results .r14 .l{display:flex;flex-direction:column;gap:var(--s5);align-items:flex-start;padding:var(--s5) 0}
 .vx-results .r14 .l .a-row.btns{margin-top:auto}
 .vx-results .r14 .fl{display:flex;align-items:center;gap:var(--s2);width:100%}
 .vx-results .r14 .fl svg.l{flex:1;height:12px}

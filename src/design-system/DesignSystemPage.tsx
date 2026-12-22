@@ -313,13 +313,13 @@ const DOCS: Doc[] = [
     donts: ['Nest an elevated card in an elevated card; the inner one is filled.'],
   },
   {
-    id: 'card-group', name: 'Card group', group: 'Components', summary: 'A row or grid of separate cards held in one grey panel, as in Keel’s “At a glance”. Used in case studies wherever cards would otherwise sit loose.',
-    overview: <Stage label="Panel · outlined cards"><Vx fam="results"><div className="a-group" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', '--card': '#F5F5F2', '--raised': '#fff' } as CSSProperties}>
+    id: 'card-group', name: 'Card group', group: 'Components', summary: 'A row or grid of separate cards with no outer panel, as in Keel’s “At a glance”. Each card stands on the page by itself.',
+    overview: <Stage label="Separate outlined cards"><Vx fam="results"><div className="a-group" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', '--card': '#F5F5F2' } as CSSProperties}>
       {([['mobile', 'Screens in the prototype', '6'], ['checklist', 'Steps to verify once', '9'], ['shield', 'Design risks, each with a guard', '4']] as const).map(([i, k, v]) => <div className="a-card" key={k} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><span className="a-chip sm"><Ico n={i} /></span><span className="a-label">{k}</span><span className="a-big">{v}</span></div>)}
     </div></Vx></Stage>,
-    specs: [['Panel', 'surface #F5F5F2, corner 18, padding 20 (16 on phones), gap 8', '.a-group'], ['Card', 'page fill (white; raised grey in dark), 1px line ring, corner 12, padding 20 (16 on phones)', '.a-group > .a-card'], ['Order inside a card', 'icon tile, grey label, then the big number or content', '—']],
-    dos: ['Put .a-group on the grid itself; the family keeps its own columns, content and motion.', 'Phones: full-width panel, 16px padding on all sides.'],
-    donts: ['Give inner cards the panel’s own grey: they merge into one block.', 'Wrap a single card, or a group already inside a nest panel.'],
+    specs: [['Grid', 'no fill, no padding, gap 12', '.a-group'], ['Card', 'surface #F5F5F2, 1px line ring, corner 18, padding 20 (16 on phones)', '.a-group > .a-card'], ['Order inside a card', 'icon tile, grey label, then the big number or content', '—']],
+    dos: ['Put .a-group on the grid itself; the family keeps its own columns, content and motion.', 'Phones: one column of full-width cards, 16px padding.'],
+    donts: ['Wrap the cards in another panel or card.'],
   },
   {
     id: 'tooltip', name: 'Tooltip', group: 'Components', summary: 'A short hint on hover or focus. Never holds a button or link.',
