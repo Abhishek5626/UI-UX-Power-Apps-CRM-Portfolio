@@ -654,8 +654,11 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     else express('skeptic', 1100)
   }
 
+  let small = false // docked: drawn at a fraction of his pixels and at most ~72 times a second
   const frame = () => {
     const now = performance.now()
+    // In his 44 px seat a frame every ~14 ms can't be told from every 7 ms; on a 120-144 Hz phone it halves his cost (audit, 23 Dec).
+    if (small && now - last < 12) return
     const dt = Math.min((now - last) / 1000, 1 / 30)
     last = now
     clock += dt * mood.pace
@@ -844,6 +847,7 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
       return SPIN_MS
     },
     detail(k) {
+      small = k < 1
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * k)
       resize()
     },

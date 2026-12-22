@@ -143,6 +143,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     return () => window.clearTimeout(t)
   }, [line, shown, words.length, talking])
 
+  const [headOn, setHeadOn] = useState(false)
   // The 3D head (three.js) loads with him; until it has drawn, the seat is empty.
   useEffect(() => {
     let head: Head | null = null
@@ -155,6 +156,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       // From the gate he arrives as the plain orb, no face yet; his face appears on him once he's in (20 Dec).
       if (birth && fromGate && !reduced()) head.sleep()
       headRef.current = head
+      setHeadOn(true)
     })
     return () => {
       gone = true
@@ -165,12 +167,13 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
 
   // Perf (20 Dec): in his seat he is drawn at the big size and scaled down, so render at only the pixels shown
   // (about 1/15 of them); full resolution the moment he grows, low again once he has hopped back down.
+  // headOn: the head loads late on a slow phone; before, the 1.4 s timer had passed and he stayed full size (audit, 23 Dec).
   const big = chat || centre || storm || gift
   useEffect(() => {
     if (big) return headRef.current?.detail(1)
     const t = window.setTimeout(() => headRef.current?.detail(Math.min(1, (DOCK / CHAT) * 1.25)), 1400)
     return () => window.clearTimeout(t)
-  }, [big])
+  }, [big, headOn])
 
   // Born from the hero card, says hello, then takes his first seat.
   useEffect(() => {
