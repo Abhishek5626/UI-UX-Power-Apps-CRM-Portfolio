@@ -12,6 +12,7 @@ let ctx: AudioContext | null = null
 let manifest: Promise<Record<string, Clip>> | null = null
 let clips: Record<string, Clip> | null = null
 const buffers = new Map<string, AudioBuffer>()
+const asked = new Set<string>() // fetched once, even when unlock runs twice (the tap and the On click)
 let playing: AudioBufferSourceNode | null = null
 
 export const soundOn = () => localStorage.getItem(KEY) !== 'off'
@@ -30,7 +31,8 @@ export function unlock() {
   void manifest.then((m) => {
     clips = m
     Object.values(m).forEach(({ f }) => {
-      if (buffers.has(f)) return
+      if (asked.has(f)) return
+      asked.add(f)
       void fetch(`${BASE}${f}`)
         .then((r) => r.arrayBuffer())
         .then((b) => ctx!.decodeAudioData(b))
