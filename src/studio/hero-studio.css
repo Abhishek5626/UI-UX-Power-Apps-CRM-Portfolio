@@ -15,25 +15,24 @@
 .hs-chip {
   display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 8px;
   position: relative; isolation: isolate; border: 1px solid transparent; border-radius: 18px;
-  /* An enamel pin: polished gold rim (a 2.5px band: the 1px border + 1.5px of padding), recessed enamel face with a dark
-     metal keyline, lettering in dark gold. The rim's light slides across on hover and when the stars come home. */
-  background: linear-gradient(115deg, #fff6d8 0%, #e6c77c 14%, #b48a3c 30%, #f8e7b0 44%, #c9a352 56%, #9c7530 70%, #e9cf8a 84%, #fff2cc 100%) border-box;
+  /* A white enamel pin: pearl rim (a 2.5px band: the 1px border + 1.5px of padding), recessed white face with a faint
+     keyline, Figma's #272727 text. The rim's light slides across on hover and when the stars come home. */
+  background: linear-gradient(115deg, #fff 0%, #ecebf0 14%, #d9d8df 30%, #fff 44%, #e6e5ec 56%, #d3d2da 70%, #f3f2f6 84%, #fff 100%) border-box;
   background-size: 260% 100%; background-position: 0% 0;
-  box-shadow: inset 0 .75px 0 rgba(255, 250, 230, .9), inset 0 -.75px 0 rgba(90, 62, 16, .45), 0 0 0 .5px rgba(96, 68, 20, .55), 0 1px 0 #9a7633, 0 1.5px 0 #7e5e24,
-    0 5px 10px -3px rgba(96, 68, 20, .32), 0 12px 24px -10px rgba(96, 68, 20, .3);
+  box-shadow: inset 0 .75px 0 #fff, inset 0 -.75px 0 rgba(0, 0, 0, .06), 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 0 #e2e1e7,
+    0 2px 6px -2px rgba(0, 0, 0, .08), 0 6px 14px -8px rgba(0, 0, 0, .08);
   transition: translate .45s cubic-bezier(.6, .6, 0, 1);
   cursor: default; user-select: none;
   font-size: 12px; line-height: 15px; font-weight: 400; letter-spacing: -.02em; color: #272727;
 }
 /* Enamel face, set into the metal: shadow under the rim's top lip, thin dark keyline, Reflect's lilac glow kept. */
 .hs-chip::before { content: ''; position: absolute; z-index: -1; inset: 1.5px; border-radius: 15.5px;
-  background: linear-gradient(#fffdf8, #f7f3ff 60%, #efe9ff);
-  box-shadow: inset 0 0 0 .75px rgba(110, 80, 26, .55), inset 0 1.5px 2px rgba(96, 68, 20, .35), inset 0 -7px 11px rgba(164, 143, 255, .14); }
+  background: linear-gradient(#fff, #fcfcfd 60%, #f7f6fa);
+  box-shadow: inset 0 0 0 .75px rgba(0, 0, 0, .07), inset 0 1px 1.5px rgba(0, 0, 0, .08), inset 0 -7px 11px rgba(164, 143, 255, .12); }
 /* Glaze: a soft gloss over the top half of the enamel. */
 .hs-chip::after { content: ''; position: absolute; z-index: -1; inset: 2.5px 8px auto; height: 42%; border-radius: 14px 14px 8px 8px;
   background: linear-gradient(rgba(255, 255, 255, .9), rgba(255, 255, 255, 0)); pointer-events: none; }
-.hs-chip-text { background: linear-gradient(#7a5c22, #3e2c0c 70%); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 .6px 0 rgba(255, 255, 255, .95)); }
+.hs-chip-text { color: #272727; }
 .hs-chip:hover, .hs-chip.is-sparkle { animation: hs-sheen 1.4s cubic-bezier(.6, .6, 0, 1); }
 @keyframes hs-sheen { from { background-position: 0% 0; } to { background-position: 100% 0; } }
 .hs-chip:hover { translate: 0 -1px; }
