@@ -1,12 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Head } from '../components/mascot/buddyHead.ts'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
 import './hero-studio.css'
 
 /* Studio hero, built 1:1 from the user's Figma frame "Design As a Service - Hero" (22 Dec).
-   Headline: Cal.com-style inline slots. Chip + CTA: Reflect's build, light. Card: Butter's
-   statement → timeline flight (butter.video chunk 894: 1.5s power2.inOut, 0.05/0.1s stagger,
-   random ±15° tilt in 0.75s power2.in then back in 0.75s power2.out, driven by scroll direction). */
+   Headline: Cal.com-style inline image slots (the user's images go there). Chip: Reflect's star.
+   CTA: Framer University's Wiza button. Card: Butter's timeline panel; the stack tiles drop from the
+   top edge into its wells with Butter's flight (chunk 894: 1.5s power2.inOut, 0.1s stagger, random
+   ±15° tilt in 0.75s power2.in then back in 0.75s power2.out). */
 
 // Figma corner smoothing as a px path (the figma-squircle maths Butter uses, preserveSmoothing on).
 function squircle(w: number, h: number, r: number, s: number) {
@@ -72,14 +73,93 @@ const STACK: { name: string; cls: string; face: ReactNode }[] = [
   { name: 'Glint', cls: 'is-glint', face: null },
 ]
 
+// The user's own Claude skills (C:\Users\Kuki\.claude\skills), shown as files.
+const SKILLS = ['design-brief', 'design-critique', 'edge-cases', 'unslop', 'live-website-editor']
+type StripKind = 'ruler' | 'skills' | 'scrubber'
+const STRIPS: { k: StripKind; label: string }[] = [{ k: 'ruler', label: 'A · Figma ruler' }, { k: 'skills', label: 'B · Skill files' }, { k: 'scrubber', label: 'C · Butter scrubber' }]
+// Butter's timeline row: each tile 18.41% of the panel width, 1.5% padding, spread edge to edge.
+const TILE = 18.41, PAD = 1.5, GAP = (100 - 2 * PAD - 5 * TILE) / 4
+const leftOf = (i: number) => PAD + i * (TILE + GAP)
+
+// Wiza's floating particles: about 9 dots a layer (two layers), 1–2px, white at 10–70%, drifting and fading.
+function Particles() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const c = ref.current!, g = c.getContext('2d')!
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, dpr = Math.min(2, devicePixelRatio || 1)
+    let w = 0, h = 0, raf = 0, last = 0, on = true
+    const size = () => { w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }
+    const spawn = () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8, r: 0.5 + Math.random() * 0.6, a: 0.1 + Math.random() * 0.6, t: 0, life: 1 + Math.random() * 1.5 })
+    size()
+    const ps = Array.from({ length: 18 }, () => { const p = spawn(); p.t = Math.random() * p.life; return p })
+    const draw = (now: number) => {
+      const dt = Math.min(0.05, (now - (last || now)) / 1000)
+      last = now
+      g.clearRect(0, 0, w, h)
+      g.fillStyle = '#fff'
+      ps.forEach((p, i) => {
+        p.t += dt
+        if (p.t > p.life) { ps[i] = spawn(); return }
+        p.x += p.vx * dt; p.y += p.vy * dt
+        g.globalAlpha = p.a * Math.sin((Math.PI * p.t) / p.life)
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill()
+      })
+      if (on && !reduced) raf = requestAnimationFrame(draw)
+    }
+    raf = requestAnimationFrame(draw)
+    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; cancelAnimationFrame(raf); if (on && !reduced) { last = 0; raf = requestAnimationFrame(draw) } })
+    io.observe(c)
+    const ro = new ResizeObserver(size)
+    ro.observe(c)
+    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect() }
+  }, [])
+  return <canvas className="hs-wiza-dots" ref={ref} aria-hidden="true" />
+}
+
+// The control strip above the tiles, in three versions for the user to pick from.
+function Strip({ kind, sel, cw }: { kind: StripKind; sel: number; cw: number }) {
+  const on = sel >= 0, l = leftOf(Math.max(0, sel))
+  if (kind === 'skills') return (
+    <div className="hs-strip is-skills" aria-label="Claude skills I work with">
+      {SKILLS.map(s => <span className="hs-md" key={s}><i aria-hidden="true">MD</i>{s}.md</span>)}
+    </div>
+  )
+  if (kind === 'ruler') {
+    const x0 = Math.round((l / 100) * cw), x1 = Math.round(((l + TILE) / 100) * cw)
+    const marks = Array.from({ length: Math.floor(cw / 100) }, (_, i) => (i + 1) * 100).filter(m => m < cw - 40)
+    return (
+      <div className="hs-strip is-ruler" aria-hidden="true">
+        <i className="hs-strip-bg" />
+        {on && <i className="hs-band" style={{ left: `${l}%`, width: `${TILE}%` }} />}
+        {marks.map(m => <span className={`hs-mark${on && Math.abs(m - x0) < 44 || on && Math.abs(m - x1) < 44 ? ' is-hid' : ''}`} key={m} style={{ left: `${(m / cw) * 100}%` }}>{m}</span>)}
+        {on && <><b className="hs-edge" style={{ left: `${l}%` }}>{x0}</b><b className="hs-edge" style={{ left: `${l + TILE}%` }}>{x1}</b></>}
+      </div>
+    )
+  }
+  const span = (100 - 2 * PAD) / 7
+  return (
+    <div className="hs-strip is-scrub" aria-hidden="true">
+      {Array.from({ length: 36 }, (_, i) => i % 5 ? <i className="hs-tick" key={i} style={{ left: `${PAD + (i / 5) * span}%` }} /> : <span className="hs-sec" key={i} style={{ left: `${PAD + (i / 5) * span}%` }}>{i / 5}s</span>)}
+      <i className="hs-range" style={on ? { left: `${l}%`, width: `${TILE}%` } : { left: `${leftOf(1)}%`, width: `${leftOf(3) - leftOf(1)}%` }} />
+    </div>
+  )
+}
+
 export function HeroStudio() {
   const root = useRef<HTMLElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const say = useRef<HTMLParagraphElement>(null)
   const seat = useRef<HTMLDivElement>(null)
+  const head = useRef<Head | null>(null)
+  const [strip, setStrip] = useState<StripKind>(() => {
+    const k = new URLSearchParams(location.hash.split('?')[1] ?? '').get('card')
+    return STRIPS.some(s => s.k === k) ? (k as StripKind) : 'ruler'
+  })
+  const [sel, setSel] = useState(-1)
+  const [cw, setCw] = useState(1029)
+  const landed = useRef(false)
 
   // Glint in tile 5, in the freelancer hoodie.
-  const head = useRef<Head | null>(null)
   useEffect(() => {
     let off = false
     void Promise.all([import('../components/mascot/buddyHead.ts'), import('../components/mascot/chrome.ts')]).then(([{ mountHead }, { SKIN }]) => {
@@ -93,18 +173,16 @@ export function HeroStudio() {
   useLayoutEffect(() => {
     const el = root.current!, cardEl = card.current!, bubble = say.current!
     const tiles = [...el.querySelectorAll<HTMLElement>('.hs-tile')]
-    const slots = [...el.querySelectorAll<HTMLElement>('.hs-slot')]
-    const cslots = [...el.querySelectorAll<HTMLElement>('.hs-cslot')]
+    const wells = [...el.querySelectorAll<HTMLElement>('.hs-cslot')]
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const cur: Box[] = tiles.map(() => ({ x: 0, y: 0, w: 0, h: 0, r: 0, s: 0, rot: 0 }))
-    let tracks: Track[][] = tiles.map(() => [])
-    let down = false, T = 1, raf = 0, sayTimer = 0
+    const cur: Box[] = tiles.map(() => ({ x: 0, y: 0, w: 0, h: 0, r: 0, s: 1, rot: 0 }))
+    const tracks: Track[][] = tiles.map(() => [])
+    let T = 1, raf = 0, sayTimer = 0, landTimer = 0
 
     const rel = (n: HTMLElement) => { const a = n.getBoundingClientRect(), o = el.getBoundingClientRect(); return { x: a.left - o.left, y: a.top - o.top, w: a.width, h: a.height } }
-    const target = (i: number, isDown: boolean): Box => {
-      if (isDown) { const b = rel(cslots[i]); return { ...b, r: 0.26 * b.w, s: 1, rot: 0 } }
-      const b = rel(slots[i]); return { ...b, r: parseFloat(getComputedStyle(slots[i]).borderTopLeftRadius), s: 0, rot: 0 }
-    }
+    const well = (i: number): Box => { const b = rel(wells[i]); return { ...b, r: 0.26 * b.w, s: 1, rot: 0 } }
+    // Just above the top edge of the screen, straight over its well.
+    const above = (i: number): Box => { const b = well(i); return { ...b, y: -el.getBoundingClientRect().top - b.h - 24 } }
     const paint = (i: number) => {
       const b = cur[i], t = tiles[i], k = Math.min(b.w, b.h) / T
       t.style.transform = `translate(${b.x}px, ${b.y}px) rotate(${b.rot}deg)`
@@ -115,22 +193,26 @@ export function HeroStudio() {
       skin.style.boxShadow = `inset 0 0 ${0.03 * innerWidth * k}px #fff` // Butter: blur = 0.15 × min(20vw, 280/1400 vw)
       ;(skin.firstElementChild as HTMLElement).style.transform = `translate(-50%, -50%) scale(${k})`
     }
-    const showSay = (on: boolean) => {
+    const talk = (on: boolean) => {
       clearTimeout(sayTimer)
       bubble.classList.toggle('is-on', on)
       head.current?.setTalking(on)
       if (on) sayTimer = window.setTimeout(() => head.current?.setTalking(false), 1400)
     }
+    const land = () => { landed.current = true; el.classList.add('is-landed'); talk(true); setSel(4) }
     const snap = () => {
       // Figma sizes a text box without the last letter's tracking, rounded up: match it so the 8px gaps land where Figma has them.
       for (const w of el.querySelectorAll<HTMLElement>('.hs-row > span')) {
         w.style.width = ''
         w.style.width = `${Math.ceil(w.getBoundingClientRect().width - (parseFloat(getComputedStyle(w).letterSpacing) || 0))}px`
       }
-      T = cslots[0].getBoundingClientRect().width || 1
+      T = wells[0].getBoundingClientRect().width || 1
       el.style.setProperty('--hs-t', `${T}px`)
-      tiles.forEach((_, i) => { tracks[i] = []; cur[i] = target(i, down); paint(i) })
-      const b = rel(cslots[4]); bubble.style.left = `${b.x + b.w / 2}px`; bubble.style.top = `${b.y}px`
+      setCw(cardEl.clientWidth)
+      wells.forEach(w => { w.style.clipPath = squircle(w.offsetWidth, w.offsetHeight, 0.26 * w.offsetWidth, 1) })
+      tiles.forEach((_, i) => { tracks[i] = []; cur[i] = landed.current ? well(i) : above(i); paint(i) })
+      // In the label row, right-aligned over tile 5, clear of the strip.
+      const b = rel(wells[4]), c = rel(cardEl); bubble.style.left = `${b.x + b.w}px`; bubble.style.top = `${c.y + 18}px`
     }
     const frame = (now: number) => {
       let busy = false
@@ -147,79 +229,87 @@ export function HeroStudio() {
       })
       raf = busy ? requestAnimationFrame(frame) : 0
     }
-    const fly = (isDown: boolean) => {
-      down = isDown
-      showSay(false)
-      if (reduced) { snap(); if (isDown) showSay(true); return }
+    const drop = () => {
+      clearTimeout(landTimer)
+      if (reduced) { landed.current = true; snap(); land(); return }
       const now = performance.now()
       tiles.forEach((_, i) => {
-        const to = target(i, isDown), t0 = now + i * (isDown ? 100 : 50)
+        cur[i] = above(i)
+        const t0 = now + i * 100
         tracks[i] = [
-          { keys: ['x', 'y', 'w', 'h', 'r', 's'], to, t0, dur: 1500, ease: EASE.inOut },
+          { keys: ['x', 'y', 'w', 'h', 'r', 's'], to: well(i), t0, dur: 1500, ease: EASE.inOut },
           { keys: ['rot'], to: { rot: 15 * (2 * Math.random() - 1) }, t0, dur: 750, ease: EASE.in },
           { keys: ['rot'], to: { rot: 0 }, t0: t0 + 750, dur: 750, ease: EASE.out },
         ]
       })
-      if (isDown) sayTimer = window.setTimeout(() => showSay(true), 1500 + 4 * 100)
+      landTimer = window.setTimeout(land, 1500 + 4 * 100)
       if (!raf) raf = requestAnimationFrame(frame)
     }
+    const reset = () => {
+      clearTimeout(landTimer)
+      landed.current = false
+      el.classList.remove('is-landed')
+      talk(false)
+      setSel(-1)
+      cancelAnimationFrame(raf); raf = 0
+      tiles.forEach((_, i) => { tracks[i] = []; cur[i] = above(i); paint(i) })
+    }
 
-    // Butter: while the timeline is on screen, scrolling down flies the tiles in, scrolling up sends them back.
-    let active = false, lastY = scrollY
-    const onScroll = () => { const y = scrollY, d = y > lastY; lastY = y; if (active && d !== down) fly(d) }
-    const io = new IntersectionObserver(([e]) => { active = e.isIntersecting })
-    io.observe(cardEl)
-    addEventListener('scroll', onScroll, { passive: true })
+    // The tiles drop in the moment the card comes into view, and go back up once it has left the screen.
+    let dropped = false
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.35 && !dropped) { dropped = true; drop() }
+      else if (!e.isIntersecting && dropped) { dropped = false; reset() }
+    }, { threshold: [0, 0.35] })
     let lastW = 0
     const ro = new ResizeObserver(() => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; snap() } })
     ro.observe(el)
-    void document.fonts.ready.then(snap)
-
-    // Butter's intro for the first tile: drops in from 300px above, tilted 15°, over 2s.
-    const intro = tiles[0].firstElementChild as HTMLElement
-    if (!reduced) {
-      const t0 = performance.now()
-      const step = (now: number) => {
-        const p = Math.min(1, (now - t0) / 2000), e = EASE.out1(p)
-        intro.style.translate = `0 ${-300 * (1 - e)}px`
-        intro.style.rotate = `${15 * (1 - e)}deg`
-        if (p < 1) requestAnimationFrame(step)
-      }
-      requestAnimationFrame(step)
-    }
-    return () => { cancelAnimationFrame(raf); clearTimeout(sayTimer); io.disconnect(); ro.disconnect(); removeEventListener('scroll', onScroll) }
+    void document.fonts.ready.then(() => { snap(); io.observe(cardEl) })
+    return () => { cancelAnimationFrame(raf); clearTimeout(sayTimer); clearTimeout(landTimer); io.disconnect(); ro.disconnect() }
   }, [])
 
-  const slot = (i: number) => <i className="hs-slot" data-i={i} />
+  const slot = <i className="hs-slot" />
+  const pick = (i: number) => () => { if (landed.current) setSel(i) }
   return (
-    <section className="hs" ref={root}>
+    <section className={`hs is-${strip}`} ref={root}>
       <div className="hs-text">
         <p className="hs-chip"><span className="hs-chip-dot"><Sparkle /></span>One Man Design Agency</p>
         <div className="hs-copy">
           <h1 className="hs-h1" aria-label="This is the Header 1 with nice Images">
-            <span className="hs-row" aria-hidden="true"><span>This</span>{slot(0)}<span>is</span><span>the</span>{slot(1)}<span>Header</span><span className="hs-one">1</span></span>
-            <span className="hs-row" aria-hidden="true"><span>with</span>{slot(2)}<span>nice</span>{slot(3)}<span>Images</span>{slot(4)}</span>
+            <span className="hs-row" aria-hidden="true"><span>This</span>{slot}<span>is</span><span>the</span>{slot}<span>Header</span><span className="hs-one">1</span></span>
+            <span className="hs-row" aria-hidden="true"><span>with</span>{slot}<span>nice</span><span>Images</span></span>
           </h1>
           <p className="hs-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
         </div>
-        <div className="hs-ctas">
-          <a className="hs-btn is-primary" href="#/studio"><span className="hs-btn-border" />Start a project</a>
-          <a className="hs-btn is-secondary" href="#/studio"><span className="hs-btn-border" />See my work</a>
-        </div>
+        <a className="hs-wiza" href="#/studio">
+          <i className="hs-wiza-ring" /><i className="hs-wiza-cover" /><i className="hs-wiza-glow" />
+          <span className="hs-wiza-fx"><Particles /></span>
+          <span className="hs-wiza-label">Start a project</span>
+        </a>
       </div>
       <div className="hs-card" ref={card}>
         <span className="hs-pause" aria-hidden="true" />
         <span className="hs-label">My tech stack</span>
-        <div className="hs-cslots">{STACK.map(s => <span className="hs-cslot" key={s.name} />)}</div>
+        {strip === 'scrubber' && <span className="hs-meta" aria-hidden="true">Stack <b>5</b> tools</span>}
+        <Strip kind={strip} sel={sel} cw={cw} />
+        <div className="hs-cslots" aria-hidden="true">{STACK.map(s => <span className="hs-cslot" key={s.name} />)}</div>
+        {strip === 'ruler' && sel >= 0 && (
+          <div className="hs-select" style={{ left: `${leftOf(sel)}%`, width: `${TILE}%`, bottom: `${(PAD / 100) * cw}px` }} aria-hidden="true">
+            <i /><i /><i /><i /><b>{Math.round((TILE / 100) * cw)} × {Math.round((TILE / 100) * cw)}</b>
+          </div>
+        )}
       </div>
       <ul className="hs-tiles" aria-label="My tech stack">
         {STACK.map((s, i) => (
-          <li className={`hs-tile ${s.cls}`} key={s.name} aria-label={s.name}>
+          <li className={`hs-tile ${s.cls}`} key={s.name} aria-label={s.name} onMouseEnter={pick(i)} onMouseLeave={pick(4)}>
             <div className="hs-skin"><div className="hs-face">{i === 4 ? <div className="hs-seat" ref={seat} /> : s.face}</div></div>
           </li>
         ))}
       </ul>
       <p className="hs-say" ref={say} aria-live="polite">This is my tech stack</p>
+      <div className="hs-pick" role="radiogroup" aria-label="Card top strip version">
+        {STRIPS.map(s => <button key={s.k} type="button" role="radio" aria-checked={strip === s.k} onClick={() => setStrip(s.k)}>{s.label}</button>)}
+      </div>
     </section>
   )
 }

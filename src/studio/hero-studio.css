@@ -29,38 +29,66 @@
 .hs-slot { flex: none; width: 2.0208em; height: 1.1042em; border-radius: .1667em; background: #f1f1f1; }
 .hs-body { margin: 0; font-size: 16px; line-height: 26px; letter-spacing: -.02em; color: #424242; text-align: center; }
 
-/* CTA: Reflect's button build (36px, r8, gradient ring, inner glow, 0.2s hover crossfade), light. */
-.hs-ctas { display: flex; gap: 12px; justify-content: center; margin-top: 10px; } /* 18 gap + 10 = 28 below the body */
-.hs-btn {
-  position: relative; isolation: isolate; display: inline-block; height: 36px; box-sizing: border-box; padding: 8px 16px;
-  border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; white-space: nowrap;
+/* CTA: Framer University's Wiza button, 1:1 (44px, r12, #111, 2px white-gradient ring, floating dots, bottom glow on hover). */
+.hs-wiza {
+  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+  height: 44px; box-sizing: border-box; padding: 0 24px; margin-top: 10px; /* 18 gap + 10 = 28 below the body */
+  border-radius: 12px; background: #111; text-decoration: none;
 }
-.hs-btn::before, .hs-btn::after, .hs-btn-border { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; }
-.hs-btn::before, .hs-btn::after { transition: opacity .2s cubic-bezier(.6, .6, 0, 1); }
-.hs-btn::after { opacity: 0; }
-.hs-btn:hover::before { opacity: 0; }
-.hs-btn:hover::after { opacity: 1; }
-.hs-btn:focus-visible { outline: 2px solid #712fff; outline-offset: 2px; }
-.hs-btn.is-primary { color: #fff; }
-.hs-btn.is-primary::before { background: linear-gradient(rgba(60, 8, 126, 0), rgba(60, 8, 126, .32)), #712fff; box-shadow: inset 0 0 12px rgba(191, 151, 255, .44); }
-.hs-btn.is-primary::after { background: linear-gradient(rgba(60, 8, 126, 0), rgba(60, 8, 126, .42)), #712fff; box-shadow: inset 0 0 12px rgba(207, 184, 255, .64); }
-.hs-btn.is-primary .hs-btn-border { z-index: 0; pointer-events: none; padding: 1px;
-  background: linear-gradient(rgba(207, 184, 255, .24), rgba(207, 184, 255, 0)), linear-gradient(rgba(207, 184, 255, .32), rgba(207, 184, 255, .32));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0); }
-.hs-btn.is-secondary { color: #272727; }
-.hs-btn.is-secondary::before { background: linear-gradient(rgba(113, 47, 255, 0), rgba(113, 47, 255, .04)), #fff; box-shadow: inset 0 0 12px rgba(113, 47, 255, .06); }
-.hs-btn.is-secondary::after { background: linear-gradient(rgba(113, 47, 255, 0), rgba(113, 47, 255, .06)), #fbfaff; box-shadow: inset 0 0 12px rgba(113, 47, 255, .1); }
-.hs-btn.is-secondary .hs-btn-border { z-index: 0; pointer-events: none; border: 1px solid rgba(28, 20, 60, .1); }
+.hs-wiza > i, .hs-wiza-fx { position: absolute; pointer-events: none; }
+.hs-wiza-ring { inset: 2px; border-radius: 10px; background: linear-gradient(rgba(255, 255, 255, .15), rgba(255, 255, 255, 0)); transition: background .3s ease; }
+.hs-wiza-cover { inset: 3px; border-radius: 9px; background: #111; }
+.hs-wiza-glow { inset: 39px -10px -33px; border-radius: 9px; background: #666; filter: blur(15px); opacity: .25; transition: opacity .3s ease; }
+.hs-wiza-fx { inset: 3px; border-radius: 9px; overflow: hidden; background: rgba(255, 255, 255, .01); }
+.hs-wiza-dots { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hs-wiza-label { position: relative; font-size: 16px; line-height: 19.2px; font-weight: 500; color: #fff; white-space: nowrap; }
+.hs-wiza:hover .hs-wiza-ring { background: linear-gradient(rgba(255, 255, 255, .15), rgba(255, 255, 255, .25)); }
+.hs-wiza:hover .hs-wiza-glow { opacity: .8; }
+.hs-wiza:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
 
-/* Card: Figma box; Butter's timeline maths for the five slots (72% tall, 1.5% padding, space-between). */
-.hs-card { position: relative; width: min(1029px, calc(100% - 32px)); aspect-ratio: 1029 / 281; margin-top: 58px; border-radius: 28px; background: #f1f1f1; }
+/* Card: the Figma box at Butter's panel proportions (1372 × 408); the wells are Butter's tile row
+   (each 18.41% of the panel width, 1.5% padding, spread edge to edge), so the tiles fill them 1:1. */
+.hs-card { position: relative; width: min(1029px, calc(100% - 32px)); aspect-ratio: 1372 / 408; margin-top: 58px; border-radius: 28px; background: #f1f1f1; }
 .hs-pause { position: absolute; left: 22px; top: 22px; width: 33px; height: 33px; border-radius: 6px; background: #3c3c3c; }
 .hs-label { position: absolute; left: 70px; top: 25px; font-size: 14px; line-height: 26px; letter-spacing: -.02em; color: #8f8f8f; }
-.hs-cslots { position: absolute; left: 0; right: 0; bottom: 0; height: 72%; box-sizing: border-box; padding: 1.5%; display: flex; justify-content: space-between; }
-.hs-cslot { height: 100%; aspect-ratio: 1; }
+.hs-cslots { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 1.5%; display: flex; justify-content: space-between; }
+.hs-cslot { flex: none; width: calc(18.41% / .97); aspect-ratio: 1; background: #e7e7e7; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .07); }
+
+/* Top strip, three versions. Positions are % of the card, like the tiles. */
+.hs-strip { position: absolute; left: 0; right: 0; top: 64px; height: 24px; }
+/* A: Figma's ruler (dark, as in the user's screenshot) with Figma's blue selection. */
+.hs-strip.is-ruler .hs-strip-bg { position: absolute; left: 1.5%; right: 1.5%; top: 0; bottom: 0; border-radius: 6px; background: #2c2c2c; }
+.hs-mark { position: absolute; top: 4px; translate: -50% 0; font-size: 10px; line-height: 12px; color: #a3a3a3; font-variant-numeric: tabular-nums; transition: opacity .15s; }
+.hs-mark::after { content: ''; position: absolute; left: 50%; top: 14px; width: 1px; height: 6px; background: #5c5c5c; }
+.hs-mark.is-hid { opacity: 0; }
+.hs-band { position: absolute; top: 0; bottom: 0; background: rgba(13, 153, 255, .22); transition: left .25s cubic-bezier(.2, .8, .2, 1); }
+.hs-edge { position: absolute; top: 5px; translate: -50% 0; padding: 0 3px; border-radius: 2px; background: #0d99ff; color: #fff; font-size: 10px; line-height: 14px; font-weight: 500; font-variant-numeric: tabular-nums; transition: left .25s cubic-bezier(.2, .8, .2, 1); }
+.hs-select { position: absolute; z-index: 3; aspect-ratio: 1; box-sizing: border-box; border: 1px solid #0d99ff; pointer-events: none; transition: left .25s cubic-bezier(.2, .8, .2, 1); }
+.hs-select i { position: absolute; width: 7px; height: 7px; box-sizing: border-box; background: #fff; border: 1px solid #0d99ff; }
+.hs-select i:nth-child(1) { left: -4px; top: -4px; } .hs-select i:nth-child(2) { right: -4px; top: -4px; }
+.hs-select i:nth-child(3) { left: -4px; bottom: -4px; } .hs-select i:nth-child(4) { right: -4px; bottom: -4px; }
+.hs-select b { position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% 0; padding: 0 4px; border-radius: 2px; background: #0d99ff; color: #fff; font-size: 10px; line-height: 16px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* B: the user's Claude skills as .md files. */
+.hs-strip.is-skills { left: 22px; right: auto; display: flex; gap: 6px; }
+.hs-md { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px 0 4px; box-sizing: border-box; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1px #e6e6e6; font-size: 12px; letter-spacing: -.01em; color: #3c3c3c; white-space: nowrap; }
+.hs-md i { font-style: normal; font-size: 8px; line-height: 16px; font-weight: 600; letter-spacing: .02em; padding: 0 3px; border-radius: 4px; background: #3c3c3c; color: #fff; }
+/* C: Butter's scrubber, light: seconds ruler, ticks and the range bar on the selected tile. */
+.hs-meta { position: absolute; left: 175px; top: 25px; padding-left: 12px; border-left: 1px solid #dcdcdc; font-size: 12px; line-height: 26px; color: #8f8f8f; }
+.hs-meta b { display: inline-block; margin: 0 2px; padding: 0 6px; border-radius: 6px; background: #e2e2e2; color: #3c3c3c; font-weight: 500; line-height: 20px; }
+.hs-sec { position: absolute; top: 6px; translate: -50% 0; font-size: 10px; line-height: 12px; font-weight: 600; color: #8f8f8f; }
+.hs-tick { position: absolute; top: 9px; width: 1px; height: 6px; background: #d0d0d0; }
+.hs-range { position: absolute; top: 0; height: 24px; border-radius: 6px; background: rgba(0, 0, 0, .07); transition: left .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1); }
+.hs-range::before, .hs-range::after { content: ''; position: absolute; top: 5px; width: 2px; height: 14px; border-radius: 1px; background: #3c3c3c; }
+.hs-range::before { left: 4px; } .hs-range::after { right: 4px; }
+
+/* Version switcher (for picking; goes once a version is chosen). */
+.hs-pick { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, .85); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 24px rgba(0, 0, 0, .12), inset 0 0 0 1px rgba(0, 0, 0, .06); }
+.hs-pick button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: 500 13px/1 'Inter Figma', Inter, sans-serif; color: #3c3c3c; cursor: pointer; }
+.hs-pick button[aria-checked='true'] { background: #111; color: #fff; }
 
 /* Flying tiles (positioned by HeroStudio.tsx). */
 .hs-tiles { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; z-index: 2; }
+.hs.is-landed .hs-tile { pointer-events: auto; }
 .hs-tile { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; }
 .hs-skin { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .hs-face { position: absolute; left: 50%; top: 50%; width: var(--hs-t, 172px); height: var(--hs-t, 172px); display: grid; place-items: center; transform-origin: 50% 50%; }
@@ -79,10 +107,10 @@
   background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   box-shadow: 0 6px 20px rgba(28, 20, 60, .1), inset 0 0 0 1px rgba(255, 255, 255, .7);
   font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: -.01em; color: #272727;
-  translate: -50% calc(-100% - 10px); opacity: 0; scale: .9; transform-origin: 50% 100%;
+  translate: -100% 0; opacity: 0; scale: .9; transform-origin: 90% 100%;
   transition: opacity .25s ease, scale .35s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none;
 }
-.hs-say::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; translate: -50% 0; rotate: 45deg; background: inherit; border-radius: 0 0 3px 0; }
+.hs-say::after { content: ''; position: absolute; left: 90%; bottom: -5px; width: 10px; height: 10px; translate: -50% 0; rotate: 45deg; background: inherit; border-radius: 0 0 3px 0; }
 .hs-say.is-on { opacity: 1; scale: 1; }
 
 @media (max-width: 767px) {
@@ -91,7 +119,8 @@
   .hs-h1 { font-size: clamp(30px, 8.4vw, 48px); }
   .hs-row { flex-wrap: wrap; row-gap: .25em; white-space: normal; }
   .hs-card { aspect-ratio: auto; margin-top: 40px; padding-top: 64px; border-radius: 24px; }
-  .hs-cslots { position: static; height: auto; padding: 0 8px 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .hs-cslot { height: auto; width: 100%; }
+  .hs-strip, .hs-meta, .hs-select, .hs-pick { display: none; }
+  .hs-cslots { position: static; padding: 0 6px 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .hs-cslot { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .hs-say { transition: none; } }
