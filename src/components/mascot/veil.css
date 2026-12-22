@@ -41,3 +41,6 @@ html[data-theme='dark'] .mascot-veil.is-temper { background: radial-gradient(60%
 @media (prefers-reduced-motion: reduce) {
   .mascot-veil { animation: none; transition: none; }
 }
+
+/* Under the ticket the gift's own sky does the frost: two full-screen blurs stacked cost ~20 fps (audit, 22 Dec). */
+.mascot-veil.is-under-gift { -webkit-backdrop-filter: none; backdrop-filter: none; }

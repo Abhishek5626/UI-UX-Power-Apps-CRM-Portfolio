@@ -304,8 +304,9 @@ html[data-theme='dark'] .gift-field .metal-button.gift-send { color: #f5f5f7; }
    frosts behind the ticket in its own theme, and the ticket throws a warm glow, like the Adidas pin's. */
 .gift-sky {
   background: rgb(248 246 242 / 72%);
-  -webkit-backdrop-filter: blur(28px) saturate(1.15);
-  backdrop-filter: blur(28px) saturate(1.15);
+  /* 34px: the 28px of its own plus the page frost under it, now dropped (perf). */
+  -webkit-backdrop-filter: blur(34px) saturate(1.15);
+  backdrop-filter: blur(34px) saturate(1.15);
 }
 html:not([data-theme='dark']) .gift { color: #2b2014; }
 html:not([data-theme='dark']) .gift-hint { color: rgb(43 32 20 / 55%); }

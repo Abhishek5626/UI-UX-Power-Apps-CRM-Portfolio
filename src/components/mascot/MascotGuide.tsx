@@ -439,7 +439,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     <>
     {veil ? (
       <div
-        className={['mascot-veil', centre ? 'is-intro' : '', storm && !chat ? 'is-temper' : '', centre || chat || storm ? '' : 'is-gone'].filter(Boolean).join(' ')}
+        className={['mascot-veil', centre ? 'is-intro' : '', storm && !chat ? 'is-temper' : '', centre || chat || storm ? '' : 'is-gone', gift && chat ? 'is-under-gift' : ''].filter(Boolean).join(' ')}
         onClick={
           chat
             ? (e) => {
