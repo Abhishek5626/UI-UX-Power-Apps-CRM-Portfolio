@@ -167,7 +167,12 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
     camera.position.set(0, 0, span / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
     camera.lookAt(0, 0, 0)
     camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
   }
+  // The slab's box corners (pivot space) and where its bottom edge sits when it faces the camera flat: the card's box.
+  const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-TH / 2, TH / 2].map((z) => new THREE.Vector3((x * W) / 2, (y * H) / 2, z))))
+  const v3 = new THREE.Vector3()
+  const floor = -1 / 1.45
   const resize = new ResizeObserver(fit)
   resize.observe(host)
   fit()
@@ -200,6 +205,12 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
     // The light rides with the card, and a soft sweep slides the highlight across its face as it turns.
     scene.environmentRotation.y = Math.PI / 2 + now.x * 0.3 + now.flip + turn + Math.sin(t / 2600) * 0.9
     pivot.rotation.x = now.y * 0.22 - 0.25 // tipped back a little, to catch the light from above
+    // Its lowest point stays on one line as it turns and tilts, so the gap to the buttons never changes (user, 23 Dec).
+    pivot.position.y = 0
+    pivot.updateMatrixWorld()
+    let low = Infinity
+    for (const c of corners) low = Math.min(low, v3.copy(c).applyMatrix4(pivot.matrixWorld).project(camera).y)
+    pivot.position.y = (floor - low) * (H * 1.45) / 2
     renderer.render(scene, camera)
   }
   const run = (on: boolean) => {

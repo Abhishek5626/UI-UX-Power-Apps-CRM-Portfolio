@@ -199,6 +199,9 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
   return (
     <div className="gift" role="dialog" aria-modal="true" aria-label="A golden ticket for you" hidden={!open}>
       <div className="gift-sky" aria-hidden="true" />
+      {/* Once, as the ticket lands (it also burst on open, so it played twice: 20 Dec). Outside the stage: its
+          perspective made "fixed" mean the stage, so the flakes started mid-screen (user, 23 Dec). */}
+      {open && burst > 0 ? <Confetti seed={burst} /> : null}
       <div className="gift-stage" onPointerMove={tilt} onPointerLeave={rest}>
         <div className="gift-fly" key={String(open)}>
           <img className={glOn ? 'gift-glow is-off' : 'gift-glow'} src={`${ART}ticket-glow.webp`} alt="" aria-hidden="true" decoding="async" />
@@ -231,8 +234,6 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
             </span>
           </button>
         </div>
-        {/* Once, as the ticket lands (it also burst on open, so it played twice: 20 Dec). */}
-        {open && burst > 0 ? <Confetti seed={burst} /> : null}
       </div>
       <div className="gift-actions">
         <MetalButton className="gift-cta" paused={!open} onClick={() => setClaim('form')}>

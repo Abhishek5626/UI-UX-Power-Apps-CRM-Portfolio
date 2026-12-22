@@ -278,6 +278,10 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     window.setTimeout(() => say(byTemper ? eggLine : chatLine), 500)
   }
   const openGift = () => {
+    // The ticket takes the screen: he stops mid-line (he went on talking behind it: user, 23 Dec) and the line shows whole.
+    stopVoice()
+    voice.current = null
+    setShown(999)
     setGiftMounted(true)
     setGift(true)
   }

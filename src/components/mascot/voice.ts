@@ -4,6 +4,8 @@
  * tap (browsers block sound before it) and whenever Sound is Off on the intro (saved).
  * shortcut: a line with no clip (edited text, a project title in front) stays silent; re-render to voice it.
  */
+import { at, track, type Track } from './lipsync.ts'
+
 const BASE = `${import.meta.env.BASE_URL}voice/`
 const KEY = 'glint-sound'
 type Clip = { f: string; w: number[] }
@@ -101,27 +103,28 @@ export function speak(text: string): number[] | null {
   if (!clip || !buf) return null
   const src = ctx.createBufferSource()
   src.buffer = buf
-  if (!analyser) {
-    analyser = ctx.createAnalyser()
-    analyser.fftSize = 1024 // ~21 ms window: fast enough for syllables
-    analyser.connect(ctx.destination)
-  }
-  src.connect(analyser)
+  src.connect(ctx.destination)
   src.onended = () => void (playing === src && (playing = null))
   src.start()
   playing = src
+  let tr = tracks.get(buf)
+  if (!tr) tracks.set(buf, (tr = track(buf.getChannelData(0), buf.sampleRate)))
+  mouth = { tr, t0: ctx.currentTime, end: buf.duration }
   return clip.w
 }
 
-/** How open his mouth should be right now, 0..1, from the loudness of the line that is playing (0 when silent). */
-let analyser: AnalyserNode | null = null
-let wave: Float32Array<ArrayBuffer> | null = null
-export function voiceLevel() {
-  if (!playing || !analyser) return 0
-  wave ??= new Float32Array(analyser.fftSize)
-  analyser.getFloatTimeDomainData(wave)
-  let sum = 0
-  for (const x of wave) sum += x * x
-  // Clips peak near -1 dB with voiced frames at ~0.2-0.3 RMS: below 0.03 is breath and closes the mouth.
-  return Math.min(1, Math.max(0, (Math.sqrt(sum / wave.length) - 0.03) * 3.6))
+/** The mouth for the line that is playing ({ open, wide }, 0..1), or null when he is silent. Read every frame. */
+const tracks = new WeakMap<AudioBuffer, Track>()
+let mouth: { tr: Track; t0: number; end: number } | null = null
+const LEAD = 0.03 // lips move a touch before the sound reaches the ear, as in film dubbing
+export function voiceMouth() {
+  if (!playing || !ctx || !mouth) return null
+  // Where the listener is in the clip right now: the output clock, carried forward to this frame (smooth, not 10 ms steps).
+  const ts = ctx.getOutputTimestamp?.()
+  const heard =
+    ts && ts.contextTime !== undefined && ts.performanceTime
+      ? ts.contextTime + (performance.now() - ts.performanceTime) / 1000
+      : ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0)
+  const t = heard - mouth.t0 + LEAD
+  return t > mouth.end ? null : at(mouth.tr, t)
 }

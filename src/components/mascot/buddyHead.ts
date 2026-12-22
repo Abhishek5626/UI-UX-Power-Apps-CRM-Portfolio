@@ -1,4 +1,4 @@
-import { voiceLevel } from './voice.ts'
+import { voiceMouth } from './voice.ts'
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -655,6 +655,7 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     else express('skeptic', 1100)
   }
 
+  let wide = 0 // lip spread from the voice track (0 round … 1 spread)
   let small = false // docked: drawn at a fraction of his pixels and at most ~72 times a second
   const frame = () => {
     const now = performance.now()
@@ -753,12 +754,18 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
       eye.plane.copy(lidPlane).applyMatrix4(eye.socket.matrixWorld)
     })
 
-    S.mouth.t = voiceLevel() // lip sync: the voice's loudness (0 when silent, so word() kicks still read)
+    // Lip sync: while a voiced line plays, the mouth is its track (already smooth, so no spring bounce on top).
+    const said = voiceMouth()
+    if (said) {
+      S.mouth.v = S.mouth.t = said.open
+      S.mouth.vel = 0
+    } else S.mouth.t = 0
+    wide += ((said?.wide ?? 0) - wide) * (1 - Math.exp(-dt * 25))
     const h = clamp(step(S.mouth, dt), 0, 1)
     smile.visible = h < 0.08
     open.visible = !smile.visible
-    const w = 1 + h
-    const tall = 0.25 + h * 2.2
+    const w = 1 + h + wide * 0.6 // s and ee: spread wide and flat; o and a: tall and round
+    const tall = 0.25 + h * 2.2 * (1 - wide * 0.5)
     open.scale.set(w, tall, 0.45)
     open.position.y = 0.02 - OPEN * tall * 0.55
     tongue.visible = h > 0.35
