@@ -92,27 +92,29 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
   const glRef = useRef<HTMLSpanElement>(null)
   const ticket = useRef<import('./ticketGL.ts').Ticket | null>(null)
   const [glOn, setGlOn] = useState(false)
+  const building = useRef<Promise<void> | null>(null)
+  const alive = useRef(true)
+  useEffect(() => () => void (alive.current = false), [])
   useEffect(() => {
     if (!glRef.current) return
     if (ticket.current) return open ? ticket.current.move(glRef.current) : undefined
-    let gone = false
     // Built ahead, while he talks (the card is mounted with the chat): building it on open (light map, shaders,
-    // texture upload) stalled the fly-in to ~8 fps on a phone-speed CPU (audit, 22 Dec).
+    // texture upload) stalled the fly-in to ~8 fps on a phone-speed CPU (audit, 22 Dec). One build only: opening
+    // mid-build used to throw it away and start again, so the fly-in paid for it after all (23 Dec).
+    const build = () =>
+      void (building.current ??= import('./ticketGL.ts')
+        .then((m) => m.mountTicket(glRef.current!, { number: no, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }))
+        .then((t) => {
+          if (!alive.current) return t.dispose()
+          ticket.current = t
+          if (glRef.current) t.move(glRef.current) // the box it was built in may have been remounted meanwhile
+          setGlOn(true)
+        })
+        .catch(() => {})) // the stills stay
     let wait = 0
-    const build = () => void import('./ticketGL.ts')
-      .then((m) => m.mountTicket(glRef.current!, { number: no, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }))
-      .then((t) => {
-        if (gone) return t.dispose()
-        ticket.current = t
-        setGlOn(true)
-      })
-      .catch(() => {}) // the stills stay
     if (open) build()
     else wait = window.setTimeout(() => (window.requestIdleCallback ?? setTimeout)(build), 1800) // after the chat's own entrance
-    return () => {
-      gone = true
-      window.clearTimeout(wait)
-    }
+    return () => window.clearTimeout(wait)
   }, [open, no])
   useEffect(() => ticket.current?.show(open), [open, glOn])
   useEffect(() => ticket.current?.flip(flipped), [flipped, glOn])
