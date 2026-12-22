@@ -14,22 +14,32 @@
 /* Chip: Figma box, Reflect's star and its inner glow on hover. */
 .hs-chip {
   display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 8px;
-  border: 1px solid #f2f2f2; border-radius: 18px; background: #fff;
-  box-shadow: 2px 2px 14px rgba(0, 0, 0, .04), inset 0 -7px 11px rgba(164, 143, 255, .12);
-  transition: box-shadow .45s cubic-bezier(.6, .6, 0, 1);
+  position: relative; border: 1px solid #fff; border-radius: 18px;
+  /* A raised 3D badge: glossy face, lilac rim underneath for thickness, soft lifted shadow (Reflect's inner glow kept). */
+  background: linear-gradient(180deg, #fff 0%, #faf8ff 55%, #f1edff 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -7px 11px rgba(164, 143, 255, .12), inset 0 -1.5px 0 rgba(150, 128, 235, .18),
+    0 1px 0 #ebe6fb, 0 2px 0 #e0d9f8, 0 3px 0 #d6cdf4, 0 4px 0 #cdc2f0, 0 9px 14px -4px rgba(76, 56, 170, .26), 0 18px 30px -12px rgba(76, 56, 170, .28);
+  transition: box-shadow .45s cubic-bezier(.6, .6, 0, 1), translate .45s cubic-bezier(.6, .6, 0, 1);
+  text-shadow: 0 1px 0 #fff; cursor: default; user-select: none;
   font-size: 12px; line-height: 15px; font-weight: 400; letter-spacing: -.02em; color: #272727;
 }
-.hs-chip:hover { box-shadow: 2px 2px 14px rgba(0, 0, 0, .04), inset 0 -7px 11px rgba(164, 143, 255, .24); }
+.hs-chip::before { content: ''; position: absolute; inset: 1px 6px auto; height: 45%; border-radius: 16px 16px 10px 10px; background: linear-gradient(rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)); pointer-events: none; }
+.hs-chip > * { position: relative; }
+.hs-chip:hover { translate: 0 -1px; box-shadow: inset 0 1px 0 #fff, inset 0 -7px 11px rgba(164, 143, 255, .24), inset 0 -1.5px 0 rgba(150, 128, 235, .18),
+    0 1px 0 #ebe6fb, 0 2px 0 #e0d9f8, 0 3px 0 #d6cdf4, 0 4px 0 #cdc2f0, 0 5px 0 #c6baee, 0 12px 18px -4px rgba(76, 56, 170, .26), 0 20px 34px -12px rgba(76, 56, 170, .28); }
+.hs[data-dock='tap']:not(.is-landed) .hs-chip { cursor: pointer; }
 /* The chip's lead: Reflect's star dot, or (version 2) the five tools as a small stack. Its width springs between the two (GSAP elastic.out(1, .3)). */
 .hs-chip { --hs-elastic: linear(0.000, 0.272, 0.646, 1.000, 1.250, 1.364, 1.354, 1.257, 1.125, 1.000, 0.912, 0.871, 0.875, 0.909, 0.956, 1.000, 1.031, 1.046, 1.044, 1.032, 1.016, 1.000, 0.989, 0.984, 0.984, 0.989, 0.994, 1.000, 1.004, 1.006, 1.006, 1.004, 1.002, 1.000, 0.999, 0.998, 0.998, 0.999, 0.999, 1.000, 1.000); }
 .hs-chip-lead { position: relative; flex: none; width: 19px; height: 19px; transition: width .9s var(--hs-elastic); }
-.hs-chip.is-stack .hs-chip-lead { width: 55px; }
 .hs-chip.is-still .hs-chip-lead, .hs-chip.is-still .hs-chip-dot, .hs-chip.is-still .hs-star { transition: none; }
-.hs-chip-dot { position: absolute; left: 0; top: 0; width: 19px; height: 19px; border-radius: 50%; background: #f3f3f3; display: grid; place-items: center; transition: scale .6s var(--hs-elastic), opacity .2s; }
+.hs-chip-dot { position: absolute; left: 0; top: 0; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; transition: scale .6s var(--hs-elastic), opacity .2s; }
 .hs-chip-dot svg { overflow: visible; }
 .hs-chip.is-stack .hs-chip-dot { scale: 0; opacity: 0; transition: scale .25s ease-in, opacity .2s; }
 /* The three stars fly back into the dot from around the chip, one after another. */
 .hs-star { transform-box: fill-box; transform-origin: 50% 50%; transition: translate .9s var(--hs-elastic) calc(.25s + var(--n) * .08s), scale .9s var(--hs-elastic) calc(.25s + var(--n) * .08s), opacity .2s calc(.25s + var(--n) * .08s); }
+.hs-chip.is-sparkle .hs-star, .hs-chip:not(.is-stack):hover .hs-star { animation: hs-sparkle .8s cubic-bezier(.34, 1.4, .64, 1) calc(var(--n) * .09s) both; }
+/* A quarter turn leaves a four-point star looking the same, so it ends where it started. */
+@keyframes hs-sparkle { 0% { transform: none; } 40% { transform: rotate(45deg) scale(1.35); } 100% { transform: rotate(90deg); } }
 .hs-chip.is-stars-out .hs-star { opacity: 0; scale: .4; transition: translate .35s ease-in, scale .35s ease-in, opacity .3s .05s; }
 .hs-chip.is-stars-out .hs-star:nth-child(1) { translate: -26px -16px; }
 .hs-chip.is-stars-out .hs-star:nth-child(2) { translate: 24px -18px; }
@@ -46,18 +56,18 @@
 .hs-wiza {
   position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
   height: 44px; box-sizing: border-box; padding: 0 24px; margin-top: 10px; /* 18 gap + 10 = 28 below the body */
-  border-radius: 12px; background: #6a45f5; text-decoration: none;
+  border-radius: 12px; background: #2b1d52; text-decoration: none;
 }
 .hs-wiza > i, .hs-wiza-fx { position: absolute; pointer-events: none; }
-.hs-wiza-ring { inset: 2px; border-radius: 10px; background: linear-gradient(rgba(255, 255, 255, .15), rgba(255, 255, 255, 0)); transition: background .3s ease; }
-.hs-wiza-cover { inset: 3px; border-radius: 9px; background: #6a45f5; }
-.hs-wiza-glow { inset: 39px -10px -33px; border-radius: 9px; background: #c9b6ff; filter: blur(15px); opacity: .25; transition: opacity .3s ease; }
+.hs-wiza-ring { inset: 2px; border-radius: 10px; background: linear-gradient(#443a6b, #634da9); transition: background .3s ease; }
+.hs-wiza-cover { inset: 3px; border-radius: 9px; background: linear-gradient(#2a1c51, #443092); }
+.hs-wiza-glow { inset: 39px -10px -33px; border-radius: 9px; background: #8a6cf0; filter: blur(15px); opacity: .25; transition: opacity .3s ease; }
 .hs-wiza-fx { inset: 3px; border-radius: 9px; overflow: hidden; background: rgba(255, 255, 255, .01); }
 .hs-wiza-dots { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hs-wiza-label { position: relative; font-size: 16px; line-height: 19.2px; font-weight: 500; color: #fff; white-space: nowrap; }
-.hs-wiza:hover .hs-wiza-ring { background: linear-gradient(rgba(255, 255, 255, .15), rgba(255, 255, 255, .25)); }
+.hs-wiza:hover .hs-wiza-ring { background: linear-gradient(#4d4378, #7a62c4); }
 .hs-wiza:hover .hs-wiza-glow { opacity: .8; }
-.hs-wiza:focus-visible { outline: 2px solid #6a45f5; outline-offset: 3px; }
+.hs-wiza:focus-visible { outline: 2px solid #443092; outline-offset: 3px; }
 
 /* Card: Butter's timeline panel, 1:1 from its timeline.png (1372 × 408, #151515, r30, soft shadow).
    --u is one Butter pixel: every size below is Butter's, scaled to the card's width. */

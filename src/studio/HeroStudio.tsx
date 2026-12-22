@@ -111,13 +111,13 @@ function Particles() {
   return <canvas className="hs-wiza-dots" ref={ref} aria-hidden="true" />
 }
 
-type Dock = 'drop' | 'chip' | 'button' | 'deck' | 'spring'
-const DOCKS: { k: Dock; label: string }[] = [
-  { k: 'drop', label: '1 · Drop in' },
-  { k: 'chip', label: '2 · From the chip' },
-  { k: 'button', label: '3 · Out of the button' },
-  { k: 'deck', label: '4 · Deck fans out' },
-  { k: 'spring', label: '5 · Spring up' },
+// Every version starts with the five tools packed in the badge above the headline.
+type Dock = 'chip' | 'pop' | 'arc' | 'tap'
+const DOCKS: { k: Dock; label: string; hint?: string }[] = [
+  { k: 'chip', label: '1 · From the chip' },
+  { k: 'pop', label: '2 · One by one' },
+  { k: 'arc', label: '3 · Swing out' },
+  { k: 'tap', label: '4 · Tap the badge', hint: 'Tap the badge to unpack my stack' },
 ]
 // Butter's readout: elapsed with hundredths in white, the total in whole seconds in grey ("00:01.25 / 00:12").
 const whole = (ms: number) => `00:${String(Math.ceil(ms / 1000)).padStart(2, '0')}`
@@ -138,7 +138,7 @@ export function HeroStudio() {
   const head = useRef<Head | null>(null)
   const [dock, setDock] = useState<Dock>(() => {
     const k = new URLSearchParams(location.hash.split('?')[1] ?? '').get('dock')
-    return DOCKS.some(d => d.k === k) ? (k as Dock) : 'drop'
+    return DOCKS.some(d => d.k === k) ? (k as Dock) : 'chip'
   })
   const [isIn, setIsIn] = useState(false)
   const api = useRef<{ start: (d: Dock) => void; toggle: () => void } | null>(null)
@@ -159,28 +159,21 @@ export function HeroStudio() {
     const tiles = [...el.querySelectorAll<HTMLElement>('.hs-tile')]
     const wells = [...el.querySelectorAll<HTMLElement>('.hs-cslot')]
     const minis = [...el.querySelectorAll<HTMLElement>('.hs-chip-stack i')]
-    const cta = el.querySelector<HTMLElement>('.hs-wiza')!
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const cur: Box[] = tiles.map(() => ({ x: 0, y: 0, w: 0, h: 0, r: 0, s: 1, rot: 0 }))
     const tracks: Track[][] = tiles.map(() => [])
-    let mode: Dock = 'drop', T = 1, raf = 0, sayTimer = 0, t0 = 0, total = 0, live = false, docked = false, gen = 0
+    let mode: Dock = 'chip', T = 1, raf = 0, sayTimer = 0, t0 = 0, total = 0, live = false, docked = false, gen = 0
     const timers: number[] = []
     const later = (fn: () => void, ms: number) => { const g = gen; timers.push(window.setTimeout(() => { if (g === gen) fn() }, ms)) }
 
     const rel = (n: HTMLElement) => { const a = n.getBoundingClientRect(), o = el.getBoundingClientRect(); return { x: a.left - o.left, y: a.top - o.top, w: a.width, h: a.height } }
     const well = (i: number): Box => { const b = rel(wells[i]); return { ...b, r: 0.26 * b.w, s: 1, rot: 0 } }
     const sq = (x: number, y: number, w: number, rot = 0): Box => ({ x, y, w, h: w, r: 0.26 * w, s: 1, rot })
-    const phone = () => el.clientWidth < 768
-    const m = () => (phone() && mode !== 'spring' ? 'drop' : mode)
-    // Each version's waiting pose (and where the reverse goes back to).
-    const start = (i: number): Box => {
-      const b = well(i), cx = b.x + b.w / 2, cy = b.y + b.h / 2
-      if (m() === 'chip') { const c = rel(minis[i]); return sq(c.x, c.y, c.w) }
-      if (m() === 'button') { const c = rel(cta), w = 6; return sq(c.x + c.w / 2 - w / 2, c.y + c.h / 2 - w / 2, w) }
-      if (m() === 'deck') { const c = well(2), o = (i - 2) * 3; return sq(c.x + o, c.y - o * 0.6, c.w, [-7, 5, -3, 6, 0][i]) }
-      if (m() === 'spring') return sq(cx, cy, 0)
-      return { ...b, y: -el.getBoundingClientRect().top - b.h - 24 } // just above the top edge of the screen
-    }
+    const m = () => mode
+    const home = tiles.map(() => true) // tile is packed in the badge
+    let followUntil = 0
+    // A packed tile sits on its spot in the badge's stack (and follows it while the badge springs).
+    const start = (i: number): Box => { const c = rel(minis[i]); return sq(c.x, c.y, c.w) }
     const paint = (i: number) => {
       const b = cur[i], t = tiles[i], k = Math.min(b.w, b.h) / T
       t.style.transform = `translate(${b.x}px, ${b.y}px) rotate(${b.rot}deg)`
@@ -200,6 +193,7 @@ export function HeroStudio() {
     const frame = (now: number) => {
       let busy = false
       tiles.forEach((_, i) => {
+        if (home[i] && !tracks[i].length) cur[i] = start(i)
         tracks[i] = tracks[i].filter(tr => {
           if (now < tr.t0) { busy = true; return true }
           tr.from ??= Object.fromEntries(tr.keys.map(k => [k, cur[i][k]]))
@@ -212,57 +206,72 @@ export function HeroStudio() {
       })
       if (live) clockEl.innerHTML = `${clock(Math.min(total, now - t0))} <i>/ ${whole(total)}</i>`
       if (!busy) live = false
-      raf = busy ? requestAnimationFrame(frame) : 0
+      raf = busy || now < followUntil ? requestAnimationFrame(frame) : 0
     }
     const run = () => { if (!raf) raf = requestAnimationFrame(frame) }
-    // Butter's flight (1.5s power2.inOut, ±15° tilt in and out) to a pose.
-    const fly = (i: number, to: Box, delay: number, dur = 1500, ease = EASE.inOut, tilt = true) => {
+    // Butter's flight (1.5s power2.inOut, ±15° tilt in and out) to a pose. 'arc' splits x and y eases so the path swings out, then down.
+    const fly = (i: number, to: Box, delay: number, dur = 1500, curve: 0 | 1 | -1 = 0) => {
       const s0 = performance.now() + delay
-      tracks[i] = [{ keys: ['x', 'y', 'w', 'h', 'r', 's', 'rot'], to, t0: s0, dur, ease }]
-      if (tilt) tracks[i].push(
+      tracks[i] = curve
+        ? [{ keys: ['w', 'h', 'r', 's'], to, t0: s0, dur, ease: EASE.inOut },
+           { keys: ['x'], to, t0: s0, dur, ease: curve > 0 ? EASE.out1 : EASE.in },
+           { keys: ['y'], to, t0: s0, dur, ease: curve > 0 ? EASE.in : EASE.out1 }]
+        : [{ keys: ['x', 'y', 'w', 'h', 'r', 's'], to, t0: s0, dur, ease: EASE.inOut }]
+      tracks[i].push(
         { keys: ['rot'], to: { rot: 15 * (2 * Math.random() - 1) }, t0: s0, dur: dur / 2, ease: EASE.in },
-        { keys: ['rot'], to: { rot: to.rot }, t0: s0 + dur / 2, dur: dur / 2, ease: EASE.out },
+        { keys: ['rot'], to: { rot: 0 }, t0: s0 + dur / 2, dur: dur / 2, ease: EASE.out },
       )
       run()
     }
     const clockRun = (ms: number) => { t0 = performance.now(); total = ms; live = true; run() }
 
-    // The chip: an elastic resize between the tool stack and Reflect's star, the stars flying in from around it.
-    const chipTo = (stack: boolean) => { chipEl.classList.toggle('is-stack', stack); chipEl.classList.toggle('is-stars-out', stack) }
+    // The badge: its lead springs (elastic) to fit the tools still packed in it; empty, it shows Reflect's stars, which fly back in and sparkle.
+    const lead = chipEl.querySelector<HTMLElement>('.hs-chip-lead')!
+    const sparkle = () => { chipEl.classList.remove('is-sparkle'); void chipEl.offsetWidth; chipEl.classList.add('is-sparkle') }
+    const setChip = () => {
+      const n = home.filter(Boolean).length
+      minis.forEach((mi, i) => { mi.style.display = home[i] ? '' : 'none' })
+      lead.style.width = n ? `${15 + 10 * (n - 1)}px` : ''
+      const was = chipEl.classList.contains('is-stack')
+      chipEl.classList.toggle('is-stack', n > 0)
+      chipEl.classList.toggle('is-stars-out', n > 0)
+      if (was && !n) later(sparkle, 1000)
+      followUntil = performance.now() + 1000
+      run()
+    }
+    const leave = (i: number) => { home[i] = false; setChip() }
 
     const setIn = (v: boolean) => { docked = v; setIsIn(v); el.classList.toggle('is-landed', v) }
-    // Forward: into the wells.
+    // Forward: out of the badge into the wells.
     const dockIn = () => {
       setIn(true)
-      const order = m() === 'deck' ? [4, 2, 1, 3, 0] : [0, 1, 2, 3, 4]
-      if (reduced) { tiles.forEach((_, i) => { tracks[i] = []; cur[i] = well(i); paint(i) }); if (m() === 'chip') chipTo(false); talk(true); return }
+      if (reduced) { tiles.forEach((_, i) => { home[i] = false; tracks[i] = []; cur[i] = well(i); paint(i) }); setChip(); talk(true); return }
       let end = 0
-      order.forEach((i, n) => {
-        if (m() === 'spring') { fly(i, well(i), n * 80, 900, EASE.elastic, false); end = n * 80 + 900 }
-        else if (m() === 'deck') { fly(i, well(i), 250 + n * 120, 1100); end = 250 + n * 120 + 1100 }
-        else { fly(i, well(i), n * 100); end = n * 100 + 1500 }
-      })
-      if (m() === 'chip') later(() => chipTo(false), 550)
+      if (m() === 'pop') {
+        // One tool at a time; the badge springs smaller after each one leaves.
+        tiles.forEach((_, i) => { later(() => leave(i), i * 420); fly(i, well(i), i * 420, 1300); end = i * 420 + 1300 })
+      } else {
+        tiles.forEach((_, i) => { fly(i, well(i), i * 100, 1500, m() === 'arc' ? 1 : 0); end = i * 100 + 1500 })
+        later(() => { tiles.forEach((_, i) => { home[i] = false }); setChip() }, 550)
+      }
       clockRun(end)
       later(() => talk(true), end)
     }
-    // Reverse: back to where they came from.
+    // Reverse: the badge springs open for all five, then they fly back into it (last one first).
     const dockOut = () => {
       setIn(false)
       talk(false)
-      if (reduced) { if (m() === 'chip') chipTo(true); later(() => tiles.forEach((_, i) => { tracks[i] = []; cur[i] = start(i); paint(i) }), 50); return }
-      const order = [4, 3, 2, 1, 0]
-      const go = () => {
+      const back = () => { tiles.forEach((_, i) => { home[i] = true }); setChip() }
+      if (reduced) { back(); later(() => tiles.forEach((_, i) => { tracks[i] = []; cur[i] = start(i); paint(i) }), 50); return }
+      minis.forEach(mi => { mi.style.display = '' })
+      lead.style.width = '55px'
+      chipEl.classList.add('is-stack', 'is-stars-out')
+      later(() => {
         let end = 0
-        order.forEach((i, n) => {
-          if (m() === 'spring') { fly(i, start(i), n * 60, 420, EASE.in, false); end = n * 60 + 420 }
-          else if (m() === 'deck') { fly(i, start(i), n * 90, 900); end = n * 90 + 900 }
-          else { fly(i, start(i), n * 80); end = n * 80 + 1500 }
-        })
+        ;[4, 3, 2, 1, 0].forEach((i, n) => { fly(i, start(i), n * 80, 1500, m() === 'arc' ? -1 : 0); end = n * 80 + 1500 })
+        later(back, end)
         clockRun(end)
-      }
-      if (m() === 'chip') { chipTo(true); later(go, 800) } // the chip springs open first, then the tools fly back into it
-      else go()
+      }, 800)
     }
     const begin = (d: Dock) => {
       mode = d
@@ -270,16 +279,19 @@ export function HeroStudio() {
       timers.splice(0).forEach(clearTimeout)
       talk(false)
       cancelAnimationFrame(raf); raf = 0
-      el.dataset.dock = m()
+      el.dataset.dock = d
       chipEl.classList.add('is-still')
-      chipTo(m() === 'chip')
+      home.fill(true)
+      setChip()
       void chipEl.offsetWidth
       chipEl.classList.remove('is-still')
-      tiles.forEach((t, i) => { t.style.zIndex = m() === 'deck' ? String(i === 4 ? 6 : 5 - Math.abs(i - 2)) : ''; tracks[i] = []; cur[i] = start(i); paint(i) })
+      tiles.forEach((_, i) => { tracks[i] = []; cur[i] = start(i); paint(i) })
       setIn(false)
       clockEl.innerHTML = `${clock(0)} <i>/ ${whole(1900)}</i>`
-      later(dockIn, m() === 'drop' ? 200 : 900)
+      if (d !== 'tap') later(dockIn, 900)
     }
+    const onChip = () => { if (mode === 'tap' && !docked) { gen++; timers.splice(0).forEach(clearTimeout); dockIn() } else sparkle() }
+    chipEl.addEventListener('click', onChip)
     api.current = { start: begin, toggle: () => { gen++; timers.splice(0).forEach(clearTimeout); if (docked) dockOut(); else dockIn() } }
 
     const snap = () => {
@@ -292,19 +304,20 @@ export function HeroStudio() {
       el.style.setProperty('--hs-t', `${T}px`)
       wells.forEach(w => { w.style.clipPath = squircle(w.offsetWidth, w.offsetHeight, 0.26 * w.offsetWidth, 1) })
       if (!raf) tiles.forEach((_, i) => { tracks[i] = []; cur[i] = docked ? well(i) : start(i); paint(i) })
-      // Glint's line sits on his head: the tail (10% in from the right) points down at the top of it.
-      const b = rel(wells[4]); bubble.style.left = `${b.x + b.w * 0.68}px`; bubble.style.top = `${b.y + b.h * 0.12}px`
+      // Glint's line floats above him: the tail (10% in from the right) points down at his head.
+      const b = rel(wells[4]); bubble.style.left = `${b.x + b.w * 0.68}px`; bubble.style.top = `${b.y - 4}px` // just above his tile, clear of his head
     }
     let lastW = 0
     const ro = new ResizeObserver(() => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; snap() } })
     ro.observe(el)
     void document.fonts.ready.then(() => { snap(); begin(mode) })
-    return () => { gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
+    return () => { chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
 
   const choose = (d: Dock) => { setDock(d); api.current?.start(d) }
   const slot = <i className="hs-slot" />
-  const back = dock === 'chip' ? 'Send the stack back to the chip' : 'Undock the stack'
+  const back = 'Send the stack back to the badge'
+  const hint = DOCKS.find(d => d.k === dock)?.hint
   return (
     <section className="hs" ref={root} data-dock={dock}>
       <div className="hs-text">
@@ -331,6 +344,7 @@ export function HeroStudio() {
         <span className="hs-time" ref={time}>00:00.00 <i>/ 00:02</i></span>
         <i className="hs-div" aria-hidden="true" />
         <span className="hs-dur">Stack <b>5</b> tools</span>
+        {hint && !isIn && <span className="hs-hint">{hint}</span>}
         <div className="hs-ruler" aria-hidden="true">
           {Array.from({ length: 7 }, (_, n) => <span className="hs-sec" key={n} style={{ left: `calc(var(--u) * ${27.5 + n * 219.4})` }}>{n}s</span>)}
           {Array.from({ length: 6 }, (_, n) => [-2, -1, 0, 1, 2].map(k => <i className="hs-tick" key={`${n}${k}`} style={{ left: `calc(var(--u) * ${137.2 + n * 219.4 + k * 34.25})` }} />))}
