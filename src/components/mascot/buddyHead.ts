@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  * live liquid-metal shader, bead eyes with clipping-plane lids, a smile, and outfits parented to the head,
  * so they turn and tilt with it. Tap → one full turn in 950 ms, the outfit swapping at the half-turn.
  */
-export type Outfit = 'none' | 'dapper' | 'cool' | 'build' | 'artist' | 'royal' | 'cosy' | 'wizard' | 'party' | 'egg'
+export type Outfit = 'none' | 'dapper' | 'cool' | 'build' | 'artist' | 'royal' | 'cosy' | 'wizard' | 'party' | 'egg' | 'hoodie'
 /** A soft gradient skin instead of the chrome (user, 20 Dec: "not a big fan" of the colour split). Colours run top →
  * middle → bottom along `angle` (radians from straight up), lit softly, with an optional tinted rim and a gloss spot. */
 export type Finish = { top: string; mid: string; bot: string; rim?: string; rimAmt?: number; gloss?: number; angle?: number; shade?: number; velvet?: number }
@@ -482,7 +482,42 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     egg.scale.setScalar(1.18)
     egg.rotation.z = 0.2
   }
-  head.add(dapper, shades, phones, hardHat, beret, crown, beanie, wizard, party, egg)
+  // The freelancer's hoodie (Studio page, 22 Dec): a soft hood round the head, open at the face, a rolled edge and
+  // two drawstrings, in his own lilac with pink cords. Not in the home page's cycle (OUTFITS).
+  const hoodie = new THREE.Group()
+  {
+    // A shell round the head with a round opening facing forward (tipped a little down, so the hood peaks over the
+    // brow), its rim just behind the outer lobes so the whole flower face looks out of it.
+    // Open under the chin (a wedge of half-width NECK cut from the bottom), so it reads as a hood, not a porthole.
+    const R = 1.2, OPEN = 1.12, TILT = 0.2, NECK = 0.5 // OPEN: the opening's angular radius
+    const lilac = paint('#b7a3f2')
+    lilac.side = THREE.DoubleSide
+    const shell = new THREE.Group()
+    shell.rotation.x = Math.PI / 2 + TILT // the sphere's +y pole (the opening) now faces +z; its local +z is down
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32, Math.PI / 2 + NECK, TAU - 2 * NECK, OPEN, Math.PI - OPEN - 0.5), lilac)
+    shell.add(hood)
+    const rho = R * Math.sin(OPEN), cut = R * Math.cos(OPEN)
+    // The rolled edge: an arc from one side of the chin, over the brow, to the other.
+    const rimTilt = new THREE.Group()
+    rimTilt.position.set(0, -Math.sin(TILT) * cut, Math.cos(TILT) * cut)
+    rimTilt.rotation.x = TILT
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rho, 0.1, 14, 64, TAU - 2 * NECK), paint('#a48ee8'))
+    rim.rotation.z = -Math.PI / 2 + NECK
+    rimTilt.add(rim)
+    hoodie.add(shell, rimTilt)
+    // The drawstrings hang from the rim's two ends.
+    const cord = paint('#ff9fb4')
+    for (const side of [-1, 1]) {
+      const string = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.42, 10), cord)
+      string.position.set(side * rho * Math.sin(NECK) * 0.92, -rho * Math.cos(NECK) - 0.2, 0.08)
+      string.rotation.z = side * 0.08
+      const tip = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.08, 4, 10), paint('#fff4f6'))
+      tip.position.set(string.position.x - side * 0.018, string.position.y - 0.25, 0.08)
+      rimTilt.add(string, tip)
+    }
+    hoodie.position.set(0, 0.1, -0.08) // more hood over the brow than under the chin
+  }
+  head.add(dapper, shades, phones, hardHat, beret, crown, beanie, wizard, party, egg, hoodie)
   let outfit: Outfit = 'none'
   const dress = (o: Outfit) => {
     outfit = o
@@ -495,6 +530,7 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     wizard.visible = o === 'wizard'
     party.visible = o === 'party'
     egg.visible = o === 'egg'
+    hoodie.visible = o === 'hoodie'
   }
   dress('none')
 
