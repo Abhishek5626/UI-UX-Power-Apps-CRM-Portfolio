@@ -54,3 +54,8 @@ html[data-panning] .metal-glass { -webkit-backdrop-filter: none; backdrop-filter
 
 /* The shader the rings copy: off screen, never seen itself. */
 .metal-source { position: fixed; top: 0; left: 0; z-index: -1; width: 280px; height: 80px; opacity: 0; pointer-events: none; }
+
+/* Case-study Live pill: its own glass (backdrop blur + dark conic rim) would sit over the chrome; the ring's glass replaces it. */
+html body .project-drawer-live.is-metal.is-metal { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body .project-drawer-live.is-metal::before,
+html body .project-drawer-live.is-metal::after { display: none !important; }
