@@ -486,36 +486,89 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
   // two drawstrings, in his own lilac with pink cords. Not in the home page's cycle (OUTFITS).
   const hoodie = new THREE.Group()
   {
-    // A shell round the head with a round opening facing forward (tipped a little down, so the hood peaks over the
-    // brow), its rim just behind the outer lobes so the whole flower face looks out of it.
-    // Open under the chin (a wedge of half-width NECK cut from the bottom), so it reads as a hood, not a porthole.
-    const R = 1.2, OPEN = 1.12, TILT = 0.2, NECK = 0.5 // OPEN: the opening's angular radius
-    const lilac = paint('#b7a3f2')
-    lilac.side = THREE.DoubleSide
+    // A shell round the head with a round opening facing forward, tipped down so the hood comes over his forehead,
+    // a darker lining, a rolled rim, and cords from eyelets at the rim's two ends (user, 22 Dec: charcoal; no collar).
+    // the user's pick: version B (closed chin, seam), sky blue with deeper blue cords
+    const V = { R: 1.3, open: 0.9, tilt: 0.5, neck: 0, y: 0.06, z: -0.3, peak: 1.06, rimT: 0.13, seam: true, shadow: true, color: '#a7d8f5', rimK: 1.06, cord: '#2f8bc0', cordA: 0.98, wrinkle: 0.07, rimColor: '' }
+    const HOOD = new THREE.Color(V.color)
+    const tone = (k: number) => '#' + (k > 1 ? HOOD.clone().lerp(new THREE.Color('#fff'), k - 1) : HOOD.clone().multiplyScalar(k)).getHexString()
+    // Flat and dark: the lit gradient caught a rim light on the inside and showed as a pale patch under his chin.
+    const lining = new THREE.MeshBasicMaterial({ color: tone(0.42), side: THREE.BackSide })
     const shell = new THREE.Group()
-    shell.rotation.x = Math.PI / 2 + TILT // the sphere's +y pole (the opening) now faces +z; its local +z is down
-    const hood = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32, Math.PI / 2 + NECK, TAU - 2 * NECK, OPEN, Math.PI - OPEN - 0.5), lilac)
-    shell.add(hood)
-    const rho = R * Math.sin(OPEN), cut = R * Math.cos(OPEN)
+    shell.rotation.x = Math.PI / 2 + V.tilt // the sphere's +y pole (the opening) now faces +z; its local -z is up
+    const hoodGeo = new THREE.SphereGeometry(V.R, 128, 72, Math.PI / 2 + V.neck, TAU - 2 * V.neck, V.open, Math.PI - V.open) // closed at the back: the gap under his chin showed the page through it
+    {
+      // Fabric, not a ball (user, 22 Dec: "wrinkle"): gathers fanning out from the rim where the cord pulls it in,
+      // fading by a third of the way back, plus a few loose folds over the crown.
+      const pos = hoodGeo.attributes.position, v = new THREE.Vector3()
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i)
+        const th = Math.acos(THREE.MathUtils.clamp(v.y / V.R, -1, 1)), ph = Math.atan2(v.z, -v.x)
+        // Smooth cloth, not lumps (user, 22 Dec): soft pleats only near the rim, and two broad gentle folds behind.
+        const near = THREE.MathUtils.smoothstep(V.open + 0.75 - th, 0, 0.75)
+        const gather = near * (0.5 + 0.5 * Math.cos(ph * 10)) ** 2
+        const folds = (1 - near) * 0.45 * (0.5 + 0.5 * Math.sin(ph * 2 + th * 1.4)) ** 2
+        v.multiplyScalar(1 + (V.wrinkle * (gather + folds)) / V.R)
+        pos.setXYZ(i, v.x, v.y, v.z)
+      }
+      hoodGeo.computeVertexNormals()
+    }
+    shell.add(new THREE.Mesh(hoodGeo, paint(tone(1))), new THREE.Mesh(hoodGeo, lining))
+    if (V.seam) {
+      // The centre seam, over the top from the brow to the back.
+      const pts = Array.from({ length: 16 }, (_, i) => {
+        const th = V.open + 0.05 + (i / 15) * (Math.PI - V.open - 0.5)
+        return new THREE.Vector3(0, V.R * 1.006 * Math.cos(th), -V.R * 1.006 * Math.sin(th))
+      })
+      shell.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.022, 8), paint(tone(0.7), 0.1)))
+    }
+    const rho = V.R * Math.sin(V.open), cut = V.R * Math.cos(V.open)
     // The rolled edge: an arc from one side of the chin, over the brow, to the other.
     const rimTilt = new THREE.Group()
-    rimTilt.position.set(0, -Math.sin(TILT) * cut, Math.cos(TILT) * cut)
-    rimTilt.rotation.x = TILT
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(rho, 0.1, 14, 64, TAU - 2 * NECK), paint('#a48ee8'))
-    rim.rotation.z = -Math.PI / 2 + NECK
+    rimTilt.position.set(0, -Math.sin(V.tilt) * cut, Math.cos(V.tilt) * cut)
+    rimTilt.rotation.x = V.tilt
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rho, V.rimT, 16, 72, TAU - 2 * V.neck), paint(V.rimColor || tone(V.rimK)))
+    rim.rotation.z = -Math.PI / 2 + V.neck
     rimTilt.add(rim)
-    hoodie.add(shell, rimTilt)
-    // The drawstrings hang from the rim's two ends.
-    const cord = paint('#ff9fb4')
-    for (const side of [-1, 1]) {
-      const string = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.42, 10), cord)
-      string.position.set(side * rho * Math.sin(NECK) * 0.92, -rho * Math.cos(NECK) - 0.2, 0.08)
-      string.rotation.z = side * 0.08
-      const tip = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.08, 4, 10), paint('#fff4f6'))
-      tip.position.set(string.position.x - side * 0.018, string.position.y - 0.25, 0.08)
-      rimTilt.add(string, tip)
+    if (V.shadow) {
+      // The hood's shadow on his face: dark at the rim, gone a third of the way in, so the face sits inside it.
+      const ring = new THREE.RingGeometry(rho * 0.62, rho, 72, 4)
+      const pos = ring.attributes.position, col = new Float32Array(pos.count * 4)
+      for (let i = 0; i < pos.count; i++) {
+        const t = (Math.hypot(pos.getX(i), pos.getY(i)) - rho * 0.62) / (rho * 0.38)
+        col.set([0.1, 0.09, 0.16, 0.55 * t * t], i * 4)
+      }
+      ring.setAttribute('color', new THREE.BufferAttribute(col, 4))
+      const shade = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }))
+      shade.position.z = -0.06
+      rimTilt.add(shade)
     }
-    hoodie.position.set(0, 0.1, -0.08) // more hood over the brow than under the chin
+    // The drawstrings: out of eyelets low on the opening (the chin corners), falling in a soft curve in front of him.
+    const cord = paint(V.cord, 0.2)
+    for (const side of [-1, 1]) {
+      const x = side * rho * Math.sin(V.cordA), y = -rho * Math.cos(V.cordA)
+      const eyelet = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.017, 8, 20), chrome)
+      eyelet.position.set(x, y, V.rimT * 0.95)
+      const hang = new THREE.Group() // hangs straight down in head space, whatever the hood's tilt
+      hang.position.copy(eyelet.position)
+      hang.rotation.x = -V.tilt
+      const path = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0.02),
+        new THREE.Vector3(side * 0.03, -0.1, 0.07),
+        new THREE.Vector3(side * 0.008, -0.2, 0.08),
+        new THREE.Vector3(side * 0.025, -0.28, 0.07),
+      ])
+      const string = new THREE.Mesh(new THREE.TubeGeometry(path, 24, 0.03, 10), cord)
+      const tip = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.07, 4, 10), chrome)
+      tip.position.copy(path.getPoint(1)).add(new THREE.Vector3(0, -0.06, 0))
+      hang.add(string, tip)
+      rimTilt.add(eyelet, hang)
+    }
+    const hood = new THREE.Group()
+    hood.add(shell, rimTilt)
+    hood.position.set(0, V.y, V.z)
+    hood.scale.set(1, V.peak, 1)
+    hoodie.add(hood)
   }
   head.add(dapper, shades, phones, hardHat, beret, crown, beanie, wizard, party, egg, hoodie)
   let outfit: Outfit = 'none'
@@ -658,7 +711,15 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     chrome.uniformsNeedUpdate = true
     S.brow.t = f?.brow ?? 0
     const brow = step(S.brow, dt)
-    root.position.y = (reduced ? 0 : Math.sin((clock * TAU) / 4.6) * 0.022) + step(S.lift, dt) * 0.35
+    // slow circular float: he drifts round a small loop and leans into it, like a top settling
+    // in the hoodie: his face holds still and his flower body turns full circles inside the hood
+    const hooded = hoodie.visible
+    const float = reduced || hooded ? 0 : 1
+    const orb = (clock * TAU) / 6
+    skull.rotation.z = hooded && !reduced ? (-(now / 1000) * (TAU / 14)) % TAU : 0
+    root.position.x = Math.cos(orb) * 0.035 * float
+    root.position.y = Math.sin(orb) * 0.026 * float + step(S.lift, dt) * 0.35
+    root.rotation.set(Math.sin(orb) * 0.05 * float, 0, -Math.cos(orb) * 0.06 * float)
 
     if (!reduced && now > nextBlink) {
       blinkUntil = now + 140
