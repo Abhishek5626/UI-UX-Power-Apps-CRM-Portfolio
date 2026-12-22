@@ -76,8 +76,12 @@
 /* a-group: a row/grid of separate cards, no outer panel (user, 22 Dec). Put it on the grid itself; .vx.vx outranks each family's own grid gap. */
 .vx.vx.vx .a-group{gap:var(--s3)}
 .vx.vx .a-group>:is(.a-card,.a-panel){background:var(--card);border-radius:var(--r-card);padding:var(--s5)}
-.vx.vx .a-group>:is(.a-card,.a-panel:not(.ac)){box-shadow:0 0 0 1px var(--line)}
-@media (max-width:760px){.vx.vx .a-group>:is(.a-card,.a-panel){padding:var(--s4)}}
+.vx.vx .a-group>:is(.a-card,.a-panel:not(.ac)){box-shadow:var(--shadow,0 0 0 1px var(--line))}
+/* a-split: a card whose header and rows become separate cards (user, 22 Dec). Put it on the card that holds .rows. */
+.vx.vx .a-split{background:none;box-shadow:none;padding:0;border-radius:0;display:flex;flex-direction:column;gap:var(--s3)}
+.vx.vx .a-split>:not(.rows),.vx.vx .a-split>.rows>.r{background:var(--card);border-radius:var(--r-card);padding:var(--s5);box-shadow:var(--shadow,0 0 0 1px var(--line));border-top:0}
+.vx.vx .a-split>.rows{display:flex;flex-direction:column;gap:var(--s3);margin-top:0}
+@media (max-width:760px){.vx.vx .a-group>:is(.a-card,.a-panel),.vx.vx .a-split>:not(.rows),.vx.vx .a-split>.rows>.r{padding:var(--s4)}}
 .vx .a-ico{width:20px;height:20px;flex:none;color:currentColor;stroke-width:1.5}
 .vx .a-ico.s{width:16px;height:16px}
 .vx .a-ico.l{width:24px;height:24px}
