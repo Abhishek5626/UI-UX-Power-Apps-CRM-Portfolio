@@ -3,7 +3,7 @@ import { LINKEDIN, MASCOT_NAME, OUTFITS, angryLines, annoyedLines, chatLine, egg
 import { SKIN } from './chrome.ts'
 import { MetalButton } from './MetalButton.tsx'
 import { GiftCard } from './GiftCard.tsx'
-import { freezeFilms } from './films.ts'
+import { freezeFilms, freezePage } from './films.ts'
 import { quake } from './quake.ts'
 import type { Head } from './buddyHead.ts'
 import { speak, stopVoice } from './voice.ts'
@@ -402,6 +402,8 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
   // While he moves or talks, the card films hold still (see films.ts): they cost him half his frames.
   const busy = !hidden && (spinning || !!line || fume > 0 || storm || centre || chat || gift)
   useEffect(() => (busy ? freezeFilms() : undefined), [busy])
+  const frosted = !hidden && (storm || centre || chat || gift)
+  useEffect(() => (frosted ? freezePage() : undefined), [frosted])
   // Re-seat once the study's drawer has finished sliding in, and again as it starts to leave (home, not its header).
   useEffect(() => {
     const reseat = () => setViewport((n) => n + 1)

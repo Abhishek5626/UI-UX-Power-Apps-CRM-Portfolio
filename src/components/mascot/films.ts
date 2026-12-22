@@ -39,3 +39,29 @@ export function freezeFilms(): () => void {
     }
   }
 }
+
+/**
+ * While the page is frosted behind him (chat, the ticket, a tantrum), the page's own animations hold still: every
+ * moving pixel under a backdrop blur makes the GPU blur the whole screen again (audit, 22 Dec: 52-71 fps with the
+ * ticket open, the strategy cards, brackets and graph still animating behind the frost).
+ */
+export function freezePage(): () => void {
+  const mine = (a: Animation) => {
+    const el = (a.effect as KeyframeEffect | null)?.target
+    return !el || !!el.closest('.mascot, .gift, .mascot-veil')
+  }
+  const held = new Set<Animation>()
+  const hold = () => {
+    for (const a of document.getAnimations()) {
+      if (a.playState !== 'running' || mine(a)) continue
+      a.pause()
+      held.add(a)
+    }
+  }
+  hold()
+  const again = window.setInterval(hold, 400) // the page starts new ones (text cycles) meanwhile
+  return () => {
+    window.clearInterval(again)
+    for (const a of held) if (a.playState === 'paused') a.play()
+  }
+}
