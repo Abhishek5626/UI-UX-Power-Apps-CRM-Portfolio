@@ -48,7 +48,9 @@ export function freezeFilms(): () => void {
 export function freezePage(): () => void {
   const mine = (a: Animation) => {
     const el = (a.effect as KeyframeEffect | null)?.target
-    return !el || !!el.closest('.mascot, .gift, .mascot-veil')
+    // All of Glint's own layers keep moving: holding the chat's fade-in at its first frame left
+    // its words and buttons stuck behind an 8px blur (user, 22 Dec).
+    return !el || !!el.closest('.mascot, .mascot-chat, .mascot-chat-close, .mascot-toast, .mascot-veil, .mascot-pixels, .gift, .entry-gate, .entry-stage, .metal-button')
   }
   const held = new Set<Animation>()
   const hold = () => {
