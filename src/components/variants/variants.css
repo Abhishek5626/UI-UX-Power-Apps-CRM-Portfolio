@@ -73,6 +73,10 @@
 .vx .a-panel.ac{background:var(--card);box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 28%,transparent)}
 .vx .a-card.nest{padding:var(--s2);border-radius:var(--r-card)}
 .vx .a-card.nest>.a-panel,.vx .a-card.nest .a-panel{border-radius:var(--r-panel)}
+/* a-group: a row/grid of separate cards held in one grey panel (Keel "At a glance" look, 22 Dec). Put it on the grid itself; .vx.vx outranks each family's own grid gap. */
+.vx.vx .a-group{background:var(--card);border-radius:var(--r-card);padding:var(--s5);gap:var(--s2)}
+.vx.vx .a-group>.a-card{background:var(--card);border-radius:var(--r-panel);padding:var(--s5);box-shadow:0 0 0 1px var(--line)}
+@media (max-width:760px){.vx.vx .a-group{padding:var(--s4)}.vx.vx .a-group>.a-card{padding:var(--s4)}}
 .vx .a-ico{width:20px;height:20px;flex:none;color:currentColor;stroke-width:1.5}
 .vx .a-ico.s{width:16px;height:16px}
 .vx .a-ico.l{width:24px;height:24px}
