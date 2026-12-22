@@ -6,6 +6,7 @@ import { GiftCard } from './GiftCard.tsx'
 import { freezeFilms } from './films.ts'
 import { quake } from './quake.ts'
 import type { Head } from './buddyHead.ts'
+import { speak, stopVoice } from './voice.ts'
 import './veil.css'
 import './mascot-guide.css'
 
@@ -111,7 +112,10 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
   const words = line ? line.split(' ') : []
   const talking = shown < words.length
 
+  const voice = useRef<{ w: number[]; t0: number } | null>(null)
   const say = useCallback((text: string) => {
+    const w = speak(text)
+    voice.current = w && { w, t0: performance.now() }
     setHush(false)
     setLine(text)
     setShown(reduced() ? text.split(' ').length : 0)
@@ -132,7 +136,10 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       }
     }
     if (shown > 0) headRef.current?.word()
-    const t = window.setTimeout(() => setShown((n) => n + 1), WORD_MS)
+    // Voiced: each word lights up as he says it; silent: Buddy's even pace.
+    const v = voice.current
+    const wait = v ? Math.max(0, v.w[shown] * 1000 - (performance.now() - v.t0)) : WORD_MS
+    const t = window.setTimeout(() => setShown((n) => n + 1), wait)
     return () => window.clearTimeout(t)
   }, [line, shown, words.length, talking])
 
@@ -366,7 +373,11 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     return () => window.clearTimeout(t)
   }, [centre, chat, storm])
 
-  useEffect(() => headRef.current?.pause(hidden), [hidden])
+  useEffect(() => {
+    headRef.current?.pause(hidden)
+    if (hidden) stopVoice()
+  }, [hidden])
+  useEffect(() => stopVoice, [])
   // While he moves or talks, the card films hold still (see films.ts): they cost him half his frames.
   const busy = !hidden && (spinning || !!line || fume > 0 || storm || centre || chat || gift)
   useEffect(() => (busy ? freezeFilms() : undefined), [busy])

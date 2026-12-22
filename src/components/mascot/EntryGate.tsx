@@ -9,6 +9,7 @@ import { MetalButton } from './MetalButton.tsx'
 import { CHROME, SKIN } from './chrome.ts'
 import './veil.css'
 import './entry-gate.css'
+import { setSound, soundOn } from './voice.ts'
 
 /**
  * The way in (user, 20 Dec 2026: "mimic 1:1" adamperlis.com's intro, motion and button; words stay ours).
@@ -100,6 +101,8 @@ type Props = { onReveal: () => void; onHatch: () => void; onDone: () => void; go
 export default function EntryGate({ onReveal, onHatch, onDone, gone = false }: Props) {
   const [reduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [touch] = useState(() => !matchMedia('(pointer: fine)').matches)
+  const [sound, setSoundState] = useState(soundOn)
+  const pickSound = (on: boolean) => (setSound(on), setSoundState(on))
   const [masks] = useState(() => ({ window: maskImage('window'), orb: maskImage('orb') }))
   const [loaded, setLoaded] = useState(false)
   const [typed, setTyped] = useState(0)
@@ -306,7 +309,7 @@ export default function EntryGate({ onReveal, onHatch, onDone, gone = false }: P
               <i />
             </div>
             <p className="is-dim">abhishek@kashid ~ zsh</p>
-            <p className="is-dim entry-comment"># designs it, then builds it</p>
+            <p className="is-dim entry-comment"># best with sound</p>
             <p className="entry-prompt">
               <span className="is-faint">~ $ </span>
               <span>{COMMAND.slice(0, typed)}</span>
@@ -334,6 +337,16 @@ export default function EntryGate({ onReveal, onHatch, onDone, gone = false }: P
               Run ⏎
             </MetalButton>
           </div>
+        </div>
+        {/* Under the card, as in the user's reference intro (22 Dec): Glint's voice on or off, remembered. */}
+        <div className="entry-sound" role="group" aria-label="Sound" hidden={quiet}>
+          <span className="entry-sound-label" aria-hidden="true">🔈 Sound</span>
+          <button type="button" aria-pressed={sound} onClick={() => pickSound(true)}>
+            On
+          </button>
+          <button type="button" aria-pressed={!sound} onClick={() => pickSound(false)}>
+            Off
+          </button>
         </div>
       </div>
       {quiet ? null : (
