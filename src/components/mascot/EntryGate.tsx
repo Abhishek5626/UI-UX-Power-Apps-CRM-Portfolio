@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { LiquidMetal } from '@paper-design/shaders-react'
+import { WobbleMetal } from './WobbleMetal.tsx'
 import { gatePassed, passGate } from './entryGate.ts'
 
 let passed = false
@@ -287,7 +287,7 @@ export default function EntryGate({ onReveal, onHatch, onDone, gone = false }: P
       {gone ? null : createPortal(<div ref={veilRef} className="mascot-veil is-gate" aria-hidden="true" />, document.body)}
       <div ref={stageRef} className="entry-stage" style={{ opacity: loaded ? undefined : 0 }}>
         <div ref={windowRef} className={webgl ? 'entry-metal' : 'entry-metal is-still'} style={webgl ? undefined : { maskImage: `url(${masks.window})`, WebkitMaskImage: `url(${masks.window})` }}>
-          {webgl ? <LiquidMetal {...metal} width="100%" height="100%" image={masks.window} colorTint={CHROME.tint} repetition={2.2} softness={0.14} distortion={0.09} contour={0.6} scale={1} /> : null}
+          {webgl ? <WobbleMetal {...metal} image={masks.window} colorTint={CHROME.tint} repetition={2.2} softness={0.14} distortion={0.09} contour={0.6} /> : null}
         </div>
         {/* The guide's own skin (a CSS gradient, no second shader), so the hand-over to him is seamless. */}
         <div ref={orbRef} className="entry-metal is-orb" style={{ background: ORB_CSS, maskImage: `url(${masks.orb})`, WebkitMaskImage: `url(${masks.orb})` }}>
