@@ -185,3 +185,4 @@ dialog.sheet-dialog.how-i-work .cert-card .cert-logo-tile > span { font-size: va
 /* Showcase cards: same 20px inset (4px frame + 16px) and the same 36px glass shape icon as the other cards. */
 .project-card.is-showcase .project-card-header.is-overlay { padding: 16px !important; }
 .project-card.is-showcase .project-card-icon.card-icon-frame { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
+.project-card.is-showcase .project-card-icon.card-icon-frame { border-radius: 50% !important; } /* project cards only: a circle (user, 22 Dec) */
