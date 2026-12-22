@@ -69,146 +69,231 @@ const Ctas = () => (
     <a className="ds-button is-secondary" href="#work">See the work</a>
   </div>
 )
-const Shot = ({ cls = '' }: { cls?: string }) => (
-  <div className={`st-bezel st-hero-shot ${cls}`}><img src="/case-study-19/shot-patients.webp" alt="Clinic Copilot patients screen, designed and built by Abhishek" /></div>
-)
 
+// Round 2 versions (v1–v3 per section), built from the round-1 references the user liked.
 const links = ['Offer', 'Process', 'Work', 'Plans', 'FAQ']
-function Nav({ v }: { v: number }) {
+const menu = [
+  ['Website', 'Redesign and build', offer[0][2]],
+  ['Product UI', 'Screens customers use daily', offer[1][2]],
+  ['Design system', 'Tokens and components', offer[2][2]],
+  ['Prototype', 'Clickable, on Vercel', offer[3][2]],
+] as const
+const Brand = () => <a className="st-brand ds-title-md" href="#/studio"><span className="st-mark" aria-hidden="true" />Abhishek Kashid <span>Studio</span></a>
+
+function Nav({ v, shot }: { v: number; shot: boolean }) {
+  const [open, setOpen] = useState(shot)
   if (!v) return null
-  const brand = <a className="st-brand ds-title-md" href="#/studio">Abhishek Kashid <span>Studio</span></a>
-  const book = <a className={`ds-button is-sm${v === 5 ? ' is-secondary' : ''}`} href="#contact">Book a call</a>
-  const ls = <nav className="st-links-row" aria-label="Sections">{links.map(l => <a key={l} href={`#${l.toLowerCase()}`}>{l}</a>)}</nav>
+  const trigger = <button className="st-trigger" aria-expanded={open} onClick={() => setOpen(o => !o)}>Services <I d="M6 9l6 6 6-6" /></button>
+  const rest = links.slice(1).map(l => <a key={l} href={`#${l.toLowerCase()}`}>{l}</a>)
+  const items = menu.map(([t, b, d]) => (
+    <a className="st-mi" href="#offer" key={t}><span className="st-mi-ic"><I d={d} /></span><span><b className="ds-title-md">{t}</b><span className="ds-label">{b}</span></span></a>
+  ))
+  const panel = v === 1 ? (
+    <div className="st-panel is-v1">
+      <div className="st-panel-list">{items}</div>
+      <a className="st-pic" href="#/case-study-19"><img src="/case-study-19/shot-patients.webp" alt="" /><span className="st-pic-cap"><span className="ds-label">Latest work</span><b className="ds-title-md">Clinic Copilot</b></span></a>
+    </div>
+  ) : v === 2 ? (
+    <div className="st-panel is-v2">
+      {work.map(([id, t, b, img]) => <a className="st-pic is-card" href={`#/${id}`} key={id}><img src={img} alt="" /><span className="st-pic-cap"><b className="ds-title-md">{t}</b><span className="ds-label">{b}</span></span></a>)}
+      <div className="st-panel-list">{items}</div>
+    </div>
+  ) : (
+    <div className="st-panel is-v3">
+      <nav className="st-panel-big" aria-label="Pages">{['Services', ...links.slice(1), 'Contact'].map(l => <a key={l} href={`#${l.toLowerCase()}`} className="ds-title-lg">{l}</a>)}</nav>
+      <div className="st-panel-list">{items}</div>
+      <a className="st-pic" href="#/case-study-20"><img src="/case-study-20/home.webp" alt="" /><span className="st-pic-cap"><span className="ds-label">Latest work</span><b className="ds-title-md">Keel</b></span></a>
+    </div>
+  )
   return (
-    <header className={`st-nav is-v${v}`}>
-      {brand}
-      {v === 3 ? null : v === 4 ? <nav className="ds-glass-tabs" aria-label="Sections">{links.map((l, i) => <a key={l} href={`#${l.toLowerCase()}`} aria-pressed={i === 0}>{l}</a>)}</nav> : ls}
-      <div className="st-nav-end">{v === 4 ? <span className="ds-badge is-success">Taking clients</span> : null}{book}</div>
-    </header>
+    <div className={`st-navwrap is-v${v}`}>
+      <header className={`st-nav is-v${v}`}>
+        <Brand />
+        <nav className="st-links-row" aria-label="Sections">{trigger}{rest}</nav>
+        <a className="ds-button is-sm" href="#contact">Book a call</a>
+      </header>
+      {open ? panel : null}
+    </div>
   )
 }
+
+const Chip = () => <span className="st-chip"><i aria-hidden="true" />Taking <Ph>N</Ph> new clients for <Ph>MONTH</Ph></span>
+const Ribbon = ({ cls = '' }: { cls?: string }) => {
+  const w = ['Research', 'Figma', 'Design systems', 'React', 'Vercel', 'Websites', 'Product UI', 'Prototypes']
+  return <div className={`st-ribbon ${cls}`} aria-hidden="true"><div>{[...w, ...w].map((t, i) => <span key={i}>{t}</span>)}</div></div>
+}
+const Glass = ({ src, alt, cls = '' }: { src: string; alt: string; cls?: string }) => <div className={`st-glass ${cls}`}><img src={src} alt={alt} /></div>
 
 function Hero({ v }: { v: number }) {
+  const text = (
+    <div className="st-hero-text">
+      <Chip />
+      <h1 className="ds-display">A senior designer for teams that don’t have one yet.</h1>
+      <p className="ds-body-lg">I’m Abhishek. I design and build websites and product UI for small teams of 10 to 50 people: research, Figma and front-end code, from one person.</p>
+      <Ctas />
+    </div>
+  )
+  if (v === 3) return (
+    <section className="st-hero is-v3">
+      <div className="st-grid-bg" aria-hidden="true" />
+      {text}
+      <div className="st-stack">
+        <Glass src="/case-study-20/home.webp" alt="Keel home screen, designed and built by Abhishek" cls="is-back" />
+        <Glass src="/case-study-19/shot-patients.webp" alt="Clinic Copilot patients screen, designed and built by Abhishek" cls="is-front" />
+      </div>
+      <Ribbon cls="is-tilt" />
+    </section>
+  )
   return (
     <section className={`st-hero is-v${v}`}>
-      <div className="st-hero-text">
-        <span className="ds-tag is-accent">Design as a service · a one-person studio</span>
-        <h1 className="ds-display">A senior designer for teams that don’t have one yet.</h1>
-        <p className="ds-body-lg">I’m Abhishek. I design and build websites and product UI for small teams of 10 to 50 people: research, Figma and front-end code, from one person.</p>
-        {v === 4 ? <Audit /> : <Ctas />}
-        {v === 5 ? <ol className="st-chips">{['Free audit', 'Design in Figma', 'Built in code'].map((t, i) => <li key={t} className="ds-tag"><b>{i + 1}</b>{t}</li>)}</ol> : null}
-        <p className="ds-label">Taking <Ph>N</Ph> new clients for <Ph>MONTH</Ph></p>
-      </div>
-      {v === 2 ? null : <Shot cls={v === 3 ? 'is-tilt' : ''} />}
+      {v === 1 ? <div className="st-clouds" aria-hidden="true"><i /><i /><i /><i /></div> : <><div className="st-grid-bg" aria-hidden="true" /><div className="st-horizon" aria-hidden="true" /></>}
+      {text}
+      {v === 2 ? <Ribbon /> : null}
+      <Glass src="/case-study-19/shot-patients.webp" alt="Clinic Copilot patients screen, designed and built by Abhishek" cls="st-hero-glass" />
     </section>
   )
 }
 
+const rows = ['Starts this month', 'Senior design every time', 'Design and code from one person', 'Priced for a small team', 'Pause when the work does']
+const marks: Record<string, boolean[]> = { 'Freelance marketplaces': [true, false, false, true, true], 'A design agency': [false, true, false, false, false], 'A full-time hire': [false, true, false, false, false], 'This studio': [true, true, true, true, true] }
+
 function Today({ v }: { v: number }) {
+  const [after, setAfter] = useState(false)
   const head = <Head tag="Today" title="What small teams use today, and where it falls short." />
-  if (v === 4) return (
-    <section className="st-sec is-v4">{head}
-      <div className="st-vs">
-        <div className="st-bezel"><div className="st-copy"><span className="ds-label">Today</span>{today.map(([t, b]) => <p key={t} className="ds-body-md"><b>{t}.</b> {b}</p>)}</div></div>
-        <div className="st-bezel is-us"><div className="st-copy"><span className="ds-label">With this studio</span>{today.map(([t, , , u]) => <p key={t} className="ds-body-md st-check"><I d={CHECK} />{u}</p>)}</div></div>
-      </div>
+  if (v === 2) return (
+    <section className="st-sec is-v2">{head}
+      <div className="st-glass st-cmp-wrap"><table className="st-cmp">
+        <thead><tr><th />{Object.keys(marks).map(k => <th key={k} className={`ds-title-md${k === 'This studio' ? ' is-us' : ''}`}>{k}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={r}><td className="ds-body-md">{r}</td>{Object.entries(marks).map(([k, m]) => <td key={k} className={k === 'This studio' ? 'is-us' : ''}>{m[i] ? <I d={CHECK} /> : <span className="st-dash">–</span>}</td>)}</tr>)}</tbody>
+      </table></div>
+    </section>
+  )
+  if (v === 3) return (
+    <section className="st-sec is-v3">{head}
+      <div className="st-toggle-wrap"><div className="ds-glass-tabs" role="tablist">{['Today', 'With this studio'].map((t, i) => <button key={t} role="tab" aria-selected={after === !!i} onClick={() => setAfter(!!i)}>{t}</button>)}</div></div>
+      <div className="st-grid is-4">{today.map(([t, b, d, u]) => (
+        <article className={`st-vcard${after ? ' is-after' : ''}`} key={t}>
+          <span className="st-ic"><I d={after ? CHECK : d} /></span>
+          <h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{after ? u : b}</p>
+        </article>
+      ))}</div>
     </section>
   )
   return (
-    <section className={`st-sec is-v${v}`}>{head}
-      <div className={`st-grid ${v === 2 ? 'is-list' : v === 3 ? 'is-2' : 'is-4'}`}>
-        {today.map(([t, b, d], i) => (
-          <article className={`st-bezel st-card${v === 2 || v === 3 ? ' is-row' : ''}`} key={t}>
-            {v === 1 ? null : <div className="st-art" aria-hidden="true"><I d={d} /></div>}
-            <div className="st-copy">
-              {v === 1 ? <span className="ds-label st-num">0{i + 1}</span> : null}
-              {v === 5 ? <span className="ds-badge is-warning">Falls short</span> : null}
-              <h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p>
-            </div>
-          </article>
-        ))}
+    <section className="st-sec is-v1"><div className="st-grid-bg is-soft" aria-hidden="true" />{head}
+      <div className="st-ba">
+        <div className="st-ba-col"><span className="ds-label">Today</span>{today.map(([t, b, d]) => <article className="st-vcard is-muted" key={t}><span className="st-ic"><I d={d} /></span><h3 className="ds-title-md">{t}</h3><p className="ds-body-md">{b}</p></article>)}</div>
+        <div className="st-ba-arrow" aria-hidden="true"><I d="M5 12h14M13 6l6 6-6 6" /></div>
+        <div className="st-ba-col is-us"><span className="ds-label">With this studio</span>{today.map(([t, , , u]) => <article className="st-vcard" key={t}><span className="st-ic"><I d={CHECK} /></span><h3 className="ds-title-md">{u}</h3></article>)}</div>
       </div>
     </section>
   )
 }
+
+/** Small live UI drawn inside each offer card. */
+const Mini = ({ k }: { k: number }) => k === 0 ? (
+  <div className="st-mini is-web"><i className="st-bar"><b /><b /><b /></i><i className="st-line is-l" /><i className="st-line" /><i className="st-btnm" /></div>
+) : k === 1 ? (
+  <div className="st-mini is-app"><i className="st-side" /><div><i className="st-line is-l" /><i className="st-rowm" /><i className="st-rowm" /><i className="st-rowm" /></div></div>
+) : k === 2 ? (
+  <div className="st-mini is-ds"><div className="st-sw">{['#2A45C8', '#8aa0ff', '#ffc2d9', '#bfe8d6', '#161615'].map(c => <b key={c} style={{ background: c }} />)}</div><span className="st-aa">Aa</span><i className="st-btnm" /><i className="st-btnm is-2" /></div>
+) : (
+  <div className="st-mini is-proto"><i className="st-line is-l" /><i className="st-btnm" /><svg className="st-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6L5 3Z" /></svg></div>
+)
 
 function Offer({ v }: { v: number }) {
   const [tab, setTab] = useState(0)
   const head = <Head tag="The offer" title="One person, from first sketch to shipped code." body="You get a designer who also builds, so what you approve in Figma is what goes live." />
-  if (v === 3) return (
-    <section className="st-sec is-v3" id="offer">{head}
-      <ul className="st-checklist">{offer.map(([t, b]) => <li key={t}><I d={CHECK} /><div><h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p></div></li>)}</ul>
+  if (v === 2) return (
+    <section className="st-sec is-v2" id="offer">{head}
+      <div className="st-show">
+        <div className="st-show-list" role="tablist">{offer.map(([t, b, d], i) => (
+          <button key={t} role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className="st-show-tab"><span className="st-ic"><I d={d} /></span><span><b className="ds-title-md">{t}</b><span className="ds-body-md">{b}</span></span></button>
+        ))}</div>
+        <div className="st-show-stage"><div className="st-aura" aria-hidden="true" /><Glass src={offer[tab][3]} alt={`${offer[tab][0]} example from a client project`} /></div>
+      </div>
     </section>
   )
-  if (v === 4) return (
-    <section className="st-sec is-v4" id="offer">{head}
-      <div className="st-tabs-wrap">
-        <div className="ds-glass-tabs" role="tablist">{offer.map(([t], i) => <button key={t} role="tab" aria-selected={tab === i} onClick={() => setTab(i)}>{t}</button>)}</div>
-        <article className="st-bezel st-card is-row is-tabpanel">
-          <div className="st-art is-shot"><img src={offer[tab][3]} alt="" /></div>
-          <div className="st-copy"><h3 className="ds-title-lg">{offer[tab][0]}</h3><p className="ds-body-md">{offer[tab][1]}</p></div>
+  if (v === 3) return (
+    <section className="st-sec is-v3" id="offer">{head}
+      <div className="st-grid is-2">{offer.map(([t, b, , img], i) => (
+        <article className={`st-pcard is-h${i}`} key={t}>
+          <div className="st-pcard-art"><Glass src={img} alt="" /><span className="st-float ds-label">{['Built and live', 'Used every day', 'Your team keeps it', 'Test before you commit'][i]}</span></div>
+          <div className="st-copy"><h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p></div>
         </article>
-      </div>
+      ))}</div>
     </section>
   )
   return (
-    <section className={`st-sec is-v${v}`} id="offer">{head}
-      <div className={`st-grid ${v === 1 ? 'is-bento' : v === 2 ? 'is-4' : 'is-2'}`}>
-        {offer.map(([t, b, d, img], i) => (
-          <article className="st-bezel st-card" key={t}>
-            {v === 2 ? <div className="st-art" aria-hidden="true"><I d={d} /></div> : null}
-            {v === 5 || (v === 1 && i === 0) ? <div className="st-art is-shot"><img src={img} alt="" loading="lazy" /></div> : null}
-            <div className="st-copy">{v === 0 ? <span className="ds-label">0{i + 1}</span> : null}<h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p></div>
-          </article>
-        ))}
-      </div>
+    <section className="st-sec is-v1" id="offer"><div className="st-aura is-top" aria-hidden="true" />{head}
+      <div className="st-grid is-bento2">{offer.map(([t, b], i) => (
+        <article className="st-glass st-ocard" key={t}><Mini k={i} /><div className="st-copy"><h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p></div></article>
+      ))}</div>
     </section>
   )
 }
 
+const stepArt = [
+  <ul className="st-note"><li>1. Hero says what you do in 4 words, not 40</li><li>2. Pricing is three clicks deep</li><li>3. Buttons use five different styles</li></ul>,
+  <ul className="st-note is-check">{['Goal agreed', 'Screens listed', 'Timeline set'].map(x => <li key={x}><I d={CHECK} />{x}</li>)}</ul>,
+  <img src="/case-study-18/figma-screens.webp" alt="" />,
+  <pre className="st-code">{'<Button tone="primary">\n  Book a call\n</Button>'}</pre>,
+  <ul className="st-note is-files">{['React code', 'Figma file', 'Design system'].map(x => <li key={x}><I d="M6 3h8l4 4v14H6z" />{x}</li>)}</ul>,
+]
+
 function Steps({ v }: { v: number }) {
-  const list = (
-    <ol className={`st-steps is-v${v}`}>
-      {steps.map(([t, b], i) => (
-        <li key={t} className={v === 2 ? 'st-bezel' : ''}>
-          <div className={v === 2 ? 'st-copy' : 'st-step'}>
-            <span className={v === 5 ? 'st-bignum' : 'ds-label st-num'}>{v === 5 ? `0${i + 1}` : `0${i + 1} / 05`}</span>
-            <h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  )
+  const [on, setOn] = useState(0)
   const head = <Head tag="How it works" title="Five steps, starting with a free look at your site." />
+  if (v === 2) return (
+    <section className="st-sec is-v2 is-left" id="process">{head}
+      <div className="st-glass st-flow">
+        <ol className="st-flow-list">{steps.map(([t, b], i) => (
+          <li key={t}><button aria-pressed={on === i} onClick={() => setOn(i)}><span className="ds-label st-num">0{i + 1}</span><span><b className="ds-title-md">{t}</b>{on === i ? <span className="ds-body-md">{b}</span> : null}</span></button></li>
+        ))}</ol>
+        <div className="st-flow-stage" aria-hidden="true"><div className="st-aura" />{stepArt[on]}</div>
+      </div>
+    </section>
+  )
   return (
-    <section className={`st-sec is-v${v}`} id="process">
-      {v === 3 ? <div className="st-split"><div className="st-split-head">{head}</div>{list}</div> : <>{head}{list}</>}
+    <section className={`st-sec is-v${v} is-left`} id="process">{head}
+      <ol className={`st-pastel is-v${v}`}>{steps.map(([t, b], i) => (
+        <li key={t} className={`is-h${i}`}>
+          <div className="st-pastel-top" aria-hidden="true"><span className="st-num ds-label">0{i + 1}</span></div>
+          <div className="st-step"><h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p></div>
+        </li>
+      ))}</ol>
     </section>
   )
 }
 
 function Work({ v }: { v: number }) {
+  const [on, setOn] = useState(0)
   const head = <Head tag="Work" title="Recent client work." body="Paid freelance projects for small teams, shared under NDA." />
   const linksFor = (id: string, live: string) => <div className="st-links"><a className="ds-button is-secondary is-sm" href={`#/${id}`}>Case study</a><a className="ds-button is-ghost is-sm" href={live} target="_blank" rel="noreferrer">Live prototype</a></div>
-  if (v === 5) return (
-    <section className="st-sec is-v5" id="work">{head}
-      <div className="st-rows">{work.map(([id, t, b, , live]) => <div className="st-row" key={id}><h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p>{linksFor(id, live)}</div>)}</div>
+  if (v === 2) return (
+    <section className="st-sec is-v2" id="work">{head}
+      <div className="st-acc">{work.map(([id, t, b, img, live], i) => (
+        <article className={`st-acc-item${on === i ? ' is-on' : ''}`} key={id}>
+          <button className="st-acc-head" aria-expanded={on === i} onClick={() => setOn(i)}><b className="ds-title-lg">{t}</b><span className="ds-body-md">{b}</span><span className="st-plus" aria-hidden="true">{on === i ? '–' : '+'}</span></button>
+          {on === i ? <div className="st-acc-body"><Glass src={img} alt={`${t} screen`} />{linksFor(id, live)}</div> : null}
+        </article>
+      ))}</div>
+    </section>
+  )
+  if (v === 3) return (
+    <section className="st-sec is-v3" id="work">{head}
+      <div className="st-marquee" aria-hidden="true"><div>{[...work, ...work].map(([, , , img], i) => <Glass key={i} src={img} alt="" />)}</div></div>
+      <div className="st-grid is-3">{work.map(([id, t, b, , live]) => <div className="st-wcard" key={id}><h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p>{linksFor(id, live)}</div>)}</div>
     </section>
   )
   return (
-    <section className={`st-sec is-v${v}`} id="work">{head}
-      <div className={`st-grid ${v === 1 ? 'is-feature' : v === 2 ? 'is-list' : 'is-3'}`}>
-        {work.map(([id, t, b, img, live], i) => (
-          <article className={`st-bezel st-card${v === 2 ? ` is-row${i % 2 ? ' is-flip' : ''}` : ''}${v === 3 ? ' is-overlay' : ''}`} key={id}>
-            <div className="st-art is-shot"><img src={img} alt={`${t} screen`} loading="lazy" /></div>
-            <div className="st-copy">
-              {v === 4 ? <div className="st-tags">{['Design', 'Prototype', 'Vercel'].map(x => <span className="ds-tag" key={x}>{x}</span>)}</div> : null}
-              <h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p>
-              {v === 3 ? null : linksFor(id, live)}
-            </div>
-          </article>
-        ))}
-      </div>
+    <section className="st-sec is-v1" id="work">{head}
+      <div className="st-wrows">{work.map(([id, t, b, img, live], i) => (
+        <article className="st-wrow" key={id}>
+          <div className="st-copy"><span className="ds-label">0{i + 1}</span><h3 className="ds-title-lg">{t}</h3><p className="ds-body-md">{b}</p>{linksFor(id, live)}</div>
+          <div className={`st-wrow-art is-h${i}`}><Glass src={img} alt={`${t} screen`} /></div>
+        </article>
+      ))}</div>
     </section>
   )
 }
@@ -216,95 +301,122 @@ function Work({ v }: { v: number }) {
 function Plans({ v }: { v: number }) {
   const [mode, setMode] = useState(1)
   const head = <Head tag="Plans" title="Start with a free audit. Pay only when we build." />
-  const card = (p: typeof plans[number], filled = false, list = false) => (
-    <article className={`st-bezel st-card st-plan${p.main ? ' is-main' : ''}${filled && p.main ? ' is-filled' : ''}`} key={p.t}>
+  const card = (p: typeof plans[number], i: number) => (
+    <article className={`st-plan2 is-p${i}${p.main ? ' is-main' : ''}`} key={p.t}>
+      {p.main ? <span className="st-pattern" aria-hidden="true" /> : null}
       <div className="st-copy">
-        <h3 className="ds-title-lg">{p.t}</h3><p className="st-price">{p.p}</p><p className="ds-body-md">{p.b}</p>
-        {list ? <ul className="st-inc">{p.inc.map(x => <li key={x} className="ds-body-md st-check"><I d={CHECK} />{x}</li>)}</ul> : null}
+        <span className="ds-label">{p.t}</span><p className="st-price">{p.p}</p><p className="ds-body-md">{p.b}</p>
+        <ul className="st-inc">{p.inc.map(x => <li key={x} className="ds-body-md st-check"><I d={CHECK} />{x}</li>)}</ul>
         <a className={`ds-button${p.main ? '' : ' is-secondary'}`} href="#contact">{p.cta}</a>
       </div>
     </article>
   )
   if (v === 3) return (
     <section className="st-sec is-v3" id="plans">{head}
-      <div className="st-bezel st-strip"><div className="st-copy"><h3 className="ds-title-lg">Site audit · Free</h3><p className="ds-body-md">{plans[0].b}</p><a className="ds-button is-secondary is-sm" href="#contact">Ask for an audit</a></div></div>
-      <div className="st-grid is-2">{plans.slice(1).map(p => card(p))}</div>
-    </section>
-  )
-  if (v === 4) return (
-    <section className="st-sec is-v4" id="plans">{head}
-      <div className="st-tabs-wrap">
-        <div className="ds-glass-tabs" role="tablist">{['Project', 'Monthly'].map((t, i) => <button key={t} role="tab" aria-selected={mode === i + 1} onClick={() => setMode(i + 1)}>{t}</button>)}</div>
-        <div className="st-one">{card({ ...plans[mode], main: true }, false, true)}</div>
+      <div className="st-glass st-path">
+        <div className="st-path-art" aria-hidden="true">{['Free audit', 'Project', 'Monthly'].map((t, i) => <span key={t} className={`st-node is-n${i}${mode === i ? ' is-on' : ''}`}>{t}</span>)}</div>
+        <div className="st-copy">
+          <div className="ds-glass-tabs" role="tablist">{plans.map((p, i) => <button key={p.t} role="tab" aria-selected={mode === i} onClick={() => setMode(i)}>{p.t}</button>)}</div>
+          <p className="st-price">{plans[mode].p}</p><p className="ds-body-md">{plans[mode].b}</p>
+          <ul className="st-inc">{plans[mode].inc.map(x => <li key={x} className="ds-body-md st-check"><I d={CHECK} />{x}</li>)}</ul>
+          <a className="ds-button" href="#contact">{plans[mode].cta}</a>
+        </div>
       </div>
     </section>
   )
-  if (v === 5) return (
-    <section className="st-sec is-v5" id="plans">{head}
-      <div className="st-bezel"><table className="st-table">
-        <thead><tr><th /><>{plans.map(p => <th key={p.t} className="ds-title-md">{p.t}<div className="st-price">{p.p}</div></th>)}</></tr></thead>
-        <tbody>{['Written review of your site', 'Research and Figma design', 'Front-end build and preview link', 'Hand-off with design system', 'Pause any month'].map((r, i) => (
-          <tr key={r}><td className="ds-body-md">{r}</td>{[i === 0, i > 0 && i < 4, i > 0].map((on, j) => <td key={j} className="st-check">{on ? <I d={CHECK} /> : '–'}</td>)}</tr>
-        ))}</tbody>
-      </table></div>
+  return (
+    <section className={`st-sec is-v${v}`} id="plans">{v === 1 ? <div className="st-grid-bg is-soft" aria-hidden="true" /> : null}
+      {v === 2 ? <div className="st-split is-plans"><div className="st-split-head">{head}</div><div className="st-grid is-plans2">{plans.map(card)}</div></div> : <>{head}<div className="st-grid is-3">{plans.map(card)}</div></>}
     </section>
   )
-  return <section className={`st-sec is-v${v}`} id="plans">{head}<div className="st-grid is-3">{plans.map(p => card(p, v === 1, v === 2))}</div></section>
 }
 
+const principles = [
+  ['You talk to the person doing the work', 'No account managers and no hand-offs between people.', 'M4 6h16v10H8l-4 4V6Z'],
+  ['Design and code in one pass', 'What you approve in Figma is what I build.', 'M8 9l-4 3 4 3M16 9l4 3-4 3'],
+  ['Small scope, shipped', 'One flow at a time, live before the next one starts.', 'M5 12.5l4.5 4.5L19 7.5'],
+] as const
+
 function Who({ v }: { v: number }) {
-  const bio = 'UX/UI designer and design engineer. I used to work at KPMG and now work freelance and on contract with small teams. You talk to the person doing the work, every time.'
   const tags = <div className="st-tags">{['Research', 'Figma', 'React', 'Vercel'].map(t => <span className="ds-tag" key={t}>{t}</span>)}</div>
-  const avatar = <span className={`ds-avatar${v === 5 ? ' is-xl' : ''}`} aria-hidden="true">AK</span>
+  const head = <Head tag="Who" title="Who you work with." />
+  if (v === 2) return (
+    <section className="st-sec is-v2">{head}
+      <p className="st-story">
+        I’m Abhishek, a UX/UI designer and design engineer. I used to work at <span className="st-hl">KPMG</span> and now work <span className="st-hl is-2">freelance and on contract</span> with small teams. I do the research, design it in <span className="st-sticker">Figma</span>, build it in <span className="st-sticker is-2">React</span> and ship it on <span className="st-sticker is-3">Vercel</span>. You talk to the person doing the work, every time.
+      </p>
+    </section>
+  )
+  if (v === 3) return (
+    <section className="st-sec is-v3">{head}
+      <div className="st-who3">
+        <div className="st-glass st-prof"><img src="/landing/about-me-portrait.webp" alt="Abhishek on a city street" /><div className="st-copy"><span className="ds-badge is-success">Taking <Ph>N</Ph> clients</span><h3 className="ds-title-lg">Abhishek Kashid</h3><p className="ds-body-md">Previously KPMG. Now freelance and contract.</p></div></div>
+        <div className="st-princ">{principles.map(([t, b, d]) => <article className="st-vcard" key={t}><span className="st-ic"><I d={d} /></span><h3 className="ds-title-md">{t}</h3><p className="ds-body-md">{b}</p></article>)}</div>
+      </div>
+    </section>
+  )
   return (
-    <section className={`st-sec is-v${v}`}>
-      <Head tag="Who" title="Who you work with." />
-      {v === 1 ? (
-        <div className="st-bezel st-card is-row st-who-wide"><div className="st-art is-shot"><img src="/landing/about-me-portrait.webp" alt="Abhishek on a city street" /></div><div className="st-copy"><h3 className="ds-title-lg">Abhishek Kashid</h3><p className="ds-body-md">{bio}</p>{tags}</div></div>
-      ) : v === 2 ? (
-        <figure className="st-quote"><blockquote className="ds-headline">“You talk to the person doing the work, every time.”</blockquote><figcaption className="ds-body-md">{avatar} Abhishek Kashid · previously KPMG, now freelance and contract</figcaption></figure>
-      ) : v === 3 ? (
-        <div className="st-bezel st-who"><div className="st-copy">{avatar}<h3 className="ds-title-lg">Abhishek Kashid</h3><p className="ds-body-md">UX/UI designer and design engineer.</p>
-          <ol className="st-timeline"><li><span className="ds-label">Before</span><b className="ds-title-md">KPMG</b></li><li><span className="ds-label">Now</span><b className="ds-title-md">Freelance and contract</b></li></ol>{tags}</div></div>
-      ) : v === 4 ? (
-        <div className="st-bezel st-who-wide"><div className="st-copy st-who-row">{avatar}<div><h3 className="ds-title-lg">Abhishek Kashid</h3><p className="ds-body-md">{bio}</p></div>{tags}</div></div>
-      ) : v === 5 ? (
-        <div className="st-who st-plain">{avatar}<h3 className="ds-title-lg">Abhishek Kashid</h3><p className="ds-body-md">{bio}</p>{tags}</div>
-      ) : (
-        <div className="st-bezel st-who"><div className="st-copy">{avatar}<h3 className="ds-title-lg">Abhishek Kashid</h3><p className="ds-body-md">{bio}</p>{tags}</div></div>
-      )}
+    <section className="st-sec is-v1">{head}
+      <div className="st-who1">
+        <div className="st-who1-art"><div className="st-aura" aria-hidden="true" /><Glass src="/landing/about-me-portrait.webp" alt="Abhishek on a city street" /></div>
+        <div className="st-copy">
+          <h3 className="ds-title-lg">Abhishek Kashid</h3>
+          <p className="ds-body-md">UX/UI designer and design engineer. You talk to the person doing the work, every time.</p>
+          <ol className="st-timeline"><li><span className="ds-label">Before</span><b className="ds-title-md">KPMG</b></li><li><span className="ds-label">Now</span><b className="ds-title-md">Freelance and contract</b></li></ol>
+          {tags}
+        </div>
+      </div>
     </section>
   )
 }
 
 function Faq({ v }: { v: number }) {
   const head = <Head tag="FAQ" title="Questions teams ask first." />
-  const items = v === 2
-    ? <div className="st-grid is-2">{faq.map(([q, a]) => <div className="st-bezel" key={q}><div className="st-copy"><h3 className="ds-title-md">{q}</h3><p className="ds-body-md">{a}</p></div></div>)}</div>
-    : <div className={`st-faq is-v${v}`}>{faq.map(([q, a], i) => <details key={q} open={i === 0} className={v === 3 ? 'st-bezel' : ''}><summary className="ds-title-md">{v === 5 ? <span className="ds-label st-num">0{i + 1}</span> : null}{q}</summary><p className="ds-body-md">{a}</p></details>)}</div>
+  const more = <div className="st-glass st-more2"><div className="st-copy"><h3 className="ds-title-md">Still have a question?</h3><p className="ds-body-md">Ask it on a short call, or by email.</p><a className="ds-button is-secondary is-sm" href="#contact">Book an intro call</a></div></div>
+  const list = (cls: string) => <div className={`st-faq ${cls}`}>{faq.map(([q, a], i) => <details key={q} open={i === 0}><summary className="ds-title-md">{q}</summary><p className="ds-body-md">{a}</p></details>)}</div>
+  if (v === 3) return <section className="st-sec is-v3" id="faq">{head}{list('is-pills')}</section>
   return (
     <section className={`st-sec is-v${v}`} id="faq">
-      {v === 1 ? <div className="st-split"><div className="st-split-head">{head}</div>{items}</div> : <>{head}{items}</>}
-      {v === 4 ? <div className="st-bezel st-more"><div className="st-copy"><h3 className="ds-title-md">Still have a question?</h3><p className="ds-body-md">Ask it on a short call, or by email.</p><a className="ds-button is-secondary is-sm" href="#contact">Book an intro call</a></div></div> : null}
+      <div className="st-split">
+        <div className="st-split-head">{head}{v === 1 ? more : (
+          <div className="st-chat-art" aria-hidden="true"><span className="st-bub">Can you sign an NDA?</span><span className="st-bub is-me">Yes, before you share anything.</span><span className="st-bub">Do you also build?</span></div>
+        )}</div>
+        {list(v === 1 ? 'is-cards' : '')}
+      </div>
     </section>
   )
 }
 
 function Close({ v }: { v: number }) {
-  return (
-    <section className={`st-sec st-close is-v${v}`} id="contact">
-      <div className="st-close-text">
-        {v === 5 ? <span className="ds-avatar" aria-hidden="true">AK</span> : null}
-        <h2 className={v === 4 ? 'ds-display' : 'ds-headline'}>Send me your site. I’ll tell you what I’d fix first.</h2>
-        <p className="ds-body-lg">Free, and no call needed.{v === 5 ? <> I usually reply within <Ph>N HOURS</Ph>.</> : null}</p>
+  const h = <h2 className="ds-headline">Send me your site. I’ll tell you what I’d fix first.</h2>
+  const p = <p className="ds-body-lg">Free, and no call needed.</p>
+  const go = <a className="ds-button" href="#contact">Get a free audit <Ph>EMAIL OR BOOKING LINK</Ph></a>
+  if (v === 2) return (
+    <section className="st-sec st-close2" id="contact">
+      <h2 className="ds-display">Let’s talk.</h2>
+      <div className="st-glass st-talk"><img src="/landing/about-me-portrait.webp" alt="" /><div className="st-copy"><h3 className="ds-title-lg">Send me your site</h3><p className="ds-body-md">I’ll reply with what I’d fix first. Free, and no call needed.</p><div className="st-links"><a className="ds-button is-sm" href="#contact">Get a free audit</a><a className="ds-button is-secondary is-sm" href="#contact">Book a call</a></div></div></div>
+    </section>
+  )
+  if (v === 3) return (
+    <section className="st-sec st-close3" id="contact">
+      <div className="st-close-text">{h}{p}{go}</div>
+      <div className="st-glass st-chat" aria-label="Example of an audit reply">
+        <span className="ds-label">Example</span>
+        <span className="st-bub is-me">Hi, here’s our site: yourcompany.com</span>
+        <span className="st-bub">Thanks. Three things I’d fix first: 1. say what you do in the first line, 2. put pricing one click away, 3. use one button style.</span>
       </div>
-      {v === 2 ? <Audit /> : <a className="ds-button" href="#contact">Get a free audit <Ph>EMAIL OR BOOKING LINK</Ph></a>}
+    </section>
+  )
+  return (
+    <section className="st-sec st-close st-close1" id="contact">
+      <div className="st-horizon is-up" aria-hidden="true" />
+      <div className="st-close-text">{h}{p}</div><Audit />
     </section>
   )
 }
 
-const SECTIONS = { nav: Nav, hero: Hero, today: Today, offer: Offer, steps: Steps, work: Work, plans: Plans, who: Who, faq: Faq, cta: Close }
-type Key = keyof typeof SECTIONS
+const SECTIONS: Record<string, (p: { v: number; shot: boolean }) => ReactNode> = { nav: Nav, hero: Hero, today: Today, offer: Offer, steps: Steps, work: Work, plans: Plans, who: Who, faq: Faq, cta: Close }
+type Key = 'nav' | 'hero' | 'today' | 'offer' | 'steps' | 'work' | 'plans' | 'who' | 'faq' | 'cta'
 // Default version of each section; the vote board's picks go here.
 const PICK: Record<Key, number> = { nav: 0, hero: 0, today: 0, offer: 0, steps: 0, work: 0, plans: 0, who: 0, faq: 0, cta: 0 }
 
@@ -318,7 +430,7 @@ export default function StudioPage() {
   return (
     <main className={`studio${only ? ' is-shot' : ''}`}>
       <div className="st-frame">
-        {keys.map(k => { const S = SECTIONS[k]; return <S key={k} v={only ? Number(q.get('v') ?? 0) : PICK[k]} /> })}
+        {keys.map(k => { const S = SECTIONS[k]; return <S key={k} v={only ? Number(q.get('v') ?? 0) : PICK[k]} shot={!!only} /> })}
       </div>
     </main>
   )
