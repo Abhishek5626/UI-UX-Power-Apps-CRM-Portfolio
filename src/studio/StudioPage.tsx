@@ -540,7 +540,8 @@ export default function StudioPage() {
   // Vote board shots: #/studio?s=<section>&v=<n> renders that one section in that version.
   const q = new URLSearchParams(location.hash.split('?')[1] ?? '')
   const only = q.get('s') as Key | null
-  const keys = (only && only in SECTIONS ? [only] : Object.keys(SECTIONS)) as Key[]
+  // 22 Dec: the user designs every section in Figma; only the built hero shows until the next frame arrives.
+  const keys = (only && only in SECTIONS ? [only] : ['hero']) as Key[]
   return (
     <main className={`studio${only ? ' is-shot' : ''}`}>
       <div className="st-frame">
