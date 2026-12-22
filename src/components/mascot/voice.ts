@@ -46,6 +46,47 @@ export function unlock() {
 addEventListener('pointerdown', unlock, { once: true, capture: true })
 addEventListener('keydown', unlock, { once: true, capture: true })
 
+// The key click under the typed intro, synthesized as adamperlis.com does it (no file): a short band-passed noise
+// tick over a low sine thump, both slightly random, through a 0.55 bus. Silent until the browser lets audio run.
+let bus: GainNode | null = null
+let noise: AudioBuffer | null = null
+const blip = (c: AudioContext, peak: number, attack: number, decay: number, t: number) => {
+  const g = c.createGain()
+  g.gain.setValueAtTime(1e-4, t)
+  g.gain.exponentialRampToValueAtTime(peak, t + attack)
+  g.gain.exponentialRampToValueAtTime(1e-4, t + attack + decay)
+  g.connect(bus!)
+  return g
+}
+export function tick() {
+  if (!soundOn()) return
+  ctx ??= new AudioContext()
+  if (ctx.state !== 'running') return void ctx.resume().catch(() => {})
+  if (!bus) {
+    bus = ctx.createGain()
+    bus.gain.value = 0.55
+    bus.connect(ctx.destination)
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+    const d = noise.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  }
+  const t = ctx.currentTime
+  const src = ctx.createBufferSource()
+  src.buffer = noise
+  src.playbackRate.value = 0.8 + Math.random() * 0.4
+  const band = ctx.createBiquadFilter()
+  band.type = 'bandpass'
+  band.frequency.value = 2600 + Math.random() * 1600
+  band.Q.value = 1.4
+  src.connect(band).connect(blip(ctx, 0.22 + Math.random() * 0.1, 0.002, 0.03, t))
+  src.start(t, Math.random() * 0.5, 0.04)
+  const thump = ctx.createOscillator()
+  thump.frequency.setValueAtTime(150 + Math.random() * 40, t)
+  thump.connect(blip(ctx, 0.12, 0.002, 0.025, t))
+  thump.start(t)
+  thump.stop(t + 0.05)
+}
+
 export function stopVoice() {
   playing?.stop()
   playing = null

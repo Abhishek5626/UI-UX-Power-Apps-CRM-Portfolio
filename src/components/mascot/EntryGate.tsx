@@ -9,7 +9,7 @@ import { MetalButton } from './MetalButton.tsx'
 import { CHROME, SKIN } from './chrome.ts'
 import './veil.css'
 import './entry-gate.css'
-import { setSound, soundOn } from './voice.ts'
+import { setSound, soundOn, tick } from './voice.ts'
 
 /**
  * The way in (user, 20 Dec 2026: "mimic 1:1" adamperlis.com's intro, motion and button; words stay ours).
@@ -165,7 +165,7 @@ export default function EntryGate({ onReveal, onHatch, onDone, gone = false }: P
   useEffect(() => {
     if (!loaded || phase !== 'typing') return
     if (typed >= COMMAND.length) return ready()
-    const t = window.setTimeout(() => setTyped(typed + 1), reduced ? 0 : typed === 0 ? 1000 : 45 + Math.random() * 70)
+    const t = window.setTimeout(() => (setTyped(typed + 1), reduced || tick()), reduced ? 0 : typed === 0 ? 1000 : 45 + Math.random() * 70)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, phase, typed])
