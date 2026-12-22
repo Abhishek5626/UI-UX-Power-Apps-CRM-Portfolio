@@ -90,7 +90,7 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
   scene.environment = pmrem.fromEquirectangular(light).texture
   scene.environmentRotation.set(0, Math.PI / 2, 0) // the big softbox across the gold, as in render G
   pmrem.dispose()
-  scene.environmentIntensity = 1.25 // side-on and from the back it went dark brown
+  scene.environmentIntensity = 1.35 // side-on and from the back it went dark brown
 
   const camera = new THREE.PerspectiveCamera(26, 1, 1, 60)
   const lin = (r: number, g: number, b: number) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace)
@@ -99,11 +99,9 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
     color: lin(0.92, 0.45, 0.07),
     metalness: 1,
     // Smooth polished metal like the user's metal-card pins (22 Dec: the hammered foil read as crumpled paper).
-    roughness: 0.16,
-    clearcoat: 0.5,
+    roughness: 0.17, // deep rich gold like the High-Ticket pin; no clearcoat (its white sheen read pale champagne)
     // A warm floor so no angle goes black (it did, back and side-on, on a phone: 22 Dec).
-    emissive: lin(0.32, 0.17, 0.035),
-    clearcoatRoughness: 0.08,
+    emissive: lin(0.16, 0.08, 0.012),
     iridescence: 0.15,
     iridescenceIOR: 1.45,
     iridescenceThicknessRange: [520, 520],
@@ -192,7 +190,7 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
     pivot.rotation.y = now.x * 0.3 + now.flip + turn
     // The light turns mostly with it: on its own turn the face went dark brown side-on (22 Dec); a little still slides.
     // The light rides with the card, and a soft sweep slides the highlight across its face as it turns.
-    scene.environmentRotation.y = Math.PI / 2 + now.x * 0.3 + now.flip + turn + Math.sin(t / 2600) * 0.5
+    scene.environmentRotation.y = Math.PI / 2 + now.x * 0.3 + now.flip + turn + Math.sin(t / 2600) * 0.9
     pivot.rotation.x = now.y * 0.22 - 0.25 // tipped back a little, to catch the light from above
     renderer.render(scene, camera)
   }
