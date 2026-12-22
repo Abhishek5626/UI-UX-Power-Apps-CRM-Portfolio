@@ -326,7 +326,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       return say(crackLines[t.level - 6] ?? crackLines[crackLines.length - 1])
     }
     if (t.level >= 3) {
-      head.setHeat(0.6)
+      head.setHeat(t.level === 3 ? 0.55 : 0.75)
       head.shake(1)
       rattle(1)
       head.express('angry', QUICK_MS)
@@ -335,6 +335,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       return say(angryLines[t.level - 3])
     }
     if (t.level >= 1) {
+      head.setHeat(t.level === 1 ? 0.18 : 0.35) // reddens a step with every tap, not all at once (user, 22 Dec)
       head.poke()
       head.express('skeptic', 1200)
       return say(annoyedLines[(t.level - 1 + Math.floor(Math.random() * 2)) % annoyedLines.length])

@@ -12,7 +12,9 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 const BASE = `${import.meta.env.BASE_URL}ticket/`
 const W = 2.72
 const H = 4.28
-const T = 0.022
+const T = 0.022 // the model's own thickness
+const THICK = 5.5 // scaled up: a thick slab, not a sheet (user, 22 Dec, as in the pin)
+const TH = T * THICK
 const STUB = -H / 2 + 0.92
 
 type Assets = [THREE.Group, THREE.DataTexture, THREE.Texture, THREE.Texture, THREE.Texture]
@@ -88,18 +90,19 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
   scene.environment = pmrem.fromEquirectangular(light).texture
   scene.environmentRotation.set(0, Math.PI / 2, 0) // the big softbox across the gold, as in render G
   pmrem.dispose()
+  scene.environmentIntensity = 1.25 // side-on and from the back it went dark brown
 
   const camera = new THREE.PerspectiveCamera(26, 1, 1, 60)
   const lin = (r: number, g: number, b: number) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace)
   // After the Adidas "Confirmed" Golden Ticket (user, 20 Dec): hammered gold foil, the print in matte dark ink.
-  const foil = new THREE.Vector2(0.11, 0.11)
   const gold = new THREE.MeshPhysicalMaterial({
     color: lin(0.92, 0.45, 0.07),
     metalness: 1,
-    roughness: 0.22,
-    normalMap: foilTex,
-    normalScale: foil,
-    iridescence: 0.3,
+    // Smooth polished metal like the user's metal-card pins (22 Dec: the hammered foil read as crumpled paper).
+    roughness: 0.16,
+    clearcoat: 0.5,
+    clearcoatRoughness: 0.08,
+    iridescence: 0.15,
     iridescenceIOR: 1.45,
     iridescenceThicknessRange: [520, 520],
   })
@@ -123,13 +126,18 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
     o.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
   })
   card.rotation.x = Math.PI / 2
-  pivot.add(card)
+  card.scale.y = THICK
+  // Centred on its thickness, so it turns about its middle.
+  const slab = new THREE.Group()
+  slab.position.z = TH / 2
+  slab.add(card)
+  pivot.add(slab)
   scene.add(pivot)
 
   const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), ink(printTex))
   front.position.z = 0.0015
   const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), ink(backTex))
-  back.position.z = -T - 0.0015
+  back.position.z = -TH - 0.0015
   back.rotation.y = Math.PI
   // The stub's first line, live: the visitor's number, in the site's own type.
   const stubTex = printed(1024, 128, (ctx) => {
@@ -138,7 +146,7 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
   })
   const stub = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.25), ink(stubTex))
   stub.position.set(0, STUB - 0.33, 0.002)
-  pivot.add(front, back, stub)
+  slab.add(front, back, stub)
 
   // Size: the canvas is larger than the ticket (it tilts out of its box), so fit the ticket's height to 1/1.45 of it.
   const fit = () => {
@@ -177,7 +185,11 @@ export async function mountTicket(host: HTMLElement, opts: { number: string | nu
     const pull = (target.flip - now.flip) * 90
     now.spin = (now.spin + pull * dt) * Math.exp(-dt * 11)
     now.flip += now.spin * dt
-    pivot.rotation.y = now.x * 0.3 + now.flip
+    // A slow full turn on its own (user, 22 Dec), the pointer tilt and the tap flip on top.
+    const turn = opts.reduced ? 0 : ((t / 28000) % 1) * Math.PI * 2
+    pivot.rotation.y = now.x * 0.3 + now.flip + turn
+    // The light turns mostly with it: on its own turn the face went dark brown side-on (22 Dec); a little still slides.
+    scene.environmentRotation.y = Math.PI / 2 + (now.flip + turn) * 0.85
     pivot.rotation.x = now.y * 0.22 - 0.25 // tipped back a little, to catch the light from above
     renderer.render(scene, camera)
   }
