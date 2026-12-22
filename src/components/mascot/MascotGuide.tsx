@@ -287,7 +287,8 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     // cracks him open: the Easter egg.
     // His own whole-body shake, in px on top of the 3D head's wobble (small and docked, that alone didn't read).
     const rattle = (strength: 1 | 2) => {
-      const grow = rootRef.current?.querySelector<HTMLElement>('.mascot-grow')
+      // On the orb, not .mascot-grow: grow's own translate (the fuming step down) was overridden, then snapped (22 Dec).
+      const grow = rootRef.current?.querySelector<HTMLElement>('.mascot-orb')
       if (!grow || reduced()) return
       const a = strength === 2 ? 7 : 5
       const r = strength === 2 ? 9 : 7

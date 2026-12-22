@@ -17,11 +17,12 @@ export function quake(x: number, y: number, strength: 1 | 2, reach = 1) {
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * reach
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   pixels(x, y, far, strength)
+  const force = 0.3 + 0.7 * reach // the first blow is gentle; each click hits harder (user, 22 Dec)
 
   // The cards: jerked away as the front hits (fast), lifted and tipped, a breaking-up flicker, then home (slow).
-  const push = strength === 2 ? 90 : 60 // px outward
-  const lift = strength === 2 ? 60 : 40 // px toward the viewer
-  const tip = strength === 2 ? 12 : 9 // deg
+  const push = (strength === 2 ? 90 : 60) * force // px outward
+  const lift = (strength === 2 ? 60 : 40) * force // px toward the viewer
+  const tip = (strength === 2 ? 12 : 9) * force // deg
   // Under an open case study the board's cards can't be seen: shaking them would only cost frames.
   const covered = !!document.querySelector('.project-drawer')
   for (const card of covered ? [] : document.querySelectorAll<HTMLElement>('[data-repel]')) {
@@ -47,7 +48,7 @@ export function quake(x: number, y: number, strength: 1 | 2, reach = 1) {
       { duration: strength === 2 ? 1700 : 1400, delay: d / SPEED, easing: 'linear' },
     )
   }
-  loose(x, y, far, strength)
+  loose(x, y, far, strength, force)
 }
 
 // The small things shake loose too (user, 20 Dec): headings, body text, badges, the corner controls and the ask bar.
@@ -58,8 +59,8 @@ const LOOSE = [
   '[data-repel] :is(h2, h3, [class*="badge"], [class*="chip"], [class*="pill"], [class*="tag"])',
 ].join(',')
 
-function loose(x: number, y: number, far: number, strength: 1 | 2) {
-  const push = strength === 2 ? 38 : 26 // px: big enough to read on a phone (18/12 looked still, 20 Dec)
+function loose(x: number, y: number, far: number, strength: 1 | 2, force: number) {
+  const push = (strength === 2 ? 30 : 20) * force // px: big enough to read on a phone (18/12 looked still, 20 Dec)
   const study = document.querySelector('.project-drawer')
   let n = 0
   const done = new Set<HTMLElement>()
@@ -87,20 +88,19 @@ function loose(x: number, y: number, far: number, strength: 1 | 2) {
     const d = Math.hypot(cx, cy) || 1
     const k = Math.max(0.4, 1 - d / (far * 1.4)) * push
     const [ux, uy] = [cx / d, cy / d]
-    const turn = (Math.random() < 0.5 ? -1 : 1) * (strength === 2 ? 6 + Math.random() * 6 : 4 + Math.random() * 4)
+    // A slight tilt, not a wobble: the big random turns and the back-and-forth read cartoonish (user, 22 Dec).
+    const turn = (Math.random() < 0.5 ? -1 : 1) * (strength === 2 ? 3 : 2) * force
     // The translate/rotate properties stack on an element's own transform without composite:'add', which iOS
     // Safari ignored (the headline stood still on a phone, 20 Dec).
     const at = (p: number, t: number) => ({ translate: `${(ux * k * p).toFixed(1)}px ${(uy * k * p).toFixed(1)}px`, rotate: `${(base + turn * t).toFixed(2)}deg` })
     el.animate(
       [
-        at(0, 0),
-        { ...at(1, 1), offset: 0.12, easing: 'cubic-bezier(0.3, 0, 0.5, 1)' },
-        { ...at(-0.45, -0.6), offset: 0.34 },
-        { ...at(0.2, 0.3), offset: 0.56 },
-        { ...at(-0.06, -0.1), offset: 0.78 },
+        { ...at(0, 0), easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+        { ...at(1, 1), offset: 0.18, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
+        { ...at(-0.08, -0.08), offset: 0.7, easing: 'ease-in-out' },
         at(0, 0),
       ],
-      { duration: strength === 2 ? 1300 : 1050, delay: d / SPEED + Math.random() * 60, easing: 'ease-out' },
+      { duration: strength === 2 ? 1500 : 1250, delay: d / SPEED + Math.random() * 40, easing: 'linear' },
     )
   }
 }
