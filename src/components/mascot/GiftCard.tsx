@@ -225,7 +225,6 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
         {/* Once, as the ticket lands (it also burst on open, so it played twice: 20 Dec). */}
         {open && burst > 0 ? <Confetti seed={burst} /> : null}
       </div>
-      <p className="gift-hint">{flipped ? 'Tap to turn it back' : 'Tap the ticket to turn it over'}</p>
       <div className="gift-actions">
         <MetalButton className="gift-cta" paused={!open} onClick={() => setClaim('form')}>
           Claim your ticket

@@ -325,7 +325,7 @@ html[data-theme='dark'] .gift-sky { background: rgb(8 7 8 / 88%); }
 /* The 3D ticket (22 Dec): once it's drawn, the stills, their flat glow and the CSS turn/flip step aside; the slab turns,
    flips and tilts in WebGL, and its warm gold glow follows its outline as it turns (drop-shadow of the canvas). */
 .gift-gl-host { position: absolute; inset: -22.5% -60%; pointer-events: none; }
-.gift-gl { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgb(255 196 96 / 50%)) drop-shadow(0 0 52px rgb(255 168 56 / 28%)); }
+.gift-gl { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgb(255 206 110 / 90%)) drop-shadow(0 0 34px rgb(255 172 56 / 65%)); /* a golden ticket's glow; a third 96 px layer starved the page */ }
 .gift-card.is-gl { transform: none; animation: none; }
 .gift-card.is-gl .gift-inner { transform: none; visibility: hidden; }
 .gift-glow.is-off { display: none; }
