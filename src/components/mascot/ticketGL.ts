@@ -75,7 +75,7 @@ export type Ticket = {
 }
 
 // Built ahead while he talks, in short steps with a pause between, so no one step stalls his words (phone audit, 22 Dec).
-const breathe = () => new Promise<void>((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 30)))
+const breathe = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 30)))
 
 export async function mountTicket(host: HTMLElement, opts: { number: string | null; reduced: boolean }): Promise<Ticket> {
   const [model, light, printTex, backTex, foilTex] = await preloadTicket()
