@@ -1428,3 +1428,19 @@ html:not([data-theme="dark"]) .project-drawer .vx {
   .project-drawer .vx :is(.pair, .grid):has(> .a-split) { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; gap: 12px !important; }
   .project-drawer .vx .a-split.a-split { padding: 0 !important; border: 0 !important; }
 }
+/* No box around a set of cards (user, 22 Dec): a card, glass or backdrop that holds two or more cards loses its own fill,
+   shadow and padding, so only the inner cards show. Live product demos (.live) keep their frame. */
+.project-drawer.project-drawer .vx.vx :is(.a-card, .a-glass, .a-backdrop, .c15w, .x02w):not(.live):is(
+  :has(> :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass)),
+  :has(> * > :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass)),
+  :has(> * > * > :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass))) {
+  background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; backdrop-filter: none !important; border-radius: 0 !important;
+}
+.project-drawer.project-drawer .vx.vx :is(.a-card, .a-glass, .a-backdrop, .c15w, .x02w):not(.live):is(
+  :has(> :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass)),
+  :has(> * > :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass)),
+  :has(> * > * > :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass)))::before,
+.project-drawer.project-drawer .vx.vx :is(.a-card, .a-glass, .a-backdrop, .c15w, .x02w):not(.live):is(
+  :has(> :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass)),
+  :has(> * > :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass)),
+  :has(> * > * > :is(.a-card, .a-panel, .a-glass) ~ :is(.a-card, .a-panel, .a-glass)))::after { display: none !important; }
