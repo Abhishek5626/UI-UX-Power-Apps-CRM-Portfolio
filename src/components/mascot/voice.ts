@@ -101,8 +101,27 @@ export function speak(text: string): number[] | null {
   if (!clip || !buf) return null
   const src = ctx.createBufferSource()
   src.buffer = buf
-  src.connect(ctx.destination)
+  if (!analyser) {
+    analyser = ctx.createAnalyser()
+    analyser.fftSize = 1024 // ~21 ms window: fast enough for syllables
+    analyser.connect(ctx.destination)
+  }
+  src.connect(analyser)
+  src.onended = () => void (playing === src && (playing = null))
   src.start()
   playing = src
   return clip.w
+}
+
+/** How open his mouth should be right now, 0..1, from the loudness of the line that is playing (0 when silent). */
+let analyser: AnalyserNode | null = null
+let wave: Float32Array<ArrayBuffer> | null = null
+export function voiceLevel() {
+  if (!playing || !analyser) return 0
+  wave ??= new Float32Array(analyser.fftSize)
+  analyser.getFloatTimeDomainData(wave)
+  let sum = 0
+  for (const x of wave) sum += x * x
+  // Clips peak near -1 dB with voiced frames at ~0.2-0.3 RMS: below 0.03 is breath and closes the mouth.
+  return Math.min(1, Math.max(0, (Math.sqrt(sum / wave.length) - 0.03) * 3.6))
 }

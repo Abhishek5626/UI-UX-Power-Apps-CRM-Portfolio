@@ -1,3 +1,4 @@
+import { voiceLevel } from './voice.ts'
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -752,6 +753,7 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
       eye.plane.copy(lidPlane).applyMatrix4(eye.socket.matrixWorld)
     })
 
+    S.mouth.t = voiceLevel() // lip sync: the voice's loudness (0 when silent, so word() kicks still read)
     const h = clamp(step(S.mouth, dt), 0, 1)
     smile.visible = h < 0.08
     open.visible = !smile.visible

@@ -147,7 +147,7 @@
 /* Sound pill (the user's reference): white pill, soft shadow; the chosen side is a dark pill with white text. */
 .entry-sound {
   position: absolute;
-  top: calc(100% + 12px);
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 3px); /* centred on Skip's line: (41.5 - 36) / 2 */
   left: 50%;
   translate: -50% 0;
   display: flex;

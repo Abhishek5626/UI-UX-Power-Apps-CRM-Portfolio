@@ -338,16 +338,16 @@ export default function EntryGate({ onReveal, onHatch, onDone, gone = false }: P
             </MetalButton>
           </div>
         </div>
-        {/* Under the card, as in the user's reference intro (22 Dec): Glint's voice on or off, remembered. */}
-        <div className="entry-sound" role="group" aria-label="Sound" hidden={quiet}>
-          <span className="entry-sound-label" aria-hidden="true">🔈 Sound</span>
-          <button type="button" aria-pressed={sound} onClick={() => pickSound(true)}>
-            On
-          </button>
-          <button type="button" aria-pressed={!sound} onClick={() => pickSound(false)}>
-            Off
-          </button>
-        </div>
+      </div>
+      {/* Bottom centre on Skip's line, as adamperlis.com does it (user, 23 Dec): Glint's voice on or off, remembered. */}
+      <div className="entry-sound" role="group" aria-label="Sound" hidden={quiet}>
+        <span className="entry-sound-label" aria-hidden="true">🔈 Sound</span>
+        <button type="button" aria-pressed={sound} onClick={() => pickSound(true)}>
+          On
+        </button>
+        <button type="button" aria-pressed={!sound} onClick={() => pickSound(false)}>
+          Off
+        </button>
       </div>
       {quiet ? null : (
         <button type="button" className="entry-skip" onClick={melt}>

@@ -135,7 +135,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
         window.clearTimeout(gone)
       }
     }
-    if (shown > 0) headRef.current?.word()
+    if (shown > 0 && !voice.current) headRef.current?.word() // voiced: the mouth follows the sound instead
     // Voiced: each word lights up as he says it; silent: Buddy's even pace.
     const v = voice.current
     const wait = v ? Math.max(0, v.w[shown] * 1000 - (performance.now() - v.t0)) : WORD_MS
