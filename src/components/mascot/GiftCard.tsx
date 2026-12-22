@@ -88,6 +88,28 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
   const [burst, setBurst] = useState(0)
   const [no] = useState(visitorNo)
   const stampRef = useRef<HTMLSpanElement>(null)
+  // The ticket itself: the thick 3D gold slab (ticketGL), drawn in the card's box (user, 22 Dec: not a flat sheet).
+  const glRef = useRef<HTMLSpanElement>(null)
+  const ticket = useRef<import('./ticketGL.ts').Ticket | null>(null)
+  const [glOn, setGlOn] = useState(false)
+  useEffect(() => {
+    if (!open || ticket.current || !glRef.current) return
+    let gone = false
+    void import('./ticketGL.ts')
+      .then((m) => m.mountTicket(glRef.current!, { number: no, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }))
+      .then((t) => {
+        if (gone) return t.dispose()
+        ticket.current = t
+        setGlOn(true)
+      })
+      .catch(() => {}) // the stills stay
+    return () => {
+      gone = true
+    }
+  }, [open, no])
+  useEffect(() => ticket.current?.show(open), [open, glOn])
+  useEffect(() => ticket.current?.flip(flipped), [flipped, glOn])
+  useEffect(() => () => ticket.current?.dispose(), [])
   useLayoutEffect(() => {
     const card = cardRef.current
     const stamp = stampRef.current
@@ -126,9 +148,11 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
     card.style.setProperty('--ry', `${x * 14}deg`)
     card.style.setProperty('--rx', `${-y * 10}deg`)
     card.style.setProperty('--sx', `${x * 22}%`) // the light slides across the polish as it turns
+    ticket.current?.tilt(x, y)
   }
   const rest = () => {
     for (const v of ['--ry', '--rx', '--sx']) cardRef.current?.style.removeProperty(v)
+    ticket.current?.tilt(null, null)
   }
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
@@ -168,14 +192,15 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
       <div className="gift-sky" aria-hidden="true" />
       <div className="gift-stage" onPointerMove={tilt} onPointerLeave={rest}>
         <div className="gift-fly" key={String(open)}>
-          <img className="gift-glow" src={`${ART}ticket-glow.webp`} alt="" aria-hidden="true" decoding="async" />
+          <img className={glOn ? 'gift-glow is-off' : 'gift-glow'} src={`${ART}ticket-glow.webp`} alt="" aria-hidden="true" decoding="async" />
           <button
             ref={cardRef}
             type="button"
-            className={['gift-card', flipped ? 'is-flipped' : ''].filter(Boolean).join(' ')}
+            className={['gift-card', flipped ? 'is-flipped' : '', glOn ? 'is-gl' : ''].filter(Boolean).join(' ')}
             aria-label={flipped ? 'Turn the ticket back' : 'Turn the ticket over'}
             onClick={() => setFlipped((f) => !f)}
           >
+            <span className="gift-gl-host" ref={glRef} aria-hidden="true" />
             <span className="gift-inner">
               <span className="gift-face gift-front">
                 <img src={`${ART}ticket-front.webp`} alt="" draggable={false} />
@@ -200,7 +225,6 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
         {/* Once, as the ticket lands (it also burst on open, so it played twice: 20 Dec). */}
         {open && burst > 0 ? <Confetti seed={burst} /> : null}
       </div>
-      <p className="gift-hint">{flipped ? 'Tap to turn it back' : 'Tap the ticket to turn it over'}</p>
       <div className="gift-actions">
         <MetalButton className="gift-cta" paused={!open} onClick={() => setClaim('form')}>
           Claim your ticket

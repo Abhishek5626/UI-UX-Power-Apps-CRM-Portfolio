@@ -6,6 +6,7 @@ import { GiftCard } from './GiftCard.tsx'
 import { freezeFilms } from './films.ts'
 import { quake } from './quake.ts'
 import type { Head } from './buddyHead.ts'
+import { speak, stopVoice } from './voice.ts'
 import './veil.css'
 import './mascot-guide.css'
 
@@ -21,6 +22,8 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 let born = false
 
 const DOCK = 44 // drawn size beside the theme switch (40 tall); he's rendered at BIG and scaled down, so it stays crisp
+// Shockwave reach per temper level (3 = first blow … 7 = the whole board).
+const REACH: Record<number, number> = { 3: 0.3, 4: 0.45, 5: 0.65, 6: 0.85, 7: 1 }
 const BIG = 112 // centre-stage size, the same as the gate's orb
 const CHAT = 176 // his size when he opens up; also the size he's drawn at, so every size stays crisp
 const QUICK_MS = 2000 // taps closer than this count as pestering
@@ -109,7 +112,10 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
   const words = line ? line.split(' ') : []
   const talking = shown < words.length
 
+  const voice = useRef<{ w: number[]; t0: number } | null>(null)
   const say = useCallback((text: string) => {
+    const w = speak(text)
+    voice.current = w && { w, t0: performance.now() }
     setHush(false)
     setLine(text)
     setShown(reduced() ? text.split(' ').length : 0)
@@ -130,7 +136,10 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       }
     }
     if (shown > 0) headRef.current?.word()
-    const t = window.setTimeout(() => setShown((n) => n + 1), WORD_MS)
+    // Voiced: each word lights up as he says it; silent: Buddy's even pace.
+    const v = voice.current
+    const wait = v ? Math.max(0, v.w[shown] * 1000 - (performance.now() - v.t0)) : WORD_MS
+    const t = window.setTimeout(() => setShown((n) => n + 1), wait)
     return () => window.clearTimeout(t)
   }, [line, shown, words.length, talking])
 
@@ -285,7 +294,8 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     // cracks him open: the Easter egg.
     // His own whole-body shake, in px on top of the 3D head's wobble (small and docked, that alone didn't read).
     const rattle = (strength: 1 | 2) => {
-      const grow = rootRef.current?.querySelector<HTMLElement>('.mascot-grow')
+      // On the orb, not .mascot-grow: grow's own translate (the fuming step down) was overridden, then snapped (22 Dec).
+      const grow = rootRef.current?.querySelector<HTMLElement>('.mascot-orb')
       if (!grow || reduced()) return
       const a = strength === 2 ? 7 : 5
       const r = strength === 2 ? 9 : 7
@@ -296,7 +306,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     }
     const blow = (strength: 1 | 2) => {
       const r = orbRef.current?.getBoundingClientRect()
-      if (r) quake(r.left + r.width / 2, r.top + r.height / 2, strength)
+      if (r) quake(r.left + r.width / 2, r.top + r.height / 2, strength, REACH[t.level] ?? 1)
     }
     if (t.level >= 8) {
       setFume(0)
@@ -323,7 +333,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       return say(crackLines[t.level - 6] ?? crackLines[crackLines.length - 1])
     }
     if (t.level >= 3) {
-      head.setHeat(0.6)
+      head.setHeat(t.level === 3 ? 0.55 : 0.75)
       head.shake(1)
       rattle(1)
       head.express('angry', QUICK_MS)
@@ -332,6 +342,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       return say(angryLines[t.level - 3])
     }
     if (t.level >= 1) {
+      head.setHeat(t.level === 1 ? 0.18 : 0.35) // reddens a step with every tap, not all at once (user, 22 Dec)
       head.poke()
       head.express('skeptic', 1200)
       return say(annoyedLines[(t.level - 1 + Math.floor(Math.random() * 2)) % annoyedLines.length])
@@ -362,7 +373,11 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     return () => window.clearTimeout(t)
   }, [centre, chat, storm])
 
-  useEffect(() => headRef.current?.pause(hidden), [hidden])
+  useEffect(() => {
+    headRef.current?.pause(hidden)
+    if (hidden) stopVoice()
+  }, [hidden])
+  useEffect(() => stopVoice, [])
   // While he moves or talks, the card films hold still (see films.ts): they cost him half his frames.
   const busy = !hidden && (spinning || !!line || fume > 0 || storm || centre || chat || gift)
   useEffect(() => (busy ? freezeFilms() : undefined), [busy])
