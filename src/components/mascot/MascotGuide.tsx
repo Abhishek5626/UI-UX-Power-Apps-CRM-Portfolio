@@ -199,6 +199,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
         )
         // One mascot: the orb was faceless and so is he as he takes over; now his own face appears and he wakes.
         timers.push(at(650, () => headRef.current?.wake()))
+        if (left) return // scrolled before he showed: he is already headed for his seat
         timers.push(
           at(1350, () => {
             head()?.express('happy', 700)
@@ -206,13 +207,33 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
             say(helloLine)
           }),
           at(1350 + words(helloLine) * 0.6, () => head()?.glance(0.9, 300)),
-          at(dock, () => setCentre(false)),
+          at(dock, () => ((left = true), setCentre(false))),
           at(dock + 700, () => say(introLine)),
         )
       }
+      // The visitor scrolls or pans mid-hello: he cuts it short and glides up to his seat (user, 22 Dec, as on
+      // Adam Perlis's site), then says his intro from there.
+      let left = false
+      const leave = (event: Event) => {
+        if (left || (event instanceof KeyboardEvent && !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(event.key))) return
+        left = true
+        if (!started) {
+          setCentre(false)
+          timers.push(at(1400, () => say(introLine)))
+          return
+        }
+        timers.forEach(window.clearTimeout)
+        stopVoice()
+        setLine('')
+        setCentre(false)
+        timers.push(at(700, () => say(introLine)))
+      }
+      const moves = ['wheel', 'touchmove', 'keydown'] as const
+      moves.forEach((type) => addEventListener(type, leave, { passive: true }))
       addEventListener('mascot:drawn', start, { once: true })
       timers.push(window.setTimeout(start, 8000))
       return () => {
+        moves.forEach((type) => removeEventListener(type, leave))
         removeEventListener('mascot:drawn', start)
         timers.forEach(window.clearTimeout)
       }
