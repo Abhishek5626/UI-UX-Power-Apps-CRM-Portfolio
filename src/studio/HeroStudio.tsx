@@ -233,7 +233,7 @@ export function HeroStudio() {
     }
     const onMsg = (e: MessageEvent) => { if (e.origin === location.origin && e.data === 'glint-speak' && trip > 0.9) { head.current?.setTalking(true); window.setTimeout(() => head.current?.setTalking(false), 1400) } }
     // A section can have him type ('glint-key' per keystroke): his mouth moves and he looks down-left at his keyboard and the window.
-    const onKey = () => { if (!away() || wasFlying) return; head.current?.word(); const g = tiles[4].getBoundingClientRect(); window.dispatchEvent(new PointerEvent('pointermove', { clientX: g.left - innerWidth * 0.3, clientY: g.top + innerHeight * 0.35 })) }
+    const onKey = (e: Event) => { if (!away() || wasFlying) return; head.current?.word(); const g = tiles[4].getBoundingClientRect(), k = (e as CustomEvent).detail as { x: number; y: number } | null; window.dispatchEvent(new PointerEvent('pointermove', k ? { clientX: g.left + g.width / 2 + (k.x - g.left - g.width / 2) * 6, clientY: g.top + g.height / 2 + (k.y - g.top - g.height / 2) * 6 } : { clientX: g.left - innerWidth * 0.3, clientY: g.top + innerHeight * 0.35 })) }
     addEventListener('glint-key', onKey)
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('message', onMsg)
     const paint = (i: number, now = performance.now()) => {
