@@ -88,3 +88,66 @@
   .sv-info { flex: 1; min-width: 0; } .sv-who { gap: 12px; } .sv-skills { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .sv-pill, .sv-keys i { transition: none; } .sv-line.is-in, .sv-skill, .sv-tools i { animation: none !important; } }
+
+/* ---------- Depth looks (for picking; data-look on .sv). 0 = the flat Figma build. ---------- */
+.sv-looks { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f4f4f6; max-width: 100%; overflow-x: auto; }
+.sv-looks button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: 500 13px/1 'Inter Figma', Inter, sans-serif; color: #3c3c3c; cursor: pointer; white-space: nowrap; }
+.sv-looks button[aria-pressed='true'] { background: #fff; color: var(--sv-accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+/* Glint's desk is a pocket, and his keys are raised, in every depth look. */
+.sv:not([data-look='0']) .sv-box { border-radius: 12px; background: #e8e8ee; box-shadow: inset 0 3px 7px rgba(0, 0, 0, .16), inset 0 0 0 1px rgba(0, 0, 0, .04), 0 1px 0 #fff; }
+.sv:not([data-look='0']) .sv-keys i { height: 5px; box-shadow: 0 1.5px 0 #b9b9c6, 0 2px 2px rgba(0, 0, 0, .12); }
+.sv:not([data-look='0']) .sv-keys i.is-down { translate: 0 1.5px; box-shadow: none; }
+.sv:not([data-look='0']) .sv-tools i { box-shadow: 0 2px 0 #e4e4e4, 0 3px 5px rgba(0, 0, 0, .08); }
+
+/* A · Slabs: tabs are keycaps you press in; the window and the card are thick slabs with a lit edge, leaning back until centred. */
+.sv[data-look='a'] .sv-pill { display: none; }
+.sv[data-look='a'] .sv-tabs { padding-bottom: 8px; }
+.sv[data-look='a'] .sv-tab { border-radius: 14px; background: linear-gradient(#fff, #f7f6fb);
+  box-shadow: inset 0 0 0 1px #e9e7f2, inset 0 1.5px 0 #fff, 0 6px 0 #dcd9ea, 0 7px 0 #cfcbe2, 0 18px 22px -12px rgba(60, 40, 140, .28);
+  transition: translate .18s var(--sv-ease), box-shadow .18s var(--sv-ease), color .3s; }
+.sv[data-look='a'] .sv-tab:hover:not([aria-selected='true']) { background: linear-gradient(#fff, #f3f1fb); translate: 0 1px; }
+.sv[data-look='a'] .sv-tab[aria-selected='true'] { translate: 0 5px; background: linear-gradient(#efeaff, #e6defe);
+  box-shadow: inset 0 0 0 1px #cfc4fb, inset 0 2px 4px rgba(82, 54, 196, .18), 0 1px 0 #c4b9f3, 0 2px 0 #b5a8ee, 0 8px 14px -8px rgba(60, 40, 140, .3); }
+.sv[data-look='a'] .sv-stage { transform: perspective(1800px) rotateX(calc(var(--t, 0) * 9deg)); transform-origin: 50% 60%; padding-bottom: 12px; }
+.sv[data-look='a'] .sv-term, .sv[data-look='c'] .sv-term { position: relative; border-radius: 14px 0 0 14px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 0 #1d1e21, 0 4px 0 #17181a, 0 6px 0 #121315, 0 8px 0 #0c0d0e, 0 10px 0 #070708, 0 44px 50px -24px rgba(0, 0, 0, .5); }
+.sv[data-look='a'] .sv-term::after, .sv[data-look='b'] .sv-term::after, .sv[data-look='c'] .sv-term::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 32%); }
+.sv[data-look='a'] .sv-card, .sv[data-look='c'] .sv-card { border-radius: 0 14px 14px 0; border-color: #e9e9ee;
+  box-shadow: 0 2px 0 #ececf1, 0 4px 0 #e4e4ea, 0 6px 0 #dcdce3, 0 8px 0 #d4d4dc, 0 10px 0 #cbcbd4, 0 44px 50px -24px rgba(30, 20, 80, .28); }
+
+/* B · Glass: tabs sit in a recessed rail with a raised white puck; the card is frosted glass floating over the window's edge. */
+.sv[data-look='b'] .sv-tabs { box-sizing: border-box; padding: 6px; border-radius: 18px; background: linear-gradient(#f3f1fa, #eeecf6); box-shadow: inset 0 1px 3px rgba(40, 20, 120, .14), inset 0 0 0 1px rgba(82, 54, 196, .06); max-width: 1129.25px; }
+.sv[data-look='b'] .sv-pill { left: 6px; top: 6px; bottom: 6px; width: calc((100% - 68px) / 5); margin-left: 0; border-radius: 13px; background: linear-gradient(#fff, #fbfaff);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(82, 54, 196, .08), 0 8px 16px -6px rgba(60, 40, 140, .3), 0 2px 3px rgba(60, 40, 140, .12); }
+.sv[data-look='b'] .sv-tab:hover:not([aria-selected='true']) { background: rgba(255, 255, 255, .5); }
+.sv[data-look='b'] .sv-stage { align-items: center; }
+.sv[data-look='b'] .sv-term { position: relative; align-self: stretch; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 50px 70px -30px rgba(0, 0, 0, .55); }
+.sv[data-look='b'] .sv-card { position: relative; z-index: 1; margin-left: -40px; min-height: 300px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 18px; rotate: 1.2deg;
+  background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(30, 20, 80, .06), 0 34px 60px -22px rgba(30, 20, 80, .38), 0 3px 8px rgba(30, 20, 80, .08); }
+
+/* C · Keycaps: the tabs are keys in a dark tray like the hero's stack; the stage rests on a soft lilac mat. */
+.sv[data-look='c'] .sv-pill { display: none; }
+.sv[data-look='c'] .sv-tabs { box-sizing: border-box; padding: 10px 10px 14px; border-radius: 18px; background: linear-gradient(#1b1b1e, #131315); max-width: 1137.25px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 5px 0 #0a0a0b, 0 30px 40px -20px rgba(0, 0, 0, .45); }
+.sv[data-look='c'] .sv-tab { border-radius: 12px; color: #cfcfd6; background: linear-gradient(#2c2c31, #222226); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .11), 0 4px 0 #0c0c0e, 0 6px 8px rgba(0, 0, 0, .5);
+  transition: translate .16s var(--sv-ease), box-shadow .16s var(--sv-ease), color .3s; }
+.sv[data-look='c'] .sv-ico { color: #8d8d98; }
+.sv[data-look='c'] .sv-tab:hover:not([aria-selected='true']) { background: linear-gradient(#34343a, #28282d); translate: 0 1px; }
+.sv[data-look='c'] .sv-tab[aria-selected='true'] { translate: 0 3px; color: #fff; background: linear-gradient(#6f55e6, #5236c4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 1px 0 #2b1c7c, 0 0 26px rgba(111, 85, 230, .55); }
+.sv[data-look='c'] .sv-tab[aria-selected='true'] .sv-ico { color: #fff; }
+.sv[data-look='c'] .sv-stage { box-sizing: border-box; padding: 28px 28px 38px; border-radius: 24px; background: linear-gradient(160deg, #f1ecfe, #fbfaff 55%, #edf2ff); box-shadow: inset 0 0 0 1px rgba(82, 54, 196, .07), inset 0 2px 6px rgba(82, 54, 196, .06); }
+@media (max-width: 767px) {
+  .sv[data-look='a'] .sv-tab[aria-selected='true'] { background: linear-gradient(#efeaff, #e6defe); }
+  .sv[data-look='a'] .sv-tabs, .sv[data-look='c'] .sv-tabs { padding-bottom: 12px; }
+  .sv[data-look='a'] .sv-stage { transform: none; }
+  .sv[data-look='a'] .sv-term, .sv[data-look='c'] .sv-term { border-radius: 14px 14px 0 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+  .sv[data-look='a'] .sv-card, .sv[data-look='c'] .sv-card { border-radius: 0 0 14px 14px; }
+  .sv[data-look='b'] .sv-tabs { width: 100%; margin: 0; padding: 6px; }
+  .sv[data-look='b'] .sv-tab[aria-selected='true'] { background: #fff; box-shadow: 0 6px 14px -6px rgba(60, 40, 140, .3), 0 0 0 1px rgba(82, 54, 196, .08); }
+  .sv[data-look='b'] .sv-card { margin: -22px 10px 0; rotate: none; }
+  .sv[data-look='c'] .sv-tabs { width: 100%; margin: 0; padding: 8px 8px 12px; }
+  .sv[data-look='c'] .sv-tab[aria-selected='true'] { background: linear-gradient(#6f55e6, #5236c4); }
+  .sv[data-look='c'] .sv-stage { padding: 12px 12px 22px; border-radius: 18px; }
+}

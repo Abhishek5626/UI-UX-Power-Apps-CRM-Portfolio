@@ -38,6 +38,7 @@ const cmdOf = (i: number) => `glint run "${SERVICES[i].name.toLowerCase()}"` // 
 
 export function ServicesStudio() {
   const [sel, setSel] = useState(0)
+  const [look, setLook] = useState('a') // for picking: 0 = the flat Figma build, a/b/c = depth looks
   const [run, setRun] = useState(false)      // typing starts once Glint lands on his seat (or the section has been on screen a moment)
   const [cmd, setCmd] = useState('')         // the command typed so far
   const [stage, setStage] = useState(0)      // 0 typing the command · 1 skills loading · 2+ output lines shown (stage - 1 of them)
@@ -74,6 +75,15 @@ export function ServicesStudio() {
     return () => { dead = true; clearTimeout(t) }
   }, [sel, run])
 
+  // Look A: the stage leans back a little until it reaches the middle of the screen (tied to scroll, never to the pointer).
+  useEffect(() => {
+    const el = root.current!, st = el.querySelector<HTMLElement>('.sv-stage')!
+    if (look !== 'a' || matchMedia('(prefers-reduced-motion: reduce)').matches) { st.style.removeProperty('--t'); return }
+    const on = () => { const r = st.getBoundingClientRect(); st.style.setProperty('--t', String(Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / (innerHeight * 0.6))))) }
+    on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on) }
+  }, [look])
+
   const s = SERVICES[sel]
   const onKeys = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -83,11 +93,14 @@ export function ServicesStudio() {
     setSel(i); (e.currentTarget.children[i + 1] as HTMLElement).focus()
   }
   return (
-    <section className="sv" ref={root} aria-labelledby="sv-h">
+    <section className="sv" ref={root} aria-labelledby="sv-h" data-look={look}>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">One Man Design Agency</span></p>
         <h2 className="sv-h2" id="sv-h">Services I Offer</h2>
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
+      </div>
+      <div className="sv-looks" role="group" aria-label="Look (for picking)">
+        {[['0', 'Now'], ['a', 'A · Slabs'], ['b', 'B · Glass'], ['c', 'C · Keycaps']].map(([k, n]) => <button key={k} type="button" aria-pressed={look === k} onClick={() => setLook(k)}>{n}</button>)}
       </div>
       <div className="sv-main">
         <div className="sv-tabs" role="tablist" aria-label="Services" style={{ '--i': sel } as React.CSSProperties} onKeyDown={onKeys}>
