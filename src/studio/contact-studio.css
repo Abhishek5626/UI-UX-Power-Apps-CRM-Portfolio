@@ -37,7 +37,7 @@
 
 /* ---------- 24 Dec: spacing measured on the reference (1440 wide): heading to line 20, line to cards 56, picture to title 20, title to text 8, cards 344 x 280 with 20 between, text to button 56 ---------- */
 .st-frame .sv.ct { gap: 56px; } .st-frame .ct .sv-head { gap: 20px; } .st-frame .ct .sv-h2 { margin-top: 0; }
-.st-frame .ct .ct-grid h3 { margin: 20px 0 8px; font-size: 20px; line-height: 24px; }
+.st-frame .ct .ct-grid h3 { margin: 20px 0 8px; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -.03em; }
 .ct .ct-cta { margin-top: 0; }
 .ct-apps { grid-template-columns: repeat(2, 92px); gap: 16px; } .ct-app { height: 92px; border-radius: 26px; }
 .ct-pic.is-call img { margin-bottom: 12px; } .ct-pic.is-call b { margin-top: 2px; } .ct-keys { margin-top: 20px; }

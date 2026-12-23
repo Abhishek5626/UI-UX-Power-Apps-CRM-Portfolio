@@ -132,15 +132,7 @@
 :root[data-wrap] .st-frame .st-fx { display: block; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
 :root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv:not(.pr) { position: relative; isolation: isolate; } /* the canvas sits against its own section */
 
-/* ---------- 24 Dec: headings in Cal Sans (the file cal.com serves, public/fonts/CalSansVF.woff2) on cal.com's measured heading scale:
-   h1 80/86.4 (42/45.36 on phones), h2 56/58.8 (34/35.7), card titles 20/24 and 17/22.1; all 700 weight, -0.01em. Body text stays Inter. ---------- */
-@font-face { font-family: 'Cal Sans'; src: url('/fonts/CalSansVF.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
-.st-frame :is(h1, h2, h3), .pr-dlg :is(h1, h2, h3) { font-family: 'Cal Sans', 'Inter Figma', Inter, system-ui, sans-serif; font-weight: 700; letter-spacing: -.01em; word-spacing: .08em; } /* Cal Sans has a narrow space: at -0.01em the words ran together */
-.st-frame .hs-h1.hs-h1 { font-size: clamp(42px, 5.6vw, 80px); letter-spacing: -.01em; } .st-frame .hs-h1 .hs-row { line-height: 1.08; }
-.st-frame .sv-h2.sv-h2 { font-size: 56px; line-height: 58.8px; letter-spacing: -.01em; text-align: center; text-wrap: balance; }
-.st-frame h3, .pr-dlg h3 { font-weight: 500; } /* cal.com's card titles */
-.st-frame .pr .pp-name.pp-name { font-size: 17px; line-height: 22.1px; font-weight: 500; letter-spacing: -.01em; }
-@media (max-width: 767px) { .st-frame .hs-h1.hs-h1 { font-size: min(42px, 10.4vw); } .st-frame .sv-h2.sv-h2 { font-size: 34px; line-height: 35.7px; } }
+.st-frame .sv-h2 { text-align: center; text-wrap: balance; }
 
 /* ---------- faint drifting colour for the sections with no background of their own (elements added by SectionFx.tsx). Two soft discs that only move by transform, so it costs nothing to draw. ---------- */
 .st-blob { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }

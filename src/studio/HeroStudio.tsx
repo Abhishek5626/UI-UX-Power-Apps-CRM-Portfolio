@@ -424,8 +424,7 @@ export function HeroStudio() {
     let lastW = 0
     const ro = new ResizeObserver(() => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; snap() } })
     ro.observe(el)
-    document.fonts.addEventListener('loadingdone', snap) // any font that lands later re-measures the words
-    void document.fonts.load('700 48px "Cal Sans"').catch(() => 0).then(() => document.fonts.ready).then(() => { snap(); begin(mode) }) // the heading font swaps in late; word widths are measured only after it has
+    void document.fonts.ready.then(() => { snap(); begin(mode) })
     void import('./stack3d.ts').then(m => {
       if (gone) return
       try { gl = m.mountStack3D(el) } catch { return }
@@ -433,7 +432,7 @@ export function HeroStudio() {
       gl.layout(rel(cardEl), wells.map(rel), rel(chipEl).y)
       tiles.forEach((_, i) => paint(i))
     })
-    return () => { removeEventListener('scroll', onScroll); removeEventListener('message', onMsg); removeEventListener('glint-key', onKey); cancelAnimationFrame(tripRaf); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); document.fonts.removeEventListener('loadingdone', snap); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('message', onMsg); removeEventListener('glint-key', onKey); cancelAnimationFrame(tripRaf); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
 
   const choose = (d: Dock) => { setDock(d); api.current?.start(d) }
