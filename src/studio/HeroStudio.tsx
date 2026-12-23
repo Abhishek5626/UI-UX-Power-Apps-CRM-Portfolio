@@ -196,7 +196,9 @@ export function HeroStudio() {
       let x = r.left, y = r.top, w = Math.min(r.width, r.height)
       if (s instanceof HTMLIFrameElement) { const g = s.contentDocument?.querySelector('.glint')?.getBoundingClientRect(); if (!g?.width) return b; x += g.left; y += g.top; w = g.width }
       const e = trip * trip * (3 - 2 * trip), arc = Math.sin(Math.PI * e), L = (a: number, c: number) => a + (c - a) * e
-      return { ...b, x: L(b.x, x - o.left) - arc * 0.06 * el.clientWidth, y: L(b.y, y - o.top), w: L(b.w, w), h: L(b.h, w), rot: b.rot - 12 * arc }
+      // Mid-flight he is smaller, as if further away, so he reads as flying past the page and not as a sticker on it.
+      const size = L(b.w, w) * (1 - 0.4 * arc), cx = L(b.x + b.w / 2, x - o.left + w / 2) - arc * 0.06 * el.clientWidth, cy = L(b.y + b.h / 2, y - o.top + w / 2)
+      return { ...b, x: cx - size / 2, y: cy - size / 2, w: size, h: size, rot: b.rot - 12 * arc }
     }
     const onScroll = () => {
       const s = stopEl(), top = s ? s.getBoundingClientRect().top + scrollY : 0

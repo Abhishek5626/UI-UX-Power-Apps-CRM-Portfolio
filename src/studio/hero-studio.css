@@ -181,3 +181,20 @@
 .hs.is-3d .hs-cslot { background: none; box-shadow: none; }
 .hs.is-3d .hs-tile:not(.is-glint) .hs-skin { opacity: 0; }
 .hs.is-away .hs-say { opacity: 0; } /* Glint has left his pocket: his line goes with him */
+/* Phone: the card is not the desktop card at a quarter size. Its bar gets real sizes (44px tap target, readable clock and ruler); widths still follow --u so the playhead lines up. */
+@media (max-width: 767px) {
+  .hs-card { aspect-ratio: auto; height: calc(98px + (100cqw - 32px) * .22); border-radius: 12px; }
+  .hs-pause { left: 10px; top: 10px; width: 36px; height: 36px; border-radius: 10px; background: #4a4a4a; }
+  .hs-pause::after { content: ''; position: absolute; inset: -4px; }
+  .hs-pause svg { width: 18px; height: 18px; }
+  .hs-time { display: block; left: 56px; top: 28px; font-size: 13px; }
+  .hs-time i { color: #a0a0a0; }
+  .hs-ruler { top: 58px; height: 24px; }
+  .hs-sec { display: block; font-size: 10px; color: #8a8a8a; }
+  .hs-tick { top: 8px; height: 8px; width: 1px; background: #5a5a5a; }
+  .hs-range { border-radius: 6px; background: #4a4a4a; }
+  .hs-range::before, .hs-range::after { top: 6px; height: 12px; width: 1.5px; }
+  .hs-head { top: -4px; width: 2px; height: 40px; }
+  .hs-head::before { width: 9px; height: 9px; border-radius: 3px 3px 50% 50%; }
+  .hs-key { bottom: -9px; width: 6px; height: 6px; border-radius: 1.5px; box-shadow: 0 0 0 1.5px #151515; }
+}

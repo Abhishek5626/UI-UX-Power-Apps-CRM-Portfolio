@@ -570,4 +570,4 @@ html:not([data-theme="dark"]) .studio {
   .st-hero8-art .st-say { right: 140px; }
 }
 
-.st-work { display: block; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); height: 100svh; border: 0; } /* full-bleed out of the 1120 frame */
+.st-work { display: block; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); height: 100svh; border: 0; -webkit-mask-image: linear-gradient(#0000, #000 30%); mask-image: linear-gradient(#0000, #000 30%); margin-top: -56px; } /* full-bleed out of the 1120 frame */

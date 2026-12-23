@@ -100,7 +100,7 @@ export function mountStack3D(el: HTMLElement) {
     const u = card.w / 1372, d = 44 * u, bt = 3.4 * u   // a thick slab: its far edge and its shadow show past the top
     pocket = 19 * u
     // Tray: the card's outline with a squircle pocket cut for each tool. World units are px, y up.
-    const r = 30 * u, x0 = card.x, x1 = card.x + card.w, y0 = -card.y, y1 = -(card.y + card.h)
+    const r = Math.max(30 * u, 12), x0 = card.x, x1 = card.x + card.w, y0 = -card.y, y1 = -(card.y + card.h)
     const s = new THREE.Shape()
     s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.absarc(x1 - r, y0 - r, r, Math.PI / 2, 0, true)
     s.lineTo(x1, y1 + r); s.absarc(x1 - r, y1 + r, r, 0, -Math.PI / 2, true)
