@@ -241,3 +241,9 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .st-frame .pp-card.pp-card .pp-info .pp-orb::after { inset: 2px; border-width: 5px; border-color: #5b3fd6; }
 .st-frame .pp-card.pp-card.is-gold .pp-info .pp-orb::after { border-color: #a48bff; }
 @media (prefers-reduced-motion: reduce) { .pr-dlg[open], .pr-dlg[open].is-out, .pr-fly::before, .pr-fly .pr-big, .pr-dlg.is-out .pr-fly::before, .pr-dlg.is-out .pr-fly .pr-big { animation-duration: .01s; } }
+
+/* ---------- 24 Dec: three short points under the inner container, each with a filled tick. The full list stays on the pass. ---------- */
+.pp-pts { list-style: none; margin: 4px 0 6px; padding: 0 6px; display: grid; gap: 10px; }
+.pp-pts li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 20px; letter-spacing: -.01em; color: #3d3b4a; }
+.pp-pts svg { width: 20px; height: 20px; } .pp-pts circle { fill: #ece7ff; } .pp-pts path { fill: none; stroke: #5b3fd6; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pp-card.is-gold .pp-pts li { color: rgba(255, 255, 255, .82); } .pp-card.is-gold .pp-pts circle { fill: rgba(164, 139, 255, .22); } .pp-card.is-gold .pp-pts path { stroke: #b9a6ff; }

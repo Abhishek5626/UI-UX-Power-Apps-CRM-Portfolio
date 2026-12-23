@@ -8,9 +8,9 @@ import './pricing-studio.css'
    (after the user's pins). Tap a pass: it is pulled out of the card and swings to the middle of the screen over a blurred page.
    The sky behind is a WebGL shader (CloudSky). Draft copy; prices are placeholders. */
 const PLANS = [
-  { key: 'project', mat: 'is-paper', name: 'One project', sub: 'Fixed scope, fixed price', unit: '/ project', tag: 'One-off', cta: 'Start a project', pass: 'Project pass',
+  { key: 'project', mat: 'is-paper', name: 'One project', sub: 'Fixed scope, fixed price', unit: '/ project', tag: 'One-off', cta: 'Start a project', pass: 'Project pass', top: ['One flow, page or site, scoped up front', 'Designed in Figma, built in code', 'Figma files and code are yours'],
     feats: ['One flow, page or site, scoped up front', 'Designed in Figma', 'Built in front-end code if you need it', 'Figma files and code are yours', 'You work with me directly'] },
-  { key: 'sub', mat: 'is-gold', name: 'Subscription', sub: 'Design and code, every month', unit: '/ month', tag: 'Monthly', cta: 'Start a subscription', pass: 'Design pass',
+  { key: 'sub', mat: 'is-gold', name: 'Subscription', sub: 'Design and code, every month', unit: '/ month', tag: 'Monthly', cta: 'Start a subscription', pass: 'Design pass', top: ['Unlimited requests in your queue', 'Design and front-end code', 'Pause or stop any month'],
     feats: ['Unlimited requests in your queue', 'One or two active requests at a time', 'Design and front-end code', 'A design system kept up to date', 'AI skills set up for your team', 'Pause or stop any month'] },
 ]
 
@@ -158,6 +158,9 @@ export function PricingStudio() {
                 </span>
               </button>
             </div>
+            <ul className="pp-pts">
+              {p.top.map(f => <li key={f}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" /><path d="M6 10.4l2.7 2.7L14.2 7.4" /></svg>{f}</li>)}
+            </ul>
             <a className={`pp-cta${i ? ' is-primary' : ''}`} href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>
           </article>
         ))}
