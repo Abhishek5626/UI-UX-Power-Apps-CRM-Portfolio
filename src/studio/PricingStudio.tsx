@@ -26,38 +26,71 @@ const ICON = [
   <path key="b" d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />,
 ]
 
+const LOOKS = [['pass', 'Club pass'], ['glass', 'Glass'], ['shell', 'Shell']] // card designs, for picking
+const Motes = () => <>{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--x': `${(k * 37 + 11) % 100}%`, '--d': `${-(k * 0.83) % 9}s`, '--t': `${7 + (k % 5) * 1.3}s`, '--s': `${2 + (k % 3)}px` } as CSSProperties} />)}</>
+const Price = ({ p }: { p: Plan }) => <p className="pr-price"><span className="st-ph" title="Placeholder price">{p.unit === 'salary' ? 'Let’s talk' : '$0,000'}</span>{p.unit !== 'salary' && <small>{p.unit}</small>}</p>
+
 export function PricingStudio() {
   const [mode, setMode] = useState(0)
-  const m = MODES[mode]
-  // the live card: its light follows the pointer
+  const [look, setLook] = useState('pass')
+  const [plan, setPlan] = useState(0) // Club pass: which of the mode's two plans is shown
+  const m = MODES[mode], P = m.plans[plan]
+  // the live surfaces: their light follows the pointer
   const glow = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`) }
+  // Club pass: the card leans towards the pointer
+  const tilt = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(), c = e.currentTarget.style; c.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 16}deg`); c.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 12}deg`) }
+  const flat = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg') }
   return (
-    <section className="sv pr" aria-labelledby="pr-h">
+    <section className="sv pr" data-look={look} aria-labelledby="pr-h">
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">One Man Design Agency</span></p>
         <h2 className="sv-h2" id="pr-h">Pricing</h2>
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
       </div>
+      <div className="sv-pick"><div className="sv-looks" role="group" aria-label="Card design (for picking)"><span>Cards</span>{LOOKS.map(([k, n]) => <button key={k} type="button" aria-pressed={look === k} onClick={() => setLook(k)}>{n}</button>)}</div></div>
       <div className="pr-seg" role="tablist" aria-label="How you would work with me" style={{ '--i': mode, '--n': MODES.length } as CSSProperties}>
         <i className="pr-thumb" aria-hidden="true" />
-        {MODES.map((x, i) => <button key={x.key} type="button" role="tab" aria-selected={mode === i} onClick={() => setMode(i)}>{x.label}</button>)}
+        {MODES.map((x, i) => <button key={x.key} type="button" role="tab" aria-selected={mode === i} onClick={() => { setMode(i); setPlan(0) }}>{x.label}</button>)}
       </div>
       <p className="pr-note" key={m.key}>{m.note}</p>
-      <div className="pr-cards">
-        {m.plans.map((p, i) => (
-          <article key={i} className={`pr-card${i ? ' is-pro' : ''}`} onPointerMove={i ? glow : undefined}>
-            {i === 1 && <div className="pr-live" aria-hidden="true"><b /><b /><b />{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--x': `${(k * 37 + 11) % 100}%`, '--d': `${-(k * 0.83) % 9}s`, '--t': `${7 + (k % 5) * 1.3}s`, '--s': `${2 + (k % 3)}px` } as CSSProperties} />)}</div>}
-            <h3 className="pr-name">{p.name}</h3>
-            <div className="pr-panel" key={m.key}>
-              <span className="pr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[i]}</svg></span>
-              <p className="pr-line">{p.line}</p>
-              <p className="pr-price"><span className="st-ph" title="Placeholder price">{p.unit === 'salary' ? 'Let’s talk' : '$0,000'}</span>{p.unit !== 'salary' && <small>{p.unit}</small>}</p>
-              <a className="pr-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>
-              <ul className="pr-feats">{p.feats.map(f => <li key={f}><Tick />{f}</li>)}</ul>
+      {look === 'pass' ? (
+        <div className="pr-pass">
+          <div className="pr-pass-l" onPointerMove={tilt} onPointerLeave={flat}>
+            <div className="pr-club" onPointerMove={glow}>
+              <div className="pr-live" aria-hidden="true"><b /><b /><b /><Motes /></div>
+              <p className="pr-club-top"><span><Sparkle /></span>One Man Design Agency</p>
+              <p className="pr-club-name" key={m.key}>{m.label}<br />pass</p>
+              <p className="pr-club-foot"><span>Abhishek Kashid</span><span>{P.name}</span></p>
             </div>
-          </article>
-        ))}
-      </div>
+            <p className="pr-pass-cap">One designer, one pass.<br /><span>No contracts to sign.</span></p>
+          </div>
+          <div className="pr-pass-r">
+            <div className="pr-in" role="tablist" aria-label="Plan" style={{ '--i': plan, '--n': 2 } as CSSProperties}><i className="pr-thumb" aria-hidden="true" />{m.plans.map((x, i) => <button key={x.name} type="button" role="tab" aria-selected={plan === i} onClick={() => setPlan(i)}>{x.name}</button>)}</div>
+            <div className="pr-body" key={m.key + plan}>
+              <Price p={P} />
+              <p className="pr-line">{P.line}</p>
+              <ul className="pr-feats">{P.feats.map(f => <li key={f}><Tick />{f}</li>)}</ul>
+              <a className="pr-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{P.cta}</a>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="pr-cards">
+          {m.plans.map((p, i) => (
+            <article key={i} className={`pr-card${i ? ' is-pro' : ''}`} onPointerMove={i ? glow : undefined}>
+              {i === 1 && <div className="pr-live" aria-hidden="true"><b /><b /><b /><Motes /></div>}
+              <h3 className="pr-name">{p.name}</h3>
+              <div className="pr-panel" key={m.key}>
+                <span className="pr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[i]}</svg></span>
+                <p className="pr-line">{p.line}</p>
+                <Price p={p} />
+                <a className="pr-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>
+                <ul className="pr-feats">{p.feats.map(f => <li key={f}><Tick />{f}</li>)}</ul>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
