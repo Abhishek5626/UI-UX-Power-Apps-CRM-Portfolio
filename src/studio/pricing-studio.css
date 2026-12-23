@@ -44,3 +44,47 @@
   .pr-buy { flex-direction: column; align-items: stretch; } .pr-who { flex: none; } .pr-cta { align-self: flex-start; }
   .pr .pr-feats { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 14px 16px; }
 }
+
+/* 23 Dec: tighter type, the feature list behind View more, and a 3D pass in each card's corner (cardboard for plan 1, gold for plan 2). */
+.pr-panel { min-height: 300px; overflow: hidden; }
+.pr-name { font-size: 15px; line-height: 20px; letter-spacing: -.01em; }
+.pr .pr-head { margin: 20px 0 24px; font-size: 32px; line-height: 38px; letter-spacing: -.04em; text-wrap: balance; }
+.pr .pr-price { margin-bottom: 16px; font-size: 40px; line-height: 44px; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.pr-price sup { margin-top: 6px; font-size: 18px; color: var(--mute); } .pr-price small { font-weight: 400; color: var(--mute); }
+.pr-cta { height: 46px; padding: 0 22px; border-radius: 12px; font-size: 15px; }
+.pr-wiza { text-decoration: none; }
+.pr .pr-feats { padding: 20px 20px 4px; gap: 12px 20px; }
+.pr-feats[data-open='false'] li:nth-child(n + 3) { display: none; }
+.pr-feats li { animation: pr-in .35s both; }
+.pr-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: 6px 10px 6px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: 500 13px/18px 'Inter Figma', Inter, sans-serif; color: var(--ink); cursor: pointer; opacity: .75; transition: opacity .2s, background .2s; }
+.pr-more:hover { opacity: 1; background: var(--line); } .pr-more:focus-visible { outline: 2px solid #7a60e6; outline-offset: 2px; }
+.pr-more svg { width: 14px; height: 14px; transition: rotate .3s; } .pr-more[aria-expanded='true'] svg { rotate: 180deg; }
+
+.pr-pass { flex: none; width: 176px; height: 112px; margin: 0 6px 10px 0; padding: 13px 14px 12px; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;
+  font-size: 9px; line-height: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  transform: perspective(700px) rotateX(var(--rx, 16deg)) rotateY(var(--ry, -16deg)) rotate(-7deg); transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
+.pr-pass > span { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pr-pass-name { font-size: 17px; line-height: 20px; letter-spacing: -.02em; text-transform: none; }
+/* cardboard: flat kraft, fibres, a punched hole, a stamped dashed rule; the edge shows the board's thickness */
+.pr-pass.is-kraft { color: rgba(74, 52, 26, .85);
+  background: repeating-linear-gradient(8deg, rgba(110, 80, 40, .07) 0 1px, transparent 1px 4px), repeating-linear-gradient(96deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 6px), linear-gradient(135deg, #dcc7a3, #c7ab82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 1px 1px 0 #b3956a, 2px 2px 0 #a88a60, 3px 3px 0 #9c7f57, 4px 4px 0 #b3956a, 14px 22px 26px -12px rgba(70, 50, 20, .45); }
+.pr-pass.is-kraft .pr-pass-top i { width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: inset 1px 2px 2px rgba(70, 50, 20, .5); }
+.pr-pass.is-kraft .pr-pass-foot { padding-top: 8px; border-top: 1px dashed rgba(74, 52, 26, .4); }
+/* gold: brushed metal with a sheen that follows the pointer, engraved type, a deeper edge and a warm glow */
+.pr-pass.is-gold { color: rgba(78, 54, 8, .9); text-shadow: 0 1px 0 rgba(255, 244, 200, .6);
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .0) 0 1px, rgba(110, 78, 14, .06) 1px 2px), linear-gradient(112deg, #a47c22 0%, #f3dc92 calc(var(--sx, 48%) - 26%), #fff6cf var(--sx, 48%), #d2a94a calc(var(--sx, 48%) + 22%), #8f6a18 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 246, 207, .7), inset 0 0 0 2px rgba(120, 86, 16, .3), 1px 1px 0 #9a7420, 2px 2px 0 #86631a, 3px 3px 0 #735414, 4px 4px 0 #86631a, 0 0 40px rgba(240, 200, 90, .22), 16px 26px 30px -12px rgba(0, 0, 0, .7); }
+.pr-pass.is-gold svg { width: 14px; height: 14px; } .pr-pass.is-gold .pr-pass-foot { padding-top: 8px; border-top: 1px solid rgba(110, 78, 14, .35); box-shadow: inset 0 1px 0 rgba(255, 246, 207, .6); }
+@media (prefers-reduced-motion: reduce) { .pr-pass { transition: none; } .pr-feats li { animation: none; } }
+@media (max-width: 767px) {
+  .pr-cards { gap: 12px; } .pr-panel { min-height: 0; }
+  .pr .pr-head { margin: 14px 0 18px; font-size: 24px; line-height: 29px; }
+  .pr .pr-price { margin-bottom: 12px; font-size: 32px; line-height: 36px; }
+  .pr-buy { flex-direction: row; align-items: flex-end; gap: 8px; } .pr-cta { height: 42px; padding: 0 16px; font-size: 14px; }
+  .pr-wiza { zoom: .82; } .pr-buy > div:first-child { min-width: 0; }
+  .pr-pass { width: 116px; height: 74px; margin: 0 8px 8px 0; padding: 9px 10px 8px; border-radius: 9px; font-size: 6.5px; line-height: 9px; } .pr-pass-name { font-size: 12px; line-height: 14px; }
+  .pr-pass.is-kraft .pr-pass-top i { width: 9px; height: 9px; } .pr-pass .pr-pass-foot { padding-top: 5px; }
+  .pr .pr-feats { padding: 14px 14px 0; gap: 10px; } .pr-feats[data-open='false'] { display: none; }
+  .pr-more { margin: 4px 6px 2px; }
+}

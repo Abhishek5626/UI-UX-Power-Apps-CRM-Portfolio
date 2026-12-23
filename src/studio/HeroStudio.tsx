@@ -78,7 +78,7 @@ const STACK: { name: string; cls: string; face: ReactNode; ghost: ReactNode }[] 
 
 type Rect4 = { x: number; y: number; w: number; h: number }
 // Wiza's floating particles: about 9 dots a layer (two layers), 1–2px, white at 10–70%, drifting and fading.
-function Particles() {
+export function Particles() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current!, g = c.getContext('2d')!

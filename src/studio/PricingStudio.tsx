@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { LINKEDIN } from '../components/mascot/mascotLines.ts'
-import { Sparkle } from './HeroStudio.tsx'
+import { Particles, Sparkle } from './HeroStudio.tsx'
 import './pricing-studio.css'
 
 // Draft copy. Prices are placeholders (tinted on the page) until Abhishek sets them.
@@ -20,13 +20,15 @@ const MODES: { key: string; label: string; note: string; plans: [Plan, Plan] }[]
     { name: 'Full-time role', head: ['A product designer', 'on your team.'], pill: 'Open to roles', line: 'Join your team as a product designer', unit: 'salary', cta: 'Talk about a role', feats: ['UI/UX and product design', 'AI experience design', 'Front-end code for what I design', 'Design systems and team set-up', 'Ex-KPMG, now independent', 'Remote, or relocation by agreement'] },
   ] },
 ]
-const ME = '/landing/about-me-portrait.webp'
 
 /* The cards follow the user's reference (23 Dec): a tinted shell, an inner panel with the plan's name, a status pill, a two-line headline,
    the price, the button and a small person card; the features sit below the panel in two columns. The second card is the dark one.
    The person card is not a testimonial (there are none to quote yet): it says who you work with. */
 export function PricingStudio() {
   const [mode, setMode] = useState(0)
+  const [open, setOpen] = useState([false, false])
+  // the pass leans toward the pointer anywhere over its card
+  const lean = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, c = e.currentTarget.style; c.setProperty('--ry', `${-22 + x * 20}deg`); c.setProperty('--rx', `${20 - y * 14}deg`); c.setProperty('--sx', `${20 + x * 60}%`) }
   const m = MODES[mode]
   return (
     <section className="sv pr" aria-labelledby="pr-h">
@@ -41,19 +43,25 @@ export function PricingStudio() {
       </div>
       <div className="pr-cards">
         {m.plans.map((p, i) => (
-          <article key={m.key + i} className={`pr-card${i ? ' is-dark' : ''}`}>
+          <article key={m.key + i} className={`pr-card${i ? ' is-dark' : ''}`} onPointerMove={lean} onPointerLeave={e => e.currentTarget.removeAttribute('style')}>
             <div className="pr-panel">
               <p className="pr-row"><span className="pr-name">{p.name}</span><span className="pr-pill">{p.pill}</span></p>
               <h3 className="pr-head">{p.head[0]}<br /><span>{p.head[1]}</span></h3>
               <div className="pr-buy">
                 <div>
                   <p className="pr-price">{p.unit === 'salary' ? 'Let’s talk' : <><sup>$</sup>0,000<small>{p.unit === '/ month' ? '/mo' : p.unit}</small></>}</p>
-                  <a className="pr-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></a>
+                  {i ? <a className="hs-wiza pr-wiza" href={LINKEDIN} target="_blank" rel="noreferrer"><i className="hs-wiza-ring" /><i className="hs-wiza-cover" /><i className="hs-wiza-glow" /><span className="hs-wiza-fx"><Particles /></span><span className="hs-wiza-label">{p.cta}</span></a>
+                    : <a className="pr-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>}
                 </div>
-                <div className="pr-who"><p><img src={ME} alt="" loading="lazy" />Abhishek Kashid</p><p>You work with me directly.</p></div>
+                <div className={`pr-pass ${i ? 'is-gold' : 'is-kraft'}`} aria-hidden="true">
+                  <span className="pr-pass-top"><span>Design pass</span>{i ? <Sparkle /> : <i />}</span>
+                  <span className="pr-pass-name">{p.name}</span>
+                  <span className="pr-pass-foot"><span>{m.label}</span><span>Abhishek Kashid</span></span>
+                </div>
               </div>
             </div>
-            <ul className="pr-feats">{p.feats.map(f => <li key={f}>{f}</li>)}</ul>
+            <ul className="pr-feats" id={`pr-f${i}`} data-open={open[i]}>{p.feats.map(f => <li key={f}>{f}</li>)}</ul>
+            <button type="button" className="pr-more" aria-expanded={open[i]} aria-controls={`pr-f${i}`} onClick={() => setOpen(o => o.map((v, k) => k === i ? !v : v))}>{open[i] ? 'View less' : 'View more'}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
           </article>
         ))}
       </div>
