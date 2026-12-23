@@ -65,7 +65,7 @@
 
 /* PLAN 1, after the paper pin: plain white ticket. Rounded top, a notch each side with a dashed line between, wide scallops along the bottom,
    mark and title centred, grey label over dark value, a grey inset row, a black barcode. The shape is a mask, so depth is a drop-shadow on the parent. */
-.is-paper .pr-pass, .is-paper .pr-big { color: #16161a; background: #fff url('/studio/tickets/paper-small-3.webp') 0 0 / 100% 100%;
+.is-paper .pr-pass, .is-paper .pr-big { color: #16161a; background: #fff url('/studio/tickets/paper-small-4.webp') 0 0 / 100% 100%;
   -webkit-mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000), radial-gradient(circle var(--sr) at 50% 100%, #0000 97%, #000) 0 0 / calc(100% / var(--sn)) 100%;
   -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000), radial-gradient(circle var(--sr) at 50% 100%, #0000 97%, #000) 0 0 / calc(100% / var(--sn)) 100%; mask-composite: intersect; }
 .is-paper .pr-pass { --n: 100px; --nr: 7px; --sr: 10px; --sn: 6; padding: 14px 14px 22px; border-radius: 12px 12px 0 0; }
@@ -132,7 +132,7 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .is-paper ~ .pr-go { color: #fff; background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #3b2596, 0 14px 22px -10px rgba(60, 40, 150, .8); }
 .pr-go:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; } .pr-dlg.is-out .pr-go { animation: pr-fade .2s reverse both; }
 /* opened paper ticket */
-.is-paper .pr-big { height: 530px; background-image: url('/studio/tickets/paper-big-3.webp'); --n: 152px; --nr: 12px; --sr: 20px; --sn: 7; padding: 0 22px 36px; border-radius: 20px 20px 0 0; }
+.is-paper .pr-big { height: 530px; background-image: url('/studio/tickets/paper-big-4.webp'); --n: 152px; --nr: 12px; --sr: 20px; --sn: 7; padding: 0 22px 36px; border-radius: 20px 20px 0 0; }
 .is-paper .pr-big-head { height: 152px; padding-top: 24px; } .is-paper .pr-big-top { display: none; }
 .is-paper .pr-big-name { margin-top: 12px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; } .is-paper .pr-big-line { margin-top: 2px; font-size: 13px; line-height: 18px; color: #8b8b95; }
 .is-paper .pr-big-list { gap: 10px; margin-top: 22px; }
@@ -177,8 +177,8 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
   -webkit-mask: url('/studio/pricing/gold-small-3.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/gold-small-3.webp') 0 0 / 100% 100%; border-radius: 0; padding: 20px 30px 22px; }
 .is-gold .pr-big { background-image: linear-gradient(105deg, #0000 43%, rgba(255, 248, 220, .24) 47%, #0000 51%), url('/studio/pricing/gold-big-3.webp');
   -webkit-mask: url('/studio/pricing/gold-big-3.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/gold-big-3.webp') 0 0 / 100% 100%; border-radius: 0; padding: 34px 44px 32px; }
-.is-paper .pr-pass { background: url('/studio/pricing/paper-small-3.webp') 0 0 / 100% 100%; -webkit-mask: url('/studio/pricing/paper-small-3.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/paper-small-3.webp') 0 0 / 100% 100%; border-radius: 0; padding: 22px 22px 24px; }
-.is-paper .pr-big { background: url('/studio/pricing/paper-big-3.webp') 0 0 / 100% 100%; -webkit-mask: url('/studio/pricing/paper-big-3.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/paper-big-3.webp') 0 0 / 100% 100%; border-radius: 0; padding: 12px 34px 44px; }
+.is-paper .pr-pass { background: url('/studio/pricing/paper-small-4.webp') 0 0 / 100% 100%; -webkit-mask: url('/studio/pricing/paper-small-4.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/paper-small-4.webp') 0 0 / 100% 100%; border-radius: 0; padding: 22px 22px 24px; }
+.is-paper .pr-big { background: url('/studio/pricing/paper-big-4.webp') 0 0 / 100% 100%; -webkit-mask: url('/studio/pricing/paper-big-4.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/paper-big-4.webp') 0 0 / 100% 100%; border-radius: 0; padding: 12px 34px 44px; }
 .st-frame .pp-card .pp-panel { background: url('/studio/pricing/plate-paper.webp') 50% / cover; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(22, 22, 21, .05), inset 0 -10px 18px -12px rgba(60, 50, 120, .18); }
 .st-frame .pp-card.is-gold .pp-panel { background-image: url('/studio/pricing/plate-gold.webp'); box-shadow: inset 0 1px 0 #fffaf0, inset 0 0 0 1px rgba(190, 140, 30, .22), inset 0 -10px 18px -12px rgba(150, 100, 10, .3); }
 .st-frame .pp-panel::before { display: none; }
