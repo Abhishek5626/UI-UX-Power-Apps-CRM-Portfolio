@@ -63,22 +63,19 @@
 /* The pass sits tucked in a pocket in the panel's bottom-right corner, leaning out diagonally and cut by the corner (as on Mimi's Poha).
    Tap it and it flies out to the middle of the screen, full size, over a blurred page. Cardboard for plan 1, gold for plan 2. */
 .pr-panel { position: relative; }
-.pr-tuck { position: absolute; right: 2px; bottom: -46px; width: 156px; height: 206px; padding: 0; border: 0; background: none; cursor: pointer; rotate: -13deg; transform-origin: 100% 100%; -webkit-tap-highlight-color: transparent; }
+.pr-tuck { position: absolute; right: 4px; bottom: -84px; width: 156px; height: 206px; padding: 0; border: 0; background: none; cursor: pointer; rotate: -13deg; transform-origin: 100% 100%; -webkit-tap-highlight-color: transparent; }
 .pr-tuck:focus-visible { outline: none; } .pr-tuck:focus-visible .pr-pass { outline: 2px solid #7a60e6; outline-offset: 3px; }
 .pr-pass { position: absolute; left: 13px; top: 0; width: 130px; height: 180px; padding: 14px 13px; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; text-align: left;
   font: 500 9px/12px 'Inter Figma', Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; transition: translate .5s cubic-bezier(.3, 1.4, .5, 1); }
 .pr-tuck:hover .pr-pass { translate: 0 -18px; } .pr-tuck:active .pr-pass { translate: 0 -10px; }
 .pr-pass-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
 .pr-pass-name { font-size: 19px; line-height: 22px; letter-spacing: -.03em; text-transform: none; } .pr-pass-sub { opacity: .7; }
-.pr-pocket { position: absolute; left: 0; right: 0; bottom: 0; height: 118px; filter: drop-shadow(0 -5px 6px rgba(20, 16, 50, .28)); }
-.pr-pocket::before { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 50% 34%, 100% 0, 100% 100%, 0 100%); background: linear-gradient(175deg, #7862e0, #4a31b3 60%); }
-.pr-pocket::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 50% 34%, 100% 0, 100% 3%, 50% 37%, 0 3%); background: rgba(255, 255, 255, .35); }
-.is-gold .pr-pocket::before { background: linear-gradient(175deg, #48484d, #19191b 60%); } .is-gold .pr-pocket::after { background: linear-gradient(90deg, #a47c22, #f3dc92, #a47c22); }
 /* materials, shared by the small pass and the opened one */
-.is-kraft :is(.pr-pass), .pr-big.is-kraft { color: rgba(74, 52, 26, .88);
-  background: repeating-linear-gradient(8deg, rgba(110, 80, 40, .07) 0 1px, transparent 1px 4px), repeating-linear-gradient(96deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 6px), linear-gradient(135deg, #dfcaa6, #c7ab82);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 1px 1px 0 #b3956a, 2px 2px 0 #a88a60, 3px 3px 0 #9c7f57, 4px 4px 0 #b3956a, 12px 22px 30px -12px rgba(70, 50, 20, .5); }
-.is-kraft .pr-pass-top i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: rgba(60, 42, 18, .55); box-shadow: inset 1px 2px 2px rgba(40, 26, 8, .6), 0 1px 0 rgba(255, 255, 255, .4); }
+/* plan 1: plain paper stock, cool off-white, ink in the brand's deep violet */
+.is-kraft :is(.pr-pass), .pr-big.is-kraft { color: #2f2470;
+  background: repeating-linear-gradient(8deg, rgba(60, 50, 110, .03) 0 1px, transparent 1px 4px), linear-gradient(135deg, #fbfbfd, #e9e8f1);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(47, 36, 112, .08), 1px 1px 0 #d6d5e0, 2px 2px 0 #cbcad6, 3px 3px 0 #c0bfcc, 4px 4px 0 #d0cfda, 12px 22px 30px -12px rgba(30, 24, 70, .35); }
+.is-kraft .pr-pass-top i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #c9c8d6; box-shadow: inset 1px 2px 2px rgba(30, 24, 70, .35), 0 1px 0 #fff; }
 .is-gold :is(.pr-pass), .pr-big.is-gold { color: rgba(74, 50, 6, .92); text-shadow: 0 1px 0 rgba(255, 244, 200, .6);
   background: repeating-linear-gradient(90deg, transparent 0 1px, rgba(110, 78, 14, .06) 1px 2px), linear-gradient(112deg, #a47c22 0%, #f3dc92 calc(var(--sx, 46%) - 28%), #fff6cf var(--sx, 46%), #d2a94a calc(var(--sx, 46%) + 24%), #8f6a18 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 246, 207, .7), inset 0 0 0 2px rgba(120, 86, 16, .3), 1px 1px 0 #9a7420, 2px 2px 0 #86631a, 3px 3px 0 #735414, 4px 4px 0 #86631a, 0 0 50px rgba(240, 200, 90, .25), 14px 26px 34px -12px rgba(0, 0, 0, .7); }

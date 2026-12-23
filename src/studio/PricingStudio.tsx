@@ -68,7 +68,6 @@ export function PricingStudio() {
                   <span className="pr-pass-name">{p.name}</span>
                   <span className="pr-pass-sub">{m.label}</span>
                 </span>
-                <span className="pr-pocket" />
               </button>
             </div>
             <ul className="pr-feats" id={`pr-f${i}`} data-open={open[i]}>{p.feats.map(f => <li key={f}>{f}</li>)}</ul>
