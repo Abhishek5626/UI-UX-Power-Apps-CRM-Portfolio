@@ -92,3 +92,47 @@
   .pr[data-look='glass'] .pr-cards { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 8px 0; } .pr[data-look='glass'] .pr-card.is-pro { margin: 0; } .pr[data-look='glass'] .is-pro .pr-panel { padding: 10px 28px 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .pr-club { transition: none; } .pr-body, .pr-club-name { animation: none; } }
+
+/* ── Concepts that share the Club pass panel: a thing to play with on the left, the plan on the right ── */
+.pr-pass-l { min-height: 430px; box-sizing: border-box; }
+/* Cartridge */
+.pr-deck { position: relative; width: min(100%, 300px); padding: 14px 14px 16px; border-radius: 24px; background: linear-gradient(#2b2c31, #17181b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 30px 40px -24px rgba(20, 16, 50, .6); box-sizing: border-box; }
+.pr-screen { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; height: 118px; border-radius: 14px; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), inset 0 2px 10px rgba(0, 0, 0, .4); }
+.pr-screen .pr-live b { filter: blur(26px); } .pr-screen .pr-live::after { display: none; }
+.pr-screen > span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.02em; text-shadow: 0 2px 12px rgba(40, 20, 120, .4); animation: pr-in .45s both; }
+.pr-screen small { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: .02em; opacity: .85; } .pr-screen em { font-style: normal; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0; opacity: .92; }
+.pr-slot { height: 10px; margin: 14px 18px 0; border-radius: 5px; background: #050506; box-shadow: inset 0 2px 3px #000, 0 1px 0 rgba(255, 255, 255, .12); }
+.pr-carts { display: flex; justify-content: center; gap: 12px; height: 92px; margin-top: -4px; }
+.pr-cartr { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; width: 118px; height: 78px; padding: 0 10px 9px; border: 0; border-radius: 4px 4px 12px 12px; cursor: pointer; text-align: left; font: 500 12px/15px 'Inter Figma', Inter, sans-serif; color: #2b2b2a;
+  background: linear-gradient(#e9e9e4, #cfcfc9); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0, 0, 0, .12), 0 10px 14px -8px rgba(0, 0, 0, .6); translate: 0 26px; opacity: .75; transition: translate .55s cubic-bezier(.3, 1.4, .5, 1), opacity .3s; }
+.pr-cartr i { position: absolute; left: 10px; right: 10px; top: 8px; height: 24px; border-radius: 4px; background: #6b4de3; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); } .pr-cartr:nth-child(2) i { background: #e5596f; }
+.pr-cartr em { font-style: normal; font-weight: 400; font-size: 10px; line-height: 12px; color: #6b6b6a; }
+.pr-cartr:hover { opacity: 1; translate: 0 20px; } .pr-cartr[aria-pressed='true'] { translate: 0 0; opacity: 1; } .pr-cartr:focus-visible { outline: 2px solid #a48fff; outline-offset: 3px; }
+/* Live queue */
+.pr-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 330px; }
+.pr-board > div { display: flex; flex-direction: column; gap: 6px; min-height: 172px; padding: 10px 8px; border-radius: 14px; background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px rgba(20, 16, 50, .06); }
+.pr-board .is-on { background: #fff; box-shadow: inset 0 0 0 1px rgba(82, 54, 196, .25), 0 14px 22px -14px rgba(82, 54, 196, .5); }
+.pr .pr-board p { margin: 0 0 2px; font-size: 11px; line-height: 14px; font-weight: 500; color: #8a8a93; } .pr .pr-board .is-on p { color: #5236c4; }
+.pr-ask { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 4px 7px; border-radius: 8px; background: #f3f3f6; font-size: 11px; line-height: 14px; color: #2b2b2a; box-sizing: border-box; animation: pr-slide .5s cubic-bezier(.2, .8, .2, 1) both; }
+.is-on .pr-ask { background: #efeafd; color: #2f2470; font-weight: 500; } .is-on .pr-ask i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #d9d0f8; border-top-color: #5236c4; box-sizing: border-box; animation: sf-turn .9s linear infinite; }
+.is-done .pr-ask { background: none; color: #6b6b74; padding-left: 2px; } .is-done .pr-tick { width: 13px; height: 13px; margin: 0; fill: #1fa35c; stroke: #fff; }
+@keyframes pr-slide { from { opacity: 0; translate: -14px 0; } }
+/* Receipt */
+.pr-pass-l.is-receipt { justify-content: flex-start; gap: 0; padding-top: 34px; }
+.pr-printer { position: relative; z-index: 1; width: min(100%, 290px); height: 26px; border-radius: 13px; background: linear-gradient(#2b2c31, #17181b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 14px -8px rgba(20, 16, 50, .5); }
+.pr-printer i { position: absolute; left: 16px; right: 16px; top: 11px; height: 5px; border-radius: 3px; background: #050506; }
+.pr-paper { width: min(88%, 250px); margin-top: -12px; padding: 26px 18px 26px; box-sizing: border-box; background: #fff; color: #2b2b2a; box-shadow: 0 22px 30px -20px rgba(20, 16, 50, .45);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px));
+  animation: pr-print .9s cubic-bezier(.2, .8, .2, 1) both; }
+.pr .pr-paper p { margin: 0; } .pr .pr-paper-h { display: flex; flex-direction: column; gap: 2px; padding-bottom: 12px; border-bottom: 1px dashed #cfcfd6; font-size: 13px; line-height: 18px; font-weight: 500; text-align: center; } .pr-paper-h span { font-weight: 400; font-size: 11px; line-height: 14px; color: #8a8a93; }
+.pr-paper ul { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; padding: 0; list-style: none; font-size: 11px; line-height: 15px; } .pr-paper li { display: flex; justify-content: space-between; gap: 10px; } .pr-paper li b { flex: none; font-weight: 400; color: #8a8a93; }
+.pr .pr-paper-t { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px dashed #cfcfd6; font-size: 12px; line-height: 16px; } .pr-paper-t b { font-size: 22px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; color: #b45309; }
+.pr .pr-paper-f { margin-top: 10px; font-size: 10px; line-height: 14px; text-align: center; color: #8a8a93; }
+@keyframes pr-print { from { translate: 0 -70%; clip-path: inset(70% 0 0 0); } to { translate: 0 0; } }
+/* the receipt is a picture: the real list stays for screen readers */
+[data-look='receipt'] .pr-body .pr-feats { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; } [data-look='receipt'] .pr-body .pr-line { flex: 1; }
+@media (max-width: 767px) { .pr-pass-l { min-height: 0; } .pr-board { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .pr-ask, .pr-paper, .pr-screen > span { animation: none; } .pr-cartr { transition: none; } .is-on .pr-ask i { animation: none; } }
+
+/* the chosen cartridge is pushed up into the slot: its top edge goes behind the slot's lip */
+.pr-slot { position: relative; z-index: 2; height: 12px; } .pr-carts { margin-top: -8px; } .pr-cartr[aria-pressed='true'] { translate: 0 -4px; }
