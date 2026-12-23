@@ -341,7 +341,15 @@ export default function EntryGate({ onReveal, onHatch, onDone, gone = false }: P
       </div>
       {/* Bottom centre on Skip's line, as adamperlis.com does it (user, 23 Dec): Glint's voice on or off, remembered. */}
       <div className="entry-sound" role="group" aria-label="Sound" hidden={quiet}>
-        <span className="entry-sound-label" aria-hidden="true">🔈 Sound</span>
+        <span className="entry-sound-label" aria-hidden="true">
+          {/* Line speaker, no emoji (user, 24 Dec): the waves fade out when sound is off. */}
+          <svg className="entry-sound-icon" data-on={sound} viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2.5 6.2h2.2L8 3.5v9L4.7 9.8H2.5z" />
+            <path className="entry-sound-wave" d="M10.6 6a2.8 2.8 0 0 1 0 4" />
+            <path className="entry-sound-wave" d="M12.6 4.2a5.4 5.4 0 0 1 0 7.6" />
+          </svg>
+          Sound
+        </span>
         <button type="button" aria-pressed={sound} onClick={() => pickSound(true)}>
           On
         </button>

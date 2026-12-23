@@ -161,7 +161,10 @@
   white-space: nowrap;
 }
 .entry-sound[hidden] { display: none; }
-.entry-sound-label { padding: 0 8px 0 10px; color: #8a8a85; }
+.entry-sound-label { padding: 0 8px 0 10px; color: #8a8a85; display: inline-flex; align-items: center; gap: 6px; }
+.entry-sound-icon { flex: none; }
+.entry-sound-wave { transition: opacity 200ms ease; }
+.entry-sound-icon[data-on='false'] .entry-sound-wave { opacity: 0; }
 .entry-sound button {
   min-height: 28px;
   padding: 4px 14px;
