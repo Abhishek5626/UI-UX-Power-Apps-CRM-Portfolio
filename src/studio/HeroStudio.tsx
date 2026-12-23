@@ -47,7 +47,7 @@ const EASE = {
 type Box = { x: number; y: number; w: number; h: number; r: number; s: number; rot: number }
 type Track = { keys: (keyof Box)[]; to: Partial<Box>; t0: number; dur: number; ease: (t: number) => number; from?: Partial<Box> }
 
-const Sparkle = () => (
+export const Sparkle = () => (
   <svg viewBox="3 3.5 18.5 17" width="13" height="12" aria-hidden="true">
     <defs><linearGradient id="hs-spark" x1="3" y1="20" x2="21.5" y2="20.0025" gradientUnits="userSpaceOnUse"><stop stopColor="#E59CFF" /><stop offset=".5" stopColor="#BA9CFF" /><stop offset="1" stopColor="#9CB2FF" /></linearGradient></defs>
     <g fill="url(#hs-spark)">
@@ -57,7 +57,7 @@ const Sparkle = () => (
     </g>
   </svg>
 )
-const FigmaMark = ({ mono = false }: { mono?: boolean }) => (
+export const FigmaMark = ({ mono = false }: { mono?: boolean }) => (
   <svg viewBox="0 0 38 57" aria-hidden="true" className={mono ? 'is-mono' : undefined}>
     <path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" />
     <path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" />
@@ -185,36 +185,56 @@ export function HeroStudio() {
       return { x: k * Math.cos(a), y: k * Math.sin(a), rot: 360 * w.spin * (1 - e) * (p < 1 ? 1 : 0) }
     }
     const shuffled = () => { const a = [0, 1, 2, 3]; for (let n = 3; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [a[n], a[j]] = [a[j], a[n]] } return [...a, 4] } // Glint always last: he speaks when he lands
-    // Glint's trip: with the stack docked, scrolling carries him from his pocket to the next [data-glint-stop]
-    // (an iframe stop gives its own .glint seat). trip = 0 in the pocket, 1 on the seat. More stops can be added later.
-    let trip = 0, tripRaf = 0, wasFlying = false, lastY = 0
-    const stopEl = () => document.querySelector<HTMLElement>('[data-glint-stop]')
+    // Glint's trip: with the stack docked, scrolling carries him from his pocket to each [data-glint-stop] in page order
+    // (an iframe stop gives its own .glint seat). leg = the stop he last left (0 = the pocket), trip = 0…1 on the way to the next.
+    let leg = 0, trip = 0, tripRaf = 0, wasFlying = false, lastY = 0
+    const stopEls = () => [...document.querySelectorAll<HTMLElement>('[data-glint-stop]')]
+    const seat = (s: HTMLElement) => { // in client px
+      const r = s.getBoundingClientRect()
+      if (!(s instanceof HTMLIFrameElement)) return r.width ? { x: r.left, y: r.top, w: Math.min(r.width, r.height) } : null
+      const g = s.contentDocument?.querySelector('.glint')?.getBoundingClientRect()
+      return g?.width ? { x: r.left + g.left, y: r.top + g.top, w: g.width } : null
+    }
+    const away = () => leg > 0 || trip > 0
     const onTrip = (i: number, b: Box): Box => {
-      const s = i === 4 && trip > 0 ? stopEl() : null
-      if (!s) return b
-      const r = s.getBoundingClientRect(), o = el.getBoundingClientRect()
-      let x = r.left, y = r.top, w = Math.min(r.width, r.height)
-      if (s instanceof HTMLIFrameElement) { const g = s.contentDocument?.querySelector('.glint')?.getBoundingClientRect(); if (!g?.width) return b; x += g.left; y += g.top; w = g.width }
-      const e = trip * trip * (3 - 2 * trip), arc = Math.sin(Math.PI * e), L = (a: number, c: number) => a + (c - a) * e
+      if (i !== 4 || !away()) return b
+      const S = stopEls(), o = el.getBoundingClientRect()
+      const at = (k: number) => { if (k === 0) return { x: b.x, y: b.y, w: b.w }; const q = S[k - 1] && seat(S[k - 1]); return q ? { x: q.x - o.left, y: q.y - o.top, w: q.w } : null }
+      const A = at(leg), B = at(leg + 1)
+      if (!A) return b
+      if (!B) return { ...b, x: A.x, y: A.y, w: A.w, h: A.w }
       // Mid-flight he is smaller, as if further away, so he reads as flying past the page and not as a sticker on it.
-      const size = L(b.w, w) * (1 - 0.4 * arc), cx = L(b.x + b.w / 2, x - o.left + w / 2) - arc * 0.06 * el.clientWidth, cy = L(b.y + b.h / 2, y - o.top + w / 2)
+      const e = trip * trip * (3 - 2 * trip), arc = Math.sin(Math.PI * e), L = (a: number, c: number) => a + (c - a) * e
+      const size = L(A.w, B.w) * (1 - 0.4 * arc), cx = L(A.x + A.w / 2, B.x + B.w / 2) - arc * 0.06 * el.clientWidth, cy = L(A.y + A.w / 2, B.y + B.w / 2)
       return { ...b, x: cx - size / 2, y: cy - size / 2, w: size, h: size, rot: b.rot - 12 * arc }
     }
     const onScroll = () => {
-      const s = stopEl(), top = s ? s.getBoundingClientRect().top + scrollY : 0
-      trip = s && docked ? Math.min(1, Math.max(0, scrollY / Math.max(1, Math.min(top, document.documentElement.scrollHeight - innerHeight)))) : 0
-      el.classList.toggle('is-away', trip > 0.03)
+      const S = docked ? stopEls() : [], max = document.documentElement.scrollHeight - innerHeight
+      // He reaches a stop when its seat is at the middle of the screen, and stays put a little before and after it.
+      const at = [0, ...S.map(s => { const q = seat(s); return q ? Math.min(max, Math.max(0, q.y + scrollY + q.w / 2 - innerHeight / 2)) : Infinity })]
+      for (let k = 1; k < at.length; k++) at[k] = Math.max(at[k], at[k - 1] + 1)
+      leg = 0; trip = 0
+      for (let k = 0; k < at.length - 1; k++) {
+        const span = at[k + 1] - at[k], d = Math.min(innerHeight * 0.12, span / 4)
+        leg = k; trip = Number.isFinite(span) ? Math.min(1, Math.max(0, (scrollY - at[k] - d) / Math.max(1, span - 2 * d))) : 0
+        if (trip < 1) break
+      }
+      el.classList.toggle('is-away', leg > 0 || trip > 0.03)
       // In flight he looks where he is going (down on the way down, up on the way back), cheers as he sets off and hops when he lands.
       // shortcut: his head only looks at the pointer, so we hand it a pointer position; give Head a look(x, y) when the mascot files are next open.
       const flying = trip > 0.04 && trip < 0.96, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()
       if (flying || wasFlying) window.dispatchEvent(new PointerEvent('pointermove', { clientX: g.left + g.width / 2, clientY: g.top + g.height * 0.45 + (flying ? (down ? 1 : -1) * innerHeight : 0) }))
       if (flying && !wasFlying && down) head.current?.express('happy', 700)
-      if (!flying && wasFlying && trip >= 0.96) head.current?.hop()
+      if (!flying && wasFlying && trip >= 0.96) { head.current?.hop(); window.dispatchEvent(new CustomEvent('glint-at', { detail: S[leg] })) }
       wasFlying = flying; lastY = scrollY
       // While he is away his seat can move (the work section's intro and drag), so follow it every frame.
-      if (trip > 0 && !tripRaf) { const f = () => { paint(4); tripRaf = trip > 0 ? requestAnimationFrame(f) : 0 }; tripRaf = requestAnimationFrame(f) } else if (!trip) paint(4)
+      paint(4)
+      if (away() && !tripRaf) { const f = () => { paint(4); tripRaf = away() ? requestAnimationFrame(f) : 0 }; tripRaf = requestAnimationFrame(f) }
     }
     const onMsg = (e: MessageEvent) => { if (e.origin === location.origin && e.data === 'glint-speak' && trip > 0.9) { head.current?.setTalking(true); window.setTimeout(() => head.current?.setTalking(false), 1400) } }
+    // A section can have him type ('glint-key' per keystroke): his mouth moves and he looks down-left at his keyboard and the window.
+    const onKey = () => { if (!away() || wasFlying) return; head.current?.word(); const g = tiles[4].getBoundingClientRect(); window.dispatchEvent(new PointerEvent('pointermove', { clientX: g.left - innerWidth * 0.3, clientY: g.top + innerHeight * 0.35 })) }
+    addEventListener('glint-key', onKey)
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('message', onMsg)
     const paint = (i: number, now = performance.now()) => {
       const o = whirl(i, now), c = cur[i], b = onTrip(i, o.x || o.y || o.rot ? { ...c, x: c.x + o.x, y: c.y + o.y, rot: c.rot + o.rot } : c), t = tiles[i], k = Math.min(b.w, b.h) / T
@@ -381,7 +401,7 @@ export function HeroStudio() {
       gl.layout(rel(cardEl), wells.map(rel), rel(chipEl).y)
       tiles.forEach((_, i) => paint(i))
     })
-    return () => { removeEventListener('scroll', onScroll); removeEventListener('message', onMsg); cancelAnimationFrame(tripRaf); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('message', onMsg); removeEventListener('glint-key', onKey); cancelAnimationFrame(tripRaf); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
 
   const choose = (d: Dock) => { setDock(d); api.current?.start(d) }
