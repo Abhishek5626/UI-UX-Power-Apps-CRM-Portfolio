@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LINKEDIN } from '../components/mascot/mascotLines.ts'
-import { Particles, Sparkle } from './HeroStudio.tsx'
+import { Sparkle } from './HeroStudio.tsx'
 import './pricing-studio.css'
 
 /* Pricing, built from the user's Figma frame "Pricing Version 2" (23 Dec): two cards, each with a pass standing inside its panel.
@@ -28,21 +28,22 @@ void main(){
   vec2 uv = gl_FragCoord.xy / r; vec2 p = gl_FragCoord.xy / 105.;  // the canvas is a third of the page's pixels: one unit is about 315 px
   // what the section fades to at its edges: the work section's grey (#f5f5f7) at the top so the two join without a line, white at the bottom
   vec3 edge = mix(vec3(1.), vec3(.961, .961, .969), smoothstep(.5, 1., uv.y));
-  // sky: very pale blue, a little pink low down
-  vec3 sky = mix(vec3(1., .95, .97), vec3(.84, .91, 1.), smoothstep(.08, .6, uv.y));
-  // two layers of soft cloud drifting right at different speeds
-  vec2 q = p * vec2(1., 1.9) + vec2(-t * .03 + (1. - k) * 1.4, 0.);
-  float warp = fbm(q * .6 + 4.);
-  float far = fbm(q * .7 + vec2(-t * .01, 7.) + warp * .5);
-  float near = fbm(q * 1.25 + vec2(-t * .035, 2.) + warp * .9);
-  float low = 1. - smoothstep(.15, .85, uv.y);                    // clouds pile up low down and at the two sides
-  float cover = low * .3 + abs(uv.x - .5) * .2;
-  float dFar = smoothstep(.46, .8, far + cover * .8);
-  float dNear = smoothstep(.5, .78, near * .8 + far * .2 + cover);
-  float lit = fbm(q * 1.25 + vec2(-t * .035 + .05, 2.12) + warp * .9); // the same layer, nudged: thicker towards the light = brighter
-  vec3 col = mix(sky, vec3(.93, .96, 1.), dFar * .7);
-  vec3 cloud = mix(vec3(.93, .95, 1.), vec3(1.), clamp(.6 + (near - lit) * 7., 0., 1.));
-  col = mix(col, cloud, dNear * .92);
+  // sky: light blue, a little warmer low down
+  vec3 sky = mix(vec3(.93, .95, 1.), vec3(.74, .86, 1.), smoothstep(.05, .7, uv.y));
+  // two layers of cloud drifting right at different speeds. Billowed noise (folded around its middle) gives rounded puffs, not fog.
+  vec2 q = p * vec2(.8, 1.5) + vec2(-t * .028 + (1. - k) * 1.4, 0.);
+  float warp = fbm(q * .5 + 4.);
+  float far = fbm(q * .7 + vec2(-t * .008, 7.) + warp * .4);
+  float puff = 1. - abs(2. * n(q * 2.2 + warp * 1.5 + vec2(-t * .03, 0.)) - 1.);
+  float near = fbm(q * 1.1 + vec2(-t * .03, 2.) + warp * .8) * .82 + puff * .1;
+  float low = 1. - smoothstep(.1, .8, uv.y);                      // clouds pile up low down and at the two sides
+  float cover = low * .3 + smoothstep(.2, .5, abs(uv.x - .5)) * .12;
+  float dFar = smoothstep(.5, .72, far + cover * .8);
+  float dNear = smoothstep(.56, .66, near + cover);
+  float lit = fbm(q * 1.1 + vec2(-t * .03 + .07, 2.14) + warp * .8) * .82 + puff * .1; // the same layer, nudged: thicker towards the light = brighter
+  vec3 col = mix(sky, vec3(.9, .95, 1.), dFar * .8);
+  vec3 cloud = mix(vec3(.83, .89, 1.), vec3(1.), clamp(.72 + (near - lit) * 9., 0., 1.));
+  col = mix(col, cloud, dNear);
   col = mix(edge, col, smoothstep(0., .14, uv.y) * (1. - smoothstep(.7, .97, uv.y)));
   // arrival: everything fills in from left to right
   gl_FragColor = vec4(mix(edge, col, smoothstep(0., .45, k * 1.5 - uv.x)), 1.);
@@ -104,8 +105,9 @@ export function PricingStudio() {
   const tilt = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, c = e.currentTarget.style; c.setProperty('--ry', `${(x - 0.5) * 14}deg`); c.setProperty('--rx', `${(0.5 - y) * 10}deg`); c.setProperty('--sx', `${x * 100}%`) }
   const big = PLANS[sel]
   return (
-    <section className="sv pr" ref={root} aria-labelledby="pr-h">
+    <section className="sv pr" ref={root} data-in={seen} aria-labelledby="pr-h">
       <CloudSky go={seen} />
+      <div className="pr-leaves" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Plans</span></p>
         <h2 className="sv-h2" id="pr-h">Pricing</h2>
@@ -128,8 +130,7 @@ export function PricingStudio() {
                 </span>
               </button>
             </div>
-            {i ? <a className="hs-wiza pp-wiza" href={LINKEDIN} target="_blank" rel="noreferrer"><i className="hs-wiza-ring" /><i className="hs-wiza-cover" /><i className="hs-wiza-glow" /><span className="hs-wiza-fx"><Particles /></span><span className="hs-wiza-label">{p.cta}</span></a>
-              : <a className="pp-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>}
+            <a className={`pp-cta${i ? ' is-primary' : ''}`} href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>
           </article>
         ))}
       </div>
@@ -143,12 +144,13 @@ export function PricingStudio() {
             </div>
             <div className="pr-big-foot">
               <p className="pr-big-price"><span>Price</span>$0,000<small>{big.unit}</small></p>
-              <a className="pr-big-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{big.cta}</a>
+              <p className="pr-big-price pr-big-tag"><span>Plan</span>{big.tag}</p>
             </div>
             <span className="pr-bar" aria-hidden="true" />
           </div>
         </div>
-        <button type="button" className="pr-x" onClick={shut}>Close</button>
+        <a className="pr-go" href={LINKEDIN} target="_blank" rel="noreferrer">{big.cta}</a>
+        <button type="button" className="pr-x" onClick={shut} aria-label="Close" />
       </dialog>
     </section>
   )

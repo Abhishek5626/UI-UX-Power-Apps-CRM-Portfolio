@@ -7,13 +7,13 @@
 /* frosted glass over the sky; the subscription card is warmer and lit from within */
 .pp-card { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 14px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: rgba(255, 255, 255, .72);
   -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30, 40, 90, .05), 0 24px 44px -28px rgba(40, 50, 110, .35); }
-.pp-card.is-gold { background: linear-gradient(160deg, rgba(255, 255, 255, .82), rgba(246, 240, 255, .78)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(140, 110, 240, .16), 0 1px 2px rgba(60, 40, 150, .08), 0 30px 54px -28px rgba(96, 70, 210, .55); }
-.pp-panel { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; padding: 14px; border-radius: 12px; overflow: hidden;
+.pp-card.is-gold { background: linear-gradient(160deg, rgba(255, 254, 248, .86), rgba(255, 245, 216, .8)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(200, 150, 40, .22), 0 1px 2px rgba(120, 80, 0, .08), 0 30px 54px -28px rgba(190, 140, 30, .6); }
+.pp-panel { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; padding: 14px 14px 24px; border-radius: 12px; overflow: hidden;
   background: radial-gradient(120% 90% at 100% 100%, #e6ebf5, transparent 60%), linear-gradient(160deg, #fafafc, #eef0f5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 1px 3px rgba(30, 40, 90, .06); }
-.is-gold .pp-panel { background: radial-gradient(110% 90% at 100% 100%, #d5ccff, transparent 62%), radial-gradient(80% 70% at 0 0, #fff, transparent 70%), linear-gradient(160deg, #f6f0ff, #ebe4ff 55%, #e3eaff); }
+.is-gold .pp-panel { background: radial-gradient(110% 90% at 100% 100%, #f1d588, transparent 62%), radial-gradient(80% 70% at 0 0, #fff, transparent 70%), linear-gradient(160deg, #fffaf0, #fbefcf 55%, #f6e3b0); }
 .pp-info { display: flex; flex-direction: column; gap: 26px; min-width: 0; } .pp-id { display: flex; flex-direction: column; gap: 16px; }
 .pr .pp-name { margin: 0 0 8px; font-size: 16px; line-height: 19px; font-weight: 500; letter-spacing: -.02em; color: #0e0e12; }
-.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: #8b8b95; } .pr .is-gold .pp-sub { color: #8478ad; }
+.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: #8b8b95; } .pr .is-gold .pp-sub { color: #9a7b34; }
 .pr .pp-price { display: flex; align-items: flex-end; gap: 4px; margin: 0; color: #0e0e12; }
 .pp-price span { align-self: flex-start; font-size: 16px; line-height: 19px; } .pp-price b { font-size: 32px; line-height: 23px; font-weight: 400; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .pp-price small { font-size: 12px; line-height: 9px; letter-spacing: -.02em; color: #a2a2ad; white-space: nowrap; }
@@ -21,24 +21,30 @@
 .pp-orb { position: relative; width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(145deg, #7b7b7b, #3b3b3b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -2px 3px rgba(0, 0, 0, .3), 0 5px 10px -4px rgba(0, 0, 0, .4); }
 .pp-orb::after { content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 4.5px solid #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .is-gold .pp-orb { border-radius: 50%; background: none; box-shadow: none; }
-.is-gold .pp-orb::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: conic-gradient(from 20deg, #ffc9e6, #fff1a8, #bfeaff, #d7c4ff, #ffc9e6); filter: blur(4px) saturate(1.3); animation: pp-spin 14s linear infinite; }
-.is-gold .pp-orb::after { inset: 12px; border: 0; background: radial-gradient(circle, #4f86ff 20%, rgba(111, 156, 255, .5) 55%, transparent 75%); box-shadow: none; filter: blur(1.5px); }
+.is-gold .pp-orb::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: conic-gradient(from 20deg, #ffe9a8, #f2bd4a, #fff6d6, #dca63a, #ffe9a8); filter: blur(4px) saturate(1.3); animation: pp-spin 14s linear infinite; }
+.is-gold .pp-orb::after { inset: 12px; border: 0; background: radial-gradient(circle, #fff8dc 20%, rgba(255, 226, 140, .6) 55%, transparent 75%); box-shadow: none; filter: blur(1.5px); }
 @keyframes pp-spin { to { rotate: 360deg; } }
-/* metal badge, top right: brushed steel for the one-off, gold for the subscription. Bevelled rim, engraved label, a base that shows its thickness. */
-.pp-badge { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 11px 0 8px; border-radius: 12px; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .02em; color: #3d4150; text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
-  background: repeating-linear-gradient(90deg, transparent 0 1px, rgba(90, 96, 115, .07) 1px 2px), linear-gradient(180deg, #fdfdff 0%, #d9dce6 46%, #b9bdcb 54%, #eceef4 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), inset 0 -1px 1px rgba(70, 76, 96, .35), 0 0 0 1px #9da2b3, 0 2px 0 #8a8fa1, 0 3px 0 #a6abba, 0 8px 10px -4px rgba(40, 46, 70, .45); }
-.pp-badge i { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8d92a5 70%); box-shadow: inset 0 -1px 1px rgba(40, 46, 70, .5); }
-.pp-badge svg { width: 12px; height: 12px; }
-.is-gold .pp-badge { color: #5b3f06; text-shadow: 0 1px 0 rgba(255, 244, 200, .8);
-  background: repeating-linear-gradient(90deg, transparent 0 1px, rgba(120, 84, 10, .08) 1px 2px), linear-gradient(180deg, #fff6cf 0%, #f0cf73 44%, #c2922c 54%, #f6dd8f 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 214, .9), inset 0 -1px 1px rgba(110, 76, 8, .4), 0 0 0 1px #b88a26, 0 2px 0 #96700f, 0 3px 0 #c49a35, 0 8px 12px -4px rgba(140, 100, 10, .55); }
-/* buttons: secondary on the one-off, the hero's primary (star) button on the subscription */
-.pp-cta { display: grid; place-items: center; height: 40px; border-radius: 10px; font-size: 14px; line-height: 17px; font-weight: 500; letter-spacing: -.02em; color: #16161a; text-decoration: none;
-  background: linear-gradient(#fff, #f1f2f6); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(22, 22, 40, .1), 0 2px 0 #d5d7e0, 0 10px 14px -10px rgba(30, 40, 90, .4); transition: translate .15s, box-shadow .15s, background .2s; }
-.pp-cta:hover { background: linear-gradient(#fff, #f7f8fb); translate: 0 -1px; } .pp-cta:active { translate: 0 2px; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(22, 22, 40, .12), 0 0 0 #d5d7e0; } .pp-cta:focus-visible { outline: 2px solid #7a60e6; outline-offset: 3px; }
-.pp-wiza { width: 100%; box-sizing: border-box; justify-content: center; text-decoration: none; } .pp-wiza .hs-wiza-label { font-size: 14px; }
-.pr .pp-wiza { margin: 0; height: 40px; }
+/* badge, top right: a quiet metal chip (steel / gold). Kept soft so the plan name and price lead. */
+.pp-badge { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px 0 8px; border-radius: 11px; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .01em; color: #5a5e6c;
+  background: linear-gradient(180deg, #fff, #eceef3); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(120, 126, 145, .28), 0 2px 4px -2px rgba(40, 46, 70, .25); }
+.pp-badge i { width: 6px; height: 6px; border-radius: 50%; background: #a9adbb; }
+.pp-badge svg { width: 11px; height: 11px; }
+.is-gold .pp-badge { color: #7a5a12; background: linear-gradient(180deg, #fffaea, #f6e2aa); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(190, 140, 30, .35), 0 2px 4px -2px rgba(140, 100, 10, .3); }
+/* buttons: secondary on the one-off, gold on the subscription so it matches the golden pass */
+.pp-cta, .pr-go { display: grid; place-items: center; height: 40px; border-radius: 10px; font-size: 14px; line-height: 17px; font-weight: 500; letter-spacing: -.02em; color: #16161a; text-decoration: none;
+  background: linear-gradient(#fff, #f1f2f6); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(22, 22, 40, .1), 0 2px 0 #d5d7e0, 0 10px 14px -10px rgba(30, 40, 90, .4); transition: translate .15s, box-shadow .15s, background-position .6s ease-out; }
+.pp-cta:hover, .pr-go:hover { translate: 0 -1px; } .pp-cta:active, .pr-go:active { translate: 0 2px; } .pp-cta:focus-visible { outline: 2px solid #7a60e6; outline-offset: 3px; }
+.pp-cta.is-primary, .is-gold ~ .pr-go { color: #33240a; text-shadow: 0 1px 0 rgba(255, 240, 190, .7);
+  background: linear-gradient(105deg, #0000 30%, rgba(255, 255, 255, .75) 46%, #0000 60%) 0% 0 / 260% 100%, linear-gradient(100deg, #c2912f 0%, #f0cf78 20%, #fbe7a4 40%, #dcae4a 60%, #f3d684 80%, #b98728 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 220, .9), inset 0 0 0 1px rgba(120, 80, 0, .22), 0 2px 0 #a47a22, 0 12px 18px -10px rgba(170, 120, 10, .75); }
+.pp-cta.is-primary:hover, .is-gold ~ .pr-go:hover { background-position: 100% 0, 0 0; }
+/* a few gold leaves blow through once, when the section arrives */
+.pr-leaves { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.pr-leaves i { position: absolute; left: calc(var(--i) * 8.6% - 6%); top: -24px; width: 15px; height: 9px; border-radius: 100% 0; background: linear-gradient(135deg, #fbe7a4, #cf9d36); box-shadow: inset 0 0 0 .5px rgba(150, 100, 0, .25); opacity: 0; }
+.pr-leaves i:nth-child(3n) { width: 20px; height: 12px; } .pr-leaves i:nth-child(4n + 1) { width: 11px; height: 7px; background: linear-gradient(135deg, #fff3c9, #e3b85a); }
+.pr[data-in='true'] .pr-leaves i { animation: pr-leaf calc(5.5s + var(--i) * .4s) cubic-bezier(.35, .1, .55, 1) calc(var(--i) * .23s) both; } .pr[data-in='true'] .pr-leaves i:nth-child(even) { animation-name: pr-leaf-b; }
+@keyframes pr-leaf { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) rotateX(0deg); } 8% { opacity: .95; } 30% { transform: translate(90px, 220px) rotate(140deg) rotateX(200deg); } 55% { transform: translate(40px, 430px) rotate(250deg) rotateX(380deg); } 80% { opacity: .9; transform: translate(150px, 650px) rotate(400deg) rotateX(600deg); } 100% { opacity: 0; transform: translate(120px, 820px) rotate(520deg) rotateX(760deg); } }
+@keyframes pr-leaf-b { 0% { opacity: 0; transform: translate(0, 0) rotate(40deg) rotateY(0deg); } 8% { opacity: .9; } 35% { transform: translate(-40px, 260px) rotate(-80deg) rotateY(220deg); } 60% { transform: translate(60px, 470px) rotate(-190deg) rotateY(420deg); } 82% { opacity: .85; transform: translate(10px, 660px) rotate(-300deg) rotateY(620deg); } 100% { opacity: 0; transform: translate(80px, 800px) rotate(-380deg) rotateY(760deg); } }
 
 /* the pass in the card: at Figma's place and angle (160 x 220, turned 11.56deg), cut by the panel. It gives a small wiggle every 2.6 s. */
 .pr-tuck { position: absolute; left: calc(100% - 175.9px); top: 94px; width: 159.84px; height: 220.34px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(-11.56deg); transform-origin: 0 0; -webkit-tap-highlight-color: transparent; }
@@ -120,15 +126,16 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .pr-big-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pr-big .pr-big-price { font-size: 22px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
 .pr-big-price span { display: block; font-size: 11px; line-height: 14px; font-weight: 400; letter-spacing: 0; } .pr-big-price small { margin-left: 4px; font-size: 12px; font-weight: 400; letter-spacing: 0; }
-.pr-big-cta { flex: none; display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; color: #fff;
-  background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #3b2596, 0 10px 16px -8px rgba(60, 40, 150, .7); transition: translate .15s, filter .2s; }
-.pr-big-cta:hover { filter: brightness(1.06); translate: 0 -1px; } .pr-big-cta:active { translate: 0 1px; } .pr-big-cta:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pr-big .pr-big-tag { text-align: right; font-size: 15px; letter-spacing: -.01em; }
+.pr-go { flex: none; height: 46px; min-width: 220px; padding: 0 26px; border-radius: 14px; font-size: 15px; animation: pr-fade .5s .55s both; }
+.is-paper ~ .pr-go { color: #fff; background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #3b2596, 0 14px 22px -10px rgba(60, 40, 150, .8); }
+.pr-go:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; } .pr-dlg.is-out .pr-go { animation: pr-fade .2s reverse both; }
 /* opened paper ticket */
 .is-paper .pr-big { --n: 152px; --nr: 12px; --sr: 20px; --sn: 7; padding: 0 22px 36px; border-radius: 20px 20px 0 0; }
 .is-paper .pr-big-head { height: 152px; padding-top: 24px; border-bottom: 1.5px dashed #d5d7e2; } .is-paper .pr-big-top { display: none; }
 .is-paper .pr-big-name { margin-top: 12px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; } .is-paper .pr-big-line { margin-top: 2px; font-size: 13px; line-height: 18px; color: #8b8b95; }
 .is-paper .pr-big-list { gap: 10px; margin-top: 22px; }
-.is-paper .pr-big-foot { margin-top: 22px; padding: 12px 12px 12px 14px; border-radius: 12px; background: #f4f5f9; } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: #8b8b95; }
+.is-paper .pr-big-foot { margin-top: 22px; padding: 12px 14px; border-radius: 12px; background: #f4f5f9; } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: #8b8b95; }
 .is-paper .pr-big .pr-bar { position: relative; align-self: center; width: 210px; height: 46px; margin-top: 44px; }
 .is-paper .pr-big .pr-bar::before { content: ''; position: absolute; left: -65px; right: -65px; top: -22px; border-top: 2px dashed #eceef4; }
 /* opened golden pass: the stub (price, button, barcode) is 150 px tall, so the perforation sits 150 px from the bottom */
@@ -141,9 +148,11 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .is-gold .pr-big-list { gap: 10px; margin: 22px 0 26px; font-weight: 500; } .is-gold .pr-big-list li::before { background: #33240a; }
 .is-gold .pr-big-foot { height: 54px; margin-top: 18px; } .is-gold .pr-big-price span, .is-gold .pr-big-price small { opacity: .75; }
 .is-gold .pr-big .pr-bar { height: 40px; margin-top: 16px; }
-.pr-x { flex: none; height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .92); box-shadow: 0 8px 20px -8px rgba(20, 16, 50, .5); font: 500 14px/20px 'Inter Figma', Inter, sans-serif; color: #161615; cursor: pointer; animation: pr-fade .5s .5s both; }
+.pr-x { position: fixed; top: 16px; right: 16px; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, .55); border-radius: 50%; background: rgba(255, 255, 255, .24); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 8px 20px -8px rgba(20, 16, 50, .5); cursor: pointer; animation: pr-fade .5s .4s both; }
+.pr-x::before, .pr-x::after { content: ''; position: absolute; left: 13px; right: 13px; top: 20.5px; height: 2px; border-radius: 1px; background: #fff; rotate: 45deg; } .pr-x::after { rotate: -45deg; }
 .pr-dlg.is-out .pr-x { animation: pr-fade .2s reverse both; }
 
-@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr .pr-pass, .is-gold .pp-orb::before { animation: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop, .pr-x { animation-duration: .01s; animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr .pr-pass, .is-gold .pp-orb::before { animation: none; } .pr-leaves { display: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop, .pr-x, .pr-go { animation-duration: .01s; animation-delay: 0s; } }
 @media (max-width: 767px) { .pp-row { grid-template-columns: minmax(0, 1fr); gap: 12px; } .pr-tuck { left: calc(100% - 138px); } }
 @media (max-width: 379px) { .pr-fly { zoom: .9; } }
