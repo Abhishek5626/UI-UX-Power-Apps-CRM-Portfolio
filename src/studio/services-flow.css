@@ -131,6 +131,33 @@ li.is-now .sf-tick circle { stroke: var(--sv-accent); stroke-dasharray: 9 29; an
 [data-look='d'] .sf-card[aria-pressed='true'] { background: rgba(255, 255, 255, .95); box-shadow: inset 0 0 0 1px #fff, 0 22px 34px -20px rgba(82, 54, 196, .55); }
 [data-look='d'] .sf-card[aria-pressed='true'] .sf-ico { background: var(--aur); box-shadow: 0 8px 14px -6px rgba(124, 92, 255, .7); } [data-look='d'] .sf-card[aria-pressed='true'] .sf-ico svg { stroke: #fff; } [data-look='d'] .sf-card[aria-pressed='true'] .f { fill: rgba(255, 255, 255, .3); }
 
+/* e · Frosted (from the user's two pins): a lavender wash with soft light pools and two big glass spheres, frosted pill cards with a white rim,
+   white wires, a dashed orbit around Glint and me, and white light for whatever is active. Resting things stay dim so the active one glows. */
+[data-look='e'] { --sf-mute: #6f6790; color: #1d1838; box-shadow: none;
+  background: radial-gradient(240px 240px at 96% -4%, rgba(255, 255, 255, .85), rgba(255, 255, 255, .25) 68%, transparent 70%), radial-gradient(260px 260px at 4% 108%, rgba(255, 255, 255, .7), rgba(255, 255, 255, .2) 68%, transparent 70%),
+    radial-gradient(420px 320px at 30% 18%, #a78bfa, transparent 72%), radial-gradient(460px 380px at 22% 78%, #b9a6ff, transparent 70%), radial-gradient(520px 420px at 62% 60%, #e6dcff, transparent 72%), linear-gradient(120deg, #cfc2fb, #ebe4ff 60%, #f6f2ff); }
+[data-look='e']::before { content: ''; position: absolute; left: 494px; top: 280px; width: 500px; height: 500px; margin: -250px; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, .75); pointer-events: none; }
+[data-look='e'] .sf-lines { stroke: rgba(255, 255, 255, .75); stroke-width: 1.5; } [data-look='e'] .sf-lines > path.is-on { stroke: #fff; }
+[data-look='e'] .sf-flow path { stroke: #fff; opacity: .25; } [data-look='e'] .sf-flow path:nth-child(2) { opacity: .5; } [data-look='e'] .sf-flow path:nth-child(3) { opacity: 1; stroke-width: 2.5; }
+[data-look='e'] .sf-node { stroke: #fff; stroke-width: 2; fill: #c9bbf7; } [data-look='e'] .sf-node.is-on { fill: #fff; stroke: #fff; }
+[data-look='e'] .sf-card { height: 72px; margin: 4px 0; padding: 0 22px 0 12px; border-radius: 36px; background: rgba(255, 255, 255, .28); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+[data-look='e'] .sf-card .sf-txt { opacity: .62; transition: opacity .4s; } [data-look='e'] .sf-card .sf-txt b { font-weight: 600; }
+[data-look='e'] .sf-ico { border-radius: 50%; width: 44px; height: 44px; background: rgba(255, 255, 255, .45); } [data-look='e'] .sf-ico svg { stroke: #8f78e6; } [data-look='e'] .sf-ico .f { fill: rgba(124, 92, 255, .22); }
+[data-look='e'] .sf-card:hover { background: rgba(255, 255, 255, .45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8); }
+[data-look='e'] .sf-card[aria-pressed='true'] { background: rgba(255, 255, 255, .92); box-shadow: inset 0 0 0 1px #fff, 0 0 0 5px rgba(255, 255, 255, .28), 0 16px 34px -14px rgba(92, 60, 200, .6), 0 0 34px rgba(255, 255, 255, .7); }
+[data-look='e'] .sf-card[aria-pressed='true'] .sf-txt { opacity: 1; }
+[data-look='e'] .sf-card[aria-pressed='true'] .sf-ico { background: #fff; box-shadow: 0 6px 14px -6px rgba(92, 60, 200, .55), 0 0 0 5px rgba(124, 92, 255, .1); } [data-look='e'] .sf-card[aria-pressed='true'] .sf-ico svg { stroke: #5b3fd6; }
+[data-look='e'] .sf-card::after, [data-look='e'] .sf-port { display: none; }
+[data-look='e'] .sf-slab { background: linear-gradient(160deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7)); box-shadow: inset 0 0 0 1px #fff, inset 0 1.5px 0 #fff, 0 calc(var(--d) * .3) 0 #ddd3fb, 0 calc(var(--d) * .65) 0 #cdc0f6, 0 var(--d) 0 #bcaef0, 0 calc(var(--d) + 16px) 26px -10px rgba(72, 44, 170, .55); }
+[data-look='e'] .sf-slab > span { background: #efeafe; }
+[data-look='e'] .sf-box::before { background: #fff; opacity: 0; } [data-look='e'] .sf-box.is-lit::before { opacity: .85; animation: none; }
+[data-look='e'] .sf-sparks i, [data-look='e'] .sf-sparks i:nth-child(3n) { background: #fff; box-shadow: 0 0 8px 2px rgba(255, 255, 255, .9); }
+[data-look='e'] .sf-box em { color: #3b3166; font-weight: 500; }
+[data-look='e'] .sf-status { background: rgba(255, 255, 255, .6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8); }
+[data-look='e'] .sf-win { box-shadow: 0 0 0 1px rgba(255, 255, 255, .7), -24px 28px 60px -28px rgba(72, 44, 170, .6); }
+[data-look='e'] .sf-side { background: #f3effd; color: #5a4f80; box-shadow: inset -1px 0 0 #e7e0fa; } [data-look='e'] .sf-proj { color: #1d1838; box-shadow: inset 0 -1px 0 #e3dbf8; } [data-look='e'] .sf-proj span { background: #5b3fd6; color: #fff; }
+[data-look='e'] .sf-sec { color: #9087b3; } [data-look='e'] .sf-item.is-cur { background: #fff; color: #1d1838; box-shadow: 0 4px 10px -6px rgba(72, 44, 170, .4); }
+
 /* Phone: provisional. Tabs, then the services as one swipe row (the next card peeks in), then Glint and me, then the chat. No lines. */
 @media (max-width: 767px) {
   .sf-tabs { border-radius: 20px; overflow-x: auto; scrollbar-width: none; }
@@ -140,6 +167,7 @@ li.is-now .sf-tick circle { stroke: var(--sv-accent); stroke-dasharray: 9 29; an
   .sf-list { flex-direction: row; margin: 0 -16px; padding: 2px 16px 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .sf-card { flex: none; width: 82%; scroll-snap-align: center; opacity: .6; transition: opacity .35s, box-shadow .35s; } .sf-card[aria-pressed='true'] { opacity: 1; }
   .sf-card:hover, .sf-card[aria-pressed='true'] { translate: none; }
+  [data-look='e']::before { display: none; } [data-look='e'] .sf-card { margin: 0; }
   .sf-core { justify-content: center; padding-bottom: 66px; }
   .sf-status { top: auto; bottom: 4px; translate: -50% 0; }
   .sf-win { height: auto; min-height: 380px; border-radius: 12px; padding-bottom: 8px; } .sf-main { max-width: none; }
