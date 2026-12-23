@@ -1,0 +1,27 @@
+/* Footer, variation 1. .ft-links = the big stacked links. .ft-strip = the ground the 2D Glints walk on. .ft-g = one Glint. */
+/* same box as the section containers (studio-system.css line 72): page width minus the gutters */
+.ft { position: relative; box-sizing: border-box; width: calc(100cqw - var(--gut, 8px) * 2); margin: var(--gut, 8px) 0 var(--gut, 8px) calc(50% - 50cqw + var(--gut, 8px)); padding: 56px 24px 88px; /* bottom: room for the fixed theme switch */ border-radius: 56px; overflow: hidden; background: linear-gradient(#ecebf3, #ecebf3 30%, #fff 78%); font-family: Inter, system-ui, sans-serif; }
+.ft-links { display: grid; gap: 14px; justify-items: start; }
+.ft-links a { font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; color: #161615; text-decoration: none; transition: color .2s; }
+.ft-links a:hover { color: #5b3fd6; }
+.ft-links a:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 4px; border-radius: 4px; }
+.ft-strip { position: relative; height: 200px; margin: 40px 0 44px; }
+.ft-g { position: absolute; left: 0; bottom: 0; width: 64px; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; will-change: transform; }
+.ft-g::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: -4%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 40, 130, .2), transparent); z-index: -1; }
+.ft-g svg { display: block; width: 100%; height: auto; transform: scaleX(var(--dir, 1)); }
+.ft-leg { transform-box: fill-box; transform-origin: 50% 0; }
+.ft-body { transform-box: fill-box; transform-origin: 50% 100%; }
+.ft-g.is-walk .ft-leg-a { animation: ft-step .46s ease-in-out infinite alternate; }
+.ft-g.is-walk .ft-leg-b { animation: ft-step .46s ease-in-out infinite alternate-reverse; }
+.ft-g.is-walk .ft-body { animation: ft-bob .23s ease-in-out infinite alternate; }
+.ft-g.is-blink .ft-eyes { transform: scaleY(.12); transform-box: fill-box; transform-origin: 50% 50%; }
+.ft-g.is-hop svg { animation: ft-hop .55s cubic-bezier(.3, .7, .3, 1); }
+@keyframes ft-step { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@keyframes ft-bob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-2.5px) rotate(1.5deg); } }
+@keyframes ft-hop { 0%, 100% { translate: 0 0; scale: 1 1; } 15% { scale: 1.12 .86; } 45% { translate: 0 -38%; scale: .94 1.08; } 80% { translate: 0 0; scale: 1.08 .92; } }
+.ft-small { display: grid; gap: 14px; max-width: 520px; }
+.ft-small p { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; color: #61656b; }
+.ft-small .ft-copy { font-size: 13px; line-height: 18px; }
+@media (max-width: 767px) { .ft { border-radius: 28px; } }
+@media (min-width: 768px) { .ft { padding: 72px 56px 48px; } .ft-links a { font-size: 32px; line-height: 36px; } .ft-strip { height: 240px; } }
+@media (prefers-reduced-motion: reduce) { .ft-g.is-hop svg { animation: none; } }
