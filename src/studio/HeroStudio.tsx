@@ -187,7 +187,7 @@ export function HeroStudio() {
     const shuffled = () => { const a = [0, 1, 2, 3]; for (let n = 3; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [a[n], a[j]] = [a[j], a[n]] } return [...a, 4] } // Glint always last: he speaks when he lands
     // Glint's trip: with the stack docked, scrolling carries him from his pocket to each [data-glint-stop] in page order
     // (an iframe stop gives its own .glint seat). leg = the stop he last left (0 = the pocket), trip = 0…1 on the way to the next.
-    let leg = 0, trip = 0, tripRaf = 0, wasFlying = false, lastY = 0, gx = 0, gy = 0, vx = 0, vy = 0, vel = 0, spd = 0, bob = 0, lastT = 0, lastMove = 0, peeked = false, under = false
+    let leg = 0, trip = 0, tripRaf = 0, wasFlying = false, lastY = 0, gx = 0, gy = 0, vx = 0, vy = 0, vel = 0, spd = 0, bob = 0, lastT = 0, lastMove = 0, peeked = false, under = false, out = 0
     const stopEls = () => [...document.querySelectorAll<HTMLElement>('[data-glint-stop]')]
     const seat = (s: HTMLElement) => { // in client px
       const r = s.getBoundingClientRect()
@@ -208,15 +208,17 @@ export function HeroStudio() {
       // The scroll only sets where he should be; he gets there on a speed-limited spring, so no scroll speed can make him dart or snap.
       // He changes layer (in front / behind) only while fully clear of the panels, so the change is never seen.
       const t = trip, W = innerWidth, now = performance.now(), ease = (v: number) => v * v * (3 - 2 * v), cl = (v: number) => Math.max(0, Math.min(1, v))
-      const w = Math.max(A.w + (B.w - A.w) * t, 56), m = W < 768 ? 30 : 40
+      const m = W < 768 ? 30 : 40, w = Math.max(A.w + (B.w - A.w) * t, 56) * (W >= 768 ? 1 - 0.2 * Math.sin(Math.PI * cl((t - 0.2) / 0.6)) : 1) // smaller while he is round the back: further away
       const ax = A.x + A.w / 2 + o.left, bx = B.x + B.w / 2 + o.left
-      const edge = Math.abs(ax - m) + Math.abs(bx - m) < Math.abs(ax - W + m) + Math.abs(bx - W + m) ? m : W - m, tuck = edge + (edge > W / 2 ? -34 : 34)
-      const mid = W >= 768 && t > 0.2 && t < 0.8, clear = Math.abs(gx + o.left - edge) < 14 // phones have no margin to tuck into: he stays in front
+      const edge = Math.abs(ax - m) + Math.abs(bx - m) < Math.abs(ax - W + m) + Math.abs(bx - W + m) ? m : W - m, far = W - edge // far = the opposite margin: he goes behind the cards at one side of the page and comes out at the other
+      const mid = W >= 768 && t > 0.2 && t < 0.8, sx = gx + o.left, clear = Math.abs(sx - edge) < 14 || Math.abs(sx - far) < 14 // phones have no margin to tuck into: he stays in front
       const idle = t > 0.1 && t < 0.9 && now - lastMove > 260
+      const near = Math.abs(sx - edge) < Math.abs(sx - far) ? edge : far // the side of the page he is at now
       if (!under && mid && clear) under = true
       else if (under && !mid && (clear || t === 0 || t === 1)) under = false
-      const tx = under ? (mid && !idle ? tuck : edge) // stopped: he slides out from behind and peeks
-        : t <= 0.2 ? ax + (edge - ax) * ease(t / 0.2) : t >= 0.8 ? edge + (bx - edge) * ease((t - 0.8) / 0.2) : edge
+      if (under || t < 0.2) out = near // he flies on to the next seat from the side he actually came out at
+      const tx = under ? (mid && !idle ? edge + (far - edge) * ease((t - 0.2) / 0.6) : near) // behind the cards he crosses the page; stopped, he slides out at the nearer side and peeks
+        : t <= 0.2 ? ax + (edge - ax) * ease(t / 0.2) : t >= 0.8 ? out + (bx - out) * ease((t - 0.8) / 0.2) : near
       const ty = A.y + A.w / 2 + (B.y + B.w / 2 - A.y - A.w / 2) * t - Math.sin(Math.PI * cl(t / 0.2)) * 22 - Math.sin(Math.PI * cl((1 - t) / 0.2)) * 22
       // page space: a seat does not move in the page, so he settles on it exactly and scrolling never drags him off it
       const fly = cl(t / 0.06) * cl((1 - t) / 0.06), dt = now - lastT, px0 = tx - o.left
@@ -250,6 +252,7 @@ export function HeroStudio() {
         if (trip < 1) break
       }
       el.classList.toggle('is-away', leg > 0 || trip > 0.03)
+      S.forEach((st, k) => st.toggleAttribute('data-glint-here', (leg === k + 1 && trip < 0.1) || (leg === k && trip > 0.9))) // his seats show an empty dock until he is on them
       // In flight he looks where he is going (down on the way down, up on the way back), cheers as he sets off and hops when he lands.
       // shortcut: his head only looks at the pointer, so we hand it a pointer position; give Head a look(x, y) when the mascot files are next open.
       const flying = trip > 0.02 && trip < 0.98, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()
