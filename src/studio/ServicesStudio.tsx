@@ -34,11 +34,47 @@ const SERVICES = [
     skills: ['system.md', 'workflow.md'], tools: ['Figma', 'GitHub'],
     lines: ['setting up tokens, components and docs', 'teaching your team’s AI your design rules', 'output: design system + skill files for your team'] },
 ]
+
+// What each service produces, as a small drawing in three steps (data-s = the step that reveals it).
+const Bar = ({ w, c }: { w: string; c?: string }) => <i className="vg-bar" style={{ width: w, background: c }} />
+const ART: ReactNode[] = [
+  <>
+    <div className="vg-row" data-s="1"><span className="vg-chip">Goal</span><span className="vg-chip">Users</span><span className="vg-chip">Constraints</span></div>
+    <div className="vg-row is-flow" data-s="2"><span className="vg-chip">Discover</span><i className="vg-link" /><span className="vg-chip is-on">Scope</span><i className="vg-link" /><span className="vg-chip">Flows</span><i className="vg-link" /><span className="vg-chip">Ship</span></div>
+    <div className="vg-card" data-s="3"><b className="vg-t">Product brief</b><span className="vg-check"><Bar w="62%" /></span><span className="vg-check"><Bar w="78%" /></span><span className="vg-check"><Bar w="48%" /></span></div>
+  </>,
+  <>
+    <div className="vg-row is-screens">
+      <div className="vg-phone" data-s="1"><i className="vg-blk" style={{ height: 14, width: '55%' }} /><i className="vg-blk" style={{ height: 58 }} /><i className="vg-blk" style={{ height: 8 }} /><i className="vg-blk" style={{ height: 8, width: '70%' }} /><i className="vg-blk" style={{ height: 22, marginTop: 'auto' }} /></div>
+      <i className="vg-link is-arrow" data-s="2" />
+      <div className="vg-phone is-hi" data-s="2"><b className="vg-t">Trips</b><i className="vg-blk is-img" style={{ height: 58 }} /><Bar w="100%" /><Bar w="70%" /><i className="vg-blk is-cta" style={{ height: 22, marginTop: 'auto' }} /></div>
+    </div>
+    <div className="vg-row" data-s="3"><span className="vg-chip is-on">Clickable prototype</span><span className="vg-chip">Figma file</span></div>
+  </>,
+  <>
+    <span className="vg-me" data-s="1">Where is my order?</span>
+    <span className="vg-ai is-dots" data-s="1"><i /><i /><i /></span>
+    <div className="vg-row is-wrap" data-s="2"><span className="vg-chip">Empty</span><span className="vg-chip is-on">Thinking</span><span className="vg-chip">Answer</span><span className="vg-chip">Error</span><span className="vg-chip">Hand-off</span></div>
+    <div className="vg-ai" data-s="3"><Bar w="180px" /><Bar w="130px" /><span className="vg-row is-left"><span className="vg-chip">Source</span><span className="vg-chip">Talk to a person</span></span></div>
+  </>,
+  <>
+    <div className="vg-card is-code" data-s="1"><Bar w="46%" c="#c792ea" /><Bar w="72%" c="#82aaff" /><Bar w="58%" c="#c3e88d" /><Bar w="34%" c="#5c5f66" /></div>
+    <div className="vg-row is-apart" data-s="2"><span className="vg-btn">Start a project</span>
+      <svg className="vg-curve" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 30 C 16 30, 12 2, 38 2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="2" cy="30" r="2" fill="currentColor" /><circle cx="38" cy="2" r="2" fill="currentColor" /></svg>
+    </div>
+    <div className="vg-row is-devices" data-s="3"><i className="vg-dev" style={{ width: 96, height: 60 }} /><i className="vg-dev" style={{ width: 44, height: 60 }} /><i className="vg-dev" style={{ width: 26, height: 52 }} /><span className="vg-chip is-on">In your repo</span></div>
+  </>,
+  <>
+    <div className="vg-row is-apart" data-s="1"><span className="vg-row">{['#5236c4', '#8f7bf0', '#d6ccfb', '#161616', '#e4e4ea'].map(c => <i className="vg-dot" key={c} style={{ background: c }} />)}</span><span className="vg-type"><b>Aa</b><span>Aa</span><small>Aa</small></span></div>
+    <div className="vg-row is-apart" data-s="2"><span className="vg-btn">Button</span><span className="vg-input"><Bar w="60%" /></span><i className="vg-toggle" /><i className="vg-tick" /></div>
+    <div className="vg-card" data-s="3"><b className="vg-t"><File />design-rules.md</b><Bar w="84%" /><Bar w="66%" /><span className="vg-row is-left"><span className="vg-chip is-on">Read by your team’s AI</span></span></div>
+  </>,
+]
 const cmdOf = (i: number) => `glint run "${SERVICES[i].name.toLowerCase()}"` // a Mac shell, so no .exe
 
 export function ServicesStudio() {
   const [sel, setSel] = useState(0)
-  const [look, setLook] = useState('a') // for picking: 0 = the flat Figma build, a/b/c = depth looks
+  const [look, setLook] = useState('w') // for picking: w = the workspace idea, 0 = the Figma build
   const [run, setRun] = useState(false)      // typing starts once Glint lands on his seat (or the section has been on screen a moment)
   const [cmd, setCmd] = useState('')         // the command typed so far
   const [stage, setStage] = useState(0)      // 0 typing the command · 1 skills loading · 2+ output lines shown (stage - 1 of them)
@@ -75,22 +111,13 @@ export function ServicesStudio() {
     return () => { dead = true; clearTimeout(t) }
   }, [sel, run])
 
-  // Look A: the stage leans back a little until it reaches the middle of the screen (tied to scroll, never to the pointer).
-  useEffect(() => {
-    const el = root.current!, st = el.querySelector<HTMLElement>('.sv-stage')!
-    if (look !== 'a' || matchMedia('(prefers-reduced-motion: reduce)').matches) { st.style.removeProperty('--t'); return }
-    const on = () => { const r = st.getBoundingClientRect(); st.style.setProperty('--t', String(Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / (innerHeight * 0.6))))) }
-    on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
-    return () => { removeEventListener('scroll', on); removeEventListener('resize', on) }
-  }, [look])
-
   const s = SERVICES[sel]
   const onKeys = (e: React.KeyboardEvent) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
     if (!d) return
     e.preventDefault()
     const i = (sel + d + SERVICES.length) % SERVICES.length
-    setSel(i); (e.currentTarget.children[i + 1] as HTMLElement).focus()
+    setSel(i); e.currentTarget.querySelectorAll<HTMLElement>('[role=tab]')[i].focus()
   }
   return (
     <section className="sv" ref={root} aria-labelledby="sv-h" data-look={look}>
@@ -100,8 +127,46 @@ export function ServicesStudio() {
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
       </div>
       <div className="sv-looks" role="group" aria-label="Look (for picking)">
-        {[['0', 'Now'], ['a', 'A · Slabs'], ['b', 'B · Glass'], ['c', 'C · Keycaps']].map(([k, n]) => <button key={k} type="button" aria-pressed={look === k} onClick={() => setLook(k)}>{n}</button>)}
+        {[['w', 'Workspace'], ['0', 'Figma build']].map(([k, n]) => <button key={k} type="button" aria-pressed={look === k} onClick={() => setLook(k)}>{n}</button>)}
       </div>
+      {look === 'w' ? (
+        <div className="sw" data-glint-frame="">
+          <div className="sw-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sw-title">Glint — Abhishek’s studio</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
+          <div className="sw-body">
+            <aside className="sw-side">
+              <p className="sw-label">Services</p>
+              <div className="sw-list" role="tablist" aria-label="Services" aria-orientation="vertical" onKeyDown={onKeys}>
+                {SERVICES.map((x, i) => (
+                  <button key={x.name} type="button" role="tab" id={`sv-tab-${i}`} aria-selected={i === sel} aria-controls="sv-panel" tabIndex={i === sel ? 0 : -1} className="sw-item" onClick={() => { setSel(i); setRun(true) }}>
+                    <span className="sv-ico">{x.icon}</span><span>{x.name}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="sw-me">
+                <span className="sv-box sw-box"><span className="sv-seat" ref={seat} data-glint-stop="" /><span className="sv-keys" ref={keys} aria-hidden="true">{Array.from({ length: 24 }, (_, k) => <i key={k} />)}</span></span>
+                <div className="sw-who"><p className="sw-ai">Abhishek’s AI Assistant</p>
+                  <p className="sw-conn">Connected<span className="sv-tools" key={sel}>{s.tools.map(k => <i key={k} title={k} style={{ color: TOOL[k].color }}>{TOOL[k].el}</i>)}</span></p>
+                </div>
+              </div>
+            </aside>
+            <div className="sw-term" role="tabpanel" id="sv-panel" aria-labelledby={`sv-tab-${sel}`}>
+              {/* The skills he loads open like files in an editor. */}
+              <div className="sw-files" aria-hidden="true">{stage >= 1 ? s.skills.map(k => <span className="sw-file" key={`${sel}${k}`}><File />{k}</span>) : <span className="sw-file is-idle">zsh</span>}</div>
+              <p className="sv-sr">{`${cmdOf(sel)}. Loading skills ${s.skills.join(', ')}. ${s.lines.join('. ')}.`}</p>
+              <div className="sv-out" aria-hidden="true">
+                <p className="sv-line"><span className="sv-prompt">%</span>{cmd}{stage === 0 && <i className="sv-caret" />}</p>
+                {stage >= 1 && <p className="sv-line is-in" key={`l${sel}`}>loading skills {s.skills.join(', ')}</p>}
+                {s.lines.slice(0, Math.max(0, stage - 1)).map(l => <p className="sv-line is-in is-step" key={`${sel}${l}`}><span className="sv-arrow">→</span>{l}</p>)}
+              </div>
+            </div>
+            {/* The canvas: what this service produces, drawn one step at a time as the terminal reports it. */}
+            <div className="sw-canvas" aria-hidden="true">
+              <span className="sw-tag">Preview</span>
+              <div className={`vg vg-${sel}`} data-n={Math.max(0, stage - 1)} key={sel}>{ART[sel]}</div>
+            </div>
+          </div>
+        </div>
+      ) : (
       <div className="sv-main">
         <div className="sv-tabs" role="tablist" aria-label="Services" style={{ '--i': sel } as React.CSSProperties} onKeyDown={onKeys}>
           <i className="sv-pill" aria-hidden="true" />
@@ -138,6 +203,7 @@ export function ServicesStudio() {
           </div>
         </div>
       </div>
+      )}
     </section>
   )
 }

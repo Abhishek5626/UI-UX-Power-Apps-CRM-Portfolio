@@ -211,7 +211,7 @@ export function HeroStudio() {
     const onScroll = () => {
       const S = docked ? stopEls() : [], max = document.documentElement.scrollHeight - innerHeight
       // He reaches a stop when its seat is at the middle of the screen, and stays put a little before and after it.
-      const at = [0, ...S.map(s => { const q = seat(s); return q ? Math.min(max, Math.max(0, q.y + scrollY + q.w / 2 - innerHeight / 2)) : Infinity })]
+      const at = [0, ...S.map(s => { const q = seat(s), f = s.closest('[data-glint-frame]')?.getBoundingClientRect(); return q ? Math.min(max, Math.max(0, (f ? f.top + f.height / 2 : q.y + q.w / 2) + scrollY - innerHeight / 2)) : Infinity })]
       for (let k = 1; k < at.length; k++) at[k] = Math.max(at[k], at[k - 1] + 1)
       leg = 0; trip = 0
       for (let k = 0; k < at.length - 1; k++) {
