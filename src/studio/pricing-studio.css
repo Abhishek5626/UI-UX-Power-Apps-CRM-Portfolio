@@ -155,3 +155,12 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr .pr-pass, .is-gold .pp-orb::before { animation: none; } .pr-stars { display: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop, .pr-x, .pr-go { animation-duration: .01s; animation-delay: 0s; } }
 @media (max-width: 767px) { .pp-row { grid-template-columns: minmax(0, 1fr); gap: 12px; } .pr-tuck { left: calc(100% - 138px); } }
 @media (max-width: 379px) { .pr-fly { zoom: .9; } }
+
+/* Blender cloud sprites over the shader sky. Each sways a little sideways, very slowly; nearer ones travel further. */
+.pr-clouds { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 2.4s ease .3s;
+  -webkit-mask: linear-gradient(#0000 2%, #000 22%, #000 80%, #0000 97%); mask: linear-gradient(#0000 2%, #000 22%, #000 80%, #0000 97%); }
+.pr-clouds[data-on='true'] { opacity: 1; }
+.pr-clouds img { position: absolute; height: auto; animation: pr-drift 120s ease-in-out infinite alternate; will-change: translate; }
+@keyframes pr-drift { from { translate: -5% 0; } to { translate: 5% 0; } }
+@media (max-width: 767px) { .pr-clouds img { scale: 1.9; } }
+@media (prefers-reduced-motion: reduce) { .pr-clouds img { animation: none; } }

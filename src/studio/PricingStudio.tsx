@@ -42,15 +42,17 @@ void main(){
   float dFar = smoothstep(.5, .72, far + cover * .8);
   float dNear = smoothstep(.56, .66, near + cover);
   float lit = fbm(q * 1.1 + vec2(-t * .04 + .07, 2.14) + warp * .8) * .82 + puff * .1; // the same layer, nudged: thicker towards the light = brighter
-  vec3 col = mix(sky, vec3(.9, .95, 1.), dFar * .8);
+  vec3 col = mix(sky, vec3(.9, .95, 1.), dFar * .45); // only a far haze now: the clouds themselves are the Blender sprites above this canvas
   vec3 cloud = mix(vec3(.91, .945, 1.), vec3(1.), clamp(.72 + (near - lit) * 9., 0., 1.));
-  col = mix(col, cloud, dNear);
+  col = mix(col, cloud, dNear * .22);
   col = mix(edge, col, smoothstep(0., .14, uv.y) * (1. - smoothstep(mix(.7, .88, narrow), mix(.97, 1., narrow), uv.y)));
   // arrival: everything fills in from left to right
   gl_FragColor = vec4(mix(edge, col, smoothstep(0., .45, k * 1.5 - uv.x)), 1.);
 }`
 
 // Small glowing stars that float up through the sky (after the user's pin): mixed sizes, the tiny ones are plain dots. Spread by fixed steps, so no randomness between renders.
+/* which sprite, left %, top %, width %, opacity, seconds for one sway */
+const CLOUDS = [[2, -6, 14, 30, .5, 150], [1, 70, 8, 34, .55, 170], [5, 30, 30, 44, .7, 130], [4, -14, 44, 40, .85, 110], [3, 78, 40, 38, .85, 120], [1, 22, 74, 62, .95, 90], [2, 60, 80, 56, .9, 100]] as const
 const STARS = Array.from({ length: 22 }, (_, i) => {
   const s = [30, 6, 20, 5, 24, 7, 16, 5, 36, 6, 22][i % 11]
   return { dot: s < 12, style: { left: `${(i * 37 + 5) % 100}%`, top: `${(i * 53 + 11) % 92}%`, '--s': `${s}px`, '--d': `${9 + (i % 5) * 2.3}s`, '--w': `${-(i * 1.7) % 14}s`, '--c': ['#ffbe2e', '#ffd257', '#ff9d5c'][i % 3] } as CSSProperties }
@@ -114,6 +116,8 @@ export function PricingStudio() {
   return (
     <section className="sv pr" ref={root} data-in={seen} aria-labelledby="pr-h">
       <CloudSky go={seen} />
+      {/* Blender volume renders, far to near: smaller, fainter and slower at the back so the sky has depth */}
+      <div className="pr-clouds" data-on={seen} aria-hidden="true">{CLOUDS.map(([n, x, y, w, o, d], i) => <img key={i} src={`/studio/clouds/cloud-${n}.webp`} alt="" loading="lazy" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, opacity: o, animationDuration: `${d}s`, animationDelay: `${-d * (i * .17 % 1)}s` }} />)}</div>
       <div className="pr-stars" aria-hidden="true">{STARS.map((st, i) => <i key={i} className={st.dot ? 'is-dot' : undefined} style={st.style}><b /></i>)}</div>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Plans</span></p>
