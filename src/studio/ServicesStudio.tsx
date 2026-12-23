@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FigmaMark, Sparkle } from './HeroStudio.tsx'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
+import { serviceIcons } from './icons3d.ts'
 import './services-studio.css'
 
 const Mono = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={d} /></svg>
@@ -17,30 +18,27 @@ const File = () => <svg className="sv-file" viewBox="0 0 14 14" aria-hidden="tru
 
 // Service names: the user's reference. Everything else describes what each service is; no claims about clients or results.
 const SERVICES = [
-  { name: 'Business & Product Design', img: 'Briefcase/3D/briefcase_3d', desc: 'From idea to a clear product plan',
+  { name: 'Business & Product Design', desc: 'From idea to a clear product plan',
     skills: ['business.md', 'design.md'], tools: ['Figma', 'Claude'],
     steps: ['reading your goals, users and constraints', 'sizing the problem: who needs this, and why now', 'mapping scope, flows and priorities', 'writing the product brief'],
     files: ['brief.md', 'user-flows.fig', 'roadmap.md'], out: 'product brief + first flows in Figma' },
-  { name: 'UI/UX Design', img: 'Artist%20palette/3D/artist_palette_3d', desc: 'Screens people understand first time',
+  { name: 'UI/UX Design', desc: 'Screens people understand first time',
     skills: ['ux.md', 'ui.md'], tools: ['Figma', 'Claude'],
     steps: ['studying how real products solve this screen', 'sketching wireframes for every flow', 'designing the final screens and their states', 'linking a clickable prototype'],
     files: ['wireframes.fig', 'screens.fig', 'prototype.link'], out: 'Figma file + clickable prototype' },
-  { name: 'AI Experience Design', img: 'Sparkles/3D/sparkles_3d', desc: 'AI features people can trust',
+  { name: 'AI Experience Design', desc: 'AI features people can trust',
     skills: ['ai-ux.md', 'prompts.md'], tools: ['Claude', 'ChatGPT'],
     steps: ['mapping what the AI should and should not do', 'designing how it talks, waits and fails', 'drawing every state: empty, thinking, answer, error, hand-off', 'writing the prompts and guardrails'],
     files: ['conversation-flows.fig', 'ui-states.fig', 'prompts.md'], out: 'conversation flows + every UI state' },
-  { name: 'Design Engineering', img: 'Laptop/3D/laptop_3d', desc: 'Designs built into a real front end',
+  { name: 'Design Engineering', desc: 'Designs built into a real front end',
     skills: ['frontend.md', 'motion.md'], tools: ['GitHub', 'Claude'],
     steps: ['setting up React + TypeScript', 'building the screens from the Figma file', 'adding motion and 3D', 'testing on phone, tablet and desktop'],
     files: ['src/components/', 'src/motion/', 'README.md'], out: 'working front end in your GitHub repo' },
-  { name: 'Design Operations & AI Enablement', img: 'Puzzle%20piece/3D/puzzle_piece_3d', desc: 'Systems and AI skills for your team',
+  { name: 'Design Operations & AI Enablement', desc: 'Systems and AI skills for your team',
     skills: ['system.md', 'workflow.md'], tools: ['Figma', 'GitHub'],
     steps: ['auditing your current components', 'setting up tokens, components and docs', 'writing skill files with your design rules', 'showing your team how to use them'],
     files: ['tokens.json', 'components.fig', 'skills/design-rules.md'], out: 'design system + skill files for your team' },
 ]
-// 3D icons: Microsoft Fluent Emoji (MIT licence), loaded from a public CDN.
-// shortcut: hot-linked while the look is being picked; copy the five PNGs into /public once the icons are approved.
-const ICONS = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/'
 // File-type icon: a folder, the Figma mark, or a coloured page with a small glyph.
 const PAGE: Record<string, [string, string]> = {
   md: ['#8f7bf0', 'M8 6.6v4M6.3 9 8 10.7 9.7 9'],
@@ -73,6 +71,8 @@ export function ServicesStudio() {
   const [again, setAgain] = useState(0)      // "Run again"
   const [hot, setHot] = useState('')         // the output file under the pointer, lit in both cards
   const tabsEl = useRef<HTMLDivElement>(null), sx = useRef(0)
+  const [ico, setIco] = useState<{ rest: string[]; on: string[] } | null>(null) // the 3D icons, drawn once
+  useEffect(() => { let live = true; serviceIcons().then(v => { if (live) setIco(v) }); return () => { live = false } }, [])
   const [run, setRun] = useState(false)      // typing starts once Glint lands on his seat (or the section has been on screen a moment)
   const [cmd, setCmd] = useState('')         // the command typed so far
   const [stage, setStage] = useState(0)      // 0 typing the command · 1…N that many lines shown after it
@@ -140,7 +140,7 @@ export function ServicesStudio() {
           <i className="sv-pill" aria-hidden="true" />
           {SERVICES.map((x, i) => (
             <button key={x.name} type="button" role="tab" id={`sv-tab-${i}`} aria-selected={i === sel} aria-controls="sv-panel" tabIndex={i === sel ? 0 : -1} className="sv-tab" style={{ order: i * 2 }} onClick={() => pick(i)}>
-              <span className="sv-ico"><img src={`${ICONS}${x.img}.png`} alt="" width="256" height="256" loading="lazy" decoding="async" /></span><span className="sv-txt"><span className="sv-name">{x.name}</span><span className="sv-desc">{x.desc}</span></span>
+              <span className="sv-ico">{ico && <><img src={ico.rest[i]} alt="" /><img className="is-on" src={ico.on[i]} alt="" /></>}</span><span className="sv-txt"><span className="sv-name">{x.name}</span><span className="sv-desc">{x.desc}</span></span>
             </button>
           ))}
         </div>
@@ -162,10 +162,10 @@ export function ServicesStudio() {
               <button type="button" className="sv-again" data-on={done} tabIndex={done ? 0 : -1} onClick={() => { auto.current = false; setAgain(n => n + 1) }}><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 7a4.5 4.5 0 1 1-1.3-3.2M11.5 2v2.6H8.9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>Run again</button><span className="sv-prog"><i style={{ width: `${run ? (stage / N) * 100 : 0}%` }} /></span></div>
           </div>
           <div className="sv-card">
-            {/* Glint, small: soft colour drifts behind him and he holds a tiny keyboard that he types on. */}
+            {/* Glint, small: a thin ring round him fills as the run goes, and he holds a tiny keyboard that he types on. */}
             <div className="sv-desk">
-              <span className="sv-me" data-busy={busy}>
-                <i className="sv-glow" aria-hidden="true" />
+              <span className="sv-me" data-state={state}>
+                <svg className="sv-ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="36" /><circle className="sv-ring-p" cx="38" cy="38" r="36" style={{ strokeDashoffset: 226.2 * (1 - (run ? stage / N : 0)) }} /></svg>
                 <span className="sv-seat" ref={seat} data-glint-stop="" />
                 <span className="sv-kb" aria-hidden="true"><span className="sv-keys" ref={keys}>{Array.from({ length: 22 }, (_, k) => <i key={k} />)}</span></span>
               </span>
