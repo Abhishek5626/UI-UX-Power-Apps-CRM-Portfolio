@@ -1,28 +1,28 @@
 /* Pricing, from the Figma frame "Pricing Version 2": card and panel sizes, spacing and type sizes are the file's.
    .pp-* = the cards. .pr-tuck/.pr-pass = the pass in the card. .pr-dlg/.pr-big = the opened pass. .pr-sky = the WebGL clouds. */
 .pr { position: relative; isolation: isolate; overflow: hidden; }
-.pr-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; background: linear-gradient(180deg, #fff 0%, #a9cbff 40%, #ffe3ee 80%, #fff 96%); }
+.pr-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; background: linear-gradient(180deg, #f5f5f7 0%, #d6e8ff 40%, #fff2f7 80%, #fff 96%); }
 
 .pp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 423px)); gap: 8px; justify-content: center; width: 100%; }
 /* frosted glass over the sky; the subscription card is warmer and lit from within */
 .pp-card { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 14px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: rgba(255, 255, 255, .72);
   -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30, 40, 90, .05), 0 24px 44px -28px rgba(40, 50, 110, .35); }
-.pp-card.is-holo { background: linear-gradient(160deg, rgba(255, 255, 255, .82), rgba(246, 240, 255, .78)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(140, 110, 240, .16), 0 1px 2px rgba(60, 40, 150, .08), 0 30px 54px -28px rgba(96, 70, 210, .55); }
+.pp-card.is-gold { background: linear-gradient(160deg, rgba(255, 255, 255, .82), rgba(246, 240, 255, .78)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(140, 110, 240, .16), 0 1px 2px rgba(60, 40, 150, .08), 0 30px 54px -28px rgba(96, 70, 210, .55); }
 .pp-panel { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; padding: 14px; border-radius: 12px; overflow: hidden;
   background: radial-gradient(120% 90% at 100% 100%, #e6ebf5, transparent 60%), linear-gradient(160deg, #fafafc, #eef0f5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 1px 3px rgba(30, 40, 90, .06); }
-.is-holo .pp-panel { background: radial-gradient(110% 90% at 100% 100%, #d5ccff, transparent 62%), radial-gradient(80% 70% at 0 0, #fff, transparent 70%), linear-gradient(160deg, #f6f0ff, #ebe4ff 55%, #e3eaff); }
+.is-gold .pp-panel { background: radial-gradient(110% 90% at 100% 100%, #d5ccff, transparent 62%), radial-gradient(80% 70% at 0 0, #fff, transparent 70%), linear-gradient(160deg, #f6f0ff, #ebe4ff 55%, #e3eaff); }
 .pp-info { display: flex; flex-direction: column; gap: 26px; min-width: 0; } .pp-id { display: flex; flex-direction: column; gap: 16px; }
 .pr .pp-name { margin: 0 0 8px; font-size: 16px; line-height: 19px; font-weight: 500; letter-spacing: -.02em; color: #0e0e12; }
-.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: #8b8b95; } .pr .is-holo .pp-sub { color: #8478ad; }
+.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: #8b8b95; } .pr .is-gold .pp-sub { color: #8478ad; }
 .pr .pp-price { display: flex; align-items: flex-end; gap: 4px; margin: 0; color: #0e0e12; }
 .pp-price span { align-self: flex-start; font-size: 16px; line-height: 19px; } .pp-price b { font-size: 32px; line-height: 23px; font-weight: 400; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .pp-price small { font-size: 12px; line-height: 9px; letter-spacing: -.02em; color: #a2a2ad; white-space: nowrap; }
 /* the plan's mark: a dark tile with a ring for the one-off, a soft glowing orb for the subscription */
 .pp-orb { position: relative; width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(145deg, #7b7b7b, #3b3b3b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -2px 3px rgba(0, 0, 0, .3), 0 5px 10px -4px rgba(0, 0, 0, .4); }
 .pp-orb::after { content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 4.5px solid #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
-.is-holo .pp-orb { border-radius: 50%; background: none; box-shadow: none; }
-.is-holo .pp-orb::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: conic-gradient(from 20deg, #ffc9e6, #fff1a8, #bfeaff, #d7c4ff, #ffc9e6); filter: blur(4px) saturate(1.3); animation: pp-spin 14s linear infinite; }
-.is-holo .pp-orb::after { inset: 12px; border: 0; background: radial-gradient(circle, #4f86ff 20%, rgba(111, 156, 255, .5) 55%, transparent 75%); box-shadow: none; filter: blur(1.5px); }
+.is-gold .pp-orb { border-radius: 50%; background: none; box-shadow: none; }
+.is-gold .pp-orb::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: conic-gradient(from 20deg, #ffc9e6, #fff1a8, #bfeaff, #d7c4ff, #ffc9e6); filter: blur(4px) saturate(1.3); animation: pp-spin 14s linear infinite; }
+.is-gold .pp-orb::after { inset: 12px; border: 0; background: radial-gradient(circle, #4f86ff 20%, rgba(111, 156, 255, .5) 55%, transparent 75%); box-shadow: none; filter: blur(1.5px); }
 @keyframes pp-spin { to { rotate: 360deg; } }
 /* metal badge, top right: brushed steel for the one-off, gold for the subscription. Bevelled rim, engraved label, a base that shows its thickness. */
 .pp-badge { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 11px 0 8px; border-radius: 12px; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .02em; color: #3d4150; text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
@@ -30,7 +30,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), inset 0 -1px 1px rgba(70, 76, 96, .35), 0 0 0 1px #9da2b3, 0 2px 0 #8a8fa1, 0 3px 0 #a6abba, 0 8px 10px -4px rgba(40, 46, 70, .45); }
 .pp-badge i { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8d92a5 70%); box-shadow: inset 0 -1px 1px rgba(40, 46, 70, .5); }
 .pp-badge svg { width: 12px; height: 12px; }
-.is-holo .pp-badge { color: #5b3f06; text-shadow: 0 1px 0 rgba(255, 244, 200, .8);
+.is-gold .pp-badge { color: #5b3f06; text-shadow: 0 1px 0 rgba(255, 244, 200, .8);
   background: repeating-linear-gradient(90deg, transparent 0 1px, rgba(120, 84, 10, .08) 1px 2px), linear-gradient(180deg, #fff6cf 0%, #f0cf73 44%, #c2922c 54%, #f6dd8f 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 248, 214, .9), inset 0 -1px 1px rgba(110, 76, 8, .4), 0 0 0 1px #b88a26, 0 2px 0 #96700f, 0 3px 0 #c49a35, 0 8px 12px -4px rgba(140, 100, 10, .55); }
 /* buttons: secondary on the one-off, the hero's primary (star) button on the subscription */
@@ -43,7 +43,7 @@
 /* the pass in the card: at Figma's place and angle (160 x 220, turned 11.56deg), cut by the panel. It gives a small wiggle every 2.6 s. */
 .pr-tuck { position: absolute; left: calc(100% - 175.9px); top: 94px; width: 159.84px; height: 220.34px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(-11.56deg); transform-origin: 0 0; -webkit-tap-highlight-color: transparent; }
 .pr-tuck.is-paper { filter: drop-shadow(0 1px 1px rgba(40, 50, 110, .14)) drop-shadow(6px 12px 16px rgba(40, 50, 110, .22)); }
-.pr-tuck.is-holo { filter: drop-shadow(0 0 9px rgba(90, 200, 255, .6)) drop-shadow(8px 14px 14px rgba(20, 16, 60, .35)); }
+.pr-tuck.is-gold { filter: drop-shadow(0 0 1px #ffe9a8) drop-shadow(0 0 9px rgba(255, 190, 70, .55)) drop-shadow(8px 14px 14px rgba(60, 40, 0, .3)); }
 .pr-tuck[data-out='true'] { visibility: hidden; }
 .pr-tuck:focus-visible { outline: 2px solid #7a60e6; outline-offset: 4px; }
 .pr-pass { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: 'Inter Figma', Inter, sans-serif; transform-origin: 50% 80%;
@@ -52,10 +52,6 @@
 @keyframes pp-wig { 0%, 46%, 100% { rotate: 0deg; } 8% { rotate: 2.6deg; } 17% { rotate: -2.2deg; } 26% { rotate: 1.4deg; } 35% { rotate: -.7deg; } }
 .pr-pass-face { display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: 100%; }
 .pr-bar { display: block; flex: none; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px, currentColor 8px 11px, transparent 11px 13px, currentColor 13px 14px, transparent 14px 18px); }
-.pr-stars { display: block; flex: none; width: calc(var(--st) * 7); height: calc(var(--st) * .6); background: #fff; filter: drop-shadow(0 0 3px #fff);
-  -webkit-mask: var(--star) 50% 50% / var(--st) 100%; mask: var(--star) 50% 50% / var(--st) 100%; }
-.pr { --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 0l1.6 3.6 3.9.4-2.9 2.6.8 3.9L10 8.5l-3.4 2 .8-3.9-2.9-2.6 3.9-.4z'/%3E%3C/svg%3E");
-  --topo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .008' numOctaves='1' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 0 0 0 -.55'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); }
 
 /* PLAN 1, after the paper pin: plain white ticket. Rounded top, a notch each side with a dashed line between, wide scallops along the bottom,
    mark and title centred, grey label over dark value, a grey inset row, a black barcode. The shape is a mask, so depth is a drop-shadow on the parent. */
@@ -65,26 +61,30 @@
 .is-paper .pr-pass { --n: 100px; --nr: 7px; --sr: 10px; --sn: 6; padding: 14px 14px 22px; border-radius: 12px 12px 0 0; }
 .is-paper .pr-pass-face { height: 86px; border-bottom: 1.5px dashed #d5d7e2; }
 .pr-pass .pp-orb { width: 26px; height: 26px; border-radius: 9px; } .pr-pass .pp-orb::after { inset: 8px; border-width: 3px; }
+.is-paper .pr-pass-top { display: none; }
 .is-paper .pr-pass-name { margin-top: 8px; font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: -.02em; }
 .is-paper .pr-pass-sub { font-size: 10px; line-height: 14px; color: #9a9aa5; }
 .pr-pass-row { display: flex; justify-content: space-between; align-items: baseline; width: 100%; margin-top: 12px; font-size: 8px; line-height: 12px; letter-spacing: .06em; text-transform: uppercase; color: #9a9aa5; }
 .pr-pass-row b { font-size: 11px; font-weight: 500; letter-spacing: -.01em; text-transform: none; color: #16161a; }
-.is-paper .pr-pass .pr-bar { width: 100%; height: 30px; margin-top: auto; } .is-paper .pr-stars { display: none; }
+.is-paper .pr-pass .pr-bar { width: 100%; height: 30px; margin-top: auto; }
 
-/* PLAN 2, after the holographic pin: a foil ticket whose colours slide, corners cut inwards and bites along the top and bottom (clip-path set in the component),
-   a dark panel with white contour lines and the title in glowing capitals, a row of seven stars, a black barcode printed on the foil. */
-.is-holo .pr-pass, .is-holo .pr-big { color: #fff;
-  background: linear-gradient(105deg, #0d3bff 0%, #19c8ff 14%, #a8f4ff 24%, #2f6bff 36%, #7a4dff 48%, #ff7be0 58%, #45e6ff 70%, #1146ff 84%, #9d7bff 100%) var(--sx, 30%) 0 / 230% 100%; }
-.is-holo .pr-pass { padding: 10px; animation: pp-wig 2.6s ease-in-out var(--w, 0s) infinite, pp-foil 7s ease-in-out infinite alternate; }
-@keyframes pp-foil { from { background-position: 0% 0; } to { background-position: 100% 0; } }
-.is-holo .pr-pass::before, .is-holo .pr-big::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(8, 12, 60, .5); border-radius: 12px; pointer-events: none; }
-.is-holo .pr-pass-face, .is-holo .pr-big-panel { position: relative; overflow: hidden; background: radial-gradient(120% 80% at 50% 0, #0d1a52, #05071d 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), 0 0 0 1px rgba(8, 12, 60, .4); }
-.is-holo .pr-pass-face::before, .is-holo .pr-big-panel::before { content: ''; position: absolute; inset: 0; background: #fff; opacity: .75; -webkit-mask: var(--topo) 50% 50% / 260px; mask: var(--topo) 50% 50% / 260px; }
-.is-holo .pr-pass-face > *, .is-holo .pr-big-panel > * { position: relative; }
-.is-holo .pr-pass-face { height: 128px; justify-content: center; border-radius: 7px; } .is-holo .pr-pass .pp-orb, .is-holo .pr-pass-row { display: none; }
-.is-holo .pr-pass-name { font-size: 24px; line-height: 23px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; transform: scaleX(.84); text-shadow: 0 0 8px rgba(255, 255, 255, .85), 0 0 2px #05071d; }
-.is-holo .pr-pass-sub { margin-top: 6px; font-size: 8px; line-height: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
-.is-holo .pr-pass .pr-stars { --st: 17px; margin: 11px 0 9px; } .is-holo .pr-pass .pr-bar { width: calc(100% - 14px); height: 34px; color: #04051a; }
+/* PLAN 2, after the golden-pass pin: brushed gold with dark engraved type, a hairline frame, a perforation with a notch each side and a stub with the barcode.
+   From the other pin: the warm glow around the edge (a drop-shadow on the parent). A band of light slides across; on the opened pass it follows the pointer. */
+.is-gold .pr-pass, .is-gold .pr-big { color: #33240a; text-align: left; align-items: stretch;
+  background: linear-gradient(105deg, #0000 30%, rgba(255, 255, 255, .7) 46%, #0000 60%) var(--sx, 20%) 0 / 260% 100%, repeating-linear-gradient(90deg, rgba(120, 80, 0, .05) 0 1px, #0000 1px 3px),
+    linear-gradient(100deg, #c2912f 0%, #f0cf78 20%, #fbe7a4 40%, #dcae4a 60%, #f3d684 80%, #b98728 100%);
+  -webkit-mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000); mask-composite: intersect; }
+.is-gold .pr-pass::before, .is-gold .pr-big::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(90, 60, 0, .32); border-radius: 7px; pointer-events: none; }
+.is-gold .pr-pass::after, .is-gold .pr-big::after { content: ''; position: absolute; left: 14px; right: 14px; top: var(--n); border-top: 1.5px dashed rgba(70, 45, 0, .45); }
+.is-gold .pr-pass { --n: 124px; --nr: 6px; padding: 14px 14px 16px; border-radius: 10px; animation: pp-wig 2.6s ease-in-out var(--w, 0s) infinite, pp-foil 5s ease-in-out infinite alternate; }
+@keyframes pp-foil { from { background-position: 0% 0, 0 0, 0 0; } to { background-position: 100% 0, 0 0, 0 0; } }
+.is-gold .pr-pass-face { height: 110px; align-items: flex-start; } .is-gold .pr-pass .pp-orb { display: none; }
+.is-gold .pr-pass-top { align-self: stretch; padding-bottom: 6px; border-bottom: 1px solid rgba(70, 45, 0, .3); font-size: 7px; line-height: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.is-gold .pr-pass-name { margin-top: 9px; font-size: 25px; line-height: 23px; font-weight: 500; letter-spacing: -.03em; text-transform: uppercase; text-shadow: 0 1px 0 rgba(255, 240, 190, .7); }
+.is-gold .pr-pass-sub { margin-top: 7px; font-size: 8px; line-height: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.is-gold .pr-pass-row { margin-top: 24px; color: rgba(51, 36, 10, .75); } .is-gold .pr-pass-row b { color: #33240a; }
+.is-gold .pr-pass .pr-bar { height: 26px; margin-top: auto; }
 
 /* the opened pass */
 html:has(.pr-dlg[open]) { overflow: hidden; }
@@ -95,7 +95,7 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 /* out of the card: first pulled straight up along its own tilt, then it swings to the middle, turning to face you and settling with a small overshoot */
 .pr-fly { flex: none; animation: pr-fly-in 1.05s both; will-change: transform; }
 .pr-fly.is-paper { filter: drop-shadow(0 2px 2px rgba(10, 8, 40, .12)) drop-shadow(0 30px 40px rgba(10, 8, 40, .38)); }
-.pr-fly.is-holo { filter: drop-shadow(0 0 20px rgba(90, 200, 255, .65)) drop-shadow(0 30px 40px rgba(10, 8, 40, .5)); }
+.pr-fly.is-gold { filter: drop-shadow(0 0 2px #ffe9a8) drop-shadow(0 0 26px rgba(255, 190, 70, .6)) drop-shadow(0 30px 40px rgba(10, 8, 40, .5)); }
 .pr-dlg.is-out .pr-fly { animation: pr-fly-out .6s both; }
 @keyframes pr-fly-in {
   0% { translate: var(--fx) var(--fy); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
@@ -131,20 +131,19 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .is-paper .pr-big-foot { margin-top: 22px; padding: 12px 12px 12px 14px; border-radius: 12px; background: #f4f5f9; } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: #8b8b95; }
 .is-paper .pr-big .pr-bar { position: relative; align-self: center; width: 210px; height: 46px; margin-top: 44px; }
 .is-paper .pr-big .pr-bar::before { content: ''; position: absolute; left: -65px; right: -65px; top: -22px; border-top: 2px dashed #eceef4; }
-/* opened holographic ticket: fixed 340 x 500 so the cut outline fits */
-.is-holo .pr-big { height: 500px; padding: 16px; }
-.is-holo .pr-big::before { inset: 6px; border-radius: 22px; }
-.is-holo .pr-big-panel { padding: 18px 18px 20px; border-radius: 20px; } .is-holo .pr-big-panel::before { opacity: .22; -webkit-mask-size: 420px; mask-size: 420px; } .is-holo .pr-big .pp-orb { display: none; }
-.is-holo .pr-big-top { font-size: 10px; line-height: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
-.is-holo .pr-big-name { margin-top: 8px; font-size: 30px; line-height: 32px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; transform: scaleX(.86); text-shadow: 0 0 10px rgba(255, 255, 255, .8); }
-.is-holo .pr-big-line { margin-top: 6px; font-size: 13px; line-height: 18px; opacity: .75; }
-.is-holo .pr-big-list { gap: 9px; margin-top: 18px; font-size: 13px; line-height: 18px; } .is-holo .pr-big-list li::before { margin-top: 1px; background: #7beaff; }
-.is-holo .pr-big .pr-stars { --st: 28px; align-self: center; margin: 14px 0; }
-.is-holo .pr-big-foot { padding: 0 8px; color: #070a2e; }
-.is-holo .pr-big .pr-bar { height: 40px; margin: auto 8px 10px; color: #04051a; }
+/* opened golden pass: the stub (price, button, barcode) is 150 px tall, so the perforation sits 150 px from the bottom */
+.is-gold .pr-big { --n: calc(100% - 150px); --nr: 12px; padding: 24px 24px 22px; border-radius: 18px; }
+.is-gold .pr-big::before { inset: 8px; border-radius: 12px; } .is-gold .pr-big::after { left: 24px; right: 24px; }
+.is-gold .pr-big-head { align-items: flex-start; text-align: left; } .is-gold .pr-big .pp-orb { display: none; }
+.is-gold .pr-big-top { align-self: stretch; padding-bottom: 10px; border-bottom: 1px solid rgba(70, 45, 0, .3); font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
+.is-gold .pr-big-name { margin-top: 16px; font-size: 38px; line-height: 38px; font-weight: 500; letter-spacing: -.04em; text-transform: uppercase; text-shadow: 0 1px 0 rgba(255, 240, 190, .7); }
+.is-gold .pr-big-line { margin-top: 8px; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.is-gold .pr-big-list { gap: 10px; margin: 22px 0 26px; font-weight: 500; } .is-gold .pr-big-list li::before { background: #33240a; }
+.is-gold .pr-big-foot { height: 54px; margin-top: 18px; } .is-gold .pr-big-price span, .is-gold .pr-big-price small { opacity: .75; }
+.is-gold .pr-big .pr-bar { height: 40px; margin-top: 16px; }
 .pr-x { flex: none; height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .92); box-shadow: 0 8px 20px -8px rgba(20, 16, 50, .5); font: 500 14px/20px 'Inter Figma', Inter, sans-serif; color: #161615; cursor: pointer; animation: pr-fade .5s .5s both; }
 .pr-dlg.is-out .pr-x { animation: pr-fade .2s reverse both; }
 
-@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr .pr-pass, .is-holo .pp-orb::before { animation: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop, .pr-x { animation-duration: .01s; animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr .pr-pass, .is-gold .pp-orb::before { animation: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop, .pr-x { animation-duration: .01s; animation-delay: 0s; } }
 @media (max-width: 767px) { .pp-row { grid-template-columns: minmax(0, 1fr); gap: 12px; } .pr-tuck { left: calc(100% - 138px); } }
 @media (max-width: 379px) { .pr-fly { zoom: .9; } }
