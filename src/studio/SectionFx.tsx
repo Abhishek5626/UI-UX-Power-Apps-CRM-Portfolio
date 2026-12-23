@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 // One light, code-drawn natural effect per plain section (the work section has the aurora, pricing has the sky):
-// 0 hero = shafts of light falling from above, 1 services = water caustics, 2 how I work = warm drifting mist, 3 about = pond ripples.
+// 0 hero = shafts of light falling from above, 1 services = water caustics, 2 how I work = warm drifting mist, 3 about = drifting bokeh.
 // Each is a small fragment shader on its own canvas behind the section's content; drawn at half size and only while on screen.
 const TARGETS: [string, number][] = [['.hs', 0], ['.sv.sf', 1], ['.sv:not(.sf):not(.pr):not(.ab)', 2], ['.sv.ab', 3]]
 const S = 0.5 // canvas pixels per CSS pixel: the shapes are soft, so half size is enough
@@ -16,19 +16,25 @@ void main() {
   vec2 q = px / 600.; float t = uT, a = 0.; vec3 c = vec3(0.);
   if (uK < .5) { // shafts of light: two widths of vertical streak that sway and fade out down the section
     float x = q.x * 2.2 + sin(q.y * 1.3 + t * .12) * .18;
-    float sh = pow(n(vec2(x * 2.4 + t * .05, t * .07)), 2.2) * .8 + pow(n(vec2(x * 5.5 - t * .04, 3. + t * .09)), 3.) * .5;
-    a = min(sh * exp(-px.y / 620.) * 1.5, .6); c = mix(vec3(.62, .52, 1.), vec3(1., .62, .82), n(vec2(x * 1.2, t * .05)));
+    float sh = smoothstep(.42, .85, n(vec2(x * 2.4 + t * .05, t * .07))) * .75 + smoothstep(.5, .9, n(vec2(x * 6. - t * .04, 3. + t * .09))) * .45;
+    a = min(sh * exp(-px.y / 900.), .62); c = mix(vec3(.52, .4, 1.), vec3(1., .46, .76), n(vec2(x * 1.2, t * .05)));
   } else if (uK < 1.5) { // caustics: where two warped ridges of noise cross, a net of light as on a pool floor
     vec2 p = q * 3.2, w = vec2(fbm(p + t * .06), fbm(p + 9. - t * .05));
     float r1 = 1. - abs(n(p * 1.6 + w * 1.8 + t * .05) * 2. - 1.), r2 = 1. - abs(n(p * 2.3 - w * 1.5 - t * .04 + 5.) * 2. - 1.);
     a = pow(r1 * r2, 3.5) * .55; c = mix(vec3(.45, .62, 1.), vec3(.7, .6, 1.), w.x);
   } else if (uK < 2.5) { // mist: noise pushed around by more noise, drifting
     vec2 p = q * 1.6; float w = fbm(p + vec2(t * .03, -t * .02)), m = fbm(p * 1.3 + w * 2.2 + vec2(-t * .025, t * .015));
-    a = smoothstep(.3, .7, m) * .6; c = mix(vec3(1., .66, .5), vec3(1., .58, .78), w);
-  } else { // ripples: rings spreading from below the section, and a smaller set from the upper left
-    vec2 o = vec2(uR.x * .5, uR.y + 120.), o2 = vec2(uR.x * .12, uR.y * .35); float d = length(px - o), d2 = length(px - o2);
-    float ring = smoothstep(.1, 1., sin((d + n(px / 180. + t * .05) * 40.) * .05 - t * .9));
-    a = ring * exp(-d / 700.) * .34 + smoothstep(.3, 1., sin(d2 * .07 - t * .7)) * exp(-d2 / 260.) * .2; c = mix(vec3(.3, .72, .9), vec3(.5, .62, 1.), n(px / 400.));
+    a = smoothstep(.34, .66, m) * .7; c = mix(vec3(1., .52, .32), vec3(1., .42, .68), w);
+  } else { // bokeh: two layers of soft out-of-focus discs of light drifting slowly upward, each with a slightly brighter rim
+    for (int L = 0; L < 2; L++) {
+      float fl = float(L), cell = 190. - fl * 70.;
+      vec2 g = px / cell + vec2(fl * 3.7 + sin(t * .05 + fl) * .3, t * (.035 + fl * .02)), id = floor(g), f = fract(g) - .5;
+      float r = .1 + .12 * h(id + 3.), d = length(f - (vec2(h(id), h(id + 7.)) - .5) * .5), k = .3 + .5 * h(id + 5.);
+      float disc = smoothstep(r, r * .35, d) * k * .5 + smoothstep(r * .6, r * .93, d) * smoothstep(r * 1.05, r * .93, d) * k * .12; // well out of focus: soft body, faint rim
+      vec3 col = mix(vec3(.3, .7, .95), vec3(.62, .55, 1.), h(id + 11.));
+      c = mix(c, col, disc / max(a + disc, .001)); a += disc * (.55 - fl * .15);
+    }
+    a = min(a, .6);
   }
   gl_FragColor = vec4(c * a, a);
 }`
