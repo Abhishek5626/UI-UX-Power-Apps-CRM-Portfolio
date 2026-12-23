@@ -5,14 +5,14 @@ import { useEffect } from 'react'
 //   0 hero  hangs from the top     1 services  drifts in from the top left corner     2 how I work  rises behind the terminal     3 about  along the bottom
 type Fx = { sel: string; k: number; amp: number; at: (host: Element) => number }
 const TARGETS: Fx[] = [
-  { sel: '.hs', k: 0, amp: .6, at: () => 0 },
-  { sel: '.sv.sf', k: 1, amp: .72, at: () => 0 },
-  { sel: '.sv:not(.sf):not(.pr):not(.ab)', k: 2, amp: .6, at: host => { const e = host.querySelector('.sv-term'); return e ? e.getBoundingClientRect().top - host.getBoundingClientRect().top + 40 : 300 } },
+  { sel: '.hs', k: 0, amp: .8, at: () => 0 },
+  { sel: '.sv.sf', k: 1, amp: 1, at: () => 0 },
+  { sel: '.sv:not(.sf):not(.pr):not(.ab)', k: 2, amp: .8, at: host => { const e = host.querySelector('.sv-term'); return e ? e.getBoundingClientRect().top - host.getBoundingClientRect().top + 40 : 300 } },
   { sel: '.sv.ab', k: 3, amp: .8, at: () => 0 },
 ]
 const VS = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'
 const FS = `precision highp float;
-uniform vec2 uR; uniform float uT, uS, uK, uY, uU, uAmp;
+uniform vec2 uR; uniform float uT, uS, uK, uY, uU, uAmp, uIn;
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 float qn(float x) { float i = floor(x), f = fract(x); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(hash(i), hash(i + 1.), f); }
 float f1(float x) { return qn(x) * .5 + qn(x * 2.1 + 3.) * .3 + qn(x * 4.3 + 7.) * .2; }
@@ -26,18 +26,20 @@ void main() {
   if (uK < .5) { e = px.y; glow = vec3(1., .76, .86); far = vec3(.74, .62, 1.); near = vec3(1., .62, .86); }                       // hangs from the top
   else if (uK < 1.5) { e = px.x * .5 + px.y * .866; x = px.x * .866 - px.y * .5; sc = uU * 1.5; glow = vec3(.82, .86, 1.); far = vec3(.68, .6, 1.); near = vec3(.42, .68, 1.); } // drifts in from the top left corner
   else if (uK < 2.5) { e = uY - px.y; glow = vec3(1., .78, .62); far = vec3(1., .58, .8); near = vec3(1., .68, .5); }             // rises from behind the terminal
+  e /= mix(.3, 1., uIn);                                                    // intro: the haze grows out of its edge
   float a = .5 * exp(-max(e, 0.) / (260. * sc)); vec3 c = glow;
   for (int i = 0; i < 4; i++) {
     float fi = float(i), xx = x / (sc * (520. - fi * 90.)) + fi * 7.3 + uK * 11. + t * .012 * (fi + 1.) * (mod(fi, 2.) < .5 ? 1. : -1.);
     float dy = sc * (230. - fi * 55.) + sc * 90. * (f1(xx * 2.) - .5) * 2. - e;   // > 0 inside the band
     float la = smoothstep(0., sc * (70. - fi * 8.), dy) * (.3 + fi * .06) * (.8 + .3 * n2(vec2(x / (140. * sc) + t * .03 * (fi + 1.), e / (40. * sc) + fi * 3.)));
+    if (uK < 2.5) { float r2 = qn(xx * 9. + t * .04), r3 = qn(xx * 31. - t * .06); la *= .72 + .4 * r2 * r2 + .3 * r3 * r3 * r3; } // soft aurora rays running through the veil
     la += exp(-abs(dy - sc * 12.) / (sc * 14.)) * .22;                     // the edge of each band catches the light
     la = clamp(la, 0., 1.);
     vec3 lc = mix(far, near, fi / 3.);
     c = mix(c, lc, la / (la + a * (1. - la) + 1e-4)); a = la + a * (1. - la);
   }
   if (uK > 1.5 && uK < 2.5) a *= exp(min(e, 0.) / (140. * sc));            // fades out under the terminal
-  a = a * uAmp + (h2(gl_FragCoord.xy) - .5) / 128.;                        // dither: no banding in the soft falloff
+  a = a * uAmp * smoothstep(0., .5, uIn) + (h2(gl_FragCoord.xy) - .5) / 128.;                        // dither: no banding in the soft falloff
   a = clamp(a, 0., 1.);
   gl_FragColor = vec4(c * a, a);
 }`
@@ -45,18 +47,18 @@ void main() {
 export function SectionFx() {
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const S = Math.min(devicePixelRatio || 1, 1.5) // sharp enough for the finest lines without drawing every phone pixel
-    type Item = { fx: Fx; host: Element; cv: HTMLCanvasElement; gl: WebGLRenderingContext; u: Record<string, WebGLUniformLocation | null>; on: boolean; w: number; h: number }
+    const S = .5 // the haze is soft: a quarter of the CSS pixels is enough, and it is what keeps scrolling smooth
+    type Item = { fx: Fx; host: Element; cv: HTMLCanvasElement; gl: WebGLRenderingContext; u: Record<string, WebGLUniformLocation | null>; on: boolean; w: number; h: number; y: number; t0: number }
     const items: Item[] = []
     const draw = (it: Item, now: number) => {
-      const { gl, u, fx } = it
-      gl.uniform2f(u.uR, it.w, it.h); gl.uniform1f(u.uT, still ? 20 : now / 1000); gl.uniform1f(u.uY, fx.at(it.host)); gl.uniform1f(u.uU, it.w < 700 ? 1 : 1.5)
+      const { gl, u } = it
+      gl.uniform2f(u.uR, it.w, it.h); gl.uniform1f(u.uT, still ? 20 : now / 1000); gl.uniform1f(u.uY, it.y); const k = still ? 1 : it.t0 ? Math.min(1, (now - it.t0) / 2400) : 0; gl.uniform1f(u.uIn, 1 - (1 - k) ** 3); gl.uniform1f(u.uU, it.w < 700 ? 1 : 1.5)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
-    const io = new IntersectionObserver(es => es.forEach(e => { const it = items.find(i => i.cv === e.target); if (it) it.on = e.isIntersecting }))
+    const io = new IntersectionObserver(es => es.forEach(e => { const it = items.find(i => i.cv === e.target); if (it) { it.on = e.isIntersecting; if (!it.t0 && e.intersectionRect.height > 160) it.t0 = performance.now() } }), { threshold: [0, .1, .2, .3, .5] }) // the intro starts once a good strip of the section is on screen
     const ro = new ResizeObserver(es => es.forEach(e => {
       const it = items.find(i => i.cv === e.target); if (!it) return
-      it.w = e.contentRect.width; it.h = e.contentRect.height; it.cv.width = Math.max(1, Math.round(it.w * S)); it.cv.height = Math.max(1, Math.round(it.h * S))
+      it.w = e.contentRect.width; it.h = e.contentRect.height; it.y = it.fx.at(it.host); it.cv.width = Math.max(1, Math.round(it.w * S)); it.cv.height = Math.max(1, Math.round(it.h * S))
       it.gl.viewport(0, 0, it.cv.width, it.cv.height); draw(it, performance.now())
     }))
     for (const fx of TARGETS) {
@@ -68,12 +70,12 @@ export function SectionFx() {
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) continue
       gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
       const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-      const u: Item['u'] = {}; for (const n of ['uR', 'uT', 'uS', 'uK', 'uY', 'uU', 'uAmp']) u[n] = gl.getUniformLocation(pr, n)
+      const u: Item['u'] = {}; for (const n of ['uR', 'uT', 'uS', 'uK', 'uY', 'uU', 'uAmp', 'uIn']) u[n] = gl.getUniformLocation(pr, n)
       gl.uniform1f(u.uS, S); gl.uniform1f(u.uK, fx.k); gl.uniform1f(u.uAmp, fx.amp)
-      host.prepend(cv); items.push({ fx, host, cv, gl, u, on: false, w: 1, h: 1 }); io.observe(cv); ro.observe(cv)
+      host.prepend(cv); items.push({ fx, host, cv, gl, u, on: false, w: 1, h: 1, y: 0, t0: 0 }); io.observe(cv); ro.observe(cv)
     }
-    let raf = 0
-    const tick = (now: number) => { raf = requestAnimationFrame(tick); for (const it of items) if (it.on) draw(it, now) }
+    let raf = 0, last = 0
+    const tick = (now: number) => { raf = requestAnimationFrame(tick); if (now - last < 48) return; last = now; for (const it of items) if (it.on) draw(it, now) } // about 20 fps: the drift is slow
     if (!still) raf = requestAnimationFrame(tick)
     return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); items.forEach(i => i.cv.remove()) }
   }, [])
