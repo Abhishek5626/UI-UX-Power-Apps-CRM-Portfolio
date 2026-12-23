@@ -137,8 +137,8 @@
 /* ---------- faint drifting colour for the sections with no background of their own (elements added by SectionFx.tsx). Two soft discs that only move by transform, so it costs nothing to draw. ---------- */
 .st-blob { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .st-blob::before, .st-blob::after { content: ''; position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; will-change: transform; animation: st-blob 28s ease-in-out infinite alternate; }
-.st-blob::before { left: -18%; top: -30%; background: radial-gradient(closest-side, hsl(calc(250 + var(--k) * 5) 95% 78% / .34), transparent); }
-.st-blob::after { right: -20%; bottom: -34%; background: radial-gradient(closest-side, hsl(calc(214 - var(--k) * 9) 95% 76% / .3), transparent); animation-duration: 36s; animation-direction: alternate-reverse; }
+.st-blob::before { left: -18%; top: -30%; background: radial-gradient(closest-side, hsl(calc(250 + var(--k) * 5) 95% 72% / .6), transparent); }
+.st-blob::after { right: -20%; bottom: -34%; background: radial-gradient(closest-side, hsl(calc(214 - var(--k) * 9) 95% 70% / .52), transparent); animation-duration: 36s; animation-direction: alternate-reverse; }
 @keyframes st-blob { from { transform: translate(0, 0) scale(1); } 50% { transform: translate(16%, 12%) scale(1.15); } to { transform: translate(34%, -6%) scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .st-blob::before, .st-blob::after { animation: none; } }
 :root:not([data-wrap]) .st-blob { display: none; }
