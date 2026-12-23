@@ -1,4 +1,7 @@
 import { SectionFx } from './SectionFx.tsx'
+import { PortfolioNav } from '../components/PortfolioNav.tsx'
+// shortcut: How I Work and All Projects are sheets that live on the home page, so from here they go home; open them directly when the sheets are shared.
+const home = () => { location.hash = '#/' }
 import { ContactStudio } from './ContactStudio.tsx'
 import { TestimonialsStudio } from './TestimonialsStudio.tsx'
 import { Sparkle } from './HeroStudio.tsx'
@@ -560,6 +563,7 @@ export default function StudioPage() {
   // 22 Dec: the user designs every section in Figma; only the built hero shows until the next frame arrives.
   const keys = (only && only in SECTIONS ? [only] : ['hero']) as Key[]
   return (
+    <>{only ? null : <PortfolioNav phone={matchMedia('(max-width: 767px)').matches} onHowIWork={home} onAllProjects={home} />}
     <main className={`studio${only ? ' is-shot' : ''}`}>
       <div className="st-frame">
         {keys.map(k => {
@@ -568,6 +572,6 @@ export default function StudioPage() {
           return fx ? <div className={`st-fx is-${k}${guide ? ` has-guide ${side}` : ''}`} key={k}><Bg kind={fx[1]} />{guide ? <div className="st-guide"><i className="st-trail" aria-hidden="true" /><Glint size={120} /><Say>{guide}</Say></div> : null}<S v={fx[0]} shot={!!only} /></div> : <S key={k} v={v} shot={!!only} />
         })}
       </div>
-    </main>
+    </main></>
   )
 }

@@ -424,7 +424,7 @@ export function HeroStudio() {
     let lastW = 0
     const ro = new ResizeObserver(() => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; snap() } })
     ro.observe(el)
-    void document.fonts.ready.then(() => { snap(); begin(mode) })
+    void document.fonts.ready.then(() => { if (gone) return; snap(); begin(mode) }) // an unmounted copy must not start: it kept painting Glint at a stale seat
     void import('./stack3d.ts').then(m => {
       if (gone) return
       try { gl = m.mountStack3D(el) } catch { return }

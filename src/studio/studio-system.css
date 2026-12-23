@@ -129,16 +129,20 @@
 /* (pulsing rings removed 23 Dec: the user dropped them, and they repainted large shadows every frame; objects are back on the Inner containers shadows) */
 /* ---------- Per-section natural effects (SectionFx.tsx): a canvas behind each plain section's content, container version only ---------- */
 .st-fx { display: none; }
-:root[data-wrap] .st-frame .st-fx { display: block; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
-:root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv:not(.pr) { position: relative; isolation: isolate; } /* the canvas sits against its own section */
+:root[data-wrap] .st-frame .st-fx { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+:root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv:not(.pr) { position: relative; } /* the background layer sits against its own section */
+/* No isolation here: Glint lives in the hero but travels over every section, and an isolated section would paint over him (he vanished from his seats, 24 Dec).
+   So the background layers sit at 0 and each section's own content is lifted to 1; :where keeps this weaker than any position or z-index a child already has. */
+:where(:root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv:not(.pr)) > :where(:not(.st-blob, .st-fx)) { position: relative; z-index: 1; }
 
 .st-frame .sv-h2 { text-align: center; text-wrap: balance; }
 
 /* ---------- faint drifting colour for the sections with no background of their own (elements added by SectionFx.tsx). Two soft discs that only move by transform, so it costs nothing to draw. ---------- */
-.st-blob { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.st-blob { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .st-blob::before, .st-blob::after { content: ''; position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; will-change: transform; animation: st-blob 28s ease-in-out infinite alternate; }
 .st-blob::before { left: -18%; top: -30%; background: radial-gradient(closest-side, hsl(calc(250 + var(--k) * 5) 95% 72% / .6), transparent); }
 .st-blob::after { right: -20%; bottom: -34%; background: radial-gradient(closest-side, hsl(calc(214 - var(--k) * 9) 95% 70% / .52), transparent); animation-duration: 36s; animation-direction: alternate-reverse; }
 @keyframes st-blob { from { transform: translate(0, 0) scale(1); } 50% { transform: translate(16%, 12%) scale(1.15); } to { transform: translate(34%, -6%) scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .st-blob::before, .st-blob::after { animation: none; } }
 :root:not([data-wrap]) .st-blob { display: none; }
+@media (min-width: 768px) { .st-wrap-toggle { left: 76px; } } /* clear of the portfolio nav button in the bottom-left corner */
