@@ -2,20 +2,20 @@ import { useEffect, useRef } from 'react'
 
 /* The work section's particles (work-section/branch.js: "dust" and "motes"), carried behind Hero, Services and How I Work:
    many fine ink specks at different depths, a few brighter ones, and soft coloured motes that rise and fade.
-   One viewport-sized WebGL layer under the page content; nearer specks move more when the page scrolls. */
+   One viewport-sized WebGL layer under the page content; the field moves exactly with the page when it scrolls, so it reads as part of the page, not an overlay. */
 const VERT = `attribute vec3 aP; attribute float aR, aK; uniform float uT, uS, uPx; varying float vA, vK; varying vec3 vC;
 void main(){
   float depth = aP.z, x, y, size;
   if (aK < .5) {                                                   // dust: a quiet field, a handful of bright points
     x = fract(aP.x - uT * (.0013 + aR * .0023));
-    y = fract(aP.y + uT * (.0017 + aR * .0033) + uS * (.04 + depth * .22));
+    y = fract(aP.y + uT * (.0017 + aR * .0033) + uS);
     size = (2.2 + pow(aR, 7.) * 7.) * (.6 + depth * .8);
     vA = (.28 + pow(aR, 3.) * .72) * (.4 + depth * .6) * .7;
     vC = vec3(.086, .086, .2);
   } else {                                                         // motes: rise, glow, fade, shifting colour as they go
     float life = fract(aP.y + uT * (.022 + aR * .03));
     x = fract(aP.x + sin(uT * .21 + aR * 40.) * .008);
-    y = fract(fract(aR * 7.31) + life * (.16 + fract(aR * 13.7) * .24) + uS * (.08 + depth * .3));
+    y = fract(fract(aR * 7.31) + life * (.16 + fract(aR * 13.7) * .24) + uS);
     size = (3.5 + aR * 6.) * (.9 + depth * 1.3) * 1.5;
     vA = sin(life * 3.14159) * (.22 + fract(aR * 5.3) * .5);
     vec3 c0 = vec3(.50, .70, 1.), c1 = vec3(.64, .56, 1.), c2 = vec3(1., .60, .82);
