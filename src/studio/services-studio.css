@@ -164,3 +164,16 @@
   .sw-canvas { padding: 40px 16px 24px; min-height: 300px; }
 }
 @media (prefers-reduced-motion: reduce) { .vg [data-s] { transition: none; } .sw-file { animation: none; } }
+
+/* ---------- MacBook: the workspace is the screen of a 3D laptop (mac3d.ts draws the body behind this HTML). ---------- */
+.mb, .mb-screen { display: contents; } .mb-gl { display: none; }
+/* shortcut: below 1280px the laptop is dropped and the plain workspace shows; give it its own layout when the phone design arrives. */
+@media (min-width: 1280px) {
+  .sv[data-look='m'] .mb { display: block; position: relative; width: 100%; max-width: 1154px; height: 836px; perspective: 4000px; perspective-origin: 50% -320px; }
+  .sv[data-look='m'] .mb-gl { display: block; position: absolute; left: -70px; top: 0; width: calc(100% + 140px); height: calc(100% + 40px); pointer-events: none; }
+  .sv[data-look='m'] .mb-screen { display: block; position: absolute; left: 50%; top: 12px; width: 940px; height: 588px; margin-left: -470px; border-radius: 9px; overflow: hidden; background: #fff;
+    transform-origin: 50% calc(100% + 22px); transform: rotateX(8deg); }
+  .sv[data-look='m'] .sw { max-width: none; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; border: 0; border-radius: 0; box-shadow: none; }
+  .sv[data-look='m'] .sw-body { flex: 1; min-height: 0; grid-template-columns: 228px minmax(0, 1fr) minmax(0, 1.12fr); }
+  .sv[data-look='m'] .sw-term .sv-out { padding: 20px 18px; } .sv[data-look='m'] .sw-term .sv-line { font-size: 13px; }
+}

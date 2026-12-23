@@ -1,6 +1,7 @@
 /* "Services I Offer": built 1:1 from the Figma export (Service I Offer.json, frame 1306 × 812).
    Five service tabs; under them a terminal where Glint types the selected service, and his card (skills + connected tools) beside it.
    Glint himself is the hero's Glint: the grey box holds a [data-glint-stop] seat he flies to (HeroStudio.tsx). */
+import { mountMac3D } from './mac3d.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FigmaMark, Sparkle } from './HeroStudio.tsx'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
@@ -74,7 +75,9 @@ const cmdOf = (i: number) => `glint run "${SERVICES[i].name.toLowerCase()}"` // 
 
 export function ServicesStudio() {
   const [sel, setSel] = useState(0)
-  const [look, setLook] = useState('w') // for picking: w = the workspace idea, 0 = the Figma build
+  const [look, setLook] = useState('m') // for picking: m = workspace on a 3D MacBook, w = workspace alone, 0 = the Figma build
+  const gl = useRef<HTMLCanvasElement>(null)
+  useEffect(() => { if (look === 'm') return mountMac3D(gl.current!) }, [look])
   const [run, setRun] = useState(false)      // typing starts once Glint lands on his seat (or the section has been on screen a moment)
   const [cmd, setCmd] = useState('')         // the command typed so far
   const [stage, setStage] = useState(0)      // 0 typing the command · 1 skills loading · 2+ output lines shown (stage - 1 of them)
@@ -127,9 +130,10 @@ export function ServicesStudio() {
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
       </div>
       <div className="sv-looks" role="group" aria-label="Look (for picking)">
-        {[['w', 'Workspace'], ['0', 'Figma build']].map(([k, n]) => <button key={k} type="button" aria-pressed={look === k} onClick={() => setLook(k)}>{n}</button>)}
+        {[['m', 'MacBook'], ['w', 'Workspace'], ['0', 'Figma build']].map(([k, n]) => <button key={k} type="button" aria-pressed={look === k} onClick={() => setLook(k)}>{n}</button>)}
       </div>
-      {look === 'w' ? (
+      {look !== '0' ? (
+        <div className="mb"><canvas className="mb-gl" ref={gl} aria-hidden="true" /><div className="mb-screen">
         <div className="sw" data-glint-frame="">
           <div className="sw-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sw-title">Glint — Abhishek’s studio</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
           <div className="sw-body">
@@ -166,6 +170,7 @@ export function ServicesStudio() {
             </div>
           </div>
         </div>
+        </div></div>
       ) : (
       <div className="sv-main">
         <div className="sv-tabs" role="tablist" aria-label="Services" style={{ '--i': sel } as React.CSSProperties} onKeyDown={onKeys}>
