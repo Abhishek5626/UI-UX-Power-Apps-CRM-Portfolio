@@ -1,4 +1,5 @@
 import { SectionFx } from './SectionFx.tsx'
+import { ThemeToggle } from './ThemeToggle'
 import { PortfolioNav } from '../components/PortfolioNav.tsx'
 // shortcut: How I Work and All Projects are sheets that live on the home page, so from here they go home; open them directly when the sheets are shared.
 const home = () => { location.hash = '#/' }
@@ -188,7 +189,7 @@ function Hero({ v }: { v: number }) {
       <Ctas />
     </div>
   )
-  if (v === 27) return <><Specks /><WrapToggle /><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><section className="st-workwrap"><div className="sv-head st-workhead"><p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Selected work</span></p><h2 className="sv-h2">Recent Work</h2><p className="sv-body">A few of the products I&apos;ve designed and built.</p></div><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /></section><PricingStudio /><AboutStudio glint={<Glint size={96} />} mini={<Glint size={22} />} photo="/landing/about-me-portrait.webp" /><TestimonialsStudio /><ContactStudio /><SectionFx /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
+  if (v === 27) return <><Specks /><WrapToggle /><ThemeToggle /><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><section className="st-workwrap"><div className="sv-head st-workhead"><p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Selected work</span></p><h2 className="sv-h2">Recent Work</h2><p className="sv-body">A few of the products I&apos;ve designed and built.</p></div><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /></section><PricingStudio /><AboutStudio glint={<Glint size={96} />} mini={<Glint size={22} />} photo="/landing/about-me-portrait.webp" /><TestimonialsStudio /><ContactStudio /><SectionFx /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
   if (v >= 23) return <HeroMix n={v - 22} glint={size => <Glint size={size} />} />
   if (v >= 11) return <HeroCopy n={v - 10} glint={<Glint size={300} />} />
   if (v >= 7) return (
