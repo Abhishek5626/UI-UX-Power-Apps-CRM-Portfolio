@@ -58,8 +58,7 @@ export function PricingStudio() {
               <div className="pr-buy">
                 <div>
                   <p className="pr-price">{p.unit === 'salary' ? 'Let’s talk' : <><sup>$</sup>0,000<small>{p.unit === '/ month' ? '/mo' : p.unit}</small></>}</p>
-                  {i ? <a className="hs-wiza pr-wiza" href={LINKEDIN} target="_blank" rel="noreferrer"><i className="hs-wiza-ring" /><i className="hs-wiza-cover" /><i className="hs-wiza-glow" /><span className="hs-wiza-fx"><Particles /></span><span className="hs-wiza-label">{p.cta}</span></a>
-                    : <a className="pr-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>}
+                  <button type="button" className="pr-more" aria-expanded={open[i]} aria-controls={`pr-f${i}`} onClick={() => setOpen(o => o.map((v, k) => k === i ? !v : v))}>{open[i] ? 'View less' : 'View more'}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
                 </div>
               </div>
               <button type="button" className={`pr-tuck ${i ? 'is-gold' : 'is-kraft'}`} onClick={e => show(i, e.currentTarget)} aria-haspopup="dialog" aria-label={`Open the ${p.name} pass`}>
@@ -71,7 +70,10 @@ export function PricingStudio() {
               </button>
             </div>
             <ul className="pr-feats" id={`pr-f${i}`} data-open={open[i]}>{p.feats.map(f => <li key={f}>{f}</li>)}</ul>
-            <button type="button" className="pr-more" aria-expanded={open[i]} aria-controls={`pr-f${i}`} onClick={() => setOpen(o => o.map((v, k) => k === i ? !v : v))}>{open[i] ? 'View less' : 'View more'}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+            <div className="pr-foot">
+              {i ? <a className="hs-wiza pr-wiza" href={LINKEDIN} target="_blank" rel="noreferrer"><i className="hs-wiza-ring" /><i className="hs-wiza-cover" /><i className="hs-wiza-glow" /><span className="hs-wiza-fx"><Particles /></span><span className="hs-wiza-label">{p.cta}</span></a>
+                : <a className="pr-cta is-plain" href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>}
+            </div>
           </article>
         ))}
       </div>
