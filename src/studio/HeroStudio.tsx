@@ -203,12 +203,10 @@ export function HeroStudio() {
       const A = at(leg), B = at(leg + 1)
       if (!A) return b
       if (!B) return { ...b, x: A.x, y: A.y, w: A.w, h: A.w }
-      // No floating across the page: he folds down into a spark of light, the spark runs to the next seat the way the light runs along the section lines, and he unfolds there with a small overshoot.
-      const fold = Math.min(1, trip / 0.16), open = Math.max(0, (trip - 0.84) / 0.16), mid = Math.min(1, Math.max(0, (trip - 0.16) / 0.68))
-      const e = mid * mid * (3 - 2 * mid), arc = Math.sin(Math.PI * e), L = (a: number, c: number) => a + (c - a) * e
-      const k = trip < 0.16 ? 1 - 0.8 * fold * fold : trip > 0.84 ? 0.2 + 0.8 * (1 + 2.4 * (open - 1) ** 3 + 1.4 * (open - 1) ** 2) : 0.2
-      const size = L(A.w, B.w) * k, cx = L(A.x + A.w / 2, B.x + B.w / 2) - arc * 0.05 * el.clientWidth, cy = L(A.y + A.w / 2, B.y + B.w / 2)
-      return { ...b, x: cx - size / 2, y: cy - size / 2, w: size, h: size, rot: b.rot - 140 * (1 - k) }
+      // He never crosses the page: he ducks out of the seat he is leaving, is gone while the page scrolls, and pops up in the next seat with a small overshoot.
+      const fold = Math.min(1, trip / 0.14), open = Math.max(0, (trip - 0.86) / 0.14), P = trip < 0.5 ? A : B
+      const k = Math.max(0.04, trip < 0.14 ? 1 - fold * fold : trip > 0.86 ? 1 + 2.4 * (open - 1) ** 3 + 1.4 * (open - 1) ** 2 : 0), size = P.w * k
+      return { ...b, x: P.x + (P.w - size) / 2, y: P.y + (P.w - size) / 2, w: size, h: size, rot: b.rot + (trip < 0.5 ? -50 : 50) * (1 - k) }
     }
     const onScroll = () => {
       const S = docked ? stopEls() : [], max = document.documentElement.scrollHeight - innerHeight
@@ -222,7 +220,7 @@ export function HeroStudio() {
         if (trip < 1) break
       }
       el.classList.toggle('is-away', leg > 0 || trip > 0.03)
-      tiles[4].classList.toggle('is-spark', trip > 0.1 && trip < 0.9)
+      tiles[4].classList.toggle('is-gone', trip > 0.13 && trip < 0.87)
       // In flight he looks where he is going (down on the way down, up on the way back), cheers as he sets off and hops when he lands.
       // shortcut: his head only looks at the pointer, so we hand it a pointer position; give Head a look(x, y) when the mascot files are next open.
       const flying = trip > 0.04 && trip < 0.96, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()

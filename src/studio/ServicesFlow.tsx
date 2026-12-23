@@ -9,10 +9,11 @@ import './services-flow.css'
 // ph 0 the light leaves the card and Glint reads the brief · 1–4 his steps tick · 5 I review · 6 the files land in the project.
 const CY = (i: number) => 46 + i * 96 + 42
 const IN = (i: number) => `M308 ${CY(i)}C350 ${CY(i)} 342 280 384 280`
+const SHORT = ['Business & Product', 'UI/UX', 'AI Experience', 'Design Engineering', 'Design Ops & AI'] // tab labels
 const Tick = ({ on }: { on: boolean }) => <svg className={`sf-tick${on ? ' is-on' : ''}`} viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" /><path d="M4.2 7.2l1.9 1.9 3.7-4" /></svg>
 
 export function ServicesFlow({ extra }: { extra?: ReactNode }) {
-  const [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0), [hot, setHot] = useState('')
+  const [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0)
   const [ico, setIco] = useState<{ ink: string[]; glass: string[] } | null>(null)
   const root = useRef<HTMLElement>(null), fit = useRef<HTMLDivElement>(null), board = useRef<HTMLDivElement>(null)
   const seen = useRef(false), auto = useRef(true), started = useRef(false)
@@ -51,8 +52,26 @@ export function ServicesFlow({ extra }: { extra?: ReactNode }) {
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
       </div>
       {extra && <div className="sv-pick">{extra}</div>}
+      {/* Small pill tabs: the obvious control. The cards on the board do the same thing. */}
+      <div className="sf-tabs" role="tablist" aria-label="Services">
+        {SERVICES.map((x, i) => <button key={x.name} type="button" role="tab" id={`sf-tab-${i}`} aria-selected={sel === i} aria-controls="sf-panel" className="sf-tab" onClick={() => pick(i)}>{SHORT[i]}</button>)}
+      </div>
       <div className="sf-fit" ref={fit}>
         <div className="sf-board" ref={board} data-ph={ph}>
+          {/* Painted background: soft washes pushed around by noise so their edges bleed like watercolour, with paper grain on top. */}
+          <svg className="sf-paint" viewBox="0 0 1154 560" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <filter id="sf-wash" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".009 .016" numOctaves="4" seed="11" /><feDisplacementMap in="SourceGraphic" scale="130" /><feGaussianBlur stdDeviation="9" /></filter>
+              <filter id="sf-grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3" /><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .5  0 0 0 .16 0" /></filter>
+            </defs>
+            <rect width="1154" height="560" fill="#cdbbe9" />
+            <g filter="url(#sf-wash)">
+              <ellipse cx="260" cy="90" rx="420" ry="120" fill="#efe6fb" /><ellipse cx="900" cy="60" rx="380" ry="90" fill="#b9a2df" /><ellipse cx="1000" cy="190" rx="300" ry="70" fill="#f4ecfb" />
+              <ellipse cx="180" cy="300" rx="330" ry="80" fill="#f1cf7a" /><ellipse cx="520" cy="250" rx="260" ry="60" fill="#d9c8f0" /><ellipse cx="820" cy="360" rx="420" ry="70" fill="#b295dc" />
+              <ellipse cx="380" cy="430" rx="460" ry="70" fill="#e9dcf7" /><ellipse cx="900" cy="500" rx="400" ry="70" fill="#f0cd78" /><ellipse cx="150" cy="540" rx="380" ry="70" fill="#a98cd6" />
+            </g>
+            <rect width="1154" height="560" filter="url(#sf-grain)" />
+          </svg>
           <svg className="sf-lines" viewBox="0 0 1154 560" aria-hidden="true">
             {SERVICES.map((_, i) => <path key={i} d={IN(i)} className={i === sel ? 'is-on' : ''} />)}<path d="M476 280H512" /><path d="M604 280H632" />
             {ph >= 0 && <path key={`a${sel}-${again}`} className="sf-beam" d={IN(sel)} pathLength={1} />}
@@ -60,9 +79,9 @@ export function ServicesFlow({ extra }: { extra?: ReactNode }) {
             {ph >= 6 && <path key={`c${sel}-${again}`} className="sf-beam is-b" d="M604 280H632" pathLength={1} />}
           </svg>
 
-          <div className="sf-list" role="tablist" aria-label="Services" aria-orientation="vertical">
+          <div className="sf-list">
             {SERVICES.map((x, i) => (
-              <button key={x.name} type="button" role="tab" aria-selected={sel === i} aria-controls="sf-panel" className="sf-card" style={{ '--p': sel === i ? Math.max(0, ph) / 6 : 0 } as React.CSSProperties} onClick={() => pick(i)}>
+              <button key={x.name} type="button" aria-pressed={sel === i} className="sf-card" style={{ '--p': sel === i ? Math.max(0, ph) / 6 : 0 } as React.CSSProperties} onClick={() => pick(i)}>
                 <span className="sf-ico">{ico && <><img src={ico.ink[i]} alt="" /><img className="is-on" src={ico.glass[i]} alt="" /></>}</span>
                 <span className="sf-txt"><b>{x.name}</b><span>{x.desc}</span></span>
                 <i className="sf-port" aria-hidden="true" />
@@ -76,30 +95,32 @@ export function ServicesFlow({ extra }: { extra?: ReactNode }) {
             <p className="sf-status" data-done={ph >= 6} aria-live="polite"><i />{status}</p>
           </div>
 
-          {/* Your project: the brief you bring, then what comes back. */}
-          <div className="sf-win" id="sf-panel" role="tabpanel">
+          {/* Your team's chat: you post the brief, Glint works through it, I review and send. */}
+          <div className="sf-win" id="sf-panel" role="tabpanel" aria-labelledby={`sf-tab-${sel}`}>
             <div className="sf-side">
-              <p className="sf-proj"><span /><b>Your project</b></p>
-              <p className="sf-sec">Brief</p>
-              <p className="sf-item is-cur"><Ft name="PRD.md" />PRD.md</p>
-              <p className="sf-sec">Delivered<i>{ph >= 6 ? s.files.length : 0}</i></p>
-              <div key={`s${sel}`}>{s.files.map((f, k) => <p key={f} className={`sf-item${ph >= 6 ? ' is-in' : ''}${hot === f ? ' is-hot' : ''}`} style={{ transitionDelay: `${k * 90}ms` }} onMouseEnter={() => setHot(f)} onMouseLeave={() => setHot('')}><Ft name={f} /><span>{f}</span></p>)}</div>
+              <p className="sf-proj"><span /><b>Your team</b></p>
+              <p className="sf-sec">Channels</p>
+              <p className="sf-item is-cur"># your-project</p><p className="sf-item"># design</p><p className="sf-item"># launch</p>
+              <p className="sf-sec">Apps</p>
+              <p className="sf-item">Glint</p>
             </div>
             <div className="sf-main">
-              <div className="sf-bar"><Ft name="PRD.md" /><b>PRD.md</b><span>from you</span></div>
-              <div className={`sf-prd${ph === 0 ? ' is-scan' : ''}`} key={`p${sel}-${again}`}>
-                {[['Goal', 'What should change for your users'], ['Users', 'Who it is for'], ['Scope', 'What is in, and what is out']].map(([l, t]) => <p key={l}><b>{l}</b><span>{t}</span></p>)}
+              <div className="sf-bar"><b># your-project</b></div>
+              <div className="sf-msg is-you">
+                <span className="sf-av">Y</span>
+                <div><p className="sf-who"><b>You</b><time>9:00</time></p><p className="sf-what">Here is the brief.</p>
+                  <p className="sf-files"><span className={`sf-prd${ph === 0 ? ' is-scan' : ''}`} key={`p${sel}-${again}`}><Ft name="PRD.md" />PRD.md</span></p></div>
               </div>
               <div className="sf-feed" key={`f${sel}-${again}`}>
                 {ph >= 1 && <div className="sf-msg is-ai">
                   <span className="sf-av"><Sparkle /></span>
-                  <div><p className="sf-who"><b>Glint</b><i>AI</i></p><p className="sf-what">{s.name}</p>
+                  <div><p className="sf-who"><b>Glint</b><i>APP</i><time>9:01</time></p><p className="sf-what"><strong>{s.name}</strong></p>
                     <ul>{s.steps.map((t, k) => <li key={t} className={ph >= k + 2 || ph >= 5 ? 'is-done' : ph === k + 1 ? 'is-now' : ''}><Tick on={ph >= k + 2 || ph >= 5} />{t}</li>)}</ul></div>
                 </div>}
                 {ph >= 6 && <div className="sf-msg is-me">
                   <span className="sf-av"><img src="/case-study-1/avatar-abhishek.webp" alt="" /></span>
-                  <div><p className="sf-who"><b>Abhishek</b></p><p className="sf-what">Reviewed and sent: {s.out}</p>
-                    <p className="sf-files">{s.files.map((f, k) => <span key={f} className={hot === f ? 'is-hot' : ''} style={{ animationDelay: `${150 + k * 110}ms` }} onMouseEnter={() => setHot(f)} onMouseLeave={() => setHot('')}><Ft name={f} />{f}</span>)}</p></div>
+                  <div><p className="sf-who"><b>Abhishek</b><time>9:40</time></p><p className="sf-what">Reviewed and sent: {s.out}</p>
+                    <p className="sf-files">{s.files.map((f, k) => <span key={f} style={{ animationDelay: `${150 + k * 110}ms` }}><Ft name={f} />{f}</span>)}</p></div>
                 </div>}
               </div>
             </div>
