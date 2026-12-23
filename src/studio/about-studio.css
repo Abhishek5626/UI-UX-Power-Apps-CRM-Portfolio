@@ -1,0 +1,11 @@
+/* About me: a lot of air, one small statement, Glint below it (see AboutStudio.tsx) */
+.st-frame .sv.ab { padding-top: 220px; padding-bottom: 200px; gap: 200px; }
+.ab-say { margin: 0; max-width: 620px; text-align: center; font-size: 17px; line-height: 26px; font-weight: 500; letter-spacing: -.02em; }
+.ab-say > span { display: block; }
+.ab-say span span { color: rgba(22, 22, 21, .2); transition: color .5s ease; } .ab-say span span[data-on='true'] { color: #161615; }
+.ab-say > span:first-child span[data-on='true'] { color: #6f6f78; } /* the first line stays a step quieter, as on the reference */
+.ab-glint { display: flex; align-items: center; gap: 20px; max-width: 420px; }
+.ab-glint p { margin: 0; font-size: 15px; line-height: 23px; font-weight: 500; letter-spacing: -.02em; color: #161615; }
+.ab-glint a { color: #5b3fd6; text-decoration: underline; text-decoration-color: rgba(91, 63, 214, .35); text-underline-offset: 3px; white-space: nowrap; }
+.ab-glint a:hover { text-decoration-color: currentColor; } .ab-glint a:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 3px; border-radius: 3px; }
+@media (max-width: 767px) { .st-frame .sv.ab { padding-top: 140px; padding-bottom: 130px; gap: 120px; } .ab-say { font-size: 16px; line-height: 25px; } .ab-glint { gap: 14px; } }

@@ -97,7 +97,7 @@ function CloudSky({ go }: { go: boolean }) {
 export function PricingStudio() {
   const [sel, setSel] = useState(0)                    // the plan whose pass is open
   const [open, setOpen] = useState(false)
-  const [frame, setFrame] = useState(1) // temporary: which way the pass is displayed on desktop, until one is picked
+  const [frame, setFrame] = useState(3) // temporary: which way the pass is displayed on desktop, until one is picked
   const [seen, setSeen] = useState(false)              // the clouds roll in once the section is on screen
   const root = useRef<HTMLElement>(null), dlg = useRef<HTMLDialogElement>(null)
   useEffect(() => {

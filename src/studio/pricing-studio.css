@@ -191,15 +191,19 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
   .pr[data-frame='2'] .pp-prop::before { inset: -11px; border: 1px solid var(--m1); opacity: .7; } .pr[data-frame='2'] .pp-prop::after { inset: -6px; border: 2px solid var(--m3); opacity: .55; }
   .pr[data-frame='2'] .pp-show .pr-tuck { filter: none; }
 
-  /* 3 leather pouch: the pass sits half inside a stitched sleeve with the invitation pressed into the leather; hover draws it out */
-  .pr[data-frame='3'] .pp-show { background: radial-gradient(70% 80% at 50% 30%, #fff, var(--fb)); --pose: translateY(-30px) rotate(-5deg); --l1: #b47a45; --l2: #7d4a22; --st: rgba(255, 228, 190, .6); --ink: rgba(58, 28, 8, .7); }
+  /* 3 leather pouch, lying flat: a wide stitched sleeve with the invitation pressed into the leather; the pass lies on its side, half out of the open end, and hover draws it further out.
+     In the mirrored card the sleeve opens the other way, so the pass always points at the card's edge. */
+  .pr[data-frame='3'] .pp-show { background: radial-gradient(70% 80% at 50% 30%, #fff, var(--fb)); --pose: translateX(58px) rotate(90deg); --l1: #b47a45; --l2: #7d4a22; --st: rgba(255, 228, 190, .6); --ink: rgba(58, 28, 8, .7); --px: 26px; }
+  .pr[data-frame='3'] .pp-card:nth-child(2) .pp-show { --pose: translateX(-58px) rotate(-90deg); }
   .pr[data-frame='3'] .is-gold .pp-show { --l1: #4a352b; --l2: #1f1512; --st: rgba(240, 200, 110, .7); --ink: rgba(240, 205, 130, .75); }
   .pr[data-frame='3'] .pp-prop { z-index: 2; }
-  .pr[data-frame='3'] .pp-prop::before { left: 50%; bottom: 16px; width: 204px; height: 150px; translate: -50% 0; border-radius: 8px 8px 20px 20px;
+  .pr[data-frame='3'] .pp-prop::before { left: var(--px); top: 50%; width: 226px; height: 200px; translate: 0 -50%; border-radius: 20px 8px 8px 20px;
     background: radial-gradient(circle, rgba(255, 255, 255, .07) .6px, #0000 1px) 0 0 / 5px 5px, radial-gradient(circle, rgba(0, 0, 0, .12) .6px, #0000 1px) 2px 3px / 7px 7px, linear-gradient(165deg, var(--l1), var(--l2));
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .28), inset 0 -8px 14px rgba(0, 0, 0, .25), 0 -3px 6px -2px rgba(0, 0, 0, .35), 0 16px 22px -10px rgba(40, 20, 5, .6); }
-  .pr[data-frame='3'] .pp-prop::after { left: 50%; bottom: 23px; width: 190px; height: 136px; translate: -50% 0; border-radius: 4px 4px 14px 14px; border: 1.5px dashed var(--st); box-sizing: border-box; }
-  .pr[data-frame='3'] .pp-hint { bottom: 74px; text-shadow: 0 1px 0 rgba(255, 230, 200, .25); }
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .28), inset 0 -8px 14px rgba(0, 0, 0, .25), 4px 0 8px -3px rgba(0, 0, 0, .4), 0 16px 22px -10px rgba(40, 20, 5, .6); }
+  .pr[data-frame='3'] .pp-prop::after { left: calc(var(--px) + 7px); top: 50%; width: 212px; height: 186px; translate: 0 -50%; border-radius: 14px 4px 4px 14px; border: 1.5px dashed var(--st); box-sizing: border-box; }
+  .pr[data-frame='3'] .pp-card:nth-child(2) .pp-prop { scale: -1 1; }
+  .pr[data-frame='3'] .pp-hint { left: var(--px); right: auto; width: 226px; top: calc(50% - 7px); text-shadow: 0 1px 0 rgba(255, 230, 200, .25); }
+  .pr[data-frame='3'] .pp-card:nth-child(2) .pp-hint { left: auto; right: var(--px); }
 
   /* 4 spotlight shelf: the pass stands on a thin shelf under a soft cone of light */
   .pr[data-frame='4'] .pp-show { background: var(--fb); --pose: translateY(-12px); }
