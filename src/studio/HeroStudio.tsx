@@ -187,7 +187,7 @@ export function HeroStudio() {
     const shuffled = () => { const a = [0, 1, 2, 3]; for (let n = 3; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [a[n], a[j]] = [a[j], a[n]] } return [...a, 4] } // Glint always last: he speaks when he lands
     // Glint's trip: with the stack docked, scrolling carries him from his pocket to each [data-glint-stop] in page order
     // (an iframe stop gives its own .glint seat). leg = the stop he last left (0 = the pocket), trip = 0…1 on the way to the next.
-    let leg = 0, trip = 0, tripRaf = 0, wasFlying = false, lastY = 0, idleK = 0, vel = 0, spd = 0, lastX = 0, lastMove = 0, peeked = false
+    let leg = 0, trip = 0, tripRaf = 0, wasFlying = false, lastY = 0, gx = 0, gy = 0, vx = 0, vy = 0, vel = 0, spd = 0, bob = 0, lastT = 0, lastMove = 0, peeked = false, under = false
     const stopEls = () => [...document.querySelectorAll<HTMLElement>('[data-glint-stop]')]
     const seat = (s: HTMLElement) => { // in client px
       const r = s.getBoundingClientRect()
@@ -203,30 +203,41 @@ export function HeroStudio() {
       const A = at(leg), B = at(leg + 1)
       if (!A) return b
       if (!B) return { ...b, x: A.x, y: A.y, w: A.w, h: A.w }
-      // He flies it with a cape, and with depth: he lifts off towards the edge of the page, slips BEHIND the panels there, crosses under them
-      // (showing in the gaps between sections), comes out at the edge beside his next seat and drops onto it. Scroll speed stretches the cape
-      // and leans him; stop scrolling while he is under and he slides out to the edge and peeks from behind the panel.
+      // He flies it with a cape, and with depth. Route: off his seat to the side of the page nearest both seats, then he tucks half BEHIND the
+      // panels' edge and slides down it (in full view in the gaps between sections), comes back out and flies onto the next seat.
+      // The scroll only sets where he should be; he gets there on a speed-limited spring, so no scroll speed can make him dart or snap.
+      // He changes layer (in front / behind) only while fully clear of the panels, so the change is never seen.
       const t = trip, W = innerWidth, now = performance.now(), ease = (v: number) => v * v * (3 - 2 * v), cl = (v: number) => Math.max(0, Math.min(1, v))
-      const w = Math.max(A.w + (B.w - A.w) * t, 56), m = W < 768 ? 24 : 40
-      const ax = A.x + A.w / 2 + o.left, bx = B.x + B.w / 2 + o.left, sA = ax > W / 2 ? W - m : m, sB = bx > W / 2 ? W - m : m, u = cl((t - 0.16) / 0.68)
-      const under = t > 0.16 && t < 0.84
-      let x = t <= 0.16 ? ax + (sA - ax) * ease(t / 0.16) : t >= 0.84 ? sB + (bx - sB) * ease((t - 0.84) / 0.16) : sA + (sB - sA) * ease(u) + (W / 2 - (sA + sB) / 2) * 1.5 * Math.sin(Math.PI * u) * (sA === sB ? 1 : 0)
-      // stopped while under: out to the nearest edge, so he is never lost behind a panel
-      idleK += ((under && now - lastMove > 260 ? 1 : 0) - idleK) * 0.08
-      const edge = x > W / 2 ? W - m : m
-      x += (edge - x) * idleK
-      if (idleK > 0.9 && !peeked) { peeked = true; head.current?.express('wink', 900); head.current?.glance(edge > W / 2 ? -1 : 1, 1200) } else if (idleK < 0.2) peeked = false
-      const y = A.y + A.w / 2 + (B.y + B.w / 2 - A.y - A.w / 2) * t - Math.sin(Math.PI * cl(t / 0.16)) * 26 - Math.sin(Math.PI * cl((1 - t) / 0.16)) * 26 + Math.sin(now / 520) * 5 * idleK
-      // lean into sideways movement and into the scroll; the cape trails the other way and stretches with speed
-      vel += (Math.max(-40, Math.min(40, x - lastX)) - vel) * 0.2; lastX = x
-      spd += ((now - lastMove < 140 ? 1 : 0) - spd) * 0.1
-      const fly = cl(t / 0.06) * cl((1 - t) / 0.06), lean = Math.max(-28, Math.min(28, vel * 2.2)) * fly
-      const dip = 1 - 0.32 * Math.max(0, 1 - Math.abs(t - 0.16) / 0.05) - 0.32 * Math.max(0, 1 - Math.abs(t - 0.84) / 0.05) // he ducks as he goes behind and as he comes out
+      const w = Math.max(A.w + (B.w - A.w) * t, 56), m = W < 768 ? 30 : 40
+      const ax = A.x + A.w / 2 + o.left, bx = B.x + B.w / 2 + o.left
+      const edge = Math.abs(ax - m) + Math.abs(bx - m) < Math.abs(ax - W + m) + Math.abs(bx - W + m) ? m : W - m, tuck = edge + (edge > W / 2 ? -34 : 34)
+      const mid = W >= 768 && t > 0.2 && t < 0.8, clear = Math.abs(gx + o.left - edge) < 14 // phones have no margin to tuck into: he stays in front
+      const idle = t > 0.1 && t < 0.9 && now - lastMove > 260
+      if (!under && mid && clear) under = true
+      else if (under && !mid && (clear || t === 0 || t === 1)) under = false
+      const tx = under ? (mid && !idle ? tuck : edge) // stopped: he slides out from behind and peeks
+        : t <= 0.2 ? ax + (edge - ax) * ease(t / 0.2) : t >= 0.8 ? edge + (bx - edge) * ease((t - 0.8) / 0.2) : edge
+      const ty = A.y + A.w / 2 + (B.y + B.w / 2 - A.y - A.w / 2) * t - Math.sin(Math.PI * cl(t / 0.2)) * 22 - Math.sin(Math.PI * cl((1 - t) / 0.2)) * 22
+      // page space: a seat does not move in the page, so he settles on it exactly and scrolling never drags him off it
+      const fly = cl(t / 0.06) * cl((1 - t) / 0.06), dt = now - lastT, px0 = tx - o.left
+      if (!lastT || dt > 300) { gx = px0; gy = ty; vx = vy = vel = 0; lastT = now } // the loop was asleep (he was in the hero): start on the target
+      else if (dt >= 4) {
+        const h = Math.min(dt, 34) / 1000, om = 6, top = 1300 // critically damped, capped at 1300 px/s
+        vx += (om * om * (px0 - gx) - 2 * om * vx) * h; vy += (om * om * (ty - gy) - 2 * om * vy) * h
+        const sp = Math.hypot(vx, vy); if (sp > top) { vx *= top / sp; vy *= top / sp }
+        gx += vx * h; gy += vy * h
+        vel += (vx / 60 - vel) * (1 - Math.exp(-dt / 220))
+        spd += ((now - lastMove < 140 ? 1 : 0) - spd) * (1 - Math.exp(-dt / 200))
+        bob += ((idle ? 1 : 0) - bob) * (1 - Math.exp(-dt / 300))
+        lastT = now
+      }
+      if (bob > 0.9 && !peeked) { peeked = true; head.current?.express('wink', 900); head.current?.glance(edge > W / 2 ? -1 : 1, 1200) } else if (bob < 0.2) peeked = false
+      const cape = Math.max(fly, cl(Math.hypot(px0 - gx, ty - gy) / 24)) // the cape stays out until he has really arrived
+      const lean = Math.max(-14, Math.min(14, vel * 1.1)) * cape
       const st = tiles[4].style
-      st.setProperty('--cape', fly.toFixed(3)); st.setProperty('--lean', `${(-lean * 1.4).toFixed(1)}deg`); st.setProperty('--spd', spd.toFixed(3))
+      st.setProperty('--cape', cape.toFixed(3)); st.setProperty('--lean', `${(-lean * 1.3).toFixed(1)}deg`); st.setProperty('--spd', spd.toFixed(3))
       document.documentElement.classList.toggle('glint-under', under)
-      const size = w * dip
-      return { ...b, x: x - o.left - size / 2, y: y - size / 2, w: size, h: size, rot: b.rot + lean }
+      return { ...b, x: gx - w / 2, y: gy - w / 2 + Math.sin(now / 560) * 5 * bob, w, h: w, rot: b.rot * (1 - cape) + lean }
     }
     const onScroll = () => {
       const S = docked ? stopEls() : [], max = document.documentElement.scrollHeight - innerHeight

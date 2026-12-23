@@ -71,7 +71,7 @@
 .sv-bar { flex: none; height: 38px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(#222326, #191a1c); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .14), 0 1px 0 #000; }
 /* A Mac window: red, yellow and green lights; their glyphs show when the pointer is over the bar. */
 .sv-dots { display: flex; gap: 8px; width: 52px; }
-.sv-dots i { display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25); font: 700 9px/1 system-ui, sans-serif; color: rgba(0, 0, 0, 0); transition: color .2s; }
+.sv-dots i { display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25); font: 500 9px/1 system-ui, sans-serif; color: rgba(0, 0, 0, 0); transition: color .2s; }
 .sv-dots i:nth-child(1) { background: #ff5f57; } .sv-dots i:nth-child(2) { background: #febc2e; } .sv-dots i:nth-child(3) { background: #28c840; }
 .sv-dots i:nth-child(1)::after { content: '×'; } .sv-dots i:nth-child(2)::after { content: '−'; } .sv-dots i:nth-child(3)::after { content: '+'; }
 .sv-bar:hover .sv-dots i { color: rgba(0, 0, 0, .55); }
@@ -137,9 +137,9 @@
 .sv-cart { position: relative; flex: 0 1 112px; min-width: 0; height: 66px; margin-top: 10px; padding: 0; border: 0; border-radius: 7px 14px 0 0; cursor: pointer; font: inherit; letter-spacing: -.01em; color: #2b2b30;
   background: linear-gradient(#e6e6ec, #c9c9d2); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(0, 0, 0, .12); translate: 0 -90px; transition: translate .55s var(--sv-spring), filter .3s; }
 .sv-cart i { position: absolute; left: 8px; right: 8px; top: 5px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 2px, transparent 2px 5px); }
-.sv-cart span { position: absolute; left: 7px; right: 7px; top: 14px; height: 24px; display: block; padding: 0 6px; border-radius: 4px; background: var(--sv-accent); font-size: 11px; line-height: 24px; font-weight: 600; color: #fff; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-cart span { position: absolute; left: 7px; right: 7px; top: 14px; height: 24px; display: block; padding: 0 6px; border-radius: 4px; background: var(--sv-accent); font-size: 11px; line-height: 24px; font-weight: 500; color: #fff; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sv-cart:nth-of-type(2) span { background: #1f8f6a; } .sv-cart:nth-of-type(3) span { background: #c2571f; }
-.sv-cart em { position: absolute; right: 8px; top: 40px; font-style: normal; font-size: 10px; font-weight: 600; color: #6b6b74; }
+.sv-cart em { position: absolute; right: 8px; top: 40px; font-style: normal; font-size: 10px; font-weight: 500; color: #6b6b74; }
 .sv-skills[data-on='true'] .sv-cart { translate: 0 0; } .sv-skills[data-on='true'] .sv-cart:nth-of-type(2) { transition-delay: .12s; } .sv-skills[data-on='true'] .sv-cart:nth-of-type(3) { transition-delay: .24s; }
 .sv-skills[data-on='true'] .sv-cart:hover { translate: 0 -3px; } .sv-skills[data-on='true'] .sv-cart:active { translate: 0 3px; transition-duration: .1s; }
 .sv-skills[data-on='true'] .sv-cart[aria-pressed='false'] { translate: 0 -8px; filter: saturate(.2) brightness(.8); transition-delay: 0s; }
@@ -207,7 +207,7 @@
 @media (prefers-reduced-motion: reduce) { .sv *, .sv *::after { animation: none !important; transition: none !important; } .sv-st-run { stroke-dashoffset: 0; } }
 
 /* Numbered steps (How I Work) use a number where a service has its icon. */
-.sv-ico b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 7px; background: #ececf0; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #5e5e66; transition: background .4s, color .4s; }
+.sv-ico b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 7px; background: #ececf0; font-size: 11px; font-weight: 500; letter-spacing: 0; color: #5e5e66; transition: background .4s, color .4s; }
 .sv-tab[aria-selected='true'] .sv-ico b { background: var(--sv-accent); color: #fff; }
 
 /* An ejected skill is struck out where the terminal loaded it. */
@@ -242,7 +242,7 @@
 .sv[data-tabs='t'] .sv-tabs { display: flex; justify-content: center; gap: 12px; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .sv[data-tabs='t'] .sv-pill, .sv[data-tabs='t'] .sv-desc, .sv[data-tabs='t'] .sv-tab::after { display: none; }
 .sv[data-tabs='t'] .sv-tab { flex: none; isolation: isolate; gap: 8px; width: auto; min-height: 46px; padding: 0 17px 0 14px; border-radius: 4px; background: #050505; box-shadow: 1px 1px 2px #fff; color: #1b1b1a;
-  font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
 .sv[data-tabs='t'] .sv-tab::before { content: ''; display: block; position: absolute; z-index: -1; inset: 3px; border-radius: 8px; background: linear-gradient(117deg, #e3e2da, #ded8d5); opacity: 1; scale: none;
   box-shadow: inset 1px 1px 2px #fff, inset -1px -1px 2px rgba(0, 0, 0, .53), .5px .5px 1.4px -.75px rgba(0, 0, 0, .74), 1.5px 1.5px 3.7px -1.5px rgba(0, 0, 0, .71), 4px 4px 9px -2px rgba(0, 0, 0, .55), 9px 10px 18px -3px rgba(0, 0, 0, .3);
   transition: box-shadow .16s, translate .16s, background .3s; }
@@ -275,9 +275,9 @@
   background: linear-gradient(#fff, #f3f3f6); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(20, 16, 50, .08), 0 3px 0 #dfdfe6, 0 10px 14px -8px rgba(30, 20, 80, .25); transition: translate .14s, box-shadow .14s, background .25s, color .25s; }
 .sv[data-tabs='p'] .sv-tab:hover { color: #161615; }
 .sv[data-tabs='p'] .sv-tab:active { translate: 0 3px; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(20, 16, 50, .08), 0 0 0 #dfdfe6, 0 3px 6px -4px rgba(30, 20, 80, .25); }
-.sv[data-tabs='p'] .sv-tab[aria-selected='true'] { translate: 0 2px; color: #fff; background: linear-gradient(#6b4de3, #5236c4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 1px 0 #3b2596, 0 8px 14px -8px rgba(82, 54, 196, .7); }
+.sv[data-tabs='p'] .sv-tab[aria-selected='true'] { translate: 0 2px; color: #2f2470; background: linear-gradient(#f0edfb, #e6e1f7); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(82, 54, 196, .16), 0 1px 0 #cfc7ee, 0 6px 10px -8px rgba(82, 54, 196, .35); }
 .sv[data-tabs='p'] .sv-ico { width: 28px; height: 28px; scale: none; rotate: none; } .sv[data-tabs='p'] .sv-ico b { border-radius: 50%; }
-.sv[data-tabs='p'] .sv-tab[aria-selected='true'] .sv-ico b { background: rgba(255, 255, 255, .22); color: #fff; }
+.sv[data-tabs='p'] .sv-tab[aria-selected='true'] .sv-ico b { background: #5a45b5; color: #fff; }
 @media (max-width: 767px) { .sv[data-tabs='p'] .sv-tabs { justify-content: flex-start; width: calc(100% + 32px); margin: 0 -16px; padding: 4px 16px 14px; } }
 /* While Glint travels he goes behind the big panels (see HeroStudio): they step in front of his layer. */
 .glint-under :is(.sf-board, .sv-stage, .st-work) { position: relative; z-index: 3; }
