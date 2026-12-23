@@ -192,12 +192,12 @@
   .sv-h2 { font-size: 28px; line-height: 34px; }
   .sv-body br { display: none; }
   .sv-main { gap: 24px; }
-  .sv .sv-tabs { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 8px; box-sizing: border-box; width: calc(100% + 32px); margin: 0 -16px; padding: 6px 16px; border-radius: 0; background: none; box-shadow: none;
+  .sv[data-tabs] .sv-tabs { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 8px; box-sizing: border-box; width: calc(100% + 32px); margin: 0 -16px; padding: 6px 16px; border-radius: 0; background: none; box-shadow: none;
     overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #0000, #000 16px, #000 calc(100% - 32px), #0000); mask-image: linear-gradient(90deg, #0000, #000 16px, #000 calc(100% - 32px), #0000); }
   .sv-tabs::-webkit-scrollbar { display: none; }
-  .sv .sv-pill { display: none; }
-  .sv .sv-tab { flex: none; scroll-snap-align: center; }
-  .sv .sv-name br { display: none; }
+  .sv[data-tabs] .sv-pill { display: none; }
+  .sv[data-tabs] .sv-tab { flex: none; scroll-snap-align: center; }
+  .sv[data-tabs] .sv-name br { display: none; }
   .sv[data-tabs='u'] .sv-tab { width: 168px; padding: 10px 0 14px; box-shadow: inset 0 -1px 0 var(--sv-line); }
   .sv[data-tabs='s'] .sv-tab { min-height: 44px; padding: 0 14px; white-space: nowrap; background: #f3f3f6; } .sv[data-tabs='s'] .sv-ico { display: grid; }
   .sv[data-tabs='s'] .sv-tab[aria-selected='true'] { background: #fff; box-shadow: 0 0 0 1px rgba(20, 16, 50, .06), 0 6px 12px -8px rgba(30, 20, 80, .35); }
