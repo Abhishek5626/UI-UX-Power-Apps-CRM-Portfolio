@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backgrounds round 3: sharp</title>
+<style>
+  body { margin: 0; font: 15px/22px Inter, system-ui, sans-serif; color: #161615; background: #fff; }
+  header { padding: 24px 16px 8px; max-width: 900px; margin: auto; } h1 { font-size: 24px; line-height: 30px; margin: 0 0 6px; font-weight: 600; letter-spacing: -.02em; } header p { margin: 0; color: #6b6a72; }
+  section { position: relative; margin: 16px; height: 440px; border-radius: 28px; overflow: hidden; background: #f6f5fb; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  section div { position: absolute; left: 16px; top: 16px; padding: 8px 14px; border-radius: 14px; background: rgba(255, 255, 255, .78); backdrop-filter: blur(10px); box-shadow: 0 6px 20px -10px rgba(40, 30, 90, .35); max-width: calc(100% - 60px); }
+  section b { font-size: 18px; margin-right: 8px; } section small { display: block; color: #6b6a72; font-size: 13px; line-height: 18px; }
+</style></head><body>
+<header><h1>Round 3: sharp versions</h1><p>Same looks, drawn at your screen's full resolution with crisp edges and fine detail. Tell me the codes you like and which section each goes on.</p></header>
+<main id="m"></main>
+<script>
+// shortcut: one page of throwaway shaders for picking a look; the chosen ones get ported into SectionFx.tsx
+const HEAD = `precision highp float; uniform vec2 r; uniform float t, k;
+float h(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 7; i++) { s += a * n(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
+const vec3 V = vec3(.49, .36, 1.), B = vec3(.56, .75, 1.), P = vec3(1., .79, .66), M = vec3(.6, .9, .85);
+vec3 cloudsV(vec2 uv, vec2 p, vec3 sky, vec3 tint, float sp, float sc, float dens, float top){ vec2 q = p * vec2(1.6, 3.) * sc + vec2(t * sp - (1. - k) * 1.5, 0.);
+  float c = fbm(q + fbm(q * .5 + vec2(0., t * sp * .6)) * .8) * .7 + fbm(q * .6 + vec2(t * sp * .5, 3.)) * .3; float low = 1. - smoothstep(0., .75, mix(uv.y, 1. - uv.y, top));
+  float m = c * low + low * .25, e = smoothstep(.5 - dens, .56 - dens, m); float c2 = fbm(q + vec2(.015, .05) + fbm(q * .5 + vec2(0., t * sp * .6)) * .8) * .7 + fbm(q * .6 + vec2(t * sp * .5, 3.)) * .3;
+  vec3 body = mix(tint * vec3(.86, .89, .98), tint, smoothstep(-.03, .03, c - c2) * .6 + .4); return mix(sky, body, e); }
+vec3 dawnV(vec2 uv, vec2 p, vec3 bg, vec3 c1, vec3 c2, float cy, float ring, float rays){ vec2 c0 = vec2(sin(t * .12) * .25, cy + sin(t * .17) * .06); vec2 v = p - c0; float d = length(v) + (fbm(p * 2. + t * .08) - .5) * .12;
+  float glow = exp(-d * 1.8) * k; float a = atan(v.y, v.x); float ry = pow(n(vec2(a * 5. + t * .15, 1.)), 2.) * rays; float fine = smoothstep(.75, 1., sin(d * 46. - t * 1.1) * .5 + .5); float disc = smoothstep(.235, .228, length(v));
+  vec3 col = mix(bg, mix(c1, c2, smoothstep(.2, 1.2, d)), glow * (.7 + ry) + fine * glow * ring * 1.6); return mix(col, mix(vec3(1.), c1, .25), disc * k * .9); }
+vec3 mistV(vec2 uv, vec2 p, vec3 bg, vec3 c1, vec3 c2, float nl, float sp, float amp, float alt){ vec3 col = bg; for (int i = 0; i < 6; i++) { float fi = nl - 1. - float(i); if (fi < 0.) break; float dir = mix(1., mod(fi, 2.) * 2. - 1., alt);
+  float y = uv.y - (.12 + fi * .7 / nl) * k - sin(t * (.18 + fi * .05) + fi * 1.7) * .025 - (fbm(vec2(p.x * (1. + fi * .4) + dir * t * sp * (fi + 1.), fi * 3. + t * .04)) - .5) * amp;
+  vec3 lay = mix(mix(c1, c2, fi / nl), vec3(1.), .5 + .08 * fi); col = mix(col, mix(lay, lay * vec3(.9, .9, .97), smoothstep(0., -.3, y)), smoothstep(.004, -.004, y) * .8); col = mix(col, vec3(1.), smoothstep(.012, 0., abs(y + .004)) * .55); } return col; }
+void main(){ vec2 uv = gl_FragCoord.xy / r; vec2 p = (uv - .5) * vec2(r.x / r.y, 1.); vec3 bg = mix(vec3(.985, .98, 1.), vec3(.94, .95, 1.), uv.y); vec3 col = bg;
+`
+const OPTS = [
+['B1', 'Cloud sea', 'Your pick, as it is now.', `col = cloudsV(uv, p, mix(vec3(.97, .98, 1.), vec3(.8, .88, 1.), uv.y), vec3(1.), .1, 1., 0., 0.);`],
+['B2', 'Big slow clouds', 'Larger clouds, half the speed.', `col = cloudsV(uv, p, mix(vec3(.97, .98, 1.), vec3(.8, .88, 1.), uv.y), vec3(1.), .05, .55, 0., 0.);`],
+['B3', 'Fast small clouds', 'Smaller puffs, more of them, twice the speed.', `col = cloudsV(uv, p, mix(vec3(.97, .98, 1.), vec3(.8, .88, 1.), uv.y), vec3(1.), .2, 1.7, .08, 0.);`],
+['B4', 'Sunset clouds', 'Same clouds on a peach and violet sky.', `col = cloudsV(uv, p, mix(vec3(1., .93, .88), vec3(.86, .82, 1.), uv.y), vec3(1., .97, .98), .1, 1., 0., 0.);`],
+['B5', 'Clouds above and below', 'A second band of cloud along the top, moving the other way.', `col = cloudsV(uv, p, mix(vec3(.97, .98, 1.), vec3(.8, .88, 1.), uv.y), vec3(1.), .1, 1., 0., 0.); col = cloudsV(uv, p * vec2(-1., 1.) + 3., col, vec3(1.), .07, .8, -.06, 1.);`],
+['E1', 'Dawn horizon', 'Your pick, as it is now.', `col = dawnV(uv, p, bg, P, V, -.75, .2, 0.);`],
+['E2', 'Cool dawn', 'Blue and violet, no warm tone.', `col = dawnV(uv, p, bg, B, V, -.75, .2, 0.);`],
+['E3', 'Higher sun', 'The glow sits higher, so more of the section is lit.', `col = dawnV(uv, p, bg, P, V, -.45, .2, 0.);`],
+['E4', 'Rays, no rings', 'Soft rays that slowly turn; the rings are gone.', `col = dawnV(uv, p, bg, P, V, -.75, 0., .6);`],
+['E5', 'Glow from the top', 'The same glow, hanging from the top edge.', `col = dawnV(uv, p, bg, P, V, .75, .2, 0.);`],
+['K1', 'Mist layers', 'Your pick, as it is now.', `col = mistV(uv, p, bg, B, V, 4., .09, .3, 0.);`],
+['K2', 'Six thin layers', 'More layers, closer together.', `col = mistV(uv, p, bg, B, V, 6., .09, .22, 0.);`],
+['K3', 'Warm mist', 'Peach at the front, violet at the back.', `col = mistV(uv, p, bg, P, V, 4., .09, .3, 0.);`],
+['K4', 'Tall slow waves', 'Bigger rolling shapes, half the speed.', `col = mistV(uv, p, bg, B, V, 4., .045, .55, 0.);`],
+['K5', 'Crossing layers', 'Every other layer drifts the opposite way.', `col = mistV(uv, p, bg, B, V, 4., .09, .3, 1.);`],
+]
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+for (const [id, name, note, body] of OPTS) {
+  const s = document.createElement('section'); s.innerHTML = `<canvas></canvas><div><b>${id}</b>${name}<small>${note}</small></div>`; m.append(s)
+  const c = s.firstChild, gl = c.getContext('webgl', { antialias: false }); if (!gl) continue
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { s.dataset.err = gl.getShaderInfoLog(o); console.error(id, gl.getShaderInfoLog(o)) } return o }
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, HEAD + body + ' col += (h(gl_FragCoord.xy + fract(t)) - .5) * .012; gl_FragColor = vec4(col, 1.); }')); gl.linkProgram(pr); gl.useProgram(pr)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+  const U = n => gl.getUniformLocation(pr, n); let on = false, t0 = 0, raf = 0
+  const draw = now => { if (!t0) t0 = now; const dp = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dp), hh = Math.round(c.clientHeight * dp); if (c.width !== w) { c.width = w; c.height = hh } // the screen's own pixels (2x at most): half resolution looked blurred on phones
+    gl.viewport(0, 0, w, hh); gl.uniform2f(U('r'), w, hh); gl.uniform1f(U('t'), now / 1000); const k = Math.min(1, (now - t0) / 1800); gl.uniform1f(U('k'), still ? 1 : k * k * (3 - 2 * k)); gl.drawArrays(gl.TRIANGLES, 0, 3); raf = on && !still ? requestAnimationFrame(draw) : 0 }
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(draw) }, { rootMargin: '100px' }).observe(s) // only the ones on screen run
+}
+</script></body></html>
