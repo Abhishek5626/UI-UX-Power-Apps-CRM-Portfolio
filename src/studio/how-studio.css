@@ -6,7 +6,8 @@
   --hw-accent: #5236c4; --hw-ease: cubic-bezier(.6, .6, 0, 1);
 }
 .hw-fit { width: 100%; max-width: 1154px; }
-.hw-board { position: relative; width: 1154px; height: 923px; overflow: hidden; background: #f0eaea; }
+.hw-board { position: relative; width: 1154px; overflow: hidden; background: #f0eaea; transition: height .5s var(--hw-ease); }
+.hw .sv-pick { margin: -8px 0 -4px; }
 
 /* Image 2: colour rises from the bottom-right corner and drifts slowly. */
 .hw-glow { position: absolute; right: -220px; bottom: -300px; width: 900px; height: 640px; filter: blur(70px); opacity: .85; animation: hw-glow 14s ease-in-out infinite alternate;
@@ -21,21 +22,24 @@
 @keyframes hw-beam { 0% { opacity: 1; } 99% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
 
 /* Step cards */
-.hw-card { position: absolute; box-sizing: border-box; width: 419px; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 8px; background: #fff; transition: box-shadow .5s; }
-.hw-card.is-1 { left: 24px; top: 24px; } .hw-card.is-2 { left: 711px; top: 24px; } .hw-card.is-3 { left: 24px; top: 302px; } .hw-card.is-4 { left: 711px; top: 302px; }
+.hw-card { position: absolute; box-sizing: border-box; width: 419px; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 0 8px 8px 8px; background: #fff; justify-content: space-between; transition: box-shadow .5s, top .5s var(--hw-ease); }
+/* The folder tab on every container: it carries the step number (or the file icon on the design). */
+.hw-tab { position: absolute; left: 0; bottom: 100%; display: grid; place-items: center; min-width: 36px; height: 22px; padding: 0 10px; box-sizing: border-box; border-radius: 8px 8px 0 0; background: #fff; font-size: 11px; line-height: 22px; font-weight: 500; letter-spacing: 0; color: #6b6b6b; transition: background .4s, color .4s; }
+.hw-card.is-on .hw-tab { background: var(--hw-accent); color: #fff; box-shadow: 0 0 0 1.5px rgba(82, 54, 196, .45); }
+.hw-tag { margin-left: auto; padding: 0 8px; border-radius: 99px; background: #f4f1ff; font-size: 11px; line-height: 22px; font-weight: 500; color: var(--hw-accent); }
+[data-ver='heads'] .hw-title h3 { line-height: 32px; }
+.hw-card.is-1, .hw-card.is-3 { left: 24px; } .hw-card.is-2, .hw-card.is-4 { left: 711px; }
 .hw-card.is-on { box-shadow: 0 0 0 1.5px rgba(82, 54, 196, .45), 0 18px 30px -22px rgba(60, 40, 140, .45); }
 .hw-top { display: flex; flex-direction: column; gap: 6px; }
 .hw-title { display: flex; align-items: center; gap: 10px; }
 .hw-title h3 { margin: 0; font-size: 16px; line-height: 26px; font-weight: 500; }
-.hw-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: #f1f1f1; font-size: 14px; font-weight: 500; color: #5e5e5e; transition: background .4s, color .4s; }
-.hw-card.is-on .hw-n { background: var(--hw-accent); color: #fff; }
 .hw-lead, .hw-text { margin: 0; font-size: 14px; line-height: 24px; } .hw-text { color: #6b6b6b; min-height: 48px; }
 .hw-io { display: flex; gap: 24px; }
 .hw-io div { box-sizing: border-box; width: 175px; min-height: 86px; padding: 8px 12px; border-radius: 6px; background: #f9f9f9; display: flex; flex-direction: column; gap: 2px; }
 .hw-io b { font-size: 12px; line-height: 24px; font-weight: 500; } .hw-io p { margin: 0; font-size: 12px; line-height: 22px; color: #5e5e5e; }
 
 /* Glint's box, then mine */
-.hw-core { position: absolute; left: 531px; top: 185px; display: flex; flex-direction: column; gap: 22px; }
+.hw-core { position: absolute; left: 531px; display: flex; flex-direction: column; gap: 22px; transition: top .5s var(--hw-ease); }
 .hw-box { box-sizing: border-box; width: 92px; height: 92px; padding: 6px; border-radius: 19px; background: rgba(249, 249, 249, .85); }
 .hw-box > span { position: relative; display: block; width: 80px; height: 80px; border-radius: 19px; background: #fff; overflow: hidden; }
 /* Each box lights as the light passes it. Two identical keyframes, swapped per run, restart the animation without re-creating Glint's seat. */
@@ -47,7 +51,7 @@
 .hw-box img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* The design */
-.hw-design { position: absolute; left: 338.5px; top: 576px; width: 477px; display: flex; flex-direction: column; gap: 10px; border-radius: 8px; background: #fff; animation: hw-lit .8s ease-out 2.05s; }
+.hw-design { position: absolute; left: 338.5px; width: 477px; display: flex; flex-direction: column; gap: 10px; border-radius: 0 8px 8px 8px; transition: top .5s var(--hw-ease); background: #fff; animation: hw-lit .8s ease-out 2.05s; }
 .hw-d-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; box-shadow: inset 0 -1px 0 #efefef; }
 .hw-d-name { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 22px; font-weight: 500; }
 .hw-d-nav { display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 18px; } .hw-d-nav > span { display: flex; gap: 6px; }
@@ -67,7 +71,8 @@
 /* Phone: provisional until the mobile design arrives. One column; the lines are dropped, the two boxes sit side by side between the steps and the design. */
 @media (max-width: 767px) {
   .hw { padding: 56px 16px; gap: 24px; }
-  .hw-board { width: auto; height: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  .hw-board { width: auto; height: auto !important; display: flex; flex-direction: column; gap: 34px; padding: 38px 16px 16px; }
+  .hw-card { min-height: 0 !important; }
   .hw-lines { display: none; }
   .hw-card, .hw-core, .hw-design { position: relative; left: auto !important; top: auto !important; width: auto; }
   .hw-core { flex-direction: row; justify-content: center; gap: 16px; padding: 8px 0; }
