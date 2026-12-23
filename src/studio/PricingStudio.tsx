@@ -51,8 +51,6 @@ void main(){
 }`
 
 // Small glowing stars that float up through the sky (after the user's pin): mixed sizes, the tiny ones are plain dots. Spread by fixed steps, so no randomness between renders.
-/* five ways to display the pass on desktop: name, then the small line written on the prop */
-const FRAMES = [['Mat', ''], ['Gilded frame', ''], ['Leather pouch', 'Click to explore'], ['Spotlight shelf', 'Tap the pass to open'], ['Ticket slot', 'Tap to take your pass']] as const
 const STARS = Array.from({ length: 22 }, (_, i) => {
   const s = [30, 6, 20, 5, 24, 7, 16, 5, 36, 6, 22][i % 11]
   return { dot: s < 12, style: { left: `${(i * 37 + 5) % 100}%`, top: `${(i * 53 + 11) % 92}%`, '--s': `${s}px`, '--d': `${9 + (i % 5) * 2.3}s`, '--w': `${-(i * 1.7) % 14}s`, '--c': ['#ffbe2e', '#ffd257', '#ff9d5c'][i % 3] } as CSSProperties }
@@ -97,7 +95,6 @@ function CloudSky({ go }: { go: boolean }) {
 export function PricingStudio() {
   const [sel, setSel] = useState(0)                    // the plan whose pass is open
   const [open, setOpen] = useState(false)
-  const [frame, setFrame] = useState(3) // temporary: which way the pass is displayed on desktop, until one is picked
   const [seen, setSeen] = useState(false)              // the clouds roll in once the section is on screen
   const root = useRef<HTMLElement>(null), dlg = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -115,7 +112,7 @@ export function PricingStudio() {
   const tilt = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, c = e.currentTarget.style; c.setProperty('--ry', `${(x - 0.5) * 14}deg`); c.setProperty('--rx', `${(0.5 - y) * 10}deg`); c.setProperty('--sx', `${x * 100}%`) }
   const big = PLANS[sel]
   return (
-    <section data-frame={frame} className="sv pr" ref={root} data-in={seen} aria-labelledby="pr-h">
+    <section className="sv pr" ref={root} data-in={seen} aria-labelledby="pr-h">
       <CloudSky go={seen} />
       <div className="pr-stars" aria-hidden="true">{STARS.map((st, i) => <i key={i} className={st.dot ? 'is-dot' : undefined} style={st.style}><b /></i>)}</div>
       <div className="sv-head">
@@ -123,23 +120,15 @@ export function PricingStudio() {
         <h2 className="sv-h2" id="pr-h">Pricing</h2>
         <p className="sv-body">One project at a fixed price, <br />or design and code every month.</p>
       </div>
-      <div className="pr-pick" role="group" aria-label="Pass display">{FRAMES.map(([n], k) => <button key={n} type="button" aria-pressed={frame === k + 1} onClick={() => setFrame(k + 1)}>{k + 1} · {n}</button>)}</div>
       <div className="pp-row">
         {PLANS.map((p, i) => (
           <article className={`pp-card ${p.mat}`} key={p.key}>
-            <div className="pp-main">
             <div className="pp-panel">
               <div className="pp-info">
                 <div className="pp-id"><i className="pp-orb" aria-hidden="true" /><div><h3 className="pp-name">{p.name}</h3><p className="pp-sub">{p.sub}</p></div></div>
                 <p className="pp-price"><span>$</span><b>0,000</b><small>{p.unit}</small></p>
               </div>
               <span className="pp-badge">{i ? <Sparkle /> : <i />}{p.tag}</span>
-            </div>
-            <a className={`pp-cta${i ? ' is-primary' : ''}`} href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>
-            </div>
-            {/* the display side: on desktop a framed stage for the pass, on phones it lies over the panel exactly as before */}
-            <div className="pp-show">
-              <span className="pp-prop" aria-hidden="true" /><span className="pp-hint" aria-hidden="true">{FRAMES[frame - 1][1]}</span>
               <button type="button" className={`pr-tuck ${p.mat}`} data-out={open && sel === i} style={{ '--w': `${i * 1.3}s` } as CSSProperties} onClick={e => show(i, e.currentTarget)} aria-haspopup="dialog" aria-label={`Open the ${p.name} pass to see what is included`}>
                 <span className="pr-pass">
                   <span className="pr-pass-face"><i className="pp-orb" /><span className="pr-pass-top">{p.name}</span><span className="pr-pass-name">{i ? <>Design<br />pass</> : p.name}</span><span className="pr-pass-sub">Tap to open</span></span>
@@ -148,6 +137,7 @@ export function PricingStudio() {
                 </span>
               </button>
             </div>
+            <a className={`pp-cta${i ? ' is-primary' : ''}`} href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>
           </article>
         ))}
       </div>
