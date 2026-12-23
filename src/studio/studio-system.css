@@ -1,29 +1,60 @@
-/* Type and spacing measured on reflect.app (23 Dec), applied to the Studio page. Loaded last, so it wins over the section files.
-   Reflect: H1 72/80, H2 56/64, H3 48/56 and 32/40, all weight 500; label above a heading 14/20; body 16/24 at 60% of the text colour, 455 wide;
-   12 px from label to heading and heading to body; buttons 36 tall, 8/16 padding, radius 8, 14/500; sections about 112 px top and bottom.
-   Phone: H1 44/52, H2 40/48, body 16/24, sections about 84 px.
-   Reflect sets its headings in Aeonik Pro at normal spacing. This page uses Inter, which runs wider, so headings get -0.02em to sit like theirs. */
-.st-frame .hs-h1 { font-size: clamp(48px, 5.5vw, 72px); letter-spacing: -.02em; }
-.st-frame .hs-row { line-height: 1.1111; }
-.st-frame .hs-copy { gap: 20px; }
-.st-frame .sv { padding-top: 112px; padding-bottom: 112px; }
-.st-frame .sv-head { gap: 12px; }
-.st-frame .sv-h2 { font-size: 56px; line-height: 64px; letter-spacing: -.02em; }
-.st-frame .hs-body, .st-frame .sv-body { max-width: 455px; font-size: 16px; line-height: 24px; letter-spacing: 0; color: rgba(22, 22, 21, .6); }
-.st-frame .pp-cta { height: 36px; border-radius: 8px; font-size: 14px; line-height: 20px; letter-spacing: 0; }
-@media (max-width: 767px) {
-  .st-frame .hs-h1 { font-size: min(44px, 10.4vw); } .st-frame .hs-row { line-height: 1.1818; }
-  .st-frame .sv { padding-top: 84px; padding-bottom: 84px; }
-  .st-frame .sv-h2 { font-size: 40px; line-height: 48px; }
-}
+/* The Studio page's foundations, copied from the old wiza.co (Wayback capture 1 Oct 2025, measured 23 Dec 2026). Loaded last, so it wins over the section files.
+   Type: H1 64/64, H2 56/56, H3 48/48, all weight 500; body 16/24 in the same ink as its heading; labels and buttons 14/20 weight 500.
+   Spacing: badge -> 20 -> heading -> 16 -> body -> 56 -> content; hero 144 from the top; every section is a 56-radius panel with its own pastel wash.
+   Edges: no borders anywhere. A 1px tinted ring plus four soft stacked shadows, all in the ink's own hue.
+   Wiza sets headings in Britti Sans (paid). This page stays on Inter, which runs wider, so headings get -0.03em to hold the same line breaks. */
+.st-frame { --wz-ink: #231645; --wz-mute: #615e6e; --wz-sub: #9491a1; --wz-primary: #7e43ff;
+  --wz-ring: 0 0 0 1px rgba(47, 1, 151, .08), 0 1px 1px rgba(47, 1, 151, .04), 0 3px 3px rgba(47, 1, 151, .03), 0 6px 4px rgba(47, 1, 151, .02), 0 11px 4px rgba(47, 1, 151, .01);
+  --wz-dot: radial-gradient(circle, rgba(255, 255, 255, .95) 1px, #0000 1.6px); }
 
-/* Reflect's badge (.section-header-badge): 32 tall, 6/14 padding, full radius, 14/20 weight 500, gradient text, lilac glow inside, 6px blur.
-   Theirs sits on a dark page; here the same gradient is a few steps darker so it reads on white. Section badges are text only, the hero badge keeps its sparkle. */
-.st-frame .hs-chip { gap: 6px; padding: 6px 14px 6px 15px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, .55); backdrop-filter: blur(6px);
-  box-shadow: inset 0 -7px 11px rgba(164, 143, 255, .16), inset 0 0 0 1px rgba(164, 143, 255, .26); min-height: 32px; }
+/* type */
+.st-frame .hs-h1 { font-size: clamp(44px, 4.9vw, 64px); letter-spacing: -.03em; color: var(--wz-ink); }
+.st-frame .hs-row { line-height: 1; }
+.st-frame .hs-h1 { gap: .12em; }
+.st-frame .hs-copy { gap: 20px; }
+.st-frame .hs-body { margin-top: -12px; }
+.st-frame .sv-head { gap: 0; }
+.st-frame .sv-h2 { margin-top: 20px; font-size: 56px; line-height: 56px; letter-spacing: -.03em; color: var(--wz-ink); }
+.st-frame .sv-body { margin-top: 16px; }
+.st-frame .hs-body, .st-frame .sv-body { max-width: 496px; font-size: 16px; line-height: 24px; letter-spacing: 0; color: var(--wz-ink); }
+
+/* sections: rounded pastel panels with an 8px white gutter (Wiza's --section-border-radius: 56px), each with its own wash and one white pattern on top */
+.st-frame .hs, .st-frame .sv { border-radius: 64px; box-shadow: inset 0 0 0 8px #fff; }
+.st-frame .hs { padding-top: 144px; padding-bottom: 96px; }
+.st-frame .sv { padding-top: 104px; padding-bottom: 104px; gap: 56px; }
+/* hero: Wiza's lilac -> pink -> peach wash, with soft rays of light fanning down from the top centre */
+.st-frame .hs { background:
+  repeating-conic-gradient(from 122deg at 50% -18%, rgba(255, 255, 255, .5) 0 3.2deg, #0000 5.4deg 9.5deg, rgba(255, 255, 255, .3) 11.5deg 12.6deg, #0000 14.6deg 19.3deg),
+  radial-gradient(50% 60% at 50% 100%, rgba(255, 255, 255, .8) 24%, #0000),
+  linear-gradient(#efeffe 0%, #e8e2fe 16%, #fce2f0 62%, #fef6f5 100%); }
+/* services: blue -> mint, a fine dot grid that thins out toward the middle */
+.st-frame .sv.sf { background:
+  radial-gradient(60% 46% at 50% 44%, #f1f7fb 30%, #0000),
+  var(--wz-dot) 0 0 / 22px 22px,
+  linear-gradient(120deg, #e6effc, #eaf9f6); }
+/* how I work: grey-blue -> peach, wide rings spreading up from the bottom */
+.st-frame .sv:not(.sf):not(.pr) { background:
+  linear-gradient(#0000 62%, #fff 96%),
+  repeating-radial-gradient(circle at 50% 118%, #0000 0 62px, rgba(255, 255, 255, .85) 62px 63.5px),
+  linear-gradient(120deg, #eef2f8, #fcf1ea); }
+.st-frame .sv.pr { border-radius: 0; box-shadow: none; }
+
+/* badge above a heading (.section-header-badge): white pill, 28 tall, 16px icon, ring instead of a border */
+.st-frame .hs-chip { gap: 6px; min-height: 28px; box-sizing: border-box; padding: 4px 12px 4px 10px; border: 0; border-radius: 99px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(44, 64, 94, .06), 0 1px 1px rgba(44, 64, 94, .04), 0 2px 4px rgba(44, 64, 94, .08); }
 .st-frame .hs-chip::before, .st-frame .hs-chip::after { display: none; }
 .st-frame .hs-chip:hover { translate: none; }
-.st-frame .hs-chip-text { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: transparent;
-  background: linear-gradient(90deg, #b24fd8, #7a56ee 50%, #4f74ec) text; -webkit-background-clip: text; }
-.st-frame .hs .hs-chip { padding: 4px 13px 4px 8px; } .st-frame .hs .hs-chip-text { font-weight: 400; }
-.st-frame .sv .hs-chip-lead { display: none; }
+.st-frame .hs-chip-text { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--wz-ink); }
+.st-frame .hs-chip-dot { color: var(--wz-primary); }
+
+/* buttons: 40 tall, radius 10, 10/14 padding, 14/20 weight 500; white ones get the ring */
+.st-frame .pp-cta, .st-frame .pr-go { height: 40px; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; }
+.st-frame .pp-cta:not(.is-primary) { border: 0; background: #fff; color: var(--wz-ink); box-shadow: var(--wz-ring); }
+
+@media (max-width: 767px) {
+  .st-frame .hs, .st-frame .sv { border-radius: 36px; box-shadow: inset 0 0 0 4px #fff; }
+  .st-frame .hs { padding-top: 112px; padding-bottom: 64px; } .st-frame .sv { padding-top: 72px; padding-bottom: 72px; gap: 40px; }
+  .st-frame .hs-h1 { font-size: min(40px, 10.4vw); } .st-frame .hs-row { line-height: 1.1; }
+  .st-frame .sv-h2 { font-size: 40px; line-height: 40px; }
+  .st-frame .sv.pr { border-radius: 0; box-shadow: none; }
+}
