@@ -6,7 +6,6 @@ import { FigmaMark, Sparkle } from './HeroStudio.tsx'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
 import './services-studio.css'
 
-const I = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 const Mono = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={d} /></svg>
 const TOOL: Record<string, { el: ReactNode; color: string }> = {
   Claude: { el: <Mono d={CLAUDE} />, color: '#d97757' },
@@ -18,35 +17,46 @@ const File = () => <svg className="sv-file" viewBox="0 0 14 14" aria-hidden="tru
 
 // Service names: the user's reference. Everything else describes what each service is; no claims about clients or results.
 const SERVICES = [
-  { name: 'Business & Product Design', desc: 'From idea to a clear product plan',
-    icon: <I><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" /></I>,
+  { name: 'Business & Product Design', img: 'Briefcase/3D/briefcase_3d', desc: 'From idea to a clear product plan',
     skills: ['business.md', 'design.md'], tools: ['Figma', 'Claude'],
     steps: ['reading your goals, users and constraints', 'sizing the problem: who needs this, and why now', 'mapping scope, flows and priorities', 'writing the product brief'],
     files: ['brief.md', 'user-flows.fig', 'roadmap.md'], out: 'product brief + first flows in Figma' },
-  { name: 'UI/UX Design', desc: 'Screens people understand first time',
-    icon: <I><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></I>,
+  { name: 'UI/UX Design', img: 'Artist%20palette/3D/artist_palette_3d', desc: 'Screens people understand first time',
     skills: ['ux.md', 'ui.md'], tools: ['Figma', 'Claude'],
     steps: ['studying how real products solve this screen', 'sketching wireframes for every flow', 'designing the final screens and their states', 'linking a clickable prototype'],
     files: ['wireframes.fig', 'screens.fig', 'prototype.link'], out: 'Figma file + clickable prototype' },
-  { name: 'AI Experience Design', desc: 'AI features people can trust',
-    icon: <I><path d="M11 4l1.7 4.8L17.5 10.5l-4.8 1.7L11 17l-1.7-4.8L4.5 10.5l4.8-1.7z" /><path d="M18.5 15.5v4M16.5 17.5h4" /></I>,
+  { name: 'AI Experience Design', img: 'Sparkles/3D/sparkles_3d', desc: 'AI features people can trust',
     skills: ['ai-ux.md', 'prompts.md'], tools: ['Claude', 'ChatGPT'],
     steps: ['mapping what the AI should and should not do', 'designing how it talks, waits and fails', 'drawing every state: empty, thinking, answer, error, hand-off', 'writing the prompts and guardrails'],
     files: ['conversation-flows.fig', 'ui-states.fig', 'prompts.md'], out: 'conversation flows + every UI state' },
-  { name: 'Design Engineering', desc: 'Designs built into a real front end',
-    icon: <I><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" /></I>,
+  { name: 'Design Engineering', img: 'Laptop/3D/laptop_3d', desc: 'Designs built into a real front end',
     skills: ['frontend.md', 'motion.md'], tools: ['GitHub', 'Claude'],
     steps: ['setting up React + TypeScript', 'building the screens from the Figma file', 'adding motion and 3D', 'testing on phone, tablet and desktop'],
     files: ['src/components/', 'src/motion/', 'README.md'], out: 'working front end in your GitHub repo' },
-  { name: 'Design Operations & AI Enablement', desc: 'Systems and AI skills for your team',
-    icon: <I><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 13l9 5 9-5" /></I>,
+  { name: 'Design Operations & AI Enablement', img: 'Puzzle%20piece/3D/puzzle_piece_3d', desc: 'Systems and AI skills for your team',
     skills: ['system.md', 'workflow.md'], tools: ['Figma', 'GitHub'],
     steps: ['auditing your current components', 'setting up tokens, components and docs', 'writing skill files with your design rules', 'showing your team how to use them'],
     files: ['tokens.json', 'components.fig', 'skills/design-rules.md'], out: 'design system + skill files for your team' },
 ]
+// 3D icons: Microsoft Fluent Emoji (MIT licence), loaded from a public CDN.
+// shortcut: hot-linked while the look is being picked; copy the five PNGs into /public once the icons are approved.
+const ICONS = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/'
+// File-type icon: a folder, the Figma mark, or a coloured page with a small glyph.
+const PAGE: Record<string, [string, string]> = {
+  md: ['#8f7bf0', 'M8 6.6v4M6.3 9 8 10.7 9.7 9'],
+  json: ['#f0a23a', 'M6.9 6.6c-.7 0-.9.4-.9.9v.5c0 .4-.2.6-.6.6.4 0 .6.2.6.6v.5c0 .5.2.9.9.9M9.1 6.6c.7 0 .9.4.9.9v.5c0 .4.2.6.6.6-.4 0-.6.2-.6.6v.5c0 .5-.2.9-.9.9'],
+  link: ['#34b877', 'M6.5 10.1l3-3M6.2 8.1l-.5.5a1.4 1.4 0 0 0 2 2l.5-.5M9.8 8.5l.5-.5a1.4 1.4 0 0 0-2-2l-.5.5'],
+}
+const Ft = ({ name }: { name: string }) => {
+  const k = name.endsWith('/') ? 'dir' : name.split('.').pop()!
+  return <span className="sv-ft" aria-hidden="true">{k === 'fig' ? <FigmaMark /> : <svg viewBox="0 0 16 16">{k === 'dir'
+    ? <><path fill="#5fa5f5" d="M1.5 4.2c0-.8.6-1.4 1.4-1.4h3l1.4 1.5h5.8c.8 0 1.4.6 1.4 1.4v6.1c0 .8-.6 1.4-1.4 1.4H2.9c-.8 0-1.4-.6-1.4-1.4z" /><path fill="#9ccbff" d="M1.5 6.4h13v5.4c0 .8-.6 1.4-1.4 1.4H2.9c-.8 0-1.4-.6-1.4-1.4z" /></>
+    : <><path fill={(PAGE[k] ?? PAGE.md)[0]} d="M4.2 1.5h5.3l3 3v8.6c0 .8-.6 1.4-1.4 1.4H4.2c-.8 0-1.4-.6-1.4-1.4V2.9c0-.8.6-1.4 1.4-1.4z" /><path fill="#fff" opacity=".5" d="M9.5 1.5l3 3h-2c-.6 0-1-.4-1-1z" /><path fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" d={(PAGE[k] ?? PAGE.md)[1]} /></>}</svg>}</span>
+}
+const Prompt = () => <span className="sv-prompt"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 8 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
 const N = 7 // lines after the command: skills, four steps, files, done
 const cmdOf = (i: number) => `glint run "${SERVICES[i].name.toLowerCase()}"` // a Mac shell, so no .exe
-const TABS = [['u', 'Underline'], ['s', 'Segmented'], ['c', 'Cards'], ['p', 'Pills'], ['a', 'Figma']]
+const TABS = [['g', 'Glass'], ['k', 'Toolbar'], ['f', 'Shelf'], ['a', 'Figma']]
 const LAYS = [['split', 'Side by side'], ['over', 'Overlap'], ['light', 'Light window']]
 // A ring that fills while the step runs, then becomes a tick.
 const Step = ({ done }: { done: boolean }) => <svg className={`sv-st${done ? ' is-done' : ''}`} viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" /><circle className="sv-st-run" cx="7" cy="7" r="5" /><path d="M4.4 7.2l1.9 1.9 3.4-3.9" /></svg>
@@ -58,7 +68,7 @@ function Cmd({ text }: { text: string }) {
 
 export function ServicesStudio() {
   const [sel, setSel] = useState(0)
-  const [tabs, setTabs] = useState('u')      // tab design, for picking
+  const [tabs, setTabs] = useState('g')      // tab design, for picking
   const [lay, setLay] = useState('split')    // layout of the two cards, for picking
   const [again, setAgain] = useState(0)      // "Run again"
   const [hot, setHot] = useState('')         // the output file under the pointer, lit in both cards
@@ -91,7 +101,7 @@ export function ServicesStudio() {
       for (const k of [key, ms[hit++ % ms.length] as HTMLElement]) { k.classList.add('is-down'); window.setTimeout(() => k.classList.remove('is-down'), 140) }
       window.dispatchEvent(new CustomEvent('glint-key', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })) // he looks at the key
     }
-    const next = () => { if (auto.current && seen.current) setSel(i => (i + 1) % SERVICES.length); else if (auto.current) t = window.setTimeout(next, 1500) }
+    const next = () => { if (matchMedia('(max-width: 767px)').matches) return /* an accordion must not move by itself */; if (auto.current && seen.current) setSel(i => (i + 1) % SERVICES.length); else if (auto.current) t = window.setTimeout(next, 1500) }
     const line = (k: number) => { if (dead) return; setStage(k); t = window.setTimeout(k < N ? () => line(k + 1) : next, k < N ? 700 : 4200) }
     const type = () => {
       if (dead) return
@@ -129,43 +139,48 @@ export function ServicesStudio() {
         <div className="sv-tabs" ref={tabsEl} role="tablist" aria-label="Services" style={{ '--i': sel, '--p': run ? stage / N : 0 } as React.CSSProperties} onKeyDown={onKeys}>
           <i className="sv-pill" aria-hidden="true" />
           {SERVICES.map((x, i) => (
-            <button key={x.name} type="button" role="tab" id={`sv-tab-${i}`} aria-selected={i === sel} aria-controls="sv-panel" tabIndex={i === sel ? 0 : -1} className="sv-tab" onClick={() => pick(i)}>
-              <span className="sv-top"><span className="sv-num">0{i + 1}</span><span className="sv-ico">{x.icon}</span></span><span className="sv-txt"><span className="sv-name">{x.name}</span><span className="sv-desc">{x.desc}</span></span>
+            <button key={x.name} type="button" role="tab" id={`sv-tab-${i}`} aria-selected={i === sel} aria-controls="sv-panel" tabIndex={i === sel ? 0 : -1} className="sv-tab" style={{ order: i * 2 }} onClick={() => pick(i)}>
+              <span className="sv-ico"><img src={`${ICONS}${x.img}.png`} alt="" width="256" height="256" loading="lazy" decoding="async" /></span><span className="sv-txt"><span className="sv-name">{x.name}</span><span className="sv-desc">{x.desc}</span></span>
             </button>
           ))}
         </div>
-        <div className="sv-stage" role="tabpanel" id="sv-panel" aria-labelledby={`sv-tab-${sel}`}
+        <div className="sv-stage" role="tabpanel" id="sv-panel" aria-labelledby={`sv-tab-${sel}`} style={{ order: sel * 2 + 1 }}
           onTouchStart={e => { sx.current = e.touches[0].clientX }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - sx.current; if (Math.abs(d) > 60) pick((sel + (d < 0 ? 1 : -1) + SERVICES.length) % SERVICES.length) }}>
           <div className="sv-term">
-            <div className="sv-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sv-title"><i className="sv-live" data-busy={busy} />agent<i className="sv-sep" />~/Glint — zsh</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
+            <div className="sv-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sv-title"><i className="sv-live" data-busy={busy} />agent<i className="sv-sep" /><Ft name="Glint/" />~/Glint — zsh</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
             {/* Screen readers get the whole script at once; the typed copy is visual. */}
             <p className="sv-sr">{`${cmdOf(sel)}. Loading skills ${s.skills.join(', ')}. ${s.steps.join('. ')}. Files: ${s.files.join(', ')}. Output: ${s.out}.`}</p>
             <div className="sv-out" aria-hidden="true" key={sel}>
-              <p className="sv-line"><span className="sv-prompt">%</span><Cmd text={cmd} />{stage === 0 && <i className="sv-caret" />}</p>
-              {stage >= 1 && <p className="sv-line is-in is-dim"><Step done={stage >= 2} />loading skills {s.skills.map(k => <b className="sv-tok" key={k}>{k}</b>)}</p>}
+              <p className="sv-line"><Prompt /><Cmd text={cmd} />{stage === 0 && <i className="sv-caret" />}</p>
+              {stage >= 1 && <p className="sv-line is-in is-dim"><Step done={stage >= 2} />loading skills {s.skills.map(k => <b className="sv-tok" key={k}><Ft name={k} />{k}</b>)}</p>}
               {s.steps.map((l, j) => stage >= j + 2 && <p className="sv-line is-in is-step" key={l}><Step done={stage >= j + 3} />{l}</p>)}
-              {stage >= 6 && <div className="sv-tree is-in">{s.files.map((f, j) => <p className="sv-line" key={f} style={{ animationDelay: `${j * 90}ms` }}><span className="sv-branch">{j === s.files.length - 1 ? '└─' : '├─'}</span><span className={`sv-path${hot === f ? ' is-hot' : ''}`} onMouseEnter={() => setHot(f)} onMouseLeave={() => setHot('')}>{f}</span></p>)}</div>}
+              {stage >= 6 && <div className="sv-tree is-in">{s.files.map((f, j) => <p className="sv-line" key={f} style={{ animationDelay: `${j * 90}ms` }}><span className="sv-branch">{j === s.files.length - 1 ? '└─' : '├─'}</span><span className={`sv-path${hot === f ? ' is-hot' : ''}`} onMouseEnter={() => setHot(f)} onMouseLeave={() => setHot('')}><Ft name={f} />{f}</span></p>)}</div>}
               {done && <p className="sv-line is-in is-ok"><span className="sv-okmark">✓</span>output: {s.out}</p>}
-              {done && <p className="sv-line is-in" style={{ animationDelay: '.25s' }}><span className="sv-prompt">%</span><i className="sv-caret" /></p>}
+              {done && <p className="sv-line is-in" style={{ animationDelay: '.25s' }}><Prompt /><i className="sv-caret" /></p>}
             </div>
             <div className="sv-foot"><span className="sv-status" data-state={state} aria-hidden="true"><i />{status}</span>
               <button type="button" className="sv-again" data-on={done} tabIndex={done ? 0 : -1} onClick={() => { auto.current = false; setAgain(n => n + 1) }}><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 7a4.5 4.5 0 1 1-1.3-3.2M11.5 2v2.6H8.9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>Run again</button><span className="sv-prog"><i style={{ width: `${run ? (stage / N) * 100 : 0}%` }} /></span></div>
           </div>
           <div className="sv-card">
-            {/* His desk: no fill, a slow drift of colour behind him, and a small keyboard floating at his side that he types on. */}
-            <div className="sv-desk" data-busy={busy}>
-              <i className="sv-glow" aria-hidden="true" />
-              <span className="sv-seat" ref={seat} data-glint-stop="" />
-              <span className="sv-kb" aria-hidden="true"><span className="sv-keys" ref={keys}>{Array.from({ length: 31 }, (_, k) => <i key={k} />)}</span></span>
+            {/* Glint, small: soft colour drifts behind him and he holds a tiny keyboard that he types on. */}
+            <div className="sv-desk">
+              <span className="sv-me" data-busy={busy}>
+                <i className="sv-glow" aria-hidden="true" />
+                <span className="sv-seat" ref={seat} data-glint-stop="" />
+                <span className="sv-kb" aria-hidden="true"><span className="sv-keys" ref={keys}>{Array.from({ length: 22 }, (_, k) => <i key={k} />)}</span></span>
+              </span>
+              <div className="sv-now"><span className="sv-status" data-state={state}><i />{done ? 'Done' : busy ? 'Working' : 'Ready'}</span><p className="sv-ai">Abhishek’s AI Assistant</p></div>
             </div>
-            <div className="sv-now"><p className="sv-ai">Abhishek’s AI Assistant</p><span className="sv-status" data-state={state}><i />{done ? 'Done' : busy ? 'Working' : 'Ready'}</span></div>
             {/* Lights up bar by bar as he types. */}
             <span className="sv-meter" ref={meter} aria-hidden="true">{Array.from({ length: 28 }, (_, k) => <i key={k} />)}</span>
             <div className="sv-row"><p className="sv-lab">Skills</p>
               <div className="sv-skills" key={`s${sel}`} data-on={stage >= 2}>{s.skills.map(k => <span className="sv-skill" key={k}><File />{k}</span>)}</div>
             </div>
+            {/* Output is a file list, not chips: each row ticks when the terminal writes that file. */}
             <div className="sv-row"><p className="sv-lab">Output</p>
-              <div className="sv-skills" key={`o${sel}`} data-on={stage >= 6}>{s.files.map(k => <span className={`sv-skill${hot === k ? ' is-hot' : ''}`} key={k} onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot('')}>{k}</span>)}</div>
+              <ul className="sv-files" key={`o${sel}`} data-on={stage >= 6}>
+                {s.files.map(k => <li className={hot === k ? 'is-hot' : ''} key={k} onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot('')}><Ft name={k} /><span>{k}</span><svg className="sv-tick" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 7.3l2.3 2.3 4.7-5.2" /></svg></li>)}
+              </ul>
             </div>
             <div className="sv-conn"><span>Connected</span>
               <span className="sv-tools" key={sel}>{s.tools.map(k => <span className="sv-tool" key={k}><i style={{ color: TOOL[k].color }}>{TOOL[k].el}</i>{k}</span>)}</span>
