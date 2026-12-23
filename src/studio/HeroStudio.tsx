@@ -175,8 +175,18 @@ export function HeroStudio() {
     const start = (i: number): Box => { const c = rel(minis[i]); return sq(c.x, c.y, c.w) }
     // Real 3D for the four tool tiles and the card (stack3d.ts). It loads after first paint; without WebGL the flat tiles stay.
     let gl: { layout: (card: Rect4, wells: Rect4[], top: number) => void; tile: (i: number, b: Box, f: number) => void; dispose: () => void } | null = null, gone = false
-    const paint = (i: number) => {
-      const b = cur[i], t = tiles[i], k = Math.min(b.w, b.h) / T
+    // Whirl: on top of its eased line each tile rides a loop that opens and closes (sin πp), and spins once. Kept out of cur so tracks stay clean.
+    const sw: ({ t0: number; dur: number; R: number; th: number; turns: number; spin: number } | null)[] = tiles.map(() => null)
+    const whirl = (i: number, now: number) => {
+      const w = sw[i]
+      if (!w || now < w.t0) return { x: 0, y: 0, rot: 0 }
+      const p = Math.min(1, (now - w.t0) / w.dur), e = EASE.inOut(p), a = w.th + w.turns * 2 * Math.PI * e, k = w.R * Math.sin(Math.PI * p)
+      if (p >= 1) sw[i] = null
+      return { x: k * Math.cos(a), y: k * Math.sin(a), rot: 360 * w.spin * (1 - e) * (p < 1 ? 1 : 0) }
+    }
+    const shuffled = () => { const a = [0, 1, 2, 3]; for (let n = 3; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [a[n], a[j]] = [a[j], a[n]] } return [...a, 4] } // Glint always last: he speaks when he lands
+    const paint = (i: number, now = performance.now()) => {
+      const o = whirl(i, now), c = cur[i], b = o.x || o.y || o.rot ? { ...c, x: c.x + o.x, y: c.y + o.y, rot: c.rot + o.rot } : c, t = tiles[i], k = Math.min(b.w, b.h) / T
       if (gl && i < 4) gl.tile(i, b, (b.w - 15) / Math.max(1, T - 15)) // a tile grows from 15px in the badge to its well: that is its flight progress
       t.style.transform = `translate(${b.x}px, ${b.y}px) rotate(${b.rot}deg)`
       t.style.width = `${b.w}px`
@@ -204,7 +214,7 @@ export function HeroStudio() {
           if (p < 1) busy = true
           return p < 1
         })
-        paint(i)
+        paint(i, now)
       })
       if (live) { const e = Math.min(1, (now - t0) / total); setP(dir > 0 ? e : 1 - e) }
       if (!busy) live = false
@@ -212,17 +222,20 @@ export function HeroStudio() {
     }
     const run = () => { if (!raf) raf = requestAnimationFrame(frame) }
     // Butter's flight (1.5s power2.inOut, ±15° tilt in and out) to a pose. 'arc' splits x and y eases so the path swings out, then down.
-    const fly = (i: number, to: Box, delay: number, dur = 1500, curve: 0 | 1 | -1 = 0) => {
+    const fly = (i: number, to: Box, delay: number, dur = 1500, curve: 0 | 1 | -1 = 0, spin = false) => {
       const s0 = performance.now() + delay
+      const o = whirl(i, performance.now()); cur[i].x += o.x; cur[i].y += o.y; cur[i].rot += o.rot // interrupted mid-whirl: carry on from where it is
+      const sgn = Math.random() < 0.5 ? -1 : 1
+      sw[i] = spin ? { t0: s0, dur, R: Math.min(130, el.clientWidth * (0.05 + 0.05 * Math.random())), th: Math.random() * 6.28, turns: sgn * (0.9 + 0.5 * Math.random()), spin: i < 4 ? sgn : 0 } : null
       tracks[i] = curve
         ? [{ keys: ['w', 'h', 'r', 's'], to, t0: s0, dur, ease: EASE.inOut },
            { keys: ['x'], to, t0: s0, dur, ease: curve > 0 ? EASE.out1 : EASE.in },
            { keys: ['y'], to, t0: s0, dur, ease: curve > 0 ? EASE.in : EASE.out1 }]
         : [{ keys: ['x', 'y', 'w', 'h', 'r', 's'], to, t0: s0, dur, ease: EASE.inOut }]
-      tracks[i].push(
-        { keys: ['rot'], to: { rot: 15 * (2 * Math.random() - 1) }, t0: s0, dur: dur / 2, ease: EASE.in },
-        { keys: ['rot'], to: { rot: 0 }, t0: s0 + dur / 2, dur: dur / 2, ease: EASE.out },
-      )
+      tracks[i].push(...(spin
+        ? [{ keys: ['rot'], to: { rot: 0 }, t0: s0, dur, ease: EASE.inOut }] as Track[]
+        : [{ keys: ['rot'], to: { rot: 15 * (2 * Math.random() - 1) }, t0: s0, dur: dur / 2, ease: EASE.in },
+           { keys: ['rot'], to: { rot: 0 }, t0: s0 + dur / 2, dur: dur / 2, ease: EASE.out }] as Track[]))
       run()
     }
     // The timeline: the dock plays as a 5-second clip. Playhead + filled range run 0s → 5s on the way in and back on the way out;
@@ -267,7 +280,8 @@ export function HeroStudio() {
         // One tool at a time; the badge springs smaller after each one leaves.
         tiles.forEach((_, i) => { later(() => leave(i), i * 420); fly(i, well(i), i * 420, 1300); end = lands[i] = i * 420 + 1300 })
       } else {
-        tiles.forEach((_, i) => { fly(i, well(i), i * 100, 1500, m() === 'arc' ? 1 : 0); end = lands[i] = i * 100 + 1500 })
+        if (m() === 'arc') tiles.forEach((_, i) => { fly(i, well(i), i * 100, 1500, 1); end = lands[i] = i * 100 + 1500 })
+        else shuffled().forEach((i, n) => { fly(i, well(i), n * 150, 1750, 0, true); lands[i] = n * 150 + 1750; end = Math.max(end, lands[i]) }) // mixed order, each on its own whirl
         later(() => { tiles.forEach((_, i) => { home[i] = false }); setChip() }, 550)
       }
       placeKeys(lands.map(t => t / end))
@@ -285,7 +299,7 @@ export function HeroStudio() {
       chipEl.classList.add('is-stack', 'is-stars-out')
       later(() => {
         let end = 0
-        ;[4, 3, 2, 1, 0].forEach((i, n) => { fly(i, start(i), n * 80, 1500, m() === 'arc' ? -1 : 0); end = n * 80 + 1500 })
+        ;(m() === 'arc' || m() === 'pop' ? [4, 3, 2, 1, 0] : shuffled().reverse()).forEach((i, n) => { const w = m() !== 'arc' && m() !== 'pop'; fly(i, start(i), n * (w ? 110 : 80), w ? 1650 : 1500, m() === 'arc' ? -1 : 0, w); end = n * (w ? 110 : 80) + (w ? 1650 : 1500) })
         later(back, end)
         clockRun(end, -1)
       }, 800)
@@ -302,7 +316,7 @@ export function HeroStudio() {
       setChip()
       void chipEl.offsetWidth
       chipEl.classList.remove('is-still')
-      tiles.forEach((_, i) => { tracks[i] = []; cur[i] = start(i); paint(i) })
+      tiles.forEach((_, i) => { tracks[i] = []; sw[i] = null; cur[i] = start(i); paint(i) })
       setIn(false)
       setP(0)
       if (d !== 'tap') later(dockIn, 900)

@@ -569,3 +569,5 @@ html:not([data-theme="dark"]) .studio {
   .st-trail { display: none; }
   .st-hero8-art .st-say { right: 140px; }
 }
+
+.st-work { display: block; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); height: 100svh; border: 0; } /* full-bleed out of the 1120 frame */
