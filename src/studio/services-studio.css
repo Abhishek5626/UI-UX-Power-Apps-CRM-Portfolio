@@ -209,3 +209,30 @@
 /* Numbered steps (How I Work) use a number where a service has its icon. */
 .sv-ico b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 7px; background: #ececf0; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #5e5e66; transition: background .4s, color .4s; }
 .sv-tab[aria-selected='true'] .sv-ico b { background: var(--sv-accent); color: #fff; }
+
+/* An ejected skill is struck out where the terminal loaded it. */
+.sv-tok.is-out { opacity: .4; text-decoration: line-through; }
+.sv-lab span { margin-left: 6px; font-size: 11px; color: #b0b0b8; }
+/* Cartridge designs, for picking. Bay (above) is the dark slot. */
+/* Colour tray: a light tray, each cartridge a see-through coloured shell */
+[data-cart='tray'] .sv-skills { background: #f1f1f4; box-shadow: inset 0 2px 5px rgba(20, 16, 50, .12), inset 0 0 0 1px rgba(20, 16, 50, .05); }
+[data-cart='tray'] .sv-cart { background: linear-gradient(rgba(124, 92, 255, .55), rgba(92, 60, 214, .75)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 1px rgba(60, 30, 160, .3); }
+[data-cart='tray'] .sv-cart:nth-of-type(2) { background: linear-gradient(rgba(60, 200, 160, .55), rgba(20, 140, 105, .78)); } [data-cart='tray'] .sv-cart:nth-of-type(3) { background: linear-gradient(rgba(255, 160, 90, .6), rgba(200, 95, 30, .8)); }
+[data-cart='tray'] .sv-cart span, [data-cart='tray'] .sv-cart:nth-of-type(n) span { background: rgba(255, 255, 255, .9); color: #1d1838; } [data-cart='tray'] .sv-cart em { color: rgba(255, 255, 255, .85); }
+[data-cart='tray'] .sv-cart i { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .5) 0 2px, transparent 2px 5px); } [data-cart='tray'] .sv-led { background: #c9c9d0; }
+/* Deck: big flat cartridges side by side, each with its own light; ejecting slides one up out of its outline */
+[data-cart='deck'] .sv-skills { height: 92px; padding: 0; gap: 10px; background: none; box-shadow: none; overflow: visible; }
+[data-cart='deck'] .sv-cart { flex: 1 1 0; height: 92px; margin: 0; border-radius: 10px 20px 10px 10px; background: linear-gradient(#f6f6f9, #e3e3ea); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(20, 16, 50, .1), 0 4px 0 #cfcfd8, 0 14px 18px -12px rgba(30, 20, 80, .4); translate: 0 -30px; opacity: 0; transition: translate .55s var(--sv-spring), opacity .3s, filter .3s; }
+[data-cart='deck'] .sv-skills[data-on='true'] .sv-cart { opacity: 1; }
+[data-cart='deck'] .sv-cart span { top: 20px; height: 34px; line-height: 34px; font-size: 12px; border-radius: 6px; } [data-cart='deck'] .sv-cart em { top: 64px; right: auto; left: 9px; }
+[data-cart='deck'] .sv-cart::after { content: ''; position: absolute; right: 10px; top: 68px; width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; } [data-cart='deck'] .sv-cart[aria-pressed='false']::after { background: #c9c9d0; box-shadow: none; }
+[data-cart='deck'] .sv-skills[data-on='true'] .sv-cart[aria-pressed='false'] { translate: 0 -14px; rotate: -3deg; }
+[data-cart='deck'] .sv-led { display: none; }
+/* Shelf: cartridges stand on their spines like games on a shelf; the label reads up the spine */
+[data-cart='spine'] .sv-skills { height: 104px; padding: 0 12px; gap: 6px; align-items: flex-end; background: linear-gradient(transparent calc(100% - 8px), #e6e6ec 0); border-radius: 0 0 6px 6px; box-shadow: none; overflow: visible; }
+[data-cart='spine'] .sv-cart { flex: none; width: 38px; height: 92px; margin: 0 0 8px; border-radius: 6px 6px 3px 3px; translate: 0 -40px; opacity: 0; transition: translate .55s var(--sv-spring), opacity .3s, rotate .4s var(--sv-spring), filter .3s; transform-origin: 50% 100%; }
+[data-cart='spine'] .sv-skills[data-on='true'] .sv-cart { opacity: 1; }
+[data-cart='spine'] .sv-cart span { left: 7px; right: 7px; top: 10px; bottom: 22px; height: auto; padding: 6px 0; writing-mode: vertical-rl; rotate: 180deg; line-height: 24px; text-align: right; }
+[data-cart='spine'] .sv-cart i { top: auto; bottom: 5px; } [data-cart='spine'] .sv-cart em { display: none; }
+[data-cart='spine'] .sv-skills[data-on='true'] .sv-cart:hover { translate: 0 -6px; } [data-cart='spine'] .sv-skills[data-on='true'] .sv-cart[aria-pressed='false'] { translate: 0 -2px; rotate: 14deg; }
+[data-cart='spine'] .sv-led { right: 12px; top: auto; bottom: 20px; background: #c9c9d0; }

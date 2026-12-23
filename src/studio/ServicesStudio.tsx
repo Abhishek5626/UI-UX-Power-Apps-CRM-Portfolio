@@ -75,6 +75,7 @@ function Cmd({ text }: { text: string }) {
   return <><span className="sv-c1">{text.slice(0, 5)}</span><span>{q < 0 ? text.slice(5) : text.slice(5, q)}</span>{q >= 0 && <span className="sv-c2">{text.slice(q)}</span>}</>
 }
 
+const CARTS = [['bay', 'Bay'], ['tray', 'Colour tray'], ['deck', 'Deck'], ['spine', 'Shelf']] // skill cartridge designs, for picking
 export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', items = SERVICES, numbered = false }: { extra?: ReactNode; uid?: string; title?: string; items?: typeof SERVICES; numbered?: boolean }) {
   const [sel, setSel] = useState(0)
   const [tabs, setTabs] = useState('r')      // tab design, for picking
@@ -126,6 +127,7 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
   // Phone: the tab row scrolls sideways, so the selected tab is brought to the middle (the row only, never the page).
   useEffect(() => { const c = tabsEl.current!, el = c.querySelectorAll<HTMLElement>('[role=tab]')[sel]; if (c.scrollWidth > c.clientWidth + 4) c.scrollTo({ left: el.offsetLeft - (c.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' }) }, [sel])
 
+  const [cart, setCart] = useState('bay')
   const [out, setOut] = useState<string[]>([]) // ejected skill cartridges
   useEffect(() => setOut([]), [sel])
   const s = items[sel], done = stage >= N, busy = run && !done, state = done ? 'done' : busy ? 'busy' : 'idle'
@@ -139,7 +141,7 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
   }
   const status = !run ? 'ready' : stage === 0 ? 'typing' : stage === 1 ? 'loading skills' : stage <= 5 ? `step ${stage - 1} of 4` : stage === 6 ? 'writing files' : 'done'
   return (
-    <section className="sv" ref={root} aria-labelledby={`${uid}-h`} data-tabs={tabs} data-lay={lay}>
+    <section className="sv" ref={root} aria-labelledby={`${uid}-h`} data-tabs={tabs} data-lay={lay} data-cart={cart}>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">One Man Design Agency</span></p>
         <h2 className="sv-h2" id={`${uid}-h`}>{title}</h2>
@@ -148,6 +150,7 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
       <div className="sv-pick">{extra}
         <div className="sv-looks" role="group" aria-label="Tab design (for picking)"><span>Tabs</span>{TABS.map(([k, n]) => <button key={k} type="button" aria-pressed={tabs === k} onClick={() => setTabs(k)}>{n}</button>)}</div>
         <div className="sv-looks" role="group" aria-label="Icon material (for picking)"><span>Icons</span>{FINS.map(([k, n]) => <button key={k} type="button" aria-pressed={fin === k} onClick={() => setFin(k)}>{n}</button>)}</div>
+        <div className="sv-looks" role="group" aria-label="Skill cartridge design (for picking)"><span>Skills</span>{CARTS.map(([k, n]) => <button key={k} type="button" aria-pressed={cart === k} onClick={() => setCart(k)}>{n}</button>)}</div>
         <div className="sv-looks" role="group" aria-label="Card layout (for picking)"><span>Cards</span>{LAYS.map(([k, n]) => <button key={k} type="button" aria-pressed={lay === k} onClick={() => setLay(k)}>{n}</button>)}</div>
       </div>
       <div className="sv-main">
@@ -167,7 +170,7 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
             <p className="sv-sr">{`${cmdOf(items[sel].name)}. Loading skills ${s.skills.join(', ')}. ${s.steps.join('. ')}. Files: ${s.files.join(', ')}. Output: ${s.out}.`}</p>
             <div className="sv-out" aria-hidden="true" key={sel}>
               <p className="sv-line"><Prompt /><Cmd text={cmd} />{stage === 0 && <i className="sv-caret" />}</p>
-              {stage >= 1 && <p className="sv-line is-in is-dim"><Step done={stage >= 2} />loading skills {s.skills.map(k => <b className="sv-tok" key={k}><Ft name={k} />{k}</b>)}</p>}
+              {stage >= 1 && <p className="sv-line is-in is-dim"><Step done={stage >= 2} />loading skills {s.skills.map(k => <b className={`sv-tok${out.includes(k) ? ' is-out' : ''}`} key={k}><Ft name={k} />{k}</b>)}</p>}
               {s.steps.map((l, j) => stage >= j + 2 && <p className="sv-line is-in is-step" key={l}><Step done={stage >= j + 3} />{l}</p>)}
               {stage >= 6 && <div className="sv-tree is-in">{s.files.map((f, j) => <p className="sv-line" key={f} style={{ animationDelay: `${j * 90}ms` }}><span className="sv-branch">{j === s.files.length - 1 ? '└─' : '├─'}</span><span className={`sv-path${hot === f ? ' is-hot' : ''}`} onMouseEnter={() => setHot(f)} onMouseLeave={() => setHot('')}><Ft name={f} />{f}</span></p>)}</div>}
               {done && <p className="sv-line is-in is-ok"><span className="sv-okmark">✓</span>output: {s.out}</p>}
@@ -188,7 +191,7 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
             </div>
             {/* Lights up bar by bar as he types. */}
             <span className="sv-meter" ref={meter} aria-hidden="true">{Array.from({ length: 28 }, (_, k) => <i key={k} />)}</span>
-            <div className="sv-row"><p className="sv-lab">Skills</p>
+            <div className="sv-row"><p className="sv-lab">Skills <span>{out.length ? `${out.length} ejected · tap to load` : 'tap a cartridge to eject'}</span></p>
               {/* Skill files are cartridges: they drop into the bay when the terminal loads them. Tap one to eject it, tap again to push it back. */}
               <div className="sv-skills" key={`s${sel}`} data-on={stage >= 1}>{s.skills.map(k => <button type="button" className="sv-cart" key={k} aria-pressed={!out.includes(k)} aria-label={`${k}, ${out.includes(k) ? 'ejected' : 'loaded'}`} onClick={() => setOut(o => o.includes(k) ? o.filter(x => x !== k) : [...o, k])}><i aria-hidden="true" /><span>{k.replace('.md', '')}</span><em>.md</em></button>)}<i className="sv-led" aria-hidden="true" /></div>
             </div>

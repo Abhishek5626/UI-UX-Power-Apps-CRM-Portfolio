@@ -199,5 +199,9 @@
   .hs-key { bottom: -9px; width: 4px; height: 4px; rotate: none; border-radius: 50%; box-shadow: none; }
 }
 
-/* Glint in flight: a soft trail streams out behind him (he flies head first), and fades when he stops to hover. */
-.hs-tile.is-glint::after { content: ''; position: absolute; z-index: -1; left: 50%; top: 58%; width: 44%; height: 150%; translate: -50% 0; border-radius: 50%; background: linear-gradient(#8f74ff, #4fc8e8 45%, rgba(255, 143, 207, 0)); filter: blur(8px); transform-origin: 50% 0; scale: 1 var(--fly, 0); opacity: calc(var(--fly, 0) * .75); pointer-events: none; }
+/* Glint between sections: a skill cartridge closes round him (--cart 0…1). His face shows in its window; the label sits under it. */
+.hs-tile.is-glint::after { content: 'glint.md'; position: absolute; z-index: -1; inset: -16% -24% -46% -24%; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 9%;
+  border-radius: 12% 22% 9% 9% / 10% 18% 8% 8%; font: 600 10px/1 'Inter Figma', Inter, sans-serif; letter-spacing: 0; color: #5b3fd6; pointer-events: none;
+  background: radial-gradient(closest-side, #f4f1ff 97%, transparent) 50% 32% / 74% 60% no-repeat, repeating-linear-gradient(90deg, rgba(0, 0, 0, .14) 0 2px, transparent 2px 6px) 50% 4% / 70% 4% no-repeat, linear-gradient(#ececf2, #cfcfd8);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(0, 0, 0, .1), 0 5px 0 #b9b9c4, 0 20px 26px -12px rgba(30, 20, 80, .45);
+  opacity: var(--cart, 0); scale: calc(.6 + .4 * var(--cart, 0)); }
