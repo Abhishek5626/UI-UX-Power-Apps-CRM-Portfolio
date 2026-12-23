@@ -1,116 +1,127 @@
-/* Pricing, from the Figma frames "Pricing Version 1" and "Pricing Version 2": sizes, colours and spacing are the file's.
-   .pp-* = the cards. .pr-tuck/.pr-pass = the pass on the page. .pr-dlg/.pr-big = the opened pass. .pr-sky = the clouds. */
+/* Pricing, from the Figma frame "Pricing Version 2": card and panel sizes, spacing and type sizes are the file's.
+   .pp-* = the cards. .pr-tuck/.pr-pass = the pass in the card. .pr-dlg/.pr-big = the opened pass. .pr-sky = the WebGL clouds. */
 .pr { position: relative; isolation: isolate; overflow: hidden; }
+.pr-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; background: linear-gradient(180deg, #fff 0%, #dbe8ff 40%, #f8e2ee 74%, #fff 96%); }
+
 .pp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 423px)); gap: 8px; justify-content: center; width: 100%; }
-.pp-slot { position: relative; }
-.pp-card { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 24px; padding: 14px; border: 1px solid #f4f4f4; border-radius: 14px; background: #fff; box-shadow: 4px 4px 18px rgba(0, 0, 0, .04); }
-.pp-card.is-gold { background: #fdfbff; }
-.pp-panel { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; }
-.pr[data-v='2'] .pp-panel { padding: 14px; border-radius: 12px; background: #f7f7f7; overflow: hidden; } .pr[data-v='2'] .is-gold .pp-panel { background: #f8f0ff; }
+/* frosted glass over the sky; the subscription card is warmer and lit from within */
+.pp-card { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 14px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30, 40, 90, .05), 0 24px 44px -28px rgba(40, 50, 110, .35); }
+.pp-card.is-holo { background: linear-gradient(160deg, rgba(255, 255, 255, .82), rgba(246, 240, 255, .78)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(140, 110, 240, .16), 0 1px 2px rgba(60, 40, 150, .08), 0 30px 54px -28px rgba(96, 70, 210, .55); }
+.pp-panel { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; padding: 14px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(120% 90% at 100% 100%, #e6ebf5, transparent 60%), linear-gradient(160deg, #fafafc, #eef0f5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 1px 3px rgba(30, 40, 90, .06); }
+.is-holo .pp-panel { background: radial-gradient(110% 90% at 100% 100%, #d5ccff, transparent 62%), radial-gradient(80% 70% at 0 0, #fff, transparent 70%), linear-gradient(160deg, #f6f0ff, #ebe4ff 55%, #e3eaff); }
 .pp-info { display: flex; flex-direction: column; gap: 26px; min-width: 0; } .pp-id { display: flex; flex-direction: column; gap: 16px; }
-.pr .pp-name { margin: 0 0 8px; font-size: 16px; line-height: 19px; font-weight: 500; letter-spacing: -.02em; color: #000; }
-.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: #a2a2a2; }
-.pr .pp-price { display: flex; align-items: flex-end; gap: 4px; margin: 0; color: #000; }
-.pp-price span { align-self: flex-start; font-size: 16px; line-height: 19px; } .pp-price b { font-size: 32px; line-height: 23px; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.pp-price small { font-size: 12px; line-height: 9px; letter-spacing: -.02em; color: #c4c4c4; white-space: nowrap; }
-.pp-tag { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; height: 21px; padding: 0 12px; border-radius: 4px; background: #f1f6ff; font-size: 12px; line-height: 1; letter-spacing: -.02em; color: #000; }
-.pp-cta { display: grid; place-items: center; height: 37px; border-radius: 8px; background: #322e2e; font-size: 14px; line-height: 17px; font-weight: 500; letter-spacing: -.02em; color: #fff; text-decoration: none; transition: filter .2s, translate .15s; }
-.is-gold .pp-cta { background: #9e85ef; } .pp-cta:hover { filter: brightness(1.12); } .pp-cta:active { translate: 0 1px; } .pp-cta:focus-visible { outline: 2px solid #7a60e6; outline-offset: 3px; }
+.pr .pp-name { margin: 0 0 8px; font-size: 16px; line-height: 19px; font-weight: 500; letter-spacing: -.02em; color: #0e0e12; }
+.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: #8b8b95; } .pr .is-holo .pp-sub { color: #8478ad; }
+.pr .pp-price { display: flex; align-items: flex-end; gap: 4px; margin: 0; color: #0e0e12; }
+.pp-price span { align-self: flex-start; font-size: 16px; line-height: 19px; } .pp-price b { font-size: 32px; line-height: 23px; font-weight: 400; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pp-price small { font-size: 12px; line-height: 9px; letter-spacing: -.02em; color: #a2a2ad; white-space: nowrap; }
 /* the plan's mark: a dark tile with a ring for the one-off, a soft glowing orb for the subscription */
 .pp-orb { position: relative; width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(145deg, #7b7b7b, #3b3b3b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -2px 3px rgba(0, 0, 0, .3), 0 5px 10px -4px rgba(0, 0, 0, .4); }
 .pp-orb::after { content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 4.5px solid #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
-.is-gold .pp-orb { border-radius: 50%; background: none; box-shadow: none; }
-.is-gold .pp-orb::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: conic-gradient(from 20deg, #ffc9e6, #fff1a8, #bfeaff, #d7c4ff, #ffc9e6); filter: blur(4px) saturate(1.3); animation: pp-spin 14s linear infinite; }
-.is-gold .pp-orb::after { inset: 12px; border: 0; background: radial-gradient(circle, #4f86ff 20%, rgba(111, 156, 255, .5) 55%, transparent 75%); box-shadow: none; filter: blur(1.5px); }
+.is-holo .pp-orb { border-radius: 50%; background: none; box-shadow: none; }
+.is-holo .pp-orb::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: conic-gradient(from 20deg, #ffc9e6, #fff1a8, #bfeaff, #d7c4ff, #ffc9e6); filter: blur(4px) saturate(1.3); animation: pp-spin 14s linear infinite; }
+.is-holo .pp-orb::after { inset: 12px; border: 0; background: radial-gradient(circle, #4f86ff 20%, rgba(111, 156, 255, .5) 55%, transparent 75%); box-shadow: none; filter: blur(1.5px); }
 @keyframes pp-spin { to { rotate: 360deg; } }
+/* metal badge, top right: brushed steel for the one-off, gold for the subscription. Bevelled rim, engraved label, a base that shows its thickness. */
+.pp-badge { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 11px 0 8px; border-radius: 12px; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .02em; color: #3d4150; text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
+  background: repeating-linear-gradient(90deg, transparent 0 1px, rgba(90, 96, 115, .07) 1px 2px), linear-gradient(180deg, #fdfdff 0%, #d9dce6 46%, #b9bdcb 54%, #eceef4 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), inset 0 -1px 1px rgba(70, 76, 96, .35), 0 0 0 1px #9da2b3, 0 2px 0 #8a8fa1, 0 3px 0 #a6abba, 0 8px 10px -4px rgba(40, 46, 70, .45); }
+.pp-badge i { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8d92a5 70%); box-shadow: inset 0 -1px 1px rgba(40, 46, 70, .5); }
+.pp-badge svg { width: 12px; height: 12px; }
+.is-holo .pp-badge { color: #5b3f06; text-shadow: 0 1px 0 rgba(255, 244, 200, .8);
+  background: repeating-linear-gradient(90deg, transparent 0 1px, rgba(120, 84, 10, .08) 1px 2px), linear-gradient(180deg, #fff6cf 0%, #f0cf73 44%, #c2922c 54%, #f6dd8f 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 214, .9), inset 0 -1px 1px rgba(110, 76, 8, .4), 0 0 0 1px #b88a26, 0 2px 0 #96700f, 0 3px 0 #c49a35, 0 8px 12px -4px rgba(140, 100, 10, .55); }
+/* buttons: secondary on the one-off, the hero's primary (star) button on the subscription */
+.pp-cta { display: grid; place-items: center; height: 40px; border-radius: 10px; font-size: 14px; line-height: 17px; font-weight: 500; letter-spacing: -.02em; color: #16161a; text-decoration: none;
+  background: linear-gradient(#fff, #f1f2f6); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(22, 22, 40, .1), 0 2px 0 #d5d7e0, 0 10px 14px -10px rgba(30, 40, 90, .4); transition: translate .15s, box-shadow .15s, background .2s; }
+.pp-cta:hover { background: linear-gradient(#fff, #f7f8fb); translate: 0 -1px; } .pp-cta:active { translate: 0 2px; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(22, 22, 40, .12), 0 0 0 #d5d7e0; } .pp-cta:focus-visible { outline: 2px solid #7a60e6; outline-offset: 3px; }
+.pp-wiza { width: 100%; box-sizing: border-box; justify-content: center; text-decoration: none; } .pp-wiza .hs-wiza-label { font-size: 14px; }
 
-/* The pass sits tucked in a pocket in the panel's bottom-right corner, leaning out diagonally and cut by the corner (as on Mimi's Poha).
-   Tap it and it flies out to the middle of the screen, full size, over a blurred page. Cardboard for plan 1, gold for plan 2. */
-.pr-panel { position: relative; }
-.pr-tuck { position: absolute; right: 4px; bottom: -84px; width: 156px; height: 206px; padding: 0; border: 0; background: none; cursor: pointer; rotate: -13deg; transform-origin: 100% 100%; -webkit-tap-highlight-color: transparent; }
-.pr-tuck:focus-visible { outline: none; } .pr-tuck:focus-visible .pr-pass { outline: 2px solid #7a60e6; outline-offset: 3px; }
-.pr-pass { position: absolute; left: 13px; top: 0; width: 130px; height: 180px; padding: 14px 13px; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; text-align: left;
-  font: 500 9px/12px 'Inter Figma', Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; transition: translate .5s cubic-bezier(.3, 1.4, .5, 1); }
-.pr-tuck:hover .pr-pass { translate: 0 -18px; } .pr-tuck:active .pr-pass { translate: 0 -10px; }
-.pr-pass-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
-.pr-pass-name { font-size: 19px; line-height: 22px; letter-spacing: -.03em; text-transform: none; } .pr-pass-sub { opacity: .7; }
-/* materials, shared by the small pass and the opened one */
-/* plan 1: plain paper stock, cool off-white, ink in the brand's deep violet */
-.is-kraft :is(.pr-pass), .pr-big.is-kraft { color: #2f2470;
-  background: repeating-linear-gradient(8deg, rgba(60, 50, 110, .03) 0 1px, transparent 1px 4px), linear-gradient(135deg, #fbfbfd, #e9e8f1);
-  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(47, 36, 112, .08), 1px 1px 0 #d6d5e0, 2px 2px 0 #cbcad6, 3px 3px 0 #c0bfcc, 4px 4px 0 #d0cfda, 12px 22px 30px -12px rgba(30, 24, 70, .35); }
-.is-kraft .pr-pass-top i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #c9c8d6; box-shadow: inset 1px 2px 2px rgba(30, 24, 70, .35), 0 1px 0 #fff; }
-.is-gold :is(.pr-pass), .pr-big.is-gold { color: rgba(74, 50, 6, .92); text-shadow: 0 1px 0 rgba(255, 244, 200, .6);
-  background: repeating-linear-gradient(90deg, transparent 0 1px, rgba(110, 78, 14, .06) 1px 2px), linear-gradient(112deg, #a47c22 0%, #f3dc92 calc(var(--sx, 46%) - 28%), #fff6cf var(--sx, 46%), #d2a94a calc(var(--sx, 46%) + 24%), #8f6a18 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 246, 207, .7), inset 0 0 0 2px rgba(120, 86, 16, .3), 1px 1px 0 #9a7420, 2px 2px 0 #86631a, 3px 3px 0 #735414, 4px 4px 0 #86631a, 0 0 50px rgba(240, 200, 90, .25), 14px 26px 34px -12px rgba(0, 0, 0, .7); }
-.is-gold .pr-pass-top svg { flex: none; width: 15px; height: 15px; }
+/* the pass in the card: at Figma's place and angle (160 x 220, turned 11.56deg), cut by the panel. It gives a small wiggle every 2.6 s. */
+.pr-tuck { position: absolute; left: calc(100% - 175.9px); top: 94px; width: 159.84px; height: 220.34px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(-11.56deg); transform-origin: 0 0; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 2px 0 var(--edge)) drop-shadow(8px 14px 14px rgba(20, 16, 60, .32)); }
+.pr-tuck[data-out='true'] { visibility: hidden; }
+.pr-tuck:focus-visible { outline: 2px solid #7a60e6; outline-offset: 4px; }
+.pr-pass { position: absolute; inset: 0; --n: 132px; padding: 16px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; text-align: left; transform-origin: 50% 80%;
+  transition: translate .5s cubic-bezier(.3, 1.4, .5, 1); animation: pp-wig 2.6s ease-in-out var(--w, 0s) infinite; }
+.pr-tuck:hover .pr-pass { translate: 0 -12px; animation-play-state: paused; }
+@keyframes pp-wig { 0%, 46%, 100% { rotate: 0deg; } 8% { rotate: 2.6deg; } 17% { rotate: -2.2deg; } 26% { rotate: 1.4deg; } 35% { rotate: -.7deg; } }
+.pr-pass-top { font: 500 9px/12px 'Inter Figma', Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.pr-pass-name { font: 500 20px/22px 'Inter Figma', Inter, sans-serif; letter-spacing: -.03em; } .pr-pass-sub { font: 400 11px/14px 'Inter Figma', Inter, sans-serif; opacity: .6; }
+.pr-bar { display: block; height: 34px; margin-top: auto; opacity: .85; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px, currentColor 8px 11px, transparent 11px 13px, currentColor 13px 14px, transparent 14px 18px); }
 
+/* Ticket shape, shared by the small pass and the opened one: rounded corners, a notch on each side at --n, a scalloped bottom edge.
+   The shape is a mask, so depth comes from drop-shadows on the parent (.pr-tuck, .pr-fly), not box-shadow. */
+.pr-pass, .pr-big { border-radius: 14px;
+  -webkit-mask: radial-gradient(circle 9px at 0 var(--n), #0000 97%, #000), radial-gradient(circle 9px at 100% var(--n), #0000 97%, #000), radial-gradient(circle 6px at 50% 100%, #0000 97%, #000) 50% 0 / 20px 100%;
+  -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 var(--n), #0000 97%, #000), radial-gradient(circle 9px at 100% var(--n), #0000 97%, #000), radial-gradient(circle 6px at 50% 100%, #0000 97%, #000) 50% 0 / 20px 100%; mask-composite: intersect; }
+.pr-pass > *, .pr-big > * { position: relative; }
+/* plan 1: white paper. Fine grain, a faint ruled pattern, a dashed tear line between the notches. */
+.pr { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  --topo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='520'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .006' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 0 0 0 -.55'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); }
+.is-paper { --edge: #d3d5df; }
+.is-paper .pr-pass, .is-paper .pr-big { color: #16161a; background: var(--grain), repeating-linear-gradient(0deg, transparent 0 21px, rgba(60, 70, 120, .045) 21px 22px), linear-gradient(160deg, #fff, #f4f5f9); box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 2px rgba(60, 70, 120, .06); }
+.is-paper .pr-pass::before, .is-paper .pr-big::before { content: ''; position: absolute; left: 16px; right: 16px; top: var(--n); border-top: 1.5px dashed #c9cbd8; }
+/* plan 2: holographic. Near-black body, contour lines that carry an iridescent sheen which slides with the pointer, a glowing rim. */
+.is-holo { --edge: #2a2456; }
+.is-holo .pr-pass, .is-holo .pr-big { color: #fff; background: radial-gradient(90% 60% at 20% 0, rgba(110, 90, 255, .35), transparent 70%), radial-gradient(80% 60% at 100% 100%, rgba(0, 200, 255, .22), transparent 70%), linear-gradient(160deg, #0d0b22, #131035 55%, #06060f); box-shadow: inset 0 0 0 1px rgba(170, 190, 255, .45), inset 0 0 22px rgba(120, 110, 255, .35); }
+.is-holo .pr-pass::before, .is-holo .pr-big::before { content: ''; position: absolute; inset: 0; -webkit-mask: var(--topo) center / cover; mask: var(--topo) center / cover;
+  background: linear-gradient(115deg, #5ef0ff, #7c8cff 22%, #e07bff 40%, #ff9bd2 55%, #8affe0 72%, #5ef0ff) calc(var(--sx, 30%) * 1.4) 0 / 240% 100%; opacity: .9; transition: background-position .5s ease-out; animation: pp-holo 9s ease-in-out infinite alternate; }
+@keyframes pp-holo { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(50deg); } }
+
+/* the opened pass */
 html:has(.pr-dlg[open]) { overflow: hidden; }
 .pr-dlg { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 20px; border: 0; background: none; box-sizing: border-box; overflow: auto; }
-.pr-dlg[open] { display: grid; place-items: center; }
-.pr-dlg::backdrop { background: rgba(22, 18, 44, .38); backdrop-filter: blur(16px) saturate(1.1); -webkit-backdrop-filter: blur(16px) saturate(1.1); animation: pr-fade .45s both; }
-.pr-fly { display: flex; flex-direction: column; align-items: center; gap: 18px; perspective: 1400px; animation: pr-fly-in .7s cubic-bezier(.2, .9, .25, 1.08) both; }
-.pr-dlg.is-out .pr-fly { animation: pr-fly-out .4s cubic-bezier(.5, 0, .7, .4) both; } .pr-dlg.is-out::backdrop { animation: pr-fade .4s reverse both; }
-@keyframes pr-fly-in { from { translate: var(--fx) var(--fy); rotate: -13deg; scale: .36; opacity: .6; } }
-@keyframes pr-fly-out { to { translate: var(--fx) var(--fy); rotate: -13deg; scale: .36; opacity: 0; } }
+.pr-dlg[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+.pr-dlg::backdrop { background: rgba(18, 16, 40, .42); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); animation: pr-fade .5s both; }
+.pr-dlg.is-out::backdrop { animation: pr-fade .45s reverse both; }
+/* out of the card: first pulled straight up along its own tilt, then it swings to the middle, turning to face you and settling with a small overshoot */
+.pr-fly { animation: pr-fly-in 1.05s both; filter: drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 3px 0 var(--edge)) drop-shadow(0 34px 40px rgba(10, 8, 40, .5)); will-change: transform; }
+.pr-dlg.is-out .pr-fly { animation: pr-fly-out .6s both; }
+@keyframes pr-fly-in {
+  0% { translate: var(--fx) var(--fy); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  26% { translate: calc(var(--fx) - 15px) calc(var(--fy) - 74px); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
+  64% { transform: perspective(1300px) rotateY(-34deg) rotateX(9deg); }
+  88% { translate: 0 0; rotate: 1.2deg; scale: 1.025; transform: perspective(1300px) rotateY(5deg) rotateX(-1deg); animation-timing-function: ease-out; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; transform: perspective(1300px) rotateY(0deg) rotateX(0deg); } }
+@keyframes pr-fly-out {
+  0% { translate: 0 0; rotate: 0deg; scale: 1; transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.5, 0, .4, 1); }
+  45% { transform: perspective(1300px) rotateY(26deg) rotateX(6deg); }
+  78% { translate: calc(var(--fx) - 15px) calc(var(--fy) - 74px); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  100% { translate: var(--fx) var(--fy); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); } }
 @keyframes pr-fade { from { opacity: 0; } }
-.pr-big { width: min(360px, 100vw - 48px); padding: 26px 26px 22px; border-radius: 24px; box-sizing: border-box; font: 500 11px/14px 'Inter Figma', Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase;
-  transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -5deg)); transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
-.pr-big.is-kraft .pr-pass-top i { width: 18px; height: 18px; } .pr-big .pr-pass-top svg { width: 20px; height: 20px; }
-.pr-big .pr-big-name { margin: 30px 0 8px; font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -.04em; text-transform: none; color: inherit; }
-.pr-big .pr-big-line { margin: 0; font-size: 15px; line-height: 22px; font-weight: 400; letter-spacing: -.01em; text-transform: none; opacity: .8; }
-.pr-big .pr-big-list { display: flex; flex-direction: column; gap: 10px; margin: 22px 0; padding: 20px 0; list-style: none; border: 1px dashed currentColor; border-width: 1px 0; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: -.01em; text-transform: none; }
-.pr-big.is-gold .pr-big-list { border-style: solid; border-color: rgba(110, 78, 14, .35); }
-.pr-big-list li { display: flex; gap: 10px; } .pr-big-list li::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: currentColor; opacity: .6; }
-.pr-big-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.pr-big .pr-big-price { margin: 0; font-size: 30px; line-height: 34px; letter-spacing: -.04em; text-transform: none; } .pr-big-price small { margin-left: 5px; font-size: 14px; font-weight: 400; letter-spacing: 0; opacity: .7; }
-.pr-big-cta { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 12px; font-size: 14px; line-height: 20px; letter-spacing: -.01em; text-transform: none; text-shadow: none; text-decoration: none; white-space: nowrap; color: #fff;
-  background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #3b2596, 0 10px 16px -8px rgba(60, 40, 150, .7); }
-.is-gold .pr-big-cta { color: #f6e3a1; background: linear-gradient(#3a2c10, #1d1505); box-shadow: inset 0 1px 0 rgba(255, 236, 170, .3), 0 2px 0 #0e0a02, 0 10px 16px -8px rgba(40, 26, 0, .8); }
-.pr-big-cta:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.pr-big .pr-big-sign { display: flex; justify-content: space-between; gap: 10px; margin: 22px 0 0; font-size: 10px; line-height: 14px; opacity: .7; }
-.pr-x { height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .92); box-shadow: 0 8px 20px -8px rgba(20, 16, 50, .5); font: 500 14px/20px 'Inter Figma', Inter, sans-serif; color: #161615; cursor: pointer; }
-/* Pattern and grain on the passes: two sets of fine engraved rings that cross (as on a banknote or ticket), a diagonal hatch band, and paper/metal grain. */
-.pr { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }
-.is-kraft :is(.pr-pass), .pr-big.is-kraft { background:
-  var(--grain),
-  repeating-radial-gradient(circle at 104% 104%, transparent 0 7px, rgba(82, 54, 196, .13) 7px 8px),
-  repeating-radial-gradient(circle at -10% 22%, transparent 0 11px, rgba(82, 54, 196, .07) 11px 12px),
-  linear-gradient(118deg, transparent 0 62%, rgba(82, 54, 196, .07) 62% 78%, transparent 78%),
-  linear-gradient(135deg, #fdfdff, #e7e5f3); }
-.is-gold :is(.pr-pass), .pr-big.is-gold { background:
-  var(--grain),
-  repeating-radial-gradient(circle at 104% 104%, transparent 0 7px, rgba(96, 66, 8, .2) 7px 8px),
-  repeating-radial-gradient(circle at -10% 22%, transparent 0 11px, rgba(255, 246, 207, .22) 11px 12px),
-  repeating-linear-gradient(90deg, transparent 0 1px, rgba(110, 78, 14, .07) 1px 2px),
-  linear-gradient(112deg, #a47c22 0%, #f3dc92 calc(var(--sx, 46%) - 28%), #fff6cf var(--sx, 46%), #d2a94a calc(var(--sx, 46%) + 24%), #8f6a18 100%); }
-.pr-big.is-kraft, .pr-big.is-gold { background-size: 180px, auto, auto, auto, auto; }
+.pr-big { position: relative; --n: calc(100% - 152px); width: min(360px, 100vw - 48px); padding: 26px; border-radius: 22px; box-sizing: border-box; font: 400 14px/20px 'Inter Figma', Inter, sans-serif;
+  transform: perspective(1300px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
+.pr-big .pr-big-top { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; opacity: .65; color: inherit; }
+.pr-big .pr-big-name { margin: 26px 0 6px; font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -.04em; color: inherit; }
+.pr-big .pr-big-line { margin: 0; font-size: 15px; line-height: 22px; letter-spacing: -.01em; color: inherit; opacity: .65; }
+.pr-big .pr-big-list { display: flex; flex-direction: column; gap: 11px; margin: 22px 0 0; padding: 0 0 26px; list-style: none; letter-spacing: -.01em; color: inherit; }
+.pr-big-list li { display: flex; gap: 10px; }
+.pr-big-list li::before { content: ''; flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; background: #5a45c9; -webkit-mask: var(--tick); mask: var(--tick);
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 0a8 8 0 100 16A8 8 0 008 0zm3.7 6.3a1 1 0 00-1.4-1.4L7 8.2 5.7 6.9a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z'/%3E%3C/svg%3E"); }
+.is-holo .pr-big-list li::before { background: #8fe9ff; }
+.pr-big-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: 62px; padding-top: 18px; box-sizing: content-box; }
+.pr-big .pr-big-price { display: flex; flex-wrap: wrap; align-items: baseline; margin: 0; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -.04em; white-space: nowrap; color: inherit; }
+.pr-big-price span { flex-basis: 100%; font-size: 11px; line-height: 14px; font-weight: 400; letter-spacing: 0; opacity: .6; } .pr-big-price small { margin-left: 5px; font-size: 13px; font-weight: 400; letter-spacing: 0; opacity: .6; }
+.pr-big-cta { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 12px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; color: #fff;
+  background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #3b2596, 0 10px 16px -8px rgba(60, 40, 150, .7); transition: translate .15s, filter .2s; }
+.is-holo .pr-big-cta { color: #100c2c; background: linear-gradient(#fff, #dfe6ff); box-shadow: inset 0 1px 0 #fff, 0 2px 0 #9aa6e0, 0 0 24px rgba(140, 170, 255, .55); }
+.pr-big-cta:hover { filter: brightness(1.06); translate: 0 -1px; } .pr-big-cta:active { translate: 0 1px; } .pr-big-cta:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pr-big .pr-bar { height: 38px; margin-top: 22px; opacity: .8; }
+.pr-x { height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .92); box-shadow: 0 8px 20px -8px rgba(20, 16, 50, .5); font: 500 14px/20px 'Inter Figma', Inter, sans-serif; color: #161615; cursor: pointer; animation: pr-fade .5s .5s both; }
+.pr-dlg.is-out .pr-x { animation: pr-fade .2s reverse both; }
 
-
-/* the pass on the page: placed and turned as in Figma (160 × 220, radius 8), then given a small game-style wiggle every 2.6 s */
-.pr .pr-tuck { left: var(--x); top: var(--y); right: auto; bottom: auto; width: 159.84px; height: 220.34px; rotate: none; transform: rotate(var(--r)); transform-origin: 0 0; zoom: 1; z-index: 0; }
-.pr .pr-pass { left: 0; top: 0; width: 100%; height: 100%; padding: 13px 13px; border-radius: 8px; transform-origin: 50% 80%; animation: pp-wig 2.6s ease-in-out var(--w, 0s) infinite; }
-.pr .pr-tuck:hover .pr-pass { translate: 0 -22px; animation-play-state: paused; } .pr[data-v='2'] .pr-tuck:hover .pr-pass { translate: 0 -12px; }
-@keyframes pp-wig { 0%, 46%, 100% { rotate: 0deg; } 8% { rotate: 2.6deg; } 17% { rotate: -2.2deg; } 26% { rotate: 1.4deg; } 35% { rotate: -.7deg; } }
-
-/* the sky: pale blue into pink, with soft clouds. On arrival it fills from left to right, each cloud sliding in after the one before; then the clouds drift. */
-@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
-.pr-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; --p: 0; transition: --p 3s cubic-bezier(.25, .7, .2, 1);
-  background: linear-gradient(180deg, #fff 0%, #f1f6ff 20%, #d9e7ff 44%, #f6dfee 70%, #fff 94%);
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p) * 150% - 50%), transparent calc(var(--p) * 150%)); mask-image: linear-gradient(90deg, #000 calc(var(--p) * 150% - 50%), transparent calc(var(--p) * 150%)); }
-.pr[data-in='true'] .pr-sky { --p: 1; }
-.pr-cloud { position: absolute; left: calc(var(--i) * 17% - 14%); bottom: 4%; width: 460px; height: 170px; opacity: 0; translate: -220px 0; transition: opacity 1.8s ease-out, translate 2.8s cubic-bezier(.2, .75, .2, 1); transition-delay: calc(var(--i) * .26s + .15s); }
-.pr-cloud:nth-child(odd) { bottom: 22%; width: 380px; height: 140px; } .pr-cloud:nth-child(3n) { bottom: 40%; width: 520px; }
-.pr[data-in='true'] .pr-cloud { opacity: .95; translate: 0 0; }
-.pr-cloud i { position: absolute; inset: 0; filter: url(#pr-cloud); animation: pp-float calc(26s + var(--i) * 5s) ease-in-out infinite alternate;
-  background: radial-gradient(ellipse 34% 60% at 28% 62%, #fff 96%, transparent), radial-gradient(ellipse 30% 78% at 54% 46%, #fff 96%, transparent), radial-gradient(ellipse 28% 52% at 78% 66%, #fff 96%, transparent); }
-@keyframes pp-float { from { translate: -26px 0; } to { translate: 34px -6px; } }
-
-@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big, .pr-sky, .pr-cloud { transition: none; } .pr .pr-pass, .pr-cloud i, .is-gold .pp-orb::before { animation: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop { animation-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr-pass, .is-holo .pp-orb::before, .is-holo .pr-pass::before, .is-holo .pr-big::before { animation: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop, .pr-x { animation-duration: .01s; animation-delay: 0s; } }
 @media (max-width: 767px) {
-  .pp-row { grid-template-columns: minmax(0, 1fr); gap: 12px; } .pr[data-v='1'] .pp-row { gap: 54px; padding-top: 36px; }
-  .pr[data-v='1'] .pp-slot:nth-child(2) .pr-tuck { left: calc(100% - 190px); }
-  .pr-cloud { width: 300px; height: 120px; } .pr-cloud:nth-child(odd) { width: 260px; } .pr-cloud:nth-child(3n) { width: 320px; }
-  .pr-big { padding: 22px 20px 18px; } .pr-big .pr-big-name { margin-top: 22px; font-size: 30px; line-height: 34px; } .pr-big .pr-big-list { margin: 16px 0; padding: 16px 0; gap: 8px; }
+  .pp-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pr-big { padding: 22px 20px; --n: calc(100% - 144px); } .pr-big .pr-big-name { margin-top: 20px; font-size: 30px; line-height: 34px; } .pr-big .pr-big-list { margin-top: 16px; gap: 9px; }
 }
-.pr-big .pr-big-price { white-space: nowrap; font-size: 26px; } .pr-big-foot { flex-wrap: wrap; }
+/* fixes after the first look: buttons level, thinner contour lines so the text reads, price on one line */
+.pr .pp-wiza { margin: 0; height: 40px; }
+.pr { --topo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='520'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .006' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 0 0 0 -.55'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); }
+.is-holo .pr-big::before { opacity: .6; }
+.is-holo .pr-big { text-shadow: 0 1px 6px #06060f, 0 0 14px #06060f; } .is-holo .pr-big-cta { text-shadow: none; }
+.pr-big .pr-big-price { display: block; font-size: 24px; } .pr-big-price span { display: block; } .pr-big-cta { padding: 0 14px; }
+@media (max-width: 767px) { .pr-tuck { left: calc(100% - 138px); } .pr-big .pr-big-price { font-size: 22px; } .pr-big-cta { padding: 0 12px; font-size: 13px; } }
