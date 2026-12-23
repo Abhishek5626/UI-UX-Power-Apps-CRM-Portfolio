@@ -25,26 +25,27 @@ float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 6; i++) { s += a * n(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
 void main(){
-  vec2 uv = gl_FragCoord.xy / r; vec2 p = gl_FragCoord.xy / 105.;  // the canvas is a third of the page's pixels: one unit is about 315 px
+  vec2 uv = gl_FragCoord.xy / r; float narrow = 1. - smoothstep(150., 300., r.x);                  // a phone: smaller clouds, and more of them higher up, because the cards cover the low sky
+  vec2 p = gl_FragCoord.xy / mix(105., 58., narrow);  // the canvas is a third of the page's pixels: one unit is about 315 px
   // what the section fades to at its edges: the work section's grey (#f5f5f7) at the top so the two join without a line, white at the bottom
   vec3 edge = mix(vec3(1.), vec3(.961, .961, .969), smoothstep(.5, 1., uv.y));
   // sky: light blue, a little warmer low down
   vec3 sky = mix(vec3(.93, .95, 1.), vec3(.74, .86, 1.), smoothstep(.05, .7, uv.y));
   // two layers of cloud drifting right at different speeds. Billowed noise (folded around its middle) gives rounded puffs, not fog.
-  vec2 q = p * vec2(.8, 1.5) + vec2(-t * .028 + (1. - k) * 1.4, 0.);
+  vec2 q = p * vec2(.8, 1.5) + vec2(-t * .04 + (1. - k) * 1.4, 0.);
   float warp = fbm(q * .5 + 4.);
-  float far = fbm(q * .7 + vec2(-t * .008, 7.) + warp * .4);
-  float puff = 1. - abs(2. * n(q * 2.2 + warp * 1.5 + vec2(-t * .03, 0.)) - 1.);
-  float near = fbm(q * 1.1 + vec2(-t * .03, 2.) + warp * .8) * .82 + puff * .1;
-  float low = 1. - smoothstep(.1, .8, uv.y);                      // clouds pile up low down and at the two sides
-  float cover = low * .3 + smoothstep(.2, .5, abs(uv.x - .5)) * .12;
+  float far = fbm(q * .7 + vec2(-t * .012, 7.) + warp * .4);
+  float puff = 1. - abs(2. * n(q * 2.2 + warp * 1.5 + vec2(-t * .04, 0.)) - 1.);
+  float near = fbm(q * 1.1 + vec2(-t * .04, 2.) + warp * .8) * .82 + puff * .1;
+  float low = 1. - smoothstep(.1, mix(.8, 1.15, narrow), uv.y);                      // clouds pile up low down and at the two sides
+  float cover = low * (.3 + .04 * narrow) + .07 * narrow + smoothstep(.2, .5, abs(uv.x - .5)) * .12;
   float dFar = smoothstep(.5, .72, far + cover * .8);
   float dNear = smoothstep(.56, .66, near + cover);
-  float lit = fbm(q * 1.1 + vec2(-t * .03 + .07, 2.14) + warp * .8) * .82 + puff * .1; // the same layer, nudged: thicker towards the light = brighter
+  float lit = fbm(q * 1.1 + vec2(-t * .04 + .07, 2.14) + warp * .8) * .82 + puff * .1; // the same layer, nudged: thicker towards the light = brighter
   vec3 col = mix(sky, vec3(.9, .95, 1.), dFar * .8);
   vec3 cloud = mix(vec3(.83, .89, 1.), vec3(1.), clamp(.72 + (near - lit) * 9., 0., 1.));
   col = mix(col, cloud, dNear);
-  col = mix(edge, col, smoothstep(0., .14, uv.y) * (1. - smoothstep(.7, .97, uv.y)));
+  col = mix(edge, col, smoothstep(0., .14, uv.y) * (1. - smoothstep(mix(.7, .88, narrow), mix(.97, 1., narrow), uv.y)));
   // arrival: everything fills in from left to right
   gl_FragColor = vec4(mix(edge, col, smoothstep(0., .45, k * 1.5 - uv.x)), 1.);
 }`
