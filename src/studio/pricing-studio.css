@@ -41,13 +41,13 @@
   background: linear-gradient(105deg, #0000 30%, rgba(255, 255, 255, .75) 46%, #0000 60%) 0% 0 / 260% 100%, linear-gradient(100deg, #c2912f 0%, #f0cf78 20%, #fbe7a4 40%, #dcae4a 60%, #f3d684 80%, #b98728 100%);
   box-shadow: inset 0 1px 0 rgba(255, 250, 220, .9), inset 0 0 0 1px rgba(120, 80, 0, .22), 0 2px 0 #a47a22, 0 12px 18px -10px rgba(170, 120, 10, .75); }
 .pp-cta.is-primary:hover, .is-gold ~ .pr-go:hover { background-position: 100% 0, 0 0; }
-/* a few gold leaves blow through once, when the section arrives */
-.pr-leaves { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.pr-leaves i { position: absolute; left: calc(var(--i) * 8.6% - 6%); top: -24px; width: 15px; height: 9px; border-radius: 100% 0; background: linear-gradient(135deg, #fbe7a4, #cf9d36); box-shadow: inset 0 0 0 .5px rgba(150, 100, 0, .25); opacity: 0; }
-.pr-leaves i:nth-child(3n) { width: 20px; height: 12px; } .pr-leaves i:nth-child(4n + 1) { width: 11px; height: 7px; background: linear-gradient(135deg, #fff3c9, #e3b85a); }
-.pr[data-in='true'] .pr-leaves i { animation: pr-leaf calc(5.5s + var(--i) * .4s) cubic-bezier(.35, .1, .55, 1) calc(var(--i) * .23s) both; } .pr[data-in='true'] .pr-leaves i:nth-child(even) { animation-name: pr-leaf-b; }
-@keyframes pr-leaf { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) rotateX(0deg); } 8% { opacity: .95; } 30% { transform: translate(90px, 220px) rotate(140deg) rotateX(200deg); } 55% { transform: translate(40px, 430px) rotate(250deg) rotateX(380deg); } 80% { opacity: .9; transform: translate(150px, 650px) rotate(400deg) rotateX(600deg); } 100% { opacity: 0; transform: translate(120px, 820px) rotate(520deg) rotateX(760deg); } }
-@keyframes pr-leaf-b { 0% { opacity: 0; transform: translate(0, 0) rotate(40deg) rotateY(0deg); } 8% { opacity: .9; } 35% { transform: translate(-40px, 260px) rotate(-80deg) rotateY(220deg); } 60% { transform: translate(60px, 470px) rotate(-190deg) rotateY(420deg); } 82% { opacity: .85; transform: translate(10px, 660px) rotate(-300deg) rotateY(620deg); } 100% { opacity: 0; transform: translate(80px, 800px) rotate(-380deg) rotateY(760deg); } }
+/* small glowing stars floating up through the sky; they start when the section arrives. The glow sits on the parent because clip-path would cut it off. */
+.pr-stars { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.pr-stars i { position: absolute; width: var(--s); height: var(--s); opacity: 0; filter: drop-shadow(0 0 calc(var(--s) * .22) rgba(255, 160, 30, .75)); }
+.pr-stars b { position: absolute; inset: 0; background: radial-gradient(circle, #fff8d6 12%, var(--c) 62%); clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 79% 91%, 50% 70%, 21% 91%, 31% 57%, 2% 35%, 38% 35%); }
+.pr-stars i:nth-child(even) b { clip-path: none; border-radius: 50%; }
+.pr[data-in='true'] .pr-stars i { animation: pr-star var(--d) linear var(--w) infinite; }
+@keyframes pr-star { 0% { opacity: 0; transform: translate(0, 50px) rotate(-12deg) scale(.7); } 18%, 80% { opacity: .95; } 100% { opacity: 0; transform: translate(24px, -150px) rotate(26deg) scale(1); } }
 
 /* the pass in the card: at Figma's place and angle (160 x 220, turned 11.56deg), cut by the panel. It gives a small wiggle every 2.6 s. */
 .pr-tuck { position: absolute; left: calc(100% - 175.9px); top: 94px; width: 159.84px; height: 220.34px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(-11.56deg); transform-origin: 0 0; -webkit-tap-highlight-color: transparent; }
@@ -156,6 +156,6 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .pr-x::before, .pr-x::after { content: ''; position: absolute; left: 13px; right: 13px; top: 20.5px; height: 2px; border-radius: 1px; background: #fff; rotate: 45deg; } .pr-x::after { rotate: -45deg; }
 .pr-dlg.is-out .pr-x { animation: pr-fade .2s reverse both; }
 
-@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr .pr-pass, .is-gold .pp-orb::before { animation: none; } .pr-leaves { display: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop, .pr-x, .pr-go { animation-duration: .01s; animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr .pr-pass, .is-gold .pp-orb::before { animation: none; } .pr-stars { display: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop, .pr-x, .pr-go { animation-duration: .01s; animation-delay: 0s; } }
 @media (max-width: 767px) { .pp-row { grid-template-columns: minmax(0, 1fr); gap: 12px; } .pr-tuck { left: calc(100% - 138px); } }
 @media (max-width: 379px) { .pr-fly { zoom: .9; } }
