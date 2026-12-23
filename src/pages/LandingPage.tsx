@@ -35,7 +35,7 @@ import { usePlayInView } from '../components/InViewVideo.tsx'
 import { TextCycle } from '../components/TextCycle.tsx'
 import { isLowPower, perfOn } from '../perf.ts'
 import { domainKey, portfolio, portfolioKey } from '../portfolio.ts'
-import { ThemeToggleVisual } from '../components/ThemeToggle.tsx'
+import { PixelThemeToggle } from '../components/PixelThemeToggle.tsx'
 import { useTheme } from '../theme.tsx'
 import {
   ProjectFisheyeField,
@@ -2215,7 +2215,7 @@ function CornerThemeToggle() {
       aria-label={isDark ? 'Dark Mode' : heroContent.themeLabel}
       onClick={toggleTheme}
     >
-      <ThemeToggleVisual className="is-compact" />
+      <PixelThemeToggle dark={isDark} />
     </button>
   )
 }
