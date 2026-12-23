@@ -203,10 +203,12 @@ export function HeroStudio() {
       const A = at(leg), B = at(leg + 1)
       if (!A) return b
       if (!B) return { ...b, x: A.x, y: A.y, w: A.w, h: A.w }
-      // Mid-flight he is smaller, as if further away, so he reads as flying past the page and not as a sticker on it.
-      const e = trip * trip * (3 - 2 * trip), arc = Math.sin(Math.PI * e), L = (a: number, c: number) => a + (c - a) * e
-      const size = L(A.w, B.w) * (1 - 0.4 * arc), cx = L(A.x + A.w / 2, B.x + B.w / 2) - arc * 0.06 * el.clientWidth, cy = L(A.y + A.w / 2, B.y + B.w / 2)
-      return { ...b, x: cx - size / 2, y: cy - size / 2, w: size, h: size, rot: b.rot - 12 * arc }
+      // No floating across the page: he folds down into a spark of light, the spark runs to the next seat the way the light runs along the section lines, and he unfolds there with a small overshoot.
+      const fold = Math.min(1, trip / 0.16), open = Math.max(0, (trip - 0.84) / 0.16), mid = Math.min(1, Math.max(0, (trip - 0.16) / 0.68))
+      const e = mid * mid * (3 - 2 * mid), arc = Math.sin(Math.PI * e), L = (a: number, c: number) => a + (c - a) * e
+      const k = trip < 0.16 ? 1 - 0.8 * fold * fold : trip > 0.84 ? 0.2 + 0.8 * (1 + 2.4 * (open - 1) ** 3 + 1.4 * (open - 1) ** 2) : 0.2
+      const size = L(A.w, B.w) * k, cx = L(A.x + A.w / 2, B.x + B.w / 2) - arc * 0.05 * el.clientWidth, cy = L(A.y + A.w / 2, B.y + B.w / 2)
+      return { ...b, x: cx - size / 2, y: cy - size / 2, w: size, h: size, rot: b.rot - 140 * (1 - k) }
     }
     const onScroll = () => {
       const S = docked ? stopEls() : [], max = document.documentElement.scrollHeight - innerHeight
@@ -220,6 +222,7 @@ export function HeroStudio() {
         if (trip < 1) break
       }
       el.classList.toggle('is-away', leg > 0 || trip > 0.03)
+      tiles[4].classList.toggle('is-spark', trip > 0.1 && trip < 0.9)
       // In flight he looks where he is going (down on the way down, up on the way back), cheers as he sets off and hops when he lands.
       // shortcut: his head only looks at the pointer, so we hand it a pointer position; give Head a look(x, y) when the mascot files are next open.
       const flying = trip > 0.04 && trip < 0.96, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()

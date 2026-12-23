@@ -13,13 +13,13 @@ const Tick = ({ on }: { on: boolean }) => <svg className={`sf-tick${on ? ' is-on
 
 export function ServicesFlow({ extra }: { extra?: ReactNode }) {
   const [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0), [hot, setHot] = useState('')
-  const [ico, setIco] = useState<string[] | null>(null)
+  const [ico, setIco] = useState<{ ink: string[]; glass: string[] } | null>(null)
   const root = useRef<HTMLElement>(null), fit = useRef<HTMLDivElement>(null), board = useRef<HTMLDivElement>(null)
   const seen = useRef(false), auto = useRef(true), started = useRef(false)
   const s = SERVICES[sel]
   const look = (el: Element | null | undefined) => { const r = el?.getBoundingClientRect(); if (r) dispatchEvent(new CustomEvent('glint-key', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })) }
 
-  useEffect(() => { let live = true; serviceIcons().then(v => { if (live) setIco(v.pearl) }); return () => { live = false } }, [])
+  useEffect(() => { let live = true; serviceIcons().then(v => { if (live) setIco(v) }); return () => { live = false } }, [])
   // Drawn at its design size and shrunk as one piece on narrower desktops; phones get their own stacked layout.
   useEffect(() => {
     const f = fit.current!, b = board.current!
@@ -63,7 +63,7 @@ export function ServicesFlow({ extra }: { extra?: ReactNode }) {
           <div className="sf-list" role="tablist" aria-label="Services" aria-orientation="vertical">
             {SERVICES.map((x, i) => (
               <button key={x.name} type="button" role="tab" aria-selected={sel === i} aria-controls="sf-panel" className="sf-card" style={{ '--p': sel === i ? Math.max(0, ph) / 6 : 0 } as React.CSSProperties} onClick={() => pick(i)}>
-                <span className="sf-ico">{ico && <img src={ico[i]} alt="" />}</span>
+                <span className="sf-ico">{ico && <><img src={ico.ink[i]} alt="" /><img className="is-on" src={ico.glass[i]} alt="" /></>}</span>
                 <span className="sf-txt"><b>{x.name}</b><span>{x.desc}</span></span>
                 <i className="sf-port" aria-hidden="true" />
               </button>
@@ -88,7 +88,7 @@ export function ServicesFlow({ extra }: { extra?: ReactNode }) {
             <div className="sf-main">
               <div className="sf-bar"><Ft name="PRD.md" /><b>PRD.md</b><span>from you</span></div>
               <div className={`sf-prd${ph === 0 ? ' is-scan' : ''}`} key={`p${sel}-${again}`}>
-                {['Goal', 'Users', 'Scope'].map((l, k) => <p key={l}><b>{l}</b><i style={{ width: `${[86, 64, 74][k]}%` }} /></p>)}
+                {[['Goal', 'What should change for your users'], ['Users', 'Who it is for'], ['Scope', 'What is in, and what is out']].map(([l, t]) => <p key={l}><b>{l}</b><span>{t}</span></p>)}
               </div>
               <div className="sf-feed" key={`f${sel}-${again}`}>
                 {ph >= 1 && <div className="sf-msg is-ai">

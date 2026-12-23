@@ -198,3 +198,8 @@
   .hs-head::before { display: none; }
   .hs-key { bottom: -9px; width: 4px; height: 4px; rotate: none; border-radius: 50%; box-shadow: none; }
 }
+
+/* Between sections Glint travels as a spark of light, not as a floating tile. */
+.hs-tile.is-glint > * { transition: opacity .16s; }
+.hs-tile.is-glint::after { content: ''; position: absolute; inset: -90%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .16s; background: radial-gradient(closest-side, #fff 14%, rgba(132, 104, 255, .95) 30%, rgba(132, 104, 255, .28) 55%, transparent 72%); }
+.hs-tile.is-glint.is-spark > * { opacity: 0; } .hs-tile.is-glint.is-spark::after { opacity: 1; }

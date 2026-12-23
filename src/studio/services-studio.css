@@ -21,7 +21,7 @@
 .sv-looks button[aria-pressed='true'] { background: #fff; color: var(--sv-accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 
 /* ---------- Tabs: compact. A small 3D icon on the left, the name on the right. ---------- */
-.sv-tabs { position: relative; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); box-sizing: border-box; }
+.sv-tabs { position: relative; width: 100%; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); box-sizing: border-box; }
 .sv-pill { position: absolute; pointer-events: none; transition: translate .55s var(--sv-ease); }
 .sv-tab { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px 8px 12px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 18px; letter-spacing: -.02em; text-align: left; color: var(--sv-mute); cursor: pointer;
   transition: color .3s, background .25s, box-shadow .3s, translate .3s var(--sv-ease); }
@@ -36,7 +36,7 @@
 
 /* Rail: one soft rail; a white puck slides under the selected service. */
 .sv[data-tabs='r'] .sv-tabs { padding: 5px; border-radius: 17px; background: #f4f4f7; box-shadow: inset 0 0 0 1px rgba(20, 16, 50, .04); }
-.sv[data-tabs='r'] .sv-pill { left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 5); border-radius: 12px; background: #fff; translate: calc(var(--i) * 100%) 0;
+.sv[data-tabs='r'] .sv-pill { left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / var(--n, 5)); border-radius: 12px; background: #fff; translate: calc(var(--i) * 100%) 0;
   box-shadow: 0 0 0 1px rgba(20, 16, 50, .05), 0 1px 2px rgba(20, 16, 50, .08), 0 10px 18px -10px rgba(30, 20, 80, .3); }
 .sv[data-tabs='r'] .sv-tab { border-radius: 12px; }
 
@@ -52,14 +52,14 @@
 .sv[data-tabs='c'] .sv-tab[aria-selected='true']::after { scale: var(--p) 1; }
 
 /* Ghost: no container. Only the selected service gets a soft lilac tile, which slides. */
-.sv[data-tabs='h'] .sv-pill { left: 0; top: 0; bottom: 0; width: 20%; border-radius: 12px; background: #f4f1ff; translate: calc(var(--i) * 100%) 0; }
+.sv[data-tabs='h'] .sv-pill { left: 0; top: 0; bottom: 0; width: calc(100% / var(--n, 5)); border-radius: 12px; background: #f4f1ff; translate: calc(var(--i) * 100%) 0; }
 .sv[data-tabs='h'] .sv-tab { border-radius: 12px; }
 .sv[data-tabs='h'] .sv-tab:hover:not([aria-selected='true']) { background: #f8f8fa; }
 .sv[data-tabs='h'] .sv-tab[aria-selected='true'] { color: var(--sv-accent); }
 
 /* Toolbar: the dark bar from the reference, compact; the selected service is a lit tile. */
 .sv[data-tabs='k'] .sv-tabs { padding: 5px; border-radius: 17px; background: linear-gradient(#1e1e22, #141417); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 24px 36px -24px rgba(15, 10, 40, .6); }
-.sv[data-tabs='k'] .sv-pill { left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 5); border-radius: 12px; background: linear-gradient(rgba(255, 255, 255, .15), rgba(255, 255, 255, .07)); translate: calc(var(--i) * 100%) 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 16px -8px #000; }
+.sv[data-tabs='k'] .sv-pill { left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / var(--n, 5)); border-radius: 12px; background: linear-gradient(rgba(255, 255, 255, .15), rgba(255, 255, 255, .07)); translate: calc(var(--i) * 100%) 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 16px -8px #000; }
 .sv[data-tabs='k'] .sv-tab { border-radius: 12px; color: #9a9aa4; }
 .sv[data-tabs='k'] .sv-tab:hover, .sv[data-tabs='k'] .sv-tab[aria-selected='true'] { color: #fff; }
 .sv[data-tabs='k'] .sv-ico img { filter: grayscale(.9) opacity(.75) brightness(1.4); }
@@ -202,3 +202,7 @@
   .sv-prog { width: 80px; }
 }
 @media (prefers-reduced-motion: reduce) { .sv *, .sv *::after { animation: none !important; transition: none !important; } .sv-st-run { stroke-dashoffset: 0; } }
+
+/* Numbered steps (How I Work) use a number where a service has its icon. */
+.sv-ico b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 7px; background: #ececf0; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #5e5e66; transition: background .4s, color .4s; }
+.sv-tab[aria-selected='true'] .sv-ico b { background: var(--sv-accent); color: #fff; }

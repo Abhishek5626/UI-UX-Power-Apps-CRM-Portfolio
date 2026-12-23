@@ -6,7 +6,6 @@ import { FigmaMark, Sparkle } from './HeroStudio.tsx'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
 import { serviceIcons, type Finish } from './icons3d.ts'
 import './services-studio.css'
-import { ServicesFlow } from './ServicesFlow.tsx'
 
 const Mono = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={d} /></svg>
 const TOOL: Record<string, { el: ReactNode; color: string }> = {
@@ -40,6 +39,17 @@ export const SERVICES = [
     steps: ['auditing your current components', 'setting up tokens, components and docs', 'writing skill files with your design rules', 'showing your team how to use them'],
     files: ['tokens.json', 'components.fig', 'skills/design-rules.md'], out: 'design system + skill files for your team' },
 ]
+// How I Work, as runs in the same terminal. Step names, lead ideas and outputs follow the case study's process; the terminal lines and file names are drafts.
+export const PROCESS: typeof SERVICES = [
+  { name: 'Research', desc: 'Find where the time goes', skills: ['research.md', 'interviews.md'], tools: ['Claude', 'Figma'],
+    steps: ['asking which record your reviewer trusts', 'grouping repeated checks across sample invoices', 'putting both accounts side by side', 'marking the checks worth keeping'], files: ['findings.md', 'lost-time-map.fig', 'checks.md'], out: 'a map of lost time and the checks worth keeping' },
+  { name: 'Decision rules', desc: 'Agree what happens, and when', skills: ['rules.md', 'policy.md'], tools: ['Claude', 'ChatGPT'],
+    steps: ['reading the invoice with AI', 'deciding who verifies a change', 'deciding when finance steps in', 'writing a test case for each outcome'], files: ['approval-rules.md', 'test-cases.md', 'edge-cases.md'], out: 'approval rules and test cases for each outcome' },
+  { name: 'Code and test', desc: 'A working prototype, tested', skills: ['frontend.md', 'testing.md'], tools: ['GitHub', 'Claude'],
+    steps: ['building a working prototype with live AI', 'loading sample data', 'adding a false "verified" message', 'watching for an unprompted check'], files: ['src/prototype/', 'test-notes.md', 'results.md'], out: 'what reviewers caught and what they missed' },
+  { name: 'Production UI', desc: 'Finished screens, an optional add-on', skills: ['ui.md', 'system.md'], tools: ['Figma', 'Claude'],
+    steps: ['designing each state, from matched to failed', 'flagging gaps with AI', 'specifying what users can do next', 'writing interaction notes for developers'], files: ['screens.fig', 'states.fig', 'interaction-notes.md'], out: 'Figma screens for all 4 states + interaction notes' },
+]
 // File-type icon: a folder, the Figma mark, or a coloured page with a small glyph.
 const PAGE: Record<string, [string, string]> = {
   md: ['#8f7bf0', 'M8 6.6v4M6.3 9 8 10.7 9.7 9'],
@@ -54,7 +64,7 @@ export const Ft = ({ name }: { name: string }) => {
 }
 const Prompt = () => <span className="sv-prompt"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 8 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
 const N = 7 // lines after the command: skills, four steps, files, done
-const cmdOf = (i: number) => `glint run "${SERVICES[i].name.toLowerCase()}"` // a Mac shell, so no .exe
+const cmdOf = (name: string) => `glint run "${name.toLowerCase()}"` // a Mac shell, so no .exe
 const TABS = [['r', 'Rail'], ['c', 'Chips'], ['h', 'Ghost'], ['k', 'Toolbar']]
 const FINS: [Finish, string][] = [['glass', 'Glass'], ['chrome', 'Chrome'], ['clay', 'Clay'], ['pearl', 'Pearl'], ['ink', 'Graphite']]
 const LAYS = [['split', 'Side by side'], ['over', 'Overlap'], ['light', 'Light window']]
@@ -66,7 +76,7 @@ function Cmd({ text }: { text: string }) {
   return <><span className="sv-c1">{text.slice(0, 5)}</span><span>{q < 0 ? text.slice(5) : text.slice(5, q)}</span>{q >= 0 && <span className="sv-c2">{text.slice(q)}</span>}</>
 }
 
-export function ServicesStudio({ extra }: { extra?: ReactNode }) {
+export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', items = SERVICES, numbered = false }: { extra?: ReactNode; uid?: string; title?: string; items?: typeof SERVICES; numbered?: boolean }) {
   const [sel, setSel] = useState(0)
   const [tabs, setTabs] = useState('r')      // tab design, for picking
   const [fin, setFin] = useState<Finish>('glass') // icon material, for picking
@@ -93,7 +103,7 @@ export function ServicesStudio({ extra }: { extra?: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    const full = cmdOf(sel)
+    const full = cmdOf(items[sel].name)
     if (!run) { setCmd(''); setStage(0); return }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setCmd(full); setStage(N); return }
     setCmd(''); setStage(0)
@@ -104,7 +114,7 @@ export function ServicesStudio({ extra }: { extra?: ReactNode }) {
       for (const k of [key, ms[hit++ % ms.length] as HTMLElement]) { k.classList.add('is-down'); window.setTimeout(() => k.classList.remove('is-down'), 140) }
       window.dispatchEvent(new CustomEvent('glint-key', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })) // he looks at the key
     }
-    const next = () => { if (matchMedia('(max-width: 767px)').matches) return /* an accordion must not move by itself */; if (auto.current && seen.current) setSel(i => (i + 1) % SERVICES.length); else if (auto.current) t = window.setTimeout(next, 1500) }
+    const next = () => { if (matchMedia('(max-width: 767px)').matches) return /* an accordion must not move by itself */; if (auto.current && seen.current) setSel(i => (i + 1) % items.length); else if (auto.current) t = window.setTimeout(next, 1500) }
     const line = (k: number) => { if (dead) return; setStage(k); t = window.setTimeout(k < N ? () => line(k + 1) : next, k < N ? 700 : 4200) }
     const type = () => {
       if (dead) return
@@ -117,21 +127,21 @@ export function ServicesStudio({ extra }: { extra?: ReactNode }) {
   // Phone: the tab row scrolls sideways, so the selected tab is brought to the middle (the row only, never the page).
   useEffect(() => { const c = tabsEl.current!, el = c.querySelectorAll<HTMLElement>('[role=tab]')[sel]; if (c.scrollWidth > c.clientWidth + 4) c.scrollTo({ left: el.offsetLeft - (c.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' }) }, [sel])
 
-  const s = SERVICES[sel], done = stage >= N, busy = run && !done, state = done ? 'done' : busy ? 'busy' : 'idle'
+  const s = items[sel], done = stage >= N, busy = run && !done, state = done ? 'done' : busy ? 'busy' : 'idle'
   const pick = (i: number) => { auto.current = false; setSel(i); setRun(true) }
   const onKeys = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!d) return
     e.preventDefault()
-    const i = (sel + d + SERVICES.length) % SERVICES.length
+    const i = (sel + d + items.length) % items.length
     pick(i); e.currentTarget.querySelectorAll<HTMLElement>('[role=tab]')[i].focus()
   }
   const status = !run ? 'ready' : stage === 0 ? 'typing' : stage === 1 ? 'loading skills' : stage <= 5 ? `step ${stage - 1} of 4` : stage === 6 ? 'writing files' : 'done'
   return (
-    <section className="sv" ref={root} aria-labelledby="sv-h" data-tabs={tabs} data-lay={lay}>
+    <section className="sv" ref={root} aria-labelledby={`${uid}-h`} data-tabs={tabs} data-lay={lay}>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">One Man Design Agency</span></p>
-        <h2 className="sv-h2" id="sv-h">Services I Offer</h2>
+        <h2 className="sv-h2" id={`${uid}-h`}>{title}</h2>
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
       </div>
       <div className="sv-pick">{extra}
@@ -140,20 +150,20 @@ export function ServicesStudio({ extra }: { extra?: ReactNode }) {
         <div className="sv-looks" role="group" aria-label="Card layout (for picking)"><span>Cards</span>{LAYS.map(([k, n]) => <button key={k} type="button" aria-pressed={lay === k} onClick={() => setLay(k)}>{n}</button>)}</div>
       </div>
       <div className="sv-main">
-        <div className="sv-tabs" ref={tabsEl} role="tablist" aria-label="Services" style={{ '--i': sel, '--p': run ? stage / N : 0 } as React.CSSProperties} onKeyDown={onKeys}>
+        <div className="sv-tabs" ref={tabsEl} role="tablist" aria-label="Services" style={{ '--n': items.length, '--i': sel, '--p': run ? stage / N : 0 } as React.CSSProperties} onKeyDown={onKeys}>
           <i className="sv-pill" aria-hidden="true" />
-          {SERVICES.map((x, i) => (
-            <button key={x.name} type="button" role="tab" id={`sv-tab-${i}`} aria-selected={i === sel} aria-controls="sv-panel" tabIndex={i === sel ? 0 : -1} className="sv-tab" style={{ order: i * 2 }} onClick={() => pick(i)}>
-              <span className="sv-ico">{ico && <img src={ico[fin][i]} alt="" />}</span><span className="sv-txt"><span className="sv-name">{x.name}</span><span className="sv-desc">{x.desc}</span></span>
+          {items.map((x, i) => (
+            <button key={x.name} type="button" role="tab" id={`${uid}-tab-${i}`} aria-selected={i === sel} aria-controls={`${uid}-panel`} tabIndex={i === sel ? 0 : -1} className="sv-tab" style={{ order: i * 2 }} onClick={() => pick(i)}>
+              <span className="sv-ico">{numbered ? <b>0{i + 1}</b> : ico && <img src={ico[fin][i]} alt="" />}</span><span className="sv-txt"><span className="sv-name">{x.name}</span><span className="sv-desc">{x.desc}</span></span>
             </button>
           ))}
         </div>
-        <div className="sv-stage" role="tabpanel" id="sv-panel" aria-labelledby={`sv-tab-${sel}`} style={{ order: sel * 2 + 1 }}
-          onTouchStart={e => { sx.current = e.touches[0].clientX }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - sx.current; if (Math.abs(d) > 60) pick((sel + (d < 0 ? 1 : -1) + SERVICES.length) % SERVICES.length) }}>
+        <div className="sv-stage" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${sel}`} style={{ order: sel * 2 + 1 }}
+          onTouchStart={e => { sx.current = e.touches[0].clientX }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - sx.current; if (Math.abs(d) > 60) pick((sel + (d < 0 ? 1 : -1) + items.length) % items.length) }}>
           <div className="sv-term">
             <div className="sv-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sv-title"><i className="sv-live" data-busy={busy} />agent<i className="sv-sep" /><Ft name="Glint/" />~/Glint — zsh</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
             {/* Screen readers get the whole script at once; the typed copy is visual. */}
-            <p className="sv-sr">{`${cmdOf(sel)}. Loading skills ${s.skills.join(', ')}. ${s.steps.join('. ')}. Files: ${s.files.join(', ')}. Output: ${s.out}.`}</p>
+            <p className="sv-sr">{`${cmdOf(items[sel].name)}. Loading skills ${s.skills.join(', ')}. ${s.steps.join('. ')}. Files: ${s.files.join(', ')}. Output: ${s.out}.`}</p>
             <div className="sv-out" aria-hidden="true" key={sel}>
               <p className="sv-line"><Prompt /><Cmd text={cmd} />{stage === 0 && <i className="sv-caret" />}</p>
               {stage >= 1 && <p className="sv-line is-in is-dim"><Step done={stage >= 2} />loading skills {s.skills.map(k => <b className="sv-tok" key={k}><Ft name={k} />{k}</b>)}</p>}
@@ -196,9 +206,3 @@ export function ServicesStudio({ extra }: { extra?: ReactNode }) {
   )
 }
 
-// Two versions of the section while the design is being picked: the flow board and the terminal.
-export function ServicesSection() {
-  const [v, setV] = useState('flow')
-  const pick = <div className="sv-looks" role="group" aria-label="Section version (for picking)"><span>Version</span>{[['flow', 'Flow'], ['term', 'Terminal']].map(([k, n]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => setV(k)}>{n}</button>)}</div>
-  return v === 'flow' ? <ServicesFlow extra={pick} /> : <ServicesStudio extra={pick} />
-}

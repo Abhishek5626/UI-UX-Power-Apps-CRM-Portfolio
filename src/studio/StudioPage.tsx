@@ -4,8 +4,8 @@ import '../design-system/design-system.css'
 import './studio.css'
 import { HeroCopy, HeroMix } from './HeroCopies.tsx'
 import { HeroStudio } from './HeroStudio.tsx'
-import { ServicesSection } from './ServicesStudio.tsx'
-import { HowStudio } from './HowStudio.tsx'
+import { ServicesStudio, PROCESS } from './ServicesStudio.tsx'
+import { ServicesFlow } from './ServicesFlow.tsx'
 
 /** Placeholder: a fact only Abhishek can fill in. Shown tinted so it cannot ship unnoticed. */
 const Ph = ({ children }: { children: string }) => <span className="st-ph">[{children}]</span>
@@ -170,7 +170,7 @@ function Hero({ v }: { v: number }) {
       <Ctas />
     </div>
   )
-  if (v === 27) return <><HeroStudio /><ServicesSection /><HowStudio /><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
+  if (v === 27) return <><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
   if (v >= 23) return <HeroMix n={v - 22} glint={size => <Glint size={size} />} />
   if (v >= 11) return <HeroCopy n={v - 10} glint={<Glint size={300} />} />
   if (v >= 7) return (
