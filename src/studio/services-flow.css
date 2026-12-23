@@ -88,7 +88,7 @@ li.is-now .sf-tick circle { stroke: var(--sv-accent); stroke-dasharray: 9 29; an
   .sf-board { width: auto; height: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 16px; }
   .sf-lines, .sf-port, .sf-side { display: none; }
   .sf-tabs { border-radius: 20px; }
-  .sf-list, .sf-core, .sf-win { position: static; width: auto; }
+  .sf-list, .sf-core, .sf-win { position: relative; left: auto; top: auto; width: auto; }
   .sf-card { height: 68px; } .sf-card:hover, .sf-card[aria-pressed='true'] { translate: none; }
   .sf-core { position: relative; left: auto; top: auto; justify-content: center; padding-bottom: 66px; }
   .sf-status { top: auto; bottom: 4px; translate: -50% 0; }
