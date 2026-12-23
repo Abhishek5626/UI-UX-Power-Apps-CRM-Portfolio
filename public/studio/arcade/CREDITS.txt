@@ -1,0 +1,4 @@
+kenney-rpg-urban.png
+  "RPG Urban Pack 1.0" by Kenney (www.kenney.nl), 2019. Licence: Creative Commons Zero (CC0), public domain.
+  Fetched 24 Dec 2026 from https://opengameart.org/content/rpg-urban-pack
+  Used in the footer game (src/studio/arcadeGame.ts) for the people and the cars. Everything else there is drawn in code.
