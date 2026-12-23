@@ -64,11 +64,11 @@
 
 /* PLAN 1, after the paper pin: plain white ticket. Rounded top, a notch each side with a dashed line between, wide scallops along the bottom,
    mark and title centred, grey label over dark value, a grey inset row, a black barcode. The shape is a mask, so depth is a drop-shadow on the parent. */
-.is-paper .pr-pass, .is-paper .pr-big { color: #16161a; background: #fff;
+.is-paper .pr-pass, .is-paper .pr-big { color: #16161a; background: #fff url('/studio/tickets/paper-small.webp') 0 0 / 100% 100%;
   -webkit-mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000), radial-gradient(circle var(--sr) at 50% 100%, #0000 97%, #000) 0 0 / calc(100% / var(--sn)) 100%;
   -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000), radial-gradient(circle var(--sr) at 50% 100%, #0000 97%, #000) 0 0 / calc(100% / var(--sn)) 100%; mask-composite: intersect; }
 .is-paper .pr-pass { --n: 100px; --nr: 7px; --sr: 10px; --sn: 6; padding: 14px 14px 22px; border-radius: 12px 12px 0 0; }
-.is-paper .pr-pass-face { height: 86px; border-bottom: 1.5px dashed #d5d7e2; }
+.is-paper .pr-pass-face { height: 86px; }
 .pr-pass .pp-orb { width: 26px; height: 26px; border-radius: 9px; } .pr-pass .pp-orb::after { inset: 8px; border-width: 3px; }
 .is-paper .pr-pass-top { display: none; }
 .is-paper .pr-pass-name { margin-top: 8px; font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: -.02em; }
@@ -80,14 +80,11 @@
 /* PLAN 2, after the golden-pass pin: brushed gold with dark engraved type, a hairline frame, a perforation with a notch each side and a stub with the barcode.
    From the other pin: the warm glow around the edge (a drop-shadow on the parent). A band of light slides across; on the opened pass it follows the pointer. */
 .is-gold .pr-pass, .is-gold .pr-big { color: #33240a; text-align: left; align-items: stretch;
-  background: linear-gradient(105deg, #0000 30%, rgba(255, 255, 255, .7) 46%, #0000 60%) var(--sx, 20%) 0 / 260% 100%, repeating-linear-gradient(90deg, rgba(120, 80, 0, .05) 0 1px, #0000 1px 3px),
-    linear-gradient(100deg, #c2912f 0%, #f0cf78 20%, #fbe7a4 40%, #dcae4a 60%, #f3d684 80%, #b98728 100%);
+  background: linear-gradient(105deg, #0000 30%, rgba(255, 250, 225, .6) 46%, #0000 60%) var(--sx, 20%) 0 / 260% 100%, #e9bf61 url('/studio/tickets/gold-small.webp') 0 0 / 100% 100%;
   -webkit-mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000); -webkit-mask-composite: source-in;
   mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000); mask-composite: intersect; }
-.is-gold .pr-pass::before, .is-gold .pr-big::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(90, 60, 0, .32); border-radius: 7px; pointer-events: none; }
-.is-gold .pr-pass::after, .is-gold .pr-big::after { content: ''; position: absolute; left: 14px; right: 14px; top: var(--n); border-top: 1.5px dashed rgba(70, 45, 0, .45); }
 .is-gold .pr-pass { --n: 124px; --nr: 6px; padding: 14px 14px 16px; border-radius: 10px; animation: pp-wig 2.6s ease-in-out var(--w, 0s) infinite, pp-foil 5s ease-in-out infinite alternate; }
-@keyframes pp-foil { from { background-position: 0% 0, 0 0, 0 0; } to { background-position: 100% 0, 0 0, 0 0; } }
+@keyframes pp-foil { from { background-position: 0% 0, 0 0; } to { background-position: 100% 0, 0 0; } }
 .is-gold .pr-pass-face { height: 110px; align-items: flex-start; } .is-gold .pr-pass .pp-orb { display: none; }
 .is-gold .pr-pass-top { align-self: stretch; padding-bottom: 6px; border-bottom: 1px solid rgba(70, 45, 0, .3); font-size: 7px; line-height: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 .is-gold .pr-pass-name { margin-top: 9px; font-size: 25px; line-height: 23px; font-weight: 500; letter-spacing: -.03em; text-transform: uppercase; text-shadow: 0 1px 0 rgba(255, 240, 190, .7); }
@@ -134,16 +131,14 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .is-paper ~ .pr-go { color: #fff; background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #3b2596, 0 14px 22px -10px rgba(60, 40, 150, .8); }
 .pr-go:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; } .pr-dlg.is-out .pr-go { animation: pr-fade .2s reverse both; }
 /* opened paper ticket */
-.is-paper .pr-big { --n: 152px; --nr: 12px; --sr: 20px; --sn: 7; padding: 0 22px 36px; border-radius: 20px 20px 0 0; }
-.is-paper .pr-big-head { height: 152px; padding-top: 24px; border-bottom: 1.5px dashed #d5d7e2; } .is-paper .pr-big-top { display: none; }
+.is-paper .pr-big { height: 530px; background-image: url('/studio/tickets/paper-big.webp'); --n: 152px; --nr: 12px; --sr: 20px; --sn: 7; padding: 0 22px 36px; border-radius: 20px 20px 0 0; }
+.is-paper .pr-big-head { height: 152px; padding-top: 24px; } .is-paper .pr-big-top { display: none; }
 .is-paper .pr-big-name { margin-top: 12px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; } .is-paper .pr-big-line { margin-top: 2px; font-size: 13px; line-height: 18px; color: #8b8b95; }
 .is-paper .pr-big-list { gap: 10px; margin-top: 22px; }
-.is-paper .pr-big-foot { margin-top: 22px; padding: 12px 14px; border-radius: 12px; background: #f4f5f9; } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: #8b8b95; }
+.is-paper .pr-big-foot { margin-top: 22px; padding: 12px 14px; border-radius: 12px; background: rgba(226, 228, 236, .5); box-shadow: inset 0 1px 2px rgba(40, 50, 90, .08); } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: #8b8b95; }
 .is-paper .pr-big .pr-bar { position: relative; align-self: center; width: 210px; height: 46px; margin-top: 44px; }
-.is-paper .pr-big .pr-bar::before { content: ''; position: absolute; left: -65px; right: -65px; top: -22px; border-top: 2px dashed #eceef4; }
 /* opened golden pass: the stub (price, button, barcode) is 150 px tall, so the perforation sits 150 px from the bottom */
-.is-gold .pr-big { --n: calc(100% - 150px); --nr: 12px; padding: 24px 24px 22px; border-radius: 18px; }
-.is-gold .pr-big::before { inset: 8px; border-radius: 12px; } .is-gold .pr-big::after { left: 24px; right: 24px; }
+.is-gold .pr-big { height: 492px; background-image: linear-gradient(105deg, #0000 30%, rgba(255, 250, 225, .6) 46%, #0000 60%), url('/studio/tickets/gold-big.webp'); --n: 342px; --nr: 12px; padding: 24px 24px 22px; border-radius: 18px; }
 .is-gold .pr-big-head { align-items: flex-start; text-align: left; } .is-gold .pr-big .pp-orb { display: none; }
 .is-gold .pr-big-top { align-self: stretch; padding-bottom: 10px; border-bottom: 1px solid rgba(70, 45, 0, .3); font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
 .is-gold .pr-big-name { margin-top: 16px; font-size: 38px; line-height: 38px; font-weight: 500; letter-spacing: -.04em; text-transform: uppercase; text-shadow: 0 1px 0 rgba(255, 240, 190, .7); }
