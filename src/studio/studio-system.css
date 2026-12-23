@@ -148,10 +148,11 @@
 @media (min-width: 768px) { .st-wrap-toggle { left: 76px; } } /* clear of the portfolio nav button in the bottom-left corner */
 
 /* ---------- Glint's seats: an empty dock while he is away (dashed ring and a faint face), and a ring that closes round him once when he lands ---------- */
-:is(.sf-seat, .sv-seat)::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; border: 1.5px dashed rgba(91, 63, 214, .38);
-  background: radial-gradient(circle at 37% 46%, rgba(91, 63, 214, .34) 0 5%, transparent 6%), radial-gradient(circle at 63% 46%, rgba(91, 63, 214, .34) 0 5%, transparent 6%), radial-gradient(circle at 50% 50%, rgba(124, 92, 255, .1), transparent 70%);
+:is(.sf-seat, .sv-seat)::before { content: ''; position: absolute; inset: 0; border-radius: 28%; /* the hero dock's empty slot, in light: a pressed-in well with his ghost face, and a soft glow */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%237c5cff' stroke-opacity='.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9' stroke-width='1.5'/%3E%3Cpath d='M9.5 14.5q2.5 2 5 0' stroke-width='1.4'/%3E%3C/g%3E%3Cg fill='%237c5cff' fill-opacity='.8'%3E%3Ccircle cx='9' cy='11' r='1.2'/%3E%3Ccircle cx='15' cy='11' r='1.2'/%3E%3C/g%3E%3C/svg%3E") center / 62% no-repeat, radial-gradient(circle at 50% 55%, #f6f3ff 30%, #ddd5fb);
+  box-shadow: inset 0 2px 5px rgba(60, 40, 150, .2), inset 0 0 0 1px rgba(124, 92, 255, .16), 0 0 0 1px rgba(255, 255, 255, .9), 0 0 14px 3px rgba(124, 92, 255, .5), inset 0 0 10px rgba(124, 92, 255, .28);
   transition: opacity .35s, transform .5s cubic-bezier(.34, 1.56, .64, 1); }
-:is(.sf-seat, .sv-seat)[data-glint-here]::before { opacity: 0; transform: scale(1.25); }
+:is(.sf-seat, .sv-seat)[data-glint-here]::before { opacity: 0; transform: scale(.9); }
 :is(.sf-seat, .sv-seat)::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #7c5cff; opacity: 0; pointer-events: none; }
 :is(.sf-seat, .sv-seat)[data-glint-here]::after { animation: st-dock .7s cubic-bezier(.2, .8, .2, 1); }
 @keyframes st-dock { 0% { opacity: .9; transform: scale(1.5); } 60% { opacity: .5; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.08); } }
