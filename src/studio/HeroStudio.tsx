@@ -187,7 +187,7 @@ export function HeroStudio() {
     const shuffled = () => { const a = [0, 1, 2, 3]; for (let n = 3; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [a[n], a[j]] = [a[j], a[n]] } return [...a, 4] } // Glint always last: he speaks when he lands
     // Glint's trip: with the stack docked, scrolling carries him from his pocket to the next [data-glint-stop]
     // (an iframe stop gives its own .glint seat). trip = 0 in the pocket, 1 on the seat. More stops can be added later.
-    let trip = 0, tripRaf = 0
+    let trip = 0, tripRaf = 0, wasFlying = false, lastY = 0
     const stopEl = () => document.querySelector<HTMLElement>('[data-glint-stop]')
     const onTrip = (i: number, b: Box): Box => {
       const s = i === 4 && trip > 0 ? stopEl() : null
@@ -204,6 +204,13 @@ export function HeroStudio() {
       const s = stopEl(), top = s ? s.getBoundingClientRect().top + scrollY : 0
       trip = s && docked ? Math.min(1, Math.max(0, scrollY / Math.max(1, Math.min(top, document.documentElement.scrollHeight - innerHeight)))) : 0
       el.classList.toggle('is-away', trip > 0.03)
+      // In flight he looks where he is going (down on the way down, up on the way back), cheers as he sets off and hops when he lands.
+      // shortcut: his head only looks at the pointer, so we hand it a pointer position; give Head a look(x, y) when the mascot files are next open.
+      const flying = trip > 0.04 && trip < 0.96, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()
+      if (flying || wasFlying) window.dispatchEvent(new PointerEvent('pointermove', { clientX: g.left + g.width / 2, clientY: g.top + g.height * 0.45 + (flying ? (down ? 1 : -1) * innerHeight : 0) }))
+      if (flying && !wasFlying && down) head.current?.express('happy', 700)
+      if (!flying && wasFlying && trip >= 0.96) head.current?.hop()
+      wasFlying = flying; lastY = scrollY
       // While he is away his seat can move (the work section's intro and drag), so follow it every frame.
       if (trip > 0 && !tripRaf) { const f = () => { paint(4); tripRaf = trip > 0 ? requestAnimationFrame(f) : 0 }; tripRaf = requestAnimationFrame(f) } else if (!trip) paint(4)
     }
