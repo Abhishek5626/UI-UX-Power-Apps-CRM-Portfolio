@@ -88,3 +88,16 @@
 @media (prefers-reduced-motion: reduce) { .ct * { animation: none !important; transition: none !important; } .ct-lines span { clip-path: none; } .ct-n1 { display: none; } .ct-n2 { opacity: 1; } .ct-note b svg { stroke-dashoffset: 0; } }
 @media (max-width: 699px) { .st-frame .sv.ct { gap: 32px; } .st-frame .ct .ct-grid h3 { font-size: 18px; line-height: 22px; margin-top: 16px; } .ct-apps { grid-template-columns: repeat(2, 84px); } .ct-app { height: 84px; } }
 .st-frame .ct .sv-body { margin-top: 0; }
+
+/* ---------- phones (24 Dec): the reference site stacks its three-card sections full width on mobile, with no sideways scrolling, so this does too.
+   Pictures are shorter here (343 x 220) to keep the section from running long; everything is flush left at the 16px padding. ---------- */
+@media (max-width: 699px) {
+  .ct .ct-grid { display: grid; grid-template-columns: 1fr; gap: 28px; overflow: visible; padding-inline: 0; margin-inline: 0; width: 100%; scroll-snap-type: none; }
+  .ct .ct-grid li { width: auto; }
+  .ct .ct-pic { aspect-ratio: 343 / 220; border-radius: 18px; }
+  .st-frame .ct .ct-grid h3 { margin: 16px 0 6px; font-size: 18px; line-height: 24px; } .st-frame .ct .ct-grid p { font-size: 14px; line-height: 20px; }
+  .ct .ct-apps { grid-template-columns: repeat(4, 64px); gap: 12px; } .ct .ct-app { height: 64px; border-radius: 19px; } .ct .ct-app svg { width: 32px; height: 32px; } /* one row of four fits the shorter picture */
+  .ct .ct-pic.is-call img { width: 52px; height: 52px; } .ct .ct-ava { margin-bottom: 8px; } .ct .ct-pic.is-call b { font-size: 20px; line-height: 26px; } .ct .ct-keys { margin-top: 12px; gap: 12px; } .ct .ct-keys button { width: 42px; height: 42px; }
+  .ct .ct-pic.is-meet { padding: 12px 16px; } .ct .ct-win { padding: 10px 8px 8px; } .ct .ct-win small { padding-bottom: 8px; font-size: 12px; } .ct .ct-tiles span { aspect-ratio: 16 / 8; } .ct .ct-note { padding: 7px 10px; font-size: 12px; line-height: 16px; }
+  .ct .ct-cta { align-self: stretch; }
+}
