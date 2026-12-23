@@ -1,64 +1,28 @@
-/* Pricing, after the user's reference: each card is a tinted shell holding an inner panel (name, pill, headline, price, button, person card),
-   with the features under the panel in two columns. The second card is the dark one. Inter 400 and 500 only. */
-.pr { gap: 22px; }
-.pr-seg { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 4px; border-radius: 14px; background: #f0f0f3; box-shadow: inset 0 1px 2px rgba(20, 16, 50, .08); }
-.pr-seg button { position: relative; z-index: 1; height: 36px; padding: 0 18px; border: 0; background: none; font: 500 14px/1 'Inter Figma', Inter, sans-serif; letter-spacing: -.01em; color: #6b6b74; cursor: pointer; transition: color .3s; white-space: nowrap; }
-.pr-seg button[aria-selected='true'] { color: #161615; }
-.pr-thumb { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(20, 16, 50, .14), 0 4px 10px -4px rgba(20, 16, 50, .18); translate: calc(var(--i) * 100%) 0; transition: translate .45s cubic-bezier(.3, 1.3, .5, 1); }
-.pr .pr-note { margin: 0; font-size: 14px; line-height: 20px; color: #8a8a93; text-align: center; }
-
-.pr-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 528px)); gap: 20px; justify-content: center; width: 100%; }
-.pr-card { --ink: #161615; --mute: #9a9aa0; --line: rgba(22, 22, 21, .08); display: flex; flex-direction: column; padding: 12px; border-radius: 28px; background: #f6f6f6; color: var(--ink); animation: pr-in .45s both; }
-.pr-card.is-dark { --ink: #fff; --mute: #8e8e93; --line: rgba(255, 255, 255, .1); background: #161616; animation-delay: .06s; }
-.pr-panel { display: flex; flex-direction: column; min-height: 326px; padding: 22px 20px 20px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); box-sizing: border-box; }
-.is-dark .pr-panel { background: #262626; }
-.pr .pr-row { display: flex; align-items: center; gap: 12px; margin: 0; }
-.pr-name { font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: -.02em; }
-.pr-pill { padding: 3px 10px; border-radius: 12px; background: #ebe7fb; color: #4a31b3; font-size: 13px; line-height: 18px; letter-spacing: -.01em; }
-.is-dark .pr-pill { background: #3a3a3a; color: #c9c9ce; }
-.pr .pr-head { flex: 1; margin: 22px 0 28px; font-size: 30px; line-height: 36px; font-weight: 500; letter-spacing: -.035em; color: var(--ink); } .pr-head span { color: var(--mute); }
-.is-dark .pr-head { color: var(--mute); } .is-dark .pr-head span { color: #fff; }
-.pr-buy { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.pr .pr-price { display: flex; align-items: baseline; margin: 0 0 14px; font-size: 30px; line-height: 36px; font-weight: 500; letter-spacing: -.035em; color: var(--ink); }
-.pr-price sup { align-self: flex-start; margin: 5px 3px 0 0; font-size: 16px; line-height: 20px; font-weight: 400; letter-spacing: 0; } .pr-price small { margin-left: 6px; font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -.01em; }
-.pr-price .st-ph { padding: 0 5px; border-radius: 8px; } .is-dark .pr-price .st-ph { background: rgba(245, 158, 11, .2); color: #fbbf62; }
-.pr-cta { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; text-decoration: none; color: #fff;
-  background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 10px 18px -8px rgba(60, 40, 150, .7), 0 2px 4px rgba(60, 40, 150, .3); transition: translate .2s, box-shadow .2s, filter .2s; }
-.pr-cta svg { width: 16px; height: 16px; transition: translate .25s; } .pr-cta:hover { translate: 0 -1px; filter: brightness(1.06); } .pr-cta:hover svg { translate: 3px 0; } .pr-cta:active { translate: 0 1px; }
-.pr-cta:focus-visible { outline: 2px solid #7a60e6; outline-offset: 3px; }
-.is-dark .pr-cta { color: #161615; background: linear-gradient(#fff, #e4e4e6); box-shadow: inset 0 1px 0 #fff, 0 10px 18px -8px rgba(0, 0, 0, .8); }
-.pr-who { flex: 0 1 234px; min-width: 0; padding: 12px 14px 13px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
-.pr .pr-who p { margin: 0; font-size: 13px; line-height: 18px; color: var(--mute); } .pr .pr-who p:first-child { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; color: var(--ink); opacity: .8; }
-.pr .pr-who p:last-child { font-style: italic; color: var(--ink); }
-.pr-who img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
-.pr .pr-feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 0; padding: 24px 20px 22px; list-style: none; font-size: 14px; line-height: 20px; letter-spacing: -.01em; color: #6b6b74; }
-.is-dark .pr-feats { color: #a1a1a6; }
-.pr-feats li { display: flex; gap: 10px; } .pr-feats li::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: #b9b9be; } .is-dark .pr-feats li::before { background: #5c5c60; }
-@keyframes pr-in { from { opacity: 0; translate: 0 10px; } }
-@media (prefers-reduced-motion: reduce) { .pr-card { animation: none; } .pr-thumb { transition: none; } }
-@media (max-width: 767px) {
-  .pr-cards { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .pr-seg { align-self: stretch; } .pr-seg button { padding: 0 6px; font-size: 13px; }
-  .pr-card { padding: 8px; border-radius: 24px; } .pr-panel { min-height: 0; padding: 18px 16px 16px; }
-  .pr .pr-head { margin: 18px 0 26px; font-size: 26px; line-height: 32px; }
-  .pr-buy { flex-direction: column; align-items: stretch; } .pr-who { flex: none; } .pr-cta { align-self: flex-start; }
-  .pr .pr-feats { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 14px 16px; }
-}
-
-/* 23 Dec: tighter type, the feature list behind View more, and a 3D pass in each card's corner (cardboard for plan 1, gold for plan 2). */
-.pr-panel { min-height: 300px; overflow: hidden; }
-.pr-name { font-size: 15px; line-height: 20px; letter-spacing: -.01em; }
-.pr .pr-head { margin: 20px 0 24px; font-size: 32px; line-height: 38px; letter-spacing: -.04em; text-wrap: balance; }
-.pr .pr-price { margin-bottom: 16px; font-size: 40px; line-height: 44px; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
-.pr-price sup { margin-top: 6px; font-size: 18px; color: var(--mute); } .pr-price small { font-weight: 400; color: var(--mute); }
-.pr-cta { height: 46px; padding: 0 22px; border-radius: 12px; font-size: 15px; }
-.pr-wiza { text-decoration: none; }
-.pr .pr-feats { padding: 20px 20px 4px; gap: 12px 20px; }
-.pr-feats[data-open='false'] { display: none; }
-.pr-feats li { animation: pr-in .35s both; }
-.pr-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: 6px 10px 6px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: 500 13px/18px 'Inter Figma', Inter, sans-serif; color: var(--ink); cursor: pointer; opacity: .75; transition: opacity .2s, background .2s; }
-.pr-more:hover { opacity: 1; background: var(--line); } .pr-more:focus-visible { outline: 2px solid #7a60e6; outline-offset: 2px; }
-.pr-more svg { width: 14px; height: 14px; transition: rotate .3s; } .pr-more[aria-expanded='true'] svg { rotate: 180deg; }
+/* Pricing, from the Figma frames "Pricing Version 1" and "Pricing Version 2": sizes, colours and spacing are the file's.
+   .pp-* = the cards. .pr-tuck/.pr-pass = the pass on the page. .pr-dlg/.pr-big = the opened pass. .pr-sky = the clouds. */
+.pr { position: relative; isolation: isolate; overflow: hidden; }
+.pp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 423px)); gap: 8px; justify-content: center; width: 100%; }
+.pp-slot { position: relative; }
+.pp-card { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 24px; padding: 14px; border: 1px solid #f4f4f4; border-radius: 14px; background: #fff; box-shadow: 4px 4px 18px rgba(0, 0, 0, .04); }
+.pp-card.is-gold { background: #fdfbff; }
+.pp-panel { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; }
+.pr[data-v='2'] .pp-panel { padding: 14px; border-radius: 12px; background: #f7f7f7; overflow: hidden; } .pr[data-v='2'] .is-gold .pp-panel { background: #f8f0ff; }
+.pp-info { display: flex; flex-direction: column; gap: 26px; min-width: 0; } .pp-id { display: flex; flex-direction: column; gap: 16px; }
+.pr .pp-name { margin: 0 0 8px; font-size: 16px; line-height: 19px; font-weight: 500; letter-spacing: -.02em; color: #000; }
+.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: #a2a2a2; }
+.pr .pp-price { display: flex; align-items: flex-end; gap: 4px; margin: 0; color: #000; }
+.pp-price span { align-self: flex-start; font-size: 16px; line-height: 19px; } .pp-price b { font-size: 32px; line-height: 23px; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pp-price small { font-size: 12px; line-height: 9px; letter-spacing: -.02em; color: #c4c4c4; white-space: nowrap; }
+.pp-tag { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; height: 21px; padding: 0 12px; border-radius: 4px; background: #f1f6ff; font-size: 12px; line-height: 1; letter-spacing: -.02em; color: #000; }
+.pp-cta { display: grid; place-items: center; height: 37px; border-radius: 8px; background: #322e2e; font-size: 14px; line-height: 17px; font-weight: 500; letter-spacing: -.02em; color: #fff; text-decoration: none; transition: filter .2s, translate .15s; }
+.is-gold .pp-cta { background: #9e85ef; } .pp-cta:hover { filter: brightness(1.12); } .pp-cta:active { translate: 0 1px; } .pp-cta:focus-visible { outline: 2px solid #7a60e6; outline-offset: 3px; }
+/* the plan's mark: a dark tile with a ring for the one-off, a soft glowing orb for the subscription */
+.pp-orb { position: relative; width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(145deg, #7b7b7b, #3b3b3b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -2px 3px rgba(0, 0, 0, .3), 0 5px 10px -4px rgba(0, 0, 0, .4); }
+.pp-orb::after { content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 4.5px solid #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.is-gold .pp-orb { border-radius: 50%; background: none; box-shadow: none; }
+.is-gold .pp-orb::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: conic-gradient(from 20deg, #ffc9e6, #fff1a8, #bfeaff, #d7c4ff, #ffc9e6); filter: blur(4px) saturate(1.3); animation: pp-spin 14s linear infinite; }
+.is-gold .pp-orb::after { inset: 12px; border: 0; background: radial-gradient(circle, #4f86ff 20%, rgba(111, 156, 255, .5) 55%, transparent 75%); box-shadow: none; filter: blur(1.5px); }
+@keyframes pp-spin { to { rotate: 360deg; } }
 
 /* The pass sits tucked in a pocket in the panel's bottom-right corner, leaning out diagonally and cut by the corner (as on Mimi's Poha).
    Tap it and it flies out to the middle of the screen, full size, over a blurred page. Cardboard for plan 1, gold for plan 2. */
@@ -106,18 +70,6 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .pr-big-cta:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .pr-big .pr-big-sign { display: flex; justify-content: space-between; gap: 10px; margin: 22px 0 0; font-size: 10px; line-height: 14px; opacity: .7; }
 .pr-x { height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .92); box-shadow: 0 8px 20px -8px rgba(20, 16, 50, .5); font: 500 14px/20px 'Inter Figma', Inter, sans-serif; color: #161615; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr-feats li { animation: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop { animation-duration: .01s; } }
-@media (max-width: 767px) {
-  .pr-cards { gap: 12px; } .pr-panel { min-height: 0; }
-  .pr .pr-head { margin: 14px 0 18px; font-size: 24px; line-height: 29px; }
-  .pr .pr-price { margin-bottom: 12px; font-size: 32px; line-height: 36px; }
-  .pr-cta { height: 42px; padding: 0 16px; font-size: 14px; } .pr-wiza { zoom: .82; }
-  .pr-tuck { zoom: .7; }
-  .pr-big { padding: 22px 20px 18px; } .pr-big .pr-big-name { margin-top: 22px; font-size: 30px; line-height: 34px; } .pr-big .pr-big-list { margin: 16px 0; padding: 16px 0; gap: 8px; }
-  .pr .pr-feats { padding: 14px 14px 0; gap: 10px; } .pr-feats[data-open='false'] { display: none; }
-  .pr-more { margin: 4px 6px 2px; }
-}
-
 /* Pattern and grain on the passes: two sets of fine engraved rings that cross (as on a banknote or ticket), a diagonal hatch band, and paper/metal grain. */
 .pr { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }
 .is-kraft :is(.pr-pass), .pr-big.is-kraft { background:
@@ -134,11 +86,31 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
   linear-gradient(112deg, #a47c22 0%, #f3dc92 calc(var(--sx, 46%) - 28%), #fff6cf var(--sx, 46%), #d2a94a calc(var(--sx, 46%) + 24%), #8f6a18 100%); }
 .pr-big.is-kraft, .pr-big.is-gold { background-size: 180px, auto, auto, auto, auto; }
 
-/* 23 Dec: View more sits under the price; the plan's button moved to the foot of the card. Plan 1's button is a plain secondary one. */
-.pr .pr-price { margin-bottom: 10px; }
-.pr-more { margin: 0 0 0 -10px; }
-.pr .pr-feats { padding: 18px 20px 6px; }
-.pr-foot { display: flex; padding: 12px 8px 8px; margin-top: auto; }
-.pr-foot > a { flex: 1; justify-content: center; zoom: 1; }
-.pr-cta.is-plain { color: #161615; background: linear-gradient(#fff, #f3f3f5); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(22, 22, 21, .1), 0 2px 0 #dcdce2, 0 8px 14px -10px rgba(20, 16, 50, .35); }
-@media (max-width: 767px) { .pr .pr-feats { padding: 14px 14px 2px; } .pr-foot { padding: 10px 6px 6px; } }
+
+/* the pass on the page: placed and turned as in Figma (160 × 220, radius 8), then given a small game-style wiggle every 2.6 s */
+.pr .pr-tuck { left: var(--x); top: var(--y); right: auto; bottom: auto; width: 159.84px; height: 220.34px; rotate: none; transform: rotate(var(--r)); transform-origin: 0 0; zoom: 1; z-index: 0; }
+.pr .pr-pass { left: 0; top: 0; width: 100%; height: 100%; padding: 13px 13px; border-radius: 8px; transform-origin: 50% 80%; animation: pp-wig 2.6s ease-in-out var(--w, 0s) infinite; }
+.pr .pr-tuck:hover .pr-pass { translate: 0 -22px; animation-play-state: paused; } .pr[data-v='2'] .pr-tuck:hover .pr-pass { translate: 0 -12px; }
+@keyframes pp-wig { 0%, 46%, 100% { rotate: 0deg; } 8% { rotate: 2.6deg; } 17% { rotate: -2.2deg; } 26% { rotate: 1.4deg; } 35% { rotate: -.7deg; } }
+
+/* the sky: pale blue into pink, with soft clouds. On arrival it fills from left to right, each cloud sliding in after the one before; then the clouds drift. */
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+.pr-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; --p: 0; transition: --p 3s cubic-bezier(.25, .7, .2, 1);
+  background: linear-gradient(180deg, #fff 0%, #f1f6ff 20%, #d9e7ff 44%, #f6dfee 70%, #fff 94%);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p) * 150% - 50%), transparent calc(var(--p) * 150%)); mask-image: linear-gradient(90deg, #000 calc(var(--p) * 150% - 50%), transparent calc(var(--p) * 150%)); }
+.pr[data-in='true'] .pr-sky { --p: 1; }
+.pr-cloud { position: absolute; left: calc(var(--i) * 17% - 14%); bottom: 4%; width: 460px; height: 170px; opacity: 0; translate: -220px 0; transition: opacity 1.8s ease-out, translate 2.8s cubic-bezier(.2, .75, .2, 1); transition-delay: calc(var(--i) * .26s + .15s); }
+.pr-cloud:nth-child(odd) { bottom: 22%; width: 380px; height: 140px; } .pr-cloud:nth-child(3n) { bottom: 40%; width: 520px; }
+.pr[data-in='true'] .pr-cloud { opacity: .95; translate: 0 0; }
+.pr-cloud i { position: absolute; inset: 0; filter: url(#pr-cloud); animation: pp-float calc(26s + var(--i) * 5s) ease-in-out infinite alternate;
+  background: radial-gradient(ellipse 34% 60% at 28% 62%, #fff 96%, transparent), radial-gradient(ellipse 30% 78% at 54% 46%, #fff 96%, transparent), radial-gradient(ellipse 28% 52% at 78% 66%, #fff 96%, transparent); }
+@keyframes pp-float { from { translate: -26px 0; } to { translate: 34px -6px; } }
+
+@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big, .pr-sky, .pr-cloud { transition: none; } .pr .pr-pass, .pr-cloud i, .is-gold .pp-orb::before { animation: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop { animation-duration: .01s; } }
+@media (max-width: 767px) {
+  .pp-row { grid-template-columns: minmax(0, 1fr); gap: 12px; } .pr[data-v='1'] .pp-row { gap: 54px; padding-top: 36px; }
+  .pr[data-v='1'] .pp-slot:nth-child(2) .pr-tuck { left: calc(100% - 190px); }
+  .pr-cloud { width: 300px; height: 120px; } .pr-cloud:nth-child(odd) { width: 260px; } .pr-cloud:nth-child(3n) { width: 320px; }
+  .pr-big { padding: 22px 20px 18px; } .pr-big .pr-big-name { margin-top: 22px; font-size: 30px; line-height: 34px; } .pr-big .pr-big-list { margin: 16px 0; padding: 16px 0; gap: 8px; }
+}
+.pr-big .pr-big-price { white-space: nowrap; font-size: 26px; } .pr-big-foot { flex-wrap: wrap; }
