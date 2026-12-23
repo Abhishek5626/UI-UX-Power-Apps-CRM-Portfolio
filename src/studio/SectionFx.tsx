@@ -48,12 +48,18 @@ void main() {
     c = mix(c, lc, la / (la + a * (1. - la) + 1e-4)); a = la + a * (1. - la);
   }
   if (uK > 1.5 && uK < 2.5) a *= exp(min(e, 0.) / (140. * sc));            // fades out under the terminal
-  if (uK < .5) {                                                           // half-sun rising behind the top of the tech stack card (after reflect.app): white disc, violet halo, slow rings, a flare line
-    float cy = uA.x + (1. - uIn) * 70. * sc, R = 78. * sc; vec2 dv = vec2(px.x - uR.x * .5, (px.y - cy) * 1.12); float d = length(dv), o = max(d - R, 0.);
-    float core = smoothstep(R, R * .72, d), halo = exp(-o / (64. * sc)), ring = pow(.5 + .5 * cos(o / (7. * sc) - t * .5), 8.) * exp(-o / (55. * sc)) * .3;
-    float fy = abs(px.y - uA.x), fl = (exp(-fy / (2.5 * sc)) * .75 + exp(-fy / (22. * sc)) * .3) * exp(-abs(dv.x) / (uR.x * .65));
-    float I = (halo * .8 + ring + core + fl + parts(px, t, sc) * exp(-d / (200. * sc)) * .6) * uIn * smoothstep(uA.x + 2. * sc, uA.x - 2. * sc, px.y);   // only the half above the card
-    vec3 col = mix(vec3(.6, .42, 1.), vec3(1., .56, .84), halo * halo); col = mix(col, vec3(1., .96, .98), max(core, smoothstep(.75, 1., halo) * .8));
+  if (uK < .5) {                                                           // the arch from reflect.app's footer, standing on the tech stack card: violet disc, white ring, streaked halo, all flaring out along a bright horizon line
+    float up = uA.x - px.y, dx = px.x - uR.x * .5, R0 = 42. * sc * (.55 + .45 * uIn);
+    float ex = dx / (1. + 2.4 * exp(-max(up, 0.) / (16. * sc)) * smoothstep(R0 * .95, R0 * 2.2, abs(dx)));   // the disc itself stays a true half-circle                    // near the horizon everything is swept sideways
+    float d = length(vec2(ex, up)), th = atan(up, ex), o = d - R0;
+    float st = fb(vec2(d / (5. * sc), th * 2.5 + t * .08));                         // fine concentric streaks, turning slowly
+    float disc = smoothstep(0., -3. * sc, length(vec2(dx, up)) - R0), under = (1. - disc) * (1. - step(0., o)),   // under = the bright skirt between the disc and the flared ring
+     ring = exp(-pow((o - 6. * sc) / (6. * sc), 2.)), ring2 = exp(-pow((o - 24. * sc) / (7. * sc), 2.)) * (.35 + .5 * st);
+    float halo = exp(-max(o, 0.) / (34. * sc)) * (.5 + .75 * st) * step(0., o);
+    float line = exp(-max(up, 0.) / (2. * sc)) * exp(-abs(dx) / (uR.x * .55)) + exp(-max(up, 0.) / (14. * sc)) * exp(-abs(dx) / (uR.x * .4)) * .5;
+    float I = (disc * .95 + under * .9 + ring + ring2 + halo * .75 + line + parts(px, t, sc) * exp(-d / (200. * sc)) * .6) * uIn * smoothstep(-2. * sc, 2. * sc, up);
+    vec3 col = mix(mix(vec3(.42, .22, 1.), vec3(.8, .52, 1.), halo), vec3(1.), clamp(ring + under * .75 + ring2 * .6 + line + halo * halo * .45, 0., 1.));
+    col = mix(col, mix(vec3(.36, .18, .96), vec3(.52, .34, 1.), clamp(up / R0, 0., 1.)), disc * (1. - ring));
     float sa = clamp(I, 0., 1.);
     c = mix(c, col, sa / (sa + a * (1. - sa) + 1e-4)); a = sa + a * (1. - sa);
   } else if (uK < 1.5) {                                                   // beam of light standing on the services board, and a lit floor grid under it (after reflect.app)
