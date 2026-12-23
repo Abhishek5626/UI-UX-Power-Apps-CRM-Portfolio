@@ -6,15 +6,16 @@ import './pricing-studio.css'
 // Draft copy. Prices are placeholders (tinted on the page) until Abhishek sets them.
 type Plan = { name: string; line: string; unit: string; cta: string; feats: string[] }
 const MODES: { key: string; label: string; note: string; plans: [Plan, Plan] }[] = [
-  { key: 'free', label: 'Freelancer', note: 'One project, fixed scope and price.', plans: [
+  // The main offer: a design subscription (flat monthly fee, a queue of requests, pause or stop any month).
+  { key: 'sub', label: 'Subscription', note: 'One flat monthly fee. Queue as many requests as you like. Pause or stop any month.', plans: [
+    { name: 'One at a time', line: 'A steady flow of design, one request after another', unit: '/ month', cta: 'Start a subscription', feats: ['Unlimited requests in your queue', 'One active request at a time', 'Unlimited revisions', 'Requests and updates in writing, no meetings needed', 'Figma files are yours', 'Pause or stop any month'] },
+    { name: 'Two at a time', line: 'Design and front-end code, moving in parallel', unit: '/ month', cta: 'Start a subscription', feats: ['Everything in One at a time', 'Two active requests in parallel', 'Front-end code for what I design', 'A design system kept up to date', 'AI skills set up for your team', 'Pause or stop any month'] },
+  ] },
+  { key: 'project', label: 'One project', note: 'Fixed scope and price. A good way to try working together first.', plans: [
     { name: 'Design', line: 'One flow or page, designed and ready to build', unit: '/ project', cta: 'Start a project', feats: ['One user flow or landing page', 'Clickable Figma prototype', 'Two review rounds', 'Figma file handed over', 'Updates in writing, no meetings needed'] },
     { name: 'Design + Build', line: 'Designed, then built in a real front end', unit: '/ project', cta: 'Start a build', feats: ['Everything in Design', 'Built in React, ready for your developers', 'A starter design system in code', 'Research and checks sped up with my AI assistant', 'A live preview link to share', 'Fixes for two weeks after handover'] },
   ] },
-  { key: 'contract', label: 'Contractor', note: 'A monthly seat on your team. Pause or stop any month.', plans: [
-    { name: 'Part-time', line: 'About half the week on your product', unit: '/ month', cta: 'Book part-time', feats: ['Around 20 hours a week', 'Design requests in a shared board', 'One weekly call', 'Figma files kept tidy for your team', 'Pause or stop any month'] },
-    { name: 'Full-time', line: 'A full-time designer who also ships front end', unit: '/ month', cta: 'Book full-time', feats: ['Around 40 hours a week', 'In your stand-ups and your Slack', 'Design and front-end code together', 'Your design system kept up to date', 'AI skills set up for your team', 'Pause or stop any month'] },
-  ] },
-  { key: 'house', label: 'In-house', note: 'Thinking of hiring? Start with a trial, or talk about a role.', plans: [
+  { key: 'house', label: 'In-house', note: 'Thinking of hiring? Start with a trial month, or talk about a role.', plans: [
     { name: 'Trial month', line: 'Work together for a month before you decide', unit: '/ month', cta: 'Start a trial', feats: ['One month, paid, on your real work', 'On your tools and your hours', 'A written handover at the end', 'No commitment after the month'] },
     { name: 'Full-time role', line: 'Join your team as a product designer', unit: 'salary', cta: 'Talk about a role', feats: ['UI/UX and product design', 'AI experience design', 'Front-end code for what I design', 'Design systems and team set-up', 'Ex-KPMG, now independent', 'Remote, or relocation by agreement'] },
   ] },
