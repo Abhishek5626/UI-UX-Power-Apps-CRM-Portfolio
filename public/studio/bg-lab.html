@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Section backgrounds: 12 options</title>
+<style>
+  body { margin: 0; font: 15px/22px Inter, system-ui, sans-serif; color: #161615; background: #fff; }
+  header { padding: 24px 16px 8px; max-width: 900px; margin: auto; } h1 { font-size: 24px; line-height: 30px; margin: 0 0 6px; font-weight: 600; letter-spacing: -.02em; } header p { margin: 0; color: #6b6a72; }
+  section { position: relative; margin: 16px; height: 440px; border-radius: 28px; overflow: hidden; background: #f6f5fb; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  section div { position: absolute; left: 16px; top: 16px; padding: 8px 14px; border-radius: 14px; background: rgba(255, 255, 255, .78); backdrop-filter: blur(10px); box-shadow: 0 6px 20px -10px rgba(40, 30, 90, .35); max-width: calc(100% - 60px); }
+  section b { font-size: 18px; margin-right: 8px; } section small { display: block; color: #6b6a72; font-size: 13px; line-height: 18px; }
+</style></head><body>
+<header><h1>Section backgrounds: 12 options</h1><p>All drawn in code, like the aurora. Tell me the letters you like, and which section each should go on.</p></header>
+<main id="m"></main>
+<script>
+// shortcut: one page of throwaway shaders for picking a look; the chosen ones get ported into SectionFx.tsx
+const HEAD = `precision highp float; uniform vec2 r; uniform float t, k;
+float h(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
+const vec3 V = vec3(.49, .36, 1.), B = vec3(.56, .75, 1.), P = vec3(1., .79, .66), M = vec3(.6, .9, .85);
+vec3 aurora(vec2 uv, vec2 p, vec3 bg){ float x = p.x * 1.4 + fbm(vec2(p.x * 1.5, t * .05)) * .8; float rays = pow(n(vec2(x * 9., t * .1)), 2.) * .6 + .4;
+  float cur = fbm(vec2(x * 2., t * .06)); float top = smoothstep(.15, .95, uv.y + cur * .35 - .2 + (1. - k) * .8); return mix(bg, mix(B, V, uv.y + cur * .4), top * rays * .55); }
+vec3 clouds(vec2 uv, vec2 p, vec3 sky){ vec2 q = p * vec2(1.6, 3.) + vec2(t * .03 - (1. - k) * 1.5, 0.); float c = fbm(q + fbm(q * .5) * .6); float low = 1. - smoothstep(0., .75, uv.y);
+  return mix(sky, vec3(1.), smoothstep(.42, .75, c * low + low * .25)); }
+void main(){ vec2 uv = gl_FragCoord.xy / r; vec2 p = (uv - .5) * vec2(r.x / r.y, 1.); vec3 bg = mix(vec3(.985, .98, 1.), vec3(.94, .95, 1.), uv.y); vec3 col = bg;
+`
+const OPTS = [
+['A', 'Aurora curtain', 'One soft curtain of light hanging from the top.', `col = aurora(uv, p, bg);`],
+['B', 'Cloud sea', 'Rounded clouds drifting low, pale sky above.', `col = clouds(uv, p, mix(vec3(.97, .98, 1.), vec3(.8, .88, 1.), uv.y));`],
+['C', 'Haze and dust', 'The About haze with slow floating dust.', `float f = fbm(p * 1.3 + vec2(t * .02, -t * .015) + fbm(p * 2. + t * .03)); col = mix(bg, mix(P, V, f), smoothstep(.3, .9, f) * .35 * k);
+  vec2 g = p * 14. + vec2(t * .05, t * .08); vec2 id = floor(g); float rr = h(id); float d = length(fract(g) - .5 - (vec2(h(id + 3.), h(id + 7.)) - .5) * .6); col = mix(col, V, (1. - smoothstep(.02, .07 * rr + .03, d)) * step(.6, rr) * .35 * k);`],
+['D', 'Aurora over clouds', 'A and B together: curtain above, clouds below.', `col = clouds(uv, p, aurora(uv, p, mix(vec3(.97, .98, 1.), vec3(.86, .91, 1.), uv.y)));`],
+['E', 'Dawn horizon', 'Warm glow rising from the bottom edge, with slow rings of light.', `float d = length(p - vec2(0., -.75)); float glow = exp(-d * 1.8) * k; col = mix(bg, mix(P, V, smoothstep(.2, 1.2, d)), glow * .7 + (sin(d * 18. - t * .25) * .5 + .5) * glow * .12);`],
+['F', 'Silk ribbon', 'One wide ribbon of light flowing across.', `float y = p.y + .05 - sin(p.x * 1.6 + t * .12) * .18 - fbm(vec2(p.x * 1.2, t * .05)) * .2; float w = .16 + .08 * sin(p.x * 2.3 - t * .1);
+  float band = exp(-y * y / (w * w)) * smoothstep(-1., 1., p.x * 1.2 + k * 3. - 1.5); col = mix(bg, mix(B, V, p.x * .5 + .5), band * (.35 + .3 * pow(n(vec2(p.x * 3. + t * .1, y * 30.)), 1.5)));`],
+['G', 'Water light', 'The moving light you see on the floor of a pool, very faint.', `vec2 q = p * 3.; float c = 0.; for (int i = 0; i < 3; i++) { q += vec2(sin(q.y * 1.7 + t * .15 + float(i)), cos(q.x * 1.5 - t * .12 + float(i) * 2.)) * .35; c += 1. / (abs(sin(q.x + q.y)) * 8. + .6); }
+  col = mix(bg, mix(B, M, uv.y), smoothstep(.2, .9, c / 3.) * .6 * k);`],
+['H', 'Contour lines', 'Thin map-like lines that slowly shift.', `float f = fbm(p * 1.2 + vec2(t * .015, 0.)) * 8.; col = mix(bg, V, (1. - smoothstep(0., .1, abs(fract(f) - .5))) * .3 * smoothstep(0., .5, 1. - abs(p.y)) * k);`],
+['I', 'Threads of light', 'Fine vertical threads drifting down, like the aurora up close.', `float s = h(vec2(floor(gl_FragCoord.x / 1.5), 1.)); float y = fract(uv.y * .7 + t * (.02 + s * .05) + s); col = mix(bg, mix(V, B, s), pow(1. - y, 6.) * step(.55, s) * fbm(vec2(uv.x * 3., t * .04)) * .9 * k);`],
+['J', 'Soft orbs', 'A few large out-of-focus circles drifting slowly.', `for (int i = 0; i < 8; i++) { float fi = float(i); vec2 c = vec2(sin(t * .03 * (1. + fi * .2) + fi * 2.4) * .9, cos(t * .025 * (1. + fi * .15) + fi * 1.7) * .4); float rad = .12 + .1 * h(vec2(fi, 2.)); float d = length(p - c);
+  col = mix(col, mix(V, P, h(vec2(fi, 5.))), (smoothstep(rad, rad * .6, d) * .16 + smoothstep(rad * 1.05, rad, d) * smoothstep(rad * .9, rad, d) * .1) * k); }`],
+['K', 'Mist layers', 'Four layers of mist, like hills at dawn, each moving at its own speed.', `for (int i = 0; i < 4; i++) { float fi = 3. - float(i); float y = uv.y - (.15 + fi * .18) * k - (fbm(vec2(p.x * (1. + fi * .4) + t * .02 * (fi + 1.), fi * 3.)) - .5) * .25;
+  col = mix(col, mix(mix(B, V, fi / 3.), vec3(1.), .55 + .1 * fi), smoothstep(.03, -.03, y) * .62); }`],
+['L', 'Ink in water', 'Pastel smoke that slowly folds into itself.', `vec2 q = p * 1.5; q += vec2(fbm(q + t * .03), fbm(q + 5. - t * .025)) * 1.2; col = mix(bg, mix(V, P, fbm(q * .7 + 2.)), smoothstep(.45, .8, fbm(q)) * .45 * k);`],
+]
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+for (const [id, name, note, body] of OPTS) {
+  const s = document.createElement('section'); s.innerHTML = `<canvas></canvas><div><b>${id}</b>${name}<small>${note}</small></div>`; m.append(s)
+  const c = s.firstChild, gl = c.getContext('webgl', { antialias: false }); if (!gl) continue
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { s.dataset.err = gl.getShaderInfoLog(o); console.error(id, gl.getShaderInfoLog(o)) } return o }
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, HEAD + body + ' gl_FragColor = vec4(col, 1.); }')); gl.linkProgram(pr); gl.useProgram(pr)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+  const U = n => gl.getUniformLocation(pr, n); let on = false, t0 = 0, raf = 0
+  const draw = now => { if (!t0) t0 = now; const w = Math.round(c.clientWidth / 2), hh = Math.round(c.clientHeight / 2); if (c.width !== w) { c.width = w; c.height = hh } // half resolution: these are soft, and it keeps phones smooth
+    gl.viewport(0, 0, w, hh); gl.uniform2f(U('r'), w, hh); gl.uniform1f(U('t'), now / 1000); const k = Math.min(1, (now - t0) / 1800); gl.uniform1f(U('k'), still ? 1 : k * k * (3 - 2 * k)); gl.drawArrays(gl.TRIANGLES, 0, 3); raf = on && !still ? requestAnimationFrame(draw) : 0 }
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(draw) }, { rootMargin: '100px' }).observe(s) // only the ones on screen run
+}
+</script></body></html>
