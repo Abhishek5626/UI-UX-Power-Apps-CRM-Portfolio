@@ -6,6 +6,7 @@ import { FigmaMark, Sparkle } from './HeroStudio.tsx'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
 import { serviceIcons, type Finish } from './icons3d.ts'
 import './services-studio.css'
+import { ServicesFlow } from './ServicesFlow.tsx'
 
 const Mono = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={d} /></svg>
 const TOOL: Record<string, { el: ReactNode; color: string }> = {
@@ -17,7 +18,7 @@ const TOOL: Record<string, { el: ReactNode; color: string }> = {
 const File = () => <svg className="sv-file" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M8.2 1.3c.1 0 .15.07.15.15v3.3c0 .24.2.44.43.44h2.63c.08 0 .14.06.14.14v5.75c0 .89-.72 1.6-1.6 1.6H4.08c-.88 0-1.6-.71-1.6-1.6V2.9c0-.88.72-1.6 1.6-1.6H8.2Zm1.2.24c-.08-.07-.2 0-.2.1v2.53c0 .08.07.14.15.14h1.92c.07 0 .11-.07.07-.13L9.58 1.74a1 1 0 0 0-.19-.2Z" /></svg>
 
 // Service names: the user's reference. Everything else describes what each service is; no claims about clients or results.
-const SERVICES = [
+export const SERVICES = [
   { name: 'Business & Product Design', desc: 'From idea to a clear product plan',
     skills: ['business.md', 'design.md'], tools: ['Figma', 'Claude'],
     steps: ['reading your goals, users and constraints', 'sizing the problem: who needs this, and why now', 'mapping scope, flows and priorities', 'writing the product brief'],
@@ -45,7 +46,7 @@ const PAGE: Record<string, [string, string]> = {
   json: ['#f0a23a', 'M6.9 6.6c-.7 0-.9.4-.9.9v.5c0 .4-.2.6-.6.6.4 0 .6.2.6.6v.5c0 .5.2.9.9.9M9.1 6.6c.7 0 .9.4.9.9v.5c0 .4.2.6.6.6-.4 0-.6.2-.6.6v.5c0 .5-.2.9-.9.9'],
   link: ['#34b877', 'M6.5 10.1l3-3M6.2 8.1l-.5.5a1.4 1.4 0 0 0 2 2l.5-.5M9.8 8.5l.5-.5a1.4 1.4 0 0 0-2-2l-.5.5'],
 }
-const Ft = ({ name }: { name: string }) => {
+export const Ft = ({ name }: { name: string }) => {
   const k = name.endsWith('/') ? 'dir' : name.split('.').pop()!
   return <span className="sv-ft" aria-hidden="true">{k === 'fig' ? <FigmaMark /> : <svg viewBox="0 0 16 16">{k === 'dir'
     ? <><path fill="#5fa5f5" d="M1.5 4.2c0-.8.6-1.4 1.4-1.4h3l1.4 1.5h5.8c.8 0 1.4.6 1.4 1.4v6.1c0 .8-.6 1.4-1.4 1.4H2.9c-.8 0-1.4-.6-1.4-1.4z" /><path fill="#9ccbff" d="M1.5 6.4h13v5.4c0 .8-.6 1.4-1.4 1.4H2.9c-.8 0-1.4-.6-1.4-1.4z" /></>
@@ -65,7 +66,7 @@ function Cmd({ text }: { text: string }) {
   return <><span className="sv-c1">{text.slice(0, 5)}</span><span>{q < 0 ? text.slice(5) : text.slice(5, q)}</span>{q >= 0 && <span className="sv-c2">{text.slice(q)}</span>}</>
 }
 
-export function ServicesStudio() {
+export function ServicesStudio({ extra }: { extra?: ReactNode }) {
   const [sel, setSel] = useState(0)
   const [tabs, setTabs] = useState('r')      // tab design, for picking
   const [fin, setFin] = useState<Finish>('glass') // icon material, for picking
@@ -133,7 +134,7 @@ export function ServicesStudio() {
         <h2 className="sv-h2" id="sv-h">Services I Offer</h2>
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
       </div>
-      <div className="sv-pick">
+      <div className="sv-pick">{extra}
         <div className="sv-looks" role="group" aria-label="Tab design (for picking)"><span>Tabs</span>{TABS.map(([k, n]) => <button key={k} type="button" aria-pressed={tabs === k} onClick={() => setTabs(k)}>{n}</button>)}</div>
         <div className="sv-looks" role="group" aria-label="Icon material (for picking)"><span>Icons</span>{FINS.map(([k, n]) => <button key={k} type="button" aria-pressed={fin === k} onClick={() => setFin(k)}>{n}</button>)}</div>
         <div className="sv-looks" role="group" aria-label="Card layout (for picking)"><span>Cards</span>{LAYS.map(([k, n]) => <button key={k} type="button" aria-pressed={lay === k} onClick={() => setLay(k)}>{n}</button>)}</div>
@@ -193,4 +194,11 @@ export function ServicesStudio() {
       </div>
     </section>
   )
+}
+
+// Two versions of the section while the design is being picked: the flow board and the terminal.
+export function ServicesSection() {
+  const [v, setV] = useState('flow')
+  const pick = <div className="sv-looks" role="group" aria-label="Section version (for picking)"><span>Version</span>{[['flow', 'Flow'], ['term', 'Terminal']].map(([k, n]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => setV(k)}>{n}</button>)}</div>
+  return v === 'flow' ? <ServicesFlow extra={pick} /> : <ServicesStudio extra={pick} />
 }
