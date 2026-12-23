@@ -20,7 +20,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 r; uniform float t, k;
+uniform vec2 r; uniform float t, k, dk; // dk: 1 in the dark theme (night sky, dim moonlit clouds)
 float h(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
@@ -36,9 +36,9 @@ void main(){
   vec2 uv = gl_FragCoord.xy / r; float narrow = 1. - smoothstep(220., 450., r.x);
   float u = mix(150., 95., narrow);                    // canvas pixels per cloud unit (the canvas is half the page's pixels)
   vec2 P = gl_FragCoord.xy / u;
-  vec3 edge = mix(vec3(1.), vec3(.961, .961, .969), smoothstep(.5, 1., uv.y));   // joins the grey section above and the white below
+  vec3 edge = mix(mix(vec3(1.), vec3(.961, .961, .969), smoothstep(.5, 1., uv.y)), vec3(.055, .051, .078), dk);   // joins the grey section above and the white below
   // sky: pale at the top, a clear blue just above the clouds so their white edge reads against it
-  vec3 col = mix(vec3(.64, .79, 1.), vec3(.92, .95, 1.), smoothstep(.45, .97, uv.y)); // light blue: the user found the deeper sky too blue
+  vec3 col = mix(mix(vec3(.64, .79, 1.), vec3(.1, .13, .3), dk), mix(vec3(.92, .95, 1.), vec3(.055, .055, .11), dk), smoothstep(.45, .97, uv.y)); // light blue: the user found the deeper sky too blue
   float arrive = smoothstep(0., .6, k * 1.6 - uv.x);   // the bank rises into place from left to right
   for (int i = 0; i < 4; i++) {
     float f = float(i) / 3., s = mix(1.7, .85, f);     // far layers: smaller, higher, slower, hazier
@@ -46,9 +46,9 @@ void main(){
     float yb = (mix(.6, .36, f) * r.y / u - (1. - arrive) * 2.2) * s;
     float d = bank(q, float(i), yb), dl = bank(q + vec2(-.1, .16), float(i), yb);  // dl: the same cloud a step towards the light (up and left)
     float lit = clamp(.2 + (d - dl) * 1.9, 0., 1.); lit = lit * lit * (3. - 2. * lit);
-    vec3 c = mix(vec3(.63, .76, .98), vec3(1.), lit);
-    c = mix(c, vec3(.86, .92, 1.), smoothstep(2.5, 7., d) * .7);   // deep inside it thins to pale blue, like the base of the reference
-    c = mix(c, vec3(.74, .85, 1.), (1. - f) * .4);                 // distance haze
+    vec3 c = mix(mix(vec3(.63, .76, .98), vec3(.09, .11, .24), dk), mix(vec3(1.), vec3(.4, .44, .68), dk), lit);
+    c = mix(c, mix(vec3(.86, .92, 1.), vec3(.15, .18, .36), dk), smoothstep(2.5, 7., d) * .7);   // deep inside it thins to pale blue, like the base of the reference
+    c = mix(c, mix(vec3(.74, .85, 1.), vec3(.1, .13, .28), dk), (1. - f) * .4);                 // distance haze
     col = mix(col, c, smoothstep(0., .7, d) * mix(.8, 1., f));
   }
   col = mix(edge, col, smoothstep(0., .12, uv.y) * (1. - smoothstep(.8, .99, uv.y)));
@@ -76,7 +76,7 @@ function CloudSky({ go }: { go: boolean }) {
     gl.useProgram(pr); c.dataset.ok = 'true'
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-    const uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'), uK = gl.getUniformLocation(pr, 'k')
+    const uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'), uK = gl.getUniformLocation(pr, 'k'), uDk = gl.getUniformLocation(pr, 'dk')
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0, on = false, t0 = 0, start = 0
     const size = () => { const w = Math.max(2, Math.round(c.clientWidth / 2)), h = Math.max(2, Math.round(c.clientHeight / 2)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h) } }
@@ -86,13 +86,14 @@ function CloudSky({ go }: { go: boolean }) {
       if (goRef.current && !start) start = now
       const k = still ? 1 : start ? 1 - Math.pow(1 - Math.min(1, (now - start) / 3600), 3) : 0
       c.dataset.k = k.toFixed(2)
-      gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, still ? 40 : (now - t0) / 1000 * .8) /* a clear, calm drift */; gl.uniform1f(uK, k)
+      gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, still ? 40 : (now - t0) / 1000 * .8) /* a clear, calm drift */; gl.uniform1f(uK, k); gl.uniform1f(uDk, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (on && !still) raf = requestAnimationFrame(frame)
     }
     const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(frame) })
     io.observe(c)
-    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+    const mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(frame) }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }) // theme switch: redraw even when off screen or still
+    return () => { mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf) }
   }, [])
   return <canvas className="pr-sky" ref={ref} aria-hidden="true" />
 }

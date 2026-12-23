@@ -3,22 +3,46 @@
    Spacing: badge -> 20 -> heading -> 16 -> body -> 56 -> content; hero 144 from the top. Wiza's rounded section panels and washes are not used.
    Edges: no borders anywhere, a 1px ring plus soft shadows. Colours are not Wiza's: see the colour block below.
    Wiza sets headings in Britti Sans (paid). This page stays on Inter, which runs wider, so headings get -0.03em to hold the same line breaks. */
-.st-frame {
-  /* colours: taken from the selected service card and its board (.sf-card / .sf-board), now the page's one colour set */
-  --wz-ink: #161615; --wz-mute: #6f6f78; --wz-primary: #5b3fd6;
-  --st-fill: #fff; --st-fill-soft: rgba(255, 255, 255, .55); --st-panel: #f5f5f2;
-  --st-well: linear-gradient(135deg, #efeaff, #e4f6fb); --st-well-halo: 0 0 0 5px rgba(124, 92, 255, .08);
-  --st-stroke: rgba(22, 22, 21, .06);
-  --wz-ring: 0 0 0 1px var(--st-stroke), 0 2px 6px rgba(22, 22, 21, .06);
-  --st-lift: inset 0 0 0 1px #fff, 0 0 0 5px rgba(255, 255, 255, .7), 0 22px 40px -22px rgba(92, 60, 200, .3), 0 2px 6px rgba(22, 22, 21, .06);
-  --st-lift-sm: inset 0 0 0 1px #fff, 0 0 0 3px rgba(255, 255, 255, .7), 0 12px 22px -14px rgba(92, 60, 200, .3), 0 2px 6px rgba(22, 22, 21, .06); }
-.st-frame .sv { --sv-accent: #5b3fd6; --sv-ink: #161615; }
+/* ================= THEME TOKENS: the Studio page's one colour set =================
+   Every token is light-dark(light, dark). Light = the values the page had before tokens (24 Dec 2026). The switch is the color-scheme line below:
+   ThemeToggle sets html[data-theme]; nothing else is needed. They live on .studio, so no other page of the portfolio sees them.
+   In the section files a colour is either var(--token) (its light value is the token's) or light-dark(#old-light, var(--token)) (light keeps its exact old value, dark comes from the token).
+   Surfaces   --st-page        page floor behind the section containers
+              --st-fill        card
+              --st-raised      card on a card: selected tab, popover, the top stop of a button
+              --st-panel       inset well or board (darker than a card in dark)
+              --st-fill-soft   faint see-through fill      --st-glass  frosted fill (use with backdrop-filter)      --st-hover  hover wash
+   Text       --wz-ink primary      --st-text-2 secondary      --wz-mute muted      --st-faint captions, small print      --st-on-accent text on purple or on always-dark art
+   Lines      --st-stroke hairline ring      --st-line solid divider or small neutral mark      --st-hi lit top edge      --st-halo soft outer ring      --st-lip a button's bottom lip
+   Shadows    --st-shade-soft / --st-shade / --st-shade-strong  drop-shadow colours (violet in light, plain black in dark, where the rings do the work)
+   Accent     --wz-primary purple as text, icon, outline      --st-accent-fill purple as a fill (stays purple in dark: no black buttons)      --st-accent-2 bright purple
+              --st-accent-soft pale purple tint      --st-accent-ink text on that tint
+   Built      --wz-ring (ring + contact shadow)   --st-lift / --st-lift-sm (selected card or tab)   --st-well + --st-well-halo (icon well)   --st-wash (a section container's own dark wash, dark only)
+   Light island: to keep a piece light inside the dark page, add its selector next to .studio on the token rule (as the pricing tickets are).
+   The build (Lightning CSS) rewrites light-dark() into plain custom properties for older browsers; a token then takes its value where it is declared, which is why an island must re-declare them.
+   Not themed on purpose: the hero stack card, terminal, skills tray, call and meeting windows, the dark premium pricing card, gold ticket art, brand tiles, traffic lights, the footer arcade, the theme switch. */
+.studio, .st-frame :is(.pr-pass, .pr-big) { color-scheme: light; /* the second selector is a light island: a printed ticket stays as printed in dark, so it gets the tokens again at their light values */
+  --st-page: light-dark(#fff, #0e0d14); --st-fill: light-dark(#fff, #191722); --st-raised: light-dark(#fff, #24212f); --st-panel: light-dark(#f5f5f2, #121019);
+  --st-fill-soft: light-dark(rgba(255, 255, 255, .55), rgba(255, 255, 255, .05)); --st-glass: light-dark(rgba(255, 255, 255, .85), rgba(28, 26, 40, .78)); --st-hover: light-dark(rgba(22, 22, 21, .05), rgba(255, 255, 255, .06));
+  --wz-ink: light-dark(#161615, #f3f1f8); --st-text-2: light-dark(#4a4a52, #cbc8d8); --wz-mute: light-dark(#6f6f78, #a3a0b4); --st-faint: light-dark(#8b8b95, #8d8a9e); --st-on-accent: #fff;
+  --st-stroke: light-dark(rgba(22, 22, 21, .06), rgba(255, 255, 255, .08)); --st-line: light-dark(#e9e9ee, #322f41); --st-hi: light-dark(#fff, rgba(255, 255, 255, .07)); --st-halo: light-dark(rgba(255, 255, 255, .7), rgba(255, 255, 255, .035)); --st-lip: light-dark(#dfdfe6, #09080e);
+  --st-shade-soft: light-dark(rgba(22, 22, 21, .06), rgba(0, 0, 0, .3)); --st-shade: light-dark(rgba(92, 60, 200, .3), rgba(0, 0, 0, .5)); --st-shade-strong: light-dark(rgba(92, 60, 200, .45), rgba(0, 0, 0, .62));
+  --wz-primary: light-dark(#5b3fd6, #a48bff); --st-accent-fill: light-dark(#5b3fd6, #6a4ee6); --st-accent-2: light-dark(#7c5cff, #9279ff); --st-accent-soft: light-dark(#e8e2fe, #2a2548); --st-accent-ink: light-dark(#2f2470, #ddd5ff);
+  --st-well: linear-gradient(135deg, light-dark(#efeaff, #2f2858), light-dark(#e4f6fb, #1b3440)); --st-well-halo: 0 0 0 5px rgba(124, 92, 255, .08);
+  --wz-ring: 0 0 0 1px var(--st-stroke), 0 2px 6px var(--st-shade-soft);
+  --st-lift: inset 0 0 0 1px var(--st-hi), 0 0 0 5px var(--st-halo), 0 22px 40px -22px var(--st-shade), 0 2px 6px var(--st-shade-soft);
+  --st-lift-sm: inset 0 0 0 1px var(--st-hi), 0 0 0 3px var(--st-halo), 0 12px 22px -14px var(--st-shade), 0 2px 6px var(--st-shade-soft);
+  --st-wash: linear-gradient(#15131f, #100f17); }
+:root[data-theme='dark'] .studio { color-scheme: dark; }
+/* Dark only: the few things a colour token cannot say. Keep this list short; a new colour belongs in a token above. */
+:root[data-theme='dark'] .st-frame .pp-card.is-paper .pp-panel { background-blend-mode: multiply; } /* the white plate photo takes the well's colour and keeps its grain */
+.st-frame .sv { --sv-accent: var(--wz-primary); --sv-ink: var(--wz-ink); }
 .st-frame .hs-slot { background: var(--st-panel); }
 /* selected tabs in both sections: the selected card's white fill and violet lift; idle ones stay flat */
 .st-frame .sf-tab[aria-selected='true'], .st-frame .sv[data-tabs] .sv-tab[aria-selected='true'] { background: var(--st-fill); color: var(--wz-ink); box-shadow: var(--st-lift-sm); }
 /* cards */
 .st-frame .sv-card { box-shadow: var(--st-lift); }
-.st-frame .pp-card.is-paper { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--st-stroke), 0 24px 44px -24px rgba(92, 60, 200, .45), 0 2px 6px rgba(22, 22, 21, .06); }
+.st-frame .pp-card.is-paper { box-shadow: inset 0 1px 0 var(--st-hi), 0 0 0 1px var(--st-stroke), 0 24px 44px -24px var(--st-shade-strong), 0 2px 6px var(--st-shade-soft); }
 .st-frame .pp-card.is-paper .pp-panel { background-color: var(--st-panel); box-shadow: inset 0 0 0 1px var(--st-stroke); }
 /* the one-off plan's icon becomes the card's icon well: pale violet-to-aqua disc, violet mark */
 .st-frame .is-paper .pp-orb { background: var(--st-well); box-shadow: var(--st-well-halo); }
@@ -40,12 +64,12 @@
 .st-frame .hs { padding-top: 144px; padding-bottom: 96px; }
 .st-frame { isolation: isolate; }
 .st-frame .hs, .st-frame .sv:not(.pr) { background: none; }
-.st-specks { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: #fff; }
+.st-specks { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--st-page); }
 .st-specks canvas { display: block; width: 100%; height: 100%; }
 
 /* badge above a heading (.section-header-badge): white pill, 28 tall, 16px icon, ring instead of a border */
-.st-frame .hs-chip { gap: 6px; min-height: 28px; box-sizing: border-box; padding: 4px 12px 4px 10px; border: 0; border-radius: 99px; background: #fff;
-  box-shadow: var(--wz-ring), 0 10px 18px -12px rgba(92, 60, 200, .45); }
+.st-frame .hs-chip { gap: 6px; min-height: 28px; box-sizing: border-box; padding: 4px 12px 4px 10px; border: 0; border-radius: 99px; background: var(--st-fill);
+  box-shadow: var(--wz-ring), 0 10px 18px -12px var(--st-shade-strong); }
 .st-frame .hs-chip::before, .st-frame .hs-chip::after { display: none; }
 .st-frame .hs-chip:hover { translate: none; }
 .st-frame .hs-chip-text { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--wz-ink); }
@@ -53,7 +77,7 @@
 
 /* buttons: 40 tall, radius 10, 10/14 padding, 14/20 weight 500; white ones get the ring */
 .st-frame .pp-cta, .st-frame .pr-go { height: 40px; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; }
-.st-frame .pp-cta:not(.is-primary) { border: 0; background: var(--st-fill); color: var(--wz-ink); box-shadow: var(--wz-ring), 0 10px 18px -12px rgba(92, 60, 200, .45); }
+.st-frame .pp-cta:not(.is-primary) { border: 0; background: var(--st-raised); color: var(--wz-ink); box-shadow: var(--wz-ring), 0 10px 18px -12px var(--st-shade-strong); }
 
 @media (max-width: 767px) {
   .st-frame .hs { padding-top: 112px; padding-bottom: 64px; } .st-frame .sv { padding-top: 72px; padding-bottom: 72px; gap: 40px; }
@@ -62,18 +86,18 @@
 }
 
 /* the work section's own floor colour behind its frame, so if its canvas ever comes up shorter than the frame (after a window resize) the gap is the same grey, not a white band */
-.st-frame .st-work { background: #f5f5f7; }
+.st-frame .st-work { background: light-dark(#f5f5f7, var(--st-panel)); }
 
 /* ---------- Version: each section in its own container (old Wiza's 56 px panels), with much quieter washes.
    The washes are part transparent, so the specks behind still show faintly. Switched by the temporary toggle (data-wrap on <html>). ---------- */
-.st-wrap-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; padding: 8px 12px; border: 0; border-radius: 10px; cursor: pointer; font: 500 12px/16px Inter, sans-serif; color: #161615; background: rgba(255, 255, 255, .85); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(22, 22, 21, .08), 0 8px 20px -12px rgba(92, 60, 200, .45); }
-.st-wrap-toggle:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 2px; }
+.st-wrap-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; padding: 8px 12px; border: 0; border-radius: 10px; cursor: pointer; font: 500 12px/16px Inter, sans-serif; color: var(--wz-ink); background: var(--st-glass); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .08), var(--st-stroke)), 0 8px 20px -12px var(--st-shade-strong); }
+.st-wrap-toggle:focus-visible { outline: 2px solid var(--wz-primary); outline-offset: 2px; }
 :root[data-wrap] .st-frame { --gut: 16px; border-inline-color: #0000; }
 :root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv { box-sizing: border-box; width: calc(100cqw - var(--gut) * 2); margin-left: calc(50% - 50cqw + var(--gut)); margin-top: var(--gut); border-radius: 56px; }
-:root[data-wrap] .st-frame .hs { background: linear-gradient(180deg, rgba(239, 239, 254, .75), rgba(236, 231, 254, .5) 45%, rgba(252, 234, 243, .45) 82%, rgba(254, 248, 246, .6)); }
-:root[data-wrap] .st-frame .sv.sf { background: linear-gradient(180deg, rgba(236, 242, 255, .65), rgba(244, 242, 255, .45)); }
-:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab) { background: linear-gradient(180deg, rgba(255, 244, 239, .7), rgba(251, 242, 252, .45)); }
-:root[data-wrap] .st-frame .sv.ab { background: linear-gradient(180deg, rgba(235, 247, 250, .65), rgba(243, 242, 255, .45)); margin-bottom: var(--gut); }
+:root[data-wrap] .st-frame .hs { background: linear-gradient(180deg, light-dark(rgba(239, 239, 254, .75), var(--st-fill-soft)), light-dark(rgba(236, 231, 254, .5), var(--st-fill-soft)) 45%, light-dark(rgba(252, 234, 243, .45), var(--st-fill-soft)) 82%, light-dark(rgba(254, 248, 246, .6), var(--st-fill-soft))); }
+:root[data-wrap] .st-frame .sv.sf { background: linear-gradient(180deg, light-dark(rgba(236, 242, 255, .65), var(--st-fill-soft)), light-dark(rgba(244, 242, 255, .45), var(--st-fill-soft))); }
+:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab) { background: linear-gradient(180deg, light-dark(rgba(255, 244, 239, .7), var(--st-fill-soft)), light-dark(rgba(251, 242, 252, .45), var(--st-fill-soft))); }
+:root[data-wrap] .st-frame .sv.ab { background: linear-gradient(180deg, light-dark(rgba(235, 247, 250, .65), var(--st-fill-soft)), light-dark(rgba(243, 242, 255, .45), var(--st-fill-soft))); margin-bottom: var(--gut); }
 @media (max-width: 767px) { :root[data-wrap] .st-frame { --gut: 8px; } :root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv { border-radius: 28px; } }
 
 /* less air between a section's intro text and its main block (was 56; the hero's stack card sat 58 under the button) */
@@ -86,13 +110,13 @@
 @keyframes st-d1 { to { --d1: 170px; } } @keyframes st-d2 { to { --d2: -150px; } } @keyframes st-d3 { to { --d3: 130px; } }
 
 /* ---------- Inner containers (boards, windows, terminal, cards): rounder corners, hairline strokes at 4 to 6% and long soft shadows instead of hard edges ---------- */
-.st-frame .sf-board { border-radius: 32px; box-shadow: inset 0 0 0 1px rgba(22, 22, 21, .04); }
-.st-frame .sf-win { border-radius: 22px; box-shadow: 0 0 0 1px rgba(40, 20, 70, .05), 0 28px 56px -32px rgba(60, 40, 140, .28); }
-.st-frame .sf-status { box-shadow: 0 0 0 1px rgba(22, 22, 21, .05), 0 10px 20px -14px rgba(60, 40, 140, .3); }
+.st-frame .sf-board { border-radius: 32px; box-shadow: inset 0 0 0 1px light-dark(rgba(22, 22, 21, .04), var(--st-stroke)); }
+.st-frame .sf-win { border-radius: 22px; box-shadow: 0 0 0 1px light-dark(rgba(40, 20, 70, .05), var(--st-stroke)), 0 28px 56px -32px light-dark(rgba(60, 40, 140, .28), var(--st-shade)); }
+.st-frame .sf-status { box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .05), var(--st-stroke)), 0 10px 20px -14px light-dark(rgba(60, 40, 140, .3), var(--st-shade)); }
 .st-frame .sv .sv-term { border-radius: 24px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 32px 56px -34px rgba(40, 30, 110, .4); }
-.st-frame .sv .sv-card { border-radius: 24px; box-shadow: 0 0 0 1px rgba(22, 22, 21, .04), 0 28px 48px -30px rgba(60, 40, 140, .3); }
+.st-frame .sv .sv-card { border-radius: 24px; box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .04), var(--st-stroke)), 0 28px 48px -30px light-dark(rgba(60, 40, 140, .3), var(--st-shade)); }
 .st-frame .sv .sv-skills { border-radius: 16px; }
-.st-frame .sv[data-tabs] .sv-tab:not([aria-selected='true']) { box-shadow: 0 0 0 1px rgba(22, 22, 21, .05), 0 8px 14px -10px rgba(60, 40, 140, .22); }
+.st-frame .sv[data-tabs] .sv-tab:not([aria-selected='true']) { box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .05), var(--st-stroke)), 0 8px 14px -10px light-dark(rgba(60, 40, 140, .22), var(--st-shade)); }
 .st-frame .pp-card { border-radius: 24px; } .st-frame .pp-card .pp-panel { border-radius: 16px; }
 
 @media (max-width: 767px) {
@@ -100,7 +124,7 @@
   /* tab rows scroll edge to edge of the section and fade out at both sides, so a half-visible chip dissolves instead of being sliced; room below for the shadows */
   .st-frame .sf-tabs, .st-frame .sv[data-tabs] .sv-tabs { width: calc(100% + 32px); max-width: none; margin: 0 -16px -10px; padding: 6px 20px 20px; box-sizing: border-box; border-radius: 0; background: none; box-shadow: none; scroll-padding-inline: 20px;
     -webkit-mask: linear-gradient(90deg, #0000, #000 20px, #000 calc(100% - 20px), #0000); mask: linear-gradient(90deg, #0000, #000 20px, #000 calc(100% - 20px), #0000); }
-  .st-frame .sf-tab:not([aria-selected='true']) { background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(22, 22, 21, .05); }
+  .st-frame .sf-tab:not([aria-selected='true']) { background: light-dark(rgba(255, 255, 255, .6), var(--st-fill-soft)); box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .05), var(--st-stroke)); }
   /* one type scale inside the containers too: 16/24 for titles, 14/20 for text and labels, 12/16 for small print (nothing smaller) */
   .st-frame .sf-proj b, .st-frame .sf-bar b, .st-frame .sf-bar i, .st-frame .sv .sv-ai { font-size: 16px; line-height: 24px; }
   .st-frame .sf-what, .st-frame .sv .sv-conn span { font-size: 14px; line-height: 20px; }
@@ -160,18 +184,18 @@
 /* ---------- 24 Dec: section colours and the corner-dot pattern from the old wiza.co (its section gradients, read from the archived page),
    washed with 10% white (the user asked for the colours to show clearly). Only the sections with no scene of their own: Recent Work, Pricing and About keep theirs. ---------- */
 :root[data-wrap] .st-frame :is(.hs, .sv:not(.pr, .ab)) { --wd: rgba(60, 40, 130, .2); --ww: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .1)); }
-:root[data-wrap] .st-frame .hs.hs.hs.hs.hs { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(#f1f4f8, #fcf3ed); }
-:root[data-wrap] .st-frame .sv.sf.sf.sf.sf.sf { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(162deg, #e7f5fd, #e8e2fe, #fce2f0, #fcebe0); }
-:root[data-wrap] .st-frame .sv.sv.sv.sv:not(.sf):not(.pr):not(.ab):not(.tm):not(.ct):not(.st-workwrap) { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(#ebf2fc, #eefbf9 59%); }
-:root[data-wrap] .st-frame .sv.tm.tm.tm.tm.tm { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(165deg, #e8e2fe, #fce2f0 56%, #fcebe0); }
-:root[data-wrap] .st-frame .sv.ct.ct.ct.ct.ct { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(134deg, #e7f5fd, #e8e2fe 36%, #fce2f0); }
+:root[data-wrap] .st-frame .hs.hs.hs.hs.hs { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(light-dark(#f1f4f8, var(--st-fill)), light-dark(#fcf3ed, var(--st-fill))); }
+:root[data-wrap] .st-frame .sv.sf.sf.sf.sf.sf { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(162deg, light-dark(#e7f5fd, #192a33), var(--st-accent-soft), light-dark(#fce2f0, #331927), light-dark(#fcebe0, #332319)); }
+:root[data-wrap] .st-frame .sv.sv.sv.sv:not(.sf):not(.pr):not(.ab):not(.tm):not(.ct):not(.st-workwrap) { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(light-dark(#ebf2fc, var(--st-fill)), light-dark(#eefbf9, var(--st-fill)) 59%); }
+:root[data-wrap] .st-frame .sv.tm.tm.tm.tm.tm { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(165deg, var(--st-accent-soft), light-dark(#fce2f0, #331927) 56%, light-dark(#fcebe0, #332319)); }
+:root[data-wrap] .st-frame .sv.ct.ct.ct.ct.ct { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(134deg, light-dark(#e7f5fd, #192a33), var(--st-accent-soft) 36%, light-dark(#fce2f0, #331927)); }
 
 /* ---------- 24 Dec: the old wiza.co's container effects (values read from the archived page; slower here so they stay calm).
    Beams: three wide slanted bands of white light that fade in and out in turn, hero and Contact.
    Squares: a faint grid of small squares fading out from the top, Services and How I Work. shortcut: Wiza drew its squares on a canvas whose script the archive
    does not run, so this grid is my reading of its name, not a copy; replace it if the user finds a screenshot.
    The user kept only the Contact beams; the hero beams and the card shimmer were removed. ---------- */
-.st-beam { position: absolute; top: -30%; height: 160%; rotate: -15deg; opacity: 0; background: radial-gradient(116.3% 50% at 0% 50%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0)); animation: st-beam 7s linear infinite; }
+.st-beam { position: absolute; top: -30%; height: 160%; rotate: -15deg; opacity: 0; background: radial-gradient(116.3% 50% at 0% 50%, light-dark(rgba(255, 255, 255, .75), rgba(164, 139, 255, .09)), rgba(255, 255, 255, 0)); animation: st-beam 7s linear infinite; }
 .st-beam:nth-child(1) { left: 4%; width: 34%; } .st-beam:nth-child(2) { left: 30%; width: 48%; animation-delay: -2.3s; } .st-beam:nth-child(3) { left: 58%; width: 56%; animation-delay: -4.6s; }
 @keyframes st-beam { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .st-beam { animation: none; } }

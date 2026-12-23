@@ -10,7 +10,7 @@ const TARGETS: Fx[] = [
 ]
 const VS = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'
 const FS = `precision highp float;
-uniform vec2 uR; uniform float uT, uS, uK, uY, uU, uAmp, uIn;
+uniform vec2 uR; uniform float uT, uS, uK, uY, uU, uAmp, uIn, uD;
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 float qn(float x) { float i = floor(x), f = fract(x); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(hash(i), hash(i + 1.), f); }
 float f1(float x) { return qn(x) * .5 + qn(x * 2.1 + 3.) * .3 + qn(x * 4.3 + 7.) * .2; }
@@ -38,7 +38,7 @@ void main() {
   }
   if (uK > 1.5 && uK < 2.5) a *= exp(min(e, 0.) / (140. * sc));            // fades out under the terminal
   a = a * uAmp * smoothstep(0., .5, uIn) + (h2(gl_FragCoord.xy) - .5) / 128.;                        // dither: no banding in the soft falloff
-  a = clamp(a, 0., 1.);
+  a = clamp(a, 0., 1.) * mix(1., .32, uD);                                  // dark theme: the same haze as a dim glow
   gl_FragColor = vec4(c * a, a);
 }`
 
@@ -55,7 +55,7 @@ vec3 dawnV(vec2 uv, vec2 p, vec3 bg, vec3 c1, vec3 c2, float cy, float ring, flo
 vec3 mistV(vec2 uv, vec2 p, vec3 bg, vec3 c1, vec3 c2, float nl, float sp, float amp, float alt){ vec3 col = bg; for (int i = 0; i < 6; i++) { float fi = nl - 1. - float(i); if (fi < 0.) break; float dir = mix(1., mod(fi, 2.) * 2. - 1., alt);
   float y = uv.y - (.12 + fi * .7 / nl) * k - sin(t * (.18 + fi * .05) + fi * 1.7) * .025 - (fbm(vec2(p.x * (1. + fi * .4) + dir * t * sp * (fi + 1.), fi * 3. + t * .04)) - .5) * amp;
   col = mix(col, mix(mix(c1, c2, fi / nl), vec3(1.), .55 + .08 * fi), smoothstep(.03, -.03, y) * .62); } return col; }
-uniform float m;
+uniform float m, d; // d: 1 in the dark theme
 void main(){ vec2 uv = gl_FragCoord.xy / r; vec2 p = (uv - .5) * vec2(r.x / r.y, 1.); vec3 bg = mix(vec3(.985, .98, 1.), vec3(.94, .95, 1.), uv.y); vec3 col = bg;
   if (m < .5) col = dawnV(uv, p, bg, P, V, -.75, .2, 0.);
   else if (m < 1.5) col = dawnV(uv, p, bg, P, V, -.45, .2, 0.);
@@ -63,6 +63,8 @@ void main(){ vec2 uv = gl_FragCoord.xy / r; vec2 p = (uv - .5) * vec2(r.x / r.y,
   else if (m < 3.5) col = mistV(uv, p, bg, P, V, 4., .09, .3, 0.);
   else if (m < 4.5) col = mistV(uv, p, bg, B, V, 4., .045, .55, 0.);
   else col = mistV(uv, p, bg, B, V, 4., .09, .3, 1.);
+  if (d > .5) { vec3 nb = mix(vec3(.066, .06, .1), vec3(.05, .046, .075), uv.y); float amt = clamp(length(bg - col) * 2.2, 0., 1.); // dark: the same shapes as deep colour on a violet-black floor
+    vec3 deep = mix(vec3(dot(col, vec3(.333))), col, 2.4) * vec3(.3, .27, .46); col = mix(nb, deep, amt * .85); }
   col += (h(gl_FragCoord.xy + fract(t)) - .5) * .012; gl_FragColor = vec4(col, 1.); }`
 
 export function SectionFx() {
@@ -75,6 +77,11 @@ export function SectionFx() {
     })
     return () => made.forEach(el => el.remove())
   }, [])
+  useEffect(() => { // the embedded work section has its own light and dark looks, picked by its URL hash (it listens for hashchange, so no reload)
+    const root = document.documentElement, sync = () => { const f = document.querySelector<HTMLIFrameElement>('.st-frame iframe.st-work'); if (f) f.src = f.src.replace(/#silk-\w+$/, `#silk-${root.dataset.theme === 'dark' ? 'dark' : 'light'}`) }
+    sync(); const mo = new MutationObserver(sync); mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => mo.disconnect()
+  }, [])
   useEffect(() => { // the picked gradient backgrounds. One WebGL context draws every visible section in turn and copies it to that section's 2D canvas: phones allow only a few contexts.
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const glc = document.createElement('canvas'), gl = glc.getContext('webgl', { alpha: false, antialias: false }); if (!gl) return
@@ -82,7 +89,7 @@ export function SectionFx() {
     const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, BG_FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr)
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-    const U = (n: string) => gl.getUniformLocation(pr, n), uR = U('r'), uT = U('t'), uK = U('k'), uM = U('m')
+    const U = (n: string) => gl.getUniformLocation(pr, n), uR = U('r'), uT = U('t'), uK = U('k'), uM = U('m'), uD = U('d')
     const items = BG.flatMap(([q, m]) => {
       const host = document.querySelector(`.st-frame ${q}`), cv = document.createElement('canvas'), ctx = cv.getContext('2d'); if (!host || !ctx) return []
       cv.className = 'st-bg'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv); return [{ cv, ctx, m, on: false, t0: 0 }]
@@ -97,7 +104,7 @@ export function SectionFx() {
         if (it.cv.width !== w || it.cv.height !== h) { it.cv.width = w; it.cv.height = h }
         if (glc.width < w || glc.height < h) { glc.width = Math.max(glc.width, w); glc.height = Math.max(glc.height, h) }
         const k = still ? 1 : Math.min(1, (now - it.t0) / 1800)
-        gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, still ? 20 : now / 1000 * 2.5); gl.uniform1f(uK, k * k * (3 - 2 * k)); gl.uniform1f(uM, it.m)
+        gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, still ? 20 : now / 1000 * 2.5); gl.uniform1f(uK, k * k * (3 - 2 * k)); gl.uniform1f(uM, it.m); gl.uniform1f(uD, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
         gl.drawArrays(gl.TRIANGLES, 0, 3); it.ctx.drawImage(glc, 0, glc.height - h, w, h, 0, 0, w, h)
         it.cv.dataset.f = String(+(it.cv.dataset.f || 0) + 1)
       }
@@ -105,7 +112,8 @@ export function SectionFx() {
     }
     const io = new IntersectionObserver(es => { es.forEach(e => { const it = items.find(i => i.cv === e.target); if (it) { it.on = e.isIntersecting; if (it.on && !it.t0) it.t0 = performance.now() } }); if (!raf) raf = requestAnimationFrame(frame) })
     items.forEach(it => io.observe(it.cv))
-    return () => { io.disconnect(); cancelAnimationFrame(raf); items.forEach(it => it.cv.remove()) }
+    const mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(frame) }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }) // theme switch: redraw even when the loop is resting
+    return () => { mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); items.forEach(it => it.cv.remove()) }
   }, [])
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -114,7 +122,7 @@ export function SectionFx() {
     const items: Item[] = []
     const draw = (it: Item, now: number) => {
       const { gl, u } = it
-      gl.uniform2f(u.uR, it.w, it.h); gl.uniform1f(u.uT, still ? 20 : now / 1000); gl.uniform1f(u.uY, it.y); const k = still ? 1 : it.t0 ? Math.min(1, (now - it.t0) / 2400) : 0; gl.uniform1f(u.uIn, 1 - (1 - k) ** 3); gl.uniform1f(u.uU, it.w < 700 ? 1 : 1.5)
+      gl.uniform2f(u.uR, it.w, it.h); gl.uniform1f(u.uT, still ? 20 : now / 1000); gl.uniform1f(u.uY, it.y); gl.uniform1f(u.uD, document.documentElement.dataset.theme === 'dark' ? 1 : 0); const k = still ? 1 : it.t0 ? Math.min(1, (now - it.t0) / 2400) : 0; gl.uniform1f(u.uIn, 1 - (1 - k) ** 3); gl.uniform1f(u.uU, it.w < 700 ? 1 : 1.5)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
     const io = new IntersectionObserver(es => es.forEach(e => { const it = items.find(i => i.cv === e.target); if (it) { it.on = e.isIntersecting; if (!it.t0 && e.intersectionRect.height > 160) it.t0 = performance.now() } }), { threshold: [0, .1, .2, .3, .5] }) // the intro starts once a good strip of the section is on screen
@@ -132,14 +140,15 @@ export function SectionFx() {
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) continue
       gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
       const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-      const u: Item['u'] = {}; for (const n of ['uR', 'uT', 'uS', 'uK', 'uY', 'uU', 'uAmp', 'uIn']) u[n] = gl.getUniformLocation(pr, n)
+      const u: Item['u'] = {}; for (const n of ['uR', 'uT', 'uS', 'uK', 'uY', 'uU', 'uAmp', 'uIn', 'uD']) u[n] = gl.getUniformLocation(pr, n)
       gl.uniform1f(u.uS, S); gl.uniform1f(u.uK, fx.k); gl.uniform1f(u.uAmp, fx.amp)
       host.prepend(cv); items.push({ fx, host, cv, gl, u, on: false, w: 1, h: 1, y: 0, t0: 0 }); io.observe(cv); ro.observe(cv)
     }
     let raf = 0, last = 0
     const tick = (now: number) => { raf = requestAnimationFrame(tick); if (now - last < 48) return; last = now; for (const it of items) if (it.on) draw(it, now) } // about 20 fps: the drift is slow
     if (!still) raf = requestAnimationFrame(tick)
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); items.forEach(i => i.cv.remove()) }
+    const mo = new MutationObserver(() => items.forEach(it => draw(it, performance.now()))); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => { mo.disconnect(); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); items.forEach(i => i.cv.remove()) }
   }, [])
   return null
 }

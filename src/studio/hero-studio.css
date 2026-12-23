@@ -6,7 +6,7 @@
 .hs {
   width: 100cqw; margin-left: calc(50% - 50cqw); box-sizing: border-box;
   position: relative; display: flex; flex-direction: column; align-items: center;
-  padding: 162px 0 74px; background: #fff; color: #000;
+  padding: 162px 0 74px; background: var(--st-page); color: light-dark(#000, var(--wz-ink));
   font-family: 'Inter Figma', Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
 }
 .hs-text { width: 623px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
@@ -17,22 +17,22 @@
   position: relative; isolation: isolate; border: 1px solid transparent; border-radius: 18px;
   /* A white enamel pin: pearl rim (a 2.5px band: the 1px border + 1.5px of padding), recessed white face with a faint
      keyline, Figma's #272727 text. The rim's light slides across on hover and when the stars come home. */
-  background: linear-gradient(115deg, #fff 0%, #ecebf0 14%, #d9d8df 30%, #fff 44%, #e6e5ec 56%, #d3d2da 70%, #f3f2f6 84%, #fff 100%) border-box;
+  background: linear-gradient(115deg, var(--st-raised) 0%, light-dark(#ecebf0, var(--st-panel)) 14%, light-dark(#d9d8df, var(--st-panel)) 30%, var(--st-raised) 44%, light-dark(#e6e5ec, var(--st-panel)) 56%, light-dark(#d3d2da, var(--st-panel)) 70%, light-dark(#f3f2f6, var(--st-fill)) 84%, var(--st-raised) 100%) border-box;
   background-size: 260% 100%; background-position: 0% 0;
-  box-shadow: inset 0 .75px 0 #fff, inset 0 -.75px 0 rgba(0, 0, 0, .06), 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 0 #e2e1e7,
-    0 2px 6px -2px rgba(0, 0, 0, .08), 0 6px 14px -8px rgba(0, 0, 0, .08);
+  box-shadow: inset 0 .75px 0 var(--st-hi), inset 0 -.75px 0 light-dark(rgba(0, 0, 0, .06), var(--st-stroke)), 0 0 0 .5px light-dark(rgba(0, 0, 0, .08), var(--st-stroke)), 0 1px 0 light-dark(#e2e1e7, var(--st-lip)),
+    0 2px 6px -2px light-dark(rgba(0, 0, 0, .08), var(--st-shade-soft)), 0 6px 14px -8px light-dark(rgba(0, 0, 0, .08), var(--st-shade-soft));
   transition: translate .45s cubic-bezier(.6, .6, 0, 1);
   cursor: default; user-select: none;
-  font-size: 12px; line-height: 15px; font-weight: 400; letter-spacing: -.02em; color: #272727;
+  font-size: 12px; line-height: 15px; font-weight: 400; letter-spacing: -.02em; color: light-dark(#272727, var(--wz-ink));
 }
 /* Enamel face, set into the metal: shadow under the rim's top lip, thin dark keyline, Reflect's lilac glow kept. */
 .hs-chip::before { content: ''; position: absolute; z-index: -1; inset: 1.5px; border-radius: 15.5px;
-  background: linear-gradient(#fff, #fcfcfd 60%, #f7f6fa);
-  box-shadow: inset 0 0 0 .75px rgba(0, 0, 0, .07), inset 0 1px 1.5px rgba(0, 0, 0, .08), inset 0 -7px 11px rgba(164, 143, 255, .12); }
+  background: linear-gradient(var(--st-raised), light-dark(#fcfcfd, var(--st-raised)) 60%, light-dark(#f7f6fa, var(--st-fill)));
+  box-shadow: inset 0 0 0 .75px light-dark(rgba(0, 0, 0, .07), var(--st-stroke)), inset 0 1px 1.5px light-dark(rgba(0, 0, 0, .08), var(--st-shade-soft)), inset 0 -7px 11px rgba(164, 143, 255, .12); }
 /* Glaze: a soft gloss over the top half of the enamel. */
 .hs-chip::after { content: ''; position: absolute; z-index: -1; inset: 2.5px 8px auto; height: 42%; border-radius: 14px 14px 8px 8px;
-  background: linear-gradient(rgba(255, 255, 255, .9), rgba(255, 255, 255, 0)); pointer-events: none; }
-.hs-chip-text { color: #272727; }
+  background: linear-gradient(light-dark(rgba(255, 255, 255, .9), var(--st-hi)), rgba(255, 255, 255, 0)); pointer-events: none; }
+.hs-chip-text { color: light-dark(#272727, var(--wz-ink)); }
 .hs-chip:hover, .hs-chip.is-sparkle { animation: hs-sheen 1.4s cubic-bezier(.6, .6, 0, 1); }
 @keyframes hs-sheen { from { background-position: 0% 0; } to { background-position: 100% 0; } }
 .hs-chip:hover { translate: 0 -1px; }
@@ -58,8 +58,8 @@
 .hs-h1 { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .25em; font-size: 48px; font-weight: 500; letter-spacing: -.04em; }
 .hs-row { display: flex; align-items: center; justify-content: center; gap: .1667em; line-height: 1.2083; white-space: nowrap; }
 .hs-one { font-size: .9167em; line-height: 1.2045; }
-.hs-slot { flex: none; width: 2.0208em; height: 1.1042em; border-radius: .1667em; background: #f1f1f1; }
-.hs-body { margin: 0; font-size: 16px; line-height: 26px; letter-spacing: -.02em; color: #424242; text-align: center; }
+.hs-slot { flex: none; width: 2.0208em; height: 1.1042em; border-radius: .1667em; background: light-dark(#f1f1f1, var(--st-panel)); }
+.hs-body { margin: 0; font-size: 16px; line-height: 26px; letter-spacing: -.02em; color: light-dark(#424242, var(--st-text-2)); text-align: center; }
 
 /* CTA: Framer University's Wiza button, 1:1 (44px, r12, #111, 2px white-gradient ring, floating dots, bottom glow on hover). */
 .hs-wiza {
@@ -98,7 +98,7 @@
 .hs-div { position: absolute; left: calc(var(--u) * 214); top: calc(var(--u) * 33); width: calc(var(--u) * 1.5); height: calc(var(--u) * 26); background: #2e2e2e; }
 .hs-dur { position: absolute; left: calc(var(--u) * 232); top: calc(var(--u) * 46); translate: 0 -50%; display: flex; align-items: center; gap: calc(var(--u) * 6); font-size: calc(var(--u) * 14); line-height: 1; color: #8a8a8a; white-space: nowrap; }
 .hs-dur b { display: grid; place-items: center; min-width: calc(var(--u) * 36); height: calc(var(--u) * 34); border-radius: calc(var(--u) * 17); background: #212121; color: #fff; font-weight: 400; }
-.hs-hint { position: absolute; right: calc(var(--u) * 28); top: calc(var(--u) * 46); translate: 0 -50%; font-size: calc(var(--u) * 14); line-height: 1; color: #8a8a8a; white-space: nowrap; transition: opacity .3s; }
+.hs-hint { position: absolute; right: calc(var(--u) * 28); top: calc(var(--u) * 46); translate: 0 -50%; font-size: calc(var(--u) * 14); line-height: 1; color: light-dark(#8a8a8a, var(--st-faint)); white-space: nowrap; transition: opacity .3s; }
 .hs.is-landed .hs-hint { opacity: 0; }
 .hs-ruler { position: absolute; left: 0; right: 0; top: calc(var(--u) * 81); height: calc(var(--u) * 29); }
 .hs-sec { position: absolute; top: 50%; translate: -50% -50%; z-index: 1; font-size: calc(var(--u) * 11); line-height: 1; font-weight: 500; color: #fff; }
@@ -133,9 +133,9 @@
 /* 5 · Drag. */
 
 /* Version switcher (for picking; goes once a version is chosen). */
-.hs-pick { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 50; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, .85); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 24px rgba(0, 0, 0, .12), inset 0 0 0 1px rgba(0, 0, 0, .06); }
-.hs-pick button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: 500 13px/1 'Inter Figma', Inter, sans-serif; color: #3c3c3c; cursor: pointer; white-space: nowrap; }
-.hs-pick button[aria-checked='true'] { background: #111; color: #fff; }
+.hs-pick { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 50; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--st-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 24px light-dark(rgba(0, 0, 0, .12), var(--st-shade-soft)), inset 0 0 0 1px light-dark(rgba(0, 0, 0, .06), var(--st-stroke)); }
+.hs-pick button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: 500 13px/1 'Inter Figma', Inter, sans-serif; color: light-dark(#3c3c3c, var(--st-text-2)); cursor: pointer; white-space: nowrap; }
+.hs-pick button[aria-checked='true'] { background: #111; color: var(--st-on-accent); }
 
 /* Flying tiles (positioned by HeroStudio.tsx). */
 .hs-tiles { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; z-index: 2; }
@@ -156,9 +156,9 @@
 /* Glint's line, above tile 5 once the tiles land. */
 .hs-say {
   position: absolute; z-index: 3; margin: 0; padding: 8px 12px; border-radius: 14px; white-space: nowrap;
-  background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  box-shadow: 0 6px 20px rgba(28, 20, 60, .1), inset 0 0 0 1px rgba(255, 255, 255, .7);
-  font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: -.01em; color: #272727;
+  background: light-dark(rgba(255, 255, 255, .82), var(--st-glass)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px light-dark(rgba(28, 20, 60, .1), var(--st-shade-soft)), inset 0 0 0 1px light-dark(rgba(255, 255, 255, .7), var(--st-hi));
+  font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: -.01em; color: light-dark(#272727, var(--wz-ink));
   translate: -90% calc(-100% - 5px); opacity: 0; scale: .9; transform-origin: 90% 100%;
   transition: opacity .25s ease, scale .35s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none;
 }
@@ -200,6 +200,6 @@
 }
 
 /* The section badge is quiet: no metal rim, keyline or gloss, so the heading under it leads. */
-.hs-chip { background: #f5f5f7; box-shadow: none; } .hs-chip::before { background: #f5f5f7; box-shadow: none; } .hs-chip::after { display: none; }
+.hs-chip { background: light-dark(#f5f5f7, var(--st-panel)); box-shadow: none; } .hs-chip::before { background: light-dark(#f5f5f7, var(--st-panel)); box-shadow: none; } .hs-chip::after { display: none; }
 /* Only Inter 400 and 500 are shipped. Heavier weights would be faked by the browser (smeared strokes), so they are never synthesised. */
 .hs, .sv { font-synthesis: none; text-rendering: optimizeLegibility; }

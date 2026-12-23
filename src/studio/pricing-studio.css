@@ -1,42 +1,42 @@
 /* Pricing, from the Figma frame "Pricing Version 2": card and panel sizes, spacing and type sizes are the file's.
    .pp-* = the cards. .pr-tuck/.pr-pass = the pass in the card. .pr-dlg/.pr-big = the opened pass. .pr-sky = the WebGL clouds. */
 .pr { position: relative; isolation: isolate; overflow: hidden; }
-.pr-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; background: linear-gradient(180deg, #f5f5f7 0%, #d6e8ff 40%, #fff2f7 80%, #fff 96%); }
+.pr-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; background: linear-gradient(180deg, light-dark(#f5f5f7, var(--st-fill)) 0%, light-dark(#d6e8ff, #192533) 40%, light-dark(#fff2f7, var(--st-fill)) 80%, var(--st-raised) 96%); }
 
 .pp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 423px)); gap: 8px; justify-content: center; width: 100%; }
 /* frosted glass over the sky; the subscription card is warmer and lit from within */
-.pp-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 14px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: rgba(255, 255, 255, .72);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30, 40, 90, .05), 0 24px 44px -28px rgba(40, 50, 110, .35); }
+.pp-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 14px; border: 1px solid light-dark(rgba(255, 255, 255, .9), var(--st-hi)); border-radius: 14px; background: light-dark(rgba(255, 255, 255, .72), var(--st-glass));
+  -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 1px 0 var(--st-hi), 0 1px 2px light-dark(rgba(30, 40, 90, .05), var(--st-shade-soft)), 0 24px 44px -28px light-dark(rgba(40, 50, 110, .35), var(--st-shade)); }
 .pp-card.is-gold { background: linear-gradient(160deg, rgba(255, 254, 248, .86), rgba(255, 245, 216, .8)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(200, 150, 40, .22), 0 1px 2px rgba(120, 80, 0, .08), 0 30px 54px -28px rgba(190, 140, 30, .6); }
 .pp-panel { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; padding: 14px 14px 24px; border-radius: 12px; overflow: hidden;
-  background: radial-gradient(120% 90% at 100% 100%, #e6ebf5, transparent 60%), linear-gradient(160deg, #fafafc, #eef0f5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 1px 3px rgba(30, 40, 90, .06); }
+  background: radial-gradient(120% 90% at 100% 100%, light-dark(#e6ebf5, var(--st-panel)), transparent 60%), linear-gradient(160deg, light-dark(#fafafc, var(--st-raised)), light-dark(#eef0f5, var(--st-fill))); box-shadow: inset 0 0 0 1px light-dark(rgba(255, 255, 255, .8), var(--st-hi)), inset 0 1px 3px light-dark(rgba(30, 40, 90, .06), var(--st-shade-soft)); }
 .is-gold .pp-panel { background: radial-gradient(110% 90% at 100% 100%, #f1d588, transparent 62%), radial-gradient(80% 70% at 0 0, #fff, transparent 70%), linear-gradient(160deg, #fffaf0, #fbefcf 55%, #f6e3b0); }
 /* a faint pattern in each panel, strongest towards the pass and fading out under the text: a design-canvas dot grid for the one-off, rings that repeat for the monthly plan */
-.pp-panel::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(60, 70, 120, .26) 1px, #0000 1.5px) 0 0 / 14px 14px; -webkit-mask: linear-gradient(115deg, #0000 25%, #000 95%); mask: linear-gradient(115deg, #0000 25%, #000 95%); }
+.pp-panel::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, light-dark(rgba(60, 70, 120, .26), var(--st-shade)) 1px, #0000 1.5px) 0 0 / 14px 14px; -webkit-mask: linear-gradient(115deg, #0000 25%, #000 95%); mask: linear-gradient(115deg, #0000 25%, #000 95%); }
 .is-gold .pp-panel::before { background: repeating-radial-gradient(circle at 100% 100%, #0000 0 13px, rgba(170, 120, 20, .26) 13px 14px); -webkit-mask: radial-gradient(circle at 100% 100%, #000, #0000 78%); mask: radial-gradient(circle at 100% 100%, #000, #0000 78%); }
 .pp-info { position: relative; display: flex; flex-direction: column; gap: 26px; min-width: 0; } .pp-id { display: flex; flex-direction: column; gap: 16px; }
-.pr .pp-name { margin: 0 0 8px; font-size: 16px; line-height: 19px; font-weight: 500; letter-spacing: -.02em; color: #0e0e12; }
-.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: #8b8b95; } .pr .is-gold .pp-sub { color: #9a7b34; }
-.pr .pp-price { display: flex; align-items: flex-end; gap: 4px; margin: 0; color: #0e0e12; }
+.pr .pp-name { margin: 0 0 8px; font-size: 16px; line-height: 19px; font-weight: 500; letter-spacing: -.02em; color: light-dark(#0e0e12, var(--wz-ink)); }
+.pr .pp-sub { margin: 0; font-size: 14px; line-height: 17px; letter-spacing: -.02em; color: var(--st-faint); } .pr .is-gold .pp-sub { color: #9a7b34; }
+.pr .pp-price { display: flex; align-items: flex-end; gap: 4px; margin: 0; color: light-dark(#0e0e12, var(--wz-ink)); }
 .pp-price span { align-self: flex-start; font-size: 16px; line-height: 19px; } .pp-price b { font-size: 32px; line-height: 23px; font-weight: 400; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.pp-price small { font-size: 12px; line-height: 9px; letter-spacing: -.02em; color: #a2a2ad; white-space: nowrap; }
+.pp-price small { font-size: 12px; line-height: 9px; letter-spacing: -.02em; color: light-dark(#a2a2ad, var(--st-faint)); white-space: nowrap; }
 /* the plan's mark: a dark tile with a ring for the one-off, a soft glowing orb for the subscription */
-.pp-orb { position: relative; width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(145deg, #7b7b7b, #3b3b3b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -2px 3px rgba(0, 0, 0, .3), 0 5px 10px -4px rgba(0, 0, 0, .4); }
-.pp-orb::after { content: ''; position: absolute; inset: 10.5px; border-radius: 50%; border: 3.5px solid #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.pp-orb { position: relative; width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(145deg, #7b7b7b, #3b3b3b); box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, .4), var(--st-hi)), inset 0 -2px 3px light-dark(rgba(0, 0, 0, .3), var(--st-shade)), 0 5px 10px -4px light-dark(rgba(0, 0, 0, .4), var(--st-shade-strong)); }
+.pp-orb::after { content: ''; position: absolute; inset: 10.5px; border-radius: 50%; border: 3.5px solid var(--st-hi); box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, .35), var(--st-shade)); }
 .is-gold .pp-orb { border-radius: 50%; background: none; box-shadow: none; }
 .is-gold .pp-orb::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: conic-gradient(from 20deg, #ffe9a8, #f2bd4a, #fff6d6, #dca63a, #ffe9a8); filter: blur(4px) saturate(1.3); animation: pp-spin 14s linear infinite; }
 .is-gold .pp-orb::after { inset: 10px; border: 0; background: radial-gradient(circle, #fff8dc 20%, rgba(255, 226, 140, .6) 55%, transparent 75%); box-shadow: none; filter: blur(1.5px); }
 @keyframes pp-spin { to { rotate: 360deg; } }
 /* badge, top right: a quiet metal chip (steel / gold). Kept soft so the plan name and price lead. */
-.pp-badge { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px 0 8px; border-radius: 11px; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .01em; color: #5a5e6c;
-  background: linear-gradient(180deg, #fff, #eceef3); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(120, 126, 145, .28), 0 2px 4px -2px rgba(40, 46, 70, .25); }
-.pp-badge i { width: 6px; height: 6px; border-radius: 50%; background: #a9adbb; }
+.pp-badge { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px 0 8px; border-radius: 11px; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .01em; color: light-dark(#5a5e6c, var(--st-text-2));
+  background: linear-gradient(180deg, var(--st-raised), light-dark(#eceef3, var(--st-fill))); box-shadow: inset 0 1px 0 var(--st-hi), 0 0 0 1px light-dark(rgba(120, 126, 145, .28), var(--st-stroke)), 0 2px 4px -2px light-dark(rgba(40, 46, 70, .25), var(--st-shade)); }
+.pp-badge i { width: 6px; height: 6px; border-radius: 50%; background: light-dark(#a9adbb, var(--st-line)); }
 .pp-badge svg { width: 11px; height: 11px; }
 .is-gold .pp-badge { color: #7a5a12; background: linear-gradient(180deg, #fffaea, #f6e2aa); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(190, 140, 30, .35), 0 2px 4px -2px rgba(140, 100, 10, .3); }
 /* buttons: secondary on the one-off, gold on the subscription so it matches the golden pass */
-.pp-cta, .pr-go { display: grid; place-items: center; height: 40px; border-radius: 10px; font-size: 14px; line-height: 17px; font-weight: 500; letter-spacing: -.02em; color: #16161a; text-decoration: none;
-  background: linear-gradient(#fff, #f1f2f6); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(22, 22, 40, .1), 0 2px 0 #d5d7e0, 0 10px 14px -10px rgba(30, 40, 90, .4); transition: translate .15s, box-shadow .15s, background-position .6s ease-out; }
-.pp-cta:hover, .pr-go:hover { translate: 0 -1px; } .pp-cta:active, .pr-go:active { translate: 0 2px; } .pp-cta:focus-visible { outline: 2px solid #7a60e6; outline-offset: 3px; }
+.pp-cta, .pr-go { display: grid; place-items: center; height: 40px; border-radius: 10px; font-size: 14px; line-height: 17px; font-weight: 500; letter-spacing: -.02em; color: light-dark(#16161a, var(--wz-ink)); text-decoration: none;
+  background: linear-gradient(var(--st-raised), light-dark(#f1f2f6, var(--st-fill))); box-shadow: inset 0 1px 0 var(--st-hi), 0 0 0 1px light-dark(rgba(22, 22, 40, .1), var(--st-stroke)), 0 2px 0 light-dark(#d5d7e0, var(--st-lip)), 0 10px 14px -10px light-dark(rgba(30, 40, 90, .4), var(--st-shade-strong)); transition: translate .15s, box-shadow .15s, background-position .6s ease-out; }
+.pp-cta:hover, .pr-go:hover { translate: 0 -1px; } .pp-cta:active, .pr-go:active { translate: 0 2px; } .pp-cta:focus-visible { outline: 2px solid light-dark(#7a60e6, var(--wz-primary)); outline-offset: 3px; }
 .pp-cta.is-primary, .is-gold ~ .pr-go { color: #33240a; text-shadow: 0 1px 0 rgba(255, 240, 190, .7);
   background: linear-gradient(105deg, #0000 30%, rgba(255, 255, 255, .75) 46%, #0000 60%) 0% 0 / 260% 100%, linear-gradient(100deg, #c2912f 0%, #f0cf78 20%, #fbe7a4 40%, #dcae4a 60%, #f3d684 80%, #b98728 100%);
   box-shadow: inset 0 1px 0 rgba(255, 250, 220, .9), inset 0 0 0 1px rgba(120, 80, 0, .22), 0 2px 0 #a47a22, 0 12px 18px -10px rgba(170, 120, 10, .75); }
@@ -52,10 +52,10 @@
 
 /* the pass in the card: at Figma's place and angle (160 x 220, turned 11.56deg), cut by the panel. It gives a small wiggle every 2.6 s. */
 .pr-tuck { position: absolute; left: calc(100% - 175.9px); top: 94px; width: 159.84px; height: 220.34px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(-11.56deg); transform-origin: 0 0; -webkit-tap-highlight-color: transparent; }
-.pr-tuck.is-paper { filter: drop-shadow(0 1px 1px rgba(40, 50, 110, .14)) drop-shadow(6px 12px 16px rgba(40, 50, 110, .22)); }
+.pr-tuck.is-paper { filter: drop-shadow(0 1px 1px light-dark(rgba(40, 50, 110, .14), var(--st-shade-soft))) drop-shadow(6px 12px 16px light-dark(rgba(40, 50, 110, .22), var(--st-shade))); }
 .pr-tuck.is-gold { filter: drop-shadow(0 0 1px #ffe9a8) drop-shadow(0 0 9px rgba(255, 190, 70, .55)) drop-shadow(8px 14px 14px rgba(60, 40, 0, .3)); }
 .pr-tuck[data-out='true'] { visibility: hidden; }
-.pr-tuck:focus-visible { outline: 2px solid #7a60e6; outline-offset: 4px; }
+.pr-tuck:focus-visible { outline: 2px solid light-dark(#7a60e6, var(--wz-primary)); outline-offset: 4px; }
 .pr-pass { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: 'Inter Figma', Inter, sans-serif; transform-origin: 50% 80%;
   transition: translate .5s cubic-bezier(.3, 1.4, .5, 1); animation: pp-wig 2.6s ease-in-out var(--w, 0s) infinite; }
 .pr-tuck:hover .pr-pass { translate: 0 -12px; animation-play-state: paused; }
@@ -65,7 +65,7 @@
 
 /* PLAN 1, after the paper pin: plain white ticket. Rounded top, a notch each side with a dashed line between, wide scallops along the bottom,
    mark and title centred, grey label over dark value, a grey inset row, a black barcode. The shape is a mask, so depth is a drop-shadow on the parent. */
-.is-paper .pr-pass, .is-paper .pr-big { color: #16161a; background: #fff url('/studio/tickets/paper-small-4.webp') 0 0 / 100% 100%;
+.is-paper .pr-pass, .is-paper .pr-big { color: light-dark(#16161a, var(--wz-ink)); background: var(--st-raised) url('/studio/tickets/paper-small-4.webp') 0 0 / 100% 100%;
   -webkit-mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000), radial-gradient(circle var(--sr) at 50% 100%, #0000 97%, #000) 0 0 / calc(100% / var(--sn)) 100%;
   -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--nr) at 0 var(--n), #0000 97%, #000), radial-gradient(circle var(--nr) at 100% var(--n), #0000 97%, #000), radial-gradient(circle var(--sr) at 50% 100%, #0000 97%, #000) 0 0 / calc(100% / var(--sn)) 100%; mask-composite: intersect; }
 .is-paper .pr-pass { --n: 100px; --nr: 7px; --sr: 10px; --sn: 6; padding: 14px 14px 22px; border-radius: 12px 12px 0 0; }
@@ -73,9 +73,9 @@
 .pr-pass .pp-orb { width: 26px; height: 26px; border-radius: 9px; } .pr-pass .pp-orb::after { inset: 8px; border-width: 3px; }
 .is-paper .pr-pass-top { display: none; }
 .is-paper .pr-pass-name { margin-top: 8px; font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: -.02em; }
-.is-paper .pr-pass-sub { font-size: 10px; line-height: 14px; color: #9a9aa5; }
-.pr-pass-row { display: flex; justify-content: space-between; align-items: baseline; width: 100%; margin-top: 12px; font-size: 8px; line-height: 12px; letter-spacing: .06em; text-transform: uppercase; color: #9a9aa5; }
-.pr-pass-row b { font-size: 11px; font-weight: 500; letter-spacing: -.01em; text-transform: none; color: #16161a; }
+.is-paper .pr-pass-sub { font-size: 10px; line-height: 14px; color: light-dark(#9a9aa5, var(--st-faint)); }
+.pr-pass-row { display: flex; justify-content: space-between; align-items: baseline; width: 100%; margin-top: 12px; font-size: 8px; line-height: 12px; letter-spacing: .06em; text-transform: uppercase; color: light-dark(#9a9aa5, var(--st-faint)); }
+.pr-pass-row b { font-size: 11px; font-weight: 500; letter-spacing: -.01em; text-transform: none; color: light-dark(#16161a, var(--wz-ink)); }
 .is-paper .pr-pass .pr-bar { width: 100%; height: 30px; margin-top: auto; }
 
 /* PLAN 2, after the golden-pass pin: brushed gold with dark engraved type, a hairline frame, a perforation with a notch each side and a stub with the barcode.
@@ -101,7 +101,7 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .pr-dlg.is-out::backdrop { animation: pr-fade .6s .1s reverse both; }
 /* out of the card: first pulled straight up along its own tilt, then it swings to the middle, turning to face you and settling with a small overshoot */
 .pr-fly { flex: none; animation: pr-fly-in 1.05s both; will-change: transform; }
-.pr-fly.is-paper { filter: drop-shadow(0 2px 2px rgba(10, 8, 40, .12)) drop-shadow(0 30px 40px rgba(10, 8, 40, .38)); }
+.pr-fly.is-paper { filter: drop-shadow(0 2px 2px light-dark(rgba(10, 8, 40, .12), var(--st-shade-soft))) drop-shadow(0 30px 40px light-dark(rgba(10, 8, 40, .38), var(--st-shade))); }
 .pr-fly.is-gold { filter: drop-shadow(0 0 2px #ffe9a8) drop-shadow(0 0 26px rgba(255, 190, 70, .6)) drop-shadow(0 30px 40px rgba(10, 8, 40, .5)); }
 .pr-dlg.is-out .pr-fly { animation: pr-fly-out .8s both; }
 @keyframes pr-fly-in {
@@ -142,14 +142,14 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .pr-big-price span { display: block; font-size: 11px; line-height: 14px; font-weight: 400; letter-spacing: 0; } .pr-big-price small { margin-left: 4px; font-size: 12px; font-weight: 400; letter-spacing: 0; }
 .pr-big .pr-big-tag { text-align: right; font-size: 15px; letter-spacing: -.01em; }
 .pr-go { flex: none; height: 46px; min-width: 220px; padding: 0 26px; border-radius: 14px; font-size: 15px; animation: pr-fade .5s .55s both; }
-.is-paper ~ .pr-go { color: #fff; background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #3b2596, 0 14px 22px -10px rgba(60, 40, 150, .8); }
+.is-paper ~ .pr-go { color: var(--st-on-accent); background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, .3), var(--st-hi)), 0 2px 0 #3b2596, 0 14px 22px -10px light-dark(rgba(60, 40, 150, .8), var(--st-shade-strong)); }
 .pr-go:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; } .pr-dlg.is-out .pr-go { animation: pr-fade .2s reverse both; }
 /* opened paper ticket */
 .is-paper .pr-big { height: 530px; background-image: url('/studio/tickets/paper-big-4.webp'); --n: 152px; --nr: 12px; --sr: 20px; --sn: 7; padding: 0 22px 36px; border-radius: 20px 20px 0 0; }
 .is-paper .pr-big-head { height: 152px; padding-top: 24px; } .is-paper .pr-big-top { display: none; }
-.is-paper .pr-big-name { margin-top: 12px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; } .is-paper .pr-big-line { margin-top: 2px; font-size: 13px; line-height: 18px; color: #8b8b95; }
+.is-paper .pr-big-name { margin-top: 12px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; } .is-paper .pr-big-line { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--st-faint); }
 .is-paper .pr-big-list { gap: 10px; margin-top: 22px; }
-.is-paper .pr-big-foot { margin-top: 22px; padding: 12px 14px; border-radius: 12px; background: rgba(226, 228, 236, .5); box-shadow: inset 0 1px 2px rgba(40, 50, 90, .08); } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: #8b8b95; }
+.is-paper .pr-big-foot { margin-top: 22px; padding: 12px 14px; border-radius: 12px; background: light-dark(rgba(226, 228, 236, .5), var(--st-fill-soft)); box-shadow: inset 0 1px 2px light-dark(rgba(40, 50, 90, .08), var(--st-shade-soft)); } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: var(--st-faint); }
 .is-paper .pr-big .pr-bar { position: relative; align-self: center; width: 210px; height: 46px; margin-top: 44px; }
 /* opened golden pass: the stub (price, button, barcode) is 150 px tall, so the perforation sits 150 px from the bottom */
 .is-gold .pr-big { height: 492px; background-image: linear-gradient(105deg, #0000 43%, rgba(255, 248, 220, .24) 47%, #0000 51%), url('/studio/tickets/gold-big-3.webp'); --n: 342px; --nr: 12px; padding: 24px 24px 22px; border-radius: 18px; }
@@ -180,14 +180,14 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
   -webkit-mask: url('/studio/pricing/gold-big-3.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/gold-big-3.webp') 0 0 / 100% 100%; border-radius: 0; padding: 34px 44px 32px; }
 .is-paper .pr-pass { background: url('/studio/pricing/paper-small-4.webp') 0 0 / 100% 100%; -webkit-mask: url('/studio/pricing/paper-small-4.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/paper-small-4.webp') 0 0 / 100% 100%; border-radius: 0; padding: 22px 22px 24px; }
 .is-paper .pr-big { background: url('/studio/pricing/paper-big-4.webp') 0 0 / 100% 100%; -webkit-mask: url('/studio/pricing/paper-big-4.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/paper-big-4.webp') 0 0 / 100% 100%; border-radius: 0; padding: 12px 34px 44px; }
-.st-frame .pp-card .pp-panel { background: url('/studio/pricing/plate-paper.webp') 50% / cover; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(22, 22, 21, .05), inset 0 -10px 18px -12px rgba(60, 50, 120, .18); }
+.st-frame .pp-card .pp-panel { background: url('/studio/pricing/plate-paper.webp') 50% / cover; box-shadow: inset 0 1px 0 var(--st-hi), inset 0 0 0 1px light-dark(rgba(22, 22, 21, .05), var(--st-stroke)), inset 0 -10px 18px -12px light-dark(rgba(60, 50, 120, .18), var(--st-shade)); }
 .st-frame .pp-card.is-gold .pp-panel { background-image: url('/studio/pricing/plate-gold.webp'); box-shadow: inset 0 1px 0 #fffaf0, inset 0 0 0 1px rgba(190, 140, 30, .22), inset 0 -10px 18px -12px rgba(150, 100, 10, .3); }
 .st-frame .pp-panel::before { display: none; }
-.st-frame .pp-card .pp-info .pp-orb, .st-frame .is-paper .pr-pass .pp-orb, .st-frame .is-paper .pr-big .pp-orb { width: 40px; height: 40px; border-radius: 0; background: url('/studio/pricing/token-violet.webp') 50% / contain no-repeat; box-shadow: none; filter: drop-shadow(0 5px 6px rgba(70, 50, 180, .28)); }
+.st-frame .pp-card .pp-info .pp-orb, .st-frame .is-paper .pr-pass .pp-orb, .st-frame .is-paper .pr-big .pp-orb { width: 40px; height: 40px; border-radius: 0; background: url('/studio/pricing/token-violet.webp') 50% / contain no-repeat; box-shadow: none; filter: drop-shadow(0 5px 6px light-dark(rgba(70, 50, 180, .28), var(--st-shade))); }
 .st-frame .pp-card.is-gold .pp-info .pp-orb { background-image: url('/studio/pricing/token-gold.webp'); filter: drop-shadow(0 5px 6px rgba(170, 115, 10, .35)); }
 .st-frame .pp-info .pp-orb::before, .st-frame .pp-info .pp-orb::after, .st-frame .is-paper .pr-pass .pp-orb::after, .st-frame .is-paper .pr-big .pp-orb::after { display: none; }
 .st-frame .is-paper .pr-pass .pp-orb { width: 28px; height: 28px; }
-.st-frame .pp-badge { height: 26px; padding: 0; border-radius: 0; background: none; box-shadow: none; border-style: solid; border-width: 0 13px; border-image: url('/studio/pricing/badge-silver.webp') 0 56 fill / 0 13px stretch; filter: drop-shadow(0 2px 3px rgba(40, 40, 70, .16)); }
+.st-frame .pp-badge { height: 26px; padding: 0; border-radius: 0; background: none; box-shadow: none; border-style: solid; border-width: 0 13px; border-image: url('/studio/pricing/badge-silver.webp') 0 56 fill / 0 13px stretch; filter: drop-shadow(0 2px 3px light-dark(rgba(40, 40, 70, .16), var(--st-shade))); }
 .st-frame .is-gold .pp-badge { border-image-source: url('/studio/pricing/badge-gold.webp'); filter: drop-shadow(0 2px 3px rgba(140, 95, 0, .25)); }
 .st-frame .pp-cta.is-primary, .st-frame .is-gold ~ .pr-go { background: linear-gradient(105deg, #0000 35%, rgba(255, 250, 225, .6) 48%, #0000 62%) 0 0 / 260% 100%, url('/studio/pricing/bar-gold.webp') 50% / 100% 100%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(120, 80, 0, .35), 0 0 0 1px rgba(150, 105, 10, .45), 0 12px 20px -12px rgba(160, 110, 10, .7); }
 .is-gold .pr-big-name { font-size: 30px; line-height: 32px; } .is-paper .pr-big .pr-bar { margin-top: 28px; }
@@ -202,15 +202,15 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .is-gold .pr-big { --sx: 0%; color: #2e1c05; }
 .is-gold .pr-big-list, .is-gold .pr-big-foot { text-shadow: 0 1px 0 rgba(255, 232, 160, .6), 0 -1px 0 rgba(58, 32, 0, .3); }
 .is-gold .pr-big-list li::before { background: #2e1c05; filter: drop-shadow(0 1px 0 rgba(255, 232, 160, .6)); }
-.is-paper .pr-big-list, .is-paper .pr-big-foot { text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 -1px 0 rgba(30, 30, 50, .1); }
-.is-gold .pr-big-price span, .is-gold .pr-big-price small { opacity: .9; } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: #62626d; } /* measured on the renders: 4.5:1 or better */
+.is-paper .pr-big-list, .is-paper .pr-big-foot { text-shadow: 0 1px 0 light-dark(rgba(255, 255, 255, .9), var(--st-hi)), 0 -1px 0 light-dark(rgba(30, 30, 50, .1), var(--st-shade-soft)); }
+.is-gold .pr-big-price span, .is-gold .pr-big-price small { opacity: .9; } .is-paper .pr-big-price span, .is-paper .pr-big-price small { color: light-dark(#62626d, var(--st-text-2)); } /* measured on the renders: 4.5:1 or better */
 .pr-big .pr-bar { display: none; } .pr-big .pr-big-panel { flex: 1; min-height: 0; background: none; box-shadow: none; padding: 0; }
 
 /* ---------- 24 Dec (user): flat icon and badge, bold price, Subscription card dark with the main purple button, pill buttons ---------- */
-.st-frame .pp-card.pp-card .pp-info .pp-orb { width: 36px; height: 36px; border-radius: 11px; background: #5b3fd6; box-shadow: none; filter: none; }
-.st-frame .pp-card.pp-card .pp-info .pp-orb::after { display: block; inset: 10px; border: 3.5px solid #fff; border-radius: 50%; box-shadow: none; background: none; filter: none; }
+.st-frame .pp-card.pp-card .pp-info .pp-orb { width: 36px; height: 36px; border-radius: 11px; background: var(--st-accent-fill); box-shadow: none; filter: none; }
+.st-frame .pp-card.pp-card .pp-info .pp-orb::after { display: block; inset: 10px; border: 3.5px solid var(--st-hi); border-radius: 50%; box-shadow: none; background: none; filter: none; }
 .st-frame .pp-card.pp-card.is-gold .pp-info .pp-orb { background: #7c5cff; }
-.st-frame .pp-card.pp-card .pp-badge { height: 24px; padding: 0 10px 0 8px; border: 0; border-image: none; border-radius: 999px; background: rgba(22, 22, 21, .06); box-shadow: none; filter: none; color: #4a4a52; }
+.st-frame .pp-card.pp-card .pp-badge { height: 24px; padding: 0 10px 0 8px; border: 0; border-image: none; border-radius: 999px; background: light-dark(rgba(22, 22, 21, .06), var(--st-hover)); box-shadow: none; filter: none; color: var(--st-text-2); }
 .st-frame .pp-card.pp-card.is-gold .pp-badge { background: rgba(255, 255, 255, .1); color: #e9e6ff; }
 .st-frame .pp-card.pp-card .pp-price b { font-weight: 700; }
 .st-frame .pp-card.pp-card.is-gold { background: linear-gradient(160deg, #211d33, #121019); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px rgba(22, 22, 21, .6), 0 30px 54px -28px rgba(40, 25, 110, .6); }
@@ -222,16 +222,16 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .st-frame .pp-cta.pp-cta.is-primary:hover, .st-frame .is-gold ~ .pr-go.pr-go:hover { background: linear-gradient(#30215e, #4e39a6); }
 
 /* 24 Dec (user): no outer stroke on the cards; the icon stands alone, without its tile */
-.st-frame .pp-card.pp-card.pp-card { box-shadow: inset 0 1px 0 #fff, 0 30px 54px -28px rgba(60, 50, 120, .35); }
+.st-frame .pp-card.pp-card.pp-card { box-shadow: inset 0 1px 0 var(--st-hi), 0 30px 54px -28px light-dark(rgba(60, 50, 120, .35), var(--st-shade)); }
 .st-frame .pp-card.pp-card.pp-card.is-gold { box-shadow: 0 30px 54px -28px rgba(40, 25, 110, .6); }
 .st-frame .pp-card.pp-card.pp-card .pp-panel { box-shadow: none; }
 .st-frame .pp-card.pp-card .pp-info .pp-orb, .st-frame .pp-card.pp-card.is-gold .pp-info .pp-orb { width: 28px; height: 28px; border-radius: 0; background: none; }
-.st-frame .pp-card.pp-card .pp-info .pp-orb::after { inset: 2px; border-width: 5px; border-color: #5b3fd6; }
+.st-frame .pp-card.pp-card .pp-info .pp-orb::after { inset: 2px; border-width: 5px; border-color: var(--wz-primary); }
 .st-frame .pp-card.pp-card.is-gold .pp-info .pp-orb::after { border-color: #a48bff; }
 @media (prefers-reduced-motion: reduce) { .pr-dlg[open], .pr-dlg[open].is-out, .pr-fly::before, .pr-fly .pr-big, .pr-dlg.is-out .pr-fly::before, .pr-dlg.is-out .pr-fly .pr-big { animation-duration: .01s; } }
 
 /* ---------- 24 Dec: three short points under the inner container, each with a filled tick. The full list stays on the pass. ---------- */
 .pp-pts { list-style: none; margin: 4px 0 6px; padding: 0 6px; display: grid; gap: 10px; }
-.pp-pts li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 20px; letter-spacing: -.01em; color: #3d3b4a; }
-.pp-pts svg { width: 20px; height: 20px; } .pp-pts circle { fill: #ece7ff; } .pp-pts path { fill: none; stroke: #5b3fd6; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pp-pts li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 20px; letter-spacing: -.01em; color: light-dark(#3d3b4a, var(--st-text-2)); }
+.pp-pts svg { width: 20px; height: 20px; } .pp-pts circle { fill: light-dark(#ece7ff, var(--st-accent-soft)); } .pp-pts path { fill: none; stroke: var(--wz-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pp-card.is-gold .pp-pts li { color: rgba(255, 255, 255, .82); } .pp-card.is-gold .pp-pts circle { fill: rgba(164, 139, 255, .22); } .pp-card.is-gold .pp-pts path { stroke: #b9a6ff; }

@@ -1,7 +1,7 @@
 /* About me (see AboutStudio.tsx). Sizes measured on the reference: 15/22.5 text, unlit words at 14%, finished lines at 50%, card 352 x 86 r20, 40 between parts. */
 .st-frame .sv.ab { min-height: 100svh; box-sizing: border-box; justify-content: center; padding-top: 120px; padding-bottom: 120px; gap: 40px; }
 .ab-wrap { position: relative; max-width: min(90%, 640px); margin-top: 16px; }
-.ab-say { margin: 0; text-align: center; font-size: 15px; line-height: 22.5px; font-weight: 400; letter-spacing: -.014em; color: #161615; }
+.ab-say { margin: 0; text-align: center; font-size: 15px; line-height: 22.5px; font-weight: 400; letter-spacing: -.014em; color: var(--wz-ink); }
 .ab-say > span { display: block; transition: opacity .5s ease, translate .6s cubic-bezier(.2, .7, .3, 1) .2s; } .ab-say > span[data-at='next'] { opacity: 0; translate: 0 6px; } .ab-say > span[data-at='past'] { opacity: .5; }
 .ab-w { opacity: .14; transition: opacity .2s linear; } .ab-w[data-on='true'] { opacity: 1; }
 /* the small Glint. Outer span: carries him word to word at a steady speed. Inner span: the arc (14px, or 56px onto a new line) and the squash as he lands.
@@ -15,15 +15,15 @@
 @keyframes ab-drop { 0% { translate: 0 -160px; scale: 3; opacity: 0; } 100% { translate: 0 0; scale: 1; opacity: 1; } }
 @keyframes ab-hop-a { 0% { translate: 0 0; animation-timing-function: cubic-bezier(.2, .6, .5, 1); } 20% { translate: 0 var(--up); animation-timing-function: cubic-bezier(.5, 0, .8, .4); } 39% { translate: 0 0; scale: 1; } 40% { scale: 1.4 .62; animation-timing-function: cubic-bezier(.2, .6, .5, 1); } 100% { scale: 1; } }
 @keyframes ab-hop-b { 0% { translate: 0 0; animation-timing-function: cubic-bezier(.2, .6, .5, 1); } 20% { translate: 0 var(--up); animation-timing-function: cubic-bezier(.5, 0, .8, .4); } 39% { translate: 0 0; scale: 1; } 40% { scale: 1.4 .62; animation-timing-function: cubic-bezier(.2, .6, .5, 1); } 100% { scale: 1; } }
-.ab-card { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: min(100%, 352px); padding: 10px 16px 10px 10px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(22, 22, 21, .06); text-decoration: none;
+.ab-card { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: min(100%, 352px); padding: 10px 16px 10px 10px; border-radius: 20px; background: var(--st-fill); box-shadow: 0 0 0 1px var(--st-stroke); text-decoration: none;
   opacity: 0; translate: 0 12px; visibility: hidden; transition: opacity .5s ease .4s, translate .5s cubic-bezier(.2, .7, .3, 1) .4s, visibility 0s .4s, box-shadow .2s, scale .2s; }
 .ab[data-done='true'] .ab-card { opacity: 1; translate: none; visibility: visible; }
-.ab-card:hover { box-shadow: 0 0 0 1px rgba(22, 22, 21, .12), 0 14px 24px -16px rgba(92, 60, 200, .45); } .ab-card:active { scale: .99; } .ab-card:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 3px; }
+.ab-card:hover { box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .12), var(--st-stroke)), 0 14px 24px -16px var(--st-shade-strong); } .ab-card:active { scale: .99; } .ab-card:focus-visible { outline: 2px solid var(--wz-primary); outline-offset: 3px; }
 .ab-card img { flex: none; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; object-position: 50% 20%; }
-.ab-card span { display: flex; flex-direction: column; min-width: 0; font-size: 15px; line-height: 21px; letter-spacing: -.014em; } .ab-card b { font-weight: 500; color: #161615; } .ab-card small { font-size: inherit; color: #6f6f78; }
+.ab-card span { display: flex; flex-direction: column; min-width: 0; font-size: 15px; line-height: 21px; letter-spacing: -.014em; } .ab-card b { font-weight: 500; color: var(--wz-ink); } .ab-card small { font-size: inherit; color: var(--wz-mute); }
 .ab-card svg { width: 11px; height: 11px; margin-left: 2px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s; } .ab-card:hover svg { translate: 1px -1px; }
 .ab-glint { display: flex; align-items: center; gap: 20px; width: min(100%, 400px); }
-.ab-glint p { margin: 0; font-size: 15px; line-height: 22.5px; font-weight: 500; letter-spacing: -.014em; color: #161615; }
+.ab-glint p { margin: 0; font-size: 15px; line-height: 22.5px; font-weight: 500; letter-spacing: -.014em; color: var(--wz-ink); }
 .ab-glint p span { opacity: 0; transition: opacity .35s ease; } .ab[data-done='true'] .ab-glint p span { opacity: 1; }
 @media (max-width: 767px) { .st-frame .sv.ab { padding-top: 88px; padding-bottom: 88px; } .ab-glint { gap: 14px; } }
 @media (prefers-reduced-motion: reduce) { .ab-hop > span { animation: none !important; } }

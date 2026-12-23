@@ -1,13 +1,13 @@
 /* Contact: three picture cards and one button. Sizes follow the reference (344 x 280 pictures, 20 gap) on this page's type scale. */
-:root[data-wrap] .st-frame .sv.ct.ct.ct.ct { background: linear-gradient(180deg, rgba(246, 242, 255, .75), rgba(240, 244, 255, .5)); margin-bottom: var(--gut); }
+:root[data-wrap] .st-frame .sv.ct.ct.ct.ct { background: linear-gradient(180deg, light-dark(rgba(246, 242, 255, .75), var(--st-fill-soft)), light-dark(rgba(240, 244, 255, .5), var(--st-fill-soft))); margin-bottom: var(--gut); }
 :root[data-wrap] .st-frame .sv.tm.tm.tm.tm { margin-bottom: 0; }
 .ct { align-items: center; }
 .ct-grid { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 1072px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .ct-grid li { min-width: 0; }
-.st-frame .ct .ct-grid h3 { margin: 20px 0 6px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; color: #16161a; }
-.st-frame .ct .ct-grid p { margin: 0; font-size: 15px; line-height: 22px; letter-spacing: -.01em; color: #5a5a64; }
-.ct-pic { position: relative; aspect-ratio: 344 / 280; border-radius: 20px; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(22, 22, 21, .05); }
-.ct-pic.is-apps { background: linear-gradient(180deg, #e3e2f3, #cfd2e6 60%, #e4e6f2); }
+.st-frame .ct .ct-grid h3 { margin: 20px 0 6px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.03em; color: light-dark(#16161a, var(--wz-ink)); }
+.st-frame .ct .ct-grid p { margin: 0; font-size: 15px; line-height: 22px; letter-spacing: -.01em; color: light-dark(#5a5a64, var(--st-text-2)); }
+.ct-pic { position: relative; aspect-ratio: 344 / 280; border-radius: 20px; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px light-dark(rgba(22, 22, 21, .05), var(--st-stroke)); }
+.ct-pic.is-apps { background: linear-gradient(180deg, light-dark(#e3e2f3, var(--st-panel)), #cfd2e6 60%, light-dark(#e4e6f2, var(--st-panel))); }
 .ct-apps { display: grid; grid-template-columns: repeat(2, 84px); gap: 16px; }
 .ct-app { height: 84px; border-radius: 24px; display: grid; place-items: center; background: linear-gradient(180deg, #fff, #f1f1f6); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), 0 10px 20px -12px rgba(40, 30, 90, .45); }
 .ct-app svg { width: 34px; height: 34px; }
@@ -18,14 +18,14 @@
 .ct-keys { display: flex; gap: 14px; margin-top: 18px; }
 .ct-keys i { width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .16); }
 .ct-keys i.is-end { background: #e5484d; }
-.ct-pic.is-meet { padding: 18px 22px; background: linear-gradient(135deg, #e6e2f6, #cfcbe6); }
+.ct-pic.is-meet { padding: 18px 22px; background: linear-gradient(135deg, light-dark(#e6e2f6, var(--st-accent-soft)), #cfcbe6); }
 .ct-win { width: 100%; padding: 14px 8px 8px; border-radius: 14px; background: #1c1b29; box-shadow: 0 18px 30px -18px rgba(20, 15, 50, .7); }
 .ct-win small { display: block; padding: 0 6px 10px; font-size: 13px; line-height: 16px; color: #a3a1b8; }
 .ct-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ct-tiles span { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #2b2a3d; }
 .ct-tiles img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .ct-tiles em { position: absolute; left: 6px; bottom: 4px; font-style: normal; font-size: 11px; line-height: 14px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
-.ct-note { margin-top: 6px; padding: 9px 10px; border-radius: 8px; background: #fbfaff; font-size: 13px; line-height: 18px; color: #3d3d47; }
+.ct-note { margin-top: 6px; padding: 9px 10px; border-radius: 8px; background: light-dark(#fbfaff, var(--st-fill)); font-size: 13px; line-height: 18px; color: light-dark(#3d3d47, var(--st-text-2)); }
 .ct-note b { display: block; font-size: 11px; line-height: 14px; font-weight: 600; color: #1f8a4c; margin-bottom: 2px; }
 .ct .ct-cta { margin-top: 40px; border-radius: 999px; } .ct .ct-cta :is(.hs-wiza-ring, .hs-wiza-cover, .hs-wiza-fx) { border-radius: 999px; }
 @media (max-width: 699px) { /* phones: one swipeable row, so the section stays short */
@@ -68,7 +68,7 @@
 .ct-keys button.is-end { background: #e5484d; } .ct-keys button.is-end svg { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
 .is-over .ct-keys button.is-end { background: #1faa59; } .is-over .ct-keys button.is-end svg { transform: rotate(-135deg); }
 .ct-slash { stroke-dasharray: 8; stroke-dashoffset: 8; transition: stroke-dashoffset .3s; } .ct-wave { transition: opacity .2s; }
-.is-mute .ct-slash { stroke-dashoffset: 0; } .is-mute .ct-wave { opacity: 0; } .is-mute .is-mutekey { background: #fff; } .is-mute .is-mutekey svg { stroke: #2f2c44; }
+.is-mute .ct-slash { stroke-dashoffset: 0; } .is-mute .ct-wave { opacity: 0; } .is-mute .is-mutekey { background: var(--st-fill); } .is-mute .is-mutekey svg { stroke: light-dark(#2f2c44, var(--wz-ink)); }
 .is-over.ct-pic.is-call .ct-ava img { filter: grayscale(1); opacity: .6; } .is-over .ct-keys button:not(.is-end) { opacity: .4; }
 /* meeting */
 .ct-pic.is-meet { cursor: pointer; } .ct-win small { display: flex; justify-content: space-between; align-items: center; }
@@ -76,7 +76,7 @@
 .ct-tiles .is-talk { box-shadow: inset 0 0 0 0 #4ad68a; } .is-run .ct-tiles .is-talk { animation: ct-talk 2.6s ease-out both; } .ct-tiles .is-talk::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; }
 @keyframes ct-talk { 10%, 70% { box-shadow: inset 0 0 0 2px #4ad68a; } 100% { box-shadow: inset 0 0 0 0 #4ad68a; } }
 .ct-note b { display: flex; align-items: center; gap: 4px; position: relative; } .ct-note b svg { width: 11px; height: 11px; stroke-dasharray: 12; stroke-dashoffset: 12; }
-.ct-n1 { position: absolute; left: 0; color: #8a8a96; } .ct-n2 { opacity: 0; } .ct-lines span { display: block; clip-path: inset(0 100% 0 0); }
+.ct-n1 { position: absolute; left: 0; color: light-dark(#8a8a96, var(--st-faint)); } .ct-n2 { opacity: 0; } .ct-lines span { display: block; clip-path: inset(0 100% 0 0); }
 .is-run .ct-n1 { animation: ct-out .3s 2.3s both; } .is-run .ct-n2 { animation: ct-in .4s 2.4s both; } .is-run .ct-note b svg { animation: ct-draw .4s 2.5s both; }
 .is-run .ct-lines span { animation: ct-type 1s .4s steps(28) both; } .is-run .ct-lines span + span { animation-delay: 1.3s; }
 @keyframes ct-out { to { opacity: 0; transform: translateY(-4px); } } @keyframes ct-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
