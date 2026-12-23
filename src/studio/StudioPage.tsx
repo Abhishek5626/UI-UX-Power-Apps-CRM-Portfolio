@@ -138,6 +138,13 @@ const Bg = ({ kind }: { kind: string }) => (
 )
 /** Glint, the portfolio mascot, as this page's guide. Read-only use of the mascot module. */
 const GUIDE_OUTFIT: Outfit = 'hoodie'
+/* temporary: switches between the open page and the version with each section in its own soft container, until one is picked */
+function WrapToggle() {
+  const [on, setOn] = useState(true)
+  useEffect(() => { document.documentElement.toggleAttribute('data-wrap', on); return () => document.documentElement.removeAttribute('data-wrap') }, [on])
+  return <button type="button" className="st-wrap-toggle" aria-pressed={on} onClick={() => setOn(!on)}>Section containers: {on ? 'on' : 'off'}</button>
+}
+
 function Glint({ size = 160, cls = '' }: { size?: number; cls?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -174,7 +181,7 @@ function Hero({ v }: { v: number }) {
       <Ctas />
     </div>
   )
-  if (v === 27) return <><Specks /><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /><PricingStudio /><AboutStudio glint={<Glint size={96} />} mini={<Glint size={22} />} photo="/landing/about-me-portrait.webp" /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
+  if (v === 27) return <><Specks /><WrapToggle /><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /><PricingStudio /><AboutStudio glint={<Glint size={96} />} mini={<Glint size={22} />} photo="/landing/about-me-portrait.webp" /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
   if (v >= 23) return <HeroMix n={v - 22} glint={size => <Glint size={size} />} />
   if (v >= 11) return <HeroCopy n={v - 10} glint={<Glint size={300} />} />
   if (v >= 7) return (
