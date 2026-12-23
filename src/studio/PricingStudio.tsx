@@ -52,8 +52,8 @@ void main(){
 
 // Small glowing stars that float up through the sky (after the user's pin): mixed sizes, the tiny ones are plain dots. Spread by fixed steps, so no randomness between renders.
 const STARS = Array.from({ length: 22 }, (_, i) => {
-  const s = [22, 6, 14, 5, 17, 7, 12, 5, 26, 6, 15][i % 11]
-  return { left: `${(i * 37 + 5) % 100}%`, top: `${(i * 53 + 11) % 92}%`, '--s': `${s}px`, '--d': `${9 + (i % 5) * 2.3}s`, '--w': `${-(i * 1.7) % 14}s`, '--c': ['#ffbe2e', '#ffd257', '#ff9d5c'][i % 3] } as CSSProperties
+  const s = [30, 6, 20, 5, 24, 7, 16, 5, 36, 6, 22][i % 11]
+  return { dot: s < 12, style: { left: `${(i * 37 + 5) % 100}%`, top: `${(i * 53 + 11) % 92}%`, '--s': `${s}px`, '--d': `${9 + (i % 5) * 2.3}s`, '--w': `${-(i * 1.7) % 14}s`, '--c': ['#ffbe2e', '#ffd257', '#ff9d5c'][i % 3] } as CSSProperties }
 })
 
 // The sky is drawn at a third of the pixels (clouds are soft) and only while the section is on screen.
@@ -114,7 +114,7 @@ export function PricingStudio() {
   return (
     <section className="sv pr" ref={root} data-in={seen} aria-labelledby="pr-h">
       <CloudSky go={seen} />
-      <div className="pr-stars" aria-hidden="true">{STARS.map((st, i) => <i key={i} style={st}><b /></i>)}</div>
+      <div className="pr-stars" aria-hidden="true">{STARS.map((st, i) => <i key={i} className={st.dot ? 'is-dot' : undefined} style={st.style}><b /></i>)}</div>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Plans</span></p>
         <h2 className="sv-h2" id="pr-h">Pricing</h2>
