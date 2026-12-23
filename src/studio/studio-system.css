@@ -147,14 +147,14 @@
 .st-frame .sf-lines-m { display: none; }
 @media (max-width: 767px) { .st-frame .sf-lines-m { display: block; } .st-frame .sf-lines-m .sf-flow path { stroke: url(#sf-aur-m); } }
 
-/* ---------- Services board: the user's dune wallpaper pin near full strength, the page's one rich colour moment. Violet base, a peach hill,
-   pink under it, a pale blue band low down, film grain; each band slides slowly on its own clock. Lines and labels go light/dark to read on it. ---------- */
-.st-frame .sf-board { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .65 0 0 0 .55 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px,
+/* ---------- Services board: edge glow. The board keeps its plain panel; the dune colours (violet, peach, pink, pale blue, after the user's pin)
+   sit behind it, blurred, so they only show as a soft halo spilling out round its border. The colours slide slowly. ---------- */
+.st-frame .sf-fit { position: relative; isolation: isolate; }
+.st-frame .sf-fit::before { content: ''; position: absolute; inset: -6px; z-index: -1; border-radius: 40px; filter: blur(22px); opacity: .85; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .65 0 0 0 .55 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px,
     radial-gradient(ellipse 95% 540px at calc(58% + var(--d1)) 610px, rgba(255, 158, 120, 0) 50%, rgba(255, 158, 120, 0.8) 86%, rgba(255, 158, 120, 0.68) 91%, rgba(255, 158, 120, 0) 100%),
     radial-gradient(ellipse 110% 540px at calc(30% + var(--d2)) 755px, rgba(255, 150, 200, 0) 50%, rgba(255, 150, 200, 0.6) 86%, rgba(255, 150, 200, 0.51) 91%, rgba(255, 150, 200, 0) 100%),
     radial-gradient(ellipse 105% 540px at calc(62% + var(--d3)) 885px, rgba(200, 222, 255, 0) 50%, rgba(200, 222, 255, 0.75) 86%, rgba(200, 222, 255, 0.64) 91%, rgba(200, 222, 255, 0) 100%),
     linear-gradient(#c5b8f5, #b3b0f2 55%, #c2b0ec);
   animation: st-d1 24s ease-in-out infinite alternate, st-d2 31s ease-in-out infinite alternate, st-d3 37s ease-in-out infinite alternate; }
-.st-frame .sf-board .sf-lines { stroke: rgba(255, 255, 255, .6); } .st-frame .sf-board .sf-lines > path.is-on { stroke: #fff; }
-.st-frame .sf-board .sf-box em { color: rgba(30, 22, 70, .72); }
-@media (prefers-reduced-motion: reduce) { .st-frame .sf-board { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .st-frame .sf-fit::before { animation: none; } }
