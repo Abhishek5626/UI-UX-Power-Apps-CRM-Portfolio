@@ -30,7 +30,7 @@ void main(){
   // what the section fades to at its edges: the work section's grey (#f5f5f7) at the top so the two join without a line, white at the bottom
   vec3 edge = mix(vec3(1.), vec3(.961, .961, .969), smoothstep(.5, 1., uv.y));
   // sky: light blue, a little warmer low down
-  vec3 sky = mix(vec3(.93, .95, 1.), vec3(.74, .86, 1.), smoothstep(.05, .7, uv.y));
+  vec3 sky = mix(vec3(.965, .975, 1.), vec3(.86, .92, 1.), smoothstep(.05, .7, uv.y));
   // two layers of cloud drifting right at different speeds. Billowed noise (folded around its middle) gives rounded puffs, not fog.
   vec2 q = p * vec2(.8, 1.5) + vec2(-t * .04 + (1. - k) * 1.4, 0.);
   float warp = fbm(q * .5 + 4.);
@@ -43,7 +43,7 @@ void main(){
   float dNear = smoothstep(.56, .66, near + cover);
   float lit = fbm(q * 1.1 + vec2(-t * .04 + .07, 2.14) + warp * .8) * .82 + puff * .1; // the same layer, nudged: thicker towards the light = brighter
   vec3 col = mix(sky, vec3(.9, .95, 1.), dFar * .8);
-  vec3 cloud = mix(vec3(.83, .89, 1.), vec3(1.), clamp(.72 + (near - lit) * 9., 0., 1.));
+  vec3 cloud = mix(vec3(.91, .945, 1.), vec3(1.), clamp(.72 + (near - lit) * 9., 0., 1.));
   col = mix(col, cloud, dNear);
   col = mix(edge, col, smoothstep(0., .14, uv.y) * (1. - smoothstep(mix(.7, .88, narrow), mix(.97, 1., narrow), uv.y)));
   // arrival: everything fills in from left to right
