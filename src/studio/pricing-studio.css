@@ -170,3 +170,23 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .pr-clouds img { animation: none; transition: opacity 1s; transform: none; } }
 /* stars fade out before the section's edge instead of being sliced by it */
 .pr-stars { -webkit-mask: linear-gradient(#0000, #000 14%, #000 86%, #0000); mask: linear-gradient(#0000, #000 14%, #000 86%, #0000); }
+
+/* ---------- Blender materials (public/studio/pricing): scalloped tickets, embossed panel plates, icon tokens, enamel badges, brushed-gold bar.
+   Each ticket image carries its own scalloped outline, so the image is also the mask (the sheen and the text can never spill past the plate). ---------- */
+.is-gold .pr-pass { background: linear-gradient(105deg, #0000 30%, rgba(255, 250, 225, .6) 46%, #0000 60%) var(--sx, 20%) 0 / 260% 100%, url('/studio/pricing/gold-small.webp') 0 0 / 100% 100%;
+  -webkit-mask: url('/studio/pricing/gold-small.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/gold-small.webp') 0 0 / 100% 100%; border-radius: 0; padding: 20px 30px 22px; }
+.is-gold .pr-big { background-image: linear-gradient(105deg, #0000 30%, rgba(255, 250, 225, .6) 46%, #0000 60%), url('/studio/pricing/gold-big.webp');
+  -webkit-mask: url('/studio/pricing/gold-big.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/gold-big.webp') 0 0 / 100% 100%; border-radius: 0; padding: 34px 44px 32px; }
+.is-paper .pr-pass { background: url('/studio/pricing/paper-small.webp') 0 0 / 100% 100%; -webkit-mask: url('/studio/pricing/paper-small.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/paper-small.webp') 0 0 / 100% 100%; border-radius: 0; padding: 22px 22px 24px; }
+.is-paper .pr-big { background: url('/studio/pricing/paper-big.webp') 0 0 / 100% 100%; -webkit-mask: url('/studio/pricing/paper-big.webp') 0 0 / 100% 100%; mask: url('/studio/pricing/paper-big.webp') 0 0 / 100% 100%; border-radius: 0; padding: 12px 34px 44px; }
+.st-frame .pp-card .pp-panel { background: url('/studio/pricing/plate-paper.webp') 50% / cover; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(22, 22, 21, .05), inset 0 -10px 18px -12px rgba(60, 50, 120, .18); }
+.st-frame .pp-card.is-gold .pp-panel { background-image: url('/studio/pricing/plate-gold.webp'); box-shadow: inset 0 1px 0 #fffaf0, inset 0 0 0 1px rgba(190, 140, 30, .22), inset 0 -10px 18px -12px rgba(150, 100, 10, .3); }
+.st-frame .pp-panel::before { display: none; }
+.st-frame .pp-card .pp-info .pp-orb, .st-frame .is-paper .pr-pass .pp-orb, .st-frame .is-paper .pr-big .pp-orb { width: 40px; height: 40px; border-radius: 0; background: url('/studio/pricing/token-violet.webp') 50% / contain no-repeat; box-shadow: none; filter: drop-shadow(0 5px 6px rgba(70, 50, 180, .28)); }
+.st-frame .pp-card.is-gold .pp-info .pp-orb { background-image: url('/studio/pricing/token-gold.webp'); filter: drop-shadow(0 5px 6px rgba(170, 115, 10, .35)); }
+.st-frame .pp-info .pp-orb::before, .st-frame .pp-info .pp-orb::after, .st-frame .is-paper .pr-pass .pp-orb::after, .st-frame .is-paper .pr-big .pp-orb::after { display: none; }
+.st-frame .is-paper .pr-pass .pp-orb { width: 28px; height: 28px; }
+.st-frame .pp-badge { height: 26px; padding: 0; border-radius: 0; background: none; box-shadow: none; border-style: solid; border-width: 0 13px; border-image: url('/studio/pricing/badge-silver.webp') 0 56 fill / 0 13px stretch; filter: drop-shadow(0 2px 3px rgba(40, 40, 70, .16)); }
+.st-frame .is-gold .pp-badge { border-image-source: url('/studio/pricing/badge-gold.webp'); filter: drop-shadow(0 2px 3px rgba(140, 95, 0, .25)); }
+.st-frame .pp-cta.is-primary, .st-frame .is-gold ~ .pr-go { background: linear-gradient(105deg, #0000 35%, rgba(255, 250, 225, .6) 48%, #0000 62%) 0 0 / 260% 100%, url('/studio/pricing/bar-gold.webp') 50% / 100% 100%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(120, 80, 0, .35), 0 0 0 1px rgba(150, 105, 10, .45), 0 12px 20px -12px rgba(160, 110, 10, .7); }
+.is-gold .pr-big-name { font-size: 30px; line-height: 32px; } .is-paper .pr-big .pr-bar { margin-top: 28px; }
