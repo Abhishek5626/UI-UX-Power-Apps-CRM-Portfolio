@@ -47,7 +47,7 @@ export function PricingStudio() {
               <h3 className="pr-head">{p.head[0]}<br /><span>{p.head[1]}</span></h3>
               <div className="pr-buy">
                 <div>
-                  <p className="pr-price">{p.unit === 'salary' ? <span className="st-ph" title="Placeholder">Let’s talk</span> : <><sup>$</sup><span className="st-ph" title="Placeholder price">0,000</span><small>{p.unit === '/ month' ? '/mo' : p.unit}</small></>}</p>
+                  <p className="pr-price">{p.unit === 'salary' ? Let’s talk : <><sup>$</sup>0,000<small>{p.unit === '/ month' ? '/mo' : p.unit}</small></>}</p>
                   <a className="pr-cta" href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></a>
                 </div>
                 <div className="pr-who"><p><img src={ME} alt="" loading="lazy" />Abhishek Kashid</p><p>You work with me directly.</p></div>
