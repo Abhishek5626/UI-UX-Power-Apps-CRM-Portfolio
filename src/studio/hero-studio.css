@@ -180,3 +180,4 @@
 .hs.is-3d .hs-card { background: none; }
 .hs.is-3d .hs-cslot { background: none; box-shadow: none; }
 .hs.is-3d .hs-tile:not(.is-glint) .hs-skin { opacity: 0; }
+.hs.is-away .hs-say { opacity: 0; } /* Glint has left his pocket: his line goes with him */

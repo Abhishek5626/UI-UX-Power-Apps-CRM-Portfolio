@@ -185,8 +185,30 @@ export function HeroStudio() {
       return { x: k * Math.cos(a), y: k * Math.sin(a), rot: 360 * w.spin * (1 - e) * (p < 1 ? 1 : 0) }
     }
     const shuffled = () => { const a = [0, 1, 2, 3]; for (let n = 3; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [a[n], a[j]] = [a[j], a[n]] } return [...a, 4] } // Glint always last: he speaks when he lands
+    // Glint's trip: with the stack docked, scrolling carries him from his pocket to the next [data-glint-stop]
+    // (an iframe stop gives its own .glint seat). trip = 0 in the pocket, 1 on the seat. More stops can be added later.
+    let trip = 0, tripRaf = 0
+    const stopEl = () => document.querySelector<HTMLElement>('[data-glint-stop]')
+    const onTrip = (i: number, b: Box): Box => {
+      const s = i === 4 && trip > 0 ? stopEl() : null
+      if (!s) return b
+      const r = s.getBoundingClientRect(), o = el.getBoundingClientRect()
+      let x = r.left, y = r.top, w = Math.min(r.width, r.height)
+      if (s instanceof HTMLIFrameElement) { const g = s.contentDocument?.querySelector('.glint')?.getBoundingClientRect(); if (!g?.width) return b; x += g.left; y += g.top; w = g.width }
+      const e = trip * trip * (3 - 2 * trip), arc = Math.sin(Math.PI * e), L = (a: number, c: number) => a + (c - a) * e
+      return { ...b, x: L(b.x, x - o.left) - arc * 0.06 * el.clientWidth, y: L(b.y, y - o.top), w: L(b.w, w), h: L(b.h, w), rot: b.rot - 12 * arc }
+    }
+    const onScroll = () => {
+      const s = stopEl(), top = s ? s.getBoundingClientRect().top + scrollY : 0
+      trip = s && docked ? Math.min(1, Math.max(0, scrollY / Math.max(1, Math.min(top, document.documentElement.scrollHeight - innerHeight)))) : 0
+      el.classList.toggle('is-away', trip > 0.03)
+      // While he is away his seat can move (the work section's intro and drag), so follow it every frame.
+      if (trip > 0 && !tripRaf) { const f = () => { paint(4); tripRaf = trip > 0 ? requestAnimationFrame(f) : 0 }; tripRaf = requestAnimationFrame(f) } else if (!trip) paint(4)
+    }
+    const onMsg = (e: MessageEvent) => { if (e.origin === location.origin && e.data === 'glint-speak' && trip > 0.9) { head.current?.setTalking(true); window.setTimeout(() => head.current?.setTalking(false), 1400) } }
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('message', onMsg)
     const paint = (i: number, now = performance.now()) => {
-      const o = whirl(i, now), c = cur[i], b = o.x || o.y || o.rot ? { ...c, x: c.x + o.x, y: c.y + o.y, rot: c.rot + o.rot } : c, t = tiles[i], k = Math.min(b.w, b.h) / T
+      const o = whirl(i, now), c = cur[i], b = onTrip(i, o.x || o.y || o.rot ? { ...c, x: c.x + o.x, y: c.y + o.y, rot: c.rot + o.rot } : c), t = tiles[i], k = Math.min(b.w, b.h) / T
       if (gl && i < 4) gl.tile(i, b, (b.w - 15) / Math.max(1, T - 15)) // a tile grows from 15px in the badge to its well: that is its flight progress
       t.style.transform = `translate(${b.x}px, ${b.y}px) rotate(${b.rot}deg)`
       t.style.width = `${b.w}px`
@@ -269,7 +291,7 @@ export function HeroStudio() {
     }
     const leave = (i: number) => { home[i] = false; setChip() }
 
-    const setIn = (v: boolean) => { docked = v; setIsIn(v); el.classList.toggle('is-landed', v) }
+    const setIn = (v: boolean) => { docked = v; setIsIn(v); el.classList.toggle('is-landed', v); onScroll() }
     // Forward: out of the badge into the wells.
     const dockIn = () => {
       setIn(true)
@@ -350,7 +372,7 @@ export function HeroStudio() {
       gl.layout(rel(cardEl), wells.map(rel), rel(chipEl).y)
       tiles.forEach((_, i) => paint(i))
     })
-    return () => { gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('message', onMsg); cancelAnimationFrame(tripRaf); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
 
   const choose = (d: Dock) => { setDock(d); api.current?.start(d) }
