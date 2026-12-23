@@ -3,19 +3,22 @@ import { useEffect, useRef } from 'react'
 /* The work section's particles (work-section/branch.js: "dust" and "motes"), carried behind Hero, Services and How I Work:
    many fine ink specks at different depths, a few brighter ones, and soft coloured motes that rise and fade.
    One viewport-sized WebGL layer under the page content; the field moves exactly with the page when it scrolls, so it reads as part of the page, not an overlay. */
-const VERT = `attribute vec3 aP; attribute float aR, aK; uniform float uT, uS, uPx; varying float vA, vK; varying vec3 vC;
+const VERT = `attribute vec3 aP; attribute float aR, aK; uniform float uT, uS, uV, uPx; varying float vA, vK; varying vec3 vC;
 void main(){
   float depth = aP.z, x, y, size;
   if (aK < .5) {                                                   // dust: a quiet field, a handful of bright points
-    x = fract(aP.x - uT * (.0013 + aR * .0023));
-    y = fract(aP.y + uT * (.0017 + aR * .0033) + uS);
+    // each speck wanders in a small loop around its own spot (about 10 px), on top of a slow drift, so the field is visibly alive even mid-scroll;
+    // while the page scrolls the nearer specks trail a little behind it (uV), like things floating in the page, not a sheet sliding past
+    float w = .5 + depth;
+    x = fract(aP.x - uT * (.002 + aR * .003) + sin(uT * (.5 + aR * .6) + aR * 50.) * .006 * w);
+    y = fract(aP.y + uT * (.0025 + aR * .004) + cos(uT * (.4 + aR * .7) + aR * 31.) * .011 * w + uS - uV * depth * 2.);
     size = (2.2 + pow(aR, 7.) * 7.) * (.6 + depth * .8);
     vA = (.28 + pow(aR, 3.) * .72) * (.4 + depth * .6) * .7;
     vC = vec3(.086, .086, .2);
   } else {                                                         // motes: rise, glow, fade, shifting colour as they go
     float life = fract(aP.y + uT * (.022 + aR * .03));
     x = fract(aP.x + sin(uT * .21 + aR * 40.) * .008);
-    y = fract(fract(aR * 7.31) + life * (.16 + fract(aR * 13.7) * .24) + uS);
+    y = fract(fract(aR * 7.31) + life * (.16 + fract(aR * 13.7) * .24) + uS - uV * depth * 2.);
     size = (3.5 + aR * 6.) * (.9 + depth * 1.3) * 1.5;
     vA = sin(life * 3.14159) * (.22 + fract(aR * 5.3) * .5);
     vec3 c0 = vec3(.50, .70, 1.), c1 = vec3(.64, .56, 1.), c2 = vec3(1., .60, .82);
@@ -48,13 +51,13 @@ export function Specks() {
     const attr = (name: string, size: number, off: number) => { const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 20, off) }
     attr('aP', 3, 0); attr('aR', 1, 12); attr('aK', 1, 16)
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    const uT = gl.getUniformLocation(pr, 'uT'), uS = gl.getUniformLocation(pr, 'uS'), uPx = gl.getUniformLocation(pr, 'uPx')
+    const uT = gl.getUniformLocation(pr, 'uT'), uS = gl.getUniformLocation(pr, 'uS'), uV = gl.getUniformLocation(pr, 'uV'), uPx = gl.getUniformLocation(pr, 'uPx')
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let raf = 0
+    let raf = 0, last = scrollY, vel = 0
     const draw = (now: number) => {
       const px = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * px), h = Math.round(c.clientHeight * px)
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h) }
-      gl.uniform1f(uT, still ? 20 : now / 1000); gl.uniform1f(uS, scrollY / innerHeight); gl.uniform1f(uPx, px)
+      gl.uniform1f(uT, still ? 20 : now / 1000); vel += ((scrollY - last) / innerHeight - vel) * .12; last = scrollY; gl.uniform1f(uV, still ? 0 : vel); gl.uniform1f(uS, scrollY / innerHeight); gl.uniform1f(uPx, px)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, n)
       c.dataset.ok = 'true'
       if (!still && !document.hidden) raf = requestAnimationFrame(draw)
