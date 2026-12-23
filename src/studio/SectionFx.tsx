@@ -5,9 +5,9 @@ import { useEffect } from 'react'
 //   0 hero  hangs from the top     1 services  drifts in from the top left corner     2 how I work  rises behind the terminal     3 about  along the bottom
 type Fx = { sel: string; k: number; amp: number; at: (host: Element) => number }
 const TARGETS: Fx[] = [
-  { sel: '.hs', k: 0, amp: .7, at: () => 0 },
-  { sel: '.sv.sf', k: 1, amp: .7, at: () => 0 },
-  { sel: '.sv:not(.sf):not(.pr):not(.ab)', k: 2, amp: .7, at: host => { const e = host.querySelector('.sv-term'); return e ? e.getBoundingClientRect().top - host.getBoundingClientRect().top + 40 : 300 } },
+  { sel: '.hs', k: 0, amp: .8, at: () => 0 },
+  { sel: '.sv.sf', k: 1, amp: 1, at: () => 0 },
+  { sel: '.sv:not(.sf):not(.pr):not(.ab)', k: 2, amp: .8, at: host => { const e = host.querySelector('.sv-term'); return e ? e.getBoundingClientRect().top - host.getBoundingClientRect().top + 40 : 300 } },
   { sel: '.sv.ab', k: 3, amp: .8, at: () => 0 },
 ]
 const VS = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'
@@ -24,32 +24,21 @@ void main() {
   float t = uT, H = uR.y, x = px.x, e = H - px.y, sc = uU;                 // e = distance from the edge the haze rests on
   vec3 glow = vec3(1., .72, .6), far = vec3(.72, .6, 1.), near = vec3(.35, .75, .98);
   if (uK < .5) { e = px.y; glow = vec3(1., .76, .86); far = vec3(.74, .62, 1.); near = vec3(1., .62, .86); }                       // hangs from the top
-  else if (uK < 1.5) { e = px.y; glow = vec3(.82, .86, 1.); far = vec3(.68, .6, 1.); near = vec3(.42, .68, 1.); } // drifts in from the top left corner
+  else if (uK < 1.5) { e = px.x * .5 + px.y * .866; x = px.x * .866 - px.y * .5; sc = uU * 1.5; glow = vec3(.82, .86, 1.); far = vec3(.68, .6, 1.); near = vec3(.42, .68, 1.); } // drifts in from the top left corner
   else if (uK < 2.5) { e = uY - px.y; glow = vec3(1., .78, .62); far = vec3(1., .58, .8); near = vec3(1., .68, .5); }             // rises from behind the terminal
-  float a = 0.; vec3 c = glow;
-  if (uK < 2.5) {                                                          // wind aurora: feathered streaks of light flowing along one diagonal
-    float ang = uK < .5 ? 1.02 : uK < 1.5 ? 2.2 : .42; vec2 dir = vec2(cos(ang), sin(ang));
-    float s = dot(px, dir) / (sc * 520.) + uK * 5.3 + (1. - uIn) * 1.2, v = dot(px, vec2(-dir.y, dir.x)) / (sc * 150.) + uK * 3.1;   // intro: the streaks slide in along their own direction
-    v += .35 * sin(s * 1.3 + uK * 2.) + .9 * (fb(vec2(s * .6 + t * .02, v * .4)) - .5);                 // the streaks bend and braid a little
-    float n = fb(vec2(s * .5 - t * .03, v * 2.2)), fine = fb(vec2(s * 1.1 - t * .05, v * 6. + 4.));
-    float r1 = 1. - abs(2. * n - 1.), r2 = 1. - abs(2. * fine - 1.);
-    float mass = .3 + .7 * smoothstep(.3, .72, fb(vec2(s * .35 + t * .012, v * .5 + 3.)));               // slow brighter and quieter stretches, never empty
-    float I = mass * (.22 + .95 * r1 * r1 * r1 + .5 * r2 * r2 * r2 * r2) * (.45 + .55 * exp(-max(e, 0.) / (sc * 620.)));
-    c = mix(far, near, smoothstep(.3, .7, n)); c = mix(c, vec3(.86, .95, 1.), smoothstep(.75, 1.5, I) * .5);
-    a = 1. - exp(-I * 1.3);
-  } else {
   e /= mix(.3, 1., uIn);                                                    // intro: the haze grows out of its edge
-  a = .5 * exp(-max(e, 0.) / (260. * sc));
+  float a = .5 * exp(-max(e, 0.) / (260. * sc)); vec3 c = glow;
   for (int i = 0; i < 4; i++) {
     float fi = float(i), xx = x / (sc * (520. - fi * 90.)) + fi * 7.3 + uK * 11. + t * .012 * (fi + 1.) * (mod(fi, 2.) < .5 ? 1. : -1.);
     float dy = sc * (230. - fi * 55.) + sc * 90. * (f1(xx * 2.) - .5) * 2. - e;   // > 0 inside the band
     float la = smoothstep(0., sc * (70. - fi * 8.), dy) * (.3 + fi * .06) * (.8 + .3 * n2(vec2(x / (140. * sc) + t * .03 * (fi + 1.), e / (40. * sc) + fi * 3.)));
+    if (uK < 2.5) { float r2 = qn(xx * 9. + t * .04), r3 = qn(xx * 31. - t * .06); la *= .72 + .4 * r2 * r2 + .3 * r3 * r3 * r3; } // soft aurora rays running through the veil
     la += exp(-abs(dy - sc * 12.) / (sc * 14.)) * .22;                     // the edge of each band catches the light
     la = clamp(la, 0., 1.);
     vec3 lc = mix(far, near, fi / 3.);
     c = mix(c, lc, la / (la + a * (1. - la) + 1e-4)); a = la + a * (1. - la);
   }
-  }
+  if (uK > 1.5 && uK < 2.5) a *= exp(min(e, 0.) / (140. * sc));            // fades out under the terminal
   a = a * uAmp * smoothstep(0., .5, uIn) + (h2(gl_FragCoord.xy) - .5) / 128.;                        // dither: no banding in the soft falloff
   a = clamp(a, 0., 1.);
   gl_FragColor = vec4(c * a, a);
@@ -58,7 +47,7 @@ void main() {
 export function SectionFx() {
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const S = .75 // was .5 for haze alone; the streaks need a little more. Still under a third of a phone's pixels // the haze is soft: a quarter of the CSS pixels is enough, and it is what keeps scrolling smooth
+    const S = .5 // the haze is soft: a quarter of the CSS pixels is enough, and it is what keeps scrolling smooth
     type Item = { fx: Fx; host: Element; cv: HTMLCanvasElement; gl: WebGLRenderingContext; u: Record<string, WebGLUniformLocation | null>; on: boolean; w: number; h: number; y: number; t0: number }
     const items: Item[] = []
     const draw = (it: Item, now: number) => {
