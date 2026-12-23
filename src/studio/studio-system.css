@@ -1,0 +1,29 @@
+/* Type and spacing measured on reflect.app (23 Dec), applied to the Studio page. Loaded last, so it wins over the section files.
+   Reflect: H1 72/80, H2 56/64, H3 48/56 and 32/40, all weight 500; label above a heading 14/20; body 16/24 at 60% of the text colour, 455 wide;
+   12 px from label to heading and heading to body; buttons 36 tall, 8/16 padding, radius 8, 14/500; sections about 112 px top and bottom.
+   Phone: H1 44/52, H2 40/48, body 16/24, sections about 84 px.
+   Reflect sets its headings in Aeonik Pro at normal spacing. This page uses Inter, which runs wider, so headings get -0.02em to sit like theirs. */
+.st-frame .hs-h1 { font-size: clamp(48px, 5.5vw, 72px); letter-spacing: -.02em; }
+.st-frame .hs-row { line-height: 1.1111; }
+.st-frame .hs-copy { gap: 20px; }
+.st-frame .sv { padding-top: 112px; padding-bottom: 112px; }
+.st-frame .sv-head { gap: 12px; }
+.st-frame .sv-h2 { font-size: 56px; line-height: 64px; letter-spacing: -.02em; }
+.st-frame .hs-body, .st-frame .sv-body { max-width: 455px; font-size: 16px; line-height: 24px; letter-spacing: 0; color: rgba(22, 22, 21, .6); }
+.st-frame .hs-chip, .st-frame .hs-chip-text { font-size: 14px; line-height: 20px; letter-spacing: 0; }
+.st-frame .pp-cta { height: 36px; border-radius: 8px; font-size: 14px; line-height: 20px; letter-spacing: 0; }
+@media (max-width: 767px) {
+  .st-frame .hs-h1 { font-size: min(44px, 10.4vw); } .st-frame .hs-row { line-height: 1.1818; }
+  .st-frame .sv { padding-top: 84px; padding-bottom: 84px; }
+  .st-frame .sv-h2 { font-size: 40px; line-height: 48px; }
+}
+
+/* the page grid (see GridLines.tsx) */
+.st-lines { position: absolute; left: 0; width: 100%; z-index: 1; pointer-events: none; --g: 76px; --line: rgba(22, 22, 40, .08);
+  background: linear-gradient(var(--line), var(--line)) var(--g) 0 / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) calc(100% - var(--g)) 0 / 1px 100% no-repeat; }
+.st-lines i { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
+.st-lines i::before, .st-lines i::after { content: ''; position: absolute; top: -5px; left: calc(var(--g) - 5px); width: 11px; height: 11px;
+  background: linear-gradient(#a9adbf, #a9adbf) 50% / 100% 1px no-repeat, linear-gradient(#a9adbf, #a9adbf) 50% / 1px 100% no-repeat; }
+.st-lines i::after { left: auto; right: calc(var(--g) - 5px); }
+.st-lines b { position: absolute; left: calc(var(--g) + 12px); top: 10px; font: 500 11px/14px 'Inter Figma', Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: rgba(22, 22, 40, .38); }
+@media (max-width: 767px) { .st-lines { --g: 16px; } .st-lines b { left: calc(var(--g) + 8px); } }
