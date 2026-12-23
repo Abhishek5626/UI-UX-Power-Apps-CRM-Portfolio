@@ -199,11 +199,6 @@
   .hs-key { bottom: -9px; width: 4px; height: 4px; rotate: none; border-radius: 50%; box-shadow: none; }
 }
 
-/* Glint in flight wears a cape: it hangs from his neck behind him, swings against his lean (--lean) and stretches with scroll speed (--spd). */
-.hs-tile.is-glint::after { content: ''; position: absolute; z-index: -1; left: 50%; top: 52%; width: 84%; height: 88%; margin-left: -42%; pointer-events: none;
-  clip-path: polygon(30% 0, 70% 0, 100% 86%, 78% 100%, 55% 90%, 30% 100%, 0 84%); background: linear-gradient(100deg, #b3121f, #e5383b 45%, #ff5a5f 60%, #c1121f); filter: drop-shadow(0 6px 6px rgba(120, 10, 20, .35));
-  transform-origin: 50% 0; rotate: var(--lean, 0deg); scale: calc(.5 + .5 * var(--cape, 0)) calc(var(--cape, 0) * (.75 + .45 * var(--spd, 0))); opacity: var(--cape, 0); }
-
 /* The section badge is quiet: no metal rim, keyline or gloss, so the heading under it leads. */
 .hs-chip { background: #f5f5f7; box-shadow: none; } .hs-chip::before { background: #f5f5f7; box-shadow: none; } .hs-chip::after { display: none; }
 /* Only Inter 400 and 500 are shipped. Heavier weights would be faked by the browser (smeared strokes), so they are never synthesised. */

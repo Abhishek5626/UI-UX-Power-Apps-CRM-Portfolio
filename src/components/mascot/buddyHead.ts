@@ -16,8 +16,6 @@ export interface Head {
   readonly outfit: Outfit
   /** Turns once and changes clothes at the half-turn; returns the spin's length in ms. */
   spin(to: Outfit): number
-  /** Hero colours for the hoodie (blue hood, red rim, gold cords) while he flies; false puts the freelancer blue back. */
-  hero(on: boolean): void
   poke(): void
   /** Faceless (eyes and smile hidden) until wake(): he is born a plain orb and his face appears on him. */
   sleep(): void
@@ -487,12 +485,11 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
   // The freelancer's hoodie (Studio page, 22 Dec): a soft hood round the head, open at the face, a rolled edge and
   // two drawstrings, in his own lilac with pink cords. Not in the home page's cycle (OUTFITS).
   const hoodie = new THREE.Group()
-  const heroHood = new THREE.Group() // the same hood in hero colours, worn while he flies (user, 23 Dec)
-  for (const [grp, C] of [[hoodie, {}], [heroHood, { color: '#2f62e0', cord: '#f6c445', rimColor: '#e5383b' }]] as const) {
+  {
     // A shell round the head with a round opening facing forward, tipped down so the hood comes over his forehead,
     // a darker lining, a rolled rim, and cords from eyelets at the rim's two ends (user, 22 Dec: charcoal; no collar).
     // the user's pick: version B (closed chin, seam), sky blue with deeper blue cords
-    const V = { R: 1.3, open: 0.9, tilt: 0.5, neck: 0, y: 0.06, z: -0.3, peak: 1.06, rimT: 0.13, seam: true, shadow: true, color: '#a7d8f5', rimK: 1.06, cord: '#2f8bc0', cordA: 0.98, wrinkle: 0.07, rimColor: '', ...C }
+    const V = { R: 1.3, open: 0.9, tilt: 0.5, neck: 0, y: 0.06, z: -0.3, peak: 1.06, rimT: 0.13, seam: true, shadow: true, color: '#a7d8f5', rimK: 1.06, cord: '#2f8bc0', cordA: 0.98, wrinkle: 0.07, rimColor: '' }
     const HOOD = new THREE.Color(V.color)
     const tone = (k: number) => '#' + (k > 1 ? HOOD.clone().lerp(new THREE.Color('#fff'), k - 1) : HOOD.clone().multiplyScalar(k)).getHexString()
     // Flat and dark: the lit gradient caught a rim light on the inside and showed as a pale patch under his chin.
@@ -571,9 +568,9 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     hood.add(shell, rimTilt)
     hood.position.set(0, V.y, V.z)
     hood.scale.set(1, V.peak, 1)
-    grp.add(hood)
+    hoodie.add(hood)
   }
-  head.add(dapper, shades, phones, hardHat, beret, crown, beanie, wizard, party, egg, hoodie, heroHood)
+  head.add(dapper, shades, phones, hardHat, beret, crown, beanie, wizard, party, egg, hoodie)
   let outfit: Outfit = 'none'
   const dress = (o: Outfit) => {
     outfit = o
@@ -587,7 +584,6 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     party.visible = o === 'party'
     egg.visible = o === 'egg'
     hoodie.visible = o === 'hoodie'
-    heroHood.visible = false
   }
   dress('none')
 
@@ -717,7 +713,7 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     const brow = step(S.brow, dt)
     // slow circular float: he drifts round a small loop and leans into it, like a top settling
     // in the hoodie: his face holds still and his flower body turns full circles inside the hood
-    const hooded = hoodie.visible || heroHood.visible
+    const hooded = hoodie.visible
     const float = reduced || hooded ? 0 : 1
     const orb = (clock * TAU) / 6
     skull.rotation.z = hooded && !reduced ? (-(now / 1000) * (TAU / 14)) % TAU : 0
@@ -839,7 +835,6 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     get outfit() {
       return outfit
     },
-    hero(on) { if (outfit === 'hoodie') { heroHood.visible = on; hoodie.visible = !on } },
     spin(to) {
       if (reduced) {
         dress(to)

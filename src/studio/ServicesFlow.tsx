@@ -112,7 +112,7 @@ export function ServicesFlow() {
           <div className="sf-core">
             <div className={`sf-box is-ai${inOn ? ' is-lit' : ''}`} {...slab}>{inOn && <Sparks />}<div className="sf-slab"><span><i className="sf-seat" data-glint-stop="" /></span></div><em>Glint · AI</em></div>
             <div className={`sf-box is-me${midOn ? ' is-lit' : ''}`} {...slab}>{midOn && <Sparks />}<div className="sf-slab"><span><img className="sf-photo" src={ME} alt="" loading="lazy" /></span></div><em>Abhishek</em></div>
-            <p className="sf-status" data-done={ph >= 6} aria-live="polite"><i />{status}</p>
+            <p className="sf-status" data-done={ph >= 6} data-busy={ph >= 0 && ph < 6} aria-live="polite"><i />{status}<span className="sf-pips" aria-hidden="true"><b data-on={ph >= 1} /><b data-on={ph >= 5} /><b data-on={ph >= 6} /></span></p>
           </div>
 
           {/* Your team's chat: you post the brief, Glint works through it, I review and send. */}

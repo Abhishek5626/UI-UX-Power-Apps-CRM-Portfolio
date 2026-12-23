@@ -281,3 +281,15 @@
 @media (max-width: 767px) { .sv[data-tabs='p'] .sv-tabs { justify-content: flex-start; width: calc(100% + 32px); margin: 0 -16px; padding: 4px 16px 14px; } }
 /* While Glint travels he goes behind the big panels (see HeroStudio): they step in front of his layer. */
 .glint-under :is(.sf-board, .sv-stage, .st-work) { position: relative; z-index: 3; }
+
+/* Smaller pills (user, 23 Dec). */
+.sv[data-tabs='p'] .sv-tab { min-height: 38px; padding: 0 15px 0 6px; font-size: 13px; line-height: 18px; gap: 7px; } .sv[data-tabs='p'] .sv-ico { width: 26px; height: 26px; }
+@media (max-width: 767px) {
+  .sv[data-tabs='p'] .sv-tab { min-height: 32px; padding: 0 12px 0 4px; border-radius: 16px; font-size: 12px; line-height: 16px; gap: 6px; } .sv[data-tabs='p'] .sv-ico { width: 24px; height: 24px; } .sv[data-tabs='p'] .sv-ico b { font-size: 10px; }
+  /* Terminal and Glint's card are seen together: his card is a short strip (him, his state, his cartridges) that overlaps the terminal's lower edge.
+     The output list and the tools are dropped here: the terminal already lists the files. */
+  .sv[data-tabs='p'] .sv-term { padding-bottom: 26px; }
+  .sv[data-tabs='p'] .sv-card { position: relative; z-index: 1; margin: -30px 10px 0; padding: 12px 14px 14px; border-radius: 18px; box-shadow: 0 0 0 1px rgba(20, 16, 50, .07), 0 18px 30px -16px rgba(20, 16, 50, .45); }
+  .sv[data-tabs='p'] .sv-card > .sv-meter, .sv[data-tabs='p'] .sv-card > .sv-row ~ .sv-row, .sv[data-tabs='p'] .sv-card > .sv-conn { display: none; }
+  .sv[data-tabs='p'] .sv-card > .sv-row { margin-top: 8px; }
+}
