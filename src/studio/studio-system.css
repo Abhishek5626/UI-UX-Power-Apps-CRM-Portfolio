@@ -79,27 +79,31 @@
 /* less air between a section's intro text and its main block (was 56; the hero's stack card sat 58 under the button) */
 .st-frame .sv { gap: 32px; } .st-frame .hs-card { margin-top: 36px; }
 
-/* ---------- Container backgrounds (data-wrap version): a moving abstract gradient, light. Three edgeless clouds of colour in a 900 px tile that
-   repeats down the section, so a tall phone section has colour in every screenful (before, three clouds were spread over the whole height and read as
-   flat). Each cloud drifts 140 to 190 px on its own clock (22 to 35 s). ---------- */
+/* ---------- Container backgrounds (data-wrap version): grainy gradient dunes, after the user's two Pinterest wallpapers, at a lighter strength.
+   Three soft hill-shaped ridges per 900 px tile (it repeats down tall sections), each a different colour, with film grain on top.
+   Each ridge slides 130 to 170 px sideways on its own clock (24 to 37 s). ---------- */
 @property --d1 { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --d2 { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --d3 { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@keyframes st-d1 { to { --d1: 190px; } } @keyframes st-d2 { to { --d2: -160px; } } @keyframes st-d3 { to { --d3: 140px; } }
+@keyframes st-d1 { to { --d1: 170px; } } @keyframes st-d2 { to { --d2: -150px; } } @keyframes st-d3 { to { --d3: 130px; } }
 :root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv:not(.pr) { position: relative; isolation: isolate; }
-:root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv:not(.pr)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background-size: 100% 900px; background-repeat: repeat-y; animation: st-d1 22s ease-in-out infinite alternate, st-d2 29s ease-in-out infinite alternate, st-d3 35s ease-in-out infinite alternate; }
-:root[data-wrap] .st-frame .hs::before { background-image: radial-gradient(ellipse 62% 24% at calc(22% + var(--d1)) 27%, rgba(132, 112, 255, .28), #0000 72%),
-    radial-gradient(ellipse 56% 22% at calc(80% + var(--d2)) calc(73% + var(--d3) * .3), rgba(255, 140, 200, .24), #0000 72%),
-    radial-gradient(ellipse 70% 18% at calc(50% + var(--d3)) 50%, rgba(110, 165, 255, .15), #0000 72%); }
-:root[data-wrap] .st-frame .sv.sf::before { background-image: radial-gradient(ellipse 62% 24% at calc(22% + var(--d1)) 27%, rgba(80, 140, 255, .28), #0000 72%),
-    radial-gradient(ellipse 56% 22% at calc(80% + var(--d2)) calc(73% + var(--d3) * .3), rgba(160, 130, 255, .24), #0000 72%),
-    radial-gradient(ellipse 70% 18% at calc(50% + var(--d3)) 50%, rgba(90, 200, 235, .15), #0000 72%); }
-:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab)::before { background-image: radial-gradient(ellipse 62% 24% at calc(22% + var(--d1)) 27%, rgba(255, 150, 112, .28), #0000 72%),
-    radial-gradient(ellipse 56% 22% at calc(80% + var(--d2)) calc(73% + var(--d3) * .3), rgba(255, 130, 190, .24), #0000 72%),
-    radial-gradient(ellipse 70% 18% at calc(50% + var(--d3)) 50%, rgba(255, 190, 110, .15), #0000 72%); }
-:root[data-wrap] .st-frame .sv.ab::before { background-image: radial-gradient(ellipse 62% 24% at calc(22% + var(--d1)) 27%, rgba(60, 170, 215, .28), #0000 72%),
-    radial-gradient(ellipse 56% 22% at calc(80% + var(--d2)) calc(73% + var(--d3) * .3), rgba(125, 150, 255, .24), #0000 72%),
-    radial-gradient(ellipse 70% 18% at calc(50% + var(--d3)) 50%, rgba(85, 205, 185, .15), #0000 72%); }
+:root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv:not(.pr)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background-size: 180px 180px, 100% 900px, 100% 900px, 100% 900px; background-repeat: repeat, repeat-y, repeat-y, repeat-y; animation: st-d1 24s ease-in-out infinite alternate, st-d2 31s ease-in-out infinite alternate, st-d3 37s ease-in-out infinite alternate; }
+:root[data-wrap] .st-frame .hs::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .65 0 0 0 .55 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 115% 540px at calc(30% + var(--d1)) calc(650px), rgba(140, 120, 255, 0) 46%, rgba(140, 120, 255, 0.36) 86%, rgba(140, 120, 255, 0.306) 91%, rgba(140, 120, 255, 0) 100%),
+    radial-gradient(ellipse 105% 540px at calc(78% + var(--d2)) calc(890px + var(--d3) * .25), rgba(255, 150, 110, 0) 46%, rgba(255, 150, 110, 0.34) 86%, rgba(255, 150, 110, 0.289) 91%, rgba(255, 150, 110, 0) 100%),
+    radial-gradient(ellipse 125% 540px at calc(22% + var(--d3)) calc(1140px), rgba(255, 140, 200, 0) 46%, rgba(255, 140, 200, 0.3) 86%, rgba(255, 140, 200, 0.255) 91%, rgba(255, 140, 200, 0) 100%); }
+:root[data-wrap] .st-frame .sv.sf::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .65 0 0 0 .55 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 115% 540px at calc(30% + var(--d1)) calc(650px), rgba(100, 140, 255, 0) 46%, rgba(100, 140, 255, 0.36) 86%, rgba(100, 140, 255, 0.306) 91%, rgba(100, 140, 255, 0) 100%),
+    radial-gradient(ellipse 105% 540px at calc(78% + var(--d2)) calc(890px + var(--d3) * .25), rgba(160, 130, 255, 0) 46%, rgba(160, 130, 255, 0.34) 86%, rgba(160, 130, 255, 0.289) 91%, rgba(160, 130, 255, 0) 100%),
+    radial-gradient(ellipse 125% 540px at calc(22% + var(--d3)) calc(1140px), rgba(255, 165, 130, 0) 46%, rgba(255, 165, 130, 0.3) 86%, rgba(255, 165, 130, 0.255) 91%, rgba(255, 165, 130, 0) 100%); }
+:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .65 0 0 0 .55 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 115% 540px at calc(30% + var(--d1)) calc(650px), rgba(255, 150, 110, 0) 46%, rgba(255, 150, 110, 0.36) 86%, rgba(255, 150, 110, 0.306) 91%, rgba(255, 150, 110, 0) 100%),
+    radial-gradient(ellipse 105% 540px at calc(78% + var(--d2)) calc(890px + var(--d3) * .25), rgba(255, 135, 190, 0) 46%, rgba(255, 135, 190, 0.34) 86%, rgba(255, 135, 190, 0.289) 91%, rgba(255, 135, 190, 0) 100%),
+    radial-gradient(ellipse 125% 540px at calc(22% + var(--d3)) calc(1140px), rgba(150, 130, 255, 0) 46%, rgba(150, 130, 255, 0.3) 86%, rgba(150, 130, 255, 0.255) 91%, rgba(150, 130, 255, 0) 100%); }
+:root[data-wrap] .st-frame .sv.ab::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .65 0 0 0 .55 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 115% 540px at calc(30% + var(--d1)) calc(650px), rgba(90, 175, 230, 0) 46%, rgba(90, 175, 230, 0.36) 86%, rgba(90, 175, 230, 0.306) 91%, rgba(90, 175, 230, 0) 100%),
+    radial-gradient(ellipse 105% 540px at calc(78% + var(--d2)) calc(890px + var(--d3) * .25), rgba(140, 135, 255, 0) 46%, rgba(140, 135, 255, 0.34) 86%, rgba(140, 135, 255, 0.289) 91%, rgba(140, 135, 255, 0) 100%),
+    radial-gradient(ellipse 125% 540px at calc(22% + var(--d3)) calc(1140px), rgba(255, 160, 175, 0) 46%, rgba(255, 160, 175, 0.3) 86%, rgba(255, 160, 175, 0.255) 91%, rgba(255, 160, 175, 0) 100%); }
 @media (prefers-reduced-motion: reduce) { :root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv::before { animation: none; } }
 
 /* ---------- Inner containers (boards, windows, terminal, cards): rounder corners, hairline strokes at 4 to 6% and long soft shadows instead of hard edges ---------- */
