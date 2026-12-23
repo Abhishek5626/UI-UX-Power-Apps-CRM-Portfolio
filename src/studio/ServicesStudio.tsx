@@ -14,7 +14,6 @@ const TOOL: Record<string, { el: ReactNode; color: string }> = {
   GitHub: { el: <Mono d={GITHUB} />, color: '#0d1117' },
   ChatGPT: { el: <Mono d={OPENAI} />, color: '#10a37f' },
 }
-const File = () => <svg className="sv-file" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M8.2 1.3c.1 0 .15.07.15.15v3.3c0 .24.2.44.43.44h2.63c.08 0 .14.06.14.14v5.75c0 .89-.72 1.6-1.6 1.6H4.08c-.88 0-1.6-.71-1.6-1.6V2.9c0-.88.72-1.6 1.6-1.6H8.2Zm1.2.24c-.08-.07-.2 0-.2.1v2.53c0 .08.07.14.15.14h1.92c.07 0 .11-.07.07-.13L9.58 1.74a1 1 0 0 0-.19-.2Z" /></svg>
 
 // Service names: the user's reference. Everything else describes what each service is; no claims about clients or results.
 export const SERVICES = [
@@ -114,7 +113,7 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
       for (const k of [key, ms[hit++ % ms.length] as HTMLElement]) { k.classList.add('is-down'); window.setTimeout(() => k.classList.remove('is-down'), 140) }
       window.dispatchEvent(new CustomEvent('glint-key', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })) // he looks at the key
     }
-    const next = () => { if (matchMedia('(max-width: 767px)').matches) return /* an accordion must not move by itself */; if (auto.current && seen.current) setSel(i => (i + 1) % items.length); else if (auto.current) t = window.setTimeout(next, 1500) }
+    const next = () => { if (matchMedia('(max-width: 767px)').matches) return /* on phones the visitor swipes the steps; nothing moves by itself */; if (auto.current && seen.current) setSel(i => (i + 1) % items.length); else if (auto.current) t = window.setTimeout(next, 1500) }
     const line = (k: number) => { if (dead) return; setStage(k); t = window.setTimeout(k < N ? () => line(k + 1) : next, k < N ? 700 : 4200) }
     const type = () => {
       if (dead) return
@@ -127,6 +126,8 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
   // Phone: the tab row scrolls sideways, so the selected tab is brought to the middle (the row only, never the page).
   useEffect(() => { const c = tabsEl.current!, el = c.querySelectorAll<HTMLElement>('[role=tab]')[sel]; if (c.scrollWidth > c.clientWidth + 4) c.scrollTo({ left: el.offsetLeft - (c.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' }) }, [sel])
 
+  const [out, setOut] = useState<string[]>([]) // ejected skill cartridges
+  useEffect(() => setOut([]), [sel])
   const s = items[sel], done = stage >= N, busy = run && !done, state = done ? 'done' : busy ? 'busy' : 'idle'
   const pick = (i: number) => { auto.current = false; setSel(i); setRun(true) }
   const onKeys = (e: React.KeyboardEvent) => {
@@ -188,7 +189,8 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
             {/* Lights up bar by bar as he types. */}
             <span className="sv-meter" ref={meter} aria-hidden="true">{Array.from({ length: 28 }, (_, k) => <i key={k} />)}</span>
             <div className="sv-row"><p className="sv-lab">Skills</p>
-              <div className="sv-skills" key={`s${sel}`} data-on={stage >= 2}>{s.skills.map(k => <span className="sv-skill" key={k}><File />{k}</span>)}</div>
+              {/* Skill files are cartridges: they drop into the bay when the terminal loads them. Tap one to eject it, tap again to push it back. */}
+              <div className="sv-skills" key={`s${sel}`} data-on={stage >= 1}>{s.skills.map(k => <button type="button" className="sv-cart" key={k} aria-pressed={!out.includes(k)} aria-label={`${k}, ${out.includes(k) ? 'ejected' : 'loaded'}`} onClick={() => setOut(o => o.includes(k) ? o.filter(x => x !== k) : [...o, k])}><i aria-hidden="true" /><span>{k.replace('.md', '')}</span><em>.md</em></button>)}<i className="sv-led" aria-hidden="true" /></div>
             </div>
             {/* Output is a file list, not chips: each row ticks when the terminal writes that file. */}
             <div className="sv-row"><p className="sv-lab">Output</p>

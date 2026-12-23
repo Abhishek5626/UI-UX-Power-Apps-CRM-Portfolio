@@ -132,13 +132,20 @@
 .sv-meter i.is-down { height: 14px; background: #8f7bf0; transition-duration: .06s; }
 .sv-row { display: flex; flex-direction: column; gap: 8px; }
 .sv-lab { margin: 0; font-size: 12px; line-height: 18px; color: #8a8a93; }
-.sv-skills { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; }
-.sv-skill { display: inline-flex; align-items: center; gap: 4px; height: 30px; box-sizing: border-box; padding: 4px 9px; border-radius: 8px; background: #f4f4f6;
-  font-size: 12px; line-height: 22px; letter-spacing: -.02em; color: #55555c; opacity: .38; transition: opacity .4s, translate .25s var(--sv-ease), background .25s, color .25s; }
-.sv-skills[data-on='true'] .sv-skill { opacity: 1; animation: sv-pop .5s var(--sv-spring) both; }
-.sv-skills[data-on='true'] .sv-skill:nth-child(2) { animation-delay: .09s; } .sv-skills[data-on='true'] .sv-skill:nth-child(3) { animation-delay: .18s; }
-@keyframes sv-pop { from { scale: .9; } }
-.sv-skill:hover { translate: 0 -2px; background: #f1edff; color: var(--sv-accent); }
+/* The cartridge bay: a dark slot in Glint's card. Cartridges drop in from above and sit half inside it. */
+.sv-skills { position: relative; display: flex; gap: 8px; height: 62px; padding: 0 34px 0 10px; border-radius: 12px; background: linear-gradient(#1b1c21, #111216); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .6), inset 0 -1px 0 rgba(255, 255, 255, .08); overflow: hidden; }
+.sv-cart { position: relative; flex: 0 1 112px; min-width: 0; height: 66px; margin-top: 10px; padding: 0; border: 0; border-radius: 7px 14px 0 0; cursor: pointer; font: inherit; letter-spacing: -.01em; color: #2b2b30;
+  background: linear-gradient(#e6e6ec, #c9c9d2); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(0, 0, 0, .12); translate: 0 -90px; transition: translate .55s var(--sv-spring), filter .3s; }
+.sv-cart i { position: absolute; left: 8px; right: 8px; top: 5px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 2px, transparent 2px 5px); }
+.sv-cart span { position: absolute; left: 7px; right: 7px; top: 14px; height: 24px; display: block; padding: 0 6px; border-radius: 4px; background: var(--sv-accent); font-size: 11px; line-height: 24px; font-weight: 600; color: #fff; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-cart:nth-of-type(2) span { background: #1f8f6a; } .sv-cart:nth-of-type(3) span { background: #c2571f; }
+.sv-cart em { position: absolute; right: 8px; top: 40px; font-style: normal; font-size: 10px; font-weight: 600; color: #6b6b74; }
+.sv-skills[data-on='true'] .sv-cart { translate: 0 0; } .sv-skills[data-on='true'] .sv-cart:nth-of-type(2) { transition-delay: .12s; } .sv-skills[data-on='true'] .sv-cart:nth-of-type(3) { transition-delay: .24s; }
+.sv-skills[data-on='true'] .sv-cart:hover { translate: 0 -3px; } .sv-skills[data-on='true'] .sv-cart:active { translate: 0 3px; transition-duration: .1s; }
+.sv-skills[data-on='true'] .sv-cart[aria-pressed='false'] { translate: 0 -8px; filter: saturate(.2) brightness(.8); transition-delay: 0s; }
+.sv-cart:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.sv-led { position: absolute; right: 13px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #3a3b42; transition: background .4s .5s, box-shadow .4s .5s; }
+.sv-skills[data-on='true'] .sv-led { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; } .sv-skills:has(.sv-cart[aria-pressed='false']) .sv-led { background: #e5a11c; box-shadow: 0 0 8px #e5a11c; transition-delay: 0s; }
 .sv-file { width: 14px; height: 14px; }
 /* Output: a file list. Rows are faint until the terminal writes them, then each gets its tick. */
 .sv-files { margin: 0; padding: 0; list-style: none; border-radius: 10px; box-shadow: inset 0 0 0 1px #efeff3; overflow: hidden; }
@@ -187,18 +194,14 @@
   .sv-h2 { font-size: 28px; line-height: 34px; }
   .sv-body br, .sv-name br { display: none; }
   .sv-main { gap: 8px; }
-  .sv[data-tabs] .sv-tabs { display: contents; }
-  .sv[data-tabs] .sv-pill, .sv[data-tabs] .sv-tab::before { display: none; }
-  .sv[data-tabs] .sv-tab { width: 100%; box-sizing: border-box; flex-direction: row; gap: 12px; min-height: 60px; padding: 10px 16px 10px 12px; border-radius: 16px; text-align: left; font-size: 15px; line-height: 20px; background: #f6f6f8; }
-  .sv[data-tabs] .sv-ico { width: 28px; height: 28px; translate: none; scale: none; }
-  .sv[data-tabs] .sv-tab::after { content: ''; position: static; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 auto; border: solid currentColor; border-width: 0 1.6px 1.6px 0; border-radius: 1px; background: none; opacity: .55; scale: none; rotate: 45deg; transition: rotate .35s var(--sv-ease), margin .35s; }
-  .sv[data-tabs] .sv-tab[aria-selected='true']::after { rotate: -135deg; margin-top: 4px; }
-  .sv[data-tabs='c'] .sv-tab { background: #fff; box-shadow: inset 0 0 0 1px var(--sv-line); } .sv[data-tabs='c'] .sv-ico { width: 36px; height: 36px; }
-  .sv[data-tabs='h'] .sv-tab { background: none; } .sv[data-tabs='h'] .sv-tab[aria-selected='true'] { background: #f4f1ff; }
-  .sv[data-tabs='r'] .sv-tab[aria-selected='true'] { background: #fff; box-shadow: 0 0 0 1px rgba(20, 16, 50, .06), 0 10px 16px -10px rgba(30, 20, 80, .35); }
-  .sv[data-tabs='k'] .sv-tab { background: #19191c; } .sv[data-tabs='k'] .sv-tab[aria-selected='true'] { background: #2c2c32; }
+  /* The steps are one swipe row of pills, so the section stays short. */
+  .sv[data-tabs] .sv-tabs { display: flex; gap: 8px; width: calc(100% + 32px); min-width: 0; margin: 0 -16px; padding: 4px 16px 10px; border-radius: 0; background: none; box-shadow: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .sv[data-tabs] .sv-pill, .sv[data-tabs] .sv-tab::before, .sv[data-tabs] .sv-tab::after, .sv[data-tabs] .sv-desc { display: none; }
+  .sv[data-tabs] .sv-tab { flex: none; width: auto; flex-direction: row; gap: 8px; min-height: 44px; padding: 6px 16px 6px 8px; border-radius: 22px; font-size: 14px; line-height: 20px; white-space: nowrap; scroll-snap-align: center; background: #f4f4f6; color: #55555c; }
+  .sv[data-tabs] .sv-tab[aria-selected='true'] { background: #fff; color: #161615; box-shadow: 0 0 0 1px rgba(20, 16, 50, .08), 0 8px 14px -10px rgba(30, 20, 80, .4); }
+  .sv[data-tabs] .sv-ico { width: 28px; height: 28px; translate: none; scale: none; } .sv[data-tabs] .sv-ico b { border-radius: 50%; }
   .sv-stage { margin: 6px 0 14px; }
-  .sv-out { padding: 16px; min-height: 0; } .sv-line { font-size: 12px; line-height: 20px; align-items: flex-start; padding: 3px 0; box-sizing: border-box; } .sv-st { margin-top: 3px; }
+  .sv-out { padding: 16px; min-height: 364px; box-sizing: border-box; } .sv-line { font-size: 12px; line-height: 20px; align-items: flex-start; padding: 3px 0; box-sizing: border-box; } .sv-st { margin-top: 3px; }
   .sv-prog { width: 80px; }
 }
 @media (prefers-reduced-motion: reduce) { .sv *, .sv *::after { animation: none !important; transition: none !important; } .sv-st-run { stroke-dashoffset: 0; } }
