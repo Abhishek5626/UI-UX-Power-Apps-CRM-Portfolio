@@ -446,7 +446,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     {toast ? (
       <div className="mascot-toast" role="status">
         <span className="mascot-egg" aria-hidden="true" />
-        You found an Easter egg
+        1 of 2 Easter eggs found
       </div>
     ) : null}
     {giftMounted ? <GiftCard open={gift && chat} onClose={() => closeChat()} /> : null}
