@@ -165,3 +165,18 @@
 :root[data-wrap] .st-frame .sv.sv.sv.sv:not(.sf):not(.pr):not(.ab):not(.tm):not(.ct):not(.st-workwrap) { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(#ebf2fc, #eefbf9 59%); }
 :root[data-wrap] .st-frame .sv.tm.tm.tm.tm.tm { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(165deg, #e8e2fe, #fce2f0 56%, #fcebe0); }
 :root[data-wrap] .st-frame .sv.ct.ct.ct.ct.ct { background: radial-gradient(circle at 26px 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) 26px, var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at 26px calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), radial-gradient(circle at calc(100% - 26px) calc(100% - 26px), var(--wd) 0 2px, #0000 2.6px), var(--ww), linear-gradient(134deg, #e7f5fd, #e8e2fe 36%, #fce2f0); }
+
+/* ---------- 24 Dec: the old wiza.co's container effects (values read from the archived page; slower here so they stay calm).
+   Beams: three wide slanted bands of white light that fade in and out in turn, hero and Contact.
+   Squares: a faint grid of small squares fading out from the top, Services and How I Work. shortcut: Wiza drew its squares on a canvas whose script the archive
+   does not run, so this grid is my reading of its name, not a copy; replace it if the user finds a screenshot.
+   Shimmer: a band of light sliding across the hero's tech-stack card. ---------- */
+.st-beam { position: absolute; top: -30%; height: 160%; rotate: -15deg; opacity: 0; background: radial-gradient(116.3% 50% at 0% 50%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0)); animation: st-beam 7s linear infinite; }
+.st-beam:nth-child(1) { left: 4%; width: 34%; } .st-beam:nth-child(2) { left: 30%; width: 48%; animation-delay: -2.3s; } .st-beam:nth-child(3) { left: 58%; width: 56%; animation-delay: -4.6s; }
+@keyframes st-beam { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.st-sq { position: absolute; inset: 0; background: linear-gradient(rgba(91, 63, 214, .1) 1px, #0000 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(91, 63, 214, .1) 1px, #0000 1px) 0 0 / 28px 28px;
+  -webkit-mask: radial-gradient(70% 55% at 50% 0%, #000, #0000); mask: radial-gradient(70% 55% at 50% 0%, #000, #0000); }
+.st-frame .hs-card { position: relative; }
+.st-frame .hs-card::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, #0000 40%, rgba(255, 255, 255, .22) 50%, #0000 60%) 0 0 / 220% 100% no-repeat; animation: st-shim 6s linear infinite; }
+@keyframes st-shim { 0% { background-position: 120% 0; } 55%, 100% { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .st-beam, .st-frame .hs-card::after { animation: none; } }

@@ -46,7 +46,9 @@ export function SectionFx() {
   useEffect(() => { // faint drifting colour in the sections with no background of their own (CSS only: .st-blob in studio-system.css)
     const made = ['.st-frame .hs', '.st-frame .sv.sf', '.st-frame .sv:not(.sf):not(.pr):not(.ab):not(.tm):not(.ct)', '.st-frame .sv.tm', '.st-frame .sv.ct'].flatMap((q, k) => {
       const host = document.querySelector(q); if (!host) return []
-      const el = document.createElement('i'); el.className = 'st-blob'; el.setAttribute('aria-hidden', 'true'); el.style.setProperty('--k', String(k)); host.prepend(el); return [el]
+      const el = document.createElement('i'); el.className = 'st-blob'; el.setAttribute('aria-hidden', 'true'); el.style.setProperty('--k', String(k))
+      el.innerHTML = k === 0 || k === 4 ? '<b class="st-beam"></b><b class="st-beam"></b><b class="st-beam"></b>' : k < 3 ? '<b class="st-sq"></b>' : '' // from the old wiza.co: light beams on the first and last section, a squares grid in between
+      host.prepend(el); return [el]
     })
     return () => made.forEach(el => el.remove())
   }, [])
