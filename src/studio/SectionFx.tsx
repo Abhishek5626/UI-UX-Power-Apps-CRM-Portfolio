@@ -42,15 +42,70 @@ void main() {
   gl_FragColor = vec4(c * a, a);
 }`
 
+// The user's picks from the background board (public/studio/bg-lab-2.html), one per plain section, no two neighbours alike:
+// hero E1 dawn, Services K4 tall waves, How I Work E3 higher sun, Testimonials K3 warm mist, Contact K5 crossing layers. (K1 is mode 2, unused: five sections, six picks.)
+const BG: [string, number][] = [['.hs', 0], ['.sv.sf', 4], ['.sv:not(.sf):not(.pr):not(.ab):not(.tm):not(.ct)', 1], ['.sv.tm', 3], ['.sv.ct', 5]]
+const BG_FS = `precision highp float; uniform vec2 r; uniform float t, k;
+float h(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
+const vec3 V = vec3(.49, .36, 1.), B = vec3(.56, .75, 1.), P = vec3(1., .79, .66), M = vec3(.6, .9, .85);
+vec3 dawnV(vec2 uv, vec2 p, vec3 bg, vec3 c1, vec3 c2, float cy, float ring, float rays){ vec2 c0 = vec2(sin(t * .12) * .25, cy + sin(t * .17) * .06); vec2 v = p - c0; float d = length(v) + (fbm(p * 2. + t * .08) - .5) * .12;
+  float glow = exp(-d * 1.8) * k; float a = atan(v.y, v.x); float ry = pow(n(vec2(a * 5. + t * .15, 1.)), 2.) * rays; return mix(bg, mix(c1, c2, smoothstep(.2, 1.2, d)), glow * (.7 + ry) + (sin(d * 14. - t * .9) * .5 + .5) * glow * ring); }
+vec3 mistV(vec2 uv, vec2 p, vec3 bg, vec3 c1, vec3 c2, float nl, float sp, float amp, float alt){ vec3 col = bg; for (int i = 0; i < 6; i++) { float fi = nl - 1. - float(i); if (fi < 0.) break; float dir = mix(1., mod(fi, 2.) * 2. - 1., alt);
+  float y = uv.y - (.12 + fi * .7 / nl) * k - sin(t * (.18 + fi * .05) + fi * 1.7) * .025 - (fbm(vec2(p.x * (1. + fi * .4) + dir * t * sp * (fi + 1.), fi * 3. + t * .04)) - .5) * amp;
+  col = mix(col, mix(mix(c1, c2, fi / nl), vec3(1.), .55 + .08 * fi), smoothstep(.03, -.03, y) * .62); } return col; }
+uniform float m;
+void main(){ vec2 uv = gl_FragCoord.xy / r; vec2 p = (uv - .5) * vec2(r.x / r.y, 1.); vec3 bg = mix(vec3(.985, .98, 1.), vec3(.94, .95, 1.), uv.y); vec3 col = bg;
+  if (m < .5) col = dawnV(uv, p, bg, P, V, -.75, .2, 0.);
+  else if (m < 1.5) col = dawnV(uv, p, bg, P, V, -.45, .2, 0.);
+  else if (m < 2.5) col = mistV(uv, p, bg, B, V, 4., .09, .3, 0.);
+  else if (m < 3.5) col = mistV(uv, p, bg, P, V, 4., .09, .3, 0.);
+  else if (m < 4.5) col = mistV(uv, p, bg, B, V, 4., .045, .55, 0.);
+  else col = mistV(uv, p, bg, B, V, 4., .09, .3, 1.);
+  col += (h(gl_FragCoord.xy + fract(t)) - .5) * .012; gl_FragColor = vec4(col, 1.); }`
+
 export function SectionFx() {
   useEffect(() => { // faint drifting colour in the sections with no background of their own (CSS only: .st-blob in studio-system.css)
     const made = ['.st-frame .hs', '.st-frame .sv.sf', '.st-frame .sv:not(.sf):not(.pr):not(.ab):not(.tm):not(.ct)', '.st-frame .sv.tm', '.st-frame .sv.ct'].flatMap((q, k) => {
       const host = document.querySelector(q); if (!host) return []
       const el = document.createElement('i'); el.className = 'st-blob'; el.setAttribute('aria-hidden', 'true'); el.style.setProperty('--k', String(k))
-      el.innerHTML = k === 0 || k === 4 ? '<b class="st-beam"></b><b class="st-beam"></b><b class="st-beam"></b>' : k < 3 ? '<b class="st-sq"></b>' : '' // from the old wiza.co: light beams on the first and last section, a squares grid in between
+      if (k === 4) el.innerHTML = '<b class="st-beam"></b><b class="st-beam"></b><b class="st-beam"></b>' // from the old wiza.co: light beams, on Contact only (the user's pick; the squares grid and card shimmer were rejected)
       host.prepend(el); return [el]
     })
     return () => made.forEach(el => el.remove())
+  }, [])
+  useEffect(() => { // the picked gradient backgrounds. One WebGL context draws every visible section in turn and copies it to that section's 2D canvas: phones allow only a few contexts.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const glc = document.createElement('canvas'), gl = glc.getContext('webgl', { alpha: false, antialias: false }); if (!gl) return
+    const sh = (type: number, src: string) => { const x = gl.createShader(type)!; gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn('SectionFx bg', gl.getShaderInfoLog(x)); return x }
+    const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, BG_FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr)
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    const U = (n: string) => gl.getUniformLocation(pr, n), uR = U('r'), uT = U('t'), uK = U('k'), uM = U('m')
+    const items = BG.flatMap(([q, m]) => {
+      const host = document.querySelector(`.st-frame ${q}`), cv = document.createElement('canvas'), ctx = cv.getContext('2d'); if (!host || !ctx) return []
+      cv.className = 'st-bg'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv); return [{ cv, ctx, m, on: false, t0: 0 }]
+    })
+    let raf = 0
+    const frame = (now: number) => {
+      raf = 0; let any = false
+      for (const it of items) {
+        if (!it.on) continue
+        any = true
+        const w = Math.max(2, Math.round(it.cv.clientWidth / 2)), h = Math.max(2, Math.round(it.cv.clientHeight / 2)) // half the CSS pixels: these are soft gradients
+        if (it.cv.width !== w || it.cv.height !== h) { it.cv.width = w; it.cv.height = h }
+        if (glc.width < w || glc.height < h) { glc.width = Math.max(glc.width, w); glc.height = Math.max(glc.height, h) }
+        const k = still ? 1 : Math.min(1, (now - it.t0) / 1800)
+        gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, still ? 20 : now / 1000 * 2.5); gl.uniform1f(uK, k * k * (3 - 2 * k)); gl.uniform1f(uM, it.m)
+        gl.drawArrays(gl.TRIANGLES, 0, 3); it.ctx.drawImage(glc, 0, glc.height - h, w, h, 0, 0, w, h)
+        it.cv.dataset.f = String(+(it.cv.dataset.f || 0) + 1)
+      }
+      if (any && !still) raf = requestAnimationFrame(frame)
+    }
+    const io = new IntersectionObserver(es => { es.forEach(e => { const it = items.find(i => i.cv === e.target); if (it) { it.on = e.isIntersecting; if (it.on && !it.t0) it.t0 = performance.now() } }); if (!raf) raf = requestAnimationFrame(frame) })
+    items.forEach(it => io.observe(it.cv))
+    return () => { io.disconnect(); cancelAnimationFrame(raf); items.forEach(it => it.cv.remove()) }
   }, [])
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
