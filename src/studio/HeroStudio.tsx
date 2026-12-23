@@ -232,12 +232,12 @@ export function HeroStudio() {
         lastT = now
       }
       if (bob > 0.9 && !peeked) { peeked = true; head.current?.express('wink', 900); head.current?.glance(edge > W / 2 ? -1 : 1, 1200) } else if (bob < 0.2) peeked = false
-      const cape = Math.max(fly, cl(Math.hypot(px0 - gx, ty - gy) / 24)) // the cape stays out until he has really arrived
+      const cape = t > 0 && t < 1 ? Math.max(fly, cl(Math.hypot(px0 - gx, ty - gy) / 24), spd) : 0 // out the moment the page moves, and until he has really arrived // the cape stays out until he has really arrived
       const lean = Math.max(-14, Math.min(14, vel * 1.1)) * cape
       const st = tiles[4].style
       st.setProperty('--cape', cape.toFixed(3)); st.setProperty('--lean', `${(-lean * 1.3).toFixed(1)}deg`); st.setProperty('--spd', spd.toFixed(3))
       document.documentElement.classList.toggle('glint-under', under)
-      return { ...b, x: gx - w / 2, y: gy - w / 2 + Math.sin(now / 560) * 5 * bob, w, h: w, rot: b.rot * (1 - cape) + lean }
+      return { ...b, x: gx - w / 2, y: gy - w / 2 + Math.sin(now / 560) * 5 * bob - 7 * spd * (1 - fly), w, h: w, rot: b.rot * (1 - cape) + lean }
     }
     const onScroll = () => {
       const S = docked ? stopEls() : [], max = document.documentElement.scrollHeight - innerHeight
@@ -246,16 +246,18 @@ export function HeroStudio() {
       for (let k = 1; k < at.length; k++) at[k] = Math.max(at[k], at[k - 1] + 1)
       leg = 0; trip = 0
       for (let k = 0; k < at.length - 1; k++) {
-        const span = at[k + 1] - at[k], d = Math.min(innerHeight * 0.3, span / 3) // he stays seated while his section is being read, not only at dead centre
-        leg = k; trip = Number.isFinite(span) ? Math.min(1, Math.max(0, (scrollY - at[k] - d) / Math.max(1, span - 2 * d))) : 0
+        const span = at[k + 1] - at[k], p = Number.isFinite(span) ? Math.min(1, Math.max(0, (scrollY - at[k]) / Math.max(1, span))) : 0
+        // No dead zone (user, 23 Dec): he answers the first pixel of scroll. The ease keeps him close to his seat while its section is read.
+        leg = k; trip = p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p)
         if (trip < 1) break
       }
       el.classList.toggle('is-away', leg > 0 || trip > 0.03)
       // In flight he looks where he is going (down on the way down, up on the way back), cheers as he sets off and hops when he lands.
       // shortcut: his head only looks at the pointer, so we hand it a pointer position; give Head a look(x, y) when the mascot files are next open.
-      const flying = trip > 0.04 && trip < 0.96, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()
+      const flying = trip > 0.02 && trip < 0.98, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()
       if (flying || wasFlying) window.dispatchEvent(new PointerEvent('pointermove', { clientX: g.left + g.width / 2, clientY: g.top + g.height * 0.45 + (flying ? (down ? 1 : -1) * innerHeight : 0) }))
       if (flying && !wasFlying && down) head.current?.express('happy', 700)
+      if (flying !== wasFlying) head.current?.hero(flying) // hero colours on his hood for the flight
       if (!flying && wasFlying && trip >= 0.96) { head.current?.hop(); window.dispatchEvent(new CustomEvent('glint-at', { detail: S[leg] })) }
       if (scrollY !== lastY) lastMove = performance.now()
       wasFlying = flying; lastY = scrollY
