@@ -53,5 +53,7 @@ const nonBlockingCss = {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // No live reload: the phone preview runs through a tunnel, and every file save was refreshing the page under the user's thumb. Reload by hand to see a change.
+  server: { hmr: false },
   plugins: [react(), domainPage, nonBlockingCss],
 })

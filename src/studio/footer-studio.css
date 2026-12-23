@@ -1,6 +1,6 @@
 /* Footer, variation 1. .ft-links = the big stacked links. .ft-strip = the ground the 2D Glints walk on. .ft-g = one Glint. */
 /* same box as the section containers (studio-system.css line 72): page width minus the gutters */
-.ft { position: relative; box-sizing: border-box; width: calc(100cqw - var(--gut, 8px) * 2); margin: var(--gut, 8px) 0 var(--gut, 8px) calc(50% - 50cqw + var(--gut, 8px)); padding: 56px 24px 88px; /* bottom: room for the fixed theme switch */ border-radius: 56px; overflow: hidden; background: linear-gradient(#ecebf3, #ecebf3 30%, #fff 78%); font-family: Inter, system-ui, sans-serif; }
+.ft { position: relative; box-sizing: border-box; width: calc(100cqw - var(--gut, 8px) * 2); margin: var(--gut, 8px) 0 var(--gut, 8px) calc(50% - 50cqw + var(--gut, 8px)); padding: 56px 24px 28px; border-radius: 56px; overflow: hidden; background: linear-gradient(#ecebf3, #ecebf3 30%, #fff 78%); font-family: Inter, system-ui, sans-serif; }
 .ft-links { display: grid; gap: 14px; justify-items: start; }
 .ft-links a { font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; color: #161615; text-decoration: none; transition: color .2s; }
 .ft-links a:hover { color: #5b3fd6; }
@@ -25,3 +25,41 @@
 @media (max-width: 767px) { .ft { border-radius: 28px; } }
 @media (min-width: 768px) { .ft { padding: 72px 56px 48px; } .ft-links a { font-size: 32px; line-height: 36px; } .ft-strip { height: 240px; } }
 @media (prefers-reduced-motion: reduce) { .ft-g.is-hop svg { animation: none; } }
+
+/* ---------- Variation picker (review only) ---------- */
+.ft-pick { position: absolute; right: 20px; top: 20px; z-index: 5; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .7); box-shadow: 0 0 0 1px rgba(60, 40, 130, .08); }
+.ft-pick button { padding: 6px 12px; border: 0; border-radius: 999px; background: none; font: 500 13px/18px Inter, system-ui, sans-serif; color: #61656b; cursor: pointer; }
+.ft-pick button[aria-pressed='true'] { background: #fff; color: #161615; box-shadow: 0 1px 3px rgba(40, 30, 90, .18); }
+
+/* ---------- Variation 2: the walk-about map. .fg-stop = a place to tap. .fg-glint = the walker. .fg-say = his speech bubble. ---------- */
+.fg { display: grid; gap: 20px; }
+.fg-head h2 { margin: 0; font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; color: #161615; }
+.fg-head p { margin: 6px 0 0; font-size: 15px; line-height: 22px; color: #61656b; }
+.fg-map { position: relative; aspect-ratio: 3 / 4; border-radius: 24px; background: radial-gradient(60% 50% at 30% 30%, #e6f3ee, #0000), radial-gradient(50% 45% at 78% 70%, #e8e2fe, #0000), #f6f6fb; box-shadow: inset 0 0 0 1px rgba(60, 40, 130, .07); overflow: hidden; }
+.fg-zone { position: absolute; left: 16px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .02em; color: #8a8794; }
+.fg-zone-a { top: 1.5%; } .fg-zone-b { top: 60%; }
+.fg-stop { position: absolute; left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); translate: -50% 0; display: grid; justify-items: center; gap: 6px; min-width: 64px; padding: 6px 4px; border: 0; background: none; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.fg-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(60, 40, 130, .06), 0 8px 16px -8px rgba(60, 40, 130, .35); transition: scale .18s, box-shadow .18s; }
+.fg-ico svg { display: block; width: 24px; height: 24px; }
+.fg-stop[data-kind='flag'] .fg-ico svg { width: 28px; height: auto; border-radius: 3px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12); }
+.fg-lab { font-size: 13px; line-height: 16px; font-weight: 500; color: #3b3947; }
+.fg-stop:active .fg-ico { scale: .94; }
+.fg-stop[aria-current='true'] .fg-ico { box-shadow: 0 0 0 2px #7c5cff, 0 8px 16px -8px rgba(60, 40, 130, .35); }
+.fg-stop:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 2px; border-radius: 12px; }
+.fg-glint { left: 0; top: 0; bottom: auto; width: 46px; margin: 0 0 0 -23px; z-index: 3; pointer-events: none; transition: transform linear; }
+.fg-say { position: absolute; z-index: 4; left: clamp(116px, var(--gx), 100% - 116px); top: calc(var(--gy) + 84px); translate: -50% 0; width: 216px; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(60, 40, 130, .06), 0 14px 28px -12px rgba(60, 40, 130, .4); opacity: 0; scale: .96; transition: opacity .2s, scale .2s; pointer-events: none; }
+.fg-say[data-on='true'] { opacity: 1; scale: 1; pointer-events: auto; }
+.fg-say[data-up='true'] { top: calc(var(--gy) - 10px); translate: -50% -100%; } /* low on the map: the bubble goes above him so it stays inside */
+.fg .ft-copy { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: #61656b; }
+.fg-say p { margin: 0; font-size: 14px; line-height: 20px; color: #161615; }
+.fg-say :is(a, button) { display: inline-block; margin-top: 10px; padding: 8px 14px; border: 0; border-radius: 999px; background: #5b3fd6; color: #fff; font: 500 14px/20px Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.fg-say :is(a, button):focus-visible { outline: 2px solid #161615; outline-offset: 2px; }
+@media (min-width: 768px) {
+  .fg-map { aspect-ratio: 2.2 / 1; }
+  .fg-stop { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+  .fg-zone-a { top: 6%; left: 3%; } .fg-zone-b { top: 6%; left: 76%; }
+  .fg-glint { width: 56px; margin-left: -28px; }
+  .fg-say { top: calc(var(--gy) + 100px); }
+  .fg-head h2 { font-size: 32px; line-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .fg-say { transition: none; } }
