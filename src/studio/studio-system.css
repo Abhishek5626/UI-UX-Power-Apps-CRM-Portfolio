@@ -60,3 +60,6 @@
   .st-frame .hs-h1 { font-size: min(40px, 10.4vw); } .st-frame .hs-row { line-height: 1.1; }
   .st-frame .sv-h2 { font-size: 40px; line-height: 40px; }
 }
+
+/* the work section's own floor colour behind its frame, so if its canvas ever comes up shorter than the frame (after a window resize) the gap is the same grey, not a white band */
+.st-frame .st-work { background: #f5f5f7; }

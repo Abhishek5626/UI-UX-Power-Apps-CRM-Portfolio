@@ -117,7 +117,7 @@ export function PricingStudio() {
     <section className="sv pr" ref={root} data-in={seen} aria-labelledby="pr-h">
       <CloudSky go={seen} />
       {/* Blender volume renders, far to near: smaller, fainter and slower at the back so the sky has depth */}
-      <div className="pr-clouds" data-on={seen} aria-hidden="true">{CLOUDS.map(([n, x, y, w, o, d], i) => <img key={i} src={`/studio/clouds/cloud-${n}.webp`} alt="" loading="lazy" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, opacity: o, animationDuration: `${d}s`, animationDelay: `${-d * (i * .17 % 1)}s` }} />)}</div>
+      <div className="pr-clouds" data-on={seen} aria-hidden="true">{CLOUDS.map(([n, x, y, w, o, d], i) => <img key={i} src={`/studio/clouds/cloud-${n}.webp`} alt="" loading="lazy" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, '--o': o, '--from': `${x < 40 ? -1 : 1}${Math.round(o * 46)}%`, '--dl': `${(.5 + i * .28).toFixed(2)}s`, '--b': `${((1 - o) * 4).toFixed(1)}px`, animationDuration: `${d}s`, animationDelay: `${-d * (i * .17 % 1)}s` } as CSSProperties} />)}</div>
       <div className="pr-stars" aria-hidden="true">{STARS.map((st, i) => <i key={i} className={st.dot ? 'is-dot' : undefined} style={st.style}><b /></i>)}</div>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Plans</span></p>
