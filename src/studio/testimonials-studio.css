@@ -20,5 +20,5 @@
 @media (max-width: 767px) { .tm-card { width: 288px; padding: 20px; } .st-frame .sv.tm::before, .st-frame .sv.tm::after { width: 420px; top: 20px; } .tm-rows { mask-image: linear-gradient(90deg, #0000, #000 20px, #000 calc(100% - 20px), #0000); } }
 @media (prefers-reduced-motion: reduce) { .tm-track { animation: none; } .tm-row { overflow-x: auto; } }
 /* room above the About badge for the spire of light (SectionFx, effect 3) */
-:root[data-wrap] .st-frame .sv.ab::before { content: ''; flex: none; height: 340px; margin-bottom: -16px; }
-@media (max-width: 767px) { :root[data-wrap] .st-frame .sv.ab::before { height: 260px; } }
+:root[data-wrap] .st-frame .sv.ab::before { content: ''; flex: none; height: 180px; margin-bottom: -16px; }
+@media (max-width: 767px) { :root[data-wrap] .st-frame .sv.ab::before { height: 132px; } }

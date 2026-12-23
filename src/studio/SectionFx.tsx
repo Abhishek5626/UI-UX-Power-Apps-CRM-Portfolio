@@ -49,40 +49,38 @@ void main() {
   }
   if (uK > 1.5 && uK < 2.5) a *= exp(min(e, 0.) / (140. * sc));            // fades out under the terminal
   if (uK < .5) {                                                           // half-sun rising behind the top of the tech stack card (after reflect.app): white disc, violet halo, slow rings, a flare line
-    float cy = uA.x + (55. + (1. - uIn) * 70.) * sc, R = 92. * sc; vec2 dv = vec2(px.x - uR.x * .5, (px.y - cy) * 1.12); float d = length(dv), o = max(d - R, 0.);
+    float cy = uA.x + (1. - uIn) * 70. * sc, R = 78. * sc; vec2 dv = vec2(px.x - uR.x * .5, (px.y - cy) * 1.12); float d = length(dv), o = max(d - R, 0.);
     float core = smoothstep(R, R * .72, d), halo = exp(-o / (64. * sc)), ring = pow(.5 + .5 * cos(o / (7. * sc) - t * .5), 8.) * exp(-o / (55. * sc)) * .3;
-    float fy = abs(px.y - (uA.x + 38. * sc)), fl = (exp(-fy / (2.5 * sc)) * .75 + exp(-fy / (22. * sc)) * .3) * exp(-abs(dv.x) / (uR.x * .65));
-    float I = (halo * .8 + ring + core + fl + parts(px, t, sc) * exp(-d / (260. * sc)) * .6) * uIn;
-    vec3 col = mix(vec3(.5, .3, 1.), vec3(.86, .6, 1.), halo * halo); col = mix(col, vec3(1.), max(core, smoothstep(.75, 1., halo) * .8));
+    float fy = abs(px.y - uA.x), fl = (exp(-fy / (2.5 * sc)) * .75 + exp(-fy / (22. * sc)) * .3) * exp(-abs(dv.x) / (uR.x * .65));
+    float I = (halo * .8 + ring + core + fl + parts(px, t, sc) * exp(-d / (200. * sc)) * .6) * uIn * smoothstep(uA.x + 2. * sc, uA.x - 2. * sc, px.y);   // only the half above the card
+    vec3 col = mix(vec3(.6, .42, 1.), vec3(1., .56, .84), halo * halo); col = mix(col, vec3(1., .96, .98), max(core, smoothstep(.75, 1., halo) * .8));
     float sa = clamp(I, 0., 1.);
     c = mix(c, col, sa / (sa + a * (1. - sa) + 1e-4)); a = sa + a * (1. - sa);
   } else if (uK < 1.5) {                                                   // beam of light standing on the services board, and a lit floor grid under it (after reflect.app)
-    a *= .5;
     float hw = uR.x * .5 - uA.y - 10. * sc, dx = px.x - uR.x * .5, up = uA.x - px.y, dn = px.y - uA.z, above = step(0., up), under = step(0., dn);
     float inx = smoothstep(hw, hw - 3. * sc, abs(dx));
-    float beam = inx * exp(-max(up, 0.) / (190. * sc * uIn + 1.)) * (.75 + .25 * n2(vec2(px.x / (26. * sc), up / (140. * sc) - t * .15)));
-    float foot = inx * exp(-max(up, 0.) / ((16. + 26. * fb(vec2(px.x / (60. * sc) + t * .05, t * .1))) * sc));   // the bright, softly flickering base of the beam
-    float edges = exp(-abs(abs(dx) - hw) / (1.2 * sc)) * exp(-max(up, 0.) / (240. * sc)) * .5;
+    float beam = inx * exp(-max(up, 0.) / (30. * sc * uIn + 1.)) * (.75 + .25 * n2(vec2(px.x / (26. * sc), up / (140. * sc) - t * .15)));
+    float foot = inx * exp(-max(up, 0.) / ((8. + 12. * fb(vec2(px.x / (60. * sc) + t * .05, t * .1))) * sc));   // the bright, softly flickering base of the beam
+    float edges = exp(-abs(abs(dx) - hw) / (1.2 * sc)) * exp(-max(up, 0.) / (36. * sc)) * .5;
     float fhw = hw + max(dn, 0.) * .9, lit = smoothstep(fhw, fhw - 4. * sc, abs(dx)) * exp(-max(dn, 0.) / (70. * sc));
     float persp = 1. + max(dn, 0.) / (110. * sc), gw = hw / 3.;
     float vl = smoothstep(1.4 * sc, 0., abs(fract(dx / persp / gw + .5) - .5) * gw * persp), hl = smoothstep(.07, 0., abs(fract(log(1. + max(dn, 0.) / (18. * sc)) * 1.6 - t * .08) - .5));
     float I = ((beam * .7 + foot * .9 + edges) * above + (lit * .8 + (vl + hl) * .22 * exp(-max(dn, 0.) / (120. * sc))) * under) * uIn;
-    I += parts(px, t, sc) * inx * exp(-max(up, 0.) / (220. * sc)) * above * .5 * uIn;
-    vec3 col = mix(vec3(.5, .3, 1.), vec3(1., .88, 1.), clamp(foot * above + lit * exp(-max(dn, 0.) / (20. * sc)) * under, 0., 1.));
+    I += parts(px, t, sc) * inx * exp(-max(up, 0.) / (60. * sc)) * above * .5 * uIn;
+    vec3 col = mix(vec3(.28, .5, 1.), vec3(.86, .96, 1.), clamp(foot * above + lit * exp(-max(dn, 0.) / (20. * sc)) * under, 0., 1.));
     float sa = clamp(I, 0., 1.);
     c = mix(c, col, sa / (sa + a * (1. - sa) + 1e-4)); a = sa + a * (1. - sa);
   }
   if (uK > 2.5) {                                                          // spire of light above the About badge (after reflect.app's hero): concave sides running up to a hairline tip
-    float B = uA.x - 14. * sc, Ht = max(B - 30. * sc, 1.) * uIn, hh = B - px.y, hn = clamp(hh / Ht, 0., 1.), dx = px.x - uR.x * .5;
-    float w = uR.x * .62 * pow(1. - hn, 2.7) + 1.2, q = abs(dx) / w, low = smoothstep(1., .15, hn);
+    float B = uA.x - 14. * sc, Ht = max(B - 44. * sc, 1.) * uIn, hh = B - px.y, hn = clamp(hh / Ht, 0., 1.), dx = px.x - uR.x * .5;
+    float w = min(uR.x * .34, 190. * sc) * pow(1. - hn, 2.7) + 1.2, q = abs(dx) / w, low = smoothstep(1., .15, hn);
     float fill = smoothstep(1., .82, q) * (1. - q * q * .55), core = exp(-q * q * 3.2) * low, rim = exp(-pow((q - 1.) * w / (2.2 * sc), 2.));
     float rays = 1. + .16 * (qn(dx / w * 11. + 3.) - .5) + .1 * (qn(dx / w * 37. + t * .05) - .5);   // faint rays converging on the tip
     float I = ((fill * .68 + core * .5) * (.3 + .7 * low) * rays + rim * .7 * (.4 + .6 * low)) * step(0., hh) * step(hh, Ht);
-    I += (fill * .68 + core * .5) * exp(min(hh, 0.) / (70. * sc)) * (1. - step(0., hh));                      // melts away under the base
+    I += (fill * .68 + core * .5) * exp(min(hh, 0.) / (14. * sc)) * (1. - step(0., hh));                      // melts away under the base
     I += exp(-abs(dx) / (1.1 * sc)) * exp(-max(hh - Ht, 0.) / (70. * sc)) * step(Ht, hh) * .55;       // the hairline above the tip
     I += parts(px, t, sc) * fill * .6 * step(0., hh);                                               // motes inside the cone
-    I += smoothstep(.6, .72, qn(px.x / (44. * sc) + 5.)) * exp(-abs(hh - Ht * .35) / (Ht * .5)) * .07 * uIn;  // faint pillars of light behind it
-    vec3 sc3 = mix(vec3(.36, .44, 1.), vec3(.42, .74, 1.), smoothstep(1., .45, q)); sc3 = mix(sc3, vec3(1.), core * .9);
+    vec3 sc3 = mix(vec3(.3, .52, .98), vec3(.36, .8, .96), smoothstep(1., .45, q)); sc3 = mix(sc3, vec3(1.), core * .9);
     float sa = clamp(I, 0., 1.) * smoothstep(0., .3, uIn);
     c = mix(c, sc3, sa / (sa + a * (1. - sa) + 1e-4)); a = sa + a * (1. - sa);
   }
