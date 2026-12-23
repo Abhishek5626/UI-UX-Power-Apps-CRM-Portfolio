@@ -10,8 +10,8 @@
   --st-well: linear-gradient(135deg, #efeaff, #e4f6fb); --st-well-halo: 0 0 0 5px rgba(124, 92, 255, .08);
   --st-stroke: rgba(22, 22, 21, .06);
   --wz-ring: 0 0 0 1px var(--st-stroke), 0 2px 6px rgba(22, 22, 21, .06);
-  --st-lift: inset 0 0 0 1px #fff, 0 0 0 5px rgba(255, 255, 255, .7), 0 18px 34px -16px rgba(92, 60, 200, .5), 0 2px 6px rgba(22, 22, 21, .06);
-  --st-lift-sm: inset 0 0 0 1px #fff, 0 0 0 3px rgba(255, 255, 255, .7), 0 10px 18px -10px rgba(92, 60, 200, .5), 0 2px 6px rgba(22, 22, 21, .06); }
+  --st-lift: inset 0 0 0 1px #fff, 0 0 0 5px rgba(255, 255, 255, .7), 0 22px 40px -22px rgba(92, 60, 200, .3), 0 2px 6px rgba(22, 22, 21, .06);
+  --st-lift-sm: inset 0 0 0 1px #fff, 0 0 0 3px rgba(255, 255, 255, .7), 0 12px 22px -14px rgba(92, 60, 200, .3), 0 2px 6px rgba(22, 22, 21, .06); }
 .st-frame .sv { --sv-accent: #5b3fd6; --sv-ink: #161615; }
 .st-frame .hs-slot { background: var(--st-panel); }
 /* selected tabs in both sections: the selected card's white fill and violet lift; idle ones stay flat */
@@ -80,23 +80,47 @@
 .st-frame .sv { gap: 32px; } .st-frame .hs-card { margin-top: 36px; }
 
 /* ---------- Container backgrounds (data-wrap version): a soft gradient first. Three edgeless clouds of colour per section, each wandering
-   50 to 70 px on its own clock (26 to 41 s). No lines, no arcs: the movement is only noticeable if you look for it. ---------- */
+   140 to 190 px on its own clock (26 to 41 s). No lines, no arcs: the movement is only noticeable if you look for it. ---------- */
 @property --d1 { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --d2 { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --d3 { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@keyframes st-d1 { to { --d1: 70px; } } @keyframes st-d2 { to { --d2: -60px; } } @keyframes st-d3 { to { --d3: 50px; } }
+@keyframes st-d1 { to { --d1: 190px; } } @keyframes st-d2 { to { --d2: -160px; } } @keyframes st-d3 { to { --d3: 140px; } }
 :root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv:not(.pr) { position: relative; isolation: isolate; }
 :root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv:not(.pr)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; animation: st-d1 26s ease-in-out infinite alternate, st-d2 34s ease-in-out infinite alternate, st-d3 41s ease-in-out infinite alternate; }
-:root[data-wrap] .st-frame .hs::before { background: radial-gradient(46% 60% at calc(18% + var(--d1)) 12%, rgba(132, 112, 255, .13), #0000 70%),
-    radial-gradient(40% 55% at calc(84% + var(--d2)) calc(30% + var(--d3)), rgba(255, 150, 200, .11), #0000 70%),
-    radial-gradient(50% 50% at 50% calc(92% + var(--d2)), rgba(120, 170, 255, .09), #0000 70%); }
-:root[data-wrap] .st-frame .sv.sf::before { background: radial-gradient(46% 60% at calc(88% + var(--d1)) 8%, rgba(80, 140, 255, .13), #0000 70%),
-    radial-gradient(40% 55% at calc(10% + var(--d2)) calc(46% + var(--d3)), rgba(150, 130, 255, .11), #0000 70%),
-    radial-gradient(50% 50% at 60% calc(96% + var(--d2)), rgba(110, 200, 235, .09), #0000 70%); }
-:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab)::before { background: radial-gradient(46% 60% at calc(12% + var(--d1)) 14%, rgba(255, 150, 112, .13), #0000 70%),
-    radial-gradient(40% 55% at calc(90% + var(--d2)) calc(40% + var(--d3)), rgba(255, 140, 190, .11), #0000 70%),
-    radial-gradient(50% 50% at 40% calc(96% + var(--d2)), rgba(255, 190, 120, .09), #0000 70%); }
-:root[data-wrap] .st-frame .sv.ab::before { background: radial-gradient(46% 60% at calc(82% + var(--d1)) 14%, rgba(60, 170, 215, .13), #0000 70%),
-    radial-gradient(40% 55% at calc(14% + var(--d2)) calc(60% + var(--d3)), rgba(120, 150, 255, .11), #0000 70%),
-    radial-gradient(50% 50% at 56% calc(98% + var(--d2)), rgba(90, 205, 190, .09), #0000 70%); }
+:root[data-wrap] .st-frame .hs::before { background: radial-gradient(46% 60% at calc(18% + var(--d1)) 12%, rgba(132, 112, 255, .16), #0000 70%),
+    radial-gradient(40% 55% at calc(84% + var(--d2)) calc(30% + var(--d3)), rgba(255, 150, 200, .14), #0000 70%),
+    radial-gradient(50% 50% at 50% calc(92% + var(--d2)), rgba(120, 170, 255, .12), #0000 70%); }
+:root[data-wrap] .st-frame .sv.sf::before { background: radial-gradient(46% 60% at calc(88% + var(--d1)) 8%, rgba(80, 140, 255, .16), #0000 70%),
+    radial-gradient(40% 55% at calc(10% + var(--d2)) calc(46% + var(--d3)), rgba(150, 130, 255, .14), #0000 70%),
+    radial-gradient(50% 50% at 60% calc(96% + var(--d2)), rgba(110, 200, 235, .12), #0000 70%); }
+:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab)::before { background: radial-gradient(46% 60% at calc(12% + var(--d1)) 14%, rgba(255, 150, 112, .16), #0000 70%),
+    radial-gradient(40% 55% at calc(90% + var(--d2)) calc(40% + var(--d3)), rgba(255, 140, 190, .14), #0000 70%),
+    radial-gradient(50% 50% at 40% calc(96% + var(--d2)), rgba(255, 190, 120, .12), #0000 70%); }
+:root[data-wrap] .st-frame .sv.ab::before { background: radial-gradient(46% 60% at calc(82% + var(--d1)) 14%, rgba(60, 170, 215, .16), #0000 70%),
+    radial-gradient(40% 55% at calc(14% + var(--d2)) calc(60% + var(--d3)), rgba(120, 150, 255, .14), #0000 70%),
+    radial-gradient(50% 50% at 56% calc(98% + var(--d2)), rgba(90, 205, 190, .12), #0000 70%); }
 @media (prefers-reduced-motion: reduce) { :root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv::before { animation: none; } }
+
+/* ---------- Inner containers (boards, windows, terminal, cards): rounder corners, hairline strokes at 4 to 6% and long soft shadows instead of hard edges ---------- */
+.st-frame .sf-board { border-radius: 32px; box-shadow: inset 0 0 0 1px rgba(22, 22, 21, .04); }
+.st-frame .sf-win { border-radius: 22px; box-shadow: 0 0 0 1px rgba(40, 20, 70, .05), 0 28px 56px -32px rgba(60, 40, 140, .28); }
+.st-frame .sf-status { box-shadow: 0 0 0 1px rgba(22, 22, 21, .05), 0 10px 20px -14px rgba(60, 40, 140, .3); }
+.st-frame .sv .sv-term { border-radius: 24px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 32px 56px -34px rgba(40, 30, 110, .4); }
+.st-frame .sv .sv-card { border-radius: 24px; box-shadow: 0 0 0 1px rgba(22, 22, 21, .04), 0 28px 48px -30px rgba(60, 40, 140, .3); }
+.st-frame .sv .sv-skills { border-radius: 16px; }
+.st-frame .sv[data-tabs] .sv-tab:not([aria-selected='true']) { box-shadow: 0 0 0 1px rgba(22, 22, 21, .05), 0 8px 14px -10px rgba(60, 40, 140, .22); }
+.st-frame .pp-card { border-radius: 24px; } .st-frame .pp-card .pp-panel { border-radius: 16px; }
+
+@media (max-width: 767px) {
+  .st-frame .sf-board { border-radius: 26px; } .st-frame .sf-win { border-radius: 20px; }
+  /* tab rows scroll edge to edge of the section and fade out at both sides, so a half-visible chip dissolves instead of being sliced; room below for the shadows */
+  .st-frame .sf-tabs, .st-frame .sv[data-tabs] .sv-tabs { width: calc(100% + 32px); max-width: none; margin: 0 -16px -10px; padding: 6px 20px 20px; box-sizing: border-box; border-radius: 0; background: none; box-shadow: none; scroll-padding-inline: 20px;
+    -webkit-mask: linear-gradient(90deg, #0000, #000 20px, #000 calc(100% - 20px), #0000); mask: linear-gradient(90deg, #0000, #000 20px, #000 calc(100% - 20px), #0000); }
+  .st-frame .sf-tab:not([aria-selected='true']) { background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(22, 22, 21, .05); }
+  /* one type scale inside the containers too: 16/24 for titles, 14/20 for text and labels, 12/16 for small print (nothing smaller) */
+  .st-frame .sf-proj b, .st-frame .sf-bar b, .st-frame .sf-bar i, .st-frame .sv .sv-ai { font-size: 16px; line-height: 24px; }
+  .st-frame .sf-what, .st-frame .sv .sv-conn span { font-size: 14px; line-height: 20px; }
+  .st-frame .sf-status, .st-frame .sf-prd, .st-frame .sf-tab { font-size: 14px; }
+  .st-frame .sf-txt span, .st-frame .sf-sec, .st-frame .sf-proj span, .st-frame .sf-who time, .st-frame .sv .sv-title, .st-frame .sv .sv-lab, .st-frame .sv .sv-lab span { font-size: 12px; line-height: 16px; }
+  .st-frame .sv .sv-ico b, .st-frame .sv .sv-cart span, .st-frame .sv .sv-cart em { font-size: 12px; }
+}
