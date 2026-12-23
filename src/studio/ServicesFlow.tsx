@@ -18,15 +18,16 @@ const ICONS = [
   <><rect className="f" x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 9.5L7 12l2.5 2.5M14.5 9.5L17 12l-2.5 2.5M12.800 8.5l-1.600 7" /></>, // code
   <><path className="f" d="M12 4l8.5 4.300L12 12.600 3.5 8.300z" /><path d="M3.5 12.300L12 16.600l8.5-4.300M3.5 16.100L12 20.400l8.5-4.300" /></>, // layers: systems
 ]
+const LOOKS = [['a', 'Aurora edge'], ['b', 'Ink'], ['c', 'Index'], ['d', 'Glass']] // card designs, for picking
 const ME = '/landing/about-me-portrait.webp'
 const Tick = ({ on }: { on: boolean }) => <svg className={`sf-tick${on ? ' is-on' : ''}`} viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" /><path d="M4.2 7.2l1.9 1.9 3.7-4" /></svg>
-// Light on a line: a soft glow under a bright core, both in the aurora colours, flowing without a seam.
-const Flow = ({ d, short = false }: { d: string; short?: boolean }) => <g className={`sf-flow${short ? ' is-short' : ''}`}><path d={d} pathLength={1} filter="url(#sf-glow)" /><path d={d} pathLength={1} /></g>
+// Light on a line: a wide faint stroke, a narrower one and a bright core, all in the aurora colours (no blur filter: it made the motion stutter).
+const Flow = ({ d, short = false }: { d: string; short?: boolean }) => <g className={`sf-flow${short ? ' is-short' : ''}`}><path d={d} pathLength={1} /><path d={d} pathLength={1} /><path d={d} pathLength={1} /></g>
 // Particles that drift off a box while light is arriving at it. Angles and distances are fixed so they never reshuffle.
 const Sparks = () => <b className="sf-sparks" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--a': `${(k * 137) % 360}deg`, '--d': `${26 + (k * 7) % 22}px`, '--s': `${2 + (k % 3)}px`, '--t': `${1.8 + (k % 4) * 0.35}s`, animationDelay: `${-k * 0.31}s` } as React.CSSProperties} />)}</b>
 
 export function ServicesFlow() {
-  const [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0)
+  const [skin, setSkin] = useState('a'), [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0)
   const root = useRef<HTMLElement>(null), list = useRef<HTMLDivElement>(null), tabsEl = useRef<HTMLDivElement>(null), fit = useRef<HTMLDivElement>(null), board = useRef<HTMLDivElement>(null)
   const seen = useRef(false), auto = useRef(true), started = useRef(false)
   const s = SERVICES[sel]
@@ -64,6 +65,10 @@ export function ServicesFlow() {
       if (near !== sel) pick(near)
     }, 140)
   }
+  // The two middle boxes are solid slabs: they lean towards the pointer, and a press pushes them down and runs the service again.
+  const tilt = (e: React.PointerEvent<HTMLDivElement>) => { const b = e.currentTarget, r = b.getBoundingClientRect(); b.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 22}deg`); b.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 22}deg`) }
+  const flat = (e: React.PointerEvent<HTMLDivElement>) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry') }
+  const slab = { onPointerMove: tilt, onPointerLeave: flat, onClick: () => pick(sel), title: 'Run again' }
   const pick = (i: number) => { auto.current = false; started.current = true; if (i === sel) setAgain(a => a + 1); else setSel(i) }
   const status = ph < 0 ? 'Ready' : ph === 0 ? 'Reading your brief' : ph <= 4 ? 'Glint is working' : ph === 5 ? 'Abhishek reviews' : 'Sent to your project'
   const inOn = ph >= 0 && ph <= 4, midOn = ph === 5, outOn = ph === 6
@@ -75,16 +80,16 @@ export function ServicesFlow() {
         <h2 className="sv-h2" id="sf-h">Services I Offer</h2>
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
       </div>
+      <div className="sv-pick"><div className="sv-looks" role="group" aria-label="Card design (for picking)"><span>Cards</span>{LOOKS.map(([k, n]) => <button key={k} type="button" aria-pressed={skin === k} onClick={() => setSkin(k)}>{n}</button>)}</div></div>
       {/* Small pill tabs: the obvious control. The cards on the board do the same thing. */}
       <div className="sf-tabs" ref={tabsEl} role="tablist" aria-label="Services">
         {SERVICES.map((x, i) => <button key={x.name} type="button" role="tab" id={`sf-tab-${i}`} aria-selected={sel === i} aria-controls="sf-panel" className="sf-tab" onClick={() => pick(i)}>{SHORT[i]}</button>)}
       </div>
       <div className="sf-fit" ref={fit}>
-        <div className="sf-board" ref={board} data-ph={ph}>
+        <div className="sf-board" ref={board} data-ph={ph} data-look={skin}>
           <svg className="sf-lines" viewBox="0 0 1154 560" aria-hidden="true">
             <defs>
               <linearGradient id="sf-aur" gradientUnits="userSpaceOnUse" x1="308" y1="0" x2="632" y2="0"><stop offset="0" stopColor="#7c5cff" /><stop offset=".55" stopColor="#4fc8e8" /><stop offset="1" stopColor="#ff8fcf" /></linearGradient>
-              <filter id="sf-glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1154" height="560"><feGaussianBlur stdDeviation="5" /></filter>
             </defs>
             {SERVICES.map((_, i) => <path key={i} d={IN(i)} className={i === sel ? 'is-on' : ''} />)}<path d={MID} className={ph >= 5 ? 'is-on' : ''} /><path d={OUT} className={ph >= 6 ? 'is-on' : ''} />
             {/* Light flows only where work is moving: brief to Glint while he works, Glint to me while I review, me to the chat as the files land. */}
@@ -97,7 +102,7 @@ export function ServicesFlow() {
           <div className="sf-list" ref={list} onScroll={onSwipe}>
             {SERVICES.map((x, i) => (
               <button key={x.name} type="button" aria-pressed={sel === i} className="sf-card" style={{ '--p': sel === i ? Math.min(6, Math.max(0, ph)) / 6 : 0 } as React.CSSProperties} onClick={() => pick(i)}>
-                <svg className="sf-ico" viewBox="0 0 24 24" aria-hidden="true">{ICONS[i]}</svg>
+                <em className="sf-num" aria-hidden="true">0{i + 1}</em><span className="sf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[i]}</svg></span>
                 <span className="sf-txt"><b>{x.name}</b><span>{x.desc}</span></span>
                 <i className="sf-port" aria-hidden="true" />
               </button>
@@ -105,8 +110,8 @@ export function ServicesFlow() {
           </div>
 
           <div className="sf-core">
-            <div className={`sf-box is-ai${inOn ? ' is-lit' : ''}`}>{inOn && <Sparks />}<span><i className="sf-seat" data-glint-stop="" /></span><em>Glint · AI</em></div>
-            <div className={`sf-box is-me${midOn ? ' is-lit' : ''}`}>{midOn && <Sparks />}<span><img className="sf-photo" src={ME} alt="" loading="lazy" /></span><em>Abhishek</em></div>
+            <div className={`sf-box is-ai${inOn ? ' is-lit' : ''}`} {...slab}>{inOn && <Sparks />}<div className="sf-slab"><span><i className="sf-seat" data-glint-stop="" /></span></div><em>Glint · AI</em></div>
+            <div className={`sf-box is-me${midOn ? ' is-lit' : ''}`} {...slab}>{midOn && <Sparks />}<div className="sf-slab"><span><img className="sf-photo" src={ME} alt="" loading="lazy" /></span></div><em>Abhishek</em></div>
             <p className="sf-status" data-done={ph >= 6} aria-live="polite"><i />{status}</p>
           </div>
 

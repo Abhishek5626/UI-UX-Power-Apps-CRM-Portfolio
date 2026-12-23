@@ -199,5 +199,5 @@
   .hs-key { bottom: -9px; width: 4px; height: 4px; rotate: none; border-radius: 50%; box-shadow: none; }
 }
 
-/* Between seats Glint is simply gone: he ducks out of one and pops up in the next. */
-.hs-tile.is-glint > * { transition: opacity .12s; } .hs-tile.is-glint.is-gone > * { opacity: 0; }
+/* Glint in flight: a soft trail streams out behind him (he flies head first), and fades when he stops to hover. */
+.hs-tile.is-glint::after { content: ''; position: absolute; z-index: -1; left: 50%; top: 58%; width: 44%; height: 150%; translate: -50% 0; border-radius: 50%; background: linear-gradient(#8f74ff, #4fc8e8 45%, rgba(255, 143, 207, 0)); filter: blur(8px); transform-origin: 50% 0; scale: 1 var(--fly, 0); opacity: calc(var(--fly, 0) * .75); pointer-events: none; }

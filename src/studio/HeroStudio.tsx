@@ -187,7 +187,7 @@ export function HeroStudio() {
     const shuffled = () => { const a = [0, 1, 2, 3]; for (let n = 3; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [a[n], a[j]] = [a[j], a[n]] } return [...a, 4] } // Glint always last: he speaks when he lands
     // Glint's trip: with the stack docked, scrolling carries him from his pocket to each [data-glint-stop] in page order
     // (an iframe stop gives its own .glint seat). leg = the stop he last left (0 = the pocket), trip = 0…1 on the way to the next.
-    let leg = 0, trip = 0, tripRaf = 0, wasFlying = false, lastY = 0
+    let leg = 0, trip = 0, tripRaf = 0, wasFlying = false, lastY = 0, flyK = 0, flyRot = 0, lastMove = 0, flyDir = 1
     const stopEls = () => [...document.querySelectorAll<HTMLElement>('[data-glint-stop]')]
     const seat = (s: HTMLElement) => { // in client px
       const r = s.getBoundingClientRect()
@@ -203,10 +203,21 @@ export function HeroStudio() {
       const A = at(leg), B = at(leg + 1)
       if (!A) return b
       if (!B) return { ...b, x: A.x, y: A.y, w: A.w, h: A.w }
-      // He never crosses the page: he ducks out of the seat he is leaving, is gone while the page scrolls, and pops up in the next seat with a small overshoot.
-      const fold = Math.min(1, trip / 0.14), open = Math.max(0, (trip - 0.86) / 0.14), P = trip < 0.5 ? A : B
-      const k = Math.max(0.04, trip < 0.14 ? 1 - fold * fold : trip > 0.86 ? 1 + 2.4 * (open - 1) ** 3 + 1.4 * (open - 1) ** 2 : 0), size = P.w * k
-      return { ...b, x: P.x + (P.w - size) / 2, y: P.y + (P.w - size) / 2, w: size, h: size, rot: b.rot + (trip < 0.5 ? -50 : 50) * (1 - k) }
+      // He flies it, in view the whole way: a wide sweep out to one side of the page and back across to the other, head first.
+      // Stop scrolling and he rights himself and hovers where he is.
+      const t = trip, W = innerWidth, H = innerHeight, now = performance.now(), TAU = Math.PI * 2
+      const env = Math.max(0, Math.min(1, t / 0.1, (1 - t) / 0.1)) // upright as he leaves and as he lands
+      flyK += ((now - lastMove < 160 ? 1 : 0) - flyK) * 0.1
+      const w = Math.max(A.w + (B.w - A.w) * t, 64) * (1 + 0.2 * Math.sin(Math.PI * t))
+      const cx = A.x + A.w / 2 + (B.x + B.w / 2 - A.x - A.w / 2) * t + Math.sin(TAU * t) * W * 0.36
+      const cy = A.y + A.w / 2 + (B.y + B.w / 2 - A.y - A.w / 2) * t - Math.sin(TAU * 2 * t) * H * 0.1 + Math.sin(now / 520) * 7 * (1 - flyK) * env
+      // which way he is moving on screen (the page's own scroll cancels out of the straight part), plus a lean into the scroll
+      const vx = Math.cos(TAU * t) * TAU * W * 0.36 * flyDir, vy = (-Math.cos(TAU * 2 * t) * TAU * 2 * H * 0.1 + H * 0.9) * flyDir
+      const want = Math.atan2(vx, -vy) * 180 / Math.PI * flyK * env + Math.sin(now / 700) * 4 * (1 - flyK) * env
+      flyRot += ((((want - flyRot) % 360) + 540) % 360 - 180) * 0.14
+      tiles[4].style.setProperty('--fly', (flyK * env).toFixed(3))
+      const x = Math.max(w / 2 + 12, Math.min(W - w / 2 - 12, cx + o.left)) - o.left
+      return { ...b, x: x - w / 2, y: cy - w / 2, w, h: w, rot: b.rot + flyRot }
     }
     const onScroll = () => {
       const S = docked ? stopEls() : [], max = document.documentElement.scrollHeight - innerHeight
@@ -220,13 +231,13 @@ export function HeroStudio() {
         if (trip < 1) break
       }
       el.classList.toggle('is-away', leg > 0 || trip > 0.03)
-      tiles[4].classList.toggle('is-gone', trip > 0.13 && trip < 0.87)
       // In flight he looks where he is going (down on the way down, up on the way back), cheers as he sets off and hops when he lands.
       // shortcut: his head only looks at the pointer, so we hand it a pointer position; give Head a look(x, y) when the mascot files are next open.
       const flying = trip > 0.04 && trip < 0.96, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()
       if (flying || wasFlying) window.dispatchEvent(new PointerEvent('pointermove', { clientX: g.left + g.width / 2, clientY: g.top + g.height * 0.45 + (flying ? (down ? 1 : -1) * innerHeight : 0) }))
       if (flying && !wasFlying && down) head.current?.express('happy', 700)
       if (!flying && wasFlying && trip >= 0.96) { head.current?.hop(); window.dispatchEvent(new CustomEvent('glint-at', { detail: S[leg] })) }
+      if (scrollY !== lastY) { lastMove = performance.now(); flyDir = down ? 1 : -1 }
       wasFlying = flying; lastY = scrollY
       // While he is away his seat can move (the work section's intro and drag), so follow it every frame.
       paint(4)
