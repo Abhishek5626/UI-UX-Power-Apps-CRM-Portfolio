@@ -79,21 +79,46 @@
 /* less air between a section's intro text and its main block (was 56; the hero's stack card sat 58 under the button) */
 .st-frame .sv { gap: 32px; } .st-frame .hs-card { margin-top: 36px; }
 
-/* ---------- Container patterns (data-wrap version): soft glowing arcs and beams, each in its container's own colour, on the sections that had no background.
-   One ::before per section, clipped by the container's radius, fading out towards the content so text stays clean. It drifts very slowly (about 50 px in 40 s). ---------- */
+/* ---------- Container patterns (data-wrap version), drawn in code so every shape is its own thing: five arcs (or beams) per section, each a separate
+   gradient layer whose radius (or position) is driven by its own variable --d1..--d5. Each variable breathes on its own clock (17 to 31 s),
+   so the arcs slide past one another slowly instead of the whole picture moving. Very light: an 11% tint fading to nothing, with a thin pale edge. ---------- */
+@property --d1 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --d2 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --d3 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --d4 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --d5 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes st-d1 { to { --d1: 46px; } } @keyframes st-d2 { to { --d2: -38px; } } @keyframes st-d3 { to { --d3: 52px; } } @keyframes st-d4 { to { --d4: -44px; } } @keyframes st-d5 { to { --d5: 40px; } }
 :root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv:not(.pr) { position: relative; isolation: isolate; }
-:root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv:not(.pr)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  --arc: repeating-radial-gradient(circle at var(--at), rgba(var(--c), 0) 0, rgba(var(--c), .04) 30px, rgba(var(--c), .26) 150px, rgba(255, 255, 255, .85) 157px, rgba(var(--c), 0) 160px);
-  background: var(--arc); animation: st-arc 40s ease-in-out infinite alternate; }
-@keyframes st-arc { from { background-position: 0 0; } to { background-position: 50px 30px; } }
+:root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv:not(.pr)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; animation: st-d1 17s ease-in-out infinite alternate, st-d2 23s ease-in-out infinite alternate, st-d3 29s ease-in-out infinite alternate, st-d4 19s ease-in-out infinite alternate, st-d5 31s ease-in-out infinite alternate; }
 /* hero: wide arcs falling from above the heading */
-:root[data-wrap] .st-frame .hs::before { --c: 132, 112, 255; --at: 50% -60%; -webkit-mask: linear-gradient(#000, #0000 62%); mask: linear-gradient(#000, #0000 62%); }
-/* services: arcs out of the top right corner */
-:root[data-wrap] .st-frame .sv.sf::before { --c: 80, 140, 255; --at: 104% -8%; -webkit-mask: radial-gradient(90% 75% at 100% 0, #000, #0000 72%); mask: radial-gradient(90% 75% at 100% 0, #000, #0000 72%); }
-/* how I work: vertical beams of light down both sides */
-:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab)::before { --c: 255, 150, 112;
-  background: repeating-linear-gradient(90deg, rgba(var(--c), 0) 0, rgba(var(--c), .2) 52px, rgba(255, 255, 255, .8) 56px, rgba(var(--c), 0) 58px);
-  -webkit-mask: linear-gradient(90deg, #000, #0000 26%, #0000 74%, #000), linear-gradient(#0000, #000 18%, #000 70%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000, #0000 26%, #0000 74%, #000), linear-gradient(#0000, #000 18%, #000 70%, #0000); mask-composite: intersect; }
+:root[data-wrap] .st-frame .hs::before { --c: 132, 112, 255; -webkit-mask: linear-gradient(#000, #0000 70%); mask: linear-gradient(#000, #0000 70%);
+  background: radial-gradient(circle at 50% -450px, #0000 calc(470px + var(--d1)), rgba(var(--c), .11) calc(635px + var(--d1)), rgba(255, 255, 255, .7) calc(639px + var(--d1)), #0000 calc(640px + var(--d1))),
+    radial-gradient(circle at 50% -450px, #0000 calc(630px + var(--d2)), rgba(var(--c), .11) calc(795px + var(--d2)), rgba(255, 255, 255, .7) calc(799px + var(--d2)), #0000 calc(800px + var(--d2))),
+    radial-gradient(circle at 50% -450px, #0000 calc(790px + var(--d3)), rgba(var(--c), .11) calc(955px + var(--d3)), rgba(255, 255, 255, .7) calc(959px + var(--d3)), #0000 calc(960px + var(--d3))),
+    radial-gradient(circle at 50% -450px, #0000 calc(950px + var(--d4)), rgba(var(--c), .11) calc(1115px + var(--d4)), rgba(255, 255, 255, .7) calc(1119px + var(--d4)), #0000 calc(1120px + var(--d4))),
+    radial-gradient(circle at 50% -450px, #0000 calc(1110px + var(--d5)), rgba(var(--c), .11) calc(1275px + var(--d5)), rgba(255, 255, 255, .7) calc(1279px + var(--d5)), #0000 calc(1280px + var(--d5))); }
+/* services: arcs fanning out of the top right corner */
+:root[data-wrap] .st-frame .sv.sf::before { --c: 80, 140, 255; -webkit-mask: radial-gradient(95% 80% at 100% 0, #000, #0000 75%); mask: radial-gradient(95% 80% at 100% 0, #000, #0000 75%);
+  background: radial-gradient(circle at calc(100% + 40px) -40px, #0000 calc(110px + var(--d1)), rgba(var(--c), .11) calc(275px + var(--d1)), rgba(255, 255, 255, .7) calc(279px + var(--d1)), #0000 calc(280px + var(--d1))),
+    radial-gradient(circle at calc(100% + 40px) -40px, #0000 calc(270px + var(--d2)), rgba(var(--c), .11) calc(435px + var(--d2)), rgba(255, 255, 255, .7) calc(439px + var(--d2)), #0000 calc(440px + var(--d2))),
+    radial-gradient(circle at calc(100% + 40px) -40px, #0000 calc(430px + var(--d3)), rgba(var(--c), .11) calc(595px + var(--d3)), rgba(255, 255, 255, .7) calc(599px + var(--d3)), #0000 calc(600px + var(--d3))),
+    radial-gradient(circle at calc(100% + 40px) -40px, #0000 calc(590px + var(--d4)), rgba(var(--c), .11) calc(755px + var(--d4)), rgba(255, 255, 255, .7) calc(759px + var(--d4)), #0000 calc(760px + var(--d4))),
+    radial-gradient(circle at calc(100% + 40px) -40px, #0000 calc(750px + var(--d5)), rgba(var(--c), .11) calc(915px + var(--d5)), rgba(255, 255, 255, .7) calc(919px + var(--d5)), #0000 calc(920px + var(--d5))); }
+/* how I work: beams of light down both sides, each sliding a little on its own */
+:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab)::before { --c: 255, 150, 112; -webkit-mask: linear-gradient(#0000, #000 20%, #000 65%, #0000); mask: linear-gradient(#0000, #000 20%, #000 65%, #0000);
+  background: linear-gradient(90deg, #0000 calc(40px + var(--d1) - 90px), rgba(var(--c), .1) calc(40px + var(--d1) - 4px), rgba(255, 255, 255, .65) calc(40px + var(--d1)), #0000 calc(40px + var(--d1) + 2px)),
+    linear-gradient(90deg, #0000 calc(100px + var(--d2) - 90px), rgba(var(--c), .1) calc(100px + var(--d2) - 4px), rgba(255, 255, 255, .65) calc(100px + var(--d2)), #0000 calc(100px + var(--d2) + 2px)),
+    linear-gradient(90deg, #0000 calc(140px + var(--d3) - 90px), rgba(var(--c), .1) calc(140px + var(--d3) - 4px), rgba(255, 255, 255, .65) calc(140px + var(--d3)), #0000 calc(140px + var(--d3) + 2px)),
+    linear-gradient(90deg, #0000 calc(250px + var(--d4) - 90px), rgba(var(--c), .1) calc(250px + var(--d4) - 4px), rgba(255, 255, 255, .65) calc(250px + var(--d4)), #0000 calc(250px + var(--d4) + 2px)),
+    linear-gradient(270deg, #0000 calc(40px + var(--d2) - 90px), rgba(var(--c), .1) calc(40px + var(--d2) - 4px), rgba(255, 255, 255, .65) calc(40px + var(--d2)), #0000 calc(40px + var(--d2) + 2px)),
+    linear-gradient(270deg, #0000 calc(100px + var(--d3) - 90px), rgba(var(--c), .1) calc(100px + var(--d3) - 4px), rgba(255, 255, 255, .65) calc(100px + var(--d3)), #0000 calc(100px + var(--d3) + 2px)),
+    linear-gradient(270deg, #0000 calc(140px + var(--d4) - 90px), rgba(var(--c), .1) calc(140px + var(--d4) - 4px), rgba(255, 255, 255, .65) calc(140px + var(--d4)), #0000 calc(140px + var(--d4) + 2px)),
+    linear-gradient(270deg, #0000 calc(250px + var(--d5) - 90px), rgba(var(--c), .1) calc(250px + var(--d5) - 4px), rgba(255, 255, 255, .65) calc(250px + var(--d5)), #0000 calc(250px + var(--d5) + 2px)); }
 /* about: domes rising from below */
-:root[data-wrap] .st-frame .sv.ab::before { --c: 60, 170, 215; --at: 50% 150%; -webkit-mask: linear-gradient(#0000 30%, #000); mask: linear-gradient(#0000 30%, #000); }
+:root[data-wrap] .st-frame .sv.ab::before { --c: 60, 170, 215; -webkit-mask: linear-gradient(#0000 25%, #000); mask: linear-gradient(#0000 25%, #000);
+  background: radial-gradient(circle at 50% calc(100% + 380px), #0000 calc(370px + var(--d1)), rgba(var(--c), .11) calc(535px + var(--d1)), rgba(255, 255, 255, .7) calc(539px + var(--d1)), #0000 calc(540px + var(--d1))),
+    radial-gradient(circle at 50% calc(100% + 380px), #0000 calc(530px + var(--d2)), rgba(var(--c), .11) calc(695px + var(--d2)), rgba(255, 255, 255, .7) calc(699px + var(--d2)), #0000 calc(700px + var(--d2))),
+    radial-gradient(circle at 50% calc(100% + 380px), #0000 calc(690px + var(--d3)), rgba(var(--c), .11) calc(855px + var(--d3)), rgba(255, 255, 255, .7) calc(859px + var(--d3)), #0000 calc(860px + var(--d3))),
+    radial-gradient(circle at 50% calc(100% + 380px), #0000 calc(850px + var(--d4)), rgba(var(--c), .11) calc(1015px + var(--d4)), rgba(255, 255, 255, .7) calc(1019px + var(--d4)), #0000 calc(1020px + var(--d4))),
+    radial-gradient(circle at 50% calc(100% + 380px), #0000 calc(1010px + var(--d5)), rgba(var(--c), .11) calc(1175px + var(--d5)), rgba(255, 255, 255, .7) calc(1179px + var(--d5)), #0000 calc(1180px + var(--d5))); }
 @media (prefers-reduced-motion: reduce) { :root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv::before { animation: none; } }
