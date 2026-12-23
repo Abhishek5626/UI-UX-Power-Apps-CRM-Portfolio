@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FigmaMark, Sparkle } from './HeroStudio.tsx'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
-import { serviceIcons } from './icons3d.ts'
+import { serviceIcons, type Finish } from './icons3d.ts'
 import './services-studio.css'
 
 const Mono = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={d} /></svg>
@@ -54,7 +54,8 @@ const Ft = ({ name }: { name: string }) => {
 const Prompt = () => <span className="sv-prompt"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 8 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
 const N = 7 // lines after the command: skills, four steps, files, done
 const cmdOf = (i: number) => `glint run "${SERVICES[i].name.toLowerCase()}"` // a Mac shell, so no .exe
-const TABS = [['g', 'Glass'], ['k', 'Toolbar'], ['f', 'Shelf'], ['a', 'Figma']]
+const TABS = [['r', 'Rail'], ['c', 'Chips'], ['h', 'Ghost'], ['k', 'Toolbar']]
+const FINS: [Finish, string][] = [['glass', 'Glass'], ['chrome', 'Chrome'], ['clay', 'Clay'], ['pearl', 'Pearl'], ['ink', 'Graphite']]
 const LAYS = [['split', 'Side by side'], ['over', 'Overlap'], ['light', 'Light window']]
 // A ring that fills while the step runs, then becomes a tick.
 const Step = ({ done }: { done: boolean }) => <svg className={`sv-st${done ? ' is-done' : ''}`} viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" /><circle className="sv-st-run" cx="7" cy="7" r="5" /><path d="M4.4 7.2l1.9 1.9 3.4-3.9" /></svg>
@@ -66,12 +67,13 @@ function Cmd({ text }: { text: string }) {
 
 export function ServicesStudio() {
   const [sel, setSel] = useState(0)
-  const [tabs, setTabs] = useState('g')      // tab design, for picking
+  const [tabs, setTabs] = useState('r')      // tab design, for picking
+  const [fin, setFin] = useState<Finish>('glass') // icon material, for picking
   const [lay, setLay] = useState('split')    // layout of the two cards, for picking
   const [again, setAgain] = useState(0)      // "Run again"
   const [hot, setHot] = useState('')         // the output file under the pointer, lit in both cards
   const tabsEl = useRef<HTMLDivElement>(null), sx = useRef(0)
-  const [ico, setIco] = useState<{ rest: string[]; on: string[] } | null>(null) // the 3D icons, drawn once
+  const [ico, setIco] = useState<Record<Finish, string[]> | null>(null) // the 3D icons, drawn once
   useEffect(() => { let live = true; serviceIcons().then(v => { if (live) setIco(v) }); return () => { live = false } }, [])
   const [run, setRun] = useState(false)      // typing starts once Glint lands on his seat (or the section has been on screen a moment)
   const [cmd, setCmd] = useState('')         // the command typed so far
@@ -133,6 +135,7 @@ export function ServicesStudio() {
       </div>
       <div className="sv-pick">
         <div className="sv-looks" role="group" aria-label="Tab design (for picking)"><span>Tabs</span>{TABS.map(([k, n]) => <button key={k} type="button" aria-pressed={tabs === k} onClick={() => setTabs(k)}>{n}</button>)}</div>
+        <div className="sv-looks" role="group" aria-label="Icon material (for picking)"><span>Icons</span>{FINS.map(([k, n]) => <button key={k} type="button" aria-pressed={fin === k} onClick={() => setFin(k)}>{n}</button>)}</div>
         <div className="sv-looks" role="group" aria-label="Card layout (for picking)"><span>Cards</span>{LAYS.map(([k, n]) => <button key={k} type="button" aria-pressed={lay === k} onClick={() => setLay(k)}>{n}</button>)}</div>
       </div>
       <div className="sv-main">
@@ -140,7 +143,7 @@ export function ServicesStudio() {
           <i className="sv-pill" aria-hidden="true" />
           {SERVICES.map((x, i) => (
             <button key={x.name} type="button" role="tab" id={`sv-tab-${i}`} aria-selected={i === sel} aria-controls="sv-panel" tabIndex={i === sel ? 0 : -1} className="sv-tab" style={{ order: i * 2 }} onClick={() => pick(i)}>
-              <span className="sv-ico">{ico && <><img src={ico.rest[i]} alt="" /><img className="is-on" src={ico.on[i]} alt="" /></>}</span><span className="sv-txt"><span className="sv-name">{x.name}</span><span className="sv-desc">{x.desc}</span></span>
+              <span className="sv-ico">{ico && <img src={ico[fin][i]} alt="" />}</span><span className="sv-txt"><span className="sv-name">{x.name}</span><span className="sv-desc">{x.desc}</span></span>
             </button>
           ))}
         </div>
@@ -162,10 +165,10 @@ export function ServicesStudio() {
               <button type="button" className="sv-again" data-on={done} tabIndex={done ? 0 : -1} onClick={() => { auto.current = false; setAgain(n => n + 1) }}><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 7a4.5 4.5 0 1 1-1.3-3.2M11.5 2v2.6H8.9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>Run again</button><span className="sv-prog"><i style={{ width: `${run ? (stage / N) * 100 : 0}%` }} /></span></div>
           </div>
           <div className="sv-card">
-            {/* Glint, small: a thin ring round him fills as the run goes, and he holds a tiny keyboard that he types on. */}
+            {/* Glint, small, with nothing drawn behind him: he stands on his own shadow, holds a tiny keyboard, and a presence dot shows his state. */}
             <div className="sv-desk">
               <span className="sv-me" data-state={state}>
-                <svg className="sv-ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="36" /><circle className="sv-ring-p" cx="38" cy="38" r="36" style={{ strokeDashoffset: 226.2 * (1 - (run ? stage / N : 0)) }} /></svg>
+                <i className="sv-floor" aria-hidden="true" /><i className="sv-dot" aria-hidden="true" />
                 <span className="sv-seat" ref={seat} data-glint-stop="" />
                 <span className="sv-kb" aria-hidden="true"><span className="sv-keys" ref={keys}>{Array.from({ length: 22 }, (_, k) => <i key={k} />)}</span></span>
               </span>

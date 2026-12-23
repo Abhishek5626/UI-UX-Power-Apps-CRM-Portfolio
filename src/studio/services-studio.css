@@ -20,52 +20,49 @@
 .sv-looks button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: 500 13px/1 'Inter Figma', Inter, sans-serif; color: #3c3c3c; cursor: pointer; white-space: nowrap; }
 .sv-looks button[aria-pressed='true'] { background: #fff; color: var(--sv-accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 
-/* ---------- Tabs. Real 3D icons over the name; the ones not selected go quiet (grey), so only one colour speaks at a time. ---------- */
+/* ---------- Tabs: compact. A small 3D icon on the left, the name on the right. ---------- */
 .sv-tabs { position: relative; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); box-sizing: border-box; }
 .sv-pill { position: absolute; pointer-events: none; transition: translate .55s var(--sv-ease); }
-.sv-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; letter-spacing: -.02em; text-align: center; color: var(--sv-mute); cursor: pointer;
-  transition: color .3s, background .25s, box-shadow .3s; }
+.sv-tab { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px 8px 12px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 18px; letter-spacing: -.02em; text-align: left; color: var(--sv-mute); cursor: pointer;
+  transition: color .3s, background .25s, box-shadow .3s, translate .3s var(--sv-ease); }
 .sv-tab:hover, .sv-tab[aria-selected='true'] { color: var(--sv-ink); }
 .sv-tab:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 2px; }
-.sv-txt { display: flex; flex-direction: column; } .sv-desc { display: none; }
-.sv-ico { position: relative; flex: none; width: 30px; height: 30px; transition: translate .5s var(--sv-spring), scale .5s var(--sv-spring); }
-.sv-ico img { position: absolute; inset: -12%; width: 124%; height: 124%; filter: drop-shadow(0 4px 4px rgba(30, 20, 80, .16)); transition: opacity .4s; }
-.sv-ico img.is-on { opacity: 0; filter: drop-shadow(0 5px 6px rgba(82, 54, 196, .35)); }
-.sv-tab[aria-selected='true'] .sv-ico img { opacity: 0; } .sv-tab[aria-selected='true'] .sv-ico img.is-on { opacity: 1; }
-.sv-tab:hover .sv-ico { translate: 0 -2px; }
-.sv-tab[aria-selected='true'] .sv-ico { translate: 0 -2px; scale: 1.08; }
+.sv-txt { display: flex; flex-direction: column; min-width: 0; } .sv-desc { display: none; }
+.sv-ico { position: relative; flex: none; width: 24px; height: 24px; transition: scale .5s var(--sv-spring), rotate .5s var(--sv-spring); }
+.sv-ico img { position: absolute; inset: -14%; width: 128%; height: 128%; filter: grayscale(.9) opacity(.6); transition: filter .4s; }
+.sv-tab:hover .sv-ico img { filter: grayscale(.3) opacity(.9); }
+.sv-tab[aria-selected='true'] .sv-ico { scale: 1.12; rotate: -5deg; }
+.sv-tab[aria-selected='true'] .sv-ico img { filter: drop-shadow(0 3px 4px rgba(60, 40, 140, .28)); }
 
-/* Glass: a frosted pastel rail; the selected service sits on a raised white tile that slides. */
-.sv[data-tabs='g'] .sv-tabs { padding: 6px; border-radius: 24px; background: linear-gradient(120deg, #f3f0ff, #fdf3f9 50%, #eef5ff); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 0 0 1px rgba(82, 54, 196, .07), 0 24px 40px -30px rgba(60, 40, 140, .35); }
-.sv[data-tabs='g'] .sv-pill { left: 6px; top: 6px; bottom: 6px; width: calc((100% - 12px) / 5); border-radius: 18px; background: rgba(255, 255, 255, .92); translate: calc(var(--i) * 100%) 0;
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(82, 54, 196, .06), 0 14px 22px -12px rgba(60, 40, 140, .35), 0 2px 4px rgba(60, 40, 140, .06); }
-.sv[data-tabs='g'] .sv-tab { min-height: 92px; padding: 16px 10px 12px; border-radius: 18px; }
-.sv[data-tabs='g'] .sv-tab:hover:not([aria-selected='true']) { background: rgba(255, 255, 255, .45); }
+/* Rail: one soft rail; a white puck slides under the selected service. */
+.sv[data-tabs='r'] .sv-tabs { padding: 5px; border-radius: 17px; background: #f4f4f7; box-shadow: inset 0 0 0 1px rgba(20, 16, 50, .04); }
+.sv[data-tabs='r'] .sv-pill { left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 5); border-radius: 12px; background: #fff; translate: calc(var(--i) * 100%) 0;
+  box-shadow: 0 0 0 1px rgba(20, 16, 50, .05), 0 1px 2px rgba(20, 16, 50, .08), 0 10px 18px -10px rgba(30, 20, 80, .3); }
+.sv[data-tabs='r'] .sv-tab { border-radius: 12px; }
 
-/* Toolbar: the dark icon-over-label bar from the reference; the selected service is a lit tile. */
-.sv[data-tabs='k'] .sv-tabs { padding: 6px; border-radius: 22px; background: linear-gradient(#1e1e22, #141417); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 30px 44px -26px rgba(15, 10, 40, .6); }
-.sv[data-tabs='k'] .sv-pill { left: 6px; top: 6px; bottom: 6px; width: calc((100% - 12px) / 5); border-radius: 16px; background: linear-gradient(rgba(255, 255, 255, .14), rgba(255, 255, 255, .07)); translate: calc(var(--i) * 100%) 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 16px -8px #000; }
-.sv[data-tabs='k'] .sv-tab { min-height: 90px; padding: 16px 10px 12px; border-radius: 16px; color: #9a9aa4; }
+/* Chips: five separate white chips; the icon sits in a small well, and the selected chip shows the run's progress along its bottom edge. */
+.sv[data-tabs='c'] .sv-tabs { gap: 10px; } .sv[data-tabs='c'] .sv-pill { display: none; }
+.sv[data-tabs='c'] .sv-tab { min-height: 58px; padding: 8px 14px 8px 10px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--sv-line); overflow: hidden; }
+.sv[data-tabs='c'] .sv-ico { box-sizing: border-box; width: 38px; height: 38px; border-radius: 11px; background: #f6f6f8; }
+.sv[data-tabs='c'] .sv-ico img { inset: 5px; width: 28px; height: 28px; }
+.sv[data-tabs='c'] .sv-tab[aria-selected='true'] .sv-ico { scale: none; rotate: none; background: #f1edff; }
+.sv[data-tabs='c'] .sv-tab:hover { translate: 0 -1px; box-shadow: inset 0 0 0 1px #dedee6, 0 10px 16px -12px rgba(30, 20, 80, .3); }
+.sv[data-tabs='c'] .sv-tab[aria-selected='true'] { box-shadow: inset 0 0 0 1px #d6ccfb, 0 14px 22px -14px rgba(60, 40, 140, .4); }
+.sv[data-tabs='c'] .sv-tab::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--sv-accent); transform-origin: 0 50%; scale: 0 1; transition: scale .6s var(--sv-ease); }
+.sv[data-tabs='c'] .sv-tab[aria-selected='true']::after { scale: var(--p) 1; }
+
+/* Ghost: no container. Only the selected service gets a soft lilac tile, which slides. */
+.sv[data-tabs='h'] .sv-pill { left: 0; top: 0; bottom: 0; width: 20%; border-radius: 12px; background: #f4f1ff; translate: calc(var(--i) * 100%) 0; }
+.sv[data-tabs='h'] .sv-tab { border-radius: 12px; }
+.sv[data-tabs='h'] .sv-tab:hover:not([aria-selected='true']) { background: #f8f8fa; }
+.sv[data-tabs='h'] .sv-tab[aria-selected='true'] { color: var(--sv-accent); }
+
+/* Toolbar: the dark bar from the reference, compact; the selected service is a lit tile. */
+.sv[data-tabs='k'] .sv-tabs { padding: 5px; border-radius: 17px; background: linear-gradient(#1e1e22, #141417); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 24px 36px -24px rgba(15, 10, 40, .6); }
+.sv[data-tabs='k'] .sv-pill { left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 5); border-radius: 12px; background: linear-gradient(rgba(255, 255, 255, .15), rgba(255, 255, 255, .07)); translate: calc(var(--i) * 100%) 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 16px -8px #000; }
+.sv[data-tabs='k'] .sv-tab { border-radius: 12px; color: #9a9aa4; }
 .sv[data-tabs='k'] .sv-tab:hover, .sv[data-tabs='k'] .sv-tab[aria-selected='true'] { color: #fff; }
-.sv[data-tabs='k'] .sv-tab:hover:not([aria-selected='true']) { background: rgba(255, 255, 255, .04); }
-
-/* Shelf: no container at all. The icons stand on the page; the selected one steps forward over a soft shadow, with a short progress line under its name. */
-.sv[data-tabs='f'] .sv-pill { display: none; }
-.sv[data-tabs='f'] .sv-tab { gap: 16px; padding: 10px 10px 16px; }
-.sv[data-tabs='f'] .sv-ico { width: 36px; height: 36px; }
-.sv[data-tabs='f'] .sv-tab::before { content: ''; position: absolute; left: 50%; top: 44px; width: 44px; height: 9px; margin-left: -22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 20, 80, .22), transparent); opacity: 0; scale: .6; transition: opacity .4s, scale .5s var(--sv-ease); }
-.sv[data-tabs='f'] .sv-tab[aria-selected='true']::before { opacity: 1; scale: 1; }
-.sv[data-tabs='f'] .sv-tab[aria-selected='true'] .sv-ico { translate: 0 -5px; scale: 1.1; }
-.sv[data-tabs='f'] .sv-tab::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 36px; height: 2px; margin-left: -18px; border-radius: 1px; background: var(--sv-accent); transform-origin: 0 50%; scale: 0 1; transition: scale .6s var(--sv-ease); }
-.sv[data-tabs='f'] .sv-tab[aria-selected='true']::after { scale: var(--p) 1; }
-
-/* Figma: the layout from the frame (lilac tile), now with the 3D icons. */
-.sv[data-tabs='a'] .sv-tabs { grid-template-columns: repeat(5, minmax(0, 212.25px)); gap: 14px; justify-content: center; }
-.sv[data-tabs='a'] .sv-pill { left: 0; top: 0; bottom: 0; width: calc((100% - 56px) / 5); max-width: 212.25px; border-radius: 10px; background: #f6f4fe; margin-left: max(0px, (100% - 1117.25px) / 2); translate: calc(var(--i) * (100% + 14px)) 0; }
-.sv[data-tabs='a'] .sv-tab { min-height: 96px; padding: 14px; border-radius: 10px; line-height: 22px; }
-.sv[data-tabs='a'] .sv-ico { width: 26px; height: 26px; }
-.sv[data-tabs='a'] .sv-tab:hover:not([aria-selected='true']) { background: #f8f8f8; }
-.sv[data-tabs='a'] .sv-tab[aria-selected='true'] { color: var(--sv-accent); }
+.sv[data-tabs='k'] .sv-ico img { filter: grayscale(.9) opacity(.75) brightness(1.4); }
 
 /* ---------- Stage: two separate cards. The terminal is wide, Glint's card narrow. ---------- */
 .sv-stage { position: relative; width: 100%; display: flex; gap: 20px; align-items: stretch; }
@@ -112,15 +109,16 @@
 /* Glint's card. */
 .sv-card { flex: 334 1 0; min-width: 0; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 16px; border-radius: 14px; background: #fff;
   box-shadow: inset 0 0 0 1px #ececf1, 0 1px 2px rgba(20, 16, 50, .04), 0 30px 50px -34px rgba(30, 20, 80, .3); }
-/* Glint, small: a hairline ring round him fills with the run (purple, then green when done), and he holds a tiny keyboard. */
+/* Glint, small, with nothing drawn behind him: he stands on his own soft shadow, holds a tiny keyboard, and a presence dot shows his state. */
 .sv-desk { display: flex; align-items: center; gap: 14px; }
-.sv-me { position: relative; flex: none; width: 76px; height: 78px; }
-.sv-ring { position: absolute; left: 0; top: 0; width: 76px; height: 76px; fill: none; stroke: #ececf1; stroke-width: 1.5; rotate: -90deg; }
-.sv-ring-p { stroke: var(--sv-accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 226.2; transition: stroke-dashoffset .7s var(--sv-ease), stroke .5s; }
-.sv-me[data-state='done'] .sv-ring-p { stroke: #1fa35c; }
-.sv-seat { position: absolute; left: 8px; top: 8px; width: 60px; height: 60px; }
+.sv-me { position: relative; flex: none; width: 64px; height: 74px; }
+.sv-floor { position: absolute; left: 6px; right: 6px; bottom: 0; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 20, 80, .22), transparent); transition: scale .6s var(--sv-ease), opacity .6s; }
+.sv-me[data-state='busy'] .sv-floor { scale: .86; opacity: .8; }
+.sv-dot { position: absolute; z-index: 6; right: 0; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #b9b9c2; box-shadow: 0 0 0 2.5px #fff; transition: background .4s; }
+.sv-me[data-state='busy'] .sv-dot { background: #f5a623; } .sv-me[data-state='done'] .sv-dot { background: #2dc22f; }
+.sv-seat { position: absolute; left: 2px; top: 0; width: 60px; height: 60px; }
 /* The keyboard is in front of him, at hand height. */
-.sv-kb { position: absolute; z-index: 6; left: 50%; top: 54px; width: 42px; margin-left: -21px; perspective: 180px; }
+.sv-kb { position: absolute; z-index: 6; left: 50%; top: 46px; width: 42px; margin-left: -21px; perspective: 180px; }
 .sv-keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.5px; padding: 3px; border-radius: 4px; background: linear-gradient(#fff, #ececf2); transform: rotateX(38deg);
   box-shadow: inset 0 .5px 0 #fff, 0 0 0 .5px rgba(40, 30, 100, .14), 0 2.5px 0 #cfcfdb, 0 9px 8px -4px rgba(40, 30, 100, .4); }
 .sv-keys i { height: 3.5px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 1px 0 #c4c4d2; transition: translate .09s, box-shadow .09s, background .25s; }
@@ -195,11 +193,10 @@
   .sv[data-tabs] .sv-ico { width: 28px; height: 28px; translate: none; scale: none; }
   .sv[data-tabs] .sv-tab::after { content: ''; position: static; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 auto; border: solid currentColor; border-width: 0 1.6px 1.6px 0; border-radius: 1px; background: none; opacity: .55; scale: none; rotate: 45deg; transition: rotate .35s var(--sv-ease), margin .35s; }
   .sv[data-tabs] .sv-tab[aria-selected='true']::after { rotate: -135deg; margin-top: 4px; }
-  .sv[data-tabs='g'] .sv-tab { background: linear-gradient(120deg, #f3f0ff, #fdf3f9 60%, #eef5ff); }
-  .sv[data-tabs='g'] .sv-tab[aria-selected='true'] { background: #fff; box-shadow: 0 0 0 1px rgba(82, 54, 196, .1), 0 12px 18px -12px rgba(60, 40, 140, .4); }
+  .sv[data-tabs='c'] .sv-tab { background: #fff; box-shadow: inset 0 0 0 1px var(--sv-line); } .sv[data-tabs='c'] .sv-ico { width: 36px; height: 36px; }
+  .sv[data-tabs='h'] .sv-tab { background: none; } .sv[data-tabs='h'] .sv-tab[aria-selected='true'] { background: #f4f1ff; }
+  .sv[data-tabs='r'] .sv-tab[aria-selected='true'] { background: #fff; box-shadow: 0 0 0 1px rgba(20, 16, 50, .06), 0 10px 16px -10px rgba(30, 20, 80, .35); }
   .sv[data-tabs='k'] .sv-tab { background: #19191c; } .sv[data-tabs='k'] .sv-tab[aria-selected='true'] { background: #2c2c32; }
-  .sv[data-tabs='f'] .sv-tab { background: none; border-radius: 0; box-shadow: inset 0 -1px 0 var(--sv-line); padding-left: 4px; }
-  .sv[data-tabs='a'] .sv-tab[aria-selected='true'] { background: #f6f4fe; }
   .sv-stage { margin: 6px 0 14px; }
   .sv-out { padding: 16px; min-height: 0; } .sv-line { font-size: 12px; line-height: 20px; align-items: flex-start; padding: 3px 0; box-sizing: border-box; } .sv-st { margin-top: 3px; }
   .sv-prog { width: 80px; }
