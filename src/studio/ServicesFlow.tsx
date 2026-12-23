@@ -10,13 +10,20 @@ const J = 280, CY = (i: number) => 60 + i * 90 + 40
 const IN = (i: number) => `M308 ${CY(i)}C350 ${CY(i)} 342 ${J} 384 ${J}`
 const MID = `M476 ${J}H512`, OUT = `M604 ${J}H632`
 const SHORT = ['Business & Product', 'UI/UX', 'AI Experience', 'Design Engineering', 'Design Ops & AI'] // tab labels
-// 3D icons: 3dicons.co (CC0), premium style.
-// shortcut: hot-linked from the set's own storage while the icons are being picked; copy the five files into /public once approved.
-const ICONS = ['49b6f4-target', '66b0f8-pencil', '3d005d-star', '5f20be-computer', '7e47be-setting'].map(n => `https://bvconuycpdvgzbvbkijl.supabase.co/storage/v1/object/public/sizes/${n}/dynamic/200/premium.webp`)
+// Service icons: one line weight, with one softly filled part each.
+const ICONS = [
+  <><circle cx="12" cy="12" r="8.5" /><path className="f" d="M15.4 8.6l-1.9 4.9-4.9 1.9 1.9-4.9z" /></>, // compass: direction
+  <><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M3.5 9.5h17" /><rect className="f" x="6.5" y="12.2" width="5" height="4.6" rx="1.2" /><path d="M14.5 13h3M14.5 16h2" /></>, // screen
+  <><path className="f" d="M11 4.5l1.6 4.4 4.4 1.6-4.4 1.6L11 16.5l-1.6-4.4L5 10.5l4.4-1.6z" /><path d="M18 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></>, // sparks: AI
+  <><rect className="f" x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 9.5L7 12l2.5 2.5M14.5 9.5L17 12l-2.5 2.5M12.800 8.5l-1.600 7" /></>, // code
+  <><path className="f" d="M12 4l8.5 4.300L12 12.600 3.5 8.300z" /><path d="M3.5 12.300L12 16.600l8.5-4.300M3.5 16.100L12 20.400l8.5-4.300" /></>, // layers: systems
+]
 const ME = '/landing/about-me-portrait.webp'
 const Tick = ({ on }: { on: boolean }) => <svg className={`sf-tick${on ? ' is-on' : ''}`} viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" /><path d="M4.2 7.2l1.9 1.9 3.7-4" /></svg>
-// A pulse of light with a fading tail: four strokes of the same path whose heads stay together.
-const Comet = ({ d, fast = false }: { d: string; fast?: boolean }) => <g className={`sf-comet${fast ? ' is-fast' : ''}`}>{[0.28, 0.17, 0.08, 0.025].map((l, k) => <path key={k} d={d} pathLength={1} style={{ '--l': l } as React.CSSProperties} />)}</g>
+// Light on a line: a soft glow under a bright core, both in the aurora colours, flowing without a seam.
+const Flow = ({ d, short = false }: { d: string; short?: boolean }) => <g className={`sf-flow${short ? ' is-short' : ''}`}><path d={d} pathLength={1} filter="url(#sf-glow)" /><path d={d} pathLength={1} /></g>
+// Particles that drift off a box while light is arriving at it. Angles and distances are fixed so they never reshuffle.
+const Sparks = () => <b className="sf-sparks" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--a': `${(k * 137) % 360}deg`, '--d': `${26 + (k * 7) % 22}px`, '--s': `${2 + (k % 3)}px`, '--t': `${1.8 + (k % 4) * 0.35}s`, animationDelay: `${-k * 0.31}s` } as React.CSSProperties} />)}</b>
 
 export function ServicesFlow() {
   const [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0)
@@ -75,18 +82,22 @@ export function ServicesFlow() {
       <div className="sf-fit" ref={fit}>
         <div className="sf-board" ref={board} data-ph={ph}>
           <svg className="sf-lines" viewBox="0 0 1154 560" aria-hidden="true">
+            <defs>
+              <linearGradient id="sf-aur" gradientUnits="userSpaceOnUse" x1="308" y1="0" x2="632" y2="0"><stop offset="0" stopColor="#7c5cff" /><stop offset=".55" stopColor="#4fc8e8" /><stop offset="1" stopColor="#ff8fcf" /></linearGradient>
+              <filter id="sf-glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1154" height="560"><feGaussianBlur stdDeviation="5" /></filter>
+            </defs>
             {SERVICES.map((_, i) => <path key={i} d={IN(i)} className={i === sel ? 'is-on' : ''} />)}<path d={MID} className={ph >= 5 ? 'is-on' : ''} /><path d={OUT} className={ph >= 6 ? 'is-on' : ''} />
             {/* Light flows only where work is moving: brief to Glint while he works, Glint to me while I review, me to the chat as the files land. */}
-            {inOn && <Comet key={`a${sel}-${again}`} d={IN(sel)} />}
-            {midOn && <Comet key={`b${sel}-${again}`} d={MID} fast />}
-            {outOn && <Comet key={`c${sel}-${again}`} d={OUT} fast />}
+            {inOn && <Flow key={`a${sel}-${again}`} d={IN(sel)} />}
+            {midOn && <Flow key={`b${sel}-${again}`} d={MID} short />}
+            {outOn && <Flow key={`c${sel}-${again}`} d={OUT} short />}
             <circle className={`sf-node${inOn ? ' is-on' : ''}`} cx="384" cy={J} r="3.5" /><circle className={`sf-node${midOn ? ' is-on' : ''}`} cx="512" cy={J} r="3.5" /><circle className={`sf-node${outOn ? ' is-on' : ''}`} cx="626" cy={J} r="3.5" />
           </svg>
 
           <div className="sf-list" ref={list} onScroll={onSwipe}>
             {SERVICES.map((x, i) => (
               <button key={x.name} type="button" aria-pressed={sel === i} className="sf-card" style={{ '--p': sel === i ? Math.min(6, Math.max(0, ph)) / 6 : 0 } as React.CSSProperties} onClick={() => pick(i)}>
-                <span className="sf-ico"><img src={ICONS[i]} alt="" width="200" height="200" loading="lazy" decoding="async" /></span>
+                <svg className="sf-ico" viewBox="0 0 24 24" aria-hidden="true">{ICONS[i]}</svg>
                 <span className="sf-txt"><b>{x.name}</b><span>{x.desc}</span></span>
                 <i className="sf-port" aria-hidden="true" />
               </button>
@@ -94,8 +105,8 @@ export function ServicesFlow() {
           </div>
 
           <div className="sf-core">
-            <div className={`sf-box is-ai${ph >= 1 && ph <= 4 ? ' is-lit' : ''}`}><span><i className="sf-seat" data-glint-stop="" /></span><em>Glint · AI</em></div>
-            <div className={`sf-box is-me${ph === 5 ? ' is-lit' : ''}`}><span><img className="sf-photo" src={ME} alt="" loading="lazy" /></span><em>Abhishek</em></div>
+            <div className={`sf-box is-ai${inOn ? ' is-lit' : ''}`}>{inOn && <Sparks />}<span><i className="sf-seat" data-glint-stop="" /></span><em>Glint · AI</em></div>
+            <div className={`sf-box is-me${midOn ? ' is-lit' : ''}`}>{midOn && <Sparks />}<span><img className="sf-photo" src={ME} alt="" loading="lazy" /></span><em>Abhishek</em></div>
             <p className="sf-status" data-done={ph >= 6} aria-live="polite"><i />{status}</p>
           </div>
 
