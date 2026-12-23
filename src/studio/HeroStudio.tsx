@@ -252,7 +252,6 @@ export function HeroStudio() {
         if (trip < 1) break
       }
       el.classList.toggle('is-away', leg > 0 || trip > 0.03)
-      S.forEach((st, k) => st.toggleAttribute('data-glint-here', (leg === k + 1 && trip < 0.02) || (leg === k && trip > 0.98))) // his seats show an empty dock until he is on them
       // In flight he looks where he is going (down on the way down, up on the way back), cheers as he sets off and hops when he lands.
       // shortcut: his head only looks at the pointer, so we hand it a pointer position; give Head a look(x, y) when the mascot files are next open.
       const flying = trip > 0.02 && trip < 0.98, down = scrollY >= lastY, g = tiles[4].getBoundingClientRect()
