@@ -54,7 +54,7 @@
 .pr-cta { height: 46px; padding: 0 22px; border-radius: 12px; font-size: 15px; }
 .pr-wiza { text-decoration: none; }
 .pr .pr-feats { padding: 20px 20px 4px; gap: 12px 20px; }
-.pr-feats[data-open='false'] li:nth-child(n + 3) { display: none; }
+.pr-feats[data-open='false'] { display: none; }
 .pr-feats li { animation: pr-in .35s both; }
 .pr-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: 6px 10px 6px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: 500 13px/18px 'Inter Figma', Inter, sans-serif; color: var(--ink); cursor: pointer; opacity: .75; transition: opacity .2s, background .2s; }
 .pr-more:hover { opacity: 1; background: var(--line); } .pr-more:focus-visible { outline: 2px solid #7a60e6; outline-offset: 2px; }
@@ -117,3 +117,19 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
   .pr .pr-feats { padding: 14px 14px 0; gap: 10px; } .pr-feats[data-open='false'] { display: none; }
   .pr-more { margin: 4px 6px 2px; }
 }
+
+/* Pattern and grain on the passes: two sets of fine engraved rings that cross (as on a banknote or ticket), a diagonal hatch band, and paper/metal grain. */
+.pr { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }
+.is-kraft :is(.pr-pass), .pr-big.is-kraft { background:
+  var(--grain),
+  repeating-radial-gradient(circle at 104% 104%, transparent 0 7px, rgba(82, 54, 196, .13) 7px 8px),
+  repeating-radial-gradient(circle at -10% 22%, transparent 0 11px, rgba(82, 54, 196, .07) 11px 12px),
+  linear-gradient(118deg, transparent 0 62%, rgba(82, 54, 196, .07) 62% 78%, transparent 78%),
+  linear-gradient(135deg, #fdfdff, #e7e5f3); }
+.is-gold :is(.pr-pass), .pr-big.is-gold { background:
+  var(--grain),
+  repeating-radial-gradient(circle at 104% 104%, transparent 0 7px, rgba(96, 66, 8, .2) 7px 8px),
+  repeating-radial-gradient(circle at -10% 22%, transparent 0 11px, rgba(255, 246, 207, .22) 11px 12px),
+  repeating-linear-gradient(90deg, transparent 0 1px, rgba(110, 78, 14, .07) 1px 2px),
+  linear-gradient(112deg, #a47c22 0%, #f3dc92 calc(var(--sx, 46%) - 28%), #fff6cf var(--sx, 46%), #d2a94a calc(var(--sx, 46%) + 24%), #8f6a18 100%); }
+.pr-big.is-kraft, .pr-big.is-gold { background-size: 180px, auto, auto, auto, auto; }
