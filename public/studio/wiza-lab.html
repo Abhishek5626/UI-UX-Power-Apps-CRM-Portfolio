@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wiza effects preview</title>
+<style>
+  /* Preview only. Both effects are rebuilt from values read on the archived wiza.co: three tilted white light beams that fade in and out
+     (3s each there; slower here so it stays calm), and a band of light that slides across a preview card. */
+  body { margin: 0; padding: 16px; font: 15px/22px Inter, system-ui, sans-serif; color: #161615; background: #fff; }
+  h1 { font-size: 22px; line-height: 28px; margin: 8px 4px 4px; font-weight: 600; letter-spacing: -.02em; } .note { margin: 0 4px 16px; color: #6b6a72; }
+  .box { position: relative; overflow: hidden; border-radius: 28px; padding: 56px 20px; margin-bottom: 16px; text-align: center; min-height: 320px; display: grid; place-content: center; gap: 14px; }
+  .hero { background: linear-gradient(#f1f4f8, #fcf3ed); } .ct { background: linear-gradient(134deg, #e7f5fd, #e8e2fe 36%, #fce2f0); }
+  .box h2 { position: relative; margin: 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.03em; } .box p { position: relative; margin: 0; color: #55535f; }
+  .btn { position: relative; justify-self: center; padding: 11px 22px; border-radius: 999px; color: #fff; background: linear-gradient(#2a1c51, #443092); font-weight: 500; }
+  .tag { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 12px; background: rgba(255, 255, 255, .8); font-size: 13px; line-height: 18px; text-align: left; max-width: calc(100% - 52px); z-index: 2; box-shadow: 0 6px 18px -10px rgba(40, 30, 90, .4); }
+  .beam { position: absolute; top: -30%; height: 160%; rotate: -15deg; opacity: 0; pointer-events: none; background: radial-gradient(116.3% 50% at 0% 50%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0)); animation: beam 7s linear infinite; }
+  .beam:nth-of-type(1) { left: 4%; width: 34%; } .beam:nth-of-type(2) { left: 30%; width: 48%; animation-delay: -2.3s; } .beam:nth-of-type(3) { left: 58%; width: 56%; animation-delay: -4.6s; }
+  @keyframes beam { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+  .card { position: relative; justify-self: center; width: min(100%, 420px); height: 200px; border-radius: 22px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 1px rgba(255, 255, 255, .9), 0 24px 40px -24px rgba(60, 40, 130, .35); overflow: hidden; display: grid; place-items: center; color: #6b6a72; }
+  .card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, #0000 38%, rgba(255, 255, 255, .9) 50%, #0000 62%) 0 0 / 200% 100%; animation: shim 3.2s linear infinite; }
+  .card span { position: relative; }
+  @keyframes shim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  .off .beam, .off .card::before { animation: none; opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .beam, .card::before { animation: none; } }
+</style></head><body>
+<h1>Wiza effects preview</h1><p class="note">Nothing here is on your Studio page yet. Each box shows one effect where it would sit.</p>
+<div class="box hero"><div class="tag"><b>1. Light beams, hero.</b> Three wide slanted bands of soft white light fade in and out, one after another.</div><i class="beam"></i><i class="beam"></i><i class="beam"></i><h2>Senior design and code from one person</h2><p>Websites and product UI, designed and built by one person.</p><span class="btn">Start a project</span></div>
+<div class="box ct"><div class="tag"><b>2. Light beams, Contact.</b> The same beams on the last section, as Wiza had them.</div><i class="beam"></i><i class="beam"></i><i class="beam"></i><h2>Text, call or meet with me</h2><p>Reach me the way you reach the rest of your team.</p><span class="btn">Contact now</span></div>
+<div class="box hero"><div class="tag"><b>3. Card shimmer.</b> A band of light slides across a card every few seconds. On our page this would be the tech-stack card in the hero.</div><div class="card"><span>the card</span></div></div>
+<div class="box hero off"><div class="tag"><b>4. For comparison:</b> the same container with no effect.</div><h2>Senior design and code from one person</h2><p>No beams, no shimmer.</p><span class="btn">Start a project</span></div>
+</body></html>
