@@ -64,10 +64,6 @@ export const Ft = ({ name }: { name: string }) => {
 const Prompt = () => <span className="sv-prompt"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 8 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
 const N = 7 // lines after the command: skills, four steps, files, done
 const cmdOf = (name: string) => `glint run "${name.toLowerCase()}"` // a Mac shell, so no .exe
-const PANELS = [['none', 'No panel'], ['plate', 'Plate'], ['dark', 'Dark deck'], ['groove', 'Groove']] // what the keys sit on, for picking
-const TABS = [['t', 'Keys'], ['r', 'Rail'], ['c', 'Chips'], ['h', 'Ghost'], ['k', 'Toolbar']]
-const FINS: [Finish, string][] = [['glass', 'Glass'], ['chrome', 'Chrome'], ['clay', 'Clay'], ['pearl', 'Pearl'], ['ink', 'Graphite']]
-const LAYS = [['split', 'Side by side'], ['over', 'Overlap'], ['light', 'Light window']]
 // A ring that fills while the step runs, then becomes a tick.
 const Step = ({ done }: { done: boolean }) => <svg className={`sv-st${done ? ' is-done' : ''}`} viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" /><circle className="sv-st-run" cx="7" cy="7" r="5" /><path d="M4.4 7.2l1.9 1.9 3.4-3.9" /></svg>
 // The command, coloured like a shell: program, verb, then the quoted service.
@@ -76,13 +72,9 @@ function Cmd({ text }: { text: string }) {
   return <><span className="sv-c1">{text.slice(0, 5)}</span><span>{q < 0 ? text.slice(5) : text.slice(5, q)}</span>{q >= 0 && <span className="sv-c2">{text.slice(q)}</span>}</>
 }
 
-const CARTS = [['bay', 'Bay'], ['tray', 'Colour tray'], ['deck', 'Deck'], ['spine', 'Shelf']] // skill cartridge designs, for picking
-export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', items = SERVICES, numbered = false }: { extra?: ReactNode; uid?: string; title?: string; items?: typeof SERVICES; numbered?: boolean }) {
+export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items = SERVICES, numbered = false }: { uid?: string; title?: string; items?: typeof SERVICES; numbered?: boolean }) {
   const [sel, setSel] = useState(0)
-  const [panel, setPanel] = useState('none')
-  const [tabs, setTabs] = useState('t')      // tab design, for picking
-  const [fin, setFin] = useState<Finish>('glass') // icon material, for picking
-  const [lay, setLay] = useState('split')    // layout of the two cards, for picking
+  const tabs = 'p', lay = 'split', cart = 'bay', fin: Finish = 'glass' // the chosen designs (the pickers are gone; their other styles are still in the CSS)
   const [again, setAgain] = useState(0)      // "Run again"
   const [hot, setHot] = useState('')         // the output file under the pointer, lit in both cards
   const tabsEl = useRef<HTMLDivElement>(null), sx = useRef(0)
@@ -129,7 +121,6 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
   // Phone: the tab row scrolls sideways, so the selected tab is brought to the middle (the row only, never the page).
   useEffect(() => { const c = tabsEl.current!, el = c.querySelectorAll<HTMLElement>('[role=tab]')[sel]; if (c.scrollWidth > c.clientWidth + 4) c.scrollTo({ left: el.offsetLeft - (c.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' }) }, [sel])
 
-  const [cart, setCart] = useState('bay')
   const [out, setOut] = useState<string[]>([]) // ejected skill cartridges
   useEffect(() => setOut([]), [sel])
   const s = items[sel], done = stage >= N, busy = run && !done, state = done ? 'done' : busy ? 'busy' : 'idle'
@@ -143,18 +134,11 @@ export function ServicesStudio({ extra, uid = 'sv', title = 'Services I Offer', 
   }
   const status = !run ? 'ready' : stage === 0 ? 'typing' : stage === 1 ? 'loading skills' : stage <= 5 ? `step ${stage - 1} of 4` : stage === 6 ? 'writing files' : 'done'
   return (
-    <section className="sv" ref={root} aria-labelledby={`${uid}-h`} data-tabs={tabs} data-lay={lay} data-cart={cart} data-panel={panel}>
+    <section className="sv" ref={root} aria-labelledby={`${uid}-h`} data-tabs={tabs} data-lay={lay} data-cart={cart}>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">One Man Design Agency</span></p>
         <h2 className="sv-h2" id={`${uid}-h`}>{title}</h2>
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
-      </div>
-      <div className="sv-pick">{extra}
-        <div className="sv-looks" role="group" aria-label="Tab design (for picking)"><span>Tabs</span>{TABS.map(([k, n]) => <button key={k} type="button" aria-pressed={tabs === k} onClick={() => setTabs(k)}>{n}</button>)}</div>
-        {tabs === 't' && <div className="sv-looks" role="group" aria-label="Key panel (for picking)"><span>Panel</span>{PANELS.map(([k, n]) => <button key={k} type="button" aria-pressed={panel === k} onClick={() => setPanel(k)}>{n}</button>)}</div>}
-        <div className="sv-looks" role="group" aria-label="Icon material (for picking)"><span>Icons</span>{FINS.map(([k, n]) => <button key={k} type="button" aria-pressed={fin === k} onClick={() => setFin(k)}>{n}</button>)}</div>
-        <div className="sv-looks" role="group" aria-label="Skill cartridge design (for picking)"><span>Skills</span>{CARTS.map(([k, n]) => <button key={k} type="button" aria-pressed={cart === k} onClick={() => setCart(k)}>{n}</button>)}</div>
-        <div className="sv-looks" role="group" aria-label="Card layout (for picking)"><span>Cards</span>{LAYS.map(([k, n]) => <button key={k} type="button" aria-pressed={lay === k} onClick={() => setLay(k)}>{n}</button>)}</div>
       </div>
       <div className="sv-main">
         <div className="sv-tabs" ref={tabsEl} role="tablist" aria-label="Services" style={{ '--n': items.length, '--i': sel, '--p': run ? stage / N : 0 } as React.CSSProperties} onKeyDown={onKeys}>
