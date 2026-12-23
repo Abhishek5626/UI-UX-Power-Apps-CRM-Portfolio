@@ -34,7 +34,7 @@ const SERVICES = [
     skills: ['system.md', 'workflow.md'], tools: ['Figma', 'GitHub'],
     lines: ['setting up tokens, components and docs', 'teaching your team’s AI your design rules', 'output: design system + skill files for your team'] },
 ]
-const cmdOf = (i: number) => `${SERVICES[i].name.toLowerCase()}.exe`
+const cmdOf = (i: number) => `glint run "${SERVICES[i].name.toLowerCase()}"` // a Mac shell, so no .exe
 
 export function ServicesStudio() {
   const [sel, setSel] = useState(0)
@@ -100,11 +100,11 @@ export function ServicesStudio() {
         </div>
         <div className="sv-stage" role="tabpanel" id="sv-panel" aria-labelledby={`sv-tab-${sel}`}>
           <div className="sv-term">
-            <div className="sv-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sv-title"><i className="sv-live" />agent<i className="sv-sep" />C:\Glint</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
+            <div className="sv-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sv-title"><i className="sv-live" />agent<i className="sv-sep" />~/Glint — zsh</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
             {/* Screen readers get the whole script at once; the typed copy is visual. */}
             <p className="sv-sr">{`${cmdOf(sel)}. Loading skills ${s.skills.join(', ')}. ${s.lines.join('. ')}.`}</p>
             <div className="sv-out" aria-hidden="true">
-              <p className="sv-line"><span className="sv-prompt">&gt;</span>{cmd}{stage === 0 && <i className="sv-caret" />}</p>
+              <p className="sv-line"><span className="sv-prompt">%</span>{cmd}{stage === 0 && <i className="sv-caret" />}</p>
               {stage >= 1 && <p className="sv-line is-in" key={`l${sel}`}>loading skills {s.skills.join(', ')}</p>}
               {s.lines.slice(0, Math.max(0, stage - 1)).map(l => <p className="sv-line is-in is-step" key={`${sel}${l}`}><span className="sv-arrow">→</span>{l}</p>)}
             </div>

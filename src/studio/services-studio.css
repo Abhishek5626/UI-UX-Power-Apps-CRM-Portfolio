@@ -26,8 +26,10 @@
 /* Stage: the terminal (729) and Glint's card (423), joined. */
 .sv-stage { width: 100%; display: flex; min-height: 357px; }
 .sv-term { flex: 729 1 0; min-width: 0; display: flex; flex-direction: column; border-radius: 8px 0 0 8px; background: #0e0f11; overflow: hidden; }
-.sv-bar { flex: none; height: 34px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; background: #161719; }
-.sv-dots { display: flex; gap: 4px; width: 38px; } .sv-dots i { width: 10px; height: 10px; border-radius: 50%; background: #d9d9d9; }
+.sv-bar { flex: none; height: 34px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(#1f2023, #18191b); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .12), 0 1px 0 #000; }
+/* A Mac window: red, yellow and green lights (12px, 8px apart), the title centred in the bar, a hairline under it. */
+.sv-dots { display: flex; gap: 8px; width: 52px; } .sv-dots i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25); }
+.sv-dots i:nth-child(1) { background: #ff5f57; } .sv-dots i:nth-child(2) { background: #febc2e; } .sv-dots i:nth-child(3) { background: #28c840; }
 .sv-title { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 18px; letter-spacing: -.02em; color: #797979; }
 .sv-live { width: 6px; height: 6px; border-radius: 50%; background: #2dc22f; } .sv-sep { width: 2px; height: 2px; border-radius: 50%; background: #d9d9d9; }
 .sv-out { padding: 32px; display: flex; flex-direction: column; gap: 8px; }
