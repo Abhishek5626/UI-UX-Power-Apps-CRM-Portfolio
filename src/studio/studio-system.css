@@ -1,11 +1,28 @@
 /* The Studio page's foundations, copied from the old wiza.co (Wayback capture 1 Oct 2025, measured 23 Dec 2026). Loaded last, so it wins over the section files.
    Type: H1 64/64, H2 56/56, H3 48/48, all weight 500; body 16/24 in the same ink as its heading; labels and buttons 14/20 weight 500.
    Spacing: badge -> 20 -> heading -> 16 -> body -> 56 -> content; hero 144 from the top. Wiza's rounded section panels and washes are not used.
-   Edges: no borders anywhere. A 1px tinted ring plus four soft stacked shadows, all in the ink's own hue.
+   Edges: no borders anywhere, a 1px ring plus soft shadows. Colours are not Wiza's: see the colour block below.
    Wiza sets headings in Britti Sans (paid). This page stays on Inter, which runs wider, so headings get -0.03em to hold the same line breaks. */
-.st-frame { --wz-ink: #231645; --wz-mute: #615e6e; --wz-sub: #9491a1; --wz-primary: #7e43ff;
-  --wz-ring: 0 0 0 1px rgba(47, 1, 151, .08), 0 1px 1px rgba(47, 1, 151, .04), 0 3px 3px rgba(47, 1, 151, .03), 0 6px 4px rgba(47, 1, 151, .02), 0 11px 4px rgba(47, 1, 151, .01);
-  --wz-dot: radial-gradient(circle, rgba(255, 255, 255, .95) 1px, #0000 1.6px); }
+.st-frame {
+  /* colours: taken from the selected service card and its board (.sf-card / .sf-board), now the page's one colour set */
+  --wz-ink: #161615; --wz-mute: #6f6f78; --wz-primary: #5b3fd6;
+  --st-fill: #fff; --st-fill-soft: rgba(255, 255, 255, .55); --st-panel: #f5f5f2;
+  --st-well: linear-gradient(135deg, #efeaff, #e4f6fb); --st-well-halo: 0 0 0 5px rgba(124, 92, 255, .08);
+  --st-stroke: rgba(22, 22, 21, .06);
+  --wz-ring: 0 0 0 1px var(--st-stroke), 0 2px 6px rgba(22, 22, 21, .06);
+  --st-lift: inset 0 0 0 1px #fff, 0 0 0 5px rgba(255, 255, 255, .7), 0 18px 34px -16px rgba(92, 60, 200, .5), 0 2px 6px rgba(22, 22, 21, .06);
+  --st-lift-sm: inset 0 0 0 1px #fff, 0 0 0 3px rgba(255, 255, 255, .7), 0 10px 18px -10px rgba(92, 60, 200, .5), 0 2px 6px rgba(22, 22, 21, .06); }
+.st-frame .sv { --sv-accent: #5b3fd6; --sv-ink: #161615; }
+.st-frame .hs-slot { background: var(--st-panel); }
+/* selected tabs in both sections: the selected card's white fill and violet lift; idle ones stay flat */
+.st-frame .sf-tab[aria-selected='true'], .st-frame .sv[data-tabs] .sv-tab[aria-selected='true'] { background: var(--st-fill); color: var(--wz-ink); box-shadow: var(--st-lift-sm); }
+/* cards */
+.st-frame .sv-card { box-shadow: var(--st-lift); }
+.st-frame .pp-card.is-paper { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--st-stroke), 0 24px 44px -24px rgba(92, 60, 200, .45), 0 2px 6px rgba(22, 22, 21, .06); }
+.st-frame .pp-card.is-paper .pp-panel { background-color: var(--st-panel); box-shadow: inset 0 0 0 1px var(--st-stroke); }
+/* the one-off plan's icon becomes the card's icon well: pale violet-to-aqua disc, violet mark */
+.st-frame .is-paper .pp-orb { background: var(--st-well); box-shadow: var(--st-well-halo); }
+.st-frame .is-paper .pp-orb::after { border-color: var(--wz-primary); box-shadow: none; }
 
 /* type */
 .st-frame .hs-h1 { font-size: clamp(44px, 4.9vw, 64px); letter-spacing: -.03em; color: var(--wz-ink); }
@@ -16,7 +33,7 @@
 .st-frame .sv-head { gap: 0; }
 .st-frame .sv-h2 { margin-top: 20px; font-size: 56px; line-height: 56px; letter-spacing: -.03em; color: var(--wz-ink); }
 .st-frame .sv-body { margin-top: 16px; }
-.st-frame .hs-body, .st-frame .sv-body { max-width: 496px; font-size: 16px; line-height: 24px; letter-spacing: 0; color: var(--wz-ink); }
+.st-frame .hs-body, .st-frame .sv-body { max-width: 496px; font-size: 16px; line-height: 24px; letter-spacing: 0; color: var(--wz-mute); }
 
 /* sections: no panels, white, running into each other; the work section's specks and motes drift behind the first three (Specks.tsx) */
 .st-frame .sv { padding-top: 104px; padding-bottom: 104px; gap: 56px; }
@@ -28,7 +45,7 @@
 
 /* badge above a heading (.section-header-badge): white pill, 28 tall, 16px icon, ring instead of a border */
 .st-frame .hs-chip { gap: 6px; min-height: 28px; box-sizing: border-box; padding: 4px 12px 4px 10px; border: 0; border-radius: 99px; background: #fff;
-  box-shadow: 0 0 0 1px rgba(44, 64, 94, .06), 0 1px 1px rgba(44, 64, 94, .04), 0 2px 4px rgba(44, 64, 94, .08); }
+  box-shadow: var(--wz-ring), 0 10px 18px -12px rgba(92, 60, 200, .45); }
 .st-frame .hs-chip::before, .st-frame .hs-chip::after { display: none; }
 .st-frame .hs-chip:hover { translate: none; }
 .st-frame .hs-chip-text { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--wz-ink); }
@@ -36,7 +53,7 @@
 
 /* buttons: 40 tall, radius 10, 10/14 padding, 14/20 weight 500; white ones get the ring */
 .st-frame .pp-cta, .st-frame .pr-go { height: 40px; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; }
-.st-frame .pp-cta:not(.is-primary) { border: 0; background: #fff; color: var(--wz-ink); box-shadow: var(--wz-ring); }
+.st-frame .pp-cta:not(.is-primary) { border: 0; background: var(--st-fill); color: var(--wz-ink); box-shadow: var(--wz-ring), 0 10px 18px -12px rgba(92, 60, 200, .45); }
 
 @media (max-width: 767px) {
   .st-frame .hs { padding-top: 112px; padding-bottom: 64px; } .st-frame .sv { padding-top: 72px; padding-bottom: 72px; gap: 40px; }
