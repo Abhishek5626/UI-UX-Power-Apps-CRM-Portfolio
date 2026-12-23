@@ -83,7 +83,7 @@ export function mountStack3D(el: HTMLElement) {
       g.add(logo)
     }
     scene.add(g)
-    return { g, f: 0, cx: 0, cy: 0, w: 1, rot: 0, dir: i % 2 ? -1 : 1, tx: 0, ty: 0 }
+    return { g, f: 0, cx: 0, cy: 0, w: 1, rot: 0, dir: i % 2 ? -1 : 1 }
   })
 
   // ---- tray, pockets, page ----
@@ -133,32 +133,34 @@ export function mountStack3D(el: HTMLElement) {
     aim()
     dirty = 4
   }
-  // The key light leans a little toward the pointer, so highlights slide across the lacquer as you move.
-  let tlx = 0, tly = 0, plx = 0, ply = 0, px = NaN, py = NaN // NaN until the pointer has been on the page: no lean before that
-  const aim = () => { const t = key.target.position; key.position.set(t.x - 420 + plx * 260, t.y + 620 - ply * 160, 1250) }
+  const aim = () => { const t = key.target.position; key.position.set(t.x - 420, t.y + 620, 1250) }
+  // Small moments: every few seconds one docked tile does a little move of its own (a nod, a peek, a hop or a wiggle), then all is still again.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let mo: { i: number; t0: number; dur: number; kind: number; sgn: number } | null = null, nextAt = 0, lastI = -1
 
   const tile = (i: number, b: Rect & { rot: number }, f: number) => {
     const t = tiles[i]
     t.f = clamp(f, 0, 1); t.cx = b.x + b.w / 2; t.cy = b.y + b.h / 2; t.w = b.w; t.rot = b.rot
     dirty = Math.max(dirty, 2)
   }
-  const pose = () => {
-    let moving = false
-    plx += (tlx - plx) * 0.08; ply += (tly - ply) * 0.08
-    if (Math.abs(tlx - plx) + Math.abs(tly - ply) > 1e-3) moving = true
-    for (const t of tiles) {
-      const arc = Math.sin(Math.PI * t.f), th = TH * t.w
-      // In the badge a tile rests on the page; docked it sits on the pocket's floor; between the two it lifts toward the eye.
-      t.g.position.set(t.cx, -t.cy, th / 2 - pocket * t.f + arc * t.w * 1.05)
-      t.g.scale.setScalar(t.w)
-      // Docked tiles lean a little toward the pointer.
-      const near = t.f > 0.98 && px === px ? 1 : 0
-      const wx = near ? clamp((py - t.cy) / 420, -1, 1) * 0.2 : 0, wy = near ? clamp((px - t.cx) / 520, -1, 1) * 0.26 : 0
-      t.tx += (wx - t.tx) * 0.1; t.ty += (wy - t.ty) * 0.1
-      if (Math.abs(wx - t.tx) + Math.abs(wy - t.ty) > 1e-3) moving = true
-      t.g.rotation.set(t.tx - arc * 0.5, t.ty + arc * 0.6 * t.dir, (-t.rot * Math.PI) / 180)
+  const pose = (now: number) => {
+    const docked = tiles.every(t => t.f > 0.98)
+    if (!docked || calm) { mo = null; nextAt = now + 1800 }
+    else if (!mo && now > nextAt) {
+      let i = Math.floor(Math.random() * tiles.length); if (i === lastI) i = (i + 1) % tiles.length
+      mo = { i: lastI = i, t0: now, dur: 900 + Math.random() * 500, kind: Math.floor(Math.random() * 4), sgn: Math.random() < 0.5 ? -1 : 1 }
     }
-    return moving
+    const p = mo ? (now - mo.t0) / mo.dur : 0
+    if (mo && p >= 1) { mo = null; nextAt = now + 2200 + Math.random() * 3200 }
+    tiles.forEach((t, i) => {
+      const arc = Math.sin(Math.PI * t.f), th = TH * t.w
+      const e = mo && mo.i === i ? Math.sin(Math.PI * p) * mo.sgn : 0, k = mo?.kind
+      // In the badge a tile rests on the page; docked it sits on the pocket's floor; between the two it lifts toward the eye.
+      t.g.position.set(t.cx, -t.cy, th / 2 - pocket * t.f + arc * t.w * 1.05 + (k === 2 ? Math.abs(e) * t.w * 0.14 : 0))
+      t.g.scale.setScalar(t.w)
+      t.g.rotation.set((k === 0 ? e * 0.2 : k === 2 ? e * 0.06 : 0) - arc * 0.5, (k === 1 ? e * 0.26 : 0) + arc * 0.6 * t.dir, (-t.rot * Math.PI) / 180 + (k === 3 ? e * Math.sin(3 * Math.PI * p) * 0.12 : 0))
+    })
+    return !!mo
   }
   const render = () => {
     aim()
@@ -172,16 +174,9 @@ export function mountStack3D(el: HTMLElement) {
     if (dead) return
     raf = requestAnimationFrame(loop)
     if (!seen) return
-    const moving = pose()
+    const moving = pose(performance.now())
     if (dirty > 0 || moving) { render(); dirty-- }
   }
-  const onMove = (e: PointerEvent) => {
-    const o = el.getBoundingClientRect()
-    px = e.clientX - o.left; py = e.clientY - o.top
-    tlx = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1); tly = clamp((e.clientY / innerHeight) * 2 - 1, -1, 1)
-    dirty = Math.max(dirty, 1)
-  }
-  addEventListener('pointermove', onMove, { passive: true })
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) dirty = 2 })
   io.observe(el)
   raf = requestAnimationFrame(loop)
@@ -189,7 +184,7 @@ export function mountStack3D(el: HTMLElement) {
   return {
     layout, tile,
     dispose: () => {
-      dead = true; cancelAnimationFrame(raf); removeEventListener('pointermove', onMove); io.disconnect()
+      dead = true; cancelAnimationFrame(raf); io.disconnect()
       rb.dispose(); rf.dispose(); back.remove(); front.remove()
     },
   }
