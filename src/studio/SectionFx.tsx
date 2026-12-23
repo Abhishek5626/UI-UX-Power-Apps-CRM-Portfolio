@@ -8,7 +8,7 @@ const TARGETS: Fx[] = [
   { sel: '.hs', k: 0, amp: .8, at: () => 0 },
   { sel: '.sv.sf', k: 1, amp: 1, at: () => 0 },
   { sel: '.sv:not(.sf):not(.pr):not(.ab)', k: 2, amp: .8, at: host => { const e = host.querySelector('.sv-term'); return e ? e.getBoundingClientRect().top - host.getBoundingClientRect().top + 40 : 300 } },
-  { sel: '.sv.ab', k: 3, amp: .8, at: () => 0 },
+  { sel: '.sv.ab', k: 3, amp: .8, at: host => { const e = host.querySelector('.hs-chip'); return e ? e.getBoundingClientRect().top - host.getBoundingClientRect().top : 300 } },
 ]
 const VS = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'
 const FS = `precision highp float;
@@ -39,6 +39,18 @@ void main() {
     c = mix(c, lc, la / (la + a * (1. - la) + 1e-4)); a = la + a * (1. - la);
   }
   if (uK > 1.5 && uK < 2.5) a *= exp(min(e, 0.) / (140. * sc));            // fades out under the terminal
+  if (uK > 2.5) {                                                          // spire of light above the About badge (after reflect.app's hero): concave sides running up to a hairline tip
+    float B = uY - 14. * sc, Ht = max(B - 30. * sc, 1.) * uIn, hh = B - px.y, hn = clamp(hh / Ht, 0., 1.), dx = px.x - uR.x * .5;
+    float w = uR.x * .62 * pow(1. - hn, 2.7) + 1.2, q = abs(dx) / w, low = smoothstep(1., .15, hn);
+    float fill = smoothstep(1., .82, q) * (1. - q * q * .55), core = exp(-q * q * 3.2) * low, rim = exp(-pow((q - 1.) * w / (2.2 * sc), 2.));
+    float rays = 1. + .16 * (qn(dx / w * 11. + 3.) - .5) + .1 * (qn(dx / w * 37. + t * .05) - .5);   // faint rays converging on the tip
+    float I = ((fill * .68 + core * .5) * (.3 + .7 * low) * rays + rim * .7 * (.4 + .6 * low)) * step(0., hh) * step(hh, Ht);
+    I += (fill * .68 + core * .5) * exp(min(hh, 0.) / (70. * sc)) * (1. - step(0., hh));                      // melts away under the base
+    I += exp(-abs(dx) / (1.1 * sc)) * exp(-max(hh - Ht, 0.) / (70. * sc)) * step(Ht, hh) * .55;       // the hairline above the tip
+    vec3 sc3 = mix(vec3(.36, .44, 1.), vec3(.42, .74, 1.), smoothstep(1., .45, q)); sc3 = mix(sc3, vec3(1.), core * .9);
+    float sa = clamp(I, 0., 1.) * smoothstep(0., .3, uIn);
+    c = mix(c, sc3, sa / (sa + a * (1. - sa) + 1e-4)); a = sa + a * (1. - sa);
+  }
   a = a * uAmp * smoothstep(0., .5, uIn) + (h2(gl_FragCoord.xy) - .5) / 128.;                        // dither: no banding in the soft falloff
   a = clamp(a, 0., 1.);
   gl_FragColor = vec4(c * a, a);
