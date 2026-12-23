@@ -4,10 +4,8 @@ import { useEffect } from 'react'
 // slowly drifting edges, a faint lit rim on each, colour that changes with depth. No rays. Each section rests it on a different edge:
 //   0 hero  hangs from the top     1 services  drifts in from the top left corner     2 how I work  rises behind the terminal     3 about  along the bottom
 type Fx = { sel: string; k: number; amp: number; at: (host: Element) => number }
+// 23 Dec: the user chose plain washes for hero, services and how I work; only About keeps its haze (effect 3). The shader still holds 0 to 2 in case one comes back.
 const TARGETS: Fx[] = [
-  { sel: '.hs', k: 0, amp: .8, at: () => 0 },
-  { sel: '.sv.sf', k: 1, amp: 1, at: () => 0 },
-  { sel: '.sv:not(.sf):not(.pr):not(.ab)', k: 2, amp: .8, at: host => { const e = host.querySelector('.sv-term'); return e ? e.getBoundingClientRect().top - host.getBoundingClientRect().top + 40 : 300 } },
   { sel: '.sv.ab', k: 3, amp: .8, at: () => 0 },
 ]
 const VS = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'
