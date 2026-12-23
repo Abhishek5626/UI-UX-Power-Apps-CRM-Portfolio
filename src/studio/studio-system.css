@@ -79,26 +79,27 @@
 /* less air between a section's intro text and its main block (was 56; the hero's stack card sat 58 under the button) */
 .st-frame .sv { gap: 32px; } .st-frame .hs-card { margin-top: 36px; }
 
-/* ---------- Container backgrounds (data-wrap version): a soft gradient first. Three edgeless clouds of colour per section, each wandering
-   140 to 190 px on its own clock (26 to 41 s). No lines, no arcs: the movement is only noticeable if you look for it. ---------- */
+/* ---------- Container backgrounds (data-wrap version): a moving abstract gradient, light. Three edgeless clouds of colour in a 900 px tile that
+   repeats down the section, so a tall phone section has colour in every screenful (before, three clouds were spread over the whole height and read as
+   flat). Each cloud drifts 140 to 190 px on its own clock (22 to 35 s). ---------- */
 @property --d1 { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --d2 { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --d3 { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @keyframes st-d1 { to { --d1: 190px; } } @keyframes st-d2 { to { --d2: -160px; } } @keyframes st-d3 { to { --d3: 140px; } }
 :root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv:not(.pr) { position: relative; isolation: isolate; }
-:root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv:not(.pr)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; animation: st-d1 26s ease-in-out infinite alternate, st-d2 34s ease-in-out infinite alternate, st-d3 41s ease-in-out infinite alternate; }
-:root[data-wrap] .st-frame .hs::before { background: radial-gradient(46% 60% at calc(18% + var(--d1)) 12%, rgba(132, 112, 255, .16), #0000 70%),
-    radial-gradient(40% 55% at calc(84% + var(--d2)) calc(30% + var(--d3)), rgba(255, 150, 200, .14), #0000 70%),
-    radial-gradient(50% 50% at 50% calc(92% + var(--d2)), rgba(120, 170, 255, .12), #0000 70%); }
-:root[data-wrap] .st-frame .sv.sf::before { background: radial-gradient(46% 60% at calc(88% + var(--d1)) 8%, rgba(80, 140, 255, .16), #0000 70%),
-    radial-gradient(40% 55% at calc(10% + var(--d2)) calc(46% + var(--d3)), rgba(150, 130, 255, .14), #0000 70%),
-    radial-gradient(50% 50% at 60% calc(96% + var(--d2)), rgba(110, 200, 235, .12), #0000 70%); }
-:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab)::before { background: radial-gradient(46% 60% at calc(12% + var(--d1)) 14%, rgba(255, 150, 112, .16), #0000 70%),
-    radial-gradient(40% 55% at calc(90% + var(--d2)) calc(40% + var(--d3)), rgba(255, 140, 190, .14), #0000 70%),
-    radial-gradient(50% 50% at 40% calc(96% + var(--d2)), rgba(255, 190, 120, .12), #0000 70%); }
-:root[data-wrap] .st-frame .sv.ab::before { background: radial-gradient(46% 60% at calc(82% + var(--d1)) 14%, rgba(60, 170, 215, .16), #0000 70%),
-    radial-gradient(40% 55% at calc(14% + var(--d2)) calc(60% + var(--d3)), rgba(120, 150, 255, .14), #0000 70%),
-    radial-gradient(50% 50% at 56% calc(98% + var(--d2)), rgba(90, 205, 190, .12), #0000 70%); }
+:root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv:not(.pr)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background-size: 100% 900px; background-repeat: repeat-y; animation: st-d1 22s ease-in-out infinite alternate, st-d2 29s ease-in-out infinite alternate, st-d3 35s ease-in-out infinite alternate; }
+:root[data-wrap] .st-frame .hs::before { background-image: radial-gradient(ellipse 62% 24% at calc(22% + var(--d1)) 27%, rgba(132, 112, 255, .28), #0000 72%),
+    radial-gradient(ellipse 56% 22% at calc(80% + var(--d2)) calc(73% + var(--d3) * .3), rgba(255, 140, 200, .24), #0000 72%),
+    radial-gradient(ellipse 70% 18% at calc(50% + var(--d3)) 50%, rgba(110, 165, 255, .15), #0000 72%); }
+:root[data-wrap] .st-frame .sv.sf::before { background-image: radial-gradient(ellipse 62% 24% at calc(22% + var(--d1)) 27%, rgba(80, 140, 255, .28), #0000 72%),
+    radial-gradient(ellipse 56% 22% at calc(80% + var(--d2)) calc(73% + var(--d3) * .3), rgba(160, 130, 255, .24), #0000 72%),
+    radial-gradient(ellipse 70% 18% at calc(50% + var(--d3)) 50%, rgba(90, 200, 235, .15), #0000 72%); }
+:root[data-wrap] .st-frame .sv:not(.sf):not(.pr):not(.ab)::before { background-image: radial-gradient(ellipse 62% 24% at calc(22% + var(--d1)) 27%, rgba(255, 150, 112, .28), #0000 72%),
+    radial-gradient(ellipse 56% 22% at calc(80% + var(--d2)) calc(73% + var(--d3) * .3), rgba(255, 130, 190, .24), #0000 72%),
+    radial-gradient(ellipse 70% 18% at calc(50% + var(--d3)) 50%, rgba(255, 190, 110, .15), #0000 72%); }
+:root[data-wrap] .st-frame .sv.ab::before { background-image: radial-gradient(ellipse 62% 24% at calc(22% + var(--d1)) 27%, rgba(60, 170, 215, .28), #0000 72%),
+    radial-gradient(ellipse 56% 22% at calc(80% + var(--d2)) calc(73% + var(--d3) * .3), rgba(125, 150, 255, .24), #0000 72%),
+    radial-gradient(ellipse 70% 18% at calc(50% + var(--d3)) 50%, rgba(85, 205, 185, .15), #0000 72%); }
 @media (prefers-reduced-motion: reduce) { :root[data-wrap] .st-frame .hs::before, :root[data-wrap] .st-frame .sv::before { animation: none; } }
 
 /* ---------- Inner containers (boards, windows, terminal, cards): rounder corners, hairline strokes at 4 to 6% and long soft shadows instead of hard edges ---------- */
@@ -123,4 +124,17 @@
   .st-frame .sf-status, .st-frame .sf-prd, .st-frame .sf-tab { font-size: 14px; }
   .st-frame .sf-txt span, .st-frame .sf-sec, .st-frame .sf-proj span, .st-frame .sf-who time, .st-frame .sv .sv-title, .st-frame .sv .sv-lab, .st-frame .sv .sv-lab span { font-size: 12px; line-height: 16px; }
   .st-frame .sv .sv-ico b, .st-frame .sv .sv-cart span, .st-frame .sv .sv-cart em { font-size: 12px; }
+}
+
+/* ---------- Work section: its own container with a heading on top; the aurora (an embedded page) fills it ---------- */
+.st-frame .st-workwrap { position: relative; width: 100cqw; margin-left: calc(50% - 50cqw); }
+.st-frame .st-workwrap .st-work { width: 100%; margin-inline: 0; }
+.st-frame .st-workhead { position: absolute; inset: 104px 0 auto; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-inline: 24px; text-align: center; pointer-events: none; }
+.st-frame .st-workhead .hs-chip { margin: 0 0 4px; } .st-frame .st-workhead :is(h2, .sv-body) { margin: 0; }
+:root[data-wrap] .st-frame .st-workwrap { width: calc(100cqw - var(--gut) * 2); margin-left: calc(50% - 50cqw + var(--gut)); margin-top: var(--gut); border-radius: 56px; overflow: hidden; }
+:root[data-wrap] .st-frame .st-workwrap .st-work { margin-top: 0; -webkit-mask-image: none; mask-image: none; }
+@media (max-width: 767px) {
+  .st-frame .st-workhead { top: 64px; } :root[data-wrap] .st-frame .st-workwrap { border-radius: 28px; }
+  /* service cards: title and line each stay on one line; the card grows to fit instead of wrapping */
+  .st-frame .sf-card { width: auto; min-width: 82%; } .st-frame .sf-txt :is(b, span) { white-space: nowrap; }
 }

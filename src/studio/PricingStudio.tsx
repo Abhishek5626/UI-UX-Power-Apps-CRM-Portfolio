@@ -30,7 +30,7 @@ void main(){
   // what the section fades to at its edges: the work section's grey (#f5f5f7) at the top so the two join without a line, white at the bottom
   vec3 edge = mix(vec3(1.), vec3(.961, .961, .969), smoothstep(.5, 1., uv.y));
   // sky: light blue, a little warmer low down
-  vec3 sky = mix(vec3(.965, .975, 1.), vec3(.86, .92, 1.), smoothstep(.05, .7, uv.y));
+  vec3 sky = mix(vec3(.965, .975, 1.), vec3(.8, .885, 1.), smoothstep(0., .4, uv.y));
   // two layers of cloud drifting right at different speeds. Billowed noise (folded around its middle) gives rounded puffs, not fog.
   vec2 q = p * vec2(.8, 1.5) + vec2(-t * .04 + (1. - k) * 1.4, 0.);
   float warp = fbm(q * .5 + 4.);

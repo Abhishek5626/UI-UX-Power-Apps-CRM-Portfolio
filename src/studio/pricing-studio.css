@@ -161,12 +161,12 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
    After that each sways a little sideways, very slowly. The base of every sprite is feathered out so no cloud has a flat cut bottom. */
 .pr-clouds { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   -webkit-mask: linear-gradient(#0000 2%, #000 22%, #000 80%, #0000 97%); mask: linear-gradient(#0000 2%, #000 22%, #000 80%, #0000 97%); }
-.pr-clouds img { position: absolute; height: auto; opacity: 0; transform: translateX(var(--from)) scale(.92); filter: blur(var(--b));
+.pr-clouds img { position: absolute; height: auto; opacity: 0; transform: translateX(var(--from)) scale(.92); filter: blur(var(--b)) drop-shadow(0 8px 14px rgba(96, 140, 215, .4));
   -webkit-mask: linear-gradient(#000 38%, #0000 90%); mask: linear-gradient(#000 38%, #0000 90%);
   transition: opacity 2.2s ease var(--dl), transform 4.2s cubic-bezier(.16, 1, .3, 1) var(--dl); animation: pr-drift 120s ease-in-out infinite alternate; will-change: translate, transform; }
 .pr-clouds[data-on='true'] img { opacity: var(--o); transform: none; }
 @keyframes pr-drift { from { translate: -5% 0; } to { translate: 5% 0; } }
-@media (max-width: 767px) { .pr-clouds img { scale: 1.9; } }
+@media (max-width: 767px) { .pr-clouds img { scale: 2.6; } .pr-clouds[data-on='true'] img { opacity: max(var(--o), .85); } } /* phone: bigger and fuller, they were too small and faint to see */
 @media (prefers-reduced-motion: reduce) { .pr-clouds img { animation: none; transition: opacity 1s; transform: none; } }
 /* stars fade out before the section's edge instead of being sliced by it */
 .pr-stars { -webkit-mask: linear-gradient(#0000, #000 14%, #000 86%, #0000); mask: linear-gradient(#0000, #000 14%, #000 86%, #0000); }

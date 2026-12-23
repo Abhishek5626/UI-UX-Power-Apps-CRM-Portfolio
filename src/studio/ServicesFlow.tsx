@@ -18,7 +18,6 @@ const ICONS = [
   <><rect className="f" x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 9.5L7 12l2.5 2.5M14.5 9.5L17 12l-2.5 2.5M12.800 8.5l-1.600 7" /></>, // code
   <><path className="f" d="M12 4l8.5 4.300L12 12.600 3.5 8.300z" /><path d="M3.5 12.300L12 16.600l8.5-4.300M3.5 16.100L12 20.400l8.5-4.300" /></>, // layers: systems
 ]
-const LOOKS = [['e', 'Frosted'], ['a', 'Aurora edge'], ['b', 'Ink'], ['c', 'Index'], ['d', 'Glass']] // card designs, for picking
 const ME = '/landing/about-me-portrait.webp'
 const Tick = ({ on }: { on: boolean }) => <svg className={`sf-tick${on ? ' is-on' : ''}`} viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" /><path d="M4.2 7.2l1.9 1.9 3.7-4" /></svg>
 // Light on a line: a wide faint stroke, a narrower one and a bright core, all in the aurora colours (no blur filter: it made the motion stutter).
@@ -27,7 +26,8 @@ const Flow = ({ d, short = false }: { d: string; short?: boolean }) => <g classN
 const Sparks = () => <b className="sf-sparks" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--a': `${(k * 137) % 360}deg`, '--d': `${26 + (k * 7) % 22}px`, '--s': `${2 + (k % 3)}px`, '--t': `${1.8 + (k % 4) * 0.35}s`, animationDelay: `${-k * 0.31}s` } as React.CSSProperties} />)}</b>
 
 export function ServicesFlow() {
-  const [skin, setSkin] = useState('e'), [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0)
+  const skin = 'e' // Frosted, the picked card design
+  const [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0)
   const root = useRef<HTMLElement>(null), list = useRef<HTMLDivElement>(null), tabsEl = useRef<HTMLDivElement>(null), fit = useRef<HTMLDivElement>(null), board = useRef<HTMLDivElement>(null)
   const seen = useRef(false), auto = useRef(true), started = useRef(false)
   const s = SERVICES[sel]
@@ -80,7 +80,6 @@ export function ServicesFlow() {
         <h2 className="sv-h2" id="sf-h">Services I Offer</h2>
         <p className="sv-body">Product design, websites and front-end code. <br />Pick a service to see how the work moves.</p>
       </div>
-      <div className="sv-pick"><div className="sv-looks" role="group" aria-label="Card design (for picking)"><span>Cards</span>{LOOKS.map(([k, n]) => <button key={k} type="button" aria-pressed={skin === k} onClick={() => setSkin(k)}>{n}</button>)}</div></div>
       {/* Small pill tabs: the obvious control. The cards on the board do the same thing. */}
       <div className="sf-tabs" ref={tabsEl} role="tablist" aria-label="Services">
         {SERVICES.map((x, i) => <button key={x.name} type="button" role="tab" id={`sf-tab-${i}`} aria-selected={sel === i} aria-controls="sf-panel" className="sf-tab" onClick={() => pick(i)}>{SHORT[i]}</button>)}

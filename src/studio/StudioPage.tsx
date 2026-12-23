@@ -1,3 +1,4 @@
+import { Sparkle } from './HeroStudio.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Head, Outfit } from '../components/mascot/buddyHead.ts'
 import '../design-system/design-system.css'
@@ -181,7 +182,7 @@ function Hero({ v }: { v: number }) {
       <Ctas />
     </div>
   )
-  if (v === 27) return <><Specks /><WrapToggle /><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /><PricingStudio /><AboutStudio glint={<Glint size={96} />} mini={<Glint size={22} />} photo="/landing/about-me-portrait.webp" /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
+  if (v === 27) return <><Specks /><WrapToggle /><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><section className="st-workwrap"><div className="sv-head st-workhead"><p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Selected work</span></p><h2 className="sv-h2">Recent Work</h2><p className="sv-body">A few of the products I&apos;ve designed and built.</p></div><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /></section><PricingStudio /><AboutStudio glint={<Glint size={96} />} mini={<Glint size={22} />} photo="/landing/about-me-portrait.webp" /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
   if (v >= 23) return <HeroMix n={v - 22} glint={size => <Glint size={size} />} />
   if (v >= 11) return <HeroCopy n={v - 10} glint={<Glint size={300} />} />
   if (v >= 7) return (
