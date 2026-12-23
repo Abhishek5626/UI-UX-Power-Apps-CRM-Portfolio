@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { FooterArcade } from './FooterArcade'
 import './footer-studio.css'
 
 /* Footer, variation 1 (layout after luckyairballoon.com's footer: big stacked links, then a strip of little characters walking about, then small print).
@@ -98,13 +99,13 @@ function FooterGame() {
 }
 
 export function FooterStudio() {
-  const [v, setV] = useState(() => { try { return localStorage.getItem('studio-footer') === '1' ? 1 : 2 } catch { return 2 } })
+  const [v, setV] = useState(() => { try { return +(localStorage.getItem('studio-footer') || 3) || 3 } catch { return 3 } })
   const pick = (n: number) => { setV(n); try { localStorage.setItem('studio-footer', String(n)) } catch { /* not kept */ } }
   return (
     <footer className="ft" data-v={v}>
       {/* review control while the footer is being chosen: remove with the losing variation */}
-      <div className="ft-pick" role="group" aria-label="Footer variation">{[1, 2].map(n => <button key={n} type="button" aria-pressed={v === n} onClick={() => pick(n)}>Footer {n}</button>)}</div>
-      {v === 1 ? <FooterWalkers /> : <FooterGame />}
+      <div className="ft-pick" role="group" aria-label="Footer variation">{[1, 2, 3].map(n => <button key={n} type="button" aria-pressed={v === n} onClick={() => pick(n)}>Footer {n}</button>)}</div>
+      {v === 1 ? <FooterWalkers /> : v === 2 ? <FooterGame /> : <FooterArcade />}
     </footer>
   )
 }
