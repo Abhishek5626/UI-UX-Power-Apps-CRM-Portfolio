@@ -76,9 +76,9 @@ export function ServicesFlow() {
   return (
     <section className="sv sf" ref={root} aria-labelledby="sf-h">
       <div className="sv-head">
-        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">One Man Design Agency</span></p>
+        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">What I do</span></p>
         <h2 className="sv-h2" id="sf-h">Services I Offer</h2>
-        <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
+        <p className="sv-body">Product design, websites and front-end code. <br />Pick a service to see how the work moves.</p>
       </div>
       <div className="sv-pick"><div className="sv-looks" role="group" aria-label="Card design (for picking)"><span>Cards</span>{LOOKS.map(([k, n]) => <button key={k} type="button" aria-pressed={skin === k} onClick={() => setSkin(k)}>{n}</button>)}</div></div>
       {/* Small pill tabs: the obvious control. The cards on the board do the same thing. */}

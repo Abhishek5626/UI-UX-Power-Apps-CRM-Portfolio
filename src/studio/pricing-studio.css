@@ -60,31 +60,63 @@
 .pr-more:hover { opacity: 1; background: var(--line); } .pr-more:focus-visible { outline: 2px solid #7a60e6; outline-offset: 2px; }
 .pr-more svg { width: 14px; height: 14px; transition: rotate .3s; } .pr-more[aria-expanded='true'] svg { rotate: 180deg; }
 
-.pr-pass { flex: none; width: 176px; height: 112px; margin: 0 6px 10px 0; padding: 13px 14px 12px; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;
-  font-size: 9px; line-height: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
-  transform: perspective(700px) rotateX(var(--rx, 16deg)) rotateY(var(--ry, -16deg)) rotate(-7deg); transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
-.pr-pass > span { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.pr-pass-name { font-size: 17px; line-height: 20px; letter-spacing: -.02em; text-transform: none; }
-/* cardboard: flat kraft, fibres, a punched hole, a stamped dashed rule; the edge shows the board's thickness */
-.pr-pass.is-kraft { color: rgba(74, 52, 26, .85);
-  background: repeating-linear-gradient(8deg, rgba(110, 80, 40, .07) 0 1px, transparent 1px 4px), repeating-linear-gradient(96deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 6px), linear-gradient(135deg, #dcc7a3, #c7ab82);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 1px 1px 0 #b3956a, 2px 2px 0 #a88a60, 3px 3px 0 #9c7f57, 4px 4px 0 #b3956a, 14px 22px 26px -12px rgba(70, 50, 20, .45); }
-.pr-pass.is-kraft .pr-pass-top i { width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: inset 1px 2px 2px rgba(70, 50, 20, .5); }
-.pr-pass.is-kraft .pr-pass-foot { padding-top: 8px; border-top: 1px dashed rgba(74, 52, 26, .4); }
-/* gold: brushed metal with a sheen that follows the pointer, engraved type, a deeper edge and a warm glow */
-.pr-pass.is-gold { color: rgba(78, 54, 8, .9); text-shadow: 0 1px 0 rgba(255, 244, 200, .6);
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .0) 0 1px, rgba(110, 78, 14, .06) 1px 2px), linear-gradient(112deg, #a47c22 0%, #f3dc92 calc(var(--sx, 48%) - 26%), #fff6cf var(--sx, 48%), #d2a94a calc(var(--sx, 48%) + 22%), #8f6a18 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 246, 207, .7), inset 0 0 0 2px rgba(120, 86, 16, .3), 1px 1px 0 #9a7420, 2px 2px 0 #86631a, 3px 3px 0 #735414, 4px 4px 0 #86631a, 0 0 40px rgba(240, 200, 90, .22), 16px 26px 30px -12px rgba(0, 0, 0, .7); }
-.pr-pass.is-gold svg { width: 14px; height: 14px; } .pr-pass.is-gold .pr-pass-foot { padding-top: 8px; border-top: 1px solid rgba(110, 78, 14, .35); box-shadow: inset 0 1px 0 rgba(255, 246, 207, .6); }
-@media (prefers-reduced-motion: reduce) { .pr-pass { transition: none; } .pr-feats li { animation: none; } }
+/* The pass sits tucked in a pocket in the panel's bottom-right corner, leaning out diagonally and cut by the corner (as on Mimi's Poha).
+   Tap it and it flies out to the middle of the screen, full size, over a blurred page. Cardboard for plan 1, gold for plan 2. */
+.pr-panel { position: relative; }
+.pr-tuck { position: absolute; right: 2px; bottom: -46px; width: 156px; height: 206px; padding: 0; border: 0; background: none; cursor: pointer; rotate: -13deg; transform-origin: 100% 100%; -webkit-tap-highlight-color: transparent; }
+.pr-tuck:focus-visible { outline: none; } .pr-tuck:focus-visible .pr-pass { outline: 2px solid #7a60e6; outline-offset: 3px; }
+.pr-pass { position: absolute; left: 13px; top: 0; width: 130px; height: 180px; padding: 14px 13px; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; text-align: left;
+  font: 500 9px/12px 'Inter Figma', Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; transition: translate .5s cubic-bezier(.3, 1.4, .5, 1); }
+.pr-tuck:hover .pr-pass { translate: 0 -18px; } .pr-tuck:active .pr-pass { translate: 0 -10px; }
+.pr-pass-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
+.pr-pass-name { font-size: 19px; line-height: 22px; letter-spacing: -.03em; text-transform: none; } .pr-pass-sub { opacity: .7; }
+.pr-pocket { position: absolute; left: 0; right: 0; bottom: 0; height: 118px; filter: drop-shadow(0 -5px 6px rgba(20, 16, 50, .28)); }
+.pr-pocket::before { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 50% 34%, 100% 0, 100% 100%, 0 100%); background: linear-gradient(175deg, #7862e0, #4a31b3 60%); }
+.pr-pocket::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 50% 34%, 100% 0, 100% 3%, 50% 37%, 0 3%); background: rgba(255, 255, 255, .35); }
+.is-gold .pr-pocket::before { background: linear-gradient(175deg, #48484d, #19191b 60%); } .is-gold .pr-pocket::after { background: linear-gradient(90deg, #a47c22, #f3dc92, #a47c22); }
+/* materials, shared by the small pass and the opened one */
+.is-kraft :is(.pr-pass), .pr-big.is-kraft { color: rgba(74, 52, 26, .88);
+  background: repeating-linear-gradient(8deg, rgba(110, 80, 40, .07) 0 1px, transparent 1px 4px), repeating-linear-gradient(96deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 6px), linear-gradient(135deg, #dfcaa6, #c7ab82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 1px 1px 0 #b3956a, 2px 2px 0 #a88a60, 3px 3px 0 #9c7f57, 4px 4px 0 #b3956a, 12px 22px 30px -12px rgba(70, 50, 20, .5); }
+.is-kraft .pr-pass-top i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: rgba(60, 42, 18, .55); box-shadow: inset 1px 2px 2px rgba(40, 26, 8, .6), 0 1px 0 rgba(255, 255, 255, .4); }
+.is-gold :is(.pr-pass), .pr-big.is-gold { color: rgba(74, 50, 6, .92); text-shadow: 0 1px 0 rgba(255, 244, 200, .6);
+  background: repeating-linear-gradient(90deg, transparent 0 1px, rgba(110, 78, 14, .06) 1px 2px), linear-gradient(112deg, #a47c22 0%, #f3dc92 calc(var(--sx, 46%) - 28%), #fff6cf var(--sx, 46%), #d2a94a calc(var(--sx, 46%) + 24%), #8f6a18 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 246, 207, .7), inset 0 0 0 2px rgba(120, 86, 16, .3), 1px 1px 0 #9a7420, 2px 2px 0 #86631a, 3px 3px 0 #735414, 4px 4px 0 #86631a, 0 0 50px rgba(240, 200, 90, .25), 14px 26px 34px -12px rgba(0, 0, 0, .7); }
+.is-gold .pr-pass-top svg { flex: none; width: 15px; height: 15px; }
+
+html:has(.pr-dlg[open]) { overflow: hidden; }
+.pr-dlg { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 20px; border: 0; background: none; box-sizing: border-box; overflow: auto; }
+.pr-dlg[open] { display: grid; place-items: center; }
+.pr-dlg::backdrop { background: rgba(22, 18, 44, .38); backdrop-filter: blur(16px) saturate(1.1); -webkit-backdrop-filter: blur(16px) saturate(1.1); animation: pr-fade .45s both; }
+.pr-fly { display: flex; flex-direction: column; align-items: center; gap: 18px; perspective: 1400px; animation: pr-fly-in .7s cubic-bezier(.2, .9, .25, 1.08) both; }
+.pr-dlg.is-out .pr-fly { animation: pr-fly-out .4s cubic-bezier(.5, 0, .7, .4) both; } .pr-dlg.is-out::backdrop { animation: pr-fade .4s reverse both; }
+@keyframes pr-fly-in { from { translate: var(--fx) var(--fy); rotate: -13deg; scale: .36; opacity: .6; } }
+@keyframes pr-fly-out { to { translate: var(--fx) var(--fy); rotate: -13deg; scale: .36; opacity: 0; } }
+@keyframes pr-fade { from { opacity: 0; } }
+.pr-big { width: min(360px, 100vw - 48px); padding: 26px 26px 22px; border-radius: 24px; box-sizing: border-box; font: 500 11px/14px 'Inter Figma', Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -5deg)); transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
+.pr-big.is-kraft .pr-pass-top i { width: 18px; height: 18px; } .pr-big .pr-pass-top svg { width: 20px; height: 20px; }
+.pr-big .pr-big-name { margin: 30px 0 8px; font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -.04em; text-transform: none; color: inherit; }
+.pr-big .pr-big-line { margin: 0; font-size: 15px; line-height: 22px; font-weight: 400; letter-spacing: -.01em; text-transform: none; opacity: .8; }
+.pr-big .pr-big-list { display: flex; flex-direction: column; gap: 10px; margin: 22px 0; padding: 20px 0; list-style: none; border: 1px dashed currentColor; border-width: 1px 0; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: -.01em; text-transform: none; }
+.pr-big.is-gold .pr-big-list { border-style: solid; border-color: rgba(110, 78, 14, .35); }
+.pr-big-list li { display: flex; gap: 10px; } .pr-big-list li::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: currentColor; opacity: .6; }
+.pr-big-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pr-big .pr-big-price { margin: 0; font-size: 30px; line-height: 34px; letter-spacing: -.04em; text-transform: none; } .pr-big-price small { margin-left: 5px; font-size: 14px; font-weight: 400; letter-spacing: 0; opacity: .7; }
+.pr-big-cta { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 12px; font-size: 14px; line-height: 20px; letter-spacing: -.01em; text-transform: none; text-shadow: none; text-decoration: none; white-space: nowrap; color: #fff;
+  background: linear-gradient(#6f55e0, #4e33bd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 0 #3b2596, 0 10px 16px -8px rgba(60, 40, 150, .7); }
+.is-gold .pr-big-cta { color: #f6e3a1; background: linear-gradient(#3a2c10, #1d1505); box-shadow: inset 0 1px 0 rgba(255, 236, 170, .3), 0 2px 0 #0e0a02, 0 10px 16px -8px rgba(40, 26, 0, .8); }
+.pr-big-cta:focus-visible, .pr-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pr-big .pr-big-sign { display: flex; justify-content: space-between; gap: 10px; margin: 22px 0 0; font-size: 10px; line-height: 14px; opacity: .7; }
+.pr-x { height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .92); box-shadow: 0 8px 20px -8px rgba(20, 16, 50, .5); font: 500 14px/20px 'Inter Figma', Inter, sans-serif; color: #161615; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .pr-pass, .pr-big { transition: none; } .pr-feats li { animation: none; } .pr-fly, .pr-dlg.is-out .pr-fly, .pr-dlg::backdrop { animation-duration: .01s; } }
 @media (max-width: 767px) {
   .pr-cards { gap: 12px; } .pr-panel { min-height: 0; }
   .pr .pr-head { margin: 14px 0 18px; font-size: 24px; line-height: 29px; }
   .pr .pr-price { margin-bottom: 12px; font-size: 32px; line-height: 36px; }
-  .pr-buy { flex-direction: row; align-items: flex-end; gap: 8px; } .pr-cta { height: 42px; padding: 0 16px; font-size: 14px; }
-  .pr-wiza { zoom: .82; } .pr-buy > div:first-child { min-width: 0; }
-  .pr-pass { width: 116px; height: 74px; margin: 0 8px 8px 0; padding: 9px 10px 8px; border-radius: 9px; font-size: 6.5px; line-height: 9px; } .pr-pass-name { font-size: 12px; line-height: 14px; }
-  .pr-pass.is-kraft .pr-pass-top i { width: 9px; height: 9px; } .pr-pass .pr-pass-foot { padding-top: 5px; }
+  .pr-cta { height: 42px; padding: 0 16px; font-size: 14px; } .pr-wiza { zoom: .82; }
+  .pr-tuck { zoom: .7; }
+  .pr-big { padding: 22px 20px 18px; } .pr-big .pr-big-name { margin-top: 22px; font-size: 30px; line-height: 34px; } .pr-big .pr-big-list { margin: 16px 0; padding: 16px 0; gap: 8px; }
   .pr .pr-feats { padding: 14px 14px 0; gap: 10px; } .pr-feats[data-open='false'] { display: none; }
   .pr-more { margin: 4px 6px 2px; }
 }

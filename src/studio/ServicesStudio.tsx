@@ -136,9 +136,9 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
   return (
     <section className="sv" ref={root} aria-labelledby={`${uid}-h`} data-tabs={tabs} data-lay={lay} data-cart={cart}>
       <div className="sv-head">
-        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">One Man Design Agency</span></p>
+        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">The process</span></p>
         <h2 className="sv-h2" id={`${uid}-h`}>{title}</h2>
-        <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
+        <p className="sv-body">The same steps on every project: AI does the heavy lifting, <br />I direct it and review every screen.</p>
       </div>
       <div className="sv-main">
         <div className="sv-tabs" ref={tabsEl} role="tablist" aria-label="Services" style={{ '--n': items.length, '--i': sel, '--p': run ? stage / N : 0 } as React.CSSProperties} onKeyDown={onKeys}>

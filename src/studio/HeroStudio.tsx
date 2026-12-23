@@ -447,11 +447,11 @@ export function HeroStudio() {
           <span className="hs-chip-text">One Man Design Agency</span>
         </p>
         <div className="hs-copy">
-          <h1 className="hs-h1" aria-label="This is the Header 1 with nice Images">
-            <span className="hs-row" aria-hidden="true"><span>This</span>{slot}<span>is</span><span>the</span>{slot}<span>Header</span><span className="hs-one">1</span></span>
-            <span className="hs-row" aria-hidden="true"><span>with</span>{slot}<span>nice</span><span>Images</span></span>
+          <h1 className="hs-h1" aria-label="Senior design and code from one person">
+            <span className="hs-row" aria-hidden="true"><span>Senior</span>{slot}<span>design</span><span>and</span>{slot}<span>code</span></span>
+            <span className="hs-row" aria-hidden="true"><span>from</span>{slot}<span>one</span><span>person</span></span>
           </h1>
-          <p className="hs-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
+          <p className="hs-body">Websites and product UI, designed in Figma <br />and built in code by one person.</p>
         </div>
         <a className="hs-wiza" href="#/studio">
           <i className="hs-wiza-ring" /><i className="hs-wiza-cover" /><i className="hs-wiza-glow" />
