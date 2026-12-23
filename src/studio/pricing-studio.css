@@ -5,7 +5,7 @@
 
 .pp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 423px)); gap: 8px; justify-content: center; width: 100%; }
 /* frosted glass over the sky; the subscription card is warmer and lit from within */
-.pp-card { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 14px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: rgba(255, 255, 255, .72);
+.pp-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 14px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: rgba(255, 255, 255, .72);
   -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30, 40, 90, .05), 0 24px 44px -28px rgba(40, 50, 110, .35); }
 .pp-card.is-gold { background: linear-gradient(160deg, rgba(255, 254, 248, .86), rgba(255, 245, 216, .8)); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(200, 150, 40, .22), 0 1px 2px rgba(120, 80, 0, .08), 0 30px 54px -28px rgba(190, 140, 30, .6); }
 .pp-panel { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 35px; padding: 14px 14px 24px; border-radius: 12px; overflow: hidden;
@@ -95,7 +95,7 @@
 /* the opened pass */
 html:has(.pr-dlg[open]) { overflow: hidden; }
 .pr-dlg { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 20px; border: 0; background: none; box-sizing: border-box; overflow: auto; }
-.pr-dlg[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+.pr-dlg[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
 .pr-dlg::backdrop { background: rgba(18, 16, 40, .42); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); animation: pr-fade .5s both; }
 .pr-dlg.is-out::backdrop { animation: pr-fade .45s reverse both; }
 /* out of the card: first pulled straight up along its own tilt, then it swings to the middle, turning to face you and settling with a small overshoot */
