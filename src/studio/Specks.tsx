@@ -1,0 +1,67 @@
+import { useEffect, useRef } from 'react'
+
+/* The work section's particles (work-section/branch.js: "dust" and "motes"), carried behind Hero, Services and How I Work:
+   many fine ink specks at different depths, a few brighter ones, and soft coloured motes that rise and fade.
+   One viewport-sized WebGL layer under the page content; nearer specks move more when the page scrolls. */
+const VERT = `attribute vec3 aP; attribute float aR, aK; uniform float uT, uS, uPx; varying float vA, vK; varying vec3 vC;
+void main(){
+  float depth = aP.z, x, y, size;
+  if (aK < .5) {                                                   // dust: a quiet field, a handful of bright points
+    x = fract(aP.x - uT * (.0013 + aR * .0023));
+    y = fract(aP.y + uT * (.0017 + aR * .0033) + uS * (.04 + depth * .22));
+    size = (2.2 + pow(aR, 7.) * 7.) * (.6 + depth * .8);
+    vA = (.28 + pow(aR, 3.) * .72) * (.4 + depth * .6) * .7;
+    vC = vec3(.086, .086, .2);
+  } else {                                                         // motes: rise, glow, fade, shifting colour as they go
+    float life = fract(aP.y + uT * (.022 + aR * .03));
+    x = fract(aP.x + sin(uT * .21 + aR * 40.) * .008);
+    y = fract(fract(aR * 7.31) + life * (.16 + fract(aR * 13.7) * .24) + uS * (.08 + depth * .3));
+    size = (3.5 + aR * 6.) * (.9 + depth * 1.3) * 1.5;
+    vA = sin(life * 3.14159) * (.22 + fract(aR * 5.3) * .5);
+    vec3 c0 = vec3(.50, .70, 1.), c1 = vec3(.64, .56, 1.), c2 = vec3(1., .60, .82);
+    vC = life < .5 ? mix(c2, c1, life * 2.) : mix(c1, c0, life * 2. - 1.);
+  }
+  vK = aK; gl_Position = vec4(x * 2. - 1., y * 2. - 1., 0., 1.); gl_PointSize = size * uPx;
+}`
+const FRAG = `precision mediump float; varying float vA, vK; varying vec3 vC;
+void main(){
+  float d = length(gl_PointCoord - .5);
+  float a = vK < .5 ? exp(-d * d * 60.) + exp(-d * d * 14.) * .22 : exp(-d * d * 16.) * (1. - smoothstep(.4, .5, d));
+  a = min(a * vA, 1.); gl_FragColor = vec4(vC * a, a);
+}`
+
+export function Specks() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const c = ref.current!, gl = c.getContext('webgl', { premultipliedAlpha: true, antialias: false })
+    if (!gl) return
+    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s }
+    const pr = gl.createProgram()!
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr)
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return
+    gl.useProgram(pr)
+    const phone = innerWidth < 768, dust = phone ? 190 : 420, motes = phone ? 26 : 60, n = dust + motes
+    const data = new Float32Array(n * 5)
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 // fixed seed: the same field on every load
+    for (let i = 0; i < n; i++) data.set([rnd(), rnd(), rnd(), rnd(), i < dust ? 0 : 1], i * 5)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    const attr = (name: string, size: number, off: number) => { const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 20, off) }
+    attr('aP', 3, 0); attr('aR', 1, 12); attr('aK', 1, 16)
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    const uT = gl.getUniformLocation(pr, 'uT'), uS = gl.getUniformLocation(pr, 'uS'), uPx = gl.getUniformLocation(pr, 'uPx')
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    const draw = (now: number) => {
+      const px = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * px), h = Math.round(c.clientHeight * px)
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h) }
+      gl.uniform1f(uT, still ? 20 : now / 1000); gl.uniform1f(uS, scrollY / innerHeight); gl.uniform1f(uPx, px)
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, n)
+      c.dataset.ok = 'true'
+      if (!still && !document.hidden) raf = requestAnimationFrame(draw)
+    }
+    const wake = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw) }
+    wake(); document.addEventListener('visibilitychange', wake); if (still) addEventListener('scroll', wake, { passive: true })
+    return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', wake); removeEventListener('scroll', wake) }
+  }, [])
+  return <div className="st-specks" aria-hidden="true"><canvas ref={ref} /></div>
+}

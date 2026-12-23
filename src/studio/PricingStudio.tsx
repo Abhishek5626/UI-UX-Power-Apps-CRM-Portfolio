@@ -81,7 +81,7 @@ function CloudSky({ go }: { go: boolean }) {
       if (goRef.current && !start) start = now
       const k = still ? 1 : start ? 1 - Math.pow(1 - Math.min(1, (now - start) / 3600), 3) : 0
       c.dataset.k = k.toFixed(2)
-      gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, still ? 40 : (now - t0) / 1000); gl.uniform1f(uK, k)
+      gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, still ? 40 : (now - t0) / 1000 * .3) /* slow drift: the sky should barely move */; gl.uniform1f(uK, k)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (on && !still) raf = requestAnimationFrame(frame)
     }
