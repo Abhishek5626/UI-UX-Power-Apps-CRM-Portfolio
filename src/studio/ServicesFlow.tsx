@@ -3,10 +3,10 @@ import { Sparkle } from './HeroStudio.tsx'
 import { SERVICES, Ft } from './ServicesStudio.tsx'
 import './services-flow.css'
 
-// Services as a flow (board 1154 × 560). Pill tabs sit inside the board at the top; under them the five services send a line
+// Services as a flow (board 1154 × 560). Pill tabs sit above the board; inside it the five services send a line
 // into Glint, Glint hands it to me, and I send the result into your team's chat on the right. One service runs at a time:
 // ph 0 the brief flows to Glint · 1–4 his steps tick · 5 I review · 6 the files land in the chat · 7 settled.
-const J = 304, CY = (i: number) => 84 + i * 90 + 40 // the window starts higher than the cards: the tabs only span the left side
+const J = 280, CY = (i: number) => 60 + i * 90 + 40
 const IN = (i: number) => `M308 ${CY(i)}C350 ${CY(i)} 342 ${J} 384 ${J}`
 const MID = `M476 ${J}H512`, OUT = `M604 ${J}H632`
 const SHORT = ['Business & Product', 'UI/UX', 'AI Experience', 'Design Engineering', 'Design Ops & AI'] // tab labels
@@ -20,7 +20,7 @@ const Comet = ({ d, fast = false }: { d: string; fast?: boolean }) => <g classNa
 
 export function ServicesFlow() {
   const [sel, setSel] = useState(0), [ph, setPh] = useState(-1), [again, setAgain] = useState(0)
-  const root = useRef<HTMLElement>(null), fit = useRef<HTMLDivElement>(null), board = useRef<HTMLDivElement>(null)
+  const root = useRef<HTMLElement>(null), list = useRef<HTMLDivElement>(null), tabsEl = useRef<HTMLDivElement>(null), fit = useRef<HTMLDivElement>(null), board = useRef<HTMLDivElement>(null)
   const seen = useRef(false), auto = useRef(true), started = useRef(false)
   const s = SERVICES[sel]
   const look = (el: Element | null | undefined) => { const r = el?.getBoundingClientRect(); if (r) dispatchEvent(new CustomEvent('glint-key', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })) }
@@ -45,6 +45,18 @@ export function ServicesFlow() {
     ids.push(setTimeout(function next() { if (auto.current && seen.current && !document.hidden) setSel(i => (i + 1) % SERVICES.length); else if (auto.current) ids.push(setTimeout(next, 1500)) }, 9400))
     return () => ids.forEach(clearTimeout)
   }, [sel, again])
+  // Phones: the cards are a swipe row. The chosen card and its pill slide to the middle; a swipe that settles on another card picks it.
+  const mid = (row: HTMLElement | null, i: number) => { const c = row?.children[i] as HTMLElement | undefined; if (row && c) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }) }
+  useEffect(() => { mid(list.current, sel); mid(tabsEl.current, sel) }, [sel])
+  const settle = useRef(0)
+  const onSwipe = () => {
+    clearTimeout(settle.current)
+    settle.current = window.setTimeout(() => {
+      const row = list.current; if (!row || innerWidth >= 768) return
+      const at = row.scrollLeft + row.clientWidth / 2, near = [...row.children].map((c, i) => [Math.abs((c as HTMLElement).offsetLeft + (c as HTMLElement).offsetWidth / 2 - at), i]).sort((a, b) => a[0] - b[0])[0][1]
+      if (near !== sel) pick(near)
+    }, 140)
+  }
   const pick = (i: number) => { auto.current = false; started.current = true; if (i === sel) setAgain(a => a + 1); else setSel(i) }
   const status = ph < 0 ? 'Ready' : ph === 0 ? 'Reading your brief' : ph <= 4 ? 'Glint is working' : ph === 5 ? 'Abhishek reviews' : 'Sent to your project'
   const inOn = ph >= 0 && ph <= 4, midOn = ph === 5, outOn = ph === 6
@@ -56,13 +68,12 @@ export function ServicesFlow() {
         <h2 className="sv-h2" id="sf-h">Services I Offer</h2>
         <p className="sv-body">This will be the body text right now it’s gibberish <br />but later it will be good</p>
       </div>
+      {/* Small pill tabs: the obvious control. The cards on the board do the same thing. */}
+      <div className="sf-tabs" ref={tabsEl} role="tablist" aria-label="Services">
+        {SERVICES.map((x, i) => <button key={x.name} type="button" role="tab" id={`sf-tab-${i}`} aria-selected={sel === i} aria-controls="sf-panel" className="sf-tab" onClick={() => pick(i)}>{SHORT[i]}</button>)}
+      </div>
       <div className="sf-fit" ref={fit}>
         <div className="sf-board" ref={board} data-ph={ph}>
-          {/* Small pill tabs: the obvious control. The cards below do the same thing. */}
-          <div className="sf-tabs" role="tablist" aria-label="Services">
-            {SERVICES.map((x, i) => <button key={x.name} type="button" role="tab" id={`sf-tab-${i}`} aria-selected={sel === i} aria-controls="sf-panel" className="sf-tab" onClick={() => pick(i)}>{SHORT[i]}</button>)}
-          </div>
-
           <svg className="sf-lines" viewBox="0 0 1154 560" aria-hidden="true">
             {SERVICES.map((_, i) => <path key={i} d={IN(i)} className={i === sel ? 'is-on' : ''} />)}<path d={MID} className={ph >= 5 ? 'is-on' : ''} /><path d={OUT} className={ph >= 6 ? 'is-on' : ''} />
             {/* Light flows only where work is moving: brief to Glint while he works, Glint to me while I review, me to the chat as the files land. */}
@@ -72,7 +83,7 @@ export function ServicesFlow() {
             <circle className={`sf-node${inOn ? ' is-on' : ''}`} cx="384" cy={J} r="3.5" /><circle className={`sf-node${midOn ? ' is-on' : ''}`} cx="512" cy={J} r="3.5" /><circle className={`sf-node${outOn ? ' is-on' : ''}`} cx="626" cy={J} r="3.5" />
           </svg>
 
-          <div className="sf-list">
+          <div className="sf-list" ref={list} onScroll={onSwipe}>
             {SERVICES.map((x, i) => (
               <button key={x.name} type="button" aria-pressed={sel === i} className="sf-card" style={{ '--p': sel === i ? Math.min(6, Math.max(0, ph)) / 6 : 0 } as React.CSSProperties} onClick={() => pick(i)}>
                 <span className="sf-ico"><img src={ICONS[i]} alt="" width="200" height="200" loading="lazy" decoding="async" /></span>

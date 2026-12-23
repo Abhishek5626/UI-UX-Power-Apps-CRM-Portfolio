@@ -1,12 +1,12 @@
-/* Services as a flow. Board 1154 × 560: pill tabs across the top; under them services left, Glint and me in the middle, your team's chat on the right.
+/* Services as a flow. Board 1154 × 560: services left, Glint and me in the middle, your team's chat on the right.
    The board is plain for now: its background image is coming from the designer. */
 .sf-fit { width: 100%; max-width: 1154px; }
 .sf-board { position: relative; width: 1154px; height: 560px; overflow: hidden; border-radius: 20px; letter-spacing: -.02em; color: #161615; --sf-line: #e6e6e1; --sf-mute: #6b6b66;
   background: #f5f5f2; box-shadow: inset 0 0 0 1px rgba(22, 22, 21, .06); }
 
-/* Pill tabs, inside the board */
-.sf-tabs { position: absolute; z-index: 2; left: 28px; top: 24px; display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px var(--sf-line), 0 8px 16px -14px rgba(22, 22, 21, .35); }
-.sf-tab { flex: none; height: 34px; padding: 0 11px; border: 0; border-radius: 99px; background: none; font: 500 13px/1 'Inter Figma', Inter, sans-serif; letter-spacing: -.01em; color: #55554f; white-space: nowrap; cursor: pointer; transition: background .25s, color .25s, box-shadow .25s; }
+/* Pill tabs, above the board */
+.sf-tabs { max-width: 100%; display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px var(--sf-line), 0 8px 16px -14px rgba(22, 22, 21, .35); }
+.sf-tab { flex: none; height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: none; font: 500 13px/1 'Inter Figma', Inter, sans-serif; letter-spacing: -.01em; color: #55554f; white-space: nowrap; cursor: pointer; transition: background .25s, color .25s, box-shadow .25s; }
 .sf-tab:hover { color: #161615; background: rgba(22, 22, 21, .05); }
 .sf-tab[aria-selected='true'] { background: var(--sv-accent); color: #fff; box-shadow: 0 6px 12px -6px rgba(82, 54, 196, .6); }
 .sf-tab:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 2px; }
@@ -26,7 +26,7 @@
 @keyframes sf-node { 0%, 60%, 100% { scale: 1; } 20% { scale: 1.7; fill: #e3dcfb; } }
 
 /* Service cards */
-.sf-list { position: absolute; left: 28px; top: 84px; width: 280px; display: flex; flex-direction: column; gap: 10px; }
+.sf-list { position: absolute; left: 28px; top: 60px; width: 280px; display: flex; flex-direction: column; gap: 10px; }
 .sf-card { position: relative; display: flex; align-items: center; gap: 12px; height: 80px; padding: 0 16px 0 12px; border: 0; border-radius: 14px; background: #fff; font: inherit; letter-spacing: inherit; text-align: left; color: inherit; cursor: pointer; overflow: hidden;
   box-shadow: inset 0 0 0 1px var(--sf-line), 0 1px 2px rgba(22, 22, 21, .04); transition: translate .35s var(--sv-ease), box-shadow .35s; }
 .sf-card:hover { translate: 3px 0; box-shadow: inset 0 0 0 1px #cfcfc9, 0 8px 16px -12px rgba(22, 22, 21, .25); }
@@ -45,7 +45,7 @@
 .sf-card[aria-pressed='true'] .sf-port { background: var(--sv-accent); }
 
 /* Glint, then me */
-.sf-core { position: absolute; left: 384px; top: 258px; display: flex; gap: 36px; }
+.sf-core { position: absolute; left: 384px; top: 234px; display: flex; gap: 36px; }
 .sf-box { position: relative; box-sizing: border-box; width: 92px; height: 92px; padding: 6px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--sf-line), 0 10px 20px -16px rgba(22, 22, 21, .35); transition: box-shadow .4s, scale .5s var(--sv-spring); }
 .sf-box > span { position: relative; display: block; width: 80px; height: 80px; border-radius: 17px; background: #f5f5f2; overflow: hidden; }
 .sf-box.is-lit { scale: 1.04; box-shadow: inset 0 0 0 1.5px var(--sv-accent), 0 14px 24px -16px rgba(22, 22, 21, .4); }
@@ -60,7 +60,7 @@
 .sf-status i { width: 6px; height: 6px; border-radius: 50%; background: #e59a1c; transition: background .4s; } .sf-status[data-done='true'] i { background: #1fa35c; } [data-ph='-1'] .sf-status i { background: #b9b9b3; }
 
 /* Your team's chat, in the familiar layout: dark channel list, messages on white */
-.sf-win { position: absolute; left: 632px; top: 24px; width: 560px; height: 580px; display: flex; border-radius: 14px 0 0 0; background: #fff; overflow: hidden; letter-spacing: -.01em; box-shadow: 0 0 0 1px rgba(40, 20, 70, .1), -20px 24px 48px -26px rgba(40, 20, 70, .4); }
+.sf-win { position: absolute; left: 632px; top: 28px; width: 560px; height: 572px; display: flex; border-radius: 14px 0 0 0; background: #fff; overflow: hidden; letter-spacing: -.01em; box-shadow: 0 0 0 1px rgba(40, 20, 70, .1), -20px 24px 48px -26px rgba(40, 20, 70, .4); }
 .sf-side { flex: none; width: 150px; box-sizing: border-box; padding: 16px 10px; background: linear-gradient(#45224f, #381b42); color: #d2c5d9; font-size: 14px; line-height: 20px; }
 .sf-side p { margin: 0; }
 .sf-proj { display: flex; align-items: center; gap: 10px; padding: 0 6px 14px; margin-bottom: 6px !important; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .1); color: #fff; }
@@ -97,13 +97,15 @@ li.is-now .sf-tick circle { stroke: var(--sv-accent); stroke-dasharray: 9 29; an
 .sf-prd.is-scan::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 60%; background: linear-gradient(90deg, transparent, rgba(82, 54, 196, .3), transparent); animation: sf-scan 1.2s var(--sv-ease) both; }
 @keyframes sf-scan { from { translate: -100% 0; } to { translate: 230% 0; } }
 
-/* Phone: provisional. One column: tabs, services, then Glint and me, then the chat. No lines. */
+/* Phone: provisional. Tabs, then the services as one swipe row (the next card peeks in), then Glint and me, then the chat. No lines. */
 @media (max-width: 767px) {
+  .sf-tabs { border-radius: 20px; overflow-x: auto; scrollbar-width: none; }
   .sf-board { width: auto; height: auto; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 16px; }
   .sf-lines, .sf-port, .sf-side { display: none; }
-  .sf-tabs, .sf-list, .sf-core, .sf-win { position: relative; left: auto; top: auto; width: auto; }
-  .sf-tabs { border-radius: 20px; overflow-x: auto; scrollbar-width: none; }
-  .sf-card { height: 68px; } .sf-card:hover, .sf-card[aria-pressed='true'] { translate: none; } .sf-ico { width: 36px; height: 36px; }
+  .sf-list, .sf-core, .sf-win { position: relative; left: auto; top: auto; width: auto; }
+  .sf-list { flex-direction: row; margin: 0 -16px; padding: 2px 16px 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .sf-card { flex: none; width: 82%; scroll-snap-align: center; opacity: .6; transition: opacity .35s, box-shadow .35s; } .sf-card[aria-pressed='true'] { opacity: 1; }
+  .sf-card:hover, .sf-card[aria-pressed='true'] { translate: none; }
   .sf-core { justify-content: center; padding-bottom: 66px; }
   .sf-status { top: auto; bottom: 4px; translate: -50% 0; }
   .sf-win { height: auto; min-height: 380px; border-radius: 12px; padding-bottom: 8px; } .sf-main { max-width: none; }
