@@ -14,6 +14,7 @@ const PLANS = [
     feats: ['Unlimited requests in your queue', 'One or two active requests at a time', 'Design and front-end code', 'A design system kept up to date', 'AI skills set up for your team', 'Pause or stop any month'] },
 ]
 
+// One rolling cloud bank (after the user's reference): four layers from far to near, each lit from the upper left, wispy along the top.
 const FRAG = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -23,42 +24,44 @@ uniform vec2 r; uniform float t, k;
 float h(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 6; i++) { s += a * n(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
+// how deep inside one cloud layer a point is: above 0 = inside. A rolling ridge line, broken up by billowing detail so the top edge is wispy.
+float bank(vec2 q, float z, float yb){
+  float ridge = yb + (fbm(vec2(q.x * .4, z * 5.3)) - .5) * 1.7 + (fbm(vec2(q.x * 1.5, z * 9.1)) - .5) * .4;
+  vec2 w = q * vec2(1., 1.5);
+  float det = fbm(w * 1.2 + vec2(z * 3.7, t * .04) + fbm(w * .55 + z + vec2(t * .02, 0.)) * 1.3) - .5;
+  return (ridge - q.y) / .5 + det * 1.7;
+}
 void main(){
-  vec2 uv = gl_FragCoord.xy / r; float narrow = 1. - smoothstep(150., 300., r.x);                  // a phone: smaller clouds, and more of them higher up, because the cards cover the low sky
-  vec2 p = gl_FragCoord.xy / mix(105., 58., narrow);  // the canvas is a third of the page's pixels: one unit is about 315 px
-  // what the section fades to at its edges: the work section's grey (#f5f5f7) at the top so the two join without a line, white at the bottom
-  vec3 edge = mix(vec3(1.), vec3(.961, .961, .969), smoothstep(.5, 1., uv.y));
-  // sky: light blue, a little warmer low down
-  vec3 sky = mix(vec3(.965, .975, 1.), vec3(.8, .885, 1.), smoothstep(0., .4, uv.y));
-  // two layers of cloud drifting right at different speeds. Billowed noise (folded around its middle) gives rounded puffs, not fog.
-  vec2 q = p * vec2(.8, 1.5) + vec2(-t * .04 + (1. - k) * 1.4, 0.);
-  float warp = fbm(q * .5 + 4.);
-  float far = fbm(q * .7 + vec2(-t * .012, 7.) + warp * .4);
-  float puff = 1. - abs(2. * n(q * 2.2 + warp * 1.5 + vec2(-t * .04, 0.)) - 1.);
-  float near = fbm(q * 1.1 + vec2(-t * .04, 2.) + warp * .8) * .82 + puff * .1;
-  float low = 1. - smoothstep(.1, mix(.8, 1.15, narrow), uv.y);                      // clouds pile up low down and at the two sides
-  float cover = low * (.3 + .04 * narrow) + .07 * narrow + smoothstep(.2, .5, abs(uv.x - .5)) * .12;
-  float dFar = smoothstep(.5, .72, far + cover * .8);
-  float dNear = smoothstep(.56, .66, near + cover);
-  float lit = fbm(q * 1.1 + vec2(-t * .04 + .07, 2.14) + warp * .8) * .82 + puff * .1; // the same layer, nudged: thicker towards the light = brighter
-  vec3 col = mix(sky, vec3(.9, .95, 1.), dFar * .45); // only a far haze now: the clouds themselves are the Blender sprites above this canvas
-  vec3 cloud = mix(vec3(.91, .945, 1.), vec3(1.), clamp(.72 + (near - lit) * 9., 0., 1.));
-  col = mix(col, cloud, dNear * .22);
-  col = mix(edge, col, smoothstep(0., .14, uv.y) * (1. - smoothstep(mix(.7, .88, narrow), mix(.97, 1., narrow), uv.y)));
-  // arrival: everything fills in from left to right
-  gl_FragColor = vec4(mix(edge, col, smoothstep(0., .45, k * 1.5 - uv.x)), 1.);
+  vec2 uv = gl_FragCoord.xy / r; float narrow = 1. - smoothstep(220., 450., r.x);
+  float u = mix(150., 95., narrow);                    // canvas pixels per cloud unit (the canvas is half the page's pixels)
+  vec2 P = gl_FragCoord.xy / u;
+  vec3 edge = mix(vec3(1.), vec3(.961, .961, .969), smoothstep(.5, 1., uv.y));   // joins the grey section above and the white below
+  // sky: pale at the top, a clear blue just above the clouds so their white edge reads against it
+  vec3 col = mix(vec3(.33, .56, .97), vec3(.9, .935, 1.), smoothstep(.45, .97, uv.y));
+  float arrive = smoothstep(0., .6, k * 1.6 - uv.x);   // the bank rises into place from left to right
+  for (int i = 0; i < 4; i++) {
+    float f = float(i) / 3., s = mix(1.7, .85, f);     // far layers: smaller, higher, slower, hazier
+    vec2 q = P * s + vec2(t * mix(.015, .05, f) + float(i) * 13.7, 0.);
+    float yb = (mix(.6, .36, f) * r.y / u - (1. - arrive) * 2.2) * s;
+    float d = bank(q, float(i), yb), dl = bank(q + vec2(-.1, .16), float(i), yb);  // dl: the same cloud a step towards the light (up and left)
+    float lit = clamp(.2 + (d - dl) * 1.9, 0., 1.); lit = lit * lit * (3. - 2. * lit);
+    vec3 c = mix(vec3(.5, .66, .96), vec3(1.), lit);
+    c = mix(c, vec3(.78, .87, 1.), smoothstep(2.5, 7., d) * .7);   // deep inside it thins to pale blue, like the base of the reference
+    c = mix(c, vec3(.55, .71, .98), (1. - f) * .4);                 // distance haze
+    col = mix(col, c, smoothstep(0., .7, d) * mix(.8, 1., f));
+  }
+  col = mix(edge, col, smoothstep(0., .12, uv.y) * (1. - smoothstep(.8, .99, uv.y)));
+  col += (h(gl_FragCoord.xy + fract(t)) - .5) * .01;
+  gl_FragColor = vec4(mix(edge, col, smoothstep(0., .3, k)), 1.);
 }`
 
-// Small glowing stars that float up through the sky (after the user's pin): mixed sizes, the tiny ones are plain dots. Spread by fixed steps, so no randomness between renders.
-/* which sprite, left %, top %, width %, opacity, seconds for one sway */
-const CLOUDS = [[2, -6, 14, 30, .5, 150], [1, 70, 8, 34, .55, 170], [5, 30, 30, 44, .7, 130], [4, -14, 44, 40, .85, 110], [3, 78, 40, 38, .85, 120], [1, 22, 74, 62, .95, 90], [2, 60, 80, 56, .9, 100]] as const
 const STARS = Array.from({ length: 22 }, (_, i) => {
   const s = [30, 6, 20, 5, 24, 7, 16, 5, 36, 6, 22][i % 11]
   return { dot: s < 12, style: { left: `${(i * 37 + 5) % 100}%`, top: `${(i * 53 + 11) % 92}%`, '--s': `${s}px`, '--d': `${9 + (i % 5) * 2.3}s`, '--w': `${-(i * 1.7) % 14}s`, '--c': ['#ffbe2e', '#ffd257', '#ff9d5c'][i % 3] } as CSSProperties }
 })
 
-// The sky is drawn at a third of the pixels (clouds are soft) and only while the section is on screen.
+// The sky is drawn at half the pixels (clouds are soft) and only while the section is on screen.
 function CloudSky({ go }: { go: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null), goRef = useRef(go)
   goRef.current = go
@@ -76,14 +79,14 @@ function CloudSky({ go }: { go: boolean }) {
     const uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'), uK = gl.getUniformLocation(pr, 'k')
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0, on = false, t0 = 0, start = 0
-    const size = () => { const w = Math.max(2, Math.round(c.clientWidth / 3)), h = Math.max(2, Math.round(c.clientHeight / 3)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h) } }
+    const size = () => { const w = Math.max(2, Math.round(c.clientWidth / 2)), h = Math.max(2, Math.round(c.clientHeight / 2)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h) } }
     const frame = (now: number) => {
       raf = 0; size()
       if (!t0) t0 = now
       if (goRef.current && !start) start = now
       const k = still ? 1 : start ? 1 - Math.pow(1 - Math.min(1, (now - start) / 3600), 3) : 0
       c.dataset.k = k.toFixed(2)
-      gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, still ? 40 : (now - t0) / 1000 * .3) /* slow drift: the sky should barely move */; gl.uniform1f(uK, k)
+      gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, still ? 40 : (now - t0) / 1000 * .8) /* a clear, calm drift */; gl.uniform1f(uK, k)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (on && !still) raf = requestAnimationFrame(frame)
     }
@@ -133,8 +136,6 @@ export function PricingStudio() {
   return (
     <section className="sv pr" ref={root} data-in={seen} aria-labelledby="pr-h">
       <CloudSky go={seen} />
-      {/* Blender volume renders, far to near: smaller, fainter and slower at the back so the sky has depth */}
-      <div className="pr-clouds" data-on={seen} aria-hidden="true">{CLOUDS.map(([n, x, y, w, o, d], i) => <img key={i} src={`/studio/clouds/cloud-${n}.webp`} alt="" loading="lazy" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, '--o': o, '--from': `${x < 40 ? -1 : 1}${Math.round(o * 46)}%`, '--dl': `${(.5 + i * .28).toFixed(2)}s`, '--b': `${((1 - o) * 4).toFixed(1)}px`, animationDuration: `${d}s`, animationDelay: `${-d * (i * .17 % 1)}s` } as CSSProperties} />)}</div>
       <div className="pr-stars" aria-hidden="true">{STARS.map((st, i) => <i key={i} className={st.dot ? 'is-dot' : undefined} style={st.style}><b /></i>)}</div>
       <div className="sv-head">
         <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Plans</span></p>

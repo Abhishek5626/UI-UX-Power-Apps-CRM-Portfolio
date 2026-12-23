@@ -54,7 +54,7 @@ for (const [id, name, note, body] of OPTS) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   const U = n => gl.getUniformLocation(pr, n); let on = false, t0 = 0, raf = 0
   const draw = now => { if (!t0) t0 = now; const dp = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dp), hh = Math.round(c.clientHeight * dp); if (c.width !== w) { c.width = w; c.height = hh } // the screen's own pixels (2x at most): half resolution looked smeared on phones
-    gl.viewport(0, 0, w, hh); gl.uniform2f(U('r'), w, hh); gl.uniform1f(U('t'), now / 1000); const k = Math.min(1, (now - t0) / 1800); gl.uniform1f(U('k'), still ? 1 : k * k * (3 - 2 * k)); gl.drawArrays(gl.TRIANGLES, 0, 3); raf = on && !still ? requestAnimationFrame(draw) : 0 }
+    gl.viewport(0, 0, w, hh); gl.uniform2f(U('r'), w, hh); gl.uniform1f(U('t'), now / 1000 * 2.5); /* the user found the first speed too slow */ const k = Math.min(1, (now - t0) / 1800); gl.uniform1f(U('k'), still ? 1 : k * k * (3 - 2 * k)); gl.drawArrays(gl.TRIANGLES, 0, 3); raf = on && !still ? requestAnimationFrame(draw) : 0 }
   new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(draw) }, { rootMargin: '100px' }).observe(s) // only the ones on screen run
 }
 </script></body></html>
