@@ -134,7 +134,7 @@ export function mountStack3D(el: HTMLElement) {
     dirty = 4
   }
   const aim = () => { const t = key.target.position; key.position.set(t.x - 420, t.y + 620, 1250) }
-  // Small moments: every few seconds one docked tile does a little move of its own (a nod, a peek, a hop or a wiggle), then all is still again.
+  // Small moments: every few seconds one docked tile does a little move of its own (its tilt rolls once round in a small circle, with a slight lift), then it rests.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   let mo: { i: number; t0: number; dur: number; kind: number; sgn: number } | null = null, nextAt = 0, lastI = -1
 
@@ -148,17 +148,17 @@ export function mountStack3D(el: HTMLElement) {
     if (!docked || calm) { mo = null; nextAt = now + 1800 }
     else if (!mo && now > nextAt) {
       let i = Math.floor(Math.random() * tiles.length); if (i === lastI) i = (i + 1) % tiles.length
-      mo = { i: lastI = i, t0: now, dur: 900 + Math.random() * 500, kind: Math.floor(Math.random() * 4), sgn: Math.random() < 0.5 ? -1 : 1 }
+      mo = { i: lastI = i, t0: now, dur: 1200 + Math.random() * 500, kind: Math.random() * 6.28, sgn: Math.random() < 0.5 ? -1 : 1 } // kind = the angle the roll starts at
     }
     const p = mo ? (now - mo.t0) / mo.dur : 0
-    if (mo && p >= 1) { mo = null; nextAt = now + 2200 + Math.random() * 3200 }
+    if (mo && p >= 1) { mo = null; nextAt = now + 350 + Math.random() * 900 }
     tiles.forEach((t, i) => {
       const arc = Math.sin(Math.PI * t.f), th = TH * t.w
-      const e = mo && mo.i === i ? Math.sin(Math.PI * p) * mo.sgn : 0, k = mo?.kind
+      const e = mo && mo.i === i ? Math.sin(Math.PI * p) : 0, a = mo ? mo.kind + mo.sgn * 2 * Math.PI * p : 0
       // In the badge a tile rests on the page; docked it sits on the pocket's floor; between the two it lifts toward the eye.
-      t.g.position.set(t.cx, -t.cy, th / 2 - pocket * t.f + arc * t.w * 1.05 + (k === 2 ? Math.abs(e) * t.w * 0.14 : 0))
+      t.g.position.set(t.cx, -t.cy, th / 2 - pocket * t.f + arc * t.w * 1.05 + e * t.w * 0.07)
       t.g.scale.setScalar(t.w)
-      t.g.rotation.set((k === 0 ? e * 0.2 : k === 2 ? e * 0.06 : 0) - arc * 0.5, (k === 1 ? e * 0.26 : 0) + arc * 0.6 * t.dir, (-t.rot * Math.PI) / 180 + (k === 3 ? e * Math.sin(3 * Math.PI * p) * 0.12 : 0))
+      t.g.rotation.set(e * 0.2 * Math.cos(a) - arc * 0.5, e * 0.24 * Math.sin(a) + arc * 0.6 * t.dir, (-t.rot * Math.PI) / 180 + e * 0.05 * Math.sin(a))
     })
     return !!mo
   }
