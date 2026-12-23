@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Sparkle, Particles } from './HeroStudio.tsx'
 import './contact-studio.css'
 
@@ -5,6 +6,14 @@ import './contact-studio.css'
 const CAL = 'https://cal.com/abhishek-kashid-nqthrz/15min' // same booking link as AboutStudio; no email address on the page
 const ME = '/landing/about-me-portrait.webp'
 const I = ({ d, c }: { d: string; c: string }) => <span className="ct-app"><svg viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
+
+const K = ({ d, end }: { d: string; end?: boolean }) => <i className={end ? 'is-end' : undefined}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></i>
+
+function Timer() { // the call clock really counts, from 02:15
+  const [s, set] = useState(135)
+  useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const id = setInterval(() => set(v => v + 1), 1000); return () => clearInterval(id) }, [])
+  return <small>{String(Math.floor(s / 60) % 60).padStart(2, '0')}:{String(s % 60).padStart(2, '0')}</small>
+}
 
 export function ContactStudio() {
   return <section className="sv ct" id="contact" aria-label="Contact">
@@ -26,8 +35,8 @@ export function ContactStudio() {
       </li>
       <li>
         <div className="ct-pic is-call" aria-hidden="true">
-          <img src={ME} alt="" /><small>02:15</small><b>Abhishek</b>
-          <div className="ct-keys"><i /><i /><i className="is-end" /></div>
+          <img src={ME} alt="" /><Timer /><b>Abhishek</b>
+          <div className="ct-keys"><K d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6" /><K d="M7 6h.01M12 6h.01M17 6h.01M7 12h.01M12 12h.01M17 12h.01M7 18h.01M12 18h.01M17 18h.01" /><K end d="M3 14c5-5 13-5 18 0l-2 2-3-1v-2.5a9 9 0 0 0-8 0V15l-3 1z" /></div>
         </div>
         <h3>I make and take calls</h3>
         <p>A short call is often the fastest way to sort out a brief.</p>
@@ -35,7 +44,7 @@ export function ContactStudio() {
       <li>
         <div className="ct-pic is-meet" aria-hidden="true"><div className="ct-win">
           <small>Intro call · Your project</small>
-          <div className="ct-tiles"><span><em>You</em></span><span><img src={ME} alt="" /><em>Abhishek</em></span></div>
+          <div className="ct-tiles"><span><u>Y</u><em>You</em></span><span><img src={ME} alt="" /><em>Abhishek</em></span></div>
           <div className="ct-note"><b>Notes sent</b>Scope by Friday, kickoff next week, weekly check-in on Tuesdays.</div>
         </div></div>
         <h3>I join your meetings</h3>

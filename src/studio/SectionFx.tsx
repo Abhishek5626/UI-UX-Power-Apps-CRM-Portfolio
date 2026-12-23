@@ -43,6 +43,13 @@ void main() {
 }`
 
 export function SectionFx() {
+  useEffect(() => { // faint drifting colour in the sections with no background of their own (CSS only: .st-blob in studio-system.css)
+    const made = ['.st-frame .hs', '.st-frame .sv.sf', '.st-frame .sv:not(.sf):not(.pr):not(.ab):not(.tm):not(.ct)', '.st-frame .sv.tm', '.st-frame .sv.ct'].flatMap((q, k) => {
+      const host = document.querySelector(q); if (!host) return []
+      const el = document.createElement('i'); el.className = 'st-blob'; el.setAttribute('aria-hidden', 'true'); el.style.setProperty('--k', String(k)); host.prepend(el); return [el]
+    })
+    return () => made.forEach(el => el.remove())
+  }, [])
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const S = .5 // the haze is soft: a quarter of the CSS pixels is enough, and it is what keeps scrolling smooth

@@ -34,3 +34,22 @@
   .st-frame .ct .ct-grid h3 { font-size: 18px; line-height: 24px; margin-top: 16px; } .st-frame .ct .ct-grid p { font-size: 14px; line-height: 20px; }
   .ct .ct-cta { margin-top: 28px; }
 }
+
+/* ---------- 24 Dec: spacing measured on the reference (1440 wide): heading to line 20, line to cards 56, picture to title 20, title to text 8, cards 344 x 280 with 20 between, text to button 56 ---------- */
+.st-frame .sv.ct { gap: 56px; } .st-frame .ct .sv-head { gap: 20px; } .st-frame .ct .sv-h2 { margin-top: 0; }
+.st-frame .ct .ct-grid h3 { margin: 20px 0 8px; font-size: 20px; line-height: 24px; }
+.ct .ct-cta { margin-top: 0; }
+.ct-apps { grid-template-columns: repeat(2, 92px); gap: 16px; } .ct-app { height: 92px; border-radius: 26px; }
+.ct-pic.is-call img { margin-bottom: 12px; } .ct-pic.is-call b { margin-top: 2px; } .ct-keys { margin-top: 20px; }
+.ct-keys i { display: grid; place-items: center; } .ct-keys svg { width: 18px; height: 18px; }
+.ct-tiles u { position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #3d3b55; color: #d9d6ee; font-size: 16px; text-decoration: none; }
+/* micro interactions: the picture lifts, the app tiles hop one after another, the call keys wake, the note rises; a tap presses the card in */
+.ct-pic, .ct-app, .ct-keys i, .ct-note, .ct-win { transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s, background-color .3s; }
+.ct-grid li:hover .ct-pic { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgba(22, 22, 21, .05), 0 22px 30px -22px rgba(50, 35, 120, .5); }
+.ct-grid li:active .ct-pic { transform: scale(.985); }
+.ct-grid li:hover .ct-app { transform: translateY(-5px); } .ct-app:nth-child(2) { transition-delay: .05s; } .ct-app:nth-child(3) { transition-delay: .1s; } .ct-app:nth-child(4) { transition-delay: .15s; }
+.ct-grid li:hover .ct-keys i { background: rgba(255, 255, 255, .26); } .ct-grid li:hover .ct-keys i.is-end { background: #f0555a; transform: scale(1.08); }
+.ct-grid li:hover .ct-win { transform: scale(1.02); } .ct-grid li:hover .ct-note { transform: translateY(-3px); box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: reduce) { .ct-pic, .ct-app, .ct-keys i, .ct-note, .ct-win { transition: none; } }
+@media (max-width: 699px) { .st-frame .sv.ct { gap: 32px; } .st-frame .ct .ct-grid h3 { font-size: 18px; line-height: 22px; margin-top: 16px; } .ct-apps { grid-template-columns: repeat(2, 84px); } .ct-app { height: 84px; } }
+.st-frame .ct .sv-body { margin-top: 0; }
