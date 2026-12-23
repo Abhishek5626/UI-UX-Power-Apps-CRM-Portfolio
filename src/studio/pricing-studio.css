@@ -98,23 +98,36 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .pr-dlg { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 20px; border: 0; background: none; box-sizing: border-box; overflow: auto; }
 .pr-dlg[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
 .pr-dlg::backdrop { background: rgba(18, 16, 40, .42); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); animation: pr-fade .5s both; }
-.pr-dlg.is-out::backdrop { animation: pr-fade .45s reverse both; }
+.pr-dlg.is-out::backdrop { animation: pr-fade .6s .1s reverse both; }
 /* out of the card: first pulled straight up along its own tilt, then it swings to the middle, turning to face you and settling with a small overshoot */
 .pr-fly { flex: none; animation: pr-fly-in 1.05s both; will-change: transform; }
 .pr-fly.is-paper { filter: drop-shadow(0 2px 2px rgba(10, 8, 40, .12)) drop-shadow(0 30px 40px rgba(10, 8, 40, .38)); }
 .pr-fly.is-gold { filter: drop-shadow(0 0 2px #ffe9a8) drop-shadow(0 0 26px rgba(255, 190, 70, .6)) drop-shadow(0 30px 40px rgba(10, 8, 40, .5)); }
-.pr-dlg.is-out .pr-fly { animation: pr-fly-out .6s both; }
+.pr-dlg.is-out .pr-fly { animation: pr-fly-out .8s both; }
 @keyframes pr-fly-in {
-  0% { translate: var(--fx) var(--fy); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  0% { translate: var(--fx) var(--fy); rotate: var(--fr, -11.56deg); scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
   26% { translate: calc(var(--fx) - 15px) calc(var(--fy) - 74px); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
   64% { transform: perspective(1300px) rotateY(-34deg) rotateX(9deg); }
   88% { translate: 0 0; rotate: 1.2deg; scale: 1.025; transform: perspective(1300px) rotateY(5deg) rotateX(-1deg); animation-timing-function: ease-out; }
   100% { translate: 0 0; rotate: 0deg; scale: 1; transform: perspective(1300px) rotateY(0deg) rotateX(0deg); } }
 @keyframes pr-fly-out {
   0% { translate: 0 0; rotate: 0deg; scale: 1; transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.5, 0, .4, 1); }
-  45% { transform: perspective(1300px) rotateY(26deg) rotateX(6deg); }
-  78% { translate: calc(var(--fx) - 15px) calc(var(--fy) - 74px); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  40% { transform: perspective(1300px) rotateY(26deg) rotateX(6deg); }
+  74% { translate: calc(var(--fx) - 15px) calc(var(--fy) - 74px); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
   100% { translate: var(--fx) var(--fy); rotate: -11.56deg; scale: var(--fs); transform: perspective(1300px) rotateY(0deg) rotateX(0deg); } }
+/* the pocket: the dialog is cut to the card panel's box while the pass slides in it, and the box opens out (or closes back) around the pass */
+.pr-dlg[open] { animation: pr-win-in 1.05s both; } .pr-dlg[open].is-out { animation: pr-win-out .8s both; }
+@keyframes pr-win-in { 0%, 18% { clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl) round 12px); } 50%, 100% { clip-path: inset(0 round 0px); } }
+@keyframes pr-win-out { 0%, 46% { clip-path: inset(0 round 0px); } 76%, 100% { clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl) round 12px); } }
+/* one object, two faces: the small pass's own face rides on the big pass and fades into it mid-turn */
+.pr-fly { position: relative; }
+.pr-fly::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 50%; aspect-ratio: 480 / 660; translate: 0 -50%; background: url('/studio/pricing/paper-small-4.webp') 0 0 / 100% 100%; opacity: 0; pointer-events: none; animation: pr-face-in 1.05s both; }
+.pr-fly.is-gold::before { background-image: url('/studio/pricing/gold-small-3.webp'); }
+.pr-fly .pr-big { animation: pr-body-in 1.05s both; }
+.pr-dlg.is-out .pr-fly::before { animation: pr-face-out .8s both; } .pr-dlg.is-out .pr-fly .pr-big { animation: pr-body-out .8s both; }
+@keyframes pr-face-in { 0%, 30% { opacity: 1; } 58%, 100% { opacity: 0; } } @keyframes pr-body-in { 0%, 30% { opacity: 0; } 58%, 100% { opacity: 1; } }
+@keyframes pr-face-out { 0%, 30% { opacity: 0; } 58%, 100% { opacity: 1; } } @keyframes pr-body-out { 0%, 30% { opacity: 1; } 58%, 100% { opacity: 0; } }
+.pr-tuck[data-out='true'] .pr-pass { animation: none; } /* it waits at rest, so the pass coming back lands on exactly this pose */
 @keyframes pr-fade { from { opacity: 0; } }
 .pr-big { position: relative; display: flex; flex-direction: column; width: 340px; box-sizing: border-box; font: 400 14px/20px 'Inter Figma', Inter, sans-serif;
   transform: perspective(1300px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2, .8, .3, 1), background-position .5s ease-out; }
@@ -219,3 +232,12 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .st-frame .pp-cta.pp-cta, .st-frame .pr-go.pr-go { border-radius: 999px; }
 .st-frame .pp-cta.pp-cta.is-primary, .st-frame .is-gold ~ .pr-go.pr-go { color: #fff; text-shadow: none; background: linear-gradient(#2a1c51, #443092); box-shadow: inset 0 0 0 2px #2b1d52, inset 0 0 0 3px rgba(122, 98, 196, .7), 0 10px 22px -10px rgba(124, 92, 255, .7); } /* the hero button's colours (hero-studio.css .hs-wiza), without its particles */
 .st-frame .pp-cta.pp-cta.is-primary:hover, .st-frame .is-gold ~ .pr-go.pr-go:hover { background: linear-gradient(#30215e, #4e39a6); }
+
+/* 24 Dec (user): no outer stroke on the cards; the icon stands alone, without its tile */
+.st-frame .pp-card.pp-card.pp-card { box-shadow: inset 0 1px 0 #fff, 0 30px 54px -28px rgba(60, 50, 120, .35); }
+.st-frame .pp-card.pp-card.pp-card.is-gold { box-shadow: 0 30px 54px -28px rgba(40, 25, 110, .6); }
+.st-frame .pp-card.pp-card.pp-card .pp-panel { box-shadow: none; }
+.st-frame .pp-card.pp-card .pp-info .pp-orb, .st-frame .pp-card.pp-card.is-gold .pp-info .pp-orb { width: 28px; height: 28px; border-radius: 0; background: none; }
+.st-frame .pp-card.pp-card .pp-info .pp-orb::after { inset: 2px; border-width: 5px; border-color: #5b3fd6; }
+.st-frame .pp-card.pp-card.is-gold .pp-info .pp-orb::after { border-color: #a48bff; }
+@media (prefers-reduced-motion: reduce) { .pr-dlg[open], .pr-dlg[open].is-out, .pr-fly::before, .pr-fly .pr-big, .pr-dlg.is-out .pr-fly::before, .pr-dlg.is-out .pr-fly .pr-big { animation-duration: .01s; } }

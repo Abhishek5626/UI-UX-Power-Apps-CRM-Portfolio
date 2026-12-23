@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { LINKEDIN } from '../components/mascot/mascotLines.ts'
 import { Sparkle } from './HeroStudio.tsx'
 import './pricing-studio.css'
@@ -104,13 +104,30 @@ export function PricingStudio() {
     if (root.current) io.observe(root.current)
     return () => io.disconnect()
   }, [])
-  const show = (i: number, from: HTMLElement) => { // the big pass starts exactly over the small one: same place, size and angle
-    const d = dlg.current, r = from.getBoundingClientRect(); if (!d) return
-    d.style.setProperty('--fx', `${r.left + r.width / 2 - innerWidth / 2}px`); d.style.setProperty('--fy', `${r.top + r.height / 2 - innerHeight / 2}px`)
-    d.style.setProperty('--fs', `${from.offsetWidth / 340}`)
-    setSel(i); setOpen(true); d.classList.remove('is-out'); d.showModal()
+  // The big pass starts exactly over the small one and ends exactly on it. Frame by frame:
+  //   open  0-26%  it slides up out of the pocket, still cut off by the card's panel (the dialog is clipped to the panel's box)
+  //         18-50% that box opens out to the whole screen, so nothing ever pops over the panel's edge
+  //         30-58% the small face fades into the big one while the pass turns; 88-100% it settles
+  //   close runs the same steps backwards onto wherever the small pass is at that moment.
+  const tuck = useRef<HTMLElement | null>(null)
+  const seen0 = (from: HTMLElement) => { const pass = from.querySelector<HTMLElement>('.pr-pass') ?? from, r = pass.getBoundingClientRect(); return { r, rot: parseFloat(getComputedStyle(pass).rotate) || 0 } }
+  const pose = useRef<ReturnType<typeof seen0> | null>(null) // the small pass as it was at the tap (mid-wiggle, lifted by hover)
+  const aim = (d: HTMLDialogElement, from: HTMLElement, at = seen0(from)) => {
+    const { r, rot } = at
+    const fly = d.querySelector<HTMLElement>('.pr-fly')!, was = fly.style.animation
+    fly.style.animation = 'none'; const rest = fly.getBoundingClientRect(); fly.style.animation = was // where the big pass rests (the button under it pushes it above centre)
+    const z = rest.width / (fly.offsetWidth || 1) || 1, p = (from.closest('.pp-panel') ?? from).getBoundingClientRect() // z: the pass is zoomed on narrow phones, and its translate with it
+    const set = (k: string, v: string) => d.style.setProperty(k, v)
+    set('--fx', `${(r.left + r.width / 2 - rest.left - rest.width / 2) / z}px`); set('--fy', `${(r.top + r.height / 2 - rest.top - rest.height / 2) / z}px`)
+    set('--fs', `${from.offsetWidth / rest.width}`); set('--fr', `${-11.56 + rot}deg`) // the idle wiggle's angle at this moment
+    set('--ct', `${Math.max(0, p.top)}px`); set('--cl', `${Math.max(0, p.left)}px`); set('--cr', `${Math.max(0, innerWidth - p.right)}px`); set('--cb', `${Math.max(0, innerHeight - p.bottom)}px`)
   }
-  const shut = () => dlg.current?.classList.add('is-out') // plays the way back, then closes (onAnimationEnd)
+  const show = (i: number, from: HTMLElement) => { tuck.current = from; pose.current = seen0(from); setSel(i); setOpen(true) }
+  useLayoutEffect(() => { // after the right pass is in the dialog, so its resting place is measured on the real thing
+    const d = dlg.current, from = tuck.current; if (!open || !d || !from || d.open) return
+    d.classList.remove('is-out'); d.showModal(); aim(d, from, pose.current ?? undefined)
+  }, [open, sel])
+  const shut = () => { const d = dlg.current; if (!d || d.classList.contains('is-out')) return; if (tuck.current) aim(d, tuck.current); d.classList.add('is-out') } // re-aimed: the page may have moved
   const tilt = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, c = e.currentTarget.style; c.setProperty('--ry', `${(x - 0.5) * 14}deg`); c.setProperty('--rx', `${(0.5 - y) * 10}deg`); c.setProperty('--sx', `${x * 100}%`) }
   const big = PLANS[sel]
   return (
