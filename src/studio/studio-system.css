@@ -138,3 +138,7 @@
   /* service cards: title and line each stay on one line; the card grows to fit instead of wrapping */
   .st-frame .sf-card { width: auto; min-width: 82%; } .st-frame .sf-txt :is(b, span) { white-space: nowrap; }
 }
+
+/* ---------- Services on phones: the same flowing connectors as desktop, redrawn for the stacked layout ---------- */
+.st-frame .sf-lines-m { display: none; }
+@media (max-width: 767px) { .st-frame .sf-lines-m { display: block; } .st-frame .sf-lines-m .sf-flow path { stroke: url(#sf-aur-m); } }

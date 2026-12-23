@@ -31,13 +31,23 @@ export function ServicesFlow() {
   const root = useRef<HTMLElement>(null), list = useRef<HTMLDivElement>(null), tabsEl = useRef<HTMLDivElement>(null), fit = useRef<HTMLDivElement>(null), board = useRef<HTMLDivElement>(null)
   const seen = useRef(false), auto = useRef(true), started = useRef(false)
   const s = SERVICES[sel]
+  const [mob, setMob] = useState<{ w: number; h: number; a: string; b: string; c: string } | null>(null) // phone connector paths, measured from the stacked layout
   const look = (el: Element | null | undefined) => { const r = el?.getBoundingClientRect(); if (r) dispatchEvent(new CustomEvent('glint-key', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })) }
 
   // Drawn at its design size and shrunk as one piece on narrower desktops; phones get their own stacked layout.
   useEffect(() => {
     const f = fit.current!, b = board.current!
-    const size = () => { b.style.zoom = innerWidth < 768 ? '' : String(Math.min(1, f.clientWidth / 1154)) }
-    const ro = new ResizeObserver(size); ro.observe(f); size()
+    const size = () => {
+      b.style.zoom = innerWidth < 768 ? '' : String(Math.min(1, f.clientWidth / 1154))
+      if (innerWidth >= 768) return setMob(null)
+      // Phone: card down to Glint, Glint across to me, me round the status pill and down into the chat window.
+      const R = b.getBoundingClientRect(), bx = [...b.querySelectorAll('.sf-box')].map(e => e.getBoundingClientRect()), cr = b.querySelector('.sf-card')?.getBoundingClientRect(), wr = b.querySelector('.sf-win')?.getBoundingClientRect()
+      if (bx.length < 2 || !cr || !wr) return
+      const r = Math.round, y = r(bx[0].top + bx[0].height / 2 - R.top)
+      const next = { w: r(R.width), h: r(R.height), a: `M${r(bx[0].left + bx[0].width / 2 - R.left)} ${r(cr.bottom - R.top)}V${r(bx[0].top - R.top)}`, b: `M${r(bx[0].right - R.left)} ${y}H${r(bx[1].left - R.left)}`, c: `M${r(bx[1].right - R.left)} ${y}h8q16 0 16 16V${r(wr.top - R.top)}` }
+      setMob(p => p && p.w === next.w && p.h === next.h && p.a === next.a && p.c === next.c ? p : next)
+    }
+    const ro = new ResizeObserver(size); ro.observe(f); ro.observe(b); size()
     return () => ro.disconnect()
   }, [])
   // The first run waits until the section is on screen.
@@ -97,6 +107,13 @@ export function ServicesFlow() {
             {outOn && <Flow key={`c${sel}-${again}`} d={OUT} short />}
             <circle className={`sf-node${inOn ? ' is-on' : ''}`} cx="384" cy={J} r="3.5" /><circle className={`sf-node${midOn ? ' is-on' : ''}`} cx="512" cy={J} r="3.5" /><circle className={`sf-node${outOn ? ' is-on' : ''}`} cx="626" cy={J} r="3.5" />
           </svg>
+          {mob && <svg className="sf-lines sf-lines-m" viewBox={`0 0 ${mob.w} ${mob.h}`} aria-hidden="true">
+            <defs><linearGradient id="sf-aur-m" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={mob.w} y2="0"><stop offset="0" stopColor="#7c5cff" /><stop offset=".55" stopColor="#4fc8e8" /><stop offset="1" stopColor="#ff8fcf" /></linearGradient></defs>
+            <path d={mob.a} className="is-on" /><path d={mob.b} className={ph >= 5 ? 'is-on' : ''} /><path d={mob.c} className={ph >= 6 ? 'is-on' : ''} />
+            {inOn && <Flow key={`a${sel}-${again}`} d={mob.a} short />}
+            {midOn && <Flow key={`b${sel}-${again}`} d={mob.b} short />}
+            {outOn && <Flow key={`c${sel}-${again}`} d={mob.c} />}
+          </svg>}
 
           <div className="sf-list" ref={list} onScroll={onSwipe}>
             {SERVICES.map((x, i) => (
