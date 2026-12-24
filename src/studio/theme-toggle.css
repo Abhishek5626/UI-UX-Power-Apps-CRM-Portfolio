@@ -22,3 +22,6 @@
 /* round knob (user, 24 Dec): a circle inside the pill track, with its glow ring */
 .tg-kn, .tg-kn::before, .tg-kn::after { border-radius: 50%; }
 .tg { border-radius: 999px; } /* full pill track to match the round knob (user, 24 Dec) */
+/* same height as the navigation button's 48px face, phone and desktop (user, 24 Dec) */
+.tg { --z: calc(48 / 116); }
+@media (max-width: 760px) { .tg { --z: calc(40 / 116); } } /* the button's face is 40px there (adopt.css) */
