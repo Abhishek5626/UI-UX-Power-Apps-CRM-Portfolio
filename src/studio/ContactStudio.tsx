@@ -1,5 +1,6 @@
+import { ChipIcon } from './ChipIcon.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Sparkle, Particles } from './HeroStudio.tsx'
+import { Particles } from './HeroStudio.tsx'
 import './contact-studio.css'
 
 // Layout after the user's reference (three picture cards under a centred heading), in this page's type and colours, then one Contact now button.
@@ -46,7 +47,7 @@ function Meet() { // the notes write themselves once when the card comes into vi
 export function ContactStudio() {
   return <section className="sv ct" id="contact" aria-label="Contact">
     <div className="sv-head">
-      <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Contact</span></p>
+      <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><ChipIcon k="contact" /></span></span><span className="hs-chip-text">Contact</span></p>
       <h2 className="sv-h2">Text, call or meet with me</h2>
       <p className="sv-body">Reach me the way you reach the rest of your team.</p>
     </div>

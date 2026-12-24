@@ -1,5 +1,5 @@
+import { ChipIcon } from './ChipIcon.tsx'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Sparkle } from './HeroStudio.tsx'
 import './about-studio.css'
 
 /* About me, played the way adamperlis.com plays its statement (measured there): a tiny Glint sits on the first word, then hops
@@ -38,7 +38,7 @@ export function AboutStudio({ glint, mini, photo }: { glint: ReactNode; mini: Re
   const done = s >= N
   let n = 0
   return <section className="sv ab" id="about" aria-label="About me" data-done={done} data-in={seen}>
-    <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">About me</span></p>
+    <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><ChipIcon k="about" /></span></span><span className="hs-chip-text">About me</span></p>
     <div className="ab-wrap" ref={wrap}>
       <span className={`ab-hop${s > 0 && s < N && FIRST.has(s) ? ' is-line' : ''}`} style={{ translate: `${pos.x}px ${pos.y}px` }} aria-hidden="true"><span className={s < 0 ? '' : s % 2 ? 'is-a' : 'is-b'}>{mini}</span></span>
       <p className="ab-say">{LINES.map((l, k) => { const first = n, cur = done ? -1 : Math.max(s, 0); return <span key={k} data-at={done || cur >= first + l.length ? 'past' : cur >= first ? 'now' : 'next'}>{l.map(w => <span className="ab-w" key={n} data-on={n++ <= s}>{w} </span>)}</span> })}</p>

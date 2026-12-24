@@ -1,3 +1,4 @@
+import { ChipIcon } from './ChipIcon.tsx'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { LINKEDIN } from '../components/mascot/mascotLines.ts'
 import { Sparkle } from './HeroStudio.tsx'
@@ -139,7 +140,7 @@ export function PricingStudio() {
       <CloudSky go={seen} />
       <div className="pr-stars" aria-hidden="true">{STARS.map((st, i) => <i key={i} className={st.dot ? 'is-dot' : undefined} style={st.style}><b /></i>)}</div>
       <div className="sv-head">
-        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Plans</span></p>
+        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><ChipIcon k="plans" /></span></span><span className="hs-chip-text">Plans</span></p>
         <h2 className="sv-h2" id="pr-h">Pricing</h2>
         <p className="sv-body">One project at a fixed price, <br />or design and code every month.</p>
       </div>

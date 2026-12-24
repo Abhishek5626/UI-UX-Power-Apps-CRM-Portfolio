@@ -1,0 +1,12 @@
+/* section badge icons (ChipIcon.tsx): draw in once on view, one small move on hover or press */
+.ci [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; fill: currentColor; fill-opacity: 0; transform-box: fill-box; transform-origin: center; transition: stroke-dashoffset .9s cubic-bezier(.6, 0, .2, 1) .15s, transform .55s cubic-bezier(.34, 1.56, .64, 1), fill-opacity .3s; }
+.ci.is-in [pathLength] { stroke-dashoffset: 0; }
+.ci g { transform-box: view-box; transform-origin: 36% 36%; transition: transform .55s cubic-bezier(.34, 1.56, .64, 1); }
+.hs-chip:is(:hover, :active) .ci-do .ci-a { transform: rotate(45deg) scale(.92); }
+.hs-chip:is(:hover, :active) .ci-steps .ci-f { fill-opacity: 1; } .ci-steps .ci-f:nth-of-type(2) { transition-delay: .15s, 0s, .12s; } .ci-steps .ci-f:nth-of-type(3) { transition-delay: .15s, 0s, .24s; }
+.hs-chip:is(:hover, :active) .ci-work .ci-a { transform: translateY(-1.3px); } .hs-chip:is(:hover, :active) .ci-work .ci-b { transform: translateY(1.3px); }
+.hs-chip:is(:hover, :active) .ci-plans g { transform: rotate(-16deg); }
+.hs-chip:is(:hover, :active) .ci-about .ci-a { transform: translate(.8px, -1px) rotate(12deg); }
+.hs-chip:is(:hover, :active) .ci-heart .ci-a { transform: scale(1.18); fill-opacity: .9; }
+.hs-chip:is(:hover, :active) .ci-contact .ci-a { transform: translate(1.6px, -1.6px); }
+@media (prefers-reduced-motion: reduce) { .ci [pathLength] { stroke-dashoffset: 0; transition: fill-opacity .3s; } .hs-chip .ci :is([pathLength], g) { transform: none !important; } }

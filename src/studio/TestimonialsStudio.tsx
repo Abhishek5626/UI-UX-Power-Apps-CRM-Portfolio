@@ -1,4 +1,4 @@
-import { Sparkle } from './HeroStudio.tsx'
+import { ChipIcon } from './ChipIcon.tsx'
 import './testimonials-studio.css'
 
 // Layout after reflect.app's "Wall of love": two faint arcs, badge, heading, then two rows of cards sliding in opposite directions.
@@ -18,7 +18,7 @@ function Row({ items, back }: { items: typeof QUOTES; back?: boolean }) {
 export function TestimonialsStudio() {
   return <section className="sv tm" id="testimonials" aria-label="What clients say">
     <div className="sv-head tm-head">
-      <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Kind words</span></p>
+      <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><ChipIcon k="heart" /></span></span><span className="hs-chip-text">Kind words</span></p>
       <h2 className="sv-h2">What clients say</h2>
       <p className="sv-body">Notes from people I&apos;ve worked with.</p>
     </div>

@@ -1,3 +1,4 @@
+import { ChipIcon } from './ChipIcon.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { Sparkle } from './HeroStudio.tsx'
 import { SERVICES, Ft } from './ServicesStudio.tsx'
@@ -86,7 +87,7 @@ export function ServicesFlow() {
   return (
     <section className="sv sf" ref={root} aria-labelledby="sf-h">
       <div className="sv-head">
-        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">What I do</span></p>
+        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><ChipIcon k="do" /></span></span><span className="hs-chip-text">What I do</span></p>
         <h2 className="sv-h2" id="sf-h">Services I Offer</h2>
         <p className="sv-body">Product design, websites and front-end code. <br />Pick a service to see how the work moves.</p>
       </div>

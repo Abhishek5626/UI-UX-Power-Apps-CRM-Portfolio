@@ -1,8 +1,9 @@
 /* "Services I Offer": layout from the Figma export (Service I Offer.json), then made richer on request.
    Five service tabs; under them a Mac terminal where Glint runs the selected service, and his own card (status, skills, output, tools) beside it.
    Glint himself is the hero's Glint: the grey box holds a [data-glint-stop] seat he flies to (HeroStudio.tsx). */
+import { ChipIcon } from './ChipIcon.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { FigmaMark, Sparkle } from './HeroStudio.tsx'
+import { FigmaMark } from './HeroStudio.tsx'
 import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
 import { serviceIcons, type Finish } from './icons3d.ts'
 import './services-studio.css'
@@ -136,7 +137,7 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
   return (
     <section className="sv" ref={root} aria-labelledby={`${uid}-h`} data-tabs={tabs} data-lay={lay} data-cart={cart}>
       <div className="sv-head">
-        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">The process</span></p>
+        <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><ChipIcon k="steps" /></span></span><span className="hs-chip-text">The process</span></p>
         <h2 className="sv-h2" id={`${uid}-h`}>{title}</h2>
         <p className="sv-body">The same steps on every project: AI does the heavy lifting, <br />I direct it and review every screen.</p>
       </div>
