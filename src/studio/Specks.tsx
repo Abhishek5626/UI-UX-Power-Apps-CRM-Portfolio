@@ -9,13 +9,17 @@ void main(){
   if (aK < .5) {                                                   // dust: a quiet field, a handful of bright points
     // each speck wanders in a small loop around its own spot (about 10 px), on top of a slow drift, so the field is visibly alive even mid-scroll;
     // while the page scrolls the nearer specks trail a little behind it (uV), like things floating in the page, not a sheet sliding past
+    // user, 24 Dec: the dust is a real 3D field. Each speck has a place in a box that turns slowly round the vertical axis and is seen in perspective,
+    // so near specks are larger, softer and move faster than far ones, and specks cross in front of each other. Small dust only, no discs.
     float w = .5 + depth;
-    x = fract(aP.x - uT * (.002 + aR * .003) + sin(uT * (.5 + aR * .6) + aR * 50.) * .006 * w);
-    y = fract(aP.y + uT * (.0025 + aR * .004) + cos(uT * (.4 + aR * .7) + aR * 31.) * .011 * w + uS - uV * depth * 2.);
-    size = (2. + pow(aR, 7.) * 3.) * (.6 + depth * .8);
-    vA = (.28 + pow(aR, 3.) * .72) * (.4 + depth * .6) * .7;
-    vB = 0.;                                // depth of field: the nearest specks go out of focus into big soft discs
-    // user, 24 Dec: small dust only, no out-of-focus discs (they read as bubbles)
+    float fx = fract(aP.x - uT * (.002 + aR * .003) + sin(uT * (.5 + aR * .6) + aR * 50.) * .006 * w);
+    float fy = fract(aP.y + uT * (.0025 + aR * .004) + cos(uT * (.4 + aR * .7) + aR * 31.) * .011 * w + uS / 1.7 - uV * depth);
+    float px3 = (fx * 2. - 1.) * 1.5, pz3 = (depth * 2. - 1.) * 1.5, ang = uT * .03, ca = cos(ang), sa = sin(ang);
+    float xr = px3 * ca - pz3 * sa, zr = px3 * sa + pz3 * ca, persp = 3. / (3. - zr);
+    x = xr * persp * .5 + .5; y = (fy * 2. - 1.) * 1.7 * persp * .5 + .5;
+    size = min((1.5 + pow(aR, 7.) * 2.2) * persp, 7.);
+    vB = smoothstep(1.3, 2.6, persp);
+    vA = (.3 + pow(aR, 3.) * .7) * smoothstep(.5, 1.1, persp) * (1. - vB * .45) * (1. - smoothstep(1.7, 2.1, zr)) * .8;
     vC = mix(vec3(.26, .2, .58), vec3(.84, .86, 1.), uD);
   } else {                                                         // motes: rise, glow, fade, shifting colour as they go
     float life = fract(aP.y + uT * (.022 + aR * .03));
@@ -32,9 +36,9 @@ void main(){
 const FRAG = `precision mediump float; varying float vA, vK, vB; varying vec3 vC;
 void main(){
   float d = length(gl_PointCoord - .5);
-  float sharp = vK < .5 ? exp(-d * d * 60.) + exp(-d * d * 14.) * .22 : exp(-d * d * 16.) * (1. - smoothstep(.4, .5, d));
+  float sharp = vK < .5 ? exp(-d * d * mix(60., 20., vB)) + exp(-d * d * 14.) * .22 : exp(-d * d * 16.) * (1. - smoothstep(.4, .5, d));
   float bokeh = (1. - smoothstep(.2, .5, d)) * (.8 + .2 * smoothstep(.2, .45, d));   // an out-of-focus disc, a touch brighter at its rim, like a lens
-  float a = min(mix(sharp, bokeh, vB) * vA, 1.);
+  float a = min(mix(sharp, bokeh, vB * vK) * vA, 1.);
   vec3 c = mix(vC, vec3(1.), vK * (1. - vB) * exp(-d * d * 190.) * .85);               // in-focus motes carry a small hot core
   gl_FragColor = vec4(c * a, a);
 }`
@@ -49,7 +53,7 @@ export function Specks() {
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr)
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return
     gl.useProgram(pr)
-    const phone = innerWidth < 768, dust = phone ? 190 : 420, motes = 0 /* glowing motes removed with the bubbles */, n = dust + motes
+    const phone = innerWidth < 768, dust = phone ? 420 : 950, motes = 0 /* glowing motes removed with the bubbles */, n = dust + motes
     const data = new Float32Array(n * 5)
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 // fixed seed: the same field on every load
     for (let i = 0; i < n; i++) data.set([rnd(), rnd(), rnd(), rnd(), i < dust ? 0 : 1], i * 5)
