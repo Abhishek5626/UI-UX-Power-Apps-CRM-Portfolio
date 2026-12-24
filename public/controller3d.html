@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claude Controller 3D</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<style>
+html,body{margin:0;background:#050505;color:#e9e9ee;font:14px/1.45 Inter,system-ui,sans-serif}
+header{padding:16px 20px 10px;max-width:720px;margin:0 auto}h1{margin:0 0 4px;font-size:20px;font-weight:600}p{margin:0;opacity:.7}
+#c{display:block;width:100%;height:min(86vh,800px);touch-action:pan-y;cursor:grab}
+</style></head><body>
+<header><h1>Claude Controller</h1><p>Real 3D model, built against your pin. Drag to turn it. Tap a cartridge or the Run, Pause, Stop keys.</p></header>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,60);
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.userData={c,x};return t};
+S.background=tex(8,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#030303');g.addColorStop(.45,'#04110b');g.addColorStop(1,'#0c8a55');x.fillStyle=g;x.fillRect(0,0,w,h)});
+S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.42;
+const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(-2.5,4,7);S.add(key);
+const rim=new THREE.DirectionalLight(0x35ffb0,1.2);rim.position.set(3,-4,-3);S.add(rim);
+const G=new THREE.Group();S.add(G);
+const grain=tex(256,256,(x,w,h)=>{const d=x.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=112+Math.random()*30;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)});
+grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(6,8);grain.colorSpace=THREE.NoColorSpace;
+const mat=(c,r=.55,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
+const pl=(c,r=.5)=>mat(c,r,0,{bumpMap:grain,bumpScale:1});
+const box=(w,h,d,r,m,x,y,z,p=G)=>{const o=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,r),m);o.position.set(x,y,z);p.add(o);return o};
+const decal=(w,h,t,x,y,z,p=G,rz=0)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.6}));o.position.set(x,y,z);o.rotation.z=rz;p.add(o);return o};
+const label=(w,h,s,px,col='#4a4b50',wt=500,al='left')=>decalTex(w,h,(x,W,H)=>{x.fillStyle=col;x.font=`${wt} ${px}px Inter,Arial,sans-serif`;x.textBaseline='middle';x.textAlign=al;x.fillText(s,al==='left'?2:W-2,H/2)});
+function decalTex(w,h,d){return tex(Math.round(w*240),Math.round(h*240),d)}
+const cyl=(r,h,m,x,y,z,p=G,seg=56,r2=r)=>{const g=new THREE.CylinderGeometry(r2,r,h,seg);g.rotateX(Math.PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+// body: shell, raised lip, left strip
+const shell=pl(0xc6c8c3,.5),dark=mat(0x15161a,.5);
+box(3,3.9,.46,.07,shell,0,0,0);
+[[0,1.9,2.94,.1],[0,-1.9,2.94,.1],[-1.45,0,.1,3.8],[1.45,0,.1,3.8]].forEach(([x,y,w,h])=>box(w,h,.06,.025,pl(0xd2d4cf,.48),x,y,.23));
+box(.13,1.9,.05,.02,pl(0xbdbfba,.5),-1.33,.75,.235);[1.5,1.1,.15].forEach(y=>cyl(.025,.02,dark,-1.33,y,.262,G,16));
+box(2.2,.05,.2,.02,dark,.1,1.935,0);
+// display: wide window, one line of big dot-matrix text
+box(2.28,.74,.07,.03,mat(0x0c0c0e,.3),.24,1.32,.24);
+const scr=tex(512,112,()=>{}),screen=new THREE.Mesh(new THREE.PlaneGeometry(2.14,.47),new THREE.MeshBasicMaterial({map:scr}));screen.position.set(.24,1.32,.277);screen.userData.act='page';G.add(screen);
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.22,.68),new THREE.MeshPhysicalMaterial({color:0x000000,roughness:.05,transparent:true,opacity:.18,clearcoat:1}));glass.position.set(.24,1.32,.28);G.add(glass);
+const led=[1.52,1.36,1.2].map(y=>box(.15,.085,.05,.02,mat(0x4a100c,.4,0,{emissive:0xff2414,emissiveIntensity:.1}),-1.07,y,.25));
+[1.52,1.36,1.2].forEach((y,i)=>decal(.09,.06,label(.09,.06,'0'+(i+1),11,'#4a4b50',600),-1.22,y,.262));
+const glow=new THREE.PointLight(0xff2414,.9,2.2);glow.position.set(-1.07,1.52,.55);G.add(glow);
+decal(.4,.1,decalTex(.4,.1,(x,w,h)=>{x.fillStyle='#c53fd6';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='600 15px Inter,Arial';x.textBaseline='middle';x.fillText('skills.md',6,h/2+1)}),-.98,1.76,.262);
+decal(1.05,.08,label(1.05,.08,'Claude Controller 1000',13,'#4a4b50',500,'right'),.83,1.79,.262);
+decal(.5,.07,label(.5,.07,'Skill slots A · B',11),-.62,.9,.232);decal(.3,.07,label(.3,.07,'Scroll',11,'#4a4b50',500,'right'),1.2,.9,.232);
+const wheel=cyl(.19,.26,mat(0x4d4e55,.6,0,{flatShading:true}),1.47,1.32,0,G,22);
+// keys: three tall keys in a dark well, lighter left cap with the icon
+box(1.42,1.6,.05,.04,dark,-.68,.02,.215);
+const icon=d=>tex(64,64,x=>{x.fillStyle='#1b1c20';x.fill(new Path2D(d))});
+const keys=[['run','M22 16 46 32 22 48Z',.52],['pause','M21 17H29V47H21ZM35 17H43V47H35Z',.02],['stop','M20 20H44V44H20Z',-.48]].map(([k,d,y])=>{const g=new THREE.Group();g.position.set(-.68,y,.32);g.userData={act:k,p:0};G.add(g);
+ box(1.32,.46,.24,.035,mat(0x3f4148,.55),0,0,0,g);box(.6,.46,.26,.035,mat(0x7d8088,.5),-.36,0,0,g);decal(.2,.2,icon(d),-.36,0,.135,g);
+ decal(.34,.08,label(.34,.08,k[0].toUpperCase()+k.slice(1),13),.33,y-.2,.232);return g});
+cyl(.03,.02,dark,.2,.62,.232,G,16);
+// dial in a recessed well
+cyl(.7,.03,pl(0xb4b6b1,.6),.78,.06,.222);
+const rimT=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,12,64),pl(0xd6d8d3,.45));rimT.position.set(.78,.06,.235);G.add(rimT);
+const dial=new THREE.Group();dial.position.set(.78,.06,0);G.add(dial);const red=mat(0xc8402b,.5),red2=mat(0xa93220,.55);
+cyl(.54,.14,red2,0,0,.3,dial);cyl(.5,.16,red,0,0,.43,dial,56,.47);
+const a=Math.asin(.1/.47),sh=new THREE.Shape();sh.absarc(0,0,.47,a,Math.PI-a,false);sh.closePath();
+[0,Math.PI].forEach(r=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.11,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:3,curveSegments:40}),red);m.position.z=.5;m.rotation.z=r;dial.add(m)});
+box(.26,.12,.05,.02,mat(0xe9e9e4,.5),1.16,.84,.235);box(.1,.1,.07,.02,mat(0xd8402b,.45),1.11,.84,.25);
+decal(.3,.07,label(.3,.07,'Power',11,'#4a4b50',500,'right'),1.24,.72,.232);
+const circ=decal(.2,.2,tex(64,64,x=>{x.strokeStyle='#8a8c88';x.lineWidth=2;x.beginPath();x.arc(32,32,26,0,7);x.stroke()}),1.2,-.72,.232);
+// lower plate: grille, name, stickers, port
+box(2.05,1.36,.07,.05,pl(0xd4d6d1,.47),-.36,-1.14,.23);
+box(.86,.66,.02,.03,pl(0xc0c2bd,.55),-.86,-.98,.262);
+for(let i=0;i<7;i++)box(.7,.036,.02,.01,dark,-.86,-.74-i*.08,.272);
+decal(1.3,.34,decalTex(1.3,.34,(x,w,h)=>{x.fillStyle='#17181c';x.textBaseline='top';x.font='800 30px Inter,Arial';x.fillText('Claude Controller',3,8);x.font='500 15px Inter,Arial';x.fillStyle='#4a4b50';x.fillText('by Abhishek Kashid',3,50)}),-.63,-1.58,.268);
+const cnt=tex(170,210,()=>{});decal(.68,.84,cnt,.27,-1.1,.27,G,.1);
+decal(.66,.62,tex(150,140,(x,w,h)=>{x.fillStyle=x.strokeStyle='#2233d8';x.lineJoin='round';x.lineWidth=22;x.beginPath();x.moveTo(w/2,20);x.lineTo(w-18,h-18);x.lineTo(18,h-18);x.closePath();x.fill();x.stroke();x.fillStyle='#fff';x.font='700 30px Inter,Arial';x.textAlign='center';x.fillText('.md',w/2,h-28)}),1.0,-1.2,.262,G,-.08);
+box(.13,.3,.04,.02,pl(0x8d8f8b,.5),1.2,-1.58,.235);
+// key ring with tag, cable loops
+const metal=mat(0xb9bcc4,.22,1);[[-1.62,-1.3,.5],[-1.66,-1.42,-.4]].forEach(([x,y,r])=>{const o=new THREE.Mesh(new THREE.TorusGeometry(.19,.014,10,44),metal);o.position.set(x,y,.05);o.rotation.y=r;G.add(o)});
+box(.13,.34,.03,.012,mat(0xc8402b,.5),-1.58,-1.18,.1).rotation.z=.25;
+[[.34,.35,0],[.27,-.3,.2]].forEach(([r,ry,rz])=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.013,8,48),mat(0x101114,.45));o.position.set(-1.33,1.86,-.05);o.rotation.set(.2,ry,rz);G.add(o)});
+// cartridges in the top edge
+const on={a:true,b:true},carts=[['a','research','#5b3fd6',-.46],['b','interviews','#1f8f6a',.66]].map(([k,n,c,x])=>{const g=new THREE.Group();g.position.set(x,2.02,0);g.userData={act:k,x};G.add(g);
+ box(.96,.76,.16,.03,pl(0xd2d2d8,.5),0,0,0,g);
+ decal(.9,.7,tex(198,154,(q,w,h)=>{q.fillStyle='rgba(0,0,0,.3)';for(let i=14;i<w-14;i+=7)q.fillRect(i,10,3,9);q.fillStyle=c;q.beginPath();q.roundRect(12,28,w-24,50,8);q.fill();q.fillStyle='#fff';q.font='600 24px Inter,Arial';q.textBaseline='middle';q.fillText(n,24,54);q.fillStyle='#55565c';q.font='500 18px Inter,Arial';q.textAlign='right';q.fillText('.md',w-16,104)}),0,0,.083,g);return g});
+// display text: one scrolling line of dots, like the pin
+const F='bold 11px Inter,Arial,sans-serif',small=document.createElement('canvas'),sx=small.getContext('2d',{willReadFrequently:true});let bits,BW=1,off=0,ok=true;
+const SEG={0:'abcdef',1:'bc',2:'abged'};
+function draw(){const n=on.a+on.b;ok=n===2;const out=[!on.a&&'RESEARCH.MD',!on.b&&'INTERVIEWS.MD'].filter(Boolean).join('  ');
+ const t=ok?"WORKING    ABHISHEK'S AI ASSISTANT    SKILLS  RESEARCH.MD  INTERVIEWS.MD    OUTPUT  FINDINGS.MD  LOST-TIME-MAP.FIG  CHECKS.MD    CONNECTED  CLAUDE  FIGMA    ":"PAUSED    SKILL REMOVED  "+out+"    LOAD IT TO RESUME    ";
+ sx.font=F;BW=Math.ceil(sx.measureText(t).width*1.12)+4;small.width=BW;small.height=14;sx.font=F;try{sx.letterSpacing='1px'}catch{}sx.fillStyle='#fff';sx.textBaseline='middle';sx.fillText(t,0,7.5);
+ const d=sx.getImageData(0,0,BW,14).data;bits=new Uint8Array(BW*14);for(let i=0;i<bits.length;i++)bits[i]=d[i*4+3]>110;off=-10;paint();
+ const c=cnt.userData.x;c.clearRect(0,0,170,210);c.fillStyle='#c4ea3c';c.beginPath();c.roundRect(4,4,162,202,16);c.fill();c.save();c.translate(52,34);c.transform(1,0,-.12,1,14,0);c.lineWidth=3;c.strokeStyle=c.fillStyle='#161c04';
+ const P={a:[8,0,58,14],b:[58,10,14,58],c:[58,76,14,58],d:[8,130,58,14],e:[0,76,14,58],f:[0,10,14,58],g:[8,65,58,14]};for(const k in P){c.beginPath();c.roundRect(...P[k],4);SEG[n].includes(k)?c.fill():(c.globalAlpha=.25,c.stroke(),c.globalAlpha=1)}c.restore();
+ c.fillStyle='#161c04';c.font='700 13px Inter,Arial';c.textAlign='center';c.fillText('SKILLS LOADED',85,196);cnt.needsUpdate=true}
+function paint(){const x=scr.userData.x;x.fillStyle='#090603';x.fillRect(0,0,512,112);for(let j=0;j<14;j++)for(let i=0;i<64;i++){const c=((i+off)%BW+BW)%BW;x.fillStyle=bits[j*BW+c]?(ok?'#ffc04a':'#ff5a3d'):'#1c1309';x.fillRect(i*8+1,j*8+1,6,6)}scr.needsUpdate=true}
+draw();
+function act(k){if(k==='page'){off+=56;paint();return}if(k==='a'||k==='b')on[k]=!on[k];else{keys.find(x=>x.userData.act===k).userData.p=1;on.a=k==='run';on.b=k!=='stop'}draw()}
+window.ctl={act,on,pose:(y,x=.1)=>{ry=vy=y;rx=x;G.rotation.x=x}};
+// turn + tap
+let rx=.1,ry=-.3,vy=-2.8,d=null,moved=false;const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
+cv.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY,rx,ry];moved=false});
+addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d[0],dy=e.clientY-d[1];if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(!moved)return;ry=d[3]+dx*.008;if(e.pointerType==='mouse')rx=Math.max(-.6,Math.min(.6,d[2]+dy*.006))});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>d=null));
+cv.addEventListener('click',e=>{if(moved)return;const b=cv.getBoundingClientRect();pt.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pt,cam);let o=ray.intersectObjects(G.children,true)[0]?.object;while(o&&!o.userData.act)o=o.parent;if(o)act(o.userData.act)});
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.28,.5,.92);comp.addPass(bloom);comp.addPass(new OutputPass());
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);comp.setPixelRatio(R.getPixelRatio());comp.setSize(w,h);cam.aspect=w/h;cam.position.set(0,.2,13.5*Math.max(1,.8/cam.aspect));cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();G.rotation.z=.03;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0;
+R.setAnimationLoop(now=>{vy+=(ry-vy)*.06;G.rotation.y=vy;G.rotation.x+=(rx-G.rotation.x)*.1;
+ if(!still&&now-last>28){last=now;off++;paint();wheel.rotation.z-=.02}
+ carts.forEach(g=>{const o=on[g.userData.act];g.position.y+=((o?2.02:2.46)-g.position.y)*.14;g.rotation.z+=((o?0:(g.userData.x<.1?.09:-.09))-g.rotation.z)*.14});
+ keys.forEach(g=>{g.userData.p*=.86;g.position.z=.32-.09*g.userData.p});
+ dial.rotation.z+=((ok?.62:-.5)-dial.rotation.z)*.08;
+ led.forEach((l,i)=>l.material.emissiveIntensity=(i===(ok?0:1))?2.2:.1);glow.position.y=ok?1.52:1.36;
+ comp.render()});
+</script></body></html>
