@@ -48,7 +48,7 @@ def line(idx, toward):
 def slab(idx, s, at, w=3 * mm):
     k = idx[np.abs(s[idx] - at) < w]
     return P[k].mean(0) if len(k) else None
-J = {}
+J = {}; IDX = {}
 for name, t in zip(('index', 'middle', 'ring', 'pinky'), tips):
     T = z[t] - 10 * mm
     while T > z.min():   # go down until this finger joins another one: that is its web
@@ -61,7 +61,7 @@ for name, t in zip(('index', 'middle', 'ring', 'pinky'), tips):
     top = slab(idx, s, smax - 4 * mm, 4 * mm); tip = top + ax * (smax - (top - c) @ ax)
     dip = slab(idx, s, smax - .25 * L); pip = slab(idx, s, smax - .545 * L)
     mcp = pip - ax * (.455 * L) + np.array([0, .003, 0])
-    J[name] = [mcp, pip, dip, tip]
+    J[name] = [mcp, pip, dip, tip]; IDX[name] = idx
     print('FINGER', name, 'len', round(L, 4), 'verts', len(idx))
 L0 = np.linalg.norm(J['middle'][3] - J['middle'][0])
 zw = J['middle'][0][2] - L0
@@ -76,6 +76,7 @@ idx = comp_of(s > s[tt] - .040, tt)
 c, ax, s = line(idx, d); smax = s[idx].max()
 top = slab(idx, s, smax - 4 * mm, 4 * mm); ttip = top + ax * (smax - (top - c) @ ax)
 tip_ = slab(idx, s, smax - .030, 4 * mm); tmcp = tip_ - ax * .036
+IDX['thumb'] = idx
 J['thumb'] = [Vector((.022, -.006, .022)), Vector(tmcp), Vector(tip_), Vector(ttip)]
 print('THUMB verts', len(idx), 'tip', [round(v, 3) for v in ttip])
 for f in J: print('J', f, [[round(v, 3) for v in p] for p in J[f]])
@@ -158,12 +159,25 @@ wr = bone('wrist', Vector((0, 0, -.012)), Vector((0, 0, .025)), root)
 N = ('phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal')
 for f in ('index', 'middle', 'ring', 'pinky'):
     p = J[f]; par = bone(f + '-finger-metacarpal', Vector((p[0].x * .5, p[0].y, .02)), p[0], wr)
-    for i in range(3): par = bone(f + '-finger-' + N[i], p[i], p[i + 1], par)
+    a = (p[1] - p[0]).normalized(); fl = (p[3] - p[1]) - a * ((p[3] - p[1]) @ a)   # each finger folds in the plane it already curls in
+    if fl.length < .003 or fl.y > 0: fl = Vector((0, -1, 0))
+    for i in range(3): par = bone(f + '-finger-' + N[i], p[i], p[i + 1], par, fl.normalized())
 p = J['thumb']; par = wr; troll = Vector((-.75, -.65, 0))   # the thumb folds across the palm, not straight forward
 for i, nm in enumerate(('thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal')): par = bone(nm, p[i], p[i + 1], par, troll)
 bpy.ops.object.mode_set(mode='OBJECT')
 bpy.ops.object.select_all(action='DESELECT'); hand.select_set(True); ao.select_set(True); bpy.context.view_layer.objects.active = ao
 bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+# a finger's bones may only move that finger: no pulling on its neighbours
+own = {int(v): f for f, c in IDX.items() for v in c}
+for f in IDX:
+    names = ['thumb-phalanx-proximal', 'thumb-phalanx-distal'] if f == 'thumb' else [f + '-finger-' + x for x in N]
+    for nm in names: hand.vertex_groups[nm].remove([v for v, g in own.items() if g != f])
+    last = hand.vertex_groups[names[-1]]
+    for v, g in own.items():
+        if g == f and not me.vertices[v].groups: last.add([v], 1.0, 'REPLACE')
+bpy.ops.object.select_all(action='DESELECT'); hand.select_set(True); bpy.context.view_layer.objects.active = hand
+bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+bpy.ops.object.select_all(action='DESELECT'); hand.select_set(True); ao.select_set(True); bpy.context.view_layer.objects.active = ao
 print('WEIGHTED', sum(1 for v in me.vertices if v.groups), 'of', len(me.vertices))
 ss = hand.modifiers.new('ss', 'SUBSURF'); ss.levels = 2; ss.render_levels = 2
 bpy.ops.object.select_all(action='DESELECT'); hand.select_set(True); bpy.context.view_layer.objects.active = hand

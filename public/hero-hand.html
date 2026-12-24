@@ -63,7 +63,7 @@ const pose=f=>{for(const k in CURL)['phalanx-proximal','phalanx-intermediate','p
 const nailM=new THREE.MeshPhysicalMaterial({color:0xffe3da,roughness:.18,clearcoat:1,clearcoatRoughness:.1});
 new GLTFLoader().load('/studio/hand/hand3.glb',g=>{hand=g.scene;hand.traverse(o=>{if(o.isMesh){if(/nail/i.test(o.name+o.material.name))o.visible=false;else{o.material=skin;paint(o.geometry)}o.frustumCulled=false;o.castShadow=o.receiveShadow=true}B[o.name]=o});
  hand.scale.setScalar(13);hand.position.y=-.055*13;rig.add(hand); // palm at the rig's origin
- for(const n in B)B[n].userData.q=B[n].quaternion.clone();window.hh.ready=true;play()});
+ for(const n in B)B[n].userData.q=B[n].quaternion.clone();window.hh.CURL=CURL;window.hh.THUMB=THUMB;window.hh.ready=true;play()});
 function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,0,13*Math.max(1,.8/cam.aspect));cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 // a DOM element's centre as a point in the scene (on the z = 0 plane)
