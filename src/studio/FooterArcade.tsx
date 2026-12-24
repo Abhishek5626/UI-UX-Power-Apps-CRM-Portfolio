@@ -1,3 +1,4 @@
+import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -68,11 +69,19 @@ export function FooterArcade() {
   // A: press the open message's button if it has one, else talk / feed / read the nearest thing. B: put the message away, else whistle for the dog.
   const pressA = () => { const b = say && sayEl.current?.querySelector<HTMLElement>('a, button'); if (b) b.click(); else game.current?.act() }
   const pressB = () => { if (say) setSay(null); else game.current?.whistle() }
-  // 3D: the console leans toward the mouse, and toward the D-pad direction being pressed
-  const tilt = (x: number, y: number) => { const st = layer.current?.style; if (st) { st.setProperty('--ry', `${(x * 11).toFixed(2)}deg`); st.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`) } }
+  // 3D: drag the shell (not the screen or a button) to turn the console; it stays where you leave it. Double-click the shell to face it forward again.
+  const rot = useRef({ x: 0, y: 0, px: 0, py: 0, on: false })
+  const turn = (x: number, y: number) => { const r = rot.current, st = layer.current?.style; r.x = Math.max(-24, Math.min(24, x)); r.y = Math.max(-38, Math.min(38, y)); st?.setProperty('--rx', `${r.x.toFixed(1)}deg`); st?.setProperty('--ry', `${r.y.toFixed(1)}deg`) }
+  const drag = {
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => { if ((e.target as HTMLElement).closest('.fa-screen, button')) return; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.drag = 'true'; Object.assign(rot.current, { px: e.clientX, py: e.clientY, on: true }) },
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => { const r = rot.current; if (!r.on) return; turn(r.x - (e.clientY - r.py) * .35, r.y + (e.clientX - r.px) * .35); r.px = e.clientX; r.py = e.clientY },
+    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => { rot.current.on = false; delete e.currentTarget.dataset.drag },
+    onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => { rot.current.on = false; delete e.currentTarget.dataset.drag },
+    onDoubleClick: (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest('.fa-screen, button')) turn(0, 0) },
+  }
   const dpad = (dx: number, dy: number, name: string, label: string) => (
     <button type="button" className={`fa-d fa-d-${name}`} aria-label={label} tabIndex={-1} onContextMenu={e => e.preventDefault()}
-      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); game.current?.hold(dx, dy); if (e.pointerType !== 'mouse') tilt(dx * .8, dy * .8) }} onPointerUp={e => { game.current?.hold(0, 0); if (e.pointerType !== 'mouse') tilt(0, 0) }} onPointerCancel={() => { game.current?.hold(0, 0); tilt(0, 0) }} />
+      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); game.current?.hold(dx, dy) }} onPointerUp={() => game.current?.hold(0, 0)} onPointerCancel={() => game.current?.hold(0, 0)} />
   )
   useEffect(() => () => { clearTimeout(timer.current); document.documentElement.style.overflow = ''; const p = page(); if (p) { p.style.transform = ''; p.style.transition = '' } }, [])
 
@@ -87,10 +96,10 @@ export function FooterArcade() {
       <div className="fa-slot" ref={slot} aria-hidden="true" />
       <button type="button" className="fa-open" onClick={open}>Play the footer game</button>
       {createPortal(
-        <div className="fa-layer" ref={layer} onPointerMove={e => { if (e.pointerType === 'mouse' && phase === 'active') tilt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) }} data-phase={phase} data-from={from} role="dialog" aria-label="Footer game: walk around a small town" aria-hidden={phase === 'idle'}>
+        <div className="fa-layer" ref={layer} data-phase={phase} data-from={from} role="dialog" aria-label="Footer game: walk around a small town" aria-hidden={phase === 'idle'}>
           <span className="fa-logo fa-logo-top">{Mark}</span>
           <button type="button" className="fa-close" onClick={close} tabIndex={phase === 'active' ? 0 : -1}>Close</button>
-          <div className="fa-cab">
+          <div className="fa-cab" {...drag}>
             <div className="fa-screen">
               <canvas ref={cv} tabIndex={-1} aria-label="A pixel town. Tap a place or a person to walk there. Arrow keys walk, Z talks, X whistles."
                 onClick={e => phase === 'active' && game.current?.tap(e.clientX, e.clientY)} />

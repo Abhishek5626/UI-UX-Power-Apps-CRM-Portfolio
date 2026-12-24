@@ -179,3 +179,8 @@
   background: linear-gradient(to right, rgba(20, 16, 40, .22) 0 .6px, #0000 .6px) 0 0 / var(--px) var(--px), linear-gradient(rgba(20, 16, 40, .22) 0 .6px, #0000 .6px) 0 calc((100cqh - var(--px) * 176) / 2) / var(--px) var(--px); }
 .fa-layer[data-phase='active'] .fa-lcd { opacity: 1; }
 @media (max-width: 720px) { .fa-lcd { display: none; } }
+
+/* Drag the shell to turn the console (FooterArcade.tsx sets --rx / --ry). It sits low: its bottom edge runs off the window whenever the controls still fit above it. */
+.fa-cab { top: clamp(76px, calc(100dvh - var(--cw) * 1.5 + 30px), calc(100dvh - var(--cw) * 1.15 - 50px)); cursor: grab; touch-action: none; }
+.fa-cab[data-drag] { cursor: grabbing; transition: none; }
+.fa-screen canvas { cursor: pointer; }
