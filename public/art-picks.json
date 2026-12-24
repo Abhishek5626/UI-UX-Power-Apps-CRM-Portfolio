@@ -64,7 +64,7 @@
    "ar": 1.624
   }
  ],
- "note": "rounds 1 and 2 picked by the user 24 Dec, view: clear; taste = American Luminism (still, hazy pastel light, low horizon, one small subject); round 3 at art-vote-3.html",
+ "note": "rounds 1-4 picked by the user 24 Dec, view: clear; taste = American Luminism, strongest for Gifford glowing mountain lakes and Heade dusk marshes; no busy harbours; round 5 at art-vote-5.html; blur vote comes next",
  "round2_picked": [
   {
    "n": 1,
@@ -211,5 +211,77 @@
   "ab": "f/f1/Autumnal_River_Landscape_by_John_Frederick_Kensett.jpg",
   "tm": "b/b5/Fitz_Hugh_Lane_-_Boston_Harbor%2C_Sunset.jpg",
   "ct": "0/08/Martin_Johnson_Heade_-_Marsh_Sunset%2C_Newburyport%2C_Massachusetts_-_Google_Art_Project.jpg"
- }
+ },
+ "round4_picked": [
+  {
+   "n": 2,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Gifford_Sanford_Robinson_In_the_Wilderness_Twilight.jpg/1280px-Gifford_Sanford_Robinson_In_the_Wilderness_Twilight.jpg",
+   "a": "Sanford Gifford",
+   "t": "Gifford Sanford Robinson In the Wilderness Twilight",
+   "ar": 1.867
+  },
+  {
+   "n": 5,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Sanford_robinson_gifford_lake_sunapee_new_hampshire092659%29.jpg/1280px-Sanford_robinson_gifford_lake_sunapee_new_hampshire092659%29.jpg",
+   "a": "Sanford Gifford",
+   "t": "Sanford robinson gifford lake sunapee new hampshire092659)",
+   "ar": 1.943
+  },
+  {
+   "n": 6,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Martin_Johnson_Heade_-_Singing_Beach%2C_Manchester%2C_Massachusetts.jpg/1280px-Martin_Johnson_Heade_-_Singing_Beach%2C_Manchester%2C_Massachusetts.jpg",
+   "a": "Martin Johnson Heade",
+   "t": "Martin Johnson Heade - Singing Beach, Manchester, Massachusetts",
+   "ar": 1.795
+  },
+  {
+   "n": 7,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Sanford_Robinson_Gifford_-_Wilderness_-_Google_Art_Project.jpg/1280px-Sanford_Robinson_Gifford_-_Wilderness_-_Google_Art_Project.jpg",
+   "a": "Sanford Gifford",
+   "t": "Sanford Robinson Gifford - Wilderness - Google Art Project",
+   "ar": 1.829
+  },
+  {
+   "n": 11,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/An_October_Afternoon_on_the_Juniata_by_Sanford_Robinson_Gifford.jpg/1280px-An_October_Afternoon_on_the_Juniata_by_Sanford_Robinson_Gifford.jpg",
+   "a": "Sanford Gifford",
+   "t": "An October Afternoon on the Juniata by Sanford Robinson Gifford",
+   "ar": 1.925
+  },
+  {
+   "n": 12,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/William_Trost_Richards%2C_Nantucket_Shore.jpg/1280px-William_Trost_Richards%2C_Nantucket_Shore.jpg",
+   "a": "William Trost Richards",
+   "t": "William Trost Richards, Nantucket Shore",
+   "ar": 1.901
+  },
+  {
+   "n": 13,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Martin_Johnson_Heade_-_The_Marshes_at_Rhode_Island.jpg/1280px-Martin_Johnson_Heade_-_The_Marshes_at_Rhode_Island.jpg",
+   "a": "Martin Johnson Heade",
+   "t": "Martin Johnson Heade - The Marshes at Rhode Island",
+   "ar": 1.665
+  },
+  {
+   "n": 14,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Kensett_John_F_Lake_George.jpg/1280px-Kensett_John_F_Lake_George.jpg",
+   "a": "John Frederick Kensett",
+   "t": "Kensett John F Lake George",
+   "ar": 1.508
+  },
+  {
+   "n": 16,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/MJ_Heade_Rhode_Island_Landscape%2C_1859.jpg/1280px-MJ_Heade_Rhode_Island_Landscape%2C_1859.jpg",
+   "a": "Martin Johnson Heade",
+   "t": "MJ Heade Rhode Island Landscape, 1859",
+   "ar": 1.708
+  },
+  {
+   "n": 20,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/View_of_Marshfield_by_Martin_Johnson_Heade.jpg/1280px-View_of_Marshfield_by_Martin_Johnson_Heade.jpg",
+   "a": "Martin Johnson Heade",
+   "t": "View of Marshfield by Martin Johnson Heade",
+   "ar": 1.997
+  }
+ ]
 }
