@@ -6,19 +6,21 @@ dst = sys.argv[sys.argv.index('--')+1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def rotz(v, deg): return Matrix.Rotation(math.radians(deg), 3, 'Y') @ v   # splay in the palm plane
 F = {  # knuckle position, splay degrees, segment lengths, radius scale
- 'index':  (Vector(( .0270, 0, .094)),  5, (.041, .025, .021), 1.00),
- 'middle': (Vector(( .0075, 0, .100)),  1, (.046, .029, .022), 1.03),
- 'ring':   (Vector((-.0115, 0, .095)), -4, (.042, .027, .021), .97),
- 'pinky':  (Vector((-.0285, 0, .083)), -10, (.032, .019, .018), .84),
+ 'index':  (Vector(( .0275, .000, .096)),  6, (.0410, .0266, .0225), 1.00),
+ 'middle': (Vector(( .0075, .001, .100)),  1, (.0455, .0295, .0250), 1.03),
+ 'ring':   (Vector((-.0120, .000, .094)), -4, (.0418, .0272, .0230), .97),
+ 'pinky':  (Vector((-.0295, -.003, .084)), -10, (.0340, .0221, .0188), .84),
 }
-R = (.0098, .0088, .0078, .0064)  # knuckle, middle joint, last joint, tip
+R = (.0096, .0086, .0078, .0070)  # knuckle, middle joint, last joint, tip (tip about 73% of the base)
 chains = {}
 for k, (kn, sp, L, s) in F.items():
     d = rotz(Vector((0, 0, 1)), sp); p = [kn]
     for l in L: p.append(p[-1] + d * l)
     chains[k] = (p, [r * s for r in R])
-thumb = [Vector((.020, -.006, .018)), Vector((.041, -.013, .043)), Vector((.054, -.018, .068)), Vector((.060, -.021, .089))]
-TR = (.0125, .0104, .0089, .0071)
+# thumb: starts inside the palm, splayed 40 degrees and dropped 18 degrees out of the palm plane, widest at its tip pad
+td = Vector((.545, -.309, .780)); thumb = [Vector((.022, -.008, .026))]
+for l in (.032, .029, .024): thumb.append(thumb[-1] + td * l)
+TR = (.0128, .0106, .0098, .0086)
 # 1 tubes
 verts, edges, radii = [], [], []
 def tube(pts, rs):
@@ -43,10 +45,17 @@ ob = solids[0]; ob.name = 'hand'
 # 2 palm, pads, wrist and forearm as soft solids
 def blob(loc, scale, rot=(0, 0, 0)):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=loc, rotation=rot); o = bpy.context.object; o.scale = scale; return o
-parts = [blob((-.001, .0005, .056), (.0400, .0125, .0500)),            # palm slab
-         blob((.0215, -.0075, .042), (.0185, .0125, .0300), (0, math.radians(-24), 0)),   # thumb pad
-         blob((-.0235, -.0040, .040), (.0130, .0110, .0300)),          # outer pad
-         blob((0, .0005, .004), (.0290, .0150, .0220))]                # wrist
+parts = [blob((-.001, .0015, .056), (.0410, .0125, .0500)),            # palm slab, slightly convex back
+         blob((.0200, -.0095, .041), (.0200, .0140, .0320), (0, math.radians(-24), 0)),   # thumb pad: a big egg, half the palm
+         blob((-.0245, -.0050, .040), (.0120, .0105, .0330)),          # outer pad: longer and thinner
+         blob((-.001, -.0050, .086), (.0330, .0075, .0100)),           # pad under the finger roots
+         blob((-.0220, .0100, .004), (.0070, .0055, .0080)),           # wrist bone on the pinky side
+         blob((0, .0005, .004), (.0300, .0155, .0220))]                # wrist
+for k, (p, rs) in chains.items():   # a soft pad under each finger segment and a low knuckle on the back
+    for i in range(3):
+        r = (rs[i] + rs[i + 1]) / 2
+        parts.append(blob((p[i] + p[i + 1]) / 2 + Vector((0, -r * .24, 0)), (r * .93, r * .9, (p[i + 1] - p[i]).length * .42), (0, math.radians(F[k][1]), 0)))
+    parts.append(blob(p[0] + Vector((0, rs[0] * .38, -.002)), (rs[0] * .8, rs[0] * .7, rs[0] * .95)))
 bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=.0390, radius2=.0275, depth=.36, location=(0, .001, -.18)); arm = bpy.context.object; arm.scale = (1, .70, 1); parts.append(arm)
 bpy.ops.object.select_all(action='DESELECT')
 for o in parts + solids: o.select_set(True)
@@ -57,7 +66,7 @@ import bmesh
 bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(ob.data); bm.free()
 rm = ob.modifiers.new('rm', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = .0011; rm.use_smooth_shade = True; bpy.ops.object.modifier_apply(modifier='rm')
 print('REMESH VERTS', len(ob.data.vertices), 'ZMAX', round(max(v.co.z for v in ob.data.vertices),3))
-sm = ob.modifiers.new('sm', 'SMOOTH'); sm.factor = .6; sm.iterations = 14; bpy.ops.object.modifier_apply(modifier='sm')
+sm = ob.modifiers.new('sm', 'SMOOTH'); sm.factor = .6; sm.iterations = 9; bpy.ops.object.modifier_apply(modifier='sm')
 dc = ob.modifiers.new('dc', 'DECIMATE'); dc.ratio = min(1, 42000 / max(1, len(ob.data.vertices))); bpy.ops.object.modifier_apply(modifier='dc')
 for p in ob.data.polygons: p.use_smooth = True
 skin = bpy.data.materials.new('skin'); ob.data.materials.append(skin)
