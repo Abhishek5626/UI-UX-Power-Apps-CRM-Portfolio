@@ -161,7 +161,7 @@ export function PricingStudio() {
               </button>
             </div>
             <ul className="pp-pts">
-              {p.top.map(f => <li key={f}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" /><path d="M6 10.4l2.7 2.7L14.2 7.4" /></svg>{f}</li>)}
+              {p.top.map(f => <li key={f}><svg viewBox="3 3 14 14" aria-hidden="true"><path d="M6 10.4l2.7 2.7L14.2 7.4" /></svg>{f}</li>)}
             </ul>
             <a className={`pp-cta${i ? ' is-primary' : ''}`} href={LINKEDIN} target="_blank" rel="noreferrer">{p.cta}</a>
           </article>
