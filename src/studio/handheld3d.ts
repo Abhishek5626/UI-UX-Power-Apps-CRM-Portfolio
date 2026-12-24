@@ -132,7 +132,7 @@ const lensArt = () => paint(78, 60, c => {
   c.font = '700 1.45px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '0px'; c.font = '700 .82px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('BATTERY', 2.5, 26.3) // the margin left of the screen frame is 5 mm wide: the word is about 3.6 mm
   const g = c.createLinearGradient(0, 0, 78, 60); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,20,60,.1)'); c.fillStyle = g; c.fillRect(0, 0, 78, 60)
   c.lineWidth = .06; let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
-  for (let i = 0; i < 14; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 3 + r() * 10; c.strokeStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
+  for (let i = 0; i < 14; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 3 + r() * 10; c.strokeStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
 }, 14)
 /* The moulded panel on the back, under the cartridge: 64 x 44.5 mm. */
 const labelArt = () => paint(64, 44.5, c => {
@@ -235,6 +235,13 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const lens = new THREE.ExtrudeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), { depth: .3, bevelEnabled: true, bevelSize: .4, bevelThickness: .3, bevelSegments: 3, curveSegments: 20 })
   add(lens, new THREE.MeshStandardMaterial({ color: '#747aa6', roughness: .28, metalness: .05 }), 0, 33, F)
   decal(lensArt(), 78, 60, 0, 33, F + .95, 0, false)
+  { // the clear plate over the print: black and additive, so it adds only reflections, and a low ior keeps them faint front-on and strong at a glancing angle; fine scratches in its gloss break them up
+    const gloss = paint(78, 60, c => { c.fillStyle = '#2a2a2a'; c.fillRect(0, 0, 78, 60); c.lineWidth = .08; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
+      for (let i = 0; i < 110; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 1 + r() * r() * 12, bend = (r() - .5) * l * .25; c.strokeStyle = `rgba(210,210,210,${.25 + r() * .6})`; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l / 2 - Math.sin(a) * bend, y + Math.sin(a) * l / 2 + Math.cos(a) * bend, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
+      speckle(c, 8) })
+    gloss.colorSpace = THREE.NoColorSpace; gloss.repeat.set(1 / 78, 1 / 60); gloss.offset.set(.5, .5)
+    add(new THREE.ShapeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), 16), new THREE.MeshPhysicalMaterial({ color: '#000', ior: 1.05, envMapIntensity: 4, roughness: 1, roughnessMap: gloss, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 33, F + .99).renderOrder = 3
+  }
   add(new THREE.ShapeGeometry(outline(LCD.w + 4, LCD.h + 4, 1, 1, 8, 1), 16), new THREE.MeshStandardMaterial({ color: '#30323f', roughness: .5 }), 0, LCD.top - LCD.h / 2, F + .93) // big bottom-right corner, concentric with the lens's
   add(new THREE.ShapeGeometry(outline(LCD.w, LCD.h, .5, .5, 6, .5), 16), new THREE.MeshBasicMaterial({ color: '#1b1918' }), 0, LCD.top - LCD.h / 2, F + .96)
   { // power light: a lit dome in a dark bezel, with a soft glow on the lens around it; centred in the 5 mm margin left of the screen
