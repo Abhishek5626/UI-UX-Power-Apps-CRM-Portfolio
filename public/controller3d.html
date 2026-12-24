@@ -16,13 +16,15 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.74;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,60);
 const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.userData={c,x};return t};
 S.background=tex(8,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#030303');g.addColorStop(.45,'#04110b');g.addColorStop(1,'#0c8a55');x.fillStyle=g;x.fillRect(0,0,w,h)});
-S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.42;
-const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(-2.5,4,7);S.add(key);
-const rim=new THREE.DirectionalLight(0x35ffb0,1.2);rim.position.set(3,-4,-3);S.add(rim);
+S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.14;
+const key=new THREE.SpotLight(0xf6f7f4,2.3,0,.37,1,0);key.position.set(-3.5,4.5,7);key.target.position.set(-.2,.9,0);S.add(key,key.target);const fill=new THREE.DirectionalLight(0x2dffa6,.22);fill.position.set(.5,-4,5);S.add(fill);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{near:3,far:16});key.shadow.bias=-.0004;key.shadow.normalBias=.012;key.shadow.radius=5;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const back=new THREE.DirectionalLight(0xdfe8e2,1.1);back.position.set(3,3.5,-6);S.add(back);
+const rim=new THREE.DirectionalLight(0x2dffa6,1.9);rim.position.set(1.2,-5,-2.2);S.add(rim);
 const G=new THREE.Group();S.add(G);
 const grain=tex(256,256,(x,w,h)=>{const d=x.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=112+Math.random()*30;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)});
 grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(6,8);grain.colorSpace=THREE.NoColorSpace;
@@ -33,56 +35,75 @@ const decal=(w,h,t,x,y,z,p=G,rz=0)=>{const o=new THREE.Mesh(new THREE.PlaneGeome
 const label=(w,h,s,px,col='#4a4b50',wt=500,al='left')=>decalTex(w,h,(x,W,H)=>{x.fillStyle=col;x.font=`${wt} ${px}px Inter,Arial,sans-serif`;x.textBaseline='middle';x.textAlign=al;x.fillText(s,al==='left'?2:W-2,H/2)});
 function decalTex(w,h,d){return tex(Math.round(w*240),Math.round(h*240),d)}
 const cyl=(r,h,m,x,y,z,p=G,seg=56,r2=r)=>{const g=new THREE.CylinderGeometry(r2,r,h,seg);g.rotateX(Math.PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
-// body: shell, raised lip, left strip
-const shell=pl(0xc6c8c3,.5),dark=mat(0x15161a,.5);
-box(3,3.9,.46,.07,shell,0,0,0);
-[[0,1.9,2.94,.1],[0,-1.9,2.94,.1],[-1.45,0,.1,3.8],[1.45,0,.1,3.8]].forEach(([x,y,w,h])=>box(w,h,.06,.025,pl(0xd2d4cf,.48),x,y,.23));
-box(.13,1.9,.05,.02,pl(0xbdbfba,.5),-1.33,.75,.235);[1.5,1.1,.15].forEach(y=>cyl(.025,.02,dark,-1.33,y,.262,G,16));
-box(2.2,.05,.2,.02,dark,.1,1.935,0);
-// display: wide window, one line of big dot-matrix text
-box(2.28,.74,.07,.03,mat(0x0c0c0e,.3),.24,1.32,.24);
-const scr=tex(512,112,()=>{}),screen=new THREE.Mesh(new THREE.PlaneGeometry(2.14,.47),new THREE.MeshBasicMaterial({map:scr}));screen.position.set(.24,1.32,.277);screen.userData.act='page';G.add(screen);
-const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.22,.68),new THREE.MeshPhysicalMaterial({color:0x000000,roughness:.05,transparent:true,opacity:.18,clearcoat:1}));glass.position.set(.24,1.32,.28);G.add(glass);
-const led=[1.52,1.36,1.2].map(y=>box(.15,.085,.05,.02,mat(0x4a100c,.4,0,{emissive:0xff2414,emissiveIntensity:.1}),-1.07,y,.25));
-[1.52,1.36,1.2].forEach((y,i)=>decal(.09,.06,label(.09,.06,'0'+(i+1),11,'#4a4b50',600),-1.22,y,.262));
-const glow=new THREE.PointLight(0xff2414,.9,2.2);glow.position.set(-1.07,1.52,.55);G.add(glow);
-decal(.4,.1,decalTex(.4,.1,(x,w,h)=>{x.fillStyle='#c53fd6';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='600 15px Inter,Arial';x.textBaseline='middle';x.fillText('skills.md',6,h/2+1)}),-.98,1.76,.262);
+// body: front shell, back shell, seam between them, foot block
+const shell=pl(0xb9bbb6,.62),shell2=pl(0xb6b8b3,.66),dark=mat(0x15161a,.5),slot=mat(0x0b0c0e,.75),bk=o=>(o.rotation.y=Math.PI,o);
+box(3,3.9,.46,.07,shell,0,0,0);box(3,3.9,.3,.07,shell2,0,0,-.37);box(2.982,3.882,.03,.01,mat(0x5b5d5a,.8),0,0,-.225);
+[[0,1.9,2.94,.1],[0,-1.9,2.94,.1],[-1.45,0,.1,3.8],[1.45,0,.1,3.8]].forEach(([x,y,w,h])=>box(w,h,.06,.025,pl(0xc0c2bd,.6),x,y,.23));
+box(2.0,.26,.68,.04,shell2,-.3,-1.97,-.16);
+box(2.2,.05,.29,.02,dark,.1,1.935,-.37);
+// display band: wide window, one line of big dot-matrix text
+box(2.8,1.0,.05,.03,pl(0xbdbfba,.6),0,1.37,.225);
+box(2.2,.64,.07,.03,mat(0x0c0c0e,.3),.25,1.38,.24);
+const scr=tex(512,112,()=>{}),screen=new THREE.Mesh(new THREE.PlaneGeometry(2.06,.45),new THREE.MeshBasicMaterial({map:scr}));screen.position.set(.25,1.38,.277);screen.userData.act='page';G.add(screen);
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.14,.58),new THREE.MeshPhysicalMaterial({color:0x000000,roughness:.05,transparent:true,opacity:.18,clearcoat:1}));glass.position.set(.25,1.38,.28);G.add(glass);
+const LY=[1.55,1.41,1.27],led=LY.map(y=>box(.16,.08,.05,.02,mat(0x4a100c,.4,0,{emissive:0xff1a0a,emissiveIntensity:.1}),-1.0,y,.25));
+LY.forEach((y,i)=>decal(.09,.06,label(.09,.06,'0'+(i+1),11,'#4a4b50',600),-1.17,y,.262));
+const glow=new THREE.PointLight(0xff1a0a,2,2.6);glow.position.set(-1.0,LY[0],.5);G.add(glow);
+const halo=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial({map:tex(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,60,30,.75)');g.addColorStop(.25,'rgba(255,30,15,.3)');g.addColorStop(1,'rgba(255,20,10,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));halo.position.set(0,0,-.2);glow.add(halo);
+decal(.4,.09,decalTex(.4,.09,(x,w,h)=>{x.fillStyle='#c53fd6';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='600 14px Inter,Arial';x.textBaseline='middle';x.fillText('skills.md',6,h/2+1)}),-1.05,1.79,.262);
 decal(1.05,.08,label(1.05,.08,'Claude Controller 1000',13,'#4a4b50',500,'right'),.83,1.79,.262);
-decal(.5,.07,label(.5,.07,'Skill slots A · B',11),-.62,.9,.232);decal(.3,.07,label(.3,.07,'Scroll',11,'#4a4b50',500,'right'),1.2,.9,.232);
-const wheel=cyl(.19,.26,mat(0x4d4e55,.6,0,{flatShading:true}),1.47,1.32,0,G,22);
-// keys: three tall keys in a dark well, lighter left cap with the icon
-box(1.42,1.6,.05,.04,dark,-.68,.02,.215);
+decal(.5,.07,label(.5,.07,'Skill slots A · B',11),-.6,.97,.262);decal(.3,.07,label(.3,.07,'Scroll',11,'#4a4b50',500,'right'),1.2,.97,.262);
+box(.2,.06,.05,.02,dark,-1.12,.79,.225);
+// knob on the right edge, axis sideways
+const knurl=tex(128,4,x=>{x.fillStyle='#000';x.fillRect(0,0,128,4);x.fillStyle='#fff';for(let i=0;i<128;i+=4)x.fillRect(i,0,2,4)});knurl.colorSpace=THREE.NoColorSpace;knurl.wrapS=THREE.RepeatWrapping;knurl.repeat.set(1.5,1);
+const kcap=mat(0x2e2f34,.7),wheel=cyl(.31,.24,[mat(0x55565c,.6,0,{bumpMap:knurl,bumpScale:4}),kcap,kcap],1.6,1.27,-.12,G,48);wheel.rotation.y=Math.PI/2;
+box(.03,.62,.1,.01,slot,1.5,.42,.02);box(.05,.2,.07,.01,mat(0x2a2b30,.6),1.51,.5,.02);cyl(.045,.03,slot,1.5,-1.15,-.1,G,20).rotation.y=Math.PI/2;
+box(.03,.8,.1,.01,slot,-1.5,1.25,-.02);box(.03,.45,.1,.01,slot,-1.5,.15,-.02);
+for(let i=0;i<12;i++)box(3.02,.022,.26,.008,shell2,0,-.3-i*.07,-.37);
+// keys: three tall keys in a dark well at the left edge, lighter left cap with the icon
+box(1.2,1.46,.05,.04,dark,-.9,-.03,.215);
 const icon=d=>tex(64,64,x=>{x.fillStyle='#1b1c20';x.fill(new Path2D(d))});
-const keys=[['run','M22 16 46 32 22 48Z',.52],['pause','M21 17H29V47H21ZM35 17H43V47H35Z',.02],['stop','M20 20H44V44H20Z',-.48]].map(([k,d,y])=>{const g=new THREE.Group();g.position.set(-.68,y,.32);g.userData={act:k,p:0};G.add(g);
- box(1.32,.46,.24,.035,mat(0x3f4148,.55),0,0,0,g);box(.6,.46,.26,.035,mat(0x7d8088,.5),-.36,0,0,g);decal(.2,.2,icon(d),-.36,0,.135,g);
- decal(.34,.08,label(.34,.08,k[0].toUpperCase()+k.slice(1),13),.33,y-.2,.232);return g});
-cyl(.03,.02,dark,.2,.62,.232,G,16);
+const keys=[['run','M22 16 46 32 22 48Z',.44],['pause','M21 17H29V47H21ZM35 17H43V47H35Z',-.03],['stop','M20 20H44V44H20Z',-.5]].map(([k,d,y])=>{const g=new THREE.Group();g.position.set(-.9,y,.32);g.userData={act:k,p:0};G.add(g);
+ box(1.12,.44,.24,.035,mat(0x555860,.42),0,0,0,g);box(.66,.44,.26,.035,mat(0x9a9da5,.4),-.23,0,0,g);decal(.2,.2,icon(d),-.23,0,.135,g);
+ decal(.34,.08,label(.34,.08,k[0].toUpperCase()+k.slice(1),13),-.08,y+.14,.232);return g});
+cyl(.03,.02,dark,.14,.74,.232,G,16);
 // dial in a recessed well
-cyl(.7,.03,pl(0xb4b6b1,.6),.78,.06,.222);
-const rimT=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,12,64),pl(0xd6d8d3,.45));rimT.position.set(.78,.06,.235);G.add(rimT);
-const dial=new THREE.Group();dial.position.set(.78,.06,0);G.add(dial);const red=mat(0xc8402b,.5),red2=mat(0xa93220,.55);
-cyl(.54,.14,red2,0,0,.3,dial);cyl(.5,.16,red,0,0,.43,dial,56,.47);
-const a=Math.asin(.1/.47),sh=new THREE.Shape();sh.absarc(0,0,.47,a,Math.PI-a,false);sh.closePath();
-[0,Math.PI].forEach(r=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.11,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:3,curveSegments:40}),red);m.position.z=.5;m.rotation.z=r;dial.add(m)});
-box(.26,.12,.05,.02,mat(0xe9e9e4,.5),1.16,.84,.235);box(.1,.1,.07,.02,mat(0xd8402b,.45),1.11,.84,.25);
-decal(.3,.07,label(.3,.07,'Power',11,'#4a4b50',500,'right'),1.24,.72,.232);
-const circ=decal(.2,.2,tex(64,64,x=>{x.strokeStyle='#8a8c88';x.lineWidth=2;x.beginPath();x.arc(32,32,26,0,7);x.stroke()}),1.2,-.72,.232);
-// lower plate: grille, name, stickers, port
-box(2.05,1.36,.07,.05,pl(0xd4d6d1,.47),-.36,-1.14,.23);
-box(.86,.66,.02,.03,pl(0xc0c2bd,.55),-.86,-.98,.262);
-for(let i=0;i<7;i++)box(.7,.036,.02,.01,dark,-.86,-.74-i*.08,.272);
-decal(1.3,.34,decalTex(1.3,.34,(x,w,h)=>{x.fillStyle='#17181c';x.textBaseline='top';x.font='800 30px Inter,Arial';x.fillText('Claude Controller',3,8);x.font='500 15px Inter,Arial';x.fillStyle='#4a4b50';x.fillText('by Abhishek Kashid',3,50)}),-.63,-1.58,.268);
-const cnt=tex(170,210,()=>{});decal(.68,.84,cnt,.27,-1.1,.27,G,.1);
-decal(.66,.62,tex(150,140,(x,w,h)=>{x.fillStyle=x.strokeStyle='#2233d8';x.lineJoin='round';x.lineWidth=22;x.beginPath();x.moveTo(w/2,20);x.lineTo(w-18,h-18);x.lineTo(18,h-18);x.closePath();x.fill();x.stroke();x.fillStyle='#fff';x.font='700 30px Inter,Arial';x.textAlign='center';x.fillText('.md',w/2,h-28)}),1.0,-1.2,.262,G,-.08);
-box(.13,.3,.04,.02,pl(0x8d8f8b,.5),1.2,-1.58,.235);
+cyl(.56,.03,pl(0xa4a6a1,.72),.66,.08,.222);
+const rimT=new THREE.Mesh(new THREE.TorusGeometry(.56,.035,12,64),pl(0xc2c4bf,.55));rimT.position.set(.66,.08,.235);G.add(rimT);
+const dial=new THREE.Group();dial.position.set(.66,.08,0);G.add(dial);const red=mat(0xd4543e,.78),red2=mat(0xb8432f,.8);
+cyl(.47,.1,red2,0,0,.28,dial);cyl(.45,.12,red,0,0,.38,dial,56,.43);
+const a=Math.asin(.07/.43),sh=new THREE.Shape();sh.absarc(0,0,.43,a,Math.PI-a,false);sh.closePath();
+[0,Math.PI].forEach(r=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelSize:.016,bevelThickness:.016,bevelSegments:3,curveSegments:40}),red);m.position.z=.44;m.rotation.z=r;dial.add(m)});
+box(.26,.12,.05,.02,mat(0xe2e2dd,.5),1.18,.66,.235);box(.1,.1,.07,.02,mat(0xd8402b,.45),1.13,.66,.25);
+decal(.3,.07,label(.3,.07,'Power',11,'#4a4b50',500,'right'),1.24,.54,.232);
+const circ=decal(.22,.22,tex(64,64,x=>{x.strokeStyle='#8a8c88';x.lineWidth=2;x.beginPath();x.arc(32,32,26,0,7);x.stroke()}),1.22,-.56,.232);
+// lower plate: grille, name, stickers, vents, port
+box(2.0,1.3,.09,.05,pl(0xc4c6c1,.58),-.3,-1.43,.23);
+box(.8,.56,.02,.03,pl(0xb2b4af,.65),-.86,-1.2,.28);
+for(let i=0;i<7;i++)box(.66,.032,.02,.01,dark,-.86,-.99-i*.07,.29);
+decal(1.3,.34,decalTex(1.3,.34,(x,w,h)=>{x.fillStyle='#17181c';x.textBaseline='top';x.font='800 30px Inter,Arial';x.fillText('Claude Controller',3,8);x.font='500 15px Inter,Arial';x.fillStyle='#4a4b50';x.fillText('by Abhishek Kashid',3,50)}),-.6,-1.76,.279);
+const cnt=tex(170,210,()=>{});decal(.68,.84,cnt,.2,-1.08,.283,G,.1);
+decal(.66,.62,tex(150,140,(x,w,h)=>{x.fillStyle=x.strokeStyle='#2233d8';x.lineJoin='round';x.lineWidth=22;x.beginPath();x.moveTo(w/2,20);x.lineTo(w-18,h-18);x.lineTo(18,h-18);x.closePath();x.fill();x.stroke();x.fillStyle='#fff';x.font='700 30px Inter,Arial';x.textAlign='center';x.fillText('.md',w/2,h-28)}),1.05,-.97,.236,G,-.08);
+box(.17,.28,.04,.02,pl(0x8d8f8b,.5),1.24,-1.47,.235);for(let i=0;i<3;i++)box(.028,.3,.02,.01,dark,.84+i*.07,-1.5,.228);
+// back: cartridge bay, ribs, battery window, band, stickers
+box(2.34,1.08,.02,.02,pl(0x8b8d89,.75),.1,1.4,-.514);
+for(let i=0;i<10;i++)box(2.86,.02,.014,.006,shell2,0,.8-i*.062,-.52);
+for(let i=0;i<19;i++)[-1.06,1.06].forEach(x=>box(.74,.02,.014,.006,shell2,x,.18-i*.062,-.52));
+box(1.2,1.0,.02,.02,slot,0,-.42,-.513);box(.3,.07,.03,.02,shell,0,.15,-.52);
+const cell=mat(0x9a9da3,.42,.9);for(let i=0;i<4;i++){const o=new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,.86,28),cell);o.position.set(-.405+i*.27,-.42,-.47);G.add(o)}
+box(2.9,.78,.03,.03,pl(0xc0c2bd,.6),0,-1.5,-.52);
+bk(decal(.5,.5,tex(140,140,x=>{x.strokeStyle=x.fillStyle='#c2402c';x.lineWidth=4;x.beginPath();x.arc(70,70,62,0,7);x.stroke();x.lineWidth=1.5;x.beginPath();x.arc(70,70,52,0,7);x.stroke();x.font='700 19px Inter,Arial';x.textAlign='center';x.fillText('SKILLS',70,66);x.font='600 15px Inter,Arial';x.fillText('loaded here',70,88)}),-1.0,.5,-.532,G,.2));
+bk(decal(.5,.22,tex(140,62,(x,w,h)=>{x.fillStyle='#111216';x.beginPath();x.roundRect(0,0,w,h,10);x.fill();x.fillStyle='#fff';x.font='700 24px Inter,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('No. 001',w/2,h/2+1)}),.98,.42,-.532,G,-.12));
+bk(decal(.26,.26,tex(80,80,x=>{x.fillStyle='#c4ea3c';for(let i=0;i<14;i++){x.beginPath();x.arc(40+30*Math.cos(i*.449),40+30*Math.sin(i*.449),4.5,0,7);x.fill()}}),1.2,-.92,-.532));
 // key ring with tag, cable loops
-const metal=mat(0xb9bcc4,.22,1);[[-1.62,-1.3,.5],[-1.66,-1.42,-.4]].forEach(([x,y,r])=>{const o=new THREE.Mesh(new THREE.TorusGeometry(.19,.014,10,44),metal);o.position.set(x,y,.05);o.rotation.y=r;G.add(o)});
-box(.13,.34,.03,.012,mat(0xc8402b,.5),-1.58,-1.18,.1).rotation.z=.25;
-[[.34,.35,0],[.27,-.3,.2]].forEach(([r,ry,rz])=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.013,8,48),mat(0x101114,.45));o.position.set(-1.33,1.86,-.05);o.rotation.set(.2,ry,rz);G.add(o)});
-// cartridges in the top edge
-const on={a:true,b:true},carts=[['a','research','#5b3fd6',-.46],['b','interviews','#1f8f6a',.66]].map(([k,n,c,x])=>{const g=new THREE.Group();g.position.set(x,2.02,0);g.userData={act:k,x};G.add(g);
- box(.96,.76,.16,.03,pl(0xd2d2d8,.5),0,0,0,g);
- decal(.9,.7,tex(198,154,(q,w,h)=>{q.fillStyle='rgba(0,0,0,.3)';for(let i=14;i<w-14;i+=7)q.fillRect(i,10,3,9);q.fillStyle=c;q.beginPath();q.roundRect(12,28,w-24,50,8);q.fill();q.fillStyle='#fff';q.font='600 24px Inter,Arial';q.textBaseline='middle';q.fillText(n,24,54);q.fillStyle='#55565c';q.font='500 18px Inter,Arial';q.textAlign='right';q.fillText('.md',w-16,104)}),0,0,.083,g);return g});
+const metal=mat(0xb9bcc4,.22,1);[[-1.62,-1.3,.5],[-1.66,-1.42,-.4]].forEach(([x,y,r])=>{const o=new THREE.Mesh(new THREE.TorusGeometry(.19,.014,10,44),metal);o.position.set(x,y,-.1);o.rotation.y=r;G.add(o)});
+box(.13,.34,.03,.012,mat(0xc8402b,.5),-1.58,-1.18,-.05).rotation.z=.25;
+[[.34,.35,0],[.27,-.3,.2]].forEach(([r,ry,rz])=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.013,8,48),mat(0x101114,.45));o.position.set(-1.33,1.86,-.15);o.rotation.set(.2,ry,rz);G.add(o)});
+// cartridges: sit in the back half, slide out of the top edge
+const on={a:true,b:true},carts=[['a','research','#5b3fd6',-.46],['b','interviews','#1f8f6a',.66]].map(([k,n,c,x])=>{const g=new THREE.Group();g.position.set(x,2.02,-.37);g.userData={act:k,x};G.add(g);
+ box(.96,1.4,.36,.03,pl(0xcfcfd5,.55),0,-.32,0,g);
+ bk(decal(.9,1.3,tex(198,286,(q,w,h)=>{q.fillStyle='rgba(0,0,0,.28)';for(let i=14;i<w-14;i+=7)q.fillRect(i,10,3,12);q.fillStyle=c;q.beginPath();q.roundRect(12,40,w-24,170,10);q.fill();q.fillStyle='#fff';q.font='700 27px Inter,Arial';q.fillText(n,24,84);q.font='500 15px Inter,Arial';q.globalAlpha=.8;q.fillText('skill cartridge',24,190);q.globalAlpha=1;q.fillStyle='#55565c';q.font='500 18px Inter,Arial';q.textAlign='right';q.fillText('.md',w-16,246)}),0,-.32,-.184,g));
+ decal(.9,.7,tex(198,154,(q,w,h)=>{q.fillStyle='rgba(0,0,0,.3)';for(let i=14;i<w-14;i+=7)q.fillRect(i,10,3,9);q.fillStyle=c;q.beginPath();q.roundRect(12,28,w-24,50,8);q.fill();q.fillStyle='#fff';q.font='600 24px Inter,Arial';q.textBaseline='middle';q.fillText(n,24,54);q.fillStyle='#55565c';q.font='500 18px Inter,Arial';q.textAlign='right';q.fillText('.md',w-16,104)}),0,0,.184,g);return g});
 // display text: one scrolling line of dots, like the pin
 const F='bold 11px Inter,Arial,sans-serif',small=document.createElement('canvas'),sx=small.getContext('2d',{willReadFrequently:true});let bits,BW=1,off=0,ok=true;
 const SEG={0:'abcdef',1:'bc',2:'abged'};
@@ -105,13 +126,13 @@ addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d[0],dy=e.cli
 cv.addEventListener('click',e=>{if(moved)return;const b=cv.getBoundingClientRect();pt.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pt,cam);let o=ray.intersectObjects(G.children,true)[0]?.object;while(o&&!o.userData.act)o=o.parent;if(o)act(o.userData.act)});
 const comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.28,.5,.92);comp.addPass(bloom);comp.addPass(new OutputPass());
 function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);comp.setPixelRatio(R.getPixelRatio());comp.setSize(w,h);cam.aspect=w/h;cam.position.set(0,.2,13.5*Math.max(1,.8/cam.aspect));cam.updateProjectionMatrix()}
-addEventListener('resize',size);size();G.rotation.z=.03;
+addEventListener('resize',size);size();G.traverse(o=>{if(o.isMesh&&o!==halo){o.receiveShadow=true;o.castShadow=!o.material.transparent}});G.rotation.z=.03;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0;
 R.setAnimationLoop(now=>{vy+=(ry-vy)*.06;G.rotation.y=vy;G.rotation.x+=(rx-G.rotation.x)*.1;
  if(!still&&now-last>28){last=now;off++;paint();wheel.rotation.z-=.02}
  carts.forEach(g=>{const o=on[g.userData.act];g.position.y+=((o?2.02:2.46)-g.position.y)*.14;g.rotation.z+=((o?0:(g.userData.x<.1?.09:-.09))-g.rotation.z)*.14});
  keys.forEach(g=>{g.userData.p*=.86;g.position.z=.32-.09*g.userData.p});
  dial.rotation.z+=((ok?.62:-.5)-dial.rotation.z)*.08;
- led.forEach((l,i)=>l.material.emissiveIntensity=(i===(ok?0:1))?2.2:.1);glow.position.y=ok?1.52:1.36;
+ led.forEach((l,i)=>l.material.emissiveIntensity=(i===(ok?0:1))?3.2:.1);glow.position.y=LY[ok?0:1];
  comp.render()});
 </script></body></html>
