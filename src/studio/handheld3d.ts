@@ -43,14 +43,14 @@ const frontArt = () => paint(BODY.w, BODY.h, c => {
   groove(c, 0, 5, 90, 5); groove(c, 12, 0, 12, 5); groove(c, 78, 0, 78, 5); emboss(c, '◂ OFF · ON ▸', 24, 3.6, 1.9)
   c.textAlign = 'left'; c.fillStyle = INK; c.font = '700 3.5px Inter, system-ui, sans-serif'; c.fillText('Pocket', 6.5, 80.2)
   c.font = 'italic 300 5px Inter, system-ui, sans-serif'; c.fillText('TOWN', 19.6, 80.3)
-  const well = (x: number, y: number, r: number) => { const g = c.createRadialGradient(x, y - .6, r * .5, x, y, r); g.addColorStop(0, 'rgba(60,54,40,.13)'); g.addColorStop(.85, 'rgba(60,54,40,.07)'); g.addColorStop(1, 'rgba(60,54,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = .25; c.beginPath(); c.arc(x, y, r - .4, .5, 2.6); c.stroke() }
+  const well = (x: number, y: number, r: number) => { const g = c.createRadialGradient(x, y - .6, r * .5, x, y, r); g.addColorStop(0, 'rgba(60,54,40,.13)'); g.addColorStop(.85, 'rgba(60,54,40,.07)'); g.addColorStop(1, 'rgba(60,54,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill() }
   well(21, 104, 15.5)                                                       // D-pad dish
-  c.save(); c.translate(67.5, 101.5); c.rotate(-.44); rr(c, -17.5, -9.5, 35, 19, 9.5); c.fillStyle = 'rgba(60,54,40,.09)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = .25; c.stroke(); c.restore() // A/B well
+  c.save(); c.translate(67.5, 101.5); c.rotate(-.44); rr(c, -17.5, -9.5, 35, 19, 9.5); c.fillStyle = 'rgba(60,54,40,.07)'; c.fill(); c.restore() // A/B well
   const slant = (text: string, x: number, y: number, size: number, sp = 0) => { c.save(); c.translate(x, y); c.rotate(-.44); c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = INK; (c as unknown as { letterSpacing: string }).letterSpacing = `${sp}px`; c.fillText(text, 0, 0); c.restore() }
   slant('A', 81.5, 107.5, 3.6); slant('B', 66.5, 114.5, 3.6)
-  for (const [x, y, t] of [[36, 127, 'SOUND'], [51, 127, 'EXIT']] as const) { c.save(); c.translate(x, y); c.rotate(-.44); rr(c, -6.6, -2.9, 13.2, 5.8, 2.9); c.fillStyle = 'rgba(60,54,40,.14)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .25; c.stroke(); c.restore(); slant(t, x + 2.6, y + 7.4, 2.2, .25) }
+  for (const [x, y, t] of [[36, 127, 'SOUND'], [51, 127, 'EXIT']] as const) { c.save(); c.translate(x, y); c.rotate(-.44); rr(c, -6.6, -2.9, 13.2, 5.8, 2.9); c.fillStyle = 'rgba(60,54,40,.14)'; c.fill(); c.restore(); slant(t, x + 2.6, y + 7.4, 2.2, .25) }
   c.save(); c.translate(72, 133); c.rotate(.44)                             // speaker: six slots leaning right
-  for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 4.4, len = 21 - Math.abs(i - 2) * .6; rr(c, x - 1.05, -len / 2, 2.1, len, 1.05); c.fillStyle = '#4a4741'; c.fill(); rr(c, x - .55, -len / 2 + .5, 1.1, len - 1, .55); c.fillStyle = '#2a2824'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .22; c.beginPath(); c.moveTo(x + 1.25, -len / 2 + 1.2); c.lineTo(x + 1.25, len / 2 - 1.2); c.stroke() }
+  for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 4.4, len = 21 - Math.abs(i - 2) * .6; rr(c, x - 1.05, -len / 2, 2.1, len, 1.05); c.fillStyle = '#4a4741'; c.fill(); rr(c, x - .55, -len / 2 + .5, 1.1, len - 1, .55); c.fillStyle = '#2a2824'; c.fill() }
   c.restore()
   emboss(c, '◂ PHONES ▸', 45, 145.6, 1.8)
 })
@@ -82,6 +82,28 @@ const grain = () => { // fine plastic grain, used as a bump map
   for (let i = 0; i < im.data.length; i += 4) { const v = 118 + Math.random() * 20; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255 }
   c.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.12, .12); return t
 }
+/** Normal map of the front face (90 x 148 mm, same layout as frontArt): the dish, wells, slots and grooves are real slopes here, so they catch the light as the console turns. */
+const frontRelief = () => {
+  const R = 6, W = BODY.w * R, H = BODY.h * R, h = new Float32Array(W * H)
+  /** Sink a capsule (centre, angle, half length of its core, radius) by d mm. w = width of its wall; 0 makes a bowl. */
+  const sink = (cx: number, cy: number, a: number, hl: number, r: number, d: number, w = 0) => {
+    const c = Math.cos(a), s = Math.sin(a), e = hl + r
+    for (let y = Math.max(0, Math.floor((cy - e) * R)); y < Math.min(H, (cy + e) * R); y++) for (let x = Math.max(0, Math.floor((cx - e) * R)); x < Math.min(W, (cx + e) * R); x++) {
+      const dx = x / R - cx, dy = y / R - cy, u = Math.max(-hl, Math.min(hl, dx * c + dy * s)), t = Math.min(1, (r - Math.hypot(dx - u * c, dy - u * s)) / (w || r))
+      if (t > 0) h[y * W + x] -= d * (w ? t * t * (3 - 2 * t) : 1 - (1 - t) ** 2)
+    }
+  }
+  sink(21, 104, 0, 0, 15.5, 1.1); sink(67.5, 101.5, -.44, 8, 9.5, .6, 2.5); sink(36, 127, -.44, 3.7, 2.9, .7, 1.2); sink(51, 127, -.44, 3.7, 2.9, .7, 1.2) // D-pad dish, A/B well, pill wells
+  for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 4.4; sink(72 + x * Math.cos(.44), 133 + x * Math.sin(.44), .44 + Math.PI / 2, 9.45 - Math.abs(i - 2) * .3, 1.05, 1.2, .6) } // speaker slots
+  sink(45, 5, 0, 45, .3, .3, .3); sink(12, 2.5, Math.PI / 2, 2.5, .3, .3, .3); sink(78, 2.5, Math.PI / 2, 2.5, .3, .3, .3)                                         // grooves under the top edge
+  for (let i = 0; i < h.length; i++) h[i] += Math.random() * .008 // plastic grain
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d')!, im = c.createImageData(W, H)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, nx = (h[y * W + Math.max(0, x - 1)] - h[y * W + Math.min(W - 1, x + 1)]) * R / 2, ny = (h[Math.min(H - 1, y + 1) * W + x] - h[Math.max(0, y - 1) * W + x]) * R / 2, l = Math.hypot(nx, ny, 1)
+    im.data[i] = (nx / l + 1) * 127.5; im.data[i + 1] = (ny / l + 1) * 127.5; im.data[i + 2] = (1 / l + 1) * 127.5; im.data[i + 3] = 255
+  }
+  c.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.repeat.set(1 / BODY.w, 1 / BODY.h); t.offset.set(.5, .5); t.anisotropy = 8; return t // an extrusion's face UVs are its x and y in mm
+}
 /** A rounded rectangle outline with its own radius per corner (tl, tr, br, bl), centred on (0, 0). */
 const outline = (w: number, h: number, tl: number, tr: number, br: number, bl: number, nw = 0, nd = 0) => { // nw / nd: half width and depth of a notch cut into the top edge
   const s = new THREE.Shape(), x = w / 2, y = h / 2
@@ -106,8 +128,8 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
 
   // body: a front and a back shell half that meet in a seam round the sides. Outlines are inset by the bevel, so the solid is exactly 90 x 148 x 32.
   const BV = 1.6, F = BODY.d / 2, SEAM = 3 // F = z of the front face
-  const half = (shape: THREE.Shape, z0: number, z1: number) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 }); geo.translate(0, 0, z0 + BV); return add(geo, shell) }
-  half(outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5), SEAM - .5, F) // the halves overlap by 1 mm, which leaves a shallow V groove where their bevels cross
+  const half = (shape: THREE.Shape, z0: number, z1: number, face?: THREE.Material) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 }); geo.translate(0, 0, z0 + BV); return add(geo, (face ? [face, shell] : shell) as THREE.Material) } // an extrusion's material 0 is its two faces, 1 its walls
+  half(outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5), SEAM - .5, F, new THREE.MeshStandardMaterial({ color: '#cdcac1', roughness: .6, normalMap: frontRelief() })) // the halves overlap by 1 mm, which leaves a shallow V groove where their bevels cross
   // back half: a notch in the top edge is the cartridge slot, four holes are the screw wells; its face sits .5 mm in, and the ribs, panel and door stand on it
   const backShape = outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5, 28.5 + BV, 28)
   for (const x of [-37, 37]) for (const y of [58, 8]) { const p = new THREE.Path(); p.absarc(x, y, 3.4, 0, Math.PI * 2, false); backShape.holes.push(p); add(new THREE.CylinderGeometry(2, 2, .6, 20), new THREE.MeshStandardMaterial({ color: '#6b675f', metalness: .8, roughness: .4 }), x, y, -F + 4).rotation.x = Math.PI / 2 }
@@ -183,7 +205,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
     layout, rot,
     destroy: () => {
       cancelAnimationFrame(raf.id); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', release); canvas.removeEventListener('pointercancel', release); canvas.removeEventListener('dblclick', dbl)
-      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const mat of [m.material ?? []].flat() as THREE.MeshStandardMaterial[]) { mat.map?.dispose(); mat.dispose() } }); bump.dispose(); pm.dispose(); renderer.dispose()
+      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const mat of [m.material ?? []].flat() as THREE.MeshStandardMaterial[]) { mat.map?.dispose(); mat.normalMap?.dispose(); mat.roughnessMap?.dispose(); mat.dispose() } }); bump.dispose(); pm.dispose(); renderer.dispose()
     },
   }
 }
