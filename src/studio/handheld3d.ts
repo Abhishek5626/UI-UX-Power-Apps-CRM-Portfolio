@@ -74,8 +74,8 @@ const faceDirt = (c: CanvasRenderingContext2D) => {
   const soft = (a: number, blur: number) => { c.shadowColor = c.strokeStyle = c.fillStyle = `rgba(74,60,38,${a})`; c.shadowBlur = blur * K }
   soft(.5, 1.6); c.lineWidth = 1; c.beginPath(); c.roundRect(6, 11, 78, 60, [2.5, 2.5, 13, 2.5]); c.stroke()                                                   // round the lens
   soft(.3, .8); c.lineWidth = .4; c.beginPath(); c.moveTo(0, 5); c.lineTo(90, 5); c.moveTo(12, 0); c.lineTo(12, 5); c.moveTo(78, 0); c.lineTo(78, 5); c.stroke() // top grooves
-  soft(.2, 3); c.beginPath(); c.arc(21, 104, 9, 0, 7); c.fill(); soft(.34, 2.2); c.lineWidth = 1.2; c.beginPath(); c.arc(21, 104, 16, 0, 7); c.stroke()                                                                                                // under the D-pad
-  c.save(); c.translate(71.5, 101.5); c.rotate(-.44); soft(.34, 2.2); c.lineWidth = 1.2; rr(c, -15.6, -8, 31.2, 16, 8); c.stroke(); c.restore()                    // A/B well
+  soft(.2, 3); c.beginPath(); c.arc(21, 104, 9, 0, 7); c.fill(); soft(.2, 3.6); c.lineWidth = 1.6; c.beginPath(); c.arc(21, 104, 16, 0, 7); c.stroke()                                                                                                // under the D-pad
+  c.save(); c.translate(71.5, 101.5); c.rotate(-.44); soft(.2, 3.6); c.lineWidth = 1.6; rr(c, -15.6, -8, 31.2, 16, 8); c.stroke(); c.restore()                    // A/B well
   for (const x of [38.5, 53]) { c.save(); c.translate(x, 124.5); c.rotate(-.44); soft(.36, 1.4); rr(c, -6.9, -3.2, 13.8, 6.4, 3.2); c.fill(); c.restore() }           // pill wells
   for (const [x, y, a, hl, r] of SLOTS) { c.save(); c.translate(x + 45, 74 - y); c.rotate(-a); soft(.22, 1.2); rr(c, -hl - r, -r, (hl + r) * 2, r * 2, r); c.fill(); c.restore() }                // speaker
   c.shadowBlur = 0; c.shadowColor = 'transparent'
@@ -94,12 +94,12 @@ const backDirt = (c: CanvasRenderingContext2D) => {
 /* In the painters below, (0,0) is the top-left of the face and y runs down, in mm. X = x + 45, Y = 74 - y. */
 const frontArt = () => paint(BODY.w, BODY.h, c => {
   emboss(c, '◂ OFF · ON ▸', 24, 3.6, 1.9)
-  c.textAlign = 'left'; c.fillStyle = INK; c.font = '700 3.5px Inter, system-ui, sans-serif'; c.fillText('Pocket', 6.5, 80.2)
-  c.font = 'italic 300 5px Inter, system-ui, sans-serif'; c.fillText('TOWN', 19.6, 80.3)
+  c.textAlign = 'left'; c.fillStyle = INK; c.font = '700 3.5px Inter, system-ui, sans-serif'; c.fillText('Pocket', 6.5, 78.2)
+  c.font = 'italic 300 5px Inter, system-ui, sans-serif'; c.fillText('TOWN', 19.6, 78.3)
   const slant = (text: string, x: number, y: number, size: number, sp = 0) => { c.save(); c.translate(x, y); c.rotate(-.44); c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = INK; (c as unknown as { letterSpacing: string }).letterSpacing = `${sp}px`; c.fillText(text, 0, 0); c.restore() }
   slant('A', 85.3, 107.8, 3.4); slant('B', 70.6, 114.2, 3.4)
   for (const [x, y, t] of [[38.5, 124.5, 'SOUND'], [53, 124.5, 'EXIT']] as const) { slant(t, x + 2.6, y + 7.4, 2.2, .25) }
-  emboss(c, '◂ PHONES ▸', 45, 145.6, 1.8)
+  rr(c, 36.5, 143.2, 17, 3.6, 1.6); c.lineWidth = .3; c.strokeStyle = 'rgba(40,36,28,.34)'; c.stroke(); rr(c, 36.7, 143.45, 17, 3.6, 1.6); c.strokeStyle = 'rgba(255,255,255,.5)'; c.stroke(); emboss(c, '◂ PHONES ▸', 45, 145.6, 1.8, 1.4)
 })
 const lensArt = () => paint(78, 60, c => {
   c.beginPath(); c.roundRect(0, 0, 78, 60, [2.5, 2.5, 13, 2.5]); c.clip() // keep the sheen inside the lens's big corner
@@ -186,15 +186,19 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   frontShape.holes.push(...[DISH, AB, ...PILLS, ...SLOTS].map(p => capsule(p, true)))
   half(frontShape, SEAM - .35, F, face)
   const cup = face.clone(), cupWall = shell.clone(); cup.side = cupWall.side = THREE.BackSide // a well is a little box seen from inside: its far face is the floor
-  for (const [w, d] of [[DISH, 1.1], [AB, .6], [PILLS[0], .7], [PILLS[1], .7]] as const) { const geo = new THREE.ExtrudeGeometry(new THREE.Shape(capsule(w).getPoints(16)), { depth: d, bevelEnabled: false }); geo.translate(0, 0, F - d); add(geo, [cup, cupWall] as unknown as THREE.Material) }
+  for (const [w, d] of [[DISH, 1.1], [AB, .4], [PILLS[0], .7], [PILLS[1], .7]] as const) { const geo = new THREE.ExtrudeGeometry(new THREE.Shape(capsule(w).getPoints(16)), { depth: d, bevelEnabled: false }); geo.translate(0, 0, F - d); add(geo, [cup, cupWall] as unknown as THREE.Material) }
   add(mergeGeometries(SLOTS.map(([x, y, a, hl, r]) => { const geo = new THREE.ShapeGeometry(new THREE.Shape(capsule([x, y, a, hl + .3, r + .9]).getPoints(8))); geo.translate(0, 0, F - .25); return geo })), new THREE.MeshStandardMaterial({ color: '#141316', roughness: .9 })) // dark just under each slot, wider than it, so no steep view sees past
 
   // seam: the front half ends in a square lip and the back half is .5 mm smaller all round, so the halves meet in a real step
   { const lip = new THREE.ExtrudeGeometry(outline(BODY.w, BODY.h, 2.5 + BV, 2.5 + BV, 19 + BV, 2.5 + BV), { depth: 1.9, bevelEnabled: false, curveSegments: 24 }); lip.translate(0, 0, SEAM - .6); add(lip, shell) }
   { const dirt = new THREE.ExtrudeGeometry(outline(BODY.w - .7, BODY.h - .7, 3.75, 3.75, 20.25, 3.75), { depth: .5, bevelEnabled: false, curveSegments: 24 }); dirt.translate(0, 0, SEAM - 1.1); add(dirt, new THREE.MeshStandardMaterial({ color: '#6a6254', roughness: .95 })) } // a dark band in the corner of the step: dirt packed into the seam
-  // back half: a notch in the top edge is the cartridge slot, four holes are the screw wells; its face sits .5 mm in, and the ribs, panel and door stand on it
+  // back half: a notch in the top edge is the cartridge slot, four holes are the screw wells (wound like the front's wells, for a sharp rim); its face sits .5 mm in, and the ribs, panel and door stand on it
   const backShape = outline(BODY.w - BV * 2 - 1, BODY.h - BV * 2 - 1, 2.5, 2.5, 18.5, 2.5, 28.5 + BV, 28)
-  for (const x of [-37, 37]) for (const y of [58, 8]) { const p = new THREE.Path(); p.absarc(x, y, 3.4, 0, Math.PI * 2, false); backShape.holes.push(p); add(new THREE.CylinderGeometry(2, 2, .6, 20), new THREE.MeshStandardMaterial({ color: '#6b675f', metalness: .8, roughness: .4 }), x, y, -F + 4).rotation.x = Math.PI / 2 }
+  for (const x of [-37, 37]) for (const y of [58, 8]) { // each well: a clean-cut hole, a shadowed cup 3.2 mm deep set into it, and a screw head at the bottom
+    const p = new THREE.Path(); p.absarc(x, y, 2.7, 0, Math.PI * 2, true); backShape.holes.push(p)
+    const well = new THREE.ExtrudeGeometry(new THREE.Shape().absarc(0, 0, 2.7, 0, Math.PI * 2, false), { depth: 3.2, bevelEnabled: false, curveSegments: 20 }); well.translate(x, y, -F + .5); add(well, new THREE.MeshStandardMaterial({ color: '#7d7b74', roughness: .85, side: THREE.BackSide }))
+    add(new THREE.CylinderGeometry(2, 2, .6, 20), new THREE.MeshStandardMaterial({ color: '#6b675f', metalness: .8, roughness: .4 }), x, y, -F + 3.4).rotation.x = Math.PI / 2
+  }
   half(backShape, -F + .5, SEAM + .35, new THREE.MeshStandardMaterial({ color: SHELL, bumpMap: bump, bumpScale: .35, ...aged(BODY.w, BODY.h, 41, false, backDirt) }))
   decal(frontArt(), BODY.w, BODY.h, 0, 0, F + .03)
   // lens: a glossy periwinkle plate with a dark LCD frame; the game's DOM screen floats just above it
@@ -215,7 +219,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
     const arrow = add(new THREE.ExtrudeGeometry(tri, { depth: .25, bevelEnabled: false }), plastic('#3d3e45', .4), p.position.x + dx * 2.2, p.position.y + dy * 2.2, F + 3.45); arrow.rotation.z = Math.atan2(-dx, dy); on(arrow)
   }
   // A and B: magenta domes
-  const dome = (x: number, y: number, act: Act) => { const m = add(new THREE.SphereGeometry(5.7, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), magenta, x, y, F - .6, act); m.rotation.x = Math.PI / 2; m.scale.y = .55; return m }
+  const dome = (x: number, y: number, act: Act) => { const m = add(new THREE.SphereGeometry(5.7, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), magenta, x, y, F - .4, act); m.rotation.x = Math.PI / 2; m.scale.y = .55; return m }
   const btnA = dome(33.4, -24.3, 'a'), btnB = dome(19.6, -30.7, 'b')
   // Sound and Exit: slanted rubber pills
   const pill = (x: number, y: number, act: Act) => { const m = add(new THREE.CapsuleGeometry(1.9, 7.6, 8, 20), rubber, x, y, F + .1, act); m.rotation.z = -Math.PI / 2 + .44; m.scale.z = .55; return m }
