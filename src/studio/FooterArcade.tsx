@@ -112,16 +112,18 @@ export function FooterArcade() {
               <span className="fa-crt" aria-hidden="true" />
               <svg className="fa-defs" aria-hidden="true"><filter id="fa-8bit" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .14 .29 .43 .57 .71 .86 1" /><feFuncG type="discrete" tableValues="0 .14 .29 .43 .57 .71 .86 1" /><feFuncB type="discrete" tableValues="0 .33 .67 1" /></feComponentTransfer></filter></svg>
             </div>
+            <span className="fa-cap" aria-hidden="true"><i />8-bit colour · pocket town<i /></span>
+            <span className="fa-pwr" aria-hidden="true">Power</span>
             <div className="fa-pad">
-              <span className="fa-brand">Pocket Town</span>
+              <span className="fa-brand">Pocket<em>TOWN</em></span>
               <div className="fa-dpad">{dpad(0, -1, 'u', 'Walk up')}{dpad(-1, 0, 'l', 'Walk left')}<i />{dpad(1, 0, 'r', 'Walk right')}{dpad(0, 1, 'd', 'Walk down')}</div>
               <div className="fa-ab">
                 <button type="button" className="fa-b" onClick={pressB} tabIndex={phase === 'active' ? 0 : -1} aria-label="B: whistle for the dog, or put a message away">B</button>
                 <button type="button" className="fa-a" onClick={pressA} tabIndex={phase === 'active' ? 0 : -1} aria-label="A: talk, feed the dog, or open">A</button>
               </div>
               <div className="fa-mid">
-                <button type="button" aria-pressed={!muted} onClick={() => setMuted(m => !m)} tabIndex={phase === 'active' ? 0 : -1}>{muted ? 'Sound off' : 'Sound on'}</button>
-                <button type="button" onClick={close} tabIndex={phase === 'active' ? 0 : -1}>Exit</button>
+                <button type="button" aria-pressed={!muted} onClick={() => setMuted(m => !m)} tabIndex={phase === 'active' ? 0 : -1}><span>{muted ? 'Sound off' : 'Sound on'}</span></button>
+                <button type="button" onClick={close} tabIndex={phase === 'active' ? 0 : -1}><span>Exit</span></button>
               </div>
             </div>
           </div>

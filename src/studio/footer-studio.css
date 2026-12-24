@@ -226,3 +226,39 @@
 .fa-mid button { rotate: -24deg; min-height: 30px; padding: 5px 14px; background: linear-gradient(#9a989d, #7f7d83); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 #55535a, 0 0 0 4px #cfccc3; }
 .fa-pad::after { content: ''; position: absolute; right: calc(var(--cw) * .04); top: calc(var(--cw) * .47); width: calc(var(--cw) * .2); height: calc(var(--cw) * .17); rotate: -24deg; pointer-events: none; border-radius: 10px;
   background: repeating-linear-gradient(to right, #0000 0 9%, rgba(40, 36, 28, .32) 9% 13%, rgba(255, 255, 255, .7) 13% 14.5%, #0000 14.5% 17%); }
+
+/* ---------- Handheld, round 4: compared side by side with the reference model and closed the gaps:
+   lighter periwinkle lens with a wider frame, pinstripes broken by a small caption (.fa-cap), a "Power" label under the light (.fa-pwr),
+   A / B letters and pill labels printed on the shell below their buttons, rounded speaker slots, top groove with two notches and an embossed
+   mark, two-weight wordmark, faint grime. Still no brand marks. ---------- */
+.fa-cab { background: radial-gradient(60% 30% at 78% 58%, rgba(70, 60, 40, .07), #0000 70%), radial-gradient(40% 22% at 12% 88%, rgba(70, 60, 40, .09), #0000 70%), radial-gradient(120% 90% at 50% 40%, #0000 62%, rgba(70, 60, 40, .12)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .22 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(160deg, #eceae4, #dfdcd5 45%, #d2cec5); }
+.fa-layer[data-from='true'] .fa-cab { background: #262321; }
+.fa-cab::before { top: 0; height: 16px; -webkit-mask: none; mask: none; box-shadow: none;
+  background: linear-gradient(rgba(40, 36, 28, .24), rgba(40, 36, 28, .24)) 0 100% / 100% 2px no-repeat, linear-gradient(rgba(40, 36, 28, .24), rgba(40, 36, 28, .24)) 13% 0 / 2px 100% no-repeat, linear-gradient(rgba(40, 36, 28, .24), rgba(40, 36, 28, .24)) 87% 0 / 2px 100% no-repeat; }
+.fa-cab::after { content: '◂ OFF · ON ▸'; position: absolute; left: 16%; top: 2px; font: 700 8px/12px Inter, system-ui, sans-serif; letter-spacing: .08em; color: rgba(40, 36, 28, .32); text-shadow: 0 1px 0 rgba(255, 255, 255, .8); pointer-events: none; transition: opacity .3s .8s; }
+.fa-layer:not([data-phase='active']) :is(.fa-cab::after, .fa-cap, .fa-pwr) { opacity: 0; transition-delay: 0s; }
+.fa-screen { height: calc((var(--cw) - 124px) * .7333 + 76px); border-width: 30px 40px 46px; border-radius: 14px 14px 58px 14px;
+  background: radial-gradient(circle, #ff6a5c 0 3px, #b3221b 4px, #6a100c 5px, #0000 6px) 14px 40% / 14px 14px no-repeat border-box, linear-gradient(170deg, #a6abca, #8f94b6) border-box;
+  box-shadow: inset 0 0 0 1px rgba(30, 30, 60, .25), inset 0 2px 0 rgba(255, 255, 255, .25), 0 1px 0 rgba(255, 255, 255, .7); }
+.fa-screen canvas { box-shadow: 0 0 0 3px #3b3d4d, 0 0 0 4px rgba(255, 255, 255, .25); }
+.fa-cap { position: absolute; left: calc(22px + 4%); right: calc(22px + 4%); top: 39px; display: flex; align-items: center; gap: 8px; font: 600 8px/12px Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: #f4f4fb; pointer-events: none; transition: opacity .3s .8s; }
+.fa-cap i { flex: 1; height: 2px; margin-top: -4px; background: #9c2a55; box-shadow: 0 5px 0 #2c3270; } .fa-cap i:first-child { flex: 1.6; } .fa-cap i:last-child { flex: .5; }
+.fa-pwr { position: absolute; left: 26px; top: calc(30px + ((var(--cw) - 124px) * .7333 + 76px) * .4 + 14px); width: 42px; text-align: center; font: 600 7px/10px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #f4f4fb; pointer-events: none; transition: opacity .3s .8s; }
+.fa-brand { top: 8px; font-size: 15px; font-style: normal; font-weight: 700; } .fa-brand em { margin-left: 4px; font-size: 21px; font-weight: 300; font-style: italic; letter-spacing: .02em; }
+.fa-pad { padding-top: calc(var(--cw) * .13); }
+.fa-dpad::before { inset: -6%; background: radial-gradient(circle, #d6d3cb 60%, #dedbd4 74%); box-shadow: inset 0 2px 4px rgba(40, 36, 28, .14), 0 1px 0 rgba(255, 255, 255, .6); }
+.fa-dpad :is(button, i) { background: #2b2c31; } .fa-dpad i { background: radial-gradient(circle, #1c1d21 0 30%, #2b2c31 32%); }
+.fa-d::after { width: 46%; height: 46%; border: 0; opacity: .5; background: repeating-linear-gradient(var(--a, 0deg), #111216 0 2px, #0000 2px 5px); translate: none !important; } .fa-d-l, .fa-d-r { --a: 90deg; }
+.fa-ab::before { inset: 6% -7% -10%; background: #d6d3cb; box-shadow: inset 0 2px 4px rgba(40, 36, 28, .14), 0 1px 0 rgba(255, 255, 255, .6); }
+.fa-ab button { font-size: 0; background: radial-gradient(circle at 38% 30%, #d1487f, #a8245c 55%, #8c1a4b); }
+.fa-ab button::after { position: absolute; left: 62%; top: 104%; font: 700 15px/18px Inter, system-ui, sans-serif; color: var(--gb-ink); rotate: -24deg; } .fa-a::after { content: 'A'; } .fa-b::after { content: 'B'; }
+.fa-mid { top: calc(var(--cw) * .5); gap: calc(var(--cw) * .03); }
+.fa-mid button { position: relative; width: calc(var(--cw) * .11); min-width: 46px; height: calc(var(--cw) * .04); min-height: 20px; padding: 0; font-size: 0; background: linear-gradient(#a3a2a9, #85848b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 0 #5a5960, 0 0 0 5px #d3d0c8, 0 1px 0 5px rgba(255, 255, 255, .6); }
+.fa-mid button::before { content: ''; position: absolute; inset: -12px -6px -22px; } /* a finger-sized press area around the small pill */
+.fa-mid button span { position: absolute; left: 50%; top: calc(100% + 9px); translate: -50% 0; font: 700 9px/12px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--gb-ink); white-space: nowrap; }
+.fa-pad::after { right: calc(var(--cw) * .2); top: calc(var(--cw) * .5); width: calc(var(--cw) * .022); height: calc(var(--cw) * .19); border-radius: 999px; background: #6f6c66;
+  box-shadow: inset 2px 2px 3px rgba(0, 0, 0, .5), calc(var(--cw) * .036) 0 0 #6f6c66, calc(var(--cw) * .072) 0 0 #6f6c66, calc(var(--cw) * .108) 0 0 #6f6c66, calc(var(--cw) * .144) 0 0 #6f6c66, calc(var(--cw) * .18) 0 0 #6f6c66; transform-origin: 50% 100%; }
+.fa-dpad { --d: calc(var(--cw) * .1); margin: calc(var(--cw) * .02) 0 0 calc(var(--cw) * .03); }
+.fa-pad::after { top: calc(var(--cw) * .58); right: calc(var(--cw) * .21); }
+.fa-mid { top: calc(var(--cw) * .49); }
