@@ -235,3 +235,14 @@ html:has(.pr-dlg[open]) { overflow: hidden; }
 .pp-pts li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 20px; letter-spacing: -.01em; color: light-dark(#3d3b4a, var(--st-text-2)); }
 .pp-pts svg { width: 20px; height: 20px; } .pp-pts circle { fill: light-dark(#ece7ff, var(--st-accent-soft)); } .pp-pts path { fill: none; stroke: var(--wz-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pp-card.is-gold .pp-pts li { color: rgba(255, 255, 255, .82); } .pp-card.is-gold .pp-pts circle { fill: rgba(164, 139, 255, .22); } .pp-card.is-gold .pp-pts path { stroke: #b9a6ff; }
+/* inner container hierarchy (user, 24 Dec): icon, big gap, small grey label, heavy price with its unit on the baseline, small grey line. Equal padding. */
+.st-frame .pp-card.pp-card.pp-card .pp-panel { padding: 24px; }
+.st-frame .pp-card.pp-card.pp-card .pp-info { gap: 0; } .st-frame .pp-card.pp-card.pp-card :is(.pp-id, .pp-id > div) { display: contents; }
+.st-frame .pp-card.pp-card.pp-card .pp-orb { order: 0; margin-bottom: 40px; }
+.st-frame .pp-card.pp-card.pp-card .pp-name { order: 1; margin: 0 0 8px; font-size: 14px; line-height: 17px; font-weight: 500; letter-spacing: -.01em; color: var(--st-faint); }
+.st-frame .pp-card.pp-card.pp-card .pp-price { order: 2; align-items: baseline; gap: 8px; }
+.st-frame .pp-card.pp-card.pp-card .pp-price :is(span, b) { align-self: auto; font-family: Inter, sans-serif; font-size: 36px; line-height: 1; font-weight: 700; letter-spacing: -.035em; } /* 'Inter Figma' stops at 500; Inter's file goes to 700 */ .st-frame .pp-card.pp-card.pp-card .pp-price span { margin-right: -7px; }
+.st-frame .pp-card.pp-card.pp-card .pp-price small { font-size: 14px; line-height: 1; letter-spacing: -.01em; }
+.st-frame .pp-card.pp-card.pp-card .pp-sub { order: 3; margin-top: 12px; font-size: 13px; line-height: 17px; letter-spacing: -.01em; }
+.st-frame .pp-card.pp-card.pp-card.is-gold .pp-name { color: #b4b1c8; }
+@media (max-width: 767px) { .st-frame .pp-card.pp-card.pp-card .pp-info { max-width: calc(100% - 126px); } .st-frame .pp-card.pp-card.pp-card .pp-price { flex-wrap: wrap; row-gap: 6px; } } /* phone: the ticket covers the right side, so the unit drops under the price */
