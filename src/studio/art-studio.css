@@ -18,6 +18,7 @@
 .st-artbg::after { content: ''; position: absolute; inset: 0; background: var(--art-wash); }
 :root[data-art] .st-frame .sv.ct { --art-wash: light-dark(rgba(255, 255, 255, .6), rgba(13, 13, 19, .7)); } /* text sits straight on this one */
 :root[data-art='pixel'] .st-artbg i { filter: none; image-rendering: pixelated; }
+:root[data-art='clear'] .st-artbg i { filter: none; } /* the user's pick: the plain picture, no effect */
 @keyframes st-art-drift { from { transform: scale(1) translate3d(-1%, 0, 0); } to { transform: scale(1.04) translate3d(1%, -.6%, 0); } }
 @media (prefers-reduced-motion: reduce) { .st-artbg i { animation: none; } }
 @media (max-width: 767px) { .st-artbg i { left: -40%; width: 180%; } } /* phones: the picture is drawn wider than the screen so the band is tall enough to read */

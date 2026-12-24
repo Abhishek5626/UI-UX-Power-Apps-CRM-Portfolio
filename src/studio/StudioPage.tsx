@@ -152,17 +152,15 @@ const ART_W = 'https://upload.wikimedia.org/wikipedia/commons/thumb/'
 const art = (p: string) => `${ART_W}${p}/1280px-${p.slice(p.lastIndexOf('/') + 1)}`
 const ART_SEL = { hs: '.hs', sf: '.sv.sf', hw: '.sv:not(.sf, .pr, .ab, .tm, .ct)', pr: '.sv.pr', ab: '.sv.ab', tm: '.sv.tm', ct: '.sv.ct' } as const
 type ArtKey = keyof typeof ART_SEL | 'wk'
-const ART_OIL: Record<ArtKey, string> = { // landscapes only, no people
-  hs: 'e/e9/Landschaft_mit_Bauernhaus%2C_Alfred_Sisley.jpg', sf: '8/85/Alfred_Sisley_Saint_Mammes.JPG', hw: '2/2e/La_prairie.jpg',
-  wk: '9/9f/%27View_of_the_Hudson_River_Valley_from_Olana%27_by_Frederic_Church.jpg', pr: 'f/f2/Clouds_over_Olana_Frederic_Edwin_Church.jpg',
-  ab: '8/8f/An_Arizona_sunset_near_the_Grand_Canyon.jpg', tm: 'f/f0/Moonlight_seascape.jpg', ct: 'e/ed/Rainbow_over_the_Grand_Canyon_of_the_Yellowstone%2C_1900%2C_by_Thomas_Moran.jpg',
+const ART_OIL: Record<ArtKey, string> = { // the user's vote picks (24 Dec, three rounds; full list in public/art-picks.json): Heade, Kensett, Lane, Church
+  hs: '8/84/Martin_Johnson_Heade_-_Sunlight_and_Shadow-_The_Newbury_Marshes_-_Google_Art_Project.jpg', sf: '8/88/John_F_Kensett_-_View_of_the_Shrewsbury_River%2C_New_Jersey_-_Google_Art_Project.jpg', hw: '4/40/Martin_Johnson_Heade_-_Jersey_Marshes.jpg', wk: '5/56/Martin_Johnson_Heade_-_Newburyport_Meadows_ATC.jpg', pr: 'f/f2/Clouds_over_Olana_Frederic_Edwin_Church.jpg', ab: 'f/f1/Autumnal_River_Landscape_by_John_Frederick_Kensett.jpg', tm: 'b/b5/Fitz_Hugh_Lane_-_Boston_Harbor%2C_Sunset.jpg', ct: '0/08/Martin_Johnson_Heade_-_Marsh_Sunset%2C_Newburyport%2C_Massachusetts_-_Google_Art_Project.jpg',
 }
 const ART_HAND: Record<ArtKey, string> = {
   hs: 'a/a2/KawaseHasuiFrostyMorningInNagaoka.jpg', sf: '1/12/Hiroshi_Landschaft.jpg', hw: 'd/d8/Fuji_vanaf_het_dorp_Narusawa_Narusawa_no_Fuji_%%28titel_op_object%%29%%2C_RP-P-1968-276.jpg', wk: '4/4d/Kawase_Hasui_-_Lake_Toya%2C_Hokkaido.jpg',
   pr: 'a/a4/Fuji_vanaf_het_dorp_Narusawa_Narusawa_no_Fuji_%28titel_op_object%29%2C_RP-P-1968-276_%28cropped%29.jpg', ab: '1/1a/Hikawa_park_in_Omiya_Omiya_Hikawa_no_koen_%28titel_op_object%29%2C_RP-P-1994-49_%28cropped%29.jpg',
   tm: '9/98/Herfst_in_Oirase_Autumn_in_Oirase_%28titel_op_object%29%2C_AK-MAK-1631_%28cropped%29.jpg', ct: '1/1d/Miyajima_in_de_mist_Kiri_no_Miyajima_%28titel_op_object%29%2C_AK-MAK-1629_%28cropped%29.jpg',
 }
-const ART_MODES = ['off', 'oil', 'pixel', 'hand'] as const
+const ART_MODES = ['off', 'clear', 'soft', 'pixel', 'hand'] as const
 /** Loads a painting and gives back its url and width/height. For the pixel look it is redrawn 112 px wide with six levels per colour channel. */
 const loadArt = (url: string, pixel: boolean) => new Promise<{ url: string; ar: number }>(done => {
   const im = new Image(); im.crossOrigin = 'anonymous'
@@ -197,7 +195,7 @@ function ArtToggle() {
       d.querySelectorAll('.st-artbg, #st-art').forEach(e => e.remove())
       const p = root.dataset.theme === 'dark' ? '13,13,19' : '255,255,255', st = d.createElement('style'); st.id = 'st-artbg'
       st.textContent = `html{background:rgb(${p}) !important}body,.stage{background:none !important}canvas.gl{opacity:0 !important}.st-artbg{position:fixed;inset:0;overflow:hidden;pointer-events:none}`
-        + `.st-artbg i{position:absolute;left:-3%;width:106%;aspect-ratio:var(--ar);max-height:78%;background:50% 100%/cover no-repeat;${mode === 'pixel' ? 'image-rendering:pixelated' : 'filter:blur(5px) saturate(1.06)'};will-change:transform;animation:d 38s ease-in-out infinite alternate}`
+        + `.st-artbg i{position:absolute;left:-3%;width:106%;aspect-ratio:var(--ar);max-height:78%;background:50% 100%/cover no-repeat;${mode === 'pixel' ? 'image-rendering:pixelated' : mode === 'clear' ? '' : 'filter:blur(5px) saturate(1.06)'};will-change:transform;animation:d 38s ease-in-out infinite alternate}`
         + `.st-artbg-lo{bottom:-2%;-webkit-mask-image:linear-gradient(0deg,#000 25%,#0000 64%);mask-image:linear-gradient(0deg,#000 25%,#0000 64%)}.st-artbg-hi{top:-2%;opacity:.5;max-height:48%;background-position:50% 0;-webkit-mask-image:linear-gradient(180deg,#000 0,#0000 30%);mask-image:linear-gradient(180deg,#000 0,#0000 30%)}`
         + `.st-artbg::after{content:'';position:absolute;inset:0;background:rgba(${p},.16)}`
         + `@keyframes d{from{transform:scale(1) translate3d(-1%,0,0)}to{transform:scale(1.04) translate3d(1%,-.6%,0)}}@media (prefers-reduced-motion:reduce){.st-artbg i{animation:none}}@media (max-width:767px){.st-artbg i{left:-40%;width:180%}}`
