@@ -82,12 +82,14 @@ const faceDirt = (c: CanvasRenderingContext2D) => {
   for (const x of [38.5, 53]) { c.save(); c.translate(x, 124.5); c.rotate(-.44); soft(.36, 1.4); rr(c, -6.9, -3.2, 13.8, 6.4, 3.2); c.fill(); c.restore() }           // pill wells
   for (const [x, y, a, hl, r] of SLOTS) { c.save(); c.translate(x + 45, 74 - y); c.rotate(-a); soft(.22, 1.2); rr(c, -hl - r, -r, (hl + r) * 2, r * 2, r); c.fill(); c.restore() }                // speaker
   c.shadowBlur = 0; c.shadowColor = 'transparent'
+  { const y = c.createLinearGradient(0, 0, 90, 148); y.addColorStop(0, 'rgba(206,184,128,.14)'); y.addColorStop(.65, 'rgba(206,184,128,0)'); c.fillStyle = y; c.fillRect(0, 0, 90, 148) } // uneven yellowing: strongest at one corner, gone by the other
   held(c, [[3, 100, 26, .11], [88, 96, 24, .1], [8, 143, 24, .12], [70, 147, 26, .1], [45, 1, 30, .06]]); grub(c, [[18, 130, 16], [58, 122, 13], [42, 141, 15], [84, 112, 11], [6, 118, 11]], 5)
   const e = c.createRadialGradient(45, 70, 50, 45, 70, 92); e.addColorStop(0, 'rgba(84,70,48,0)'); e.addColorStop(1, 'rgba(84,70,48,.25)'); c.fillStyle = e; c.fillRect(0, 0, 90, 148)
 }
 /** Gloss of the front face: polished where thumbs and palms rub (round the D-pad and A/B, the lower corners), dull where dirt sits round the lens. */
 const faceWear = (c: CanvasRenderingContext2D) => {
   for (const [x, y, r, a] of [[21, 104, 25, .6], [71.5, 101.5, 25, .6], [3, 122, 24, .5], [87, 118, 24, .5], [45, 138, 28, .3]]) { const g = c.createRadialGradient(x, y, r * .3, x, y, r); g.addColorStop(0, `rgba(40,40,40,${a})`); g.addColorStop(1, 'rgba(40,40,40,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) }
+  { const g = c.createLinearGradient(0, 86, 0, 124); g.addColorStop(0, 'rgba(40,40,40,0)'); g.addColorStop(.5, 'rgba(40,40,40,.28)'); g.addColorStop(1, 'rgba(40,40,40,0)'); c.fillStyle = g; c.fillRect(0, 86, 90, 38) } // the band the thumbs sweep across
   c.strokeStyle = 'rgba(235,235,235,.7)'; c.lineWidth = .8; c.beginPath(); c.roundRect(6, 11, 78, 60, [2.5, 2.5, 13, 2.5]); c.stroke()
 }
 /** Grubby patches: at each [x, y, radius] spot, a cluster of darker blotches and specks. */
@@ -102,10 +104,16 @@ const grub = (c: CanvasRenderingContext2D, spots: number[][], seed: number) => {
 const held = (c: CanvasRenderingContext2D, spots: number[][]) => { for (const [x, y, r, a] of spots) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(150,118,58,${a * .7})`); g.addColorStop(1, 'rgba(150,118,58,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } }
 /** The back half's own face: grime between the ribs and round the door, dirt along the panel and slot edges. Layout as the front, seen from behind. */
 const backDirt = (c: CanvasRenderingContext2D) => {
-  c.fillStyle = 'rgba(66,54,36,.42)'; c.fillRect(0, 72.5, 90, 76)
-  c.shadowColor = c.strokeStyle = 'rgba(74,60,38,.45)'; c.shadowBlur = 1.5 * K; c.lineWidth = 1; c.strokeRect(13, 28.5, 64, 44.5); c.strokeRect(16.5, -2, 57, 30); c.shadowBlur = 0; c.shadowColor = 'transparent'
-  held(c, [[5, 108, 28, .22], [85, 108, 28, .22], [45, 150, 30, .16]]); grub(c, [[20, 100, 16], [66, 112, 18], [45, 134, 16], [10, 86, 10], [80, 90, 10], [8, 40, 9], [82, 30, 9]], 9)
+  c.fillStyle = 'rgba(52,48,42,.3)'; c.fillRect(0, 72.5, 90, 76) // the floor between the ribs sits in their shadow
+  for (const [a, blur, lw] of [[.12, 2, 1], [.45, .4, .35]]) { // contact shadows: wide and faint, then tight, round the panel, the cartridge slot, the door and the screw wells
+    c.shadowColor = c.strokeStyle = `rgba(66,56,40,${a})`; c.shadowBlur = blur * K; c.lineWidth = lw; c.strokeRect(13, 28.5, 64, 44.5); c.strokeRect(16.5, -2, 57, 30); c.strokeRect(15.1, 76.4, 59.8, 69.2)
+    for (const x of [8, 82]) for (const y of [16, 66]) { c.beginPath(); c.arc(x, y, 2.9, 0, 7); c.stroke() }
+  }
+  c.shadowBlur = 0; c.shadowColor = 'transparent'
+  held(c, [[5, 108, 28, .1], [85, 108, 28, .1], [45, 150, 30, .08]]); grub(c, [[20, 100, 16], [66, 112, 18], [45, 134, 16], [10, 86, 10], [80, 90, 10]], 9)
 }
+/** Gloss of the back: polished where the fingers wrap round the lower sides and rest across the ribs. */
+const backWear = (c: CanvasRenderingContext2D) => { for (const [x, y, r, a] of [[5, 108, 28, .55], [85, 108, 28, .55], [45, 112, 32, .3]]) { const g = c.createRadialGradient(x, y, r * .3, x, y, r); g.addColorStop(0, `rgba(40,40,40,${a})`); g.addColorStop(1, 'rgba(40,40,40,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } }
 
 /* In the painters below, (0,0) is the top-left of the face and y runs down, in mm. X = x + 45, Y = 74 - y. */
 const frontArt = () => paint(BODY.w, BODY.h, c => {
@@ -220,7 +228,8 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
     const well = new THREE.ExtrudeGeometry(new THREE.Shape().absarc(0, 0, 2.7, 0, Math.PI * 2, false), { depth: 3.2, bevelEnabled: false, curveSegments: 20 }); well.translate(x, y, -F + .5); add(well, new THREE.MeshStandardMaterial({ color: '#7d7b74', roughness: .85, side: THREE.BackSide }))
     add(new THREE.CylinderGeometry(2, 2, .6, 20), new THREE.MeshStandardMaterial({ color: '#6b675f', metalness: .8, roughness: .4 }), x, y, -F + 3.4).rotation.x = Math.PI / 2
   }
-  half(backShape, -F + .5, SEAM + .35, new THREE.MeshStandardMaterial({ color: SHELL, bumpMap: bump, bumpScale: .9, ...aged(BODY.w, BODY.h, 41, false, backDirt) }))
+  const backAge = aged(BODY.w, BODY.h, 41, false, backDirt, backWear), ribMat = shell.clone(); ribMat.roughnessMap = doorMat.roughnessMap = backAge.roughnessMap // ribs and door keep their own colour but share the back's gloss, so the polish runs across them
+  half(backShape, -F + .5, SEAM + .35, new THREE.MeshStandardMaterial({ color: SHELL, bumpMap: bump, bumpScale: .9, ...backAge }))
   decal(frontArt(), BODY.w, BODY.h, 0, 0, F + .03)
   // lens: a glossy periwinkle plate with a dark LCD frame; the game's DOM screen floats just above it
   const lens = new THREE.ExtrudeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), { depth: .3, bevelEnabled: true, bevelSize: .4, bevelThickness: .3, bevelSegments: 3, curveSegments: 20 })
@@ -273,7 +282,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   }
   bar(door, -29.9, 29.9, 74 - 129.25, 32.7) // the plain lower part of the door
   { const plate = new RoundedBoxGeometry(59.8, 69.2, .75, 2, .3); plate.translate(0, 74 - 111, -F + .625); door.push(plate) } // the door's own floor stands half proud of the shell's, so a groove outlines the whole door
-  add(flat(mergeGeometries(ribs)), shell); add(flat(mergeGeometries(door)), doorMat); { const gm = shell.clone(); gm.color.set('#c4c2b9'); add(flat(mergeGeometries(grips)), gm) } // grips are grubbier than the shell
+  add(flat(mergeGeometries(ribs)), ribMat); add(flat(mergeGeometries(door)), doorMat); { const gm = shell.clone(); gm.color.set('#c4c2b9'); gm.roughnessMap = null; gm.roughness = .45; add(flat(mergeGeometries(grips)), gm) } // grips are grubbier than the shell
   add(flat(new RoundedBoxGeometry(13, 6.5, 1.4, 2, .5)), doorMat, 0, -1.75, -F + .55); add(new THREE.BoxGeometry(7, 1.5, .3), plastic('#3a3830', .7), 0, -3.4, -F - .08) // door latch
   // sides: a knurled wheel in a dark recess each side, link port on the right, power jack on the left; all sit on the back half, just behind the seam
   const knurl = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 2; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 8, 2); c.fillStyle = '#000'; c.fillRect(4, 0, 4, 2); const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(46, 1); return t })()
