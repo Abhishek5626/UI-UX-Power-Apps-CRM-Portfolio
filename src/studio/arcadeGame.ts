@@ -327,6 +327,13 @@ export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot |
   const cars = [[11, -1, '#e0564a', 60], [12, 1, '#4f90d6', 300], [27, -1, '#f7b23b', 700], [28, 1, '#58c98f', 120], [12, 1, '#f4f2ee', 760], [27, -1, '#8f6ff0', 260]].map(([row, dir, col, x], i) => ({ row: row as number, dir: dir as number, x: x as number, v: 0, shout: 0, s: sheet ? tl([393, 447, 453][i % 3], 2, 2, (dir as number) < 0) : car(col as string, dir as number) }))
   const birds = Array.from({ length: 7 }, (_, i) => ({ x: (24 + i * 1.7) * T, y: (15.5 + (i * 37 % 9)) * T, fly: 0, t: i * 300 }))
   const clouds = [{ x: 80, y: 120, r: 46 }, { x: 520, y: 380, r: 60 }, { x: 800, y: 200, r: 38 }]
+  // things to do at props: sit on a bench, buy a snack at the cart, wish at the fountain, coffee at a table, browse a market stand
+  type Act = { x: number; y: number; kind: 'sit' | 'snack' | 'wish' | 'coffee' | 'shop'; o: Obj }
+  const kindOf = (o: Obj): Act['kind'] | null => { const s = o.s[0]; return s === bench() || (sheet && s === tl(381)) ? 'sit' : s === cart() ? 'snack' : s === fountain(0) ? 'wish' : s === table('#f0635a') || s === table('#4f90d6') ? 'coffee' : sheet && [276, 277, 301, 304].some(i => s === tl(i)) ? 'shop' : null }
+  const acts: Act[] = W.objs.flatMap(o => { const kind = kindOf(o); return kind ? [{ x: o.x + (o.w - 1) / 2, y: o.y + o.h - 1, kind, o }] : [] })
+  const LABEL = { sit: 'Sit', snack: 'Buy a snack', wish: 'Make a wish', coffee: 'Coffee break', shop: 'Browse' }
+  const tip = document.createElement('span'); tip.className = 'fa-tip'; tip.hidden = true; labels.append(tip)
+  let sitting = false, seat = [0, 0], sat = 0
   const hearts: { x: number; y: number; t: number }[] = []
   const got = new Set<string>()
   let time = 0, hx = 0, hy = 0, target: Walker | null = null, follow = 0, fed = 0, chat = 0
@@ -365,6 +372,21 @@ export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot |
       bubble(fed === 1 ? 'Woof! He ate the snack. Now he follows you.' : 'Woof woof!', over(n), 3000); beep(520, .06); setTimeout(() => beep(700, .08), 90)
     } else { const lines = CHAT[n.kind === 'glint' ? 'glint' : 'person']; bubble(lines[chat++ % lines.length], over(n), 3400); beep(440, .05) }
   }
+  const stand = () => { if (sitting) { sitting = false; me.x = seat[0]; me.y = seat[1] } }
+  const use = (a: Act) => {
+    if (a.kind === 'sit') { seat = [me.x, me.y]; sitting = true; me.path = []; me.x = a.x; me.y = a.o.y - .12; me.dir = 0; bubble(['Ahh. Nice view.', 'A minute off the feet.', 'Good spot to watch the town.'][sat++ % 3], over(me), 2600); beep(330, .08) }
+    else if (a.kind === 'snack') { bubble('One snack, please!', over(me), 1300); beep(500, .05); setTimeout(() => { hearts.push({ x: me.x * T + 5, y: me.y * T - 4, t: 1 }); bubble('Yum. Still warm.', over(me), 2200); beep(700, .08) }, 1400) }
+    else if (a.kind === 'wish') { bubble('Plink. Wish made.', over(me), 2400); beep(1300, .05); setTimeout(() => beep(1700, .1), 70) }
+    else { bubble(a.kind === 'coffee' ? 'A quick coffee break.' : 'Just looking, thanks.', over(me), 2400); beep(420, .06) }
+  }
+  /** What the A button would do right now, nearest first: a person or the dog, then a prop, then a sign. */
+  const aim = (): { label: string; run: () => void } | null => {
+    if (sitting) return null
+    const n = npcs.filter(n => dist(n) < 2.1).sort((a, b) => dist(a) - dist(b))[0]; if (n) return { label: n.kind === 'dog' ? 'Feed' : 'Talk', run: () => meet(n) }
+    const d = (q: { x: number; y: number }) => Math.hypot(q.x - me.x, q.y - me.y)
+    const a = acts.filter(q => d(q) < 1.9).sort((p, q) => d(p) - d(q))[0]; if (a) return { label: LABEL[a.kind], run: () => use(a) }
+    const sp = SPOTS.filter(q => d(q) < 1.9).sort((p, q) => d(p) - d(q))[0]; return sp ? { label: 'Read', run: () => arrive(sp) } : null
+  }
   const draw = () => {
     const [cx, cy] = cam(), ox = -Math.round(cx), oy = -Math.round(cy), fr = Math.floor(time / 450), go = carsGo()
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(W.ground, -ox, -oy, VW, VH, 0, 0, VW, VH); ctx.setTransform(1, 0, 0, 1, ox, oy)
@@ -373,7 +395,7 @@ export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot |
     for (let i = 0; i < 2; i++) { const a = time / 2600 + i * 2.4, x = Math.round((6.2 + Math.sin(a) * 1.9) * T), y = Math.round((32.4 + i * .9 + Math.sin(a * 2) * .15) * T); R(ctx, '#a6def6', x - 1, y + 7, 11, 1); ctx.drawImage(duck(Math.cos(a) > 0 ? 1 : 0), x, y) }
     const things: [number, Cv, number, number][] = []
     for (const o of W.objs) { const s = o.sync ? o.s[go ? 1 : 0] : o.s[fr % o.s.length], x = (o.x + o.w / 2) * T - s.width / 2, by = (o.y + o.h) * T; if (x > cx + VW || x + s.width < cx || by < cy || by - s.height > cy + VH) continue; things.push([by, s, Math.round(x), by - s.height]) }
-    for (const w of [...npcs, me]) { const s = w.spr(w.dir, w.path.length && !w.wait ? 1 + (Math.floor(w.t / 140) % 2) : 0), by = Math.round(w.y * T + 15); things.push([by, s, Math.round(w.x * T + 8 - s.width / 2), by - s.height + 1]) }
+    for (const w of [...npcs, me]) { const s = w.spr(w.dir, w.path.length && !w.wait ? 1 + (Math.floor(w.t / 140) % 2) : 0), by = Math.round(w.y * T + 15); things.push([by + (w === me && sitting ? 8 : 0), s, Math.round(w.x * T + 8 - s.width / 2), by - s.height + 1]) }
     for (const k of cars) { const by = (k.row + 1) * T - 1; things.push([by, k.s, Math.round(k.x), by - k.s.height]) }
     for (const b of birds) { const s = bird(b.fly ? 2 + (Math.floor(time / 90) % 2) : Math.floor((time + b.t) / 600) % 3 === 0 ? 1 : 0); things.push([b.fly ? 1e9 : b.y + 5, s, Math.round(b.x), Math.round(b.y)]) }
     things.sort((a, b) => a[0] - b[0]); for (const t of things) ctx.drawImage(t[1], t[2], t[3])
@@ -384,6 +406,8 @@ export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot |
     ctx.fillStyle = 'rgba(70,50,110,.05)'; for (const k of clouds) for (let y = -k.r >> 1; y <= k.r >> 1; y++) { const w = Math.floor(Math.sqrt(1 - (y / (k.r / 2)) ** 2) * k.r); ctx.fillRect(Math.round(k.x) - w, Math.round(k.y) + y, w * 2, 1) }
     const { s, ox: fx, oy: fy, r } = fit()
     for (const t of tags) { const X = (t.wx + ox) * s + fx, Y = (t.wy + oy) * s + fy; t.el.style.transform = `translate(${X}px, ${Y}px) translate(-50%, -100%)`; t.el.hidden = X < -40 || X > r.width + 40 || Y < 0 || Y > r.height + 30 }
+    const a = me.path.length ? null : sitting ? { label: 'D-pad to stand up' } : aim() // the prompt over the player: what A does here
+    tip.hidden = !a; if (a) { tip.textContent = sitting ? a.label : `A · ${a.label}`; tip.style.transform = `translate(${(me.x * T + 8 + ox) * s + fx}px, ${(me.y * T - 8 + oy) * s + fy}px) translate(-50%, -100%)` }
     for (const b of bubs) { const [wx, wy] = b.at(), X = Math.max(60, Math.min(r.width - 60, (wx + ox) * s + fx)), Y = Math.max(34, (wy + oy) * s + fy); b.el.style.transform = `translate(${X}px, ${Y}px) translate(-50%, -100%)` }
   }
   let raf = 0, last = 0, on = false
@@ -391,7 +415,7 @@ export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot |
     raf = 0; const dt = Math.max(0, Math.min(now - last, 60)); last = now; time += dt // never negative: the first frame's clock can sit just before run()'s
     const arrived = walk(me, dt)
     if ((hx || hy) && !me.path.length) { // a held direction: step tile by tile, or just turn when the way is shut
-      const nx = Math.round(me.x) + hx, ny = Math.round(me.y) + hy; me.dir = hx > 0 ? 1 : hx < 0 ? 2 : hy < 0 ? 3 : 0
+      stand(); const nx = Math.round(me.x) + hx, ny = Math.round(me.y) + hy; me.dir = hx > 0 ? 1 : hx < 0 ? 2 : hy < 0 ? 3 : 0
       if (W.ok(nx, ny)) { me.path = [[nx, ny]]; target = null; hooks.say(null); hooks.moved() }
     }
     if (arrived && !me.path.length) { if (target) { const n = target; target = null; if (dist(n) < 2.4) meet(n) } else { const sp = SPOTS.find(q => Math.abs(q.x - me.x) + Math.abs(q.y - me.y) < .5); if (sp) arrive(sp) } }
@@ -418,6 +442,7 @@ export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot |
   }
   const goTo = (tx: number, ty: number, sp?: Spot) => {
     const to = sp ? [sp.x, sp.y] : W.near(tx, ty); if (!to) return
+    stand()
     const sx = me.path.length ? me.path[0][0] : Math.round(me.x), sy = me.path.length ? me.path[0][1] : Math.round(me.y), p = W.path(sx, sy, to[0], to[1]); if (!p) return
     target = null; me.path = me.path.length ? [me.path[0], ...p] : p; hooks.say(null); hooks.moved(); if (!p.length && sp) arrive(sp)
   }
@@ -439,14 +464,13 @@ export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot |
     hold: (dx: number, dy: number) => { hx = dx; hy = dy },
     /** The A button: talk to the nearest person, feed the dog, or read the sign you are standing at. */
     act: () => {
-      const n = npcs.filter(n => dist(n) < 2.1).sort((a, b) => dist(a) - dist(b))[0]; if (n) return meet(n)
-      const sp = SPOTS.filter(q => Math.abs(q.x - me.x) + Math.abs(q.y - me.y) < 2.6).sort((a, b) => Math.abs(a.x - me.x) + Math.abs(a.y - me.y) - Math.abs(b.x - me.x) - Math.abs(b.y - me.y))[0]; if (sp) return arrive(sp)
+      const a = aim(); if (a) return a.run(); if (sitting) return
       bubble('Nobody close by.', over(me), 1500); beep(160, .06)
     },
     /** The B button: whistle, and the dog comes to you. */
     whistle: () => { bubble('Fweet!', over(me), 1200); beep(1400, .08); setTimeout(() => beep(1800, .12), 90); follow = Math.max(follow, time + 12000); dogW.speed = 5; dogW.rest = 0; dogW.path = dogW.path.slice(0, 1) },
     run: (v: boolean) => { on = v; if (!v) hx = hy = 0; if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } },
     still: () => cv.toDataURL(),
-    destroy: () => { on = false; cancelAnimationFrame(raf); tags.forEach(t => t.el.remove()); bubs.forEach(b => b.el.remove()); audio?.close() },
+    destroy: () => { on = false; cancelAnimationFrame(raf); tags.forEach(t => t.el.remove()); tip.remove(); bubs.forEach(b => b.el.remove()); audio?.close() },
   }
 }

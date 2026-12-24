@@ -184,3 +184,14 @@
 .fa-cab { top: clamp(76px, calc(100dvh - var(--cw) * 1.5 + 30px), calc(100dvh - var(--cw) * 1.15 - 50px)); cursor: grab; touch-action: none; }
 .fa-cab[data-drag] { cursor: grabbing; transition: none; }
 .fa-screen canvas { cursor: pointer; }
+
+/* Real depth: .fa-depth holds 22 copies of the shell's outline, each 2px further back, so the console is a solid 44px-thick body when turned.
+   Buttons and D-pad stand proud of the face. .fa-tip = the "A · Sit" prompt over the player. */
+.fa-cab { transform-style: preserve-3d; box-shadow: inset 0 2px 0 var(--gb-hi), inset 0 -12px 20px rgba(120, 96, 40, .22), inset 4px 0 8px rgba(255, 255, 255, .3); }
+.fa-depth, .fa-depth i { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transform-style: preserve-3d; }
+.fa-depth i { background: var(--gb-edge); transform: translateZ(calc(var(--i) * -2px)); }
+.fa-depth i:nth-child(n + 20) { background: #b3a47f; } .fa-depth i:last-child { box-shadow: 0 40px 70px -10px #000; }
+.fa-layer:not([data-phase='active']) .fa-depth { display: none; }
+.fa-pad { transform-style: preserve-3d; } .fa-dpad { transform: translateZ(7px); } .fa-ab { transform: translateZ(9px); transform-style: preserve-3d; } .fa-mid { transform: translateZ(3px); }
+.fa-ab button:active { transform: translateZ(-5px); }
+.fa-tip { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 999px; background: #1d1733; color: #fff; font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; }

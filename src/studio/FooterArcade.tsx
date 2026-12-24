@@ -100,6 +100,7 @@ export function FooterArcade() {
           <span className="fa-logo fa-logo-top">{Mark}</span>
           <button type="button" className="fa-close" onClick={close} tabIndex={phase === 'active' ? 0 : -1}>Close</button>
           <div className="fa-cab" {...drag}>
+            <span className="fa-depth" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ '--i': i + 1 } as React.CSSProperties} />)}</span>
             <div className="fa-screen">
               <canvas ref={cv} tabIndex={-1} aria-label="A pixel town. Tap a place or a person to walk there. Arrow keys walk, Z talks, X whistles."
                 onClick={e => phase === 'active' && game.current?.tap(e.clientX, e.clientY)} />
