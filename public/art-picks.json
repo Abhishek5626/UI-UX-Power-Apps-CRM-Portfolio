@@ -64,5 +64,42 @@
    "ar": 1.624
   }
  ],
- "note": "user picked these 24 Dec, view: clear; round 2 at art-vote-2.html"
+ "note": "rounds 1 and 2 picked by the user 24 Dec, view: clear; taste = American Luminism (still, hazy pastel light, low horizon, one small subject); round 3 at art-vote-3.html",
+ "round2_picked": [
+  {
+   "n": 1,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Martin_Johnson_Heade_-_Newburyport_Meadows_ATC.jpg/1280px-Martin_Johnson_Heade_-_Newburyport_Meadows_ATC.jpg",
+   "a": "Martin Johnson Heade",
+   "t": "Martin Johnson Heade - Newburyport Meadows ATC",
+   "ar": 2.222
+  },
+  {
+   "n": 3,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Clouds_over_Olana_Frederic_Edwin_Church.jpg/1280px-Clouds_over_Olana_Frederic_Edwin_Church.jpg",
+   "a": "Frederic Edwin Church",
+   "t": "Clouds over Olana Frederic Edwin Church",
+   "ar": 1.395
+  },
+  {
+   "n": 4,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Fitz_Henry_Lane_-_Off_Mount_Desert_Island_-_Google_Art_Project.jpg/1280px-Fitz_Henry_Lane_-_Off_Mount_Desert_Island_-_Google_Art_Project.jpg",
+   "a": "Fitz Henry Lane",
+   "t": "Fitz Henry Lane - Off Mount Desert Island - Google Art Project",
+   "ar": 1.486
+  },
+  {
+   "n": 13,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/An_October_Day_in_the_White_Mountains_by_John_Frederick_Kensett%2C_1854.JPG/1280px-An_October_Day_in_the_White_Mountains_by_John_Frederick_Kensett%2C_1854.JPG",
+   "a": "John Frederick Kensett",
+   "t": "An October Day in the White Mountains by John Frederick Kensett, 1854",
+   "ar": 1.607
+  },
+  {
+   "n": 17,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Autumnal_River_Landscape_by_John_Frederick_Kensett.jpg/1280px-Autumnal_River_Landscape_by_John_Frederick_Kensett.jpg",
+   "a": "John Frederick Kensett",
+   "t": "Autumnal River Landscape by John Frederick Kensett",
+   "ar": 1.708
+  }
+ ]
 }
