@@ -102,7 +102,7 @@ const lensArt = () => paint(78, 60, c => {
   const line = (x0: number, x1: number) => { c.fillStyle = '#9c2a55'; c.fillRect(x0, 3.6, x1 - x0, .45); c.fillStyle = INK; c.fillRect(x0, 4.9, x1 - x0, .45) }
   line(3.5, 27); line(62.5, 74.5)
   c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 1.95px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.2px'; c.fillText('8-BIT COLOUR · POCKET TOWN', 44.8, 5.15)
-  c.font = '700 1.7px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.1px'; c.fillText('POWER', 4.2, 27.9)
+  c.font = '700 1.45px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '0px'; c.textAlign = 'left'; c.fillText('POWER', .9, 27.8) // must end before x = 6, where the game's screen frame begins
   const g = c.createLinearGradient(0, 0, 78, 60); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,20,60,.1)'); c.fillStyle = g; c.fillRect(0, 0, 78, 60)
   c.lineWidth = .06; let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
   for (let i = 0; i < 14; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 3 + r() * 10; c.strokeStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
@@ -202,7 +202,12 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const arm = (w: number, h: number, x: number, y: number, act: Act) => add(new RoundedBoxGeometry(w, h, 4, 3, .7), dark, -24 + x, -30 + y, F + .9, act) // stands on the dish floor
   const pads = [arm(7.4, 7.6, 0, 7.4, 'u'), arm(7.4, 7.6, 0, -7.4, 'd'), arm(7.6, 7.4, -7.4, 0, 'l'), arm(7.6, 7.4, 7.4, 0, 'r')]
   add(new RoundedBoxGeometry(7.4, 7.4, 4, 3, .5), dark, -24, -30, F + .9); add(new THREE.SphereGeometry(2.1, 20, 12), plastic('#1b1c20', .5), -24, -30, F + 2.75).scale.z = .16
-  for (const p of pads) for (let i = -1; i <= 1; i++) { const u = p.userData.act === 'u' || p.userData.act === 'd'; add(new THREE.BoxGeometry(u ? 3.6 : .5, u ? .5 : 3.6, .3), plastic('#17181b', .5), p.position.x + (u ? 0 : i * 1.2), p.position.y + (u ? i * 1.2 : 0), F + 2.95) } // grip ridges
+  for (const p of pads) { // each arm: three grip ridges toward the hub and a moulded arrow at its tip; a press on either counts as a press on the arm
+    const [dx, dy] = ({ u: [0, 1], d: [0, -1], l: [-1, 0], r: [1, 0] } as Record<string, number[]>)[p.userData.act], on = (m: THREE.Mesh) => { m.userData.on = p }
+    for (let i = 0; i < 3; i++) on(add(new THREE.BoxGeometry(dx ? .5 : 3.6, dx ? 3.6 : .5, .3), plastic('#17181b', .5), p.position.x + dx * (i - 2.1), p.position.y + dy * (i - 2.1), F + 2.95))
+    const tri = new THREE.Shape(); tri.moveTo(-1.2, -.7); tri.lineTo(1.2, -.7); tri.lineTo(0, .9); tri.closePath()
+    const arrow = add(new THREE.ExtrudeGeometry(tri, { depth: .25, bevelEnabled: false }), plastic('#3d3e45', .4), p.position.x + dx * 2.2, p.position.y + dy * 2.2, F + 2.85); arrow.rotation.z = Math.atan2(-dx, dy); on(arrow)
+  }
   // A and B: magenta domes
   const dome = (x: number, y: number, act: Act) => { const m = add(new THREE.SphereGeometry(6.1, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), magenta, x, y, F - .6, act); m.rotation.x = Math.PI / 2; m.scale.y = .55; return m }
   const btnA = dome(29.5, -24, 'a'), btnB = dome(15.5, -31, 'b')
@@ -234,6 +239,9 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 12.5, 4.4), black, sx * 44.3, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.1, 32, ZS, 'z') }
   add(new RoundedBoxGeometry(.6, 10.5, 6.4, 2, .25), black, 44.26, 52, ZS); add(new THREE.BoxGeometry(.4, 7.4, 1.5), plastic('#4b4b52', .4), 44.45, 52, ZS); for (const dz of [-1.9, 1.9]) add(new THREE.BoxGeometry(.3, 7.4, .35), new THREE.MeshStandardMaterial({ color: '#b9973f', metalness: .9, roughness: .3 }), 44.48, 52, ZS + dz) // link port: tongue and two contact rows
   tube(2.9, .6, black, -44.26, 53, ZS, 'x'); tube(1.9, .7, plastic('#0c0c0e', .3), -44.26, 53, ZS, 'x'); tube(.6, 1, metal, -44.2, 53, ZS, 'x')                                 // power jack
+  // moulded words on the sides, reading upward
+  const sideText = (text: string, sx: number, y: number) => decal(paint(4, 14, c => { c.translate(2.7, 7); c.rotate(-Math.PI / 2); emboss(c, text, 0, 0, 2, 2.6) }), 4, 14, sx * 44.54, y, ZS, sx * Math.PI / 2)
+  sideText('VOLUME', 1, 16.5); sideText('LINK', 1, 65); sideText('CONTRAST', -1, 16.5); sideText('POWER IN', -1, 65)
   // top: the power switch slides in a slot on the front half; two hairline grooves carry the front face's notches over the edge
   add(new THREE.BoxGeometry(15, .5, 4.6), black, -27, 73.8, 9); add(new RoundedBoxGeometry(7, 1.5, 4, 2, .5), plastic('#a9a69d', .55), -23.6, 74.3, 9); for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(.45, .5, 3.4), plastic('#8f8c84', .55), -23.6 + i * 1.3, 75.1, 9)
   for (const x of [-33, 33]) add(new THREE.BoxGeometry(.35, .2, 10), plastic('#8d8a82', .8), x, 73.93, 9.4)
@@ -259,7 +267,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const release = () => { if (held) { held.position.z += held.userData.sink; if (DIR[held.userData.act]) hooks.dir(0, 0); held = null; render() } drag = null; canvas.style.cursor = '' }
   const down = (e: PointerEvent) => {
     const all = hit(e, g.children); if (!all) return
-    try { canvas.setPointerCapture(e.pointerId) } catch { /* a scripted press has no live pointer to capture */ } const m = hit(e, targets), act = m && all === m ? m.userData.act as Act : null
+    try { canvas.setPointerCapture(e.pointerId) } catch { /* a scripted press has no live pointer to capture */ } const m = hit(e, targets), act = m && (all === m || all.userData.on === m) ? m.userData.act as Act : null
     if (!m || !act) { drag = { x: e.clientX, y: e.clientY }; canvas.style.cursor = 'grabbing'; return }
     held = m; m.userData.sink = DIR[act] ? .7 : 1.2; m.position.z -= m.userData.sink; render()
     if (DIR[act]) hooks.dir(DIR[act][0], DIR[act][1]); else hooks[act as 'a' | 'b' | 'sound' | 'exit']()
