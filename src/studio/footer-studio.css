@@ -289,3 +289,6 @@
 .fa-hud { left: 2cqw; top: 2cqw; }
 .fa-logo-top, .fa-close { z-index: 3; }
 .fa-hud, .fa-tag, .fa-tip, .fa-bub { font-size: clamp(9px, 2.8cqw, 12px); }
+/* the screen's bottom-right corner is curved like the lens around it (6 mm on a 90 mm body) */
+.fa-layer:not([data-from='true']) :is(.fa-cab, .fa-screen, .fa-screen canvas, .fa-lcd, .fa-crt) { border-radius: 3px 3px calc(var(--cw) * .0667) 3px; }
+.fa-screen { overflow: hidden; }
