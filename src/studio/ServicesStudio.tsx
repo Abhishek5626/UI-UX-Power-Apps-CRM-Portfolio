@@ -75,7 +75,7 @@ function Cmd({ text }: { text: string }) {
 
 export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items = SERVICES, numbered = false }: { uid?: string; title?: string; items?: typeof SERVICES; numbered?: boolean }) {
   const [sel, setSel] = useState(0)
-  const tabs = 'p', lay = 'split', cart = 'boy', fin: Finish = 'glass' // the chosen designs (the pickers are gone; their other styles are still in the CSS)
+  const tabs = 'p', lay = 'split', cart = 'slot', fin: Finish = 'glass' // the chosen designs (the pickers are gone; their other styles are still in the CSS)
   const [again, setAgain] = useState(0)      // "Run again"
   const [hot, setHot] = useState('')         // the output file under the pointer, lit in both cards
   const tabsEl = useRef<HTMLDivElement>(null), sx = useRef(0)
@@ -188,7 +188,7 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
             <span className="sv-meter" ref={meter} aria-hidden="true">{Array.from({ length: 28 }, (_, k) => <i key={k} />)}</span>
             <div className="sv-row"><p className="sv-lab">Skills <span>{out.length ? `${out.length} ejected · tap to load` : 'tap a cartridge to eject'}</span></p>
               {/* Skill files are cartridges: they drop into the bay when the terminal loads them. Tap one to eject it, tap again to push it back. */}
-              <div className="sv-skills" key={`s${sel}`} data-on={stage >= 1}>{s.skills.map(k => <button type="button" className="sv-cart" key={k} aria-pressed={!out.includes(k)} aria-label={`${k}, ${out.includes(k) ? 'ejected' : 'loaded'}`} onClick={() => flip(k)}><i aria-hidden="true" /><span>{k.replace('.md', '')}</span><em>.md</em></button>)}<i className="sv-led" aria-hidden="true" /></div>
+              <div className="sv-skills" key={`s${sel}`} data-on={stage >= 1}>{s.skills.map(k => <button type="button" className="sv-cart" key={k} aria-pressed={!out.includes(k)} aria-label={`${k}, ${out.includes(k) ? 'ejected' : 'loaded'}`} onClick={() => flip(k)}><i aria-hidden="true" /><span>{k}</span></button>)}<i className="sv-led" aria-hidden="true" /></div>
             </div>
             {/* Output is a file list, not chips: each row ticks when the terminal writes that file. */}
             <div className="sv-row"><p className="sv-lab">Output</p>
