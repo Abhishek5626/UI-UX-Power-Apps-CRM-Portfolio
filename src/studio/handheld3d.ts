@@ -104,7 +104,7 @@ const backDirt = (c: CanvasRenderingContext2D) => {
 /* In the painters below, (0,0) is the top-left of the face and y runs down, in mm. X = x + 45, Y = 74 - y. */
 const frontArt = () => paint(BODY.w, BODY.h, c => {
   rr(c, 13.5, 1.25, 21, 3.2, 1.6); c.lineWidth = .3; c.strokeStyle = 'rgba(40,36,28,.34)'; c.stroke(); rr(c, 13.7, 1.5, 21, 3.2, 1.6); c.strokeStyle = 'rgba(255,255,255,.5)'; c.stroke(); emboss(c, '◂ OFF · ON ▸', 24, 3.6, 1.9, 1.4) // moulded tab by the power switch
-  c.textAlign = 'left'; c.fillStyle = INK; c.font = 'italic 800 5px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.15px'; c.fillText('GAME BOY', 6.5, 78.3); (c as unknown as { letterSpacing: string }).letterSpacing = '0px'
+  c.textAlign = 'left'; c.fillStyle = INK; c.font = 'italic 800 5px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.15px'; c.fillText('GAME BOY', 23.6, 78.3); c.font = '700 1.3px Inter, system-ui, sans-serif'; c.fillText('TM', 50.9, 76); c.font = '800 3.3px Inter, system-ui, sans-serif'; c.fillText('Nintendo', 6.5, 78.2); (c as unknown as { letterSpacing: string }).letterSpacing = '0px'
   const slant = (text: string, x: number, y: number, size: number, sp = 0) => { c.save(); c.translate(x, y); c.rotate(-.44); c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = INK; (c as unknown as { letterSpacing: string }).letterSpacing = `${sp}px`; c.fillText(text, 0, 0); c.restore() }
   slant('A', 85.3, 107.8, 3.4); slant('B', 70.6, 114.2, 3.4)
   for (const [x, y, t] of [[38.5, 124.5, 'SOUND'], [53, 124.5, 'EXIT']] as const) { slant(t, x + 2.6, y + 7.4, 2.2, .25) }
@@ -113,9 +113,9 @@ const frontArt = () => paint(BODY.w, BODY.h, c => {
 const lensArt = () => paint(78, 60, c => {
   c.beginPath(); c.roundRect(0, 0, 78, 60, [2.5, 2.5, 13, 2.5]); c.clip() // keep the sheen inside the lens's big corner
   const line = (x0: number, x1: number) => { c.fillStyle = '#9c2a55'; c.fillRect(x0, 3.6, x1 - x0, .45); c.fillStyle = INK; c.fillRect(x0, 4.9, x1 - x0, .45) }
-  line(3.5, 27); line(62.5, 74.5)
-  c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 1.95px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.2px'; c.fillText('8-BIT COLOUR · GAME BOY', 44.8, 5.15)
-  c.font = '700 1.45px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '0px'; c.font = '700 1.05px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('POWER', 2.5, 26.4) // the margin left of the screen frame is 5 mm wide: the word is about 3.6 mm
+  line(3.5, 24.5); line(65, 74.5)
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 1.95px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.2px'; c.fillText('DOT MATRIX WITH STEREO SOUND', 44.8, 5.15)
+  c.font = '700 1.45px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '0px'; c.font = '700 .82px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('BATTERY', 2.5, 26.3) // the margin left of the screen frame is 5 mm wide: the word is about 3.6 mm
   const g = c.createLinearGradient(0, 0, 78, 60); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,20,60,.1)'); c.fillStyle = g; c.fillRect(0, 0, 78, 60)
   c.lineWidth = .06; let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
   for (let i = 0; i < 14; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 3 + r() * 10; c.strokeStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
