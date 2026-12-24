@@ -12,10 +12,10 @@ void main(){
     float w = .5 + depth;
     x = fract(aP.x - uT * (.002 + aR * .003) + sin(uT * (.5 + aR * .6) + aR * 50.) * .006 * w);
     y = fract(aP.y + uT * (.0025 + aR * .004) + cos(uT * (.4 + aR * .7) + aR * 31.) * .011 * w + uS - uV * depth * 2.);
-    size = (2.2 + pow(aR, 7.) * 7.) * (.6 + depth * .8);
+    size = (2. + pow(aR, 7.) * 3.) * (.6 + depth * .8);
     vA = (.28 + pow(aR, 3.) * .72) * (.4 + depth * .6) * .7;
-    vB = smoothstep(.84, 1., depth);                                // depth of field: the nearest specks go out of focus into big soft discs
-    size *= 1. + vB * 5.; vA /= 1. + vB * 9.;
+    vB = 0.;                                // depth of field: the nearest specks go out of focus into big soft discs
+    // user, 24 Dec: small dust only, no out-of-focus discs (they read as bubbles)
     vC = mix(vec3(.26, .2, .58), vec3(.84, .86, 1.), uD);
   } else {                                                         // motes: rise, glow, fade, shifting colour as they go
     float life = fract(aP.y + uT * (.022 + aR * .03));
@@ -49,7 +49,7 @@ export function Specks() {
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr)
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return
     gl.useProgram(pr)
-    const phone = innerWidth < 768, dust = phone ? 190 : 420, motes = phone ? 26 : 60, n = dust + motes
+    const phone = innerWidth < 768, dust = phone ? 190 : 420, motes = 0 /* glowing motes removed with the bubbles */, n = dust + motes
     const data = new Float32Array(n * 5)
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 // fixed seed: the same field on every load
     for (let i = 0; i < n; i++) data.set([rnd(), rnd(), rnd(), rnd(), i < dust ? 0 : 1], i * 5)
