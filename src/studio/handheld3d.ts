@@ -79,8 +79,16 @@ const faceDirt = (c: CanvasRenderingContext2D) => {
   for (const x of [38.5, 53]) { c.save(); c.translate(x, 124.5); c.rotate(-.44); soft(.36, 1.4); rr(c, -6.9, -3.2, 13.8, 6.4, 3.2); c.fill(); c.restore() }           // pill wells
   for (const [x, y, a, hl, r] of SLOTS) { c.save(); c.translate(x + 45, 74 - y); c.rotate(-a); soft(.22, 1.2); rr(c, -hl - r, -r, (hl + r) * 2, r * 2, r); c.fill(); c.restore() }                // speaker
   c.shadowBlur = 0; c.shadowColor = 'transparent'
-  held(c, [[3, 100, 26, .22], [88, 96, 24, .2], [8, 143, 24, .24], [70, 147, 26, .2], [45, 1, 30, .1]])
+  held(c, [[3, 100, 26, .22], [88, 96, 24, .2], [8, 143, 24, .24], [70, 147, 26, .2], [45, 1, 30, .1]]); grub(c, [[18, 130, 16], [58, 122, 13], [42, 141, 15], [84, 112, 11], [6, 118, 11], [30, 90, 10], [70, 88, 9]], 5)
   const e = c.createRadialGradient(45, 70, 50, 45, 70, 92); e.addColorStop(0, 'rgba(84,70,48,0)'); e.addColorStop(1, 'rgba(84,70,48,.25)'); c.fillStyle = e; c.fillRect(0, 0, 90, 148)
+}
+/** Grubby patches: at each [x, y, radius] spot, a cluster of darker blotches and specks. */
+const grub = (c: CanvasRenderingContext2D, spots: number[][], seed: number) => {
+  let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
+  for (const [x, y, rad] of spots) {
+    for (let i = 0; i < 7; i++) { const px = x + (r() - .5) * rad * 1.6, py = y + (r() - .5) * rad * 1.6, pr = rad * (.25 + r() * .5), g = c.createRadialGradient(px, py, 0, px, py, pr); g.addColorStop(0, `rgba(72,60,42,${.1 + r() * .14})`); g.addColorStop(1, 'rgba(72,60,42,0)'); c.fillStyle = g; c.fillRect(px - pr, py - pr, pr * 2, pr * 2) }
+    c.fillStyle = 'rgba(58,48,34,.3)'; for (let i = 0; i < rad * 4; i++) { c.beginPath(); c.arc(x + (r() - .5) * rad * 2.4, y + (r() - .5) * rad * 2.4, .12 + r() * .3, 0, 7); c.fill() }
+  }
 }
 /** Yellow-brown patches where hands hold the shell: [x, y, radius, strength]. */
 const held = (c: CanvasRenderingContext2D, spots: number[][]) => { for (const [x, y, r, a] of spots) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(150,118,58,${a * .7})`); g.addColorStop(1, 'rgba(150,118,58,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } }
@@ -88,7 +96,7 @@ const held = (c: CanvasRenderingContext2D, spots: number[][]) => { for (const [x
 const backDirt = (c: CanvasRenderingContext2D) => {
   c.fillStyle = 'rgba(66,54,36,.42)'; c.fillRect(0, 72.5, 90, 76)
   c.shadowColor = c.strokeStyle = 'rgba(74,60,38,.45)'; c.shadowBlur = 1.5 * K; c.lineWidth = 1; c.strokeRect(13, 28.5, 64, 44.5); c.strokeRect(16.5, -2, 57, 30); c.shadowBlur = 0; c.shadowColor = 'transparent'
-  held(c, [[5, 108, 28, .22], [85, 108, 28, .22], [45, 150, 30, .16]])
+  held(c, [[5, 108, 28, .22], [85, 108, 28, .22], [45, 150, 30, .16]]); grub(c, [[20, 100, 16], [66, 112, 18], [45, 134, 16], [10, 86, 10], [80, 90, 10], [8, 40, 9], [82, 30, 9]], 9)
 }
 
 /* In the painters below, (0,0) is the top-left of the face and y runs down, in mm. X = x + 45, Y = 74 - y. */
@@ -115,8 +123,8 @@ const lensArt = () => paint(78, 60, c => {
 const labelArt = () => paint(64, 44.5, c => {
   c.fillStyle = '#eceae6'; c.fillRect(18, 4, 28, 4.2); c.strokeStyle = '#8f97c9'; c.lineWidth = .3; c.strokeRect(18, 4, 28, 4.2); c.fillStyle = '#5b63a8'; c.textAlign = 'center'; c.font = '600 2.7px Inter, system-ui, sans-serif'; c.fillText('AK-PT 2026 0001', 32, 7.1) // serial sticker
   rr(c, 9, 12, 46, 15, .6); c.strokeStyle = 'rgba(40,36,28,.42)'; c.lineWidth = .22; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.5)'; rr(c, 9.2, 12.2, 46, 15, .6); c.stroke()
-  emboss(c, 'POCKET TOWN', 32, 16.2, 2.3, 1.9); for (const [i, t] of ['MODEL AK-01 · A PORTFOLIO FOOTER GAME', 'DESIGNED AND BUILT BY ABHISHEK KASHID', 'MADE WITH CODE · NO BATTERIES NEEDED'].entries()) emboss(c, t, 32, 19.6 + i * 2.5, 1.5, 1.9)
-  groove(c, 9, 31, 55, 31, .25); emboss(c, 'OPEN ▾', 32, 41.5, 1.7, 1.9)
+  emboss(c, 'POCKET TOWN', 32, 16.2, 2.4, 2.7); for (const [i, t] of ['MODEL AK-01 · A PORTFOLIO FOOTER GAME', 'DESIGNED AND BUILT BY ABHISHEK KASHID', 'MADE WITH CODE · NO BATTERIES NEEDED'].entries()) emboss(c, t, 32, 19.7 + i * 2.6, 1.62, 2.7)
+  groove(c, 9, 31, 55, 31, .25); emboss(c, 'OPEN ▾', 32, 41.5, 1.8, 2.7)
 })
 /* The part of the cartridge that shows above the shell: 56 x 27.2 mm, y from the cartridge's top edge. */
 const cartArt = () => paint(56, 27.2, c => {
@@ -229,19 +237,22 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face. Its purple is kept dark: a bright one washes out to lavender
     const cs = new THREE.Shape(), cm = plastic('#3f2a96', .5); cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
     const cg = new THREE.ExtrudeGeometry(cs, { depth: 6.7, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2 }); cg.translate(0, 55.2, -12.6); add(cg, cm); add(new RoundedBoxGeometry(47, 1.5, 1, 2, .4), cm, 1.5, 72.1, -13.1)
+    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) add(new RoundedBoxGeometry(.7, .5, 5.2, 1, .2), cm, 1.5 + sx * (7 + i * 1.9), 73.3, -9.25) // top edge, seen from above: grip ridges either side of an arrow
+    { const tri = new THREE.Shape(); tri.moveTo(-2.4, -1.6); tri.lineTo(2.4, -1.6); tri.lineTo(0, 2); tri.closePath(); add(new THREE.ExtrudeGeometry(tri, { depth: .35, bevelEnabled: false }), cm, 1.5, 73.2, -9.25).rotation.x = -Math.PI / 2 }
   }
   decal(cartArt(), 56, 27.2, 0, 59.6, -13.03, Math.PI)
   add(flat(new RoundedBoxGeometry(64, 44.5, 1.2, 2, .5)), shell, 0, 23.25, -F + .6); decal(labelArt(), 64, 44.5, 0, 23.25, -F - .03, Math.PI)
-  // ribs across the lower back; the middle rows run round onto the sides as grips, and the battery door is its own piece with a gap round it
-  const ribs: THREE.BufferGeometry[] = [], door: THREE.BufferGeometry[] = []
-  const bar = (list: THREE.BufferGeometry[], x0: number, x1: number, yc: number, h = 2.5, wrap = false) => { const d = wrap ? F + SEAM - .1 : 1, geo = new RoundedBoxGeometry(x1 - x0, h, d, 2, .5); geo.translate((x0 + x1) / 2, yc, -F + d / 2); list.push(geo) }
+  // ribs across the lower back; the middle rows reach the corners and carry on down the sides as flat, nearly flush grips (the right side's run further down), and the battery door is its own piece with a gap round it
+  const ribs: THREE.BufferGeometry[] = [], door: THREE.BufferGeometry[] = [], grips: THREE.BufferGeometry[] = []
+  const bar = (list: THREE.BufferGeometry[], x0: number, x1: number, yc: number, h = 2.5) => { const geo = new RoundedBoxGeometry(x1 - x0, h, 1, 2, .5); geo.translate((x0 + x1) / 2, yc, -F + .5); list.push(geo) }
   for (let i = 0; i < 22; i++) {
-    const top = 73.4 + i * 3.3, yc = 74 - top - 1.25, wrap = i > 0 && i < 14, xr = wrap ? 45.1 : yc < -53.4 ? 24 + Math.sqrt(Math.max(0, 342 - (-53.4 - yc) ** 2)) : 42.6, xl = wrap ? -45.1 : -42.6
-    if (i === 0) bar(ribs, xl, xr, yc); else { bar(ribs, xl, -30.7, yc, 2.5, wrap); bar(ribs, 30.7, xr, yc, 2.5, wrap); if (top < 112) bar(door, -29.9, 29.9, yc) }
+    const top = 73.4 + i * 3.3, yc = 74 - top - 1.25, wrapL = i > 0 && i <= 15, wrapR = i > 0 && i <= 16, xr = wrapR ? 44.75 : yc < -53.4 ? 24 + Math.sqrt(Math.max(0, 342 - (-53.4 - yc) ** 2)) : 42.6, xl = wrapL ? -44.75 : -42.6
+    if (i === 0) bar(ribs, xl, xr, yc); else { bar(ribs, xl, -30.7, yc); bar(ribs, 30.7, xr, yc); if (top < 112) bar(door, -29.9, 29.9, yc) }
+    for (const sx of [-1, 1]) if (sx < 0 ? wrapL : wrapR) { const geo = new RoundedBoxGeometry(1.2, 2.5, 18.1, 2, .35); geo.translate(sx * 44.15, yc, -6.15); grips.push(geo) } // a flat grip ridge only .25 mm proud of the back half's side, so it stays inside the front half's outline
   }
   bar(door, -29.9, 29.9, 74 - 129.25, 32.7) // the plain lower part of the door
   { const plate = new RoundedBoxGeometry(59.8, 69.2, .75, 2, .3); plate.translate(0, 74 - 111, -F + .625); door.push(plate) } // the door's own floor stands half proud of the shell's, so a groove outlines the whole door
-  add(flat(mergeGeometries(ribs)), shell); add(flat(mergeGeometries(door)), doorMat)
+  add(flat(mergeGeometries(ribs)), shell); add(flat(mergeGeometries(door)), doorMat); { const gm = shell.clone(); gm.color.set('#c4c2b9'); add(flat(mergeGeometries(grips)), gm) } // grips are grubbier than the shell
   add(flat(new RoundedBoxGeometry(13, 6.5, 1.4, 2, .5)), doorMat, 0, -1.75, -F + .55); add(new THREE.BoxGeometry(7, 1.5, .3), plastic('#3a3830', .7), 0, -3.4, -F - .08) // door latch
   // sides: a knurled wheel in a dark recess each side, link port on the right, power jack on the left; all sit on the back half, just behind the seam
   const knurl = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 2; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 8, 2); c.fillStyle = '#000'; c.fillRect(4, 0, 4, 2); const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(46, 1); return t })()
