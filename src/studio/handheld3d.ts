@@ -56,8 +56,8 @@ const aged = (w: number, h: number, seed: number, tile = false, dirt?: (c: Canva
   }
   const lines = (c: CanvasRenderingContext2D, r: () => number, n: number, tones: string[], a0: number, a1: number) => { c.lineWidth = .09; for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, a = r() * 6.28, l = 2 + r() * 10; c.strokeStyle = `rgba(${tones[i % tones.length]},${a0 + r() * (a1 - a0)})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() } }
   const map = paint(w, h, c => {
-    const r = rng(seed); c.fillStyle = '#f3f2ee'; c.fillRect(0, 0, w, h)
-    blobs(c, r, 14 * k, '208,182,120', 14, 42, .05, .13); blobs(c, r, 20 * k, '84,70,48', 4, 20, .05, .16); blobs(c, r, 10 * k, '255,255,255', 3, 11, .25, .6) // yellowing, dirt, rubbed pale
+    const r = rng(seed); c.fillStyle = '#f3f3f1'; c.fillRect(0, 0, w, h)
+    blobs(c, r, 14 * k, '206,188,140', 14, 42, .03, .08); blobs(c, r, 20 * k, '84,70,48', 4, 20, .05, .16); blobs(c, r, 10 * k, '255,255,255', 3, 11, .25, .6) // yellowing, dirt, rubbed pale
     lines(c, rng(seed + 1), 60 * k, ['255,255,255', '60,52,36'], .12, .3); dirt?.(c)
   })
   const rough = paint(w, h, c => { const r = rng(seed + 2); c.fillStyle = '#9c9c9c'; c.fillRect(0, 0, w, h); blobs(c, r, 10 * k, '70,70,70', 8, 26, .2, .5); blobs(c, r, 8 * k, '215,215,215', 4, 14, .2, .45); lines(c, rng(seed + 1), 60 * k, ['230,230,230'], .3, .6) })
@@ -79,7 +79,7 @@ const faceDirt = (c: CanvasRenderingContext2D) => {
   const e = c.createRadialGradient(45, 70, 50, 45, 70, 92); e.addColorStop(0, 'rgba(84,70,48,0)'); e.addColorStop(1, 'rgba(84,70,48,.25)'); c.fillStyle = e; c.fillRect(0, 0, 90, 148)
 }
 /** Yellow-brown patches where hands hold the shell: [x, y, radius, strength]. */
-const held = (c: CanvasRenderingContext2D, spots: number[][]) => { for (const [x, y, r, a] of spots) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(150,118,58,${a})`); g.addColorStop(1, 'rgba(150,118,58,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } }
+const held = (c: CanvasRenderingContext2D, spots: number[][]) => { for (const [x, y, r, a] of spots) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(150,118,58,${a * .7})`); g.addColorStop(1, 'rgba(150,118,58,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } }
 /** The back half's own face: grime between the ribs and round the door, dirt along the panel and slot edges. Layout as the front, seen from behind. */
 const backDirt = (c: CanvasRenderingContext2D) => {
   c.fillStyle = 'rgba(66,54,36,.42)'; c.fillRect(0, 72.5, 90, 76)
@@ -118,7 +118,7 @@ const labelArt = () => paint(64, 44.5, c => {
 const cartArt = () => paint(56, 27.2, c => {
   for (const x of [3.5, 5.5, 48.5, 50.5]) { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x, 1.2, .9, 5); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(x + .9, 1.2, .35, 5) }
   rr(c, 13, 1.6, 30, 4.4, 2.2); c.fillStyle = 'rgba(0,0,0,.16)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = .25; c.stroke(); c.fillStyle = 'rgba(255,255,255,.5)'; c.textAlign = 'center'; c.font = '700 2.4px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 28, 4.7)
-  rr(c, 5.5, 8, 45, 30, 1.4); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill(); rr(c, 6, 8.5, 44, 30, 1.2); c.fillStyle = '#f3ead8'; c.fill(); c.fillStyle = '#5b3fd6'; c.fillRect(6, 9.6, 44, 5.4); c.fillStyle = '#fff'; c.font = '700 2.9px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 28, 13.5)
+  rr(c, 5.5, 8, 45, 30, 1.4); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill(); rr(c, 6, 8.5, 44, 30, 1.2); c.fillStyle = '#f3ead8'; c.fill(); c.fillStyle = '#4a2fb6'; c.fillRect(6, 9.6, 44, 5.4); c.fillStyle = '#fff'; c.font = '700 2.9px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 28, 13.5)
   c.fillStyle = '#a3dd72'; c.fillRect(9, 16.5, 38, 11); c.fillStyle = '#fbd49c'; c.fillRect(9, 21, 38, 2.6); c.fillRect(26.5, 16.5, 3.2, 11); c.fillStyle = '#6d4fe0'; c.fillRect(27.2, 19, 1.8, 2.3); c.fillStyle = '#f0635a'; c.fillRect(13, 17.6, 6, 2.6); c.fillStyle = '#4f90d6'; c.fillRect(37, 24.2, 7, 2.6)
 })
 const grain = () => { // fine plastic grain, used as a bump map
@@ -160,14 +160,14 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .4
   // key: a warm spot from the upper left whose cone is all penumbra, so the light falls off softly down the body (its angle follows the console's size in layout).
   // Two cool rims from behind pick out the edges; ambient is kept low so the key and the relief do the modelling.
-  const key = new THREE.SpotLight('#fff3e4', 2.25, 0, .33, 1, 0); key.position.set(-700, 1000, 1700); scene.add(key)
-  const rim = new THREE.DirectionalLight('#cbd6ff', 2.1); rim.position.set(850, 450, -1000); scene.add(rim)
+  const key = new THREE.SpotLight('#fff8f0', 2.25, 0, .33, 1, 0); key.position.set(-700, 1000, 1700); scene.add(key)
+  const rim = new THREE.DirectionalLight('#eef2ff', 1.75); rim.position.set(700, 900, -1700); scene.add(rim) // mirrors the key behind the console: a rim from the front, the back's own key when it is turned round
   const rim2 = new THREE.DirectionalLight('#dfe6ff', .7); rim2.position.set(-900, -150, -800); scene.add(rim2); scene.add(new THREE.AmbientLight('#ffffff', .22))
 
   const g = new THREE.Group(); g.rotation.order = 'XYZ'; scene.add(g); key.target.position.set(0, 28, 0); g.add(key.target) // aimed at the lens
   const bump = grain()
   const plastic = (color: string, rough = .6) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, bumpMap: bump, bumpScale: .35 })
-  const SHELL = '#d1cec4', age = aged(64, 64, 23, true), shell = new THREE.MeshStandardMaterial({ color: SHELL, bumpMap: bump, bumpScale: .35, ...age }), doorMat = new THREE.MeshStandardMaterial({ color: '#d6d3c8', bumpMap: bump, bumpScale: .35, ...age }), dark = plastic('#26272c', .55), rubber = plastic('#6f6e76', .8), magenta = new THREE.MeshStandardMaterial({ color: '#9a1c52', roughness: .34 })
+  const SHELL = '#cfd0cd', age = aged(64, 64, 23, true), shell = new THREE.MeshStandardMaterial({ color: SHELL, bumpMap: bump, bumpScale: .35, ...age }), doorMat = new THREE.MeshStandardMaterial({ color: '#d6d6d2', bumpMap: bump, bumpScale: .35, ...age }), dark = plastic('#26272c', .55), rubber = plastic('#6f6e76', .8), magenta = new THREE.MeshStandardMaterial({ color: '#9a1c52', roughness: .34 })
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, act?: Act) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (act) m.userData.act = act; g.add(m); return m }
   const decal = (tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, turn = 0, lit = true) => { const m = add(new THREE.PlaneGeometry(w, h), lit ? new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .6, depthWrite: false }) : new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }), x, y, z); m.rotation.y = turn; m.renderOrder = 2; return m } // lit = false: print that stays crisp at any angle
 
@@ -216,7 +216,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const pillS = pill(-9, -53, 'sound'), pillE = pill(6, -53, 'exit')
   // back: the cartridge drops into the slot (its top edge shows from above), with the moulded panel under it
   add(flat(new THREE.BoxGeometry(57.4, 30, 9)), shell, 0, 58.5, -1); { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face
-    const cs = new THREE.Shape(), cm = plastic('#6d4fe0', .5); cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
+    const cs = new THREE.Shape(), cm = plastic('#5536c4', .5); cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
     const cg = new THREE.ExtrudeGeometry(cs, { depth: 6.7, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2 }); cg.translate(0, 55.2, -12.6); add(cg, cm); add(new RoundedBoxGeometry(47, 1.5, 1, 2, .4), cm, 1.5, 72.1, -13.1)
   }
   decal(cartArt(), 56, 27.2, 0, 59.6, -13.03, Math.PI)
