@@ -112,6 +112,11 @@ const backDirt = (c: CanvasRenderingContext2D) => {
   c.shadowBlur = 0; c.shadowColor = 'transparent'
   held(c, [[5, 108, 28, .1], [85, 108, 28, .1], [45, 150, 30, .08]]); grub(c, [[20, 100, 16], [66, 112, 18], [45, 134, 16], [10, 86, 10], [80, 90, 10]], 9)
 }
+/* Side walls, laid out as the extrusions map them (see walls()): x = distance along the wall (model y + 74 on the left and right walls, model x + 74 on the top and bottom), y = z + 15. */
+/** Dirt packed along the seam, which sits at z = .4 all the way round. */
+const sideDirt = (c: CanvasRenderingContext2D) => { for (const [a, blur, lw] of [[.12, 1.6, .8], [.42, .35, .3]]) { c.shadowColor = c.strokeStyle = `rgba(66,56,40,${a})`; c.shadowBlur = blur * K; c.lineWidth = lw; c.beginPath(); c.moveTo(-5, 15.4); c.lineTo(153, 15.4); c.stroke() } c.shadowBlur = 0; c.shadowColor = 'transparent' }
+/** Gloss of the sides: polished along the lower two thirds, where the fingers grip. */
+const sideWear = (c: CanvasRenderingContext2D) => { const g = c.createLinearGradient(6, 0, 94, 0); g.addColorStop(0, 'rgba(40,40,40,0)'); g.addColorStop(.5, 'rgba(40,40,40,.55)'); g.addColorStop(1, 'rgba(40,40,40,0)'); c.fillStyle = g; c.fillRect(6, 0, 88, 32) }
 /** Gloss of the back: polished where the fingers wrap round the lower sides and rest across the ribs. */
 const backWear = (c: CanvasRenderingContext2D) => { for (const [x, y, r, a] of [[5, 108, 28, .55], [85, 108, 28, .55], [45, 112, 32, .3]]) { const g = c.createRadialGradient(x, y, r * .3, x, y, r); g.addColorStop(0, `rgba(40,40,40,${a})`); g.addColorStop(1, 'rgba(40,40,40,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } }
 
@@ -208,7 +213,11 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const flat = <T extends THREE.BufferGeometry>(geo: T) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), p.getY(i)); return geo }
   // body: a front and a back shell half that meet in a seam round the sides. Outlines are inset by the bevel, so the solid is exactly 90 x 148 x 32.
   const BV = 1.6, F = BODY.d / 2, SEAM = 1 // F = z of the front face; the seam sits just in front of the middle, as on the reference
-  const half = (shape: THREE.Shape, z0: number, z1: number, face?: THREE.Material) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 }); geo.translate(0, 0, z0 + BV); return add(geo, (face ? [face, shell] : shell) as THREE.Material) } // an extrusion's material 0 is its two faces, 1 its walls
+  // side walls: their own wear layout (seam dirt, finger polish) and a finer grain than the faces, which read coarse at a glancing angle
+  const fine = bump.clone(); fine.repeat.set(.05, .05); const wall = new THREE.MeshStandardMaterial({ color: SHELL, bumpMap: fine, bumpScale: .6, ...aged(BODY.h, BODY.d, 57, false, sideDirt, sideWear) })
+  /** An extrusion maps its walls as (distance along, 1 - its own z); shift that by where the part sits, so every wall reads the side maps at v = 1 - model z. */
+  const walls = <T extends THREE.BufferGeometry>(geo: T, z: number) => { const uv = geo.attributes.uv; for (const gr of geo.groups) if (gr.materialIndex === 1) for (let i = gr.start; i < gr.start + gr.count; i++) uv.setY(i, uv.getY(i) - z); return geo }
+  const half = (shape: THREE.Shape, z0: number, z1: number, face?: THREE.Material) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 }); geo.translate(0, 0, z0 + BV); return add(walls(geo, z0 + BV), (face ? [face, wall] : wall) as THREE.Material) } // an extrusion's material 0 is its two faces, 1 its walls
   // front half: the wells and speaker slots are holes wound against the outline, which leaves each a sharp rim and no walls of its own. The D-pad dish,
   // A/B well and pill wells get a cup set into them; each speaker slot opens onto a dark plate just inside the shell
   const face = new THREE.MeshStandardMaterial({ color: SHELL, normalMap: frontRelief(), ...aged(BODY.w, BODY.h, 7, false, faceDirt, faceWear) }), frontShape = outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5)
@@ -219,7 +228,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   add(mergeGeometries(SLOTS.map(([x, y, a, hl, r]) => { const geo = new THREE.ShapeGeometry(new THREE.Shape(capsule([x, y, a, hl + .3, r + .9]).getPoints(8))); geo.translate(0, 0, F - .25); return geo })), new THREE.MeshStandardMaterial({ color: '#141316', roughness: .9 })) // dark just under each slot, wider than it, so no steep view sees past
 
   // seam: the front half ends in a square lip and the back half is .5 mm smaller all round, so the halves meet in a real step
-  { const lip = new THREE.ExtrudeGeometry(outline(BODY.w, BODY.h, 2.5 + BV, 2.5 + BV, 19 + BV, 2.5 + BV), { depth: 1.9, bevelEnabled: false, curveSegments: 24 }); lip.translate(0, 0, SEAM - .6); add(lip, shell) }
+  { const lip = new THREE.ExtrudeGeometry(outline(BODY.w, BODY.h, 2.5 + BV, 2.5 + BV, 19 + BV, 2.5 + BV), { depth: 1.9, bevelEnabled: false, curveSegments: 24 }); lip.translate(0, 0, SEAM - .6); add(walls(lip, SEAM - .6), [shell, wall] as unknown as THREE.Material) }
   { const dirt = new THREE.ExtrudeGeometry(outline(BODY.w - .7, BODY.h - .7, 3.75, 3.75, 20.25, 3.75), { depth: .5, bevelEnabled: false, curveSegments: 24 }); dirt.translate(0, 0, SEAM - 1.1); add(dirt, new THREE.MeshStandardMaterial({ color: '#6a6254', roughness: .95 })) } // a dark band in the corner of the step: dirt packed into the seam
   // back half: a notch in the top edge is the cartridge slot, four holes are the screw wells (wound like the front's wells, for a sharp rim); its face sits .5 mm in, and the ribs, panel and door stand on it
   const backShape = outline(BODY.w - BV * 2 - 1, BODY.h - BV * 2 - 1, 2.5, 2.5, 18.5, 2.5, 28.5 + BV, 28)
@@ -235,13 +244,14 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const lens = new THREE.ExtrudeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), { depth: .3, bevelEnabled: true, bevelSize: .4, bevelThickness: .3, bevelSegments: 3, curveSegments: 20 })
   add(lens, new THREE.MeshStandardMaterial({ color: '#747aa6', roughness: .28, metalness: .05 }), 0, 33, F)
   decal(lensArt(), 78, 60, 0, 33, F + .95, 0, false)
-  { // the clear plate over the print: black and additive, so it adds only reflections, and a low ior keeps them faint front-on and strong at a glancing angle; fine scratches in its gloss break them up
-    const gloss = paint(78, 60, c => { c.fillStyle = '#2a2a2a'; c.fillRect(0, 0, 78, 60); c.lineWidth = .08; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
-      for (let i = 0; i < 110; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 1 + r() * r() * 12, bend = (r() - .5) * l * .25; c.strokeStyle = `rgba(210,210,210,${.25 + r() * .6})`; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l / 2 - Math.sin(a) * bend, y + Math.sin(a) * l / 2 + Math.cos(a) * bend, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
-      speckle(c, 8) })
-    gloss.colorSpace = THREE.NoColorSpace; gloss.repeat.set(1 / 78, 1 / 60); gloss.offset.set(.5, .5)
-    add(new THREE.ShapeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), 16), new THREE.MeshPhysicalMaterial({ color: '#000', ior: 1.05, envMapIntensity: 4, roughness: 1, roughnessMap: gloss, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 33, F + .99).renderOrder = 3
-  }
+  // the clear plate over the print: an additive layer showing a window's reflection, two soft slanted bars that slide across as the console turns and fade out
+  // front-on, so the caption stays crisp (see rot); its fine scratches light up only where a bar rakes across them
+  const glare = paint(78, 60, c => { c.translate(39, 30); c.rotate(-.35); for (const [x, w] of [[-9, 13], [8, 6]]) { const g = c.createLinearGradient(x - w / 2 - 4, 0, x + w / 2 + 4, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.3, 'rgba(255,255,255,.9)'); g.addColorStop(.7, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x - w / 2 - 4, -60, w + 8, 120) } })
+  const scratch = paint(78, 60, c => { c.fillStyle = '#808080'; c.fillRect(0, 0, 78, 60); c.lineWidth = .1; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
+    for (let i = 0; i < 150; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 1 + r() * r() * 12, bend = (r() - .5) * l * .25; c.strokeStyle = `rgba(255,255,255,${.35 + r() * .65})`; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l / 2 - Math.sin(a) * bend, y + Math.sin(a) * l / 2 + Math.cos(a) * bend, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() } }, 10)
+  scratch.colorSpace = THREE.NoColorSpace; for (const t of [glare, scratch]) { t.repeat.set(1 / 78, 1 / 60); t.offset.set(.5, .5) }
+  const glareMat = new THREE.MeshBasicMaterial({ map: glare, alphaMap: scratch, opacity: .04, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+  add(new THREE.ShapeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), 16), glareMat, 0, 33, F + .99).renderOrder = 3
   add(new THREE.ShapeGeometry(outline(LCD.w + 4, LCD.h + 4, 1, 1, 8, 1), 16), new THREE.MeshStandardMaterial({ color: '#30323f', roughness: .5 }), 0, LCD.top - LCD.h / 2, F + .93) // big bottom-right corner, concentric with the lens's
   add(new THREE.ShapeGeometry(outline(LCD.w, LCD.h, .5, .5, 6, .5), 16), new THREE.MeshBasicMaterial({ color: '#1b1918' }), 0, LCD.top - LCD.h / 2, F + .96)
   { // power light: a lit dome in a dark bezel, with a soft glow on the lens around it; centred in the 5 mm margin left of the screen
@@ -295,7 +305,8 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const knurl = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 2; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 8, 2); c.fillStyle = '#000'; c.fillRect(4, 0, 4, 2); const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(46, 1); return t })()
   const black = plastic('#1c1c20', .5), metal = new THREE.MeshStandardMaterial({ color: '#8a8780', metalness: .85, roughness: .35 }), wheelMat = new THREE.MeshStandardMaterial({ color: '#2b2c31', roughness: .55, bumpMap: knurl, bumpScale: 2.5 })
   const ZS = SEAM - 4, tube = (r: number, len: number, mat: THREE.Material, x: number, y: number, z: number, axis: 'x' | 'y' | 'z') => { const m = add(new THREE.CylinderGeometry(r, r, len, 32), mat, x, y, z); if (axis === 'x') m.rotation.z = Math.PI / 2; if (axis === 'z') m.rotation.x = Math.PI / 2; return m }
-  const pocket = plastic('#8b8982', .8); for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 12.5, 4.4), pocket, sx * 44.3, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.1, 32, ZS, 'z') }
+  const grime = new THREE.MeshStandardMaterial({ color: '#6a6254', roughness: .95 }); add(new THREE.BoxGeometry(.5, 13.7, 8.7), grime, 44.27, 52, ZS) // dirt packed round each pocket: a dark plate .35 mm larger, just under it
+  const pocket = plastic('#8b8982', .8); for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 13.2, 5.1), grime, sx * 44.27, 32, ZS); add(new THREE.BoxGeometry(.5, 12.5, 4.4), pocket, sx * 44.3, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.1, 32, ZS, 'z') }
   { // link port: a shadowed pocket in the shell, a dark opening with two cut corners, then the tongue and two contact rows
     add(new RoundedBoxGeometry(.5, 13, 8, 2, .2), pocket, 44.3, 52, ZS)
     const o = new THREE.Shape(); o.moveTo(-2.7, -4.8); o.lineTo(2.7, -4.8); o.lineTo(2.7, 3.4); o.lineTo(1.5, 4.8); o.lineTo(-1.5, 4.8); o.lineTo(-2.7, 3.4); o.closePath()
@@ -321,7 +332,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
     S = cw / BODY.w; g.scale.setScalar(S); key.angle = Math.atan(BODY.h * S * 1.05 / 2100); g.position.set(0, h / 2 - (top + BODY.h * S / 2), -BODY.d / 2 * S); render() // pushed back by half its depth: the front face sits on the page plane, so it is drawn at true size
   }
   /** Angles in CSS terms (the DOM screen uses rotateX(rx) rotateY(ry)); CSS has y pointing down, so the X turn flips here. */
-  const rot = (rx: number, ry: number) => { g.rotation.set(-rx * Math.PI / 180, ry * Math.PI / 180, 0); render() }
+  const rot = (rx: number, ry: number) => { const a = rx * Math.PI / 180, b = ry * Math.PI / 180; g.rotation.set(-a, b, 0); glare.offset.set(.5 - Math.sin(b) * .55, .5 + Math.sin(a) * .4); glareMat.opacity = .04 + .75 * Math.min(1, (1 - Math.cos(a) * Math.cos(b)) * 3.5); render() } // the reflection slides with the turn and grows towards a glancing angle
 
   // pointer: a press on a button works it, a press anywhere else on the console drags it round
   const ray = new THREE.Raycaster(), targets = [...pads, btnA, btnB, pillS, pillE]
@@ -347,7 +358,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
     layout, rot,
     destroy: () => {
       cancelAnimationFrame(raf.id); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', release); canvas.removeEventListener('pointercancel', release); canvas.removeEventListener('dblclick', dbl)
-      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const mat of [m.material ?? []].flat() as THREE.MeshStandardMaterial[]) { mat.map?.dispose(); mat.normalMap?.dispose(); if (mat.bumpMap !== bump) mat.bumpMap?.dispose(); mat.roughnessMap?.dispose(); mat.dispose() } }); bump.dispose(); pm.dispose(); renderer.dispose()
+      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const mat of [m.material ?? []].flat() as THREE.MeshStandardMaterial[]) { mat.map?.dispose(); mat.normalMap?.dispose(); if (mat.bumpMap !== bump) mat.bumpMap?.dispose(); mat.roughnessMap?.dispose(); mat.alphaMap?.dispose(); mat.dispose() } }); bump.dispose(); pm.dispose(); renderer.dispose()
     },
   }
 }
