@@ -114,7 +114,7 @@
 .st-frame .sf-win { border-radius: 22px; box-shadow: 0 0 0 1px light-dark(rgba(40, 20, 70, .05), var(--st-stroke)), 0 28px 56px -32px light-dark(rgba(60, 40, 140, .28), var(--st-shade)); }
 .st-frame .sf-status { box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .05), var(--st-stroke)), 0 10px 20px -14px light-dark(rgba(60, 40, 140, .3), var(--st-shade)); }
 .st-frame .sv .sv-term { border-radius: 24px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 32px 56px -34px rgba(40, 30, 110, .4); }
-.st-frame .sv .sv-card { border-radius: 24px; box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .04), var(--st-stroke)), 0 28px 48px -30px light-dark(rgba(60, 40, 140, .3), var(--st-shade)); }
+.st-frame .sv .sv-card:not(.is-ctl) { border-radius: 24px; box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .04), var(--st-stroke)), 0 28px 48px -30px light-dark(rgba(60, 40, 140, .3), var(--st-shade)); }
 .st-frame .sv .sv-skills { border-radius: 16px; }
 .st-frame .sv[data-tabs] .sv-tab:not([aria-selected='true']) { box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .05), var(--st-stroke)), 0 8px 14px -10px light-dark(rgba(60, 40, 140, .22), var(--st-shade)); }
 .st-frame .pp-card { border-radius: 24px; } .st-frame .pp-card .pp-panel { border-radius: 16px; }

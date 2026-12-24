@@ -4,7 +4,7 @@
 html,body{margin:0;background:#050505;color:#e9e9ee;font:14px/1.45 Inter,system-ui,sans-serif}
 header{padding:16px 20px 10px;max-width:720px;margin:0 auto}h1{margin:0 0 4px;font-size:20px;font-weight:600}p{margin:0;opacity:.7}
 #c{display:block;width:100%;height:min(86vh,800px);touch-action:pan-y;cursor:grab}
-.emb header{display:none}.emb #c{height:100vh}
+.emb header{display:none}.emb #c{height:100vh}html.emb,.emb body{background:transparent}
 </style></head><body>
 <header><h1>Claude Controller</h1><p>Real 3D model, built against your pin. Drag to turn it. Tap a cartridge or the Run, Pause, Stop keys.</p></header>
 <canvas id="c"></canvas>
@@ -18,11 +18,11 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const EMB=new URLSearchParams(location.search).has('embed');document.documentElement.classList.toggle('emb',EMB);
 const NM={a:'research.md',b:'interviews.md'},INFO={files:'FINDINGS.MD  LOST-TIME-MAP.FIG  CHECKS.MD',tools:'CLAUDE  FIGMA'},LAB=[];
-const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:EMB});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.74;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,60);
 const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.userData={c,x,d(){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.save();draw(x,w,h);x.restore();t.needsUpdate=true}};return t};
-S.background=tex(8,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,EMB?'#07070b':'#030303');g.addColorStop(.45,EMB?'#110e24':'#04110b');g.addColorStop(1,EMB?'#4a35b8':'#0c8a55');x.fillStyle=g;x.fillRect(0,0,w,h)});
+if(!EMB)S.background=tex(8,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,EMB?'#07070b':'#030303');g.addColorStop(.45,EMB?'#110e24':'#04110b');g.addColorStop(1,EMB?'#4a35b8':'#0c8a55');x.fillStyle=g;x.fillRect(0,0,w,h)});
 S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.14;
 const key=new THREE.SpotLight(0xf6f7f4,2.3,0,.37,1,0);key.position.set(-3.5,4.5,7);key.target.position.set(-.2,.9,0);S.add(key,key.target);const fill=new THREE.DirectionalLight(0x2dffa6,.22);fill.position.set(.5,-4,5);S.add(fill);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{near:3,far:16});key.shadow.bias=-.0004;key.shadow.normalBias=.012;key.shadow.radius=5;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -149,5 +149,5 @@ R.setAnimationLoop(now=>{vy+=(ry-vy)*.06;G.rotation.y=vy;G.rotation.x+=(rx-G.rot
  keys.forEach(g=>{g.userData.p*=.86;g.position.z=.32-.09*g.userData.p});
  dial.rotation.z+=((ok?.62:-.5)-dial.rotation.z)*.08;
  led.forEach((l,i)=>l.material.emissiveIntensity=(i===(ok?0:1))?1.7:.1);glow.position.y=LY[ok?0:1];
- comp.render()});
+ EMB?R.render(S,cam):comp.render()});
 </script></body></html>
