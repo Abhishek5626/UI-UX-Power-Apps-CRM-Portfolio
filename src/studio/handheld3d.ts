@@ -166,12 +166,18 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   bar(door, -29.9, 29.9, 74 - 136, 19.2)
   add(mergeGeometries(ribs), shell); add(mergeGeometries(door), plastic('#d1cec5'))
   add(new RoundedBoxGeometry(13, 6.5, 1.4, 2, .5), plastic('#d1cec5'), 0, -1.75, -F + .55); add(new THREE.BoxGeometry(7, 1.5, .3), plastic('#3a3830', .7), 0, -3.4, -F - .08) // door latch
-  // sides, top and bottom: wheels, link port, power switch, jack, grips
-  const wheel = (x: number) => { const m = add(new THREE.CylinderGeometry(5.2, 5.2, 2.6, 40), dark, x, 22, 2); m.rotation.x = Math.PI / 2; return m }
-  wheel(43.4); wheel(-43.4)
-  add(new THREE.BoxGeometry(.8, 10, 6), plastic('#1c1c20', .5), -44.8, 4, 1); add(new THREE.BoxGeometry(.6, 8, 4), plastic('#3a3a40', .4), -45.1, 4, 1)
-  add(new RoundedBoxGeometry(11, 1.6, 4, 2, .5), dark, -27, 74.3, 6); for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(.5, .5, 3.6), plastic('#17181b', .5), -27 + i * 1.6, 75.2, 6)
-  const jack = add(new THREE.CylinderGeometry(2.1, 2.1, .8, 24), plastic('#1c1c20', .4), -8, -73.9, 2); jack.userData.keep = 1
+  // sides: a knurled wheel in a dark recess each side, link port on the right, power jack on the left; all sit on the seam
+  const knurl = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 2; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 8, 2); c.fillStyle = '#000'; c.fillRect(4, 0, 4, 2); const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(46, 1); return t })()
+  const black = plastic('#1c1c20', .5), metal = new THREE.MeshStandardMaterial({ color: '#8a8780', metalness: .85, roughness: .35 }), wheelMat = new THREE.MeshStandardMaterial({ color: '#2b2c31', roughness: .55, bumpMap: knurl, bumpScale: 2.5 })
+  const ZS = 1.5, tube = (r: number, len: number, mat: THREE.Material, x: number, y: number, z: number, axis: 'x' | 'y' | 'z') => { const m = add(new THREE.CylinderGeometry(r, r, len, 32), mat, x, y, z); if (axis === 'x') m.rotation.z = Math.PI / 2; if (axis === 'z') m.rotation.x = Math.PI / 2; return m }
+  for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 12.5, 4.4), black, sx * 44.8, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.6, 32, ZS, 'z') }
+  add(new RoundedBoxGeometry(.6, 10.5, 6.4, 2, .25), black, 44.76, 52, ZS); add(new THREE.BoxGeometry(.4, 7.4, 1.5), plastic('#4b4b52', .4), 44.95, 52, ZS); for (const dz of [-1.9, 1.9]) add(new THREE.BoxGeometry(.3, 7.4, .35), new THREE.MeshStandardMaterial({ color: '#b9973f', metalness: .9, roughness: .3 }), 44.98, 52, ZS + dz) // link port: tongue and two contact rows
+  tube(2.9, .6, black, -44.76, 53, ZS, 'x'); tube(1.9, .7, plastic('#0c0c0e', .3), -44.76, 53, ZS, 'x'); tube(.6, 1, metal, -44.7, 53, ZS, 'x')                                 // power jack
+  // top: the power switch slides in a slot on the front half; two hairline grooves carry the front face's notches over the edge
+  add(new THREE.BoxGeometry(15, .5, 4.6), black, -27, 73.8, 9); add(new RoundedBoxGeometry(7, 1.5, 4, 2, .5), plastic('#a9a69d', .55), -23.6, 74.3, 9); for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(.45, .5, 3.4), plastic('#8f8c84', .55), -23.6 + i * 1.3, 75.1, 9)
+  for (const x of [-33, 33]) add(new THREE.BoxGeometry(.35, .2, 10), plastic('#8d8a82', .8), x, 73.93, 9.4)
+  // bottom: headphone jack with a collar and a metal sleeve
+  tube(3.2, .5, shell, 0, -73.9, 9, 'y'); tube(2.4, .6, black, 0, -73.9, 9, 'y'); tube(1.5, .7, metal, 0, -73.9, 9, 'y'); tube(1, .8, plastic('#0c0c0e', .3), 0, -73.9, 9, 'y')
 
   const raf = { id: 0 }
   const render = () => { if (!raf.id) raf.id = requestAnimationFrame(() => { raf.id = 0; renderer.render(scene, camera) }) }
@@ -205,7 +211,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
     layout, rot,
     destroy: () => {
       cancelAnimationFrame(raf.id); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', release); canvas.removeEventListener('pointercancel', release); canvas.removeEventListener('dblclick', dbl)
-      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const mat of [m.material ?? []].flat() as THREE.MeshStandardMaterial[]) { mat.map?.dispose(); mat.normalMap?.dispose(); mat.roughnessMap?.dispose(); mat.dispose() } }); bump.dispose(); pm.dispose(); renderer.dispose()
+      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const mat of [m.material ?? []].flat() as THREE.MeshStandardMaterial[]) { mat.map?.dispose(); mat.normalMap?.dispose(); if (mat.bumpMap !== bump) mat.bumpMap?.dispose(); mat.roughnessMap?.dispose(); mat.dispose() } }); bump.dispose(); pm.dispose(); renderer.dispose()
     },
   }
 }
