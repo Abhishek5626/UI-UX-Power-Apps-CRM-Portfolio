@@ -19,3 +19,5 @@
 .tg-kn::after { filter: blur(3px); inset: -2px; padding: 3px; border-radius: calc(34px * var(--z)); opacity: .9; }
 .tg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .tg { --d: .01s; } }
+/* round knob (user, 24 Dec): a circle inside the pill track, with its glow ring */
+.tg-kn, .tg-kn::before, .tg-kn::after { border-radius: 50%; }
