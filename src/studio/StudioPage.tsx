@@ -19,6 +19,7 @@ import { PricingStudio } from './PricingStudio.tsx'
 import { AboutStudio } from './AboutStudio.tsx'
 import { Specks } from './Specks.tsx'
 import './studio-system.css'
+import './art-studio.css'
 
 /** Placeholder: a fact only Abhishek can fill in. Shown tinted so it cannot ship unnoticed. */
 const Ph = ({ children }: { children: string }) => <span className="st-ph">[{children}]</span>
@@ -145,6 +146,26 @@ const Bg = ({ kind }: { kind: string }) => (
     {kind === 'photo' ? <img src="/case-study-20/home.webp" alt="" /> : kind === 'portrait' ? <img src="/landing/about-me-portrait.webp" alt="" /> : <><i /><i /><i /><i /><i /></>}
   </div>
 )
+/* temporary: the artwork version. The work section's aurora lives in an iframe, so its painting is set inside that document. */
+const WORK_ART = 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/%27View_of_the_Hudson_River_Valley_from_Olana%27_by_Frederic_Church.jpg/1920px-%27View_of_the_Hudson_River_Valley_from_Olana%27_by_Frederic_Church.jpg'
+function ArtToggle() {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-art', on)
+    const f = document.querySelector<HTMLIFrameElement>('.st-work')
+    const put = () => {
+      const d = f?.contentDocument; if (!d?.head) return
+      d.getElementById('st-art')?.remove(); if (!on) return
+      const st = d.createElement('style'); st.id = 'st-art'
+      const p = document.documentElement.dataset.theme === 'dark' ? '13,13,19' : '255,255,255'
+      st.textContent = `html{background:linear-gradient(180deg,rgb(${p}) 0,rgb(${p}) 30%,rgba(${p},.6) 52%,rgba(${p},0) 100%),url("${WORK_ART}") 50% 100% / cover no-repeat !important}body,.stage{background:none !important}canvas.gl{opacity:0 !important}`
+      d.head.appendChild(st)
+    }
+    put(); f?.addEventListener('load', put)
+    return () => { f?.removeEventListener('load', put); document.documentElement.removeAttribute('data-art'); f?.contentDocument?.getElementById('st-art')?.remove() }
+  }, [on])
+  return <button type="button" className="st-wrap-toggle st-art-toggle" aria-pressed={on} onClick={() => setOn(!on)}>Artwork: {on ? 'on' : 'off'}</button>
+}
 /** Glint, the portfolio mascot, as this page's guide. Read-only use of the mascot module. */
 const GUIDE_OUTFIT: Outfit = 'hoodie'
 /* temporary: switches between the open page and the version with each section in its own soft container, until one is picked */
@@ -190,7 +211,7 @@ function Hero({ v }: { v: number }) {
       <Ctas />
     </div>
   )
-  if (v === 27) return <><Specks /><WrapToggle /><ThemeToggle /><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><section className="st-workwrap"><div className="sv-head st-workhead"><p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Selected work</span></p><h2 className="sv-h2">Recent Work</h2><p className="sv-body">A few of the products I&apos;ve designed and built.</p></div><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /></section><PricingStudio /><AboutStudio glint={<Glint size={96} />} mini={<Glint size={22} />} photo="/landing/about-me-portrait.webp" /><TestimonialsStudio /><ContactStudio /><FooterStudio /><SectionFx /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
+  if (v === 27) return <><Specks /><WrapToggle /><ArtToggle /><ThemeToggle /><HeroStudio /><ServicesFlow /><ServicesStudio uid="hw" title="How I Work" items={PROCESS} numbered /><section className="st-workwrap"><div className="sv-head st-workhead"><p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><Sparkle /></span></span><span className="hs-chip-text">Selected work</span></p><h2 className="sv-h2">Recent Work</h2><p className="sv-body">A few of the products I&apos;ve designed and built.</p></div><iframe className="st-work" src="/work-section/branch.html?embed#silk-light" title="Selected work" data-glint-stop="" loading="lazy" /></section><PricingStudio /><AboutStudio glint={<Glint size={96} />} mini={<Glint size={22} />} photo="/landing/about-me-portrait.webp" /><TestimonialsStudio /><ContactStudio /><FooterStudio /><SectionFx /></> // shortcut: the aurora work section is the workshop build in an iframe; port it into the app when its design is final
   if (v >= 23) return <HeroMix n={v - 22} glint={size => <Glint size={size} />} />
   if (v >= 11) return <HeroCopy n={v - 10} glint={<Glint size={300} />} />
   if (v >= 7) return (
