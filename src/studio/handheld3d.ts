@@ -47,26 +47,27 @@ const emboss = (c: CanvasRenderingContext2D, text: string, x: number, y: number,
 /** Per-pixel noise of +/- amt over what is painted: real plastic is never one flat tone or one flat gloss. */
 const speckle = (c: CanvasRenderingContext2D, amt: number) => { const cv = c.canvas, im = c.getImageData(0, 0, cv.width, cv.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 2 * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n } c.putImageData(im, 0, 0) }
 /** Aged plastic for a w x h mm surface: a colour map that multiplies the shell colour (yellowed patches, dirt, rubbed pale spots, hairlines) and a
-    roughness map (handled patches go shinier, scuffs duller). tile = the pattern wraps, for surfaces that repeat it. dirt = extra painting on the colour map. */
-const aged = (w: number, h: number, seed: number, tile = false, dirt?: (c: CanvasRenderingContext2D) => void) => {
+    roughness map (handled patches go shinier, scuffs duller). tile = the pattern wraps, for surfaces that repeat it. dirt = extra painting on the colour map,
+    wear = extra painting on the roughness map (dark = polished). */
+const aged = (w: number, h: number, seed: number, tile = false, dirt?: (c: CanvasRenderingContext2D) => void, wear?: (c: CanvasRenderingContext2D) => void) => {
   const rng = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647, k = w * h / 8000
   const blobs = (c: CanvasRenderingContext2D, r: () => number, n: number, rgb: string, r0: number, r1: number, a0: number, a1: number) => {
     for (let i = 0; i < n; i++) {
-      const x = r() * w, y = r() * h, rad = r0 + r() * (r1 - r0), a = a0 + r() * (a1 - a0)
+      const x = r() * w, y = r() * h, rad = Math.min(w * .45, r0 + r() * (r1 - r0)), a = a0 + r() * (a1 - a0) // capped so a wrapped tile stays seamless
       for (const ox of tile ? [-w, 0, w] : [0]) for (const oy of tile ? [-h, 0, h] : [0]) { const g = c.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rad); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2) }
     }
   }
-  const lines = (c: CanvasRenderingContext2D, r: () => number, n: number, tones: string[], a0: number, a1: number) => { c.lineWidth = .09; for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, a = r() * 6.28, l = 2 + r() * 10; c.strokeStyle = `rgba(${tones[i % tones.length]},${a0 + r() * (a1 - a0)})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() } }
+  const lines = (c: CanvasRenderingContext2D, r: () => number, n: number, tones: string[], a0: number, a1: number) => { c.lineWidth = .09; for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, a = r() * 6.28, l = .8 + r() * r() * 7, bend = (r() - .5) * l * .3; c.strokeStyle = `rgba(${tones[i % tones.length]},${a0 + r() * (a1 - a0)})`; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l / 2 - Math.sin(a) * bend, y + Math.sin(a) * l / 2 + Math.cos(a) * bend, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() } } // short, slightly bent scratches
   const map = paint(w, h, c => {
     const r = rng(seed); c.fillStyle = '#f3f3f1'; c.fillRect(0, 0, w, h)
-    blobs(c, r, 14 * k, '206,188,140', 14, 42, .03, .08); blobs(c, r, 20 * k, '84,70,48', 4, 20, .025, .08); blobs(c, r, 10 * k, '255,255,255', 3, 11, .1, .25) // yellowing, dirt, rubbed pale
+    blobs(c, r, 10 * k, '206,188,140', 24, 60, .03, .07); blobs(c, r, 5 * k, '84,70,48', 18, 40, .015, .04) // broad uneven yellowing and a faint grey cast; nothing small and round, which reads as airbrush
     for (let i = 0; i < 16 * k; i++) { // streaks running down the shell
       const x = r() * w, y = r() * h, sw = .5 + r() * 2.2, len = 14 + r() * 50, a = .025 + r() * .05
       for (const oy of tile ? [-h, 0, h] : [0]) { const g = c.createLinearGradient(0, y + oy, 0, y + oy + len); g.addColorStop(0, 'rgba(78,64,42,0)'); g.addColorStop(.25, `rgba(78,64,42,${a})`); g.addColorStop(1, 'rgba(78,64,42,0)'); c.fillStyle = g; c.fillRect(x, y + oy, sw, len) }
     }
     lines(c, rng(seed + 1), 60 * k, ['255,255,255', '60,52,36'], .12, .3); dirt?.(c); speckle(c, 7)
   })
-  const rough = paint(w, h, c => { const r = rng(seed + 2); c.fillStyle = '#9c9c9c'; c.fillRect(0, 0, w, h); blobs(c, r, 10 * k, '70,70,70', 8, 26, .2, .5); blobs(c, r, 8 * k, '215,215,215', 4, 14, .2, .45); lines(c, rng(seed + 1), 60 * k, ['230,230,230'], .3, .6); speckle(c, 26) })
+  const rough = paint(w, h, c => { const r = rng(seed + 2); c.fillStyle = '#9c9c9c'; c.fillRect(0, 0, w, h); blobs(c, r, 10 * k, '70,70,70', 8, 26, .2, .5); blobs(c, r, 8 * k, '215,215,215', 4, 14, .2, .45); lines(c, rng(seed + 1), 60 * k, ['230,230,230'], .3, .6); wear?.(c); speckle(c, 26) })
   rough.colorSpace = THREE.NoColorSpace
   for (const t of [map, rough]) { t.repeat.set(1 / w, 1 / h); if (tile) t.wrapS = t.wrapT = THREE.RepeatWrapping; else t.offset.set(.5, .5) } // UVs are in mm (see flat() and the extrusions)
   return { map, roughnessMap: rough, roughness: 1 }
@@ -74,22 +75,27 @@ const aged = (w: number, h: number, seed: number, tile = false, dirt?: (c: Canva
 /** Dirt that gathers in the front face's grooves and wells, and a grubby rim. Same layout as frontArt. */
 const faceDirt = (c: CanvasRenderingContext2D) => {
   const soft = (a: number, blur: number) => { c.shadowColor = c.strokeStyle = c.fillStyle = `rgba(74,60,38,${a})`; c.shadowBlur = blur * K }
-  soft(.5, 1.6); c.lineWidth = 1; c.beginPath(); c.roundRect(6, 11, 78, 60, [2.5, 2.5, 13, 2.5]); c.stroke()                                                   // round the lens
+  for (const [a, blur, lw] of [[.14, 2.4, 1], [.5, .4, .35]]) { soft(a, blur); c.lineWidth = lw; c.beginPath(); c.roundRect(6, 11, 78, 60, [2.5, 2.5, 13, 2.5]); c.stroke() }                                                   // round the lens
   soft(.3, .8); c.lineWidth = .4; c.beginPath(); c.moveTo(0, 5); c.lineTo(90, 5); c.moveTo(12, 0); c.lineTo(12, 5); c.moveTo(78, 0); c.lineTo(78, 5); c.stroke() // top grooves
-  soft(.2, 3); c.beginPath(); c.arc(21, 104, 9, 0, 7); c.fill(); soft(.2, 3.6); c.lineWidth = 1.6; c.beginPath(); c.arc(21, 104, 16, 0, 7); c.stroke()                                                                                                // under the D-pad
-  c.save(); c.translate(71.5, 101.5); c.rotate(-.44); soft(.2, 3.6); c.lineWidth = 1.6; rr(c, -15.6, -8, 31.2, 16, 8); c.stroke(); c.restore()                    // A/B well
+  soft(.2, 3); c.beginPath(); c.arc(21, 104, 9, 0, 7); c.fill(); soft(.34, .9); c.lineWidth = .45; c.beginPath(); c.arc(21, 104, 15.3, 0, 7); c.stroke()                                                                                                // under the D-pad
+  c.save(); c.translate(71.5, 101.5); c.rotate(-.44); soft(.34, .9); c.lineWidth = .45; rr(c, -16, -8.4, 32, 16.8, 8.4); c.stroke(); c.restore()                    // A/B well
   for (const x of [38.5, 53]) { c.save(); c.translate(x, 124.5); c.rotate(-.44); soft(.36, 1.4); rr(c, -6.9, -3.2, 13.8, 6.4, 3.2); c.fill(); c.restore() }           // pill wells
   for (const [x, y, a, hl, r] of SLOTS) { c.save(); c.translate(x + 45, 74 - y); c.rotate(-a); soft(.22, 1.2); rr(c, -hl - r, -r, (hl + r) * 2, r * 2, r); c.fill(); c.restore() }                // speaker
   c.shadowBlur = 0; c.shadowColor = 'transparent'
-  held(c, [[3, 100, 26, .22], [88, 96, 24, .2], [8, 143, 24, .24], [70, 147, 26, .2], [45, 1, 30, .1]]); grub(c, [[18, 130, 16], [58, 122, 13], [42, 141, 15], [84, 112, 11], [6, 118, 11], [30, 90, 10], [70, 88, 9]], 5)
+  held(c, [[3, 100, 26, .11], [88, 96, 24, .1], [8, 143, 24, .12], [70, 147, 26, .1], [45, 1, 30, .06]]); grub(c, [[18, 130, 16], [58, 122, 13], [42, 141, 15], [84, 112, 11], [6, 118, 11]], 5)
   const e = c.createRadialGradient(45, 70, 50, 45, 70, 92); e.addColorStop(0, 'rgba(84,70,48,0)'); e.addColorStop(1, 'rgba(84,70,48,.25)'); c.fillStyle = e; c.fillRect(0, 0, 90, 148)
+}
+/** Gloss of the front face: polished where thumbs and palms rub (round the D-pad and A/B, the lower corners), dull where dirt sits round the lens. */
+const faceWear = (c: CanvasRenderingContext2D) => {
+  for (const [x, y, r, a] of [[21, 104, 25, .6], [71.5, 101.5, 25, .6], [3, 122, 24, .5], [87, 118, 24, .5], [45, 138, 28, .3]]) { const g = c.createRadialGradient(x, y, r * .3, x, y, r); g.addColorStop(0, `rgba(40,40,40,${a})`); g.addColorStop(1, 'rgba(40,40,40,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) }
+  c.strokeStyle = 'rgba(235,235,235,.7)'; c.lineWidth = .8; c.beginPath(); c.roundRect(6, 11, 78, 60, [2.5, 2.5, 13, 2.5]); c.stroke()
 }
 /** Grubby patches: at each [x, y, radius] spot, a cluster of darker blotches and specks. */
 const grub = (c: CanvasRenderingContext2D, spots: number[][], seed: number) => {
   let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
   for (const [x, y, rad] of spots) {
-    for (let i = 0; i < 7; i++) { const px = x + (r() - .5) * rad * 1.6, py = y + (r() - .5) * rad * 1.6, pr = rad * (.25 + r() * .5), g = c.createRadialGradient(px, py, 0, px, py, pr); g.addColorStop(0, `rgba(72,60,42,${.1 + r() * .14})`); g.addColorStop(1, 'rgba(72,60,42,0)'); c.fillStyle = g; c.fillRect(px - pr, py - pr, pr * 2, pr * 2) }
-    c.fillStyle = 'rgba(58,48,34,.3)'; for (let i = 0; i < rad * 4; i++) { c.beginPath(); c.arc(x + (r() - .5) * rad * 2.4, y + (r() - .5) * rad * 2.4, .12 + r() * .3, 0, 7); c.fill() }
+    for (let i = 0; i < 7; i++) { const px = x + (r() - .5) * rad * 1.6, py = y + (r() - .5) * rad * 1.6, pr = rad * (.25 + r() * .5), g = c.createRadialGradient(px, py, 0, px, py, pr); g.addColorStop(0, `rgba(72,60,42,${.04 + r() * .06})`); g.addColorStop(1, 'rgba(72,60,42,0)'); c.fillStyle = g; c.fillRect(px - pr, py - pr, pr * 2, pr * 2) }
+    c.fillStyle = 'rgba(58,48,34,.3)'; for (let i = 0; i < rad * 2.5; i++) { c.beginPath(); c.arc(x + (r() - .5) * rad * 2.4, y + (r() - .5) * rad * 2.4, .05 + r() * r() * .3, 0, 7); c.fill() } // mostly pin-pricks, a few larger
   }
 }
 /** Yellow-brown patches where hands hold the shell: [x, y, radius, strength]. */
@@ -137,7 +143,7 @@ const cartArt = () => paint(56, 27.2, c => {
 const grain = () => { // moulded plastic texture (spark-eroded mould): a fine speckle over a slightly larger mottle, used as a bump map
   const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d')!
   const noise = (n: number) => { const t = document.createElement('canvas'); t.width = t.height = n; const tc = t.getContext('2d')!, im = tc.createImageData(n, n); for (let i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = Math.random() * 255; im.data[i + 3] = 255 } tc.putImageData(im, 0, 0); return t }
-  c.fillStyle = '#808080'; c.fillRect(0, 0, N, N); c.globalAlpha = .55; c.drawImage(noise(N), 0, 0); c.globalAlpha = .4; c.drawImage(noise(N / 4), 0, 0, N, N)
+  c.fillStyle = '#808080'; c.fillRect(0, 0, N, N); c.globalAlpha = .55; c.drawImage(noise(N), 0, 0); c.globalAlpha = .4; c.drawImage(noise(N / 4), 0, 0, N, N); c.globalAlpha = .2; c.drawImage(noise(N / 8), 0, 0, N, N)
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.025, .025); t.anisotropy = 8; return t // 40 mm tile: one texel is about 0.08 mm
 }
 /** Normal map of the front face (90 x 148 mm, same layout as frontArt): plastic grain and the grooves under the top edge. The wells and slots are real geometry. */
@@ -152,7 +158,8 @@ const frontRelief = () => {
     }
   }
   sink(45, 5, 0, 45, .3, .3, .3); sink(12, 2.5, Math.PI / 2, 2.5, .3, .3, .3); sink(78, 2.5, Math.PI / 2, 2.5, .3, .3, .3)                                         // grooves under the top edge
-  for (let i = 0; i < h.length; i++) h[i] += Math.random() * .008 // plastic grain
+  { const S = 3, gw = Math.ceil(W / S) + 2, gh = Math.ceil(H / S) + 2, n = Float32Array.from({ length: gw * gh }, Math.random) // plastic grain: fine speckle over a 0.5 mm mottle, which still shows when the speckle is smaller than a screen pixel
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const fx = x / S, fy = y / S, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, i = iy * gw + ix; h[y * W + x] += Math.random() * .008 + ((n[i] * (1 - tx) + n[i + 1] * tx) * (1 - ty) + (n[i + gw] * (1 - tx) + n[i + gw + 1] * tx) * ty) * .02 } }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d')!, im = c.createImageData(W, H)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4, nx = (h[y * W + Math.max(0, x - 1)] - h[y * W + Math.min(W - 1, x + 1)]) * R / 2, ny = (h[Math.min(H - 1, y + 1) * W + x] - h[Math.max(0, y - 1) * W + x]) * R / 2, l = Math.hypot(nx, ny, 1)
@@ -192,7 +199,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const half = (shape: THREE.Shape, z0: number, z1: number, face?: THREE.Material) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 }); geo.translate(0, 0, z0 + BV); return add(geo, (face ? [face, shell] : shell) as THREE.Material) } // an extrusion's material 0 is its two faces, 1 its walls
   // front half: the wells and speaker slots are holes wound against the outline, which leaves each a sharp rim and no walls of its own. The D-pad dish,
   // A/B well and pill wells get a cup set into them; each speaker slot opens onto a dark plate just inside the shell
-  const face = new THREE.MeshStandardMaterial({ color: SHELL, normalMap: frontRelief(), ...aged(BODY.w, BODY.h, 7, false, faceDirt) }), frontShape = outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5)
+  const face = new THREE.MeshStandardMaterial({ color: SHELL, normalMap: frontRelief(), ...aged(BODY.w, BODY.h, 7, false, faceDirt, faceWear) }), frontShape = outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5)
   frontShape.holes.push(...[DISH, AB, ...PILLS, ...SLOTS].map(p => capsule(p, true)))
   half(frontShape, SEAM - .35, F, face)
   const cup = face.clone(), cupWall = shell.clone(); cup.side = cupWall.side = THREE.BackSide // a well is a little box seen from inside: its far face is the floor
