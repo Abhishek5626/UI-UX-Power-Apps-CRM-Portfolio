@@ -20,9 +20,9 @@ export type Hooks = { dir: (dx: number, dy: number) => void; a: () => void; b: (
 const INK = '#2c3270', K = 8 // K = texture pixels per mm
 /* Openings cut into the front face, each a capsule in model mm: [centre x, centre y, angle, half length of its core, radius]. */
 const DISH = [-24, -30, 0, 0, 15.5], AB = [26.5, -27.5, .44, 7.6, 8.6], PILLS = [[-6.5, -50.5, .44, 3.7, 2.9], [8, -50.5, .44, 3.7, 2.9]]
-/** Six speaker slots leaning right; each is shortened from its lower end until it clears the big corner and the bottom edge. */
+/** Six speaker slots leaning 20 degrees to the right; each is shortened from its lower end until it clears the big corner and the bottom edge. */
 const SLOTS = Array.from({ length: 6 }, (_, i) => {
-  const a = -.44 - Math.PI / 2, dx = Math.cos(a), dy = Math.sin(a), x = (i - 2.5) * 4.4, tx = 28 + x * Math.cos(.44), ty = -61.5 - x * Math.sin(.44); let hl = 7.4 - Math.abs(i - 2) * .25
+  const a = -.35 - Math.PI / 2, dx = Math.cos(a), dy = Math.sin(a), x = (i - 2.5) * 4.4, tx = 28 + x * Math.cos(.35), ty = -61.5 - x * Math.sin(.35); let hl = 7.4 - Math.abs(i - 2) * .25
   const topX = tx - dx * hl, topY = ty - dy * hl, clear = (px: number, py: number) => px <= 42 && py >= -70.3 && (px <= 24.4 || py >= -53.4 || Math.hypot(px - 24.4, py + 53.4) <= 16.9)
   while (hl > 2 && !clear(topX + dx * hl * 2, topY + dy * hl * 2)) hl -= .2
   return [topX + dx * hl, topY + dy * hl, a, hl, 1.05]
@@ -58,6 +58,10 @@ const aged = (w: number, h: number, seed: number, tile = false, dirt?: (c: Canva
   const map = paint(w, h, c => {
     const r = rng(seed); c.fillStyle = '#f3f3f1'; c.fillRect(0, 0, w, h)
     blobs(c, r, 14 * k, '206,188,140', 14, 42, .03, .08); blobs(c, r, 20 * k, '84,70,48', 4, 20, .05, .16); blobs(c, r, 10 * k, '255,255,255', 3, 11, .25, .6) // yellowing, dirt, rubbed pale
+    for (let i = 0; i < 16 * k; i++) { // streaks running down the shell
+      const x = r() * w, y = r() * h, sw = .5 + r() * 2.2, len = 14 + r() * 50, a = .05 + r() * .1
+      for (const oy of tile ? [-h, 0, h] : [0]) { const g = c.createLinearGradient(0, y + oy, 0, y + oy + len); g.addColorStop(0, 'rgba(78,64,42,0)'); g.addColorStop(.25, `rgba(78,64,42,${a})`); g.addColorStop(1, 'rgba(78,64,42,0)'); c.fillStyle = g; c.fillRect(x, y + oy, sw, len) }
+    }
     lines(c, rng(seed + 1), 60 * k, ['255,255,255', '60,52,36'], .12, .3); dirt?.(c)
   })
   const rough = paint(w, h, c => { const r = rng(seed + 2); c.fillStyle = '#9c9c9c'; c.fillRect(0, 0, w, h); blobs(c, r, 10 * k, '70,70,70', 8, 26, .2, .5); blobs(c, r, 8 * k, '215,215,215', 4, 14, .2, .45); lines(c, rng(seed + 1), 60 * k, ['230,230,230'], .3, .6) })
@@ -70,9 +74,9 @@ const faceDirt = (c: CanvasRenderingContext2D) => {
   const soft = (a: number, blur: number) => { c.shadowColor = c.strokeStyle = c.fillStyle = `rgba(74,60,38,${a})`; c.shadowBlur = blur * K }
   soft(.5, 1.6); c.lineWidth = 1; c.beginPath(); c.roundRect(6, 11, 78, 60, [2.5, 2.5, 13, 2.5]); c.stroke()                                                   // round the lens
   soft(.3, .8); c.lineWidth = .4; c.beginPath(); c.moveTo(0, 5); c.lineTo(90, 5); c.moveTo(12, 0); c.lineTo(12, 5); c.moveTo(78, 0); c.lineTo(78, 5); c.stroke() // top grooves
-  soft(.2, 3); c.beginPath(); c.arc(21, 104, 9, 0, 7); c.fill()                                                                                                // under the D-pad
-  c.save(); c.translate(71.5, 101.5); c.rotate(-.44); soft(.2, 2); c.lineWidth = 1; rr(c, -15.2, -7.6, 30.4, 15.2, 7.6); c.stroke(); c.restore()                    // A/B well
-  for (const x of [38.5, 53]) { c.save(); c.translate(x, 124.5); c.rotate(-.44); soft(.28, 1); rr(c, -6.6, -2.9, 13.2, 5.8, 2.9); c.fill(); c.restore() }           // pill wells
+  soft(.2, 3); c.beginPath(); c.arc(21, 104, 9, 0, 7); c.fill(); soft(.34, 2.2); c.lineWidth = 1.2; c.beginPath(); c.arc(21, 104, 16, 0, 7); c.stroke()                                                                                                // under the D-pad
+  c.save(); c.translate(71.5, 101.5); c.rotate(-.44); soft(.34, 2.2); c.lineWidth = 1.2; rr(c, -15.6, -8, 31.2, 16, 8); c.stroke(); c.restore()                    // A/B well
+  for (const x of [38.5, 53]) { c.save(); c.translate(x, 124.5); c.rotate(-.44); soft(.36, 1.4); rr(c, -6.9, -3.2, 13.8, 6.4, 3.2); c.fill(); c.restore() }           // pill wells
   for (const [x, y, a, hl, r] of SLOTS) { c.save(); c.translate(x + 45, 74 - y); c.rotate(-a); soft(.22, 1.2); rr(c, -hl - r, -r, (hl + r) * 2, r * 2, r); c.fill(); c.restore() }                // speaker
   c.shadowBlur = 0; c.shadowColor = 'transparent'
   held(c, [[3, 100, 26, .22], [88, 96, 24, .2], [8, 143, 24, .24], [70, 147, 26, .2], [45, 1, 30, .1]])
@@ -187,6 +191,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
 
   // seam: the front half ends in a square lip and the back half is .5 mm smaller all round, so the halves meet in a real step
   { const lip = new THREE.ExtrudeGeometry(outline(BODY.w, BODY.h, 2.5 + BV, 2.5 + BV, 19 + BV, 2.5 + BV), { depth: 1.9, bevelEnabled: false, curveSegments: 24 }); lip.translate(0, 0, SEAM - .6); add(lip, shell) }
+  { const dirt = new THREE.ExtrudeGeometry(outline(BODY.w - .7, BODY.h - .7, 3.75, 3.75, 20.25, 3.75), { depth: .5, bevelEnabled: false, curveSegments: 24 }); dirt.translate(0, 0, SEAM - 1.1); add(dirt, new THREE.MeshStandardMaterial({ color: '#6a6254', roughness: .95 })) } // a dark band in the corner of the step: dirt packed into the seam
   // back half: a notch in the top edge is the cartridge slot, four holes are the screw wells; its face sits .5 mm in, and the ribs, panel and door stand on it
   const backShape = outline(BODY.w - BV * 2 - 1, BODY.h - BV * 2 - 1, 2.5, 2.5, 18.5, 2.5, 28.5 + BV, 28)
   for (const x of [-37, 37]) for (const y of [58, 8]) { const p = new THREE.Path(); p.absarc(x, y, 3.4, 0, Math.PI * 2, false); backShape.holes.push(p); add(new THREE.CylinderGeometry(2, 2, .6, 20), new THREE.MeshStandardMaterial({ color: '#6b675f', metalness: .8, roughness: .4 }), x, y, -F + 4).rotation.x = Math.PI / 2 }
@@ -200,14 +205,14 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   add(new THREE.PlaneGeometry(LCD.w, LCD.h), new THREE.MeshBasicMaterial({ color: '#1b1918' }), 0, LCD.top - LCD.h / 2, F + .96)
   add(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({ color: '#ff2438', toneMapped: false }), -35.4, 39.4, F + .6).scale.z = .5 // unlit, so the power light stays red from any angle
   // D-pad: two bars and a centre dish; each arm is its own press target
-  const arm = (w: number, h: number, x: number, y: number, act: Act) => add(new RoundedBoxGeometry(w, h, 4, 3, .7), dark, -24 + x, -30 + y, F + .9, act) // stands on the dish floor
+  const arm = (w: number, h: number, x: number, y: number, act: Act) => add(new RoundedBoxGeometry(w, h, 4.6, 3, .7), dark, -24 + x, -30 + y, F + 1.2, act) // stands on the dish floor
   const pads = [arm(7.4, 7.6, 0, 7.4, 'u'), arm(7.4, 7.6, 0, -7.4, 'd'), arm(7.6, 7.4, -7.4, 0, 'l'), arm(7.6, 7.4, 7.4, 0, 'r')]
-  add(new RoundedBoxGeometry(7.4, 7.4, 4, 3, .5), dark, -24, -30, F + .9); add(new THREE.SphereGeometry(2.1, 20, 12), plastic('#1b1c20', .5), -24, -30, F + 2.75).scale.z = .16
+  add(new RoundedBoxGeometry(7.4, 7.4, 4, 3, .5), dark, -24, -30, F + .9); { const bowl = add(new THREE.LatheGeometry([[0, -.6], [1.3, -.5], [2.5, -.22], [3.4, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 28), new THREE.MeshStandardMaterial({ color: '#232429', roughness: .5, side: THREE.DoubleSide }), -24, -30, F + 3.5); bowl.rotation.x = Math.PI / 2 } // the hub sits lower than the arms and carries a shallow bowl up to their height
   for (const p of pads) { // each arm: three grip ridges toward the hub and a moulded arrow at its tip; a press on either counts as a press on the arm
     const [dx, dy] = ({ u: [0, 1], d: [0, -1], l: [-1, 0], r: [1, 0] } as Record<string, number[]>)[p.userData.act], on = (m: THREE.Mesh) => { m.userData.on = p }
-    for (let i = 0; i < 3; i++) on(add(new THREE.BoxGeometry(dx ? .5 : 3.6, dx ? 3.6 : .5, .3), plastic('#17181b', .5), p.position.x + dx * (i - 2.1), p.position.y + dy * (i - 2.1), F + 2.95))
+    for (let i = 0; i < 3; i++) on(add(new THREE.BoxGeometry(dx ? .5 : 3.6, dx ? 3.6 : .5, .3), plastic('#17181b', .5), p.position.x + dx * (i - 2.1), p.position.y + dy * (i - 2.1), F + 3.55))
     const tri = new THREE.Shape(); tri.moveTo(-1.2, -.7); tri.lineTo(1.2, -.7); tri.lineTo(0, .9); tri.closePath()
-    const arrow = add(new THREE.ExtrudeGeometry(tri, { depth: .25, bevelEnabled: false }), plastic('#3d3e45', .4), p.position.x + dx * 2.2, p.position.y + dy * 2.2, F + 2.85); arrow.rotation.z = Math.atan2(-dx, dy); on(arrow)
+    const arrow = add(new THREE.ExtrudeGeometry(tri, { depth: .25, bevelEnabled: false }), plastic('#3d3e45', .4), p.position.x + dx * 2.2, p.position.y + dy * 2.2, F + 3.45); arrow.rotation.z = Math.atan2(-dx, dy); on(arrow)
   }
   // A and B: magenta domes
   const dome = (x: number, y: number, act: Act) => { const m = add(new THREE.SphereGeometry(5.7, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), magenta, x, y, F - .6, act); m.rotation.x = Math.PI / 2; m.scale.y = .55; return m }
@@ -228,9 +233,9 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const bar = (list: THREE.BufferGeometry[], x0: number, x1: number, yc: number, h = 2.5, wrap = false) => { const d = wrap ? F + SEAM - .1 : 1, geo = new RoundedBoxGeometry(x1 - x0, h, d, 2, .5); geo.translate((x0 + x1) / 2, yc, -F + d / 2); list.push(geo) }
   for (let i = 0; i < 22; i++) {
     const top = 73.4 + i * 3.3, yc = 74 - top - 1.25, wrap = i > 0 && i < 14, xr = wrap ? 45.1 : yc < -53.4 ? 24 + Math.sqrt(Math.max(0, 342 - (-53.4 - yc) ** 2)) : 42.6, xl = wrap ? -45.1 : -42.6
-    if (i === 0) bar(ribs, xl, xr, yc); else { bar(ribs, xl, -30.7, yc, 2.5, wrap); bar(ribs, 30.7, xr, yc, 2.5, wrap); if (top < 126) bar(door, -29.9, 29.9, yc) }
+    if (i === 0) bar(ribs, xl, xr, yc); else { bar(ribs, xl, -30.7, yc, 2.5, wrap); bar(ribs, 30.7, xr, yc, 2.5, wrap); if (top < 112) bar(door, -29.9, 29.9, yc) }
   }
-  bar(door, -29.9, 29.9, 74 - 136, 19.2)
+  bar(door, -29.9, 29.9, 74 - 129.25, 32.7) // the plain lower part of the door
   { const plate = new RoundedBoxGeometry(59.8, 69.2, .75, 2, .3); plate.translate(0, 74 - 111, -F + .625); door.push(plate) } // the door's own floor stands half proud of the shell's, so a groove outlines the whole door
   add(flat(mergeGeometries(ribs)), shell); add(flat(mergeGeometries(door)), doorMat)
   add(flat(new RoundedBoxGeometry(13, 6.5, 1.4, 2, .5)), doorMat, 0, -1.75, -F + .55); add(new THREE.BoxGeometry(7, 1.5, .3), plastic('#3a3830', .7), 0, -3.4, -F - .08) // door latch
