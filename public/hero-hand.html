@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hero: hand and tools</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#ece6ff 0%,#f6f3ff 45%,#fff 100%)}#c{display:block;width:100%;height:100vh;touch-action:pan-y}</style></head><body>
+<canvas id="c" role="img" aria-label="A hand reaching up while the tools I use, Claude, Figma, GitHub and ChatGPT, circle around it"></canvas>
+<script type="module">
+// shortcut: dev-only test page (imports three from /node_modules), move into src/ before it ships.
+// Hand: generic-hand from @webxr-input-profiles/assets (MIT), public/studio/hand/right.glb.
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {CLAUDE,GITHUB,OPENAI} from '/src/studio/stackIcons.ts';
+const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,60);
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.5;
+// light: warm from the front top on the fingers, violet and blue from behind and the sides
+const key=new THREE.DirectionalLight(0xfff1ea,3);key.position.set(1.5,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=6;key.shadow.bias=-.002;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4});S.add(key);
+const rimL=new THREE.DirectionalLight(0xb9a8ff,1.6);rimL.position.set(-5,1,-3);S.add(rimL);
+const rimR=new THREE.DirectionalLight(0xffd0c2,1.2);rimR.position.set(5,2,-2);S.add(rimR);
+// tools on glass tiles
+const icon=(k,c,x)=>{if(k==='figma'){[[30,14,[10,0,0,10],'#f24e1e'],[50,14,[0,10,10,0],'#ff7262'],[30,34,[10,0,0,10],'#a259ff'],[50,34,0,'#1abcfe'],[30,54,[10,0,10,10],'#0acf83']].forEach(([px,py,r,col])=>{x.fillStyle=col;x.beginPath();r?x.roundRect(px,py,20,20,r):x.arc(px+10,py+10,10,0,7);x.fill()})}
+ else{x.fillStyle=c;x.save();x.translate(18,12);x.scale(2.7,2.7);x.fill(new Path2D(k));x.restore()}};
+const TOOLS=[['Claude',CLAUDE,'#d97757'],['Figma','figma',''],['GitHub',GITHUB,'#0d1117'],['ChatGPT',OPENAI,'#10a37f']],N=8,RAD=1.72;
+const ring=new THREE.Group(),spin=new THREE.Group();ring.add(spin);S.add(ring);ring.rotation.set(.42,0,-.22);ring.position.set(0,-.35,0);
+const glass=new THREE.MeshPhysicalMaterial({color:0xf1eeff,metalness:0,roughness:.28,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:1.1,sheen:.6,sheenColor:0xcfc4ff});
+const tiles=[];for(let i=0;i<N;i++){const [,k,col]=TOOLS[i%TOOLS.length],a=i/N*Math.PI*2,g=new THREE.Group();
+ const bx=new THREE.Mesh(new RoundedBoxGeometry(.86,.86,.2,6,.16),glass);bx.castShadow=bx.receiveShadow=true;g.add(bx);
+ const t=tex(256,256,x=>{x.scale(256/100,256/88);icon(k,col,x)});
+ for(const s of[1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.6,.53),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));p.position.z=.103*s;if(s<0)p.rotation.y=Math.PI;g.add(p)}
+ g.position.set(Math.cos(a)*RAD,0,Math.sin(a)*RAD);g.rotation.y=-a+Math.PI/2;g.userData={a,ph:i*1.7};spin.add(g);tiles.push(g)}
+// the hand
+const skin=new THREE.MeshPhysicalMaterial({color:0xe8a088,roughness:.5,sheen:.8,sheenColor:0xffa8b8,sheenRoughness:.45,emissive:0x5a1a20,emissiveIntensity:.18});
+const rig=new THREE.Group();S.add(rig);const B={};let hand=null;
+new GLTFLoader().load('/studio/hand/right.glb',g=>{hand=g.scene;hand.traverse(o=>{if(o.isMesh){o.material=skin;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.geometry.computeVertexNormals()}if(o.isBone||o.type==='Object3D')B[o.name]=o});
+ const box=new THREE.Box3().setFromObject(hand),sz=box.getSize(new THREE.Vector3()),k=2.5/Math.max(sz.x,sz.y,sz.z);const piv=new THREE.Group();hand.scale.setScalar(k);const c=box.getCenter(new THREE.Vector3()).multiplyScalar(k);hand.position.sub(c);piv.add(hand);piv.rotation.z=Math.PI;rig.add(piv);rig.rotation.y=window.hh.ry;rig.updateMatrixWorld(true);
+ const w=rig.worldToLocal(B.wrist.getWorldPosition(new THREE.Vector3())),arm=new THREE.Mesh(new THREE.CylinderGeometry(1,1.3,5,48,1,true),skin);arm.scale.set(.25,1,.37);arm.position.set(w.x,w.y-2.3,w.z);rig.add(arm);window.hh.arm=arm
+ for(const n in B)B[n].userData.q=B[n].quaternion.clone();window.hh.pose();window.hh.ready=true;window.hh.size=sz.toArray().map(v=>+v.toFixed(3))});
+// fingers: [bone, curl] in radians about each bone's own bend axis; hh.ax picks that axis
+const POSE={'index-finger-phalanx-proximal':.08,'index-finger-phalanx-intermediate':.06,'middle-finger-phalanx-proximal':.55,'middle-finger-phalanx-intermediate':.75,'middle-finger-phalanx-distal':.4,'ring-finger-phalanx-proximal':.8,'ring-finger-phalanx-intermediate':.85,'ring-finger-phalanx-distal':.45,'pinky-finger-phalanx-proximal':.65,'pinky-finger-phalanx-intermediate':.75,'pinky-finger-phalanx-distal':.4,'thumb-phalanx-proximal':.2,'thumb-phalanx-distal':.25};
+window.hh={ry:-Math.PI/2-.65,py:.25,ax:[1,0,0],flex:0,pose(){const A=new THREE.Vector3(...this.ax),q=new THREE.Quaternion();for(const n in POSE){B[n].quaternion.copy(B[n].userData.q).multiply(q.setFromAxisAngle(A,POSE[n]*(1+this.flex)))}},rig,B,ring,spin,cam,ready:false,get hand(){return hand}};
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,.3,11.5*Math.max(1,.95/cam.aspect));cam.lookAt(0,.2,0);cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+let mx=0,my=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,T=0;
+R.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(!still)T+=dt;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+ spin.rotation.y=T*.28;ring.rotation.x=.42+my*.12+Math.sin(T*.4)*.03;ring.rotation.z=-.22+mx*.1;
+ tiles.forEach(g=>{g.position.y=Math.sin(T*.9+g.userData.ph)*.07;g.rotation.z=Math.sin(T*.6+g.userData.ph)*.1});
+ rig.rotation.y=window.hh.ry+mx*.25+Math.sin(T*.5)*.05;rig.position.y=window.hh.py+Math.sin(T*.7)*.04;if(hand&&!still){window.hh.flex=Math.sin(T*.8)*.12;window.hh.pose()}
+ R.render(S,cam)});
+</script></body></html>
