@@ -75,7 +75,7 @@ function Cmd({ text }: { text: string }) {
 
 export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items = SERVICES, numbered = false }: { uid?: string; title?: string; items?: typeof SERVICES; numbered?: boolean }) {
   const [sel, setSel] = useState(0)
-  const tabs = 'p', lay = 'split', cart = 'bay', fin: Finish = 'glass' // the chosen designs (the pickers are gone; their other styles are still in the CSS)
+  const tabs = 'p', lay = 'split', cart = 'boy', fin: Finish = 'glass' // the chosen designs (the pickers are gone; their other styles are still in the CSS)
   const [again, setAgain] = useState(0)      // "Run again"
   const [hot, setHot] = useState('')         // the output file under the pointer, lit in both cards
   const tabsEl = useRef<HTMLDivElement>(null), sx = useRef(0)
