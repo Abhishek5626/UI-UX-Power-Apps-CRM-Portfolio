@@ -101,7 +101,7 @@ const backDirt = (c: CanvasRenderingContext2D) => {
 
 /* In the painters below, (0,0) is the top-left of the face and y runs down, in mm. X = x + 45, Y = 74 - y. */
 const frontArt = () => paint(BODY.w, BODY.h, c => {
-  emboss(c, '◂ OFF · ON ▸', 24, 3.6, 1.9)
+  rr(c, 13.5, 1.25, 21, 3.2, 1.6); c.lineWidth = .3; c.strokeStyle = 'rgba(40,36,28,.34)'; c.stroke(); rr(c, 13.7, 1.5, 21, 3.2, 1.6); c.strokeStyle = 'rgba(255,255,255,.5)'; c.stroke(); emboss(c, '◂ OFF · ON ▸', 24, 3.6, 1.9, 1.4) // moulded tab by the power switch
   c.textAlign = 'left'; c.fillStyle = INK; c.font = '700 3.5px Inter, system-ui, sans-serif'; c.fillText('Pocket', 6.5, 78.2)
   c.font = 'italic 300 5px Inter, system-ui, sans-serif'; c.fillText('TOWN', 19.6, 78.3)
   const slant = (text: string, x: number, y: number, size: number, sp = 0) => { c.save(); c.translate(x, y); c.rotate(-.44); c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = INK; (c as unknown as { letterSpacing: string }).letterSpacing = `${sp}px`; c.fillText(text, 0, 0); c.restore() }
@@ -186,7 +186,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   /** Give a geometry UVs in mm (its x and y), so the shell's aged maps run across separate parts at one scale. */
   const flat = <T extends THREE.BufferGeometry>(geo: T) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), p.getY(i)); return geo }
   // body: a front and a back shell half that meet in a seam round the sides. Outlines are inset by the bevel, so the solid is exactly 90 x 148 x 32.
-  const BV = 1.6, F = BODY.d / 2, SEAM = 3 // F = z of the front face
+  const BV = 1.6, F = BODY.d / 2, SEAM = 1 // F = z of the front face; the seam sits just in front of the middle, as on the reference
   const half = (shape: THREE.Shape, z0: number, z1: number, face?: THREE.Material) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 }); geo.translate(0, 0, z0 + BV); return add(geo, (face ? [face, shell] : shell) as THREE.Material) } // an extrusion's material 0 is its two faces, 1 its walls
   // front half: the wells and speaker slots are holes wound against the outline, which leaves each a sharp rim and no walls of its own. The D-pad dish,
   // A/B well and pill wells get a cup set into them; each speaker slot opens onto a dark plate just inside the shell
@@ -233,7 +233,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const pill = (x: number, y: number, act: Act) => { const m = add(new THREE.CapsuleGeometry(1.9, 7.6, 8, 20), rubber, x, y, F + .1, act); m.rotation.z = -Math.PI / 2 + .44; m.scale.z = .55; return m }
   const pillS = pill(-6.5, -50.5, 'sound'), pillE = pill(8, -50.5, 'exit')
   // back: the cartridge drops into the slot (its top edge shows from above), with the moulded panel under it
-  add(flat(new RoundedBoxGeometry(57.4, 30, 9, 3, 1.5)), shell, 0, 58.5, -1); // slot floor; its rounded top edge carries the seam step across the slot
+  add(flat(new RoundedBoxGeometry(57.4, 30, 7, 3, 1.5)), shell, 0, 58.5, -2); // slot floor; its rounded top edge carries the seam step across the slot
   { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face. Its purple is kept dark: a bright one washes out to lavender
     const cs = new THREE.Shape(), cm = plastic('#3f2a96', .5); cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
     const cg = new THREE.ExtrudeGeometry(cs, { depth: 6.7, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2 }); cg.translate(0, 55.2, -12.6); add(cg, cm); add(new RoundedBoxGeometry(47, 1.5, 1, 2, .4), cm, 1.5, 72.1, -13.1)
@@ -248,7 +248,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   for (let i = 0; i < 22; i++) {
     const top = 73.4 + i * 3.3, yc = 74 - top - 1.25, wrapL = i > 0 && i <= 15, wrapR = i > 0 && i <= 16, xr = wrapR ? 44.75 : yc < -53.4 ? 24 + Math.sqrt(Math.max(0, 342 - (-53.4 - yc) ** 2)) : 42.6, xl = wrapL ? -44.75 : -42.6
     if (i === 0) bar(ribs, xl, xr, yc); else { bar(ribs, xl, -30.7, yc); bar(ribs, 30.7, xr, yc); if (top < 112) bar(door, -29.9, 29.9, yc) }
-    for (const sx of [-1, 1]) if (sx < 0 ? wrapL : wrapR) { const geo = new RoundedBoxGeometry(1.2, 2.5, 18.1, 2, .35); geo.translate(sx * 44.15, yc, -6.15); grips.push(geo) } // a flat grip ridge only .25 mm proud of the back half's side, so it stays inside the front half's outline
+    for (const sx of [-1, 1]) if (sx < 0 ? wrapL : wrapR) { const geo = new RoundedBoxGeometry(1.2, 2.5, SEAM + 15.1, 2, .35); geo.translate(sx * 44.15, yc, (SEAM - 15.3) / 2); grips.push(geo) } // a flat grip ridge only .25 mm proud of the back half's side, so it stays inside the front half's outline
   }
   bar(door, -29.9, 29.9, 74 - 129.25, 32.7) // the plain lower part of the door
   { const plate = new RoundedBoxGeometry(59.8, 69.2, .75, 2, .3); plate.translate(0, 74 - 111, -F + .625); door.push(plate) } // the door's own floor stands half proud of the shell's, so a groove outlines the whole door
@@ -257,13 +257,13 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   // sides: a knurled wheel in a dark recess each side, link port on the right, power jack on the left; all sit on the back half, just behind the seam
   const knurl = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 2; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 8, 2); c.fillStyle = '#000'; c.fillRect(4, 0, 4, 2); const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(46, 1); return t })()
   const black = plastic('#1c1c20', .5), metal = new THREE.MeshStandardMaterial({ color: '#8a8780', metalness: .85, roughness: .35 }), wheelMat = new THREE.MeshStandardMaterial({ color: '#2b2c31', roughness: .55, bumpMap: knurl, bumpScale: 2.5 })
-  const ZS = -1, tube = (r: number, len: number, mat: THREE.Material, x: number, y: number, z: number, axis: 'x' | 'y' | 'z') => { const m = add(new THREE.CylinderGeometry(r, r, len, 32), mat, x, y, z); if (axis === 'x') m.rotation.z = Math.PI / 2; if (axis === 'z') m.rotation.x = Math.PI / 2; return m }
+  const ZS = SEAM - 4, tube = (r: number, len: number, mat: THREE.Material, x: number, y: number, z: number, axis: 'x' | 'y' | 'z') => { const m = add(new THREE.CylinderGeometry(r, r, len, 32), mat, x, y, z); if (axis === 'x') m.rotation.z = Math.PI / 2; if (axis === 'z') m.rotation.x = Math.PI / 2; return m }
   for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 12.5, 4.4), black, sx * 44.3, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.1, 32, ZS, 'z') }
   add(new RoundedBoxGeometry(.6, 10.5, 6.4, 2, .25), black, 44.26, 52, ZS); add(new THREE.BoxGeometry(.4, 7.4, 1.5), plastic('#4b4b52', .4), 44.45, 52, ZS); for (const dz of [-1.9, 1.9]) add(new THREE.BoxGeometry(.3, 7.4, .35), new THREE.MeshStandardMaterial({ color: '#b9973f', metalness: .9, roughness: .3 }), 44.48, 52, ZS + dz) // link port: tongue and two contact rows
   tube(2.9, .6, black, -44.26, 53, ZS, 'x'); tube(1.9, .7, plastic('#0c0c0e', .3), -44.26, 53, ZS, 'x'); tube(.6, 1, metal, -44.2, 53, ZS, 'x')                                 // power jack
-  // moulded words on the sides, reading upward
-  const sideText = (text: string, sx: number, y: number) => decal(paint(4, 14, c => { c.translate(2.7, 7); c.rotate(-Math.PI / 2); emboss(c, text, 0, 0, 2, 2.6) }), 4, 14, sx * 44.54, y, ZS, sx * Math.PI / 2)
-  sideText('VOLUME', 1, 16.5); sideText('LINK', 1, 65); sideText('CONTRAST', -1, 16.5); sideText('POWER IN', -1, 65)
+  // moulded words on the sides, reading upward, each on the front half beside its part
+  const sideText = (text: string, sx: number, y: number) => decal(paint(4, 14, c => { c.translate(2.7, 7); c.rotate(-Math.PI / 2); emboss(c, text, 0, 0, 2, 2.6) }), 4, 14, sx * 45.04, y, SEAM + 6.5, sx * Math.PI / 2)
+  sideText('VOLUME', 1, 32); sideText('LINK', 1, 52); sideText('CONTRAST', -1, 32); sideText('POWER IN', -1, 53)
   // top: the power switch slides in a slot on the front half; two hairline grooves carry the front face's notches over the edge
   add(new THREE.BoxGeometry(15, .5, 4.6), black, -27, 73.8, 9); add(new RoundedBoxGeometry(7, 1.5, 4, 2, .5), plastic('#a9a69d', .55), -23.6, 74.3, 9); for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(.45, .5, 3.4), plastic('#8f8c84', .55), -23.6 + i * 1.3, 75.1, 9)
   for (const x of [-33, 33]) add(new THREE.BoxGeometry(.35, .2, 10), plastic('#8d8a82', .8), x, 73.93, 9.4)
