@@ -68,9 +68,11 @@ export function FooterArcade() {
   // A: press the open message's button if it has one, else talk / feed / read the nearest thing. B: put the message away, else whistle for the dog.
   const pressA = () => { const b = say && sayEl.current?.querySelector<HTMLElement>('a, button'); if (b) b.click(); else game.current?.act() }
   const pressB = () => { if (say) setSay(null); else game.current?.whistle() }
+  // 3D: the console leans toward the mouse, and toward the D-pad direction being pressed
+  const tilt = (x: number, y: number) => { const st = layer.current?.style; if (st) { st.setProperty('--ry', `${(x * 11).toFixed(2)}deg`); st.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`) } }
   const dpad = (dx: number, dy: number, name: string, label: string) => (
     <button type="button" className={`fa-d fa-d-${name}`} aria-label={label} tabIndex={-1} onContextMenu={e => e.preventDefault()}
-      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); game.current?.hold(dx, dy) }} onPointerUp={() => game.current?.hold(0, 0)} onPointerCancel={() => game.current?.hold(0, 0)} />
+      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); game.current?.hold(dx, dy); if (e.pointerType !== 'mouse') tilt(dx * .8, dy * .8) }} onPointerUp={e => { game.current?.hold(0, 0); if (e.pointerType !== 'mouse') tilt(0, 0) }} onPointerCancel={() => { game.current?.hold(0, 0); tilt(0, 0) }} />
   )
   useEffect(() => () => { clearTimeout(timer.current); document.documentElement.style.overflow = ''; const p = page(); if (p) { p.style.transform = ''; p.style.transition = '' } }, [])
 
@@ -85,7 +87,7 @@ export function FooterArcade() {
       <div className="fa-slot" ref={slot} aria-hidden="true" />
       <button type="button" className="fa-open" onClick={open}>Play the footer game</button>
       {createPortal(
-        <div className="fa-layer" ref={layer} data-phase={phase} data-from={from} role="dialog" aria-label="Footer game: walk around a small town" aria-hidden={phase === 'idle'}>
+        <div className="fa-layer" ref={layer} onPointerMove={e => { if (e.pointerType === 'mouse' && phase === 'active') tilt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) }} data-phase={phase} data-from={from} role="dialog" aria-label="Footer game: walk around a small town" aria-hidden={phase === 'idle'}>
           <span className="fa-logo fa-logo-top">{Mark}</span>
           <button type="button" className="fa-close" onClick={close} tabIndex={phase === 'active' ? 0 : -1}>Close</button>
           <div className="fa-cab">
@@ -96,7 +98,9 @@ export function FooterArcade() {
               <span className="fa-hud">Stamps {stamps}/5</span>
               <p className="fa-hint" data-on={phase === 'active' && !moved}>D-pad or tap to walk. A to talk.</p>
               <div className="fa-say" ref={sayEl} role="status" data-on={!!say}>{say && <><p>{say.say}</p>{say.href ? <a href={say.href} target="_blank" rel="noreferrer">{say.cta}</a> : say.cta ? <button type="button" onClick={() => { close(); setTimeout(() => document.querySelector('.sv.ct')?.scrollIntoView({ behavior: 'smooth' }), 1200) }}>{say.cta}</button> : null}</>}</div>
+              <span className="fa-lcd" aria-hidden="true" />
               <span className="fa-crt" aria-hidden="true" />
+              <svg className="fa-defs" aria-hidden="true"><filter id="fa-8bit" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .14 .29 .43 .57 .71 .86 1" /><feFuncG type="discrete" tableValues="0 .14 .29 .43 .57 .71 .86 1" /><feFuncB type="discrete" tableValues="0 .33 .67 1" /></feComponentTransfer></filter></svg>
             </div>
             <div className="fa-pad">
               <span className="fa-brand">Pocket Town</span>

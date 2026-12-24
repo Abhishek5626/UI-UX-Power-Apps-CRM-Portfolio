@@ -388,7 +388,7 @@ export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot |
   }
   let raf = 0, last = 0, on = false
   const frame = (now: number) => {
-    raf = 0; const dt = Math.min(now - last, 60); last = now; time += dt
+    raf = 0; const dt = Math.max(0, Math.min(now - last, 60)); last = now; time += dt // never negative: the first frame's clock can sit just before run()'s
     const arrived = walk(me, dt)
     if ((hx || hy) && !me.path.length) { // a held direction: step tile by tile, or just turn when the way is shut
       const nx = Math.round(me.x) + hx, ny = Math.round(me.y) + hy; me.dir = hx > 0 ? 1 : hx < 0 ? 2 : hy < 0 ? 3 : 0
