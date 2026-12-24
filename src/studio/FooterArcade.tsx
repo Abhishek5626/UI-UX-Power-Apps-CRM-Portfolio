@@ -6,15 +6,16 @@ import { createPortal } from 'react-dom'
    Opening: the page slides up, the logo rises to the top and a TV-style screen grows out of the slot.
    The game: a top-down pixel town. The player is the user himself (a pixel Abhishek); tap anywhere and he finds a path there (roads only at crosswalks), the camera follows,
    Glints in different hoods wander as the townsfolk, and signs, flags and buildings tell the story. Escape or Close puts everything back.
-   All art is drawn here in code; nothing is taken from their game. */
+   The screen sits in a pocket console drawn in CSS (own design): D-pad walks, A talks / feeds the dog / opens a stop's link, B whistles for the dog.
+   Arrow keys or WASD walk, Z / Space / Enter = A, X = B. Art: code-drawn plus a CC0 pack (public/studio/arcade/CREDITS.txt); nothing is taken from their game. */
 
 import { createGame, loadArt, LINKEDIN, type Spot } from './arcadeGame'
 
 export function FooterArcade() {
   const [phase, setPhase] = useState<'idle' | 'launching' | 'active' | 'returning'>('idle')
   const [from, setFrom] = useState(true)       // true = the screen sits in its slot, the layer hugs the footer
-  const [say, setSay] = useState<Spot | null>(null), [muted, setMuted] = useState(true), [moved, setMoved] = useState(false)
-  const foot = useRef<HTMLDivElement>(null), slot = useRef<HTMLDivElement>(null), logo = useRef<HTMLSpanElement>(null), layer = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), labels = useRef<HTMLDivElement>(null)
+  const [say, setSay] = useState<Spot | null>(null), [muted, setMuted] = useState(true), [moved, setMoved] = useState(false), [stamps, setStamps] = useState(0)
+  const foot = useRef<HTMLDivElement>(null), slot = useRef<HTMLDivElement>(null), logo = useRef<HTMLSpanElement>(null), layer = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), labels = useRef<HTMLDivElement>(null), sayEl = useRef<HTMLDivElement>(null)
   const game = useRef<ReturnType<typeof createGame> | null>(null)
   const mutedRef = useRef(true); mutedRef.current = muted
   const timer = useRef(0)
@@ -23,7 +24,7 @@ export function FooterArcade() {
     let gm: ReturnType<typeof createGame> | null = null, dead = false
     loadArt().then(() => {
       if (dead || !cv.current || !labels.current) return
-      gm = createGame(cv.current, labels.current, { say: setSay, moved: () => setMoved(true), muted: () => mutedRef.current })
+      gm = createGame(cv.current, labels.current, { say: setSay, moved: () => setMoved(true), muted: () => mutedRef.current, stamps: setStamps })
       game.current = gm
       if (slot.current) slot.current.style.backgroundImage = `url(${gm.still()})` // the strip of the game that shows in the footer
     })
@@ -52,13 +53,25 @@ export function FooterArcade() {
   }
   useEffect(() => {
     if (phase === 'idle') return
+    const DIRS: Record<string, number[]> = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return close()
-      const d = ({ ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] } as Record<string, number[]>)[e.key]
-      if (d && phase === 'active') { e.preventDefault(); game.current?.key(d[0], d[1]) }
+      if (phase !== 'active' || e.metaKey || e.ctrlKey || e.altKey) return
+      const key = e.key.toLowerCase(), d = DIRS[key]
+      if (d) { e.preventDefault(); return game.current?.hold(d[0], d[1]) }
+      if ((key === ' ' || key === 'enter') && (e.target as HTMLElement).closest?.('button, a')) return // a focused button handles its own press
+      if (key === ' ' || key === 'enter' || key === 'z') { e.preventDefault(); pressA() } else if (key === 'x') pressB()
     }
-    addEventListener('keydown', k); return () => removeEventListener('keydown', k)
+    const u = (e: KeyboardEvent) => { if (DIRS[e.key.toLowerCase()]) game.current?.hold(0, 0) }
+    addEventListener('keydown', k); addEventListener('keyup', u); return () => { removeEventListener('keydown', k); removeEventListener('keyup', u) }
   })
+  // A: press the open message's button if it has one, else talk / feed / read the nearest thing. B: put the message away, else whistle for the dog.
+  const pressA = () => { const b = say && sayEl.current?.querySelector<HTMLElement>('a, button'); if (b) b.click(); else game.current?.act() }
+  const pressB = () => { if (say) setSay(null); else game.current?.whistle() }
+  const dpad = (dx: number, dy: number, name: string, label: string) => (
+    <button type="button" className={`fa-d fa-d-${name}`} aria-label={label} tabIndex={-1} onContextMenu={e => e.preventDefault()}
+      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); game.current?.hold(dx, dy) }} onPointerUp={() => game.current?.hold(0, 0)} onPointerCancel={() => game.current?.hold(0, 0)} />
+  )
   useEffect(() => () => { clearTimeout(timer.current); document.documentElement.style.overflow = ''; const p = page(); if (p) { p.style.transform = ''; p.style.transition = '' } }, [])
 
   const Mark = <><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#8fc4f7" /><circle cx="33" cy="34" r="21.5" fill="#f4dcf8" /><ellipse cx="28" cy="33" rx="3.6" ry="5.2" fill="#1d1733" /><ellipse cx="42" cy="33" rx="3.6" ry="5.2" fill="#1d1733" /><path d="M30 43q5 4 10 0" fill="none" stroke="#1d1733" strokeWidth="2" strokeLinecap="round" /></svg>Abhishek Kashid</>
@@ -77,15 +90,25 @@ export function FooterArcade() {
           <button type="button" className="fa-close" onClick={close} tabIndex={phase === 'active' ? 0 : -1}>Close</button>
           <div className="fa-cab">
             <div className="fa-screen">
-              <canvas ref={cv} tabIndex={-1} aria-label="A pixel town. Tap a place to walk there. Arrow keys also work."
+              <canvas ref={cv} tabIndex={-1} aria-label="A pixel town. Tap a place or a person to walk there. Arrow keys walk, Z talks, X whistles."
                 onClick={e => phase === 'active' && game.current?.tap(e.clientX, e.clientY)} />
               <div className="fa-labels" ref={labels} aria-hidden="true" />
-              <button type="button" className="fa-mute" aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} onClick={() => setMuted(m => !m)} tabIndex={phase === 'active' ? 0 : -1}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4z" fill="currentColor" />{muted ? <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" /> : <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />}</svg>
-              </button>
-              <p className="fa-hint" data-on={phase === 'active' && !moved}>Tap anywhere to walk. Follow the signs.</p>
-              <div className="fa-say" role="status" data-on={!!say}>{say && <><p>{say.say}</p>{say.href ? <a href={say.href} target="_blank" rel="noreferrer">{say.cta}</a> : say.cta ? <button type="button" onClick={() => { close(); setTimeout(() => document.querySelector('.sv.ct')?.scrollIntoView({ behavior: 'smooth' }), 1200) }}>{say.cta}</button> : null}</>}</div>
+              <span className="fa-hud">Stamps {stamps}/5</span>
+              <p className="fa-hint" data-on={phase === 'active' && !moved}>D-pad or tap to walk. A to talk.</p>
+              <div className="fa-say" ref={sayEl} role="status" data-on={!!say}>{say && <><p>{say.say}</p>{say.href ? <a href={say.href} target="_blank" rel="noreferrer">{say.cta}</a> : say.cta ? <button type="button" onClick={() => { close(); setTimeout(() => document.querySelector('.sv.ct')?.scrollIntoView({ behavior: 'smooth' }), 1200) }}>{say.cta}</button> : null}</>}</div>
               <span className="fa-crt" aria-hidden="true" />
+            </div>
+            <div className="fa-pad">
+              <span className="fa-brand">Pocket Town</span>
+              <div className="fa-dpad">{dpad(0, -1, 'u', 'Walk up')}{dpad(-1, 0, 'l', 'Walk left')}<i />{dpad(1, 0, 'r', 'Walk right')}{dpad(0, 1, 'd', 'Walk down')}</div>
+              <div className="fa-ab">
+                <button type="button" className="fa-b" onClick={pressB} tabIndex={phase === 'active' ? 0 : -1} aria-label="B: whistle for the dog, or put a message away">B</button>
+                <button type="button" className="fa-a" onClick={pressA} tabIndex={phase === 'active' ? 0 : -1} aria-label="A: talk, feed the dog, or open">A</button>
+              </div>
+              <div className="fa-mid">
+                <button type="button" aria-pressed={!muted} onClick={() => setMuted(m => !m)} tabIndex={phase === 'active' ? 0 : -1}>{muted ? 'Sound off' : 'Sound on'}</button>
+                <button type="button" onClick={close} tabIndex={phase === 'active' ? 0 : -1}>Exit</button>
+              </div>
             </div>
           </div>
         </div>, document.body)}

@@ -34,3 +34,12 @@ Real phone for anything; the ticket animation by eye (verified by stepping the a
 - Other pages are untouched: the tokens and `color-scheme` sit on `.studio` only.
 - `hero-copies.css` and most of `studio.css` are old variants not shown on the live page (v27); they got the same token pass but were not looked at in dark.
 - The token pass was done by a script (property-aware: text, fill, gradient stop, ring, shadow each map to their own token). Check after any colour change: `npm run build`, then in dark no text under 4.5:1 and no near-white fill outside the list above.
+
+## Footer game (24 Dec)
+- Footer picker 1/2/3, default 3 = `FooterArcade.tsx` (shell, handheld console in CSS, D-pad/A/B) + `arcadeGame.ts` (town, art, loop) + CSS at the end of `footer-studio.css`.
+- Controls: D-pad / arrows / WASD walk (hold), A / Z / Space = talk, feed the dog, open a stop's link; B / X = whistle for the dog or dismiss a message.
+- Traffic: cars have green 7.5s of every 12s; townsfolk wait at the curb; if the player crosses on the cars' green, the driver shouts.
+- `INSTAGRAM` in `arcadeGame.ts` is empty: the Instagram stop shows its line with no button until the handle is filled in.
+- Art: code-drawn + Kenney RPG Urban Pack (CC0), see `public/studio/arcade/CREDITS.txt`. Pack people columns: 23 left, 24 front, 25 back, 26 right.
+- Wanted by the user: seat the game in the Free3D "Gameboy" model (free3d.com/3d-model/gameboy-10824.html, Personal Use licence, no textures). The site's download did not complete from automation; the user needs to download the zip by hand.
+- Before any push: merge origin/main and use the site's corner theme toggle (`PixelThemeToggle`) instead of Studio's own fixed `.tg`.

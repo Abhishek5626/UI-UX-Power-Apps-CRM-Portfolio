@@ -12,8 +12,10 @@ const VR = [14, 15, 44, 45], HR = [11, 12, 27, 28] // road columns and rows
 type C = CanvasRenderingContext2D
 type Cv = HTMLCanvasElement
 export const LINKEDIN = 'https://www.linkedin.com/in/abhishekkkashidd/'
+/** The Instagram profile for the travel photos. Empty = the stop shows its line without a button. */
+export const INSTAGRAM = ''
 export type Spot = { id: string; x: number; y: number; say: string; href?: string; cta?: string; scroll?: boolean }
-type Obj = { s: Cv[]; x: number; y: number; w: number; h: number; id?: string; label?: string; tag?: string; under?: boolean }
+type Obj = { s: Cv[]; x: number; y: number; w: number; h: number; id?: string; label?: string; tag?: string; under?: boolean; sync?: boolean }
 
 const R = (c: C, col: string, x: number, y: number, w: number, h: number) => { c.fillStyle = col; c.fillRect(x, y, w, h) }
 const disc = (c: C, col: string, cx: number, cy: number, r: number) => { c.fillStyle = col; for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y) + .5); c.fillRect(cx - w, cy + y, w * 2, 1) } }
@@ -47,8 +49,8 @@ function tl(i: number, w = 1, h = 1, flip = false, dark = false): Cv {
   if (dark) { const im = c.getImageData(0, 0, w * T, h * T), d = im.data; for (let p = 0; p < d.length; p += 4) { const r = d[p], g = d[p + 1], b = d[p + 2], l = (r + g + b) / 3; const x = (p / 4) % T, y = ((p / 4) / T) | 0; if (d[p + 3] && b > r + 6 && b >= g && l > 95) { const v = l / 190; d[p] = 62 * v; d[p + 1] = 46 * v; d[p + 2] = 42 * v } else if (d[p + 3] && y > 9 && y < 14 && x > 4 && x < 11 && l > 105) { const v = l / 165; d[p] = 109 * v; d[p + 1] = 79 * v; d[p + 2] = 224 * v } /* purple hoodie */ } c.putImageData(im, 0, 0) }
   cache.set(key, cv); return cv
 }
-/** A pack person: who = 0 to 5 (rows of three frames), dir: 0 down, 1 right, 2 left, 3 up. */
-const kperson = (who: number, dir: number, f: number, dark = false) => tl((who * 3 + f) * 27 + [24, 23, 26, 25][dir], 1, 1, false, dark)
+/** A pack person: who = 0 to 5 (rows of three frames), dir: 0 down, 1 right, 2 left, 3 up. On the sheet: column 23 faces left, 24 front, 25 back, 26 right. */
+const kperson = (who: number, dir: number, f: number, dark = false) => tl((who * 3 + f) * 27 + [24, 26, 23, 25][dir], 1, 1, false, dark)
 
 /* ---------- people ---------- */
 type Look = { skin: string; hair: string; top: string; legs: string; style: number; beard?: boolean } // style: 0 short, 1 long, 2 bun, 3 cap, 4 ponytail
@@ -179,6 +181,14 @@ function building(b: B): Cv {
   })
 }
 
+const insta = () => mk('insta', 14, 22, c => { // a photo board on a post, for the Instagram stop
+  R(c, '#9aa0aa', 6, 13, 2, 9); R(c, '#777d87', 4, 21, 6, 1); R(c, '#fff', 0, 0, 14, 13)
+  for (let y = 0; y < 11; y++) R(c, ['#f9ce34', '#f7a13a', '#ee5a3f', '#e2336b', '#c92d8f', '#a033b5', '#6a3fd0'][Math.min(6, y * 7 / 11 | 0)], 1, 1 + y, 12, 1)
+  R(c, '#fff', 3, 3, 8, 1); R(c, '#fff', 3, 9, 8, 1); R(c, '#fff', 3, 3, 1, 7); R(c, '#fff', 10, 3, 1, 7); R(c, '#fff', 6, 5, 2, 1); R(c, '#fff', 5, 6, 1, 1); R(c, '#fff', 8, 6, 1, 1); R(c, '#fff', 6, 7, 2, 1); R(c, '#fff', 9, 4, 1, 1)
+})
+const duck = (d: number) => mk('duck' + d, 8, 6, c => { if (!d) { c.translate(8, 0); c.scale(-1, 1) } R(c, '#fdfaf2', 0, 2, 6, 4); R(c, '#fdfaf2', 4, 0, 3, 3); R(c, '#e3ddd0', 1, 3, 3, 1); R(c, '#f2a03d', 7, 1, 1, 1); R(c, '#2a1c26', 5, 1, 1, 1) })
+const heart = () => mk('heart', 5, 5, c => { R(c, '#ff5d8f', 0, 0, 2, 2); R(c, '#ff5d8f', 3, 0, 2, 2); R(c, '#ff5d8f', 0, 1, 5, 2); R(c, '#ff5d8f', 1, 3, 3, 1); R(c, '#ff5d8f', 2, 4, 1, 1); R(c, '#ffc2d6', 1, 1, 1, 1) })
+
 /* ---------- the town ---------- */
 const SPOTS: Spot[] = [
   { id: 'travels', x: 21, y: 19, say: 'Travels are to the west, across the road. Use the crosswalk.' },
@@ -186,6 +196,7 @@ const SPOTS: Spot[] = [
   { id: 'up', x: 30, y: 15, say: 'Contact is the post office to the north.' },
   { id: 'thailand', x: 2, y: 17, say: 'Thailand. One of the five countries I have visited so far.' }, { id: 'vietnam', x: 4, y: 17, say: 'Vietnam. Two of five.' }, { id: 'azerbaijan', x: 6, y: 17, say: 'Azerbaijan. Three of five.' }, { id: 'india', x: 8, y: 17, say: 'India. Four of five.' }, { id: 'russia', x: 10, y: 17, say: 'Russia. Five of five, for now.' },
   { id: 'next', x: 10, y: 24, say: 'I love exploring. Plenty of the map is still blank.' },
+  { id: 'instagram', x: 9, y: 22, say: 'The fun side of these trips is on Instagram. Come say hi.', href: INSTAGRAM || undefined, cta: INSTAGRAM ? 'Open Instagram' : undefined },
   { id: 'linkedin', x: 50, y: 20, say: 'I am open to new work. Find me on LinkedIn.', href: LINKEDIN, cta: 'Open LinkedIn' },
   { id: 'resume', x: 55, y: 20, say: 'My resume, as a PDF.', href: '/resume.pdf', cta: 'Open resume' },
   { id: 'contact', x: 30, y: 10, say: 'Have a project? The ways to reach me are on the page.', cta: 'Go to Contact', scroll: true },
@@ -228,10 +239,10 @@ function makeTown() {
   put(bench(), 24, 16, 2, 1); put(bench(), 33, 16, 2, 1); put(bench(), 24, 23, 2, 1); put([fountain(0), fountain(1)], 33, 22, 2, 2)
   put(cypress(), 23, 15); put(cypress(), 36, 15); put(cypress(), 23, 24); put(cypress(), 36, 24); put(tree(1), 27, 16); put(tree(0), 27, 23); put(tree(2), 32, 17)
   put(bin(), 35, 18); put(mailbox(), 24, 21); put(cart(), 25, 13, 2, 1); put(pot(1), 22, 25); put(pot(0), 37, 25); put(pot(1), 22, 14); put(pot(0), 37, 14); put(bike('#f7b23b'), 18, 16); put(bush(1), 19, 22); put(bush(2), 40, 16); put(tree(3), 41, 23); put(tree(0), 17, 24)
-  put([light(0), light(1)], 16, 21); put([light(1), light(0)], 43, 21); put([light(0), light(1)], 28, 26); put(lamp(), 21, 13); put(lamp(), 38, 13); put(lamp(), 21, 26); put(lamp(), 38, 26); put(hydrant(), 33, 13)
+  for (const [x, y] of [[16, 21], [43, 21], [28, 26], [8, 13], [31, 13], [54, 13], [5, 26], [51, 26], [28, 10]]) if (!block[y * MW + x] && g[y * MW + x] === PAVE) put([light(0), light(1)], x, y, 1, 1, { sync: true }) // green = the cars may go put(lamp(), 21, 13); put(lamp(), 38, 13); put(lamp(), 21, 26); put(lamp(), 38, 26); put(hydrant(), 33, 13)
   // travel park
   ;['thailand', 'vietnam', 'azerbaijan', 'india', 'russia'].forEach((id, i) => put([flag(id, 0), flag(id, 1)], 2 + i * 2, 16, 1, 1, { id, label: id[0].toUpperCase() + id.slice(1), tag: 'flag', under: true }))
-  put(globe(), 5, 22, 2, 2); put(pole(), 10, 23, 1, 1, { id: 'next', label: 'Next?', tag: 'sign' }); put(suitcase('#e0564a'), 3, 22); put(suitcase('#4f90d6'), 8, 23); put(suitcase('#f7b23b'), 4, 24)
+  put(globe(), 5, 22, 2, 2); put(insta(), 9, 21, 1, 1, { id: 'instagram', label: 'Instagram', tag: 'house' }); put(pole(), 10, 23, 1, 1, { id: 'next', label: 'Next?', tag: 'sign' }); put(suitcase('#e0564a'), 3, 22); put(suitcase('#4f90d6'), 8, 23); put(suitcase('#f7b23b'), 4, 24)
   put(tree(2), 1, 14); put(tree(0), 12, 14); put(tree(3), 1, 25); put(tree(1), 12, 25); put(bench(), 2, 21, 2, 1); put(bush(1), 7, 14); put(bush(2), 11, 21)
   // pond park and the gardens
   put(tree(0), 1, 30); put(tree(1), 12, 30); put(tree(2), 2, 35); put(tree(0), 11, 35); put(bench(), 6, 30, 2, 1); put(bush(1), 3, 31); put(bush(0), 10, 31)
@@ -261,9 +272,9 @@ function makeTown() {
   const c = ground.getContext('2d')!, at = (x: number, y: number) => (x < 0 || y < 0 || x >= MW || y >= MH ? -1 : g[y * MW + x]), road = (t: number) => t === ROAD || t === CROSS
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const t = g[y * MW + x], X = x * T, Y = y * T, p = () => r() * 14 | 0
-    if (t === GRASS) { R(c, '#a3dd72', X, Y, T, T); for (let i = 0; i < 3; i++) R(c, '#8ccc5f', X + p(), Y + p(), 2, 1); R(c, '#bdec92', X + p(), Y + p(), 1, 1); if (r() < .07) R(c, r() < .5 ? '#fff' : '#ffe27a', X + p(), Y + p(), 1, 1) }
+    if (t === GRASS) { R(c, (x + y) % 2 ? '#a3dd72' : '#a9e079', X, Y, T, T); if (r() < .22) { const a = X + 2 + (p() * .7 | 0), b = Y + 3 + (p() * .6 | 0); R(c, '#6fb24c', a, b + 1, 1, 2); R(c, '#6fb24c', a + 1, b + 2, 1, 1); R(c, '#6fb24c', a + 2, b, 1, 3) } for (let i = 0; i < 3; i++) R(c, '#8ccc5f', X + p(), Y + p(), 2, 1); R(c, '#bdec92', X + p(), Y + p(), 1, 1); if (r() < .07) R(c, r() < .5 ? '#fff' : '#ffe27a', X + p(), Y + p(), 1, 1) }
     else if (t === SAND) { R(c, '#fbd49c', X, Y, T, T); R(c, '#f1c084', X + p(), Y + p(), 2, 1); R(c, '#fde3bb', X + p(), Y + p(), 1, 1) }
-    else if (t === PAVE) { R(c, '#fbe4da', X, Y, T, T); for (let k = 0; k < 4; k++) { R(c, '#eecbc0', X, Y + k * 4 + 3, T, 1); R(c, '#f1d3c9', X + (r() * 16 | 0), Y + k * 4, 1, 3) } }
+    else if (t === PAVE) { R(c, '#fbe4da', X, Y, T, T); for (let k = 0; k < 4; k++) { R(c, '#eecbc0', X, Y + k * 4 + 3, T, 1); R(c, '#f1d3c9', X + (r() * 16 | 0), Y + k * 4, 1, 3) } const q = r(); if (q < .05) { const a = X + 3 + (p() >> 1); R(c, '#e3bdb1', a, Y + 2, 1, 5); R(c, '#e3bdb1', a + 1, Y + 6, 1, 4) } else if (q < .09) { const a = X + p(), b = Y + p(); R(c, '#e9962f', a, b, 2, 1); R(c, '#c9731f', a + 1, b + 1, 1, 1) } }
     else if (t === WATER) { R(c, '#6ec4ea', X, Y, T, T); R(c, '#a6def6', X + p(), Y + p(), 3, 1); R(c, '#58b2dc', X + p(), Y + p(), 4, 1) }
     else {
       R(c, '#bfbcbb', X, Y, T, T); for (let i = 0; i < 3; i++) R(c, '#b3b0af', X + p(), Y + p(), 1, 1); R(c, '#cbc8c7', X + p(), Y + p(), 1, 1)
@@ -284,6 +295,8 @@ function makeTown() {
       else if (t === WATER) { edge('#3f97c4', 0); edge('#c9ecfa', 1) }
     }
   }
+  for (const [x, y] of [[9, 11], [22, 28], [36, 12], [50, 27], [14, 5], [45, 33], [15, 23], [44, 16]]) { disc(c, '#8f8b8a', x * T + 8, y * T + 8, 5); disc(c, '#aaa6a5', x * T + 8, y * T + 8, 4); R(c, '#8f8b8a', x * T + 5, y * T + 6, 7, 1); R(c, '#8f8b8a', x * T + 5, y * T + 9, 7, 1) } // manholes
+  for (const cx of [6, 29, 52]) for (const y of HR) R(c, '#f6f4f1', y === 12 || y === 28 ? cx * T - 4 : (cx + 2) * T + 2, y * T + 1, 2, T - 2) // stop lines before the crosswalks
   for (const [s, x, y] of decals) c.drawImage(s, x, y)
   c.fillStyle = 'rgba(75,53,66,.2)'
   for (const o of objs) { const w = Math.min(o.s[0].width - 2, o.w * T + 6), cx = (o.x + o.w / 2) * T, by = (o.y + o.h) * T; if (o.h > 2) c.fillRect(o.x * T + 3, by - 1, o.w * T, 3); else { c.fillRect(cx - w / 2 + 2, by - 4, w - 4, 1); c.fillRect(cx - w / 2, by - 3, w, 2); c.fillRect(cx - w / 2 + 2, by - 1, w - 4, 1) } }
@@ -291,79 +304,149 @@ function makeTown() {
 }
 
 /* ---------- the running game ---------- */
-type Walker = { x: number; y: number; dir: number; path: number[][]; t: number; rest: number; speed: number; spr: (dir: number, f: number) => Cv; four?: boolean }
-export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot | null) => void; moved: () => void; muted: () => boolean }) {
+type Walker = { x: number; y: number; dir: number; path: number[][]; t: number; rest: number; speed: number; spr: (dir: number, f: number) => Cv; kind: 'me' | 'person' | 'glint' | 'dog'; wait?: boolean }
+const FLAG_IDS = ['thailand', 'vietnam', 'azerbaijan', 'india', 'russia']
+const CHAT = {
+  person: ['Lovely day for a walk.', 'The flags are west, past the crosswalk.', 'Wait for the green light. Drivers here shout.', 'The dog loves snacks. Just saying.', 'LinkedIn is the blue tower to the east.', 'The post office up north takes project briefs.', 'Nice hoodie.', 'Five flags so far. I wonder where he goes next.', 'The fountain is my favourite spot.'],
+  glint: ['I am Glint. I live on this page.', 'Psst. Keep tapping me on the page above.', 'Just out for a float.', 'Beep.'],
+}
+const BF: [number, number, string][] = [[6, 17.5, '#fff'], [8, 23, '#ffd257'], [28, 17, '#f58ac0'], [33, 21, '#fff'], [52, 23.5, '#ffd257'], [6, 31, '#f58ac0'], [30, 1, '#fff'], [40, 37, '#ffd257']]
+export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot | null) => void; moved: () => void; muted: () => boolean; stamps: (n: number) => void }) {
   const ctx = cv.getContext('2d')!; cv.width = VW; cv.height = VH; ctx.imageSmoothingEnabled = false
   const W = makeTown(), PX = MW * T, PY = MH * T
-  const walker = (x: number, y: number, speed: number, spr: Walker['spr'], four = false): Walker => ({ x, y, dir: 0, path: [], t: 0, rest: 400 + Math.random() * 3000, speed, spr, four })
-  const me = walker(29, 19, 5.5, (d, f) => (sheet ? kperson(2, d, f, true) : person(ME, 'me', d, f)))
+  const walker = (x: number, y: number, speed: number, spr: Walker['spr'], kind: Walker['kind'] = 'person'): Walker => ({ x, y, dir: 0, path: [], t: 0, rest: 400 + Math.random() * 3000, speed, spr, kind })
+  const me = walker(29, 19, 5.5, (d, f) => (sheet ? kperson(2, d, f, true) : person(ME, 'me', d, f)), 'me')
   if (import.meta.env.DEV) for (const sp of SPOTS) console.assert(!!W.path(29, 19, sp.x, sp.y), `footer game: cannot walk to ${sp.id}`) // self-check: every story stop is reachable
   const spawn = (i: number) => W.near(3 + (i * 13) % (MW - 6), [10, 19, 29, 22, 13, 35][i % 6])!
+  const dogW = (() => { const p = W.near(27, 20)!; return walker(p[0], p[1], 3.4, dog, 'dog') })() // the dog starts in the plaza, close to the player
   const npcs: Walker[] = [
     ...LOOKS.map((l, i) => { const p = spawn(i); return walker(p[0], p[1], 2 + (i % 3) * .5, (d, f) => (sheet ? kperson([0, 1, 3, 4, 5, 2][i % 6], d, f) : person(l, 'n' + i, d, f))) }),
-    ...['#8fc4f7', '#f7b23b', '#58c98f', '#f58ac0'].map((h, i) => { const p = spawn(i + 9); return walker(p[0], p[1], 2.2, (d, f) => glint(h, d, f)) }),
-    (() => { const p = spawn(14); return walker(p[0], p[1], 3.4, dog, true) })(),
+    ...['#8fc4f7', '#f7b23b', '#58c98f', '#f58ac0'].map((h, i) => { const p = spawn(i + 9); return walker(p[0], p[1], 2.2, (d, f) => glint(h, d, f), 'glint') }),
+    dogW,
   ]
-  const cars = [[11, -1, '#e0564a', 60], [12, 1, '#4f90d6', 300], [27, -1, '#f7b23b', 700], [28, 1, '#58c98f', 120], [12, 1, '#f4f2ee', 760], [27, -1, '#8f6ff0', 260]].map(([row, dir, col, x], i) => ({ row: row as number, dir: dir as number, x: x as number, v: 0, s: sheet ? tl([393, 447, 453][i % 3], 2, 2, (dir as number) < 0) : car(col as string, dir as number) }))
+  const cars = [[11, -1, '#e0564a', 60], [12, 1, '#4f90d6', 300], [27, -1, '#f7b23b', 700], [28, 1, '#58c98f', 120], [12, 1, '#f4f2ee', 760], [27, -1, '#8f6ff0', 260]].map(([row, dir, col, x], i) => ({ row: row as number, dir: dir as number, x: x as number, v: 0, shout: 0, s: sheet ? tl([393, 447, 453][i % 3], 2, 2, (dir as number) < 0) : car(col as string, dir as number) }))
   const birds = Array.from({ length: 7 }, (_, i) => ({ x: (24 + i * 1.7) * T, y: (15.5 + (i * 37 % 9)) * T, fly: 0, t: i * 300 }))
   const clouds = [{ x: 80, y: 120, r: 46 }, { x: 520, y: 380, r: 60 }, { x: 800, y: 200, r: 38 }]
+  const hearts: { x: number; y: number; t: number }[] = []
+  const got = new Set<string>()
+  let time = 0, hx = 0, hy = 0, target: Walker | null = null, follow = 0, fed = 0, chat = 0
   let audio: AudioContext | null = null
   const beep = (f: number, d: number, v = .035) => { if (hooks.muted()) return; audio ||= new AudioContext(); const o = audio.createOscillator(), gn = audio.createGain(); o.type = 'square'; o.frequency.value = f; gn.gain.value = v; gn.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + d); o.connect(gn).connect(audio.destination); o.start(); o.stop(audio.currentTime + d) }
   const tags = W.objs.filter(o => o.label).map(o => { const el = document.createElement('span'); el.className = `fa-tag fa-tag-${o.tag}`; el.textContent = o.label!; labels.append(el); const by = (o.y + o.h) * T; return { el, wx: (o.x + o.w / 2) * T, wy: o.under ? by + 15 : by - o.s[0].height - 1 } })
+  // speech bubbles: small HTML notes that follow a person, the dog or a car for a few seconds
+  let bubs: { el: HTMLElement; at: () => number[]; until: number }[] = []
+  const bubble = (text: string, at: () => number[], ms = 2600, cls = '') => { const el = document.createElement('span'); el.className = `fa-bub ${cls}`; el.textContent = text; labels.append(el); bubs.push({ el, at, until: time + ms }) }
+  const over = (w: Walker) => () => [w.x * T + 8, w.y * T - 7]
+  const dist = (w: Walker) => Math.hypot(w.x - me.x, w.y - me.y)
   const cam = () => [Math.max(0, Math.min(PX - VW, me.x * T + 8 - VW / 2)), Math.max(0, Math.min(PY - VH, me.y * T + 8 - VH / 2))]
   const fit = () => { const r = cv.getBoundingClientRect(), s = Math.max(r.width / VW, r.height / VH); return { r, s, ox: (r.width - VW * s) / 2, oy: (r.height - VH * s) / 2 } } // the canvas is shown with object-fit: cover
+  /** The lights: cars on the two main streets have green for 7.5s, then people get 4.5s to cross. */
+  const carsGo = () => time % 12000 < 7500
+  const facing = (dx: number, dy: number, w: Walker) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 2) : w.kind === 'dog' ? w.dir || 1 : dy < 0 ? 3 : 0)
 
   const walk = (w: Walker, dt: number) => { // true on the frame he arrives
     if (!w.path.length) return false
     const [tx, ty] = w.path[0], dx = tx - w.x, dy = ty - w.y, d = Math.hypot(dx, dy), st = w.speed * dt / 1000
-    w.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 2) : w.four ? w.dir || 1 : dy < 0 ? 3 : 0; w.t += dt
+    w.dir = facing(dx, dy, w)
+    w.wait = w !== me && d > .95 && HR.includes(ty) && !HR.includes(Math.round(w.y)) && carsGo() // townsfolk wait at the curb for the walk light; the player may jaywalk
+    if (w.wait) return false
+    w.t += dt
     if (d <= st) { w.x = tx; w.y = ty; w.path.shift(); if (w === me) beep(180, .04); return !w.path.length }
     w.x += dx / d * st; w.y += dy / d * st; return false
   }
-  let time = 0
+  const arrive = (sp: Spot) => {
+    beep(660, .08); setTimeout(() => beep(880, .12), 80); hooks.say(sp)
+    if (FLAG_IDS.includes(sp.id) && !got.has(sp.id)) { got.add(sp.id); hooks.stamps(got.size); if (got.size === 5) { bubble('Passport full! Five of five.', over(me), 3600); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .14), 200 + i * 130)) } }
+  }
+  const meet = (n: Walker) => { // talk to a person, or feed the dog
+    n.path = []; n.rest = 3600; n.dir = facing(me.x - n.x, me.y - n.y, n); me.dir = facing(n.x - me.x, n.y - me.y, me)
+    if (n.kind === 'dog') {
+      fed++; follow = time + 20000; n.speed = 5; for (let i = 0; i < 3; i++) hearts.push({ x: n.x * T + 2 + i * 4, y: n.y * T + 2, t: -i * 260 })
+      bubble(fed === 1 ? 'Woof! He ate the snack. Now he follows you.' : 'Woof woof!', over(n), 3000); beep(520, .06); setTimeout(() => beep(700, .08), 90)
+    } else { const lines = CHAT[n.kind === 'glint' ? 'glint' : 'person']; bubble(lines[chat++ % lines.length], over(n), 3400); beep(440, .05) }
+  }
   const draw = () => {
-    const [cx, cy] = cam(), ox = -Math.round(cx), oy = -Math.round(cy), fr = Math.floor(time / 450)
+    const [cx, cy] = cam(), ox = -Math.round(cx), oy = -Math.round(cy), fr = Math.floor(time / 450), go = carsGo()
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(W.ground, -ox, -oy, VW, VH, 0, 0, VW, VH); ctx.setTransform(1, 0, 0, 1, ox, oy)
+    // on the pond: glints on the water and two ducks
+    for (let i = 0; i < 4; i++) { const k = (fr + i * 3) % 7; R(ctx, '#eaf8fe', 70 + ((k * 37 + i * 29) % 84), 516 + ((k * 13 + i * 17) % 40), 2, 1) }
+    for (let i = 0; i < 2; i++) { const a = time / 2600 + i * 2.4, x = Math.round((6.2 + Math.sin(a) * 1.9) * T), y = Math.round((32.4 + i * .9 + Math.sin(a * 2) * .15) * T); R(ctx, '#a6def6', x - 1, y + 7, 11, 1); ctx.drawImage(duck(Math.cos(a) > 0 ? 1 : 0), x, y) }
     const things: [number, Cv, number, number][] = []
-    for (const o of W.objs) { const s = o.s[fr % o.s.length], x = (o.x + o.w / 2) * T - s.width / 2, by = (o.y + o.h) * T; if (x > cx + VW || x + s.width < cx || by < cy || by - s.height > cy + VH) continue; things.push([by, s, Math.round(x), by - s.height]) }
-    for (const w of [...npcs, me]) { const s = w.spr(w.dir, w.path.length ? 1 + (Math.floor(w.t / 140) % 2) : 0), by = Math.round(w.y * T + 15); things.push([by, s, Math.round(w.x * T + 8 - s.width / 2), by - s.height + 1]) }
+    for (const o of W.objs) { const s = o.sync ? o.s[go ? 1 : 0] : o.s[fr % o.s.length], x = (o.x + o.w / 2) * T - s.width / 2, by = (o.y + o.h) * T; if (x > cx + VW || x + s.width < cx || by < cy || by - s.height > cy + VH) continue; things.push([by, s, Math.round(x), by - s.height]) }
+    for (const w of [...npcs, me]) { const s = w.spr(w.dir, w.path.length && !w.wait ? 1 + (Math.floor(w.t / 140) % 2) : 0), by = Math.round(w.y * T + 15); things.push([by, s, Math.round(w.x * T + 8 - s.width / 2), by - s.height + 1]) }
     for (const k of cars) { const by = (k.row + 1) * T - 1; things.push([by, k.s, Math.round(k.x), by - k.s.height]) }
     for (const b of birds) { const s = bird(b.fly ? 2 + (Math.floor(time / 90) % 2) : Math.floor((time + b.t) / 600) % 3 === 0 ? 1 : 0); things.push([b.fly ? 1e9 : b.y + 5, s, Math.round(b.x), Math.round(b.y)]) }
     things.sort((a, b) => a[0] - b[0]); for (const t of things) ctx.drawImage(t[1], t[2], t[3])
+    // small life on top: steam from the food cart, butterflies, hearts from a fed dog
+    for (let i = 0; i < 3; i++) { const p = (time / 1500 + i / 3) % 1; ctx.globalAlpha = .6 * (1 - p); R(ctx, '#fff', 414 + Math.round(Math.sin(p * 6 + i) * 2), 192 - Math.round(p * 12), 2, 2) } ctx.globalAlpha = 1
+    BF.forEach(([bx, by, col], i) => { const a = time / 1400 + i * 1.7, x = Math.round(bx * T + Math.sin(a) * 22 + Math.sin(a * 2.3) * 6), y = Math.round(by * T + Math.cos(a * .8) * 12), open = Math.floor(time / 130 + i) % 2; R(ctx, col, x - (open ? 2 : 1), y, open ? 2 : 1, 2); R(ctx, col, x + 1, y, open ? 2 : 1, 2); R(ctx, '#4b3542', x, y, 1, 2) })
+    for (const h of hearts) if (h.t > 0) ctx.drawImage(heart(), Math.round(h.x), Math.round(h.y - h.t / 45))
     ctx.fillStyle = 'rgba(70,50,110,.05)'; for (const k of clouds) for (let y = -k.r >> 1; y <= k.r >> 1; y++) { const w = Math.floor(Math.sqrt(1 - (y / (k.r / 2)) ** 2) * k.r); ctx.fillRect(Math.round(k.x) - w, Math.round(k.y) + y, w * 2, 1) }
     const { s, ox: fx, oy: fy, r } = fit()
     for (const t of tags) { const X = (t.wx + ox) * s + fx, Y = (t.wy + oy) * s + fy; t.el.style.transform = `translate(${X}px, ${Y}px) translate(-50%, -100%)`; t.el.hidden = X < -40 || X > r.width + 40 || Y < 0 || Y > r.height + 30 }
+    for (const b of bubs) { const [wx, wy] = b.at(), X = Math.max(60, Math.min(r.width - 60, (wx + ox) * s + fx)), Y = Math.max(34, (wy + oy) * s + fy); b.el.style.transform = `translate(${X}px, ${Y}px) translate(-50%, -100%)` }
   }
   let raf = 0, last = 0, on = false
   const frame = (now: number) => {
     raf = 0; const dt = Math.min(now - last, 60); last = now; time += dt
-    if (walk(me, dt)) { const sp = SPOTS.find(q => Math.abs(q.x - me.x) + Math.abs(q.y - me.y) < .5); if (sp) { beep(660, .08); setTimeout(() => beep(880, .12), 80); hooks.say(sp); if (sp.href && (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive) window.open(sp.href, '_blank', 'noopener') } }
-    for (const n of npcs) { if (n.path.length) { if (walk(n, dt)) n.rest = 1200 + Math.random() * 4000 } else if ((n.rest -= dt) < 0) { const to = W.near(Math.round(n.x) + ((Math.random() * 24) | 0) - 12, Math.round(n.y) + ((Math.random() * 20) | 0) - 10); n.path = (to && W.path(Math.round(n.x), Math.round(n.y), to[0], to[1])) || []; n.rest = 800 } }
-    for (const k of cars) { // cars wait for anyone on the road ahead of them
+    const arrived = walk(me, dt)
+    if ((hx || hy) && !me.path.length) { // a held direction: step tile by tile, or just turn when the way is shut
+      const nx = Math.round(me.x) + hx, ny = Math.round(me.y) + hy; me.dir = hx > 0 ? 1 : hx < 0 ? 2 : hy < 0 ? 3 : 0
+      if (W.ok(nx, ny)) { me.path = [[nx, ny]]; target = null; hooks.say(null); hooks.moved() }
+    }
+    if (arrived && !me.path.length) { if (target) { const n = target; target = null; if (dist(n) < 2.4) meet(n) } else { const sp = SPOTS.find(q => Math.abs(q.x - me.x) + Math.abs(q.y - me.y) < .5); if (sp) arrive(sp) } }
+    if (follow && follow < time) { follow = 0; dogW.speed = 3.4 }
+    for (const n of npcs) {
+      if (n.path.length) { if (walk(n, dt)) n.rest = n === dogW && follow ? 0 : 1200 + Math.random() * 4000 }
+      else if (n === dogW && follow && n.rest < 3000) { if (dist(n) > 1.7) n.path = (W.path(Math.round(n.x), Math.round(n.y), Math.round(me.x), Math.round(me.y)) || []).slice(0, -1) } // a fed dog trots after the player
+      else if ((n.rest -= dt) < 0) { const to = W.near(Math.round(n.x) + ((Math.random() * 24) | 0) - 12, Math.round(n.y) + ((Math.random() * 20) | 0) - 10); n.path = (to && W.path(Math.round(n.x), Math.round(n.y), to[0], to[1])) || []; n.rest = 800 }
+    }
+    const go = carsGo()
+    for (const k of cars) { // cars stop at the line on red, and for anyone on the road ahead. If that is the player on their green, the driver shouts
       const front = k.dir > 0 ? k.x + 32 : k.x, top = k.row - (k.row === 12 || k.row === 28 ? 1 : 0)
-      const wait = [...npcs, me].some(w => { const wy = Math.round(w.y), wx = w.x * T + 8, a = (wx - front) * k.dir; return (wy === top || wy === top + 1) && a > -4 && a < 30 }) || cars.some(o => o !== k && o.row === k.row && (o.x - k.x) * k.dir > 0 && (o.x - k.x) * k.dir < 46)
+      const ahead = (w: Walker) => { const wy = Math.round(w.y), wx = w.x * T + 8, a = (wx - front) * k.dir; return (wy === top || wy === top + 1) && a > -4 && a < 30 }
+      const line = !go && [6, 29, 52].some(c => { const a = k.dir > 0 ? c * T - 3 - front : front - ((c + 2) * T + 3); return a >= 0 && a < 14 })
+      const wait = line || ahead(me) || npcs.some(ahead) || cars.some(o => o !== k && o.row === k.row && (o.x - k.x) * k.dir > 0 && (o.x - k.x) * k.dir < 46)
+      if (go && ahead(me) && time > k.shout) { k.shout = time + 5000; bubble(['Hey! The light is green!', 'Wait for the walk light, friend!', 'Beep beep! My green, not yours!'][(Math.random() * 3) | 0], () => [k.x + 16, (k.row + 1) * T - 30], 2400, 'fa-bub-car'); beep(233, .16, .05); setTimeout(() => beep(233, .28, .05), 220) }
       k.v += ((wait ? 0 : 46) - k.v) * Math.min(1, dt / 220); k.x += k.v * k.dir * dt / 1000; if (k.x > PX + 40) k.x = -40; if (k.x < -40) k.x = PX + 40
     }
     for (const b of birds) { if (b.fly) { b.x += 55 * dt / 1000; b.y -= 70 * dt / 1000; if ((b.fly -= dt) <= 0) { b.fly = 0; const p = W.near(23 + (Math.random() * 14 | 0), 15 + (Math.random() * 10 | 0))!; b.x = p[0] * T + 5; b.y = p[1] * T + 6 } } else if (Math.hypot(b.x - me.x * T - 8, b.y - me.y * T - 8) < 22) { b.fly = 2600; beep(1200, .03, .015) } }
     for (const k of clouds) { k.x += 5 * dt / 1000; if (k.x - k.r > PX) k.x = -k.r }
+    for (const h of hearts) h.t += dt; while (hearts.length && hearts[0].t > 1300) hearts.shift()
+    if (bubs.some(b => b.until < time)) bubs = bubs.filter(b => b.until >= time || (b.el.remove(), false))
     draw(); if (on) raf = requestAnimationFrame(frame)
   }
   const goTo = (tx: number, ty: number, sp?: Spot) => {
     const to = sp ? [sp.x, sp.y] : W.near(tx, ty); if (!to) return
     const sx = me.path.length ? me.path[0][0] : Math.round(me.x), sy = me.path.length ? me.path[0][1] : Math.round(me.y), p = W.path(sx, sy, to[0], to[1]); if (!p) return
-    me.path = me.path.length ? [me.path[0], ...p] : p; hooks.say(null); hooks.moved(); if (!p.length && sp) hooks.say(sp)
+    target = null; me.path = me.path.length ? [me.path[0], ...p] : p; hooks.say(null); hooks.moved(); if (!p.length && sp) arrive(sp)
   }
   draw()
   if (import.meta.env.DEV) (window as unknown as { faLook: (x: number, y: number) => void }).faLook = (x, y) => { me.x = x; me.y = y; me.path = []; draw() } // dev only: jump the camera to check the art
   return {
     tap: (clientX: number, clientY: number) => {
       const { r, s, ox, oy } = fit(), [cx, cy] = cam(), wx = (clientX - r.left - ox) / s + cx, wy = (clientY - r.top - oy) / s + cy
+      const n = npcs.find(n => Math.abs(n.x * T + 8 - wx) < 10 && wy > n.y * T - 8 && wy < n.y * T + 18)
+      if (n) { // tap a person or the dog: walk up, then talk or feed
+        n.path = []; n.rest = 9000
+        const side = [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([dx, dy]) => [Math.round(n.x) + dx, Math.round(n.y) + dy]).find(([x, y]) => W.ok(x, y)) || [Math.round(n.x), Math.round(n.y)]
+        goTo(side[0], side[1]); if (me.path.length) target = n; else meet(n); return
+      }
       const hit = W.objs.find(o => { if (!o.id) return false; const sw = o.s[0].width, x = (o.x + o.w / 2) * T - sw / 2, by = (o.y + o.h) * T; return wx >= x - 6 && wx <= x + sw + 6 && wy >= by - o.s[0].height - 14 && wy <= by + (o.under ? 16 : 2) })
       goTo(Math.floor(wx / T), Math.floor(wy / T), hit && SPOTS.find(q => q.id === hit.id))
     },
-    key: (dx: number, dy: number) => { if (!me.path.length && W.ok(Math.round(me.x) + dx, Math.round(me.y) + dy)) goTo(Math.round(me.x) + dx, Math.round(me.y) + dy) },
-    run: (v: boolean) => { on = v; if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } },
+    /** D-pad and arrow keys: walk while a direction is held. (0, 0) = released. */
+    hold: (dx: number, dy: number) => { hx = dx; hy = dy },
+    /** The A button: talk to the nearest person, feed the dog, or read the sign you are standing at. */
+    act: () => {
+      const n = npcs.filter(n => dist(n) < 2.1).sort((a, b) => dist(a) - dist(b))[0]; if (n) return meet(n)
+      const sp = SPOTS.filter(q => Math.abs(q.x - me.x) + Math.abs(q.y - me.y) < 2.6).sort((a, b) => Math.abs(a.x - me.x) + Math.abs(a.y - me.y) - Math.abs(b.x - me.x) - Math.abs(b.y - me.y))[0]; if (sp) return arrive(sp)
+      bubble('Nobody close by.', over(me), 1500); beep(160, .06)
+    },
+    /** The B button: whistle, and the dog comes to you. */
+    whistle: () => { bubble('Fweet!', over(me), 1200); beep(1400, .08); setTimeout(() => beep(1800, .12), 90); follow = Math.max(follow, time + 12000); dogW.speed = 5; dogW.rest = 0; dogW.path = dogW.path.slice(0, 1) },
+    run: (v: boolean) => { on = v; if (!v) hx = hy = 0; if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } },
     still: () => cv.toDataURL(),
-    destroy: () => { on = false; cancelAnimationFrame(raf); tags.forEach(t => t.el.remove()); audio?.close() },
+    destroy: () => { on = false; cancelAnimationFrame(raf); tags.forEach(t => t.el.remove()); bubs.forEach(b => b.el.remove()); audio?.close() },
   }
 }
