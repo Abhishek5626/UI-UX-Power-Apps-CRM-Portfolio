@@ -86,10 +86,11 @@ const circ=decal(.22,.22,tex(64,64,x=>{x.strokeStyle='#8a8c88';x.lineWidth=2;x.b
 box(2.0,1.3,.09,.05,pl(0xc4c6c1,.58),-.3,-1.43,.23);
 box(.8,.56,.02,.03,pl(0xb2b4af,.65),-.86,-1.2,.28);
 for(let i=0;i<7;i++)box(.66,.032,.02,.01,dark,-.86,-.99-i*.07,.29);
-{const logo=(x,w,h,ink)=>{x.save();x.scale(1.22,1.22);w/=1.22;x.textBaseline='alphabetic';x.fillStyle=ink||'#16171a';x.font="900 38px 'Arial Black','Segoe UI Black',Inter,Arial";try{x.letterSpacing='-1.2px'}catch{}x.save();x.scale(.86,1);x.fillText('Claude',2,36);const cw=x.measureText('Claude').width*.86;x.restore();try{x.letterSpacing='2.2px'}catch{}x.font='700 12px Inter,Arial';x.fillText('CONTROLLER',cw+8,36);x.fillRect(2,43,w-6,1.6);try{x.letterSpacing='1.5px'}catch{}x.font='600 9px Inter,Arial';x.fillText('MODEL 1000  \u00b7  BY ABHISHEK KASHID',2,57);try{x.letterSpacing='0px'}catch{}x.restore()};
-const brushed=tex(512,128,(x,w,h)=>{x.fillStyle='#d3d6dc';x.fillRect(0,0,w,h);for(let i=0;i<1100;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'70,72,80'},${.05+Math.random()*.12})`;x.fillRect(Math.random()*w-60,Math.random()*h,30+Math.random()*240,1)}});
-box(1.4,.31,.024,.02,mat(0x3a3b42,.42,.85,{map:brushed}),-.6,-1.755,.272);[-1.255,.055].forEach(px=>cyl(.022,.012,mat(0x7d8088,.3,1),px,-1.755,.288,G,16));
-const m=decal(1.2,.31,decalTex(1.2,.31,(x,w,h)=>logo(x,w,h,'#eceef2')),-.6,-1.755,.2852).material;m.bumpMap=decalTex(1.2,.31,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.filter='blur(1px)';logo(x,w,h,'#fff')});m.bumpMap.colorSpace=THREE.NoColorSpace;m.bumpScale=2;m.roughness=.35;m.metalness=.6}
+{// the name: a drawn wordmark (own letter shapes, no web font), stacked in layers so it stands proud of the plate like moulded lettering
+const word=(x,w,h)=>{x.save();x.scale(1.5,1.5);x.translate(5,3);x.strokeStyle='#1b1c20';x.lineWidth=6.8;x.lineCap='round';x.lineJoin='round';const P=f=>{x.beginPath();f();x.stroke()},L=(a,b,c,d)=>P(()=>{x.moveTo(a,b);x.lineTo(c,d)}),O=c=>P(()=>x.arc(c,30,10,0,7));
+ P(()=>x.arc(13,30,10,.85,5.43));L(32,6,32,40);O(50);L(60,20,60,40);P(()=>{x.moveTo(72,20);x.lineTo(72,30);x.arc(82,30,10,Math.PI,0,true);x.lineTo(92,20)});L(92,20,92,40);O(110);L(120,6,120,40);P(()=>{x.moveTo(132,30);x.lineTo(152,30);x.arc(142,30,10,0,.9,true)});x.restore();
+ x.fillStyle='#1b1c20';x.textBaseline='alphabetic';try{x.letterSpacing='2.4px'}catch{}x.font='700 10.5px Inter,Arial,sans-serif';x.fillText('CONTROLLER  \u00b7  BY ABHISHEK KASHID',9,93);try{x.letterSpacing='0px'}catch{}};
+const lt=decalTex(1.3,.42,word);for(let i=0;i<7;i++){const d=decal(1.3,.42,lt,-.6,-1.74,.266+i*.003).material;d.alphaTest=.3;d.roughness=.38}}
 const cnt=tex(170,210,()=>{});decal(.68,.84,cnt,.2,-1.08,.283,G,.1);
 decal(.66,.62,tex(150,140,(x,w,h)=>{x.fillStyle=x.strokeStyle='#2233d8';x.lineJoin='round';x.lineWidth=22;x.beginPath();x.moveTo(w/2,20);x.lineTo(w-18,h-18);x.lineTo(18,h-18);x.closePath();x.fill();x.stroke();x.fillStyle='#fff';x.font='700 30px Inter,Arial';x.textAlign='center';x.fillText('.md',w/2,h-28)}),1.05,-.97,.236,G,-.08);
 box(.17,.28,.04,.02,pl(0x8d8f8b,.5),1.24,-1.47,.235);for(let i=0;i<3;i++)box(.028,.3,.02,.01,dark,.84+i*.07,-1.5,.228);
