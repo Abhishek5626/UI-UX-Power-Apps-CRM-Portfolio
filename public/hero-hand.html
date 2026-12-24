@@ -48,10 +48,12 @@ const tiles=[];for(let i=0;i<N;i++){const [,k,col]=TOOLS[i%TOOLS.length],g=new T
 // Airbrushed finish: colour runs up the hand (white forearm, coral palm, lavender fingers, pale tips), matte, lit softly, with fine grain.
 const skin=new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:.95,sheen:1,sheenColor:0xffffff,sheenRoughness:.5});
 skin.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*.34;').replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.05;')};
-const RAMP=[[-.40,0xf3e9ec],[-.05,0xf6e4e2],[.02,0xf9b29c],[.065,0xf58f7c],[.11,0xdba5c4],[.15,0xa48fe2],[.185,0xb3a2e8],[.215,0xdcd0f4]].map(([y,c])=>[y,new THREE.Color(c)]);
+const ART=/look=art/.test(location.search),RAMP=(ART?[[-.40,0xf3e9ec],[-.05,0xf6e4e2],[.02,0xf9b29c],[.065,0xf58f7c],[.11,0xdba5c4],[.15,0xa48fe2],[.185,0xb3a2e8],[.215,0xdcd0f4]]:[[-.40,0xdfa88e],[-.05,0xe3aa92],[.03,0xe9a793],[.09,0xe7a290],[.16,0xeaa192],[.215,0xf09f96]]).map(([y,c])=>[y,new THREE.Color(c)]);
+// Default look is real skin with the baked detail map (veins, creases, nails); ?look=art keeps the airbrushed gradient.
+if(!ART){skin.onBeforeCompile=()=>{};skin.setValues({roughness:.5,sheen:.6,sheenColor:new THREE.Color(0xffc9b8),sheenRoughness:.4,clearcoat:.12,clearcoatRoughness:.5});const nt=new THREE.TextureLoader().load('/studio/hand/hand3-n.png');nt.flipY=false;skin.normalMap=nt}
 const paint=geo=>{const P=geo.attributes.position,C=new Float32Array(P.count*3),c=new THREE.Color();for(let i=0;i<P.count;i++){const y=P.getY(i)+P.getX(i)*.25;let j=1;while(j<RAMP.length-1&&y>RAMP[j][0])j++;const[a,ca]=RAMP[j-1],[b,cb]=RAMP[j];c.copy(ca).lerp(cb,THREE.MathUtils.smoothstep(y,a,b));C.set([c.r,c.g,c.b],i*3)}geo.setAttribute('color',new THREE.BufferAttribute(C,3))};
 const rig=new THREE.Group();S.add(rig);const B={};let hand=null;
-const CURL={index:[.06,.05,.03],middle:[.85,1.15,.6],ring:[1.0,1.2,.65],pinky:[.95,1.1,.6]}; // radians per joint when pointing
+const CURL={index:[-.12,-.2,-.15],middle:[.8,1.0,.5],ring:[.85,1.0,.5],pinky:[.8,.9,.5]}; // radians per joint when pointing
 const AX=new THREE.Vector3(1,0,0),Q=new THREE.Quaternion();
 // The hand is my own model (built in Blender by art-video-src/hand_build.py): chained finger bones that each bend about their own X axis.
 const REST={index:[0,0,0],middle:[0,0,0],ring:[0,0,0],pinky:[0,0,0]}; // an open hand is never straight: every joint bends a little, pinky most

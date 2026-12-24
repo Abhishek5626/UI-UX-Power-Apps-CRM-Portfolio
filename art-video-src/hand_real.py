@@ -96,6 +96,58 @@ for step in range(4):
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
 for p in me.polygons: p.use_smooth = True
 me.materials.clear(); me.materials.append(bpy.data.materials.new('skin'))
+# detail: sculpt veins, tendons, palm lines, joint creases, knuckle wrinkles and nails on a dense copy, then bake them to a normal map
+bpy.context.view_layer.objects.active = hand; hand.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(island_margin=.01); bpy.ops.object.mode_set(mode='OBJECT')
+ss = hand.modifiers.new('ss', 'SUBSURF'); ss.levels = 4; ss.render_levels = 4
+hm = bpy.data.meshes.new_from_object(hand.evaluated_get(bpy.context.evaluated_depsgraph_get())); hi = bpy.data.objects.new('hi', hm); sc.collection.objects.link(hi)
+ss.levels = 2; ss.render_levels = 2
+nv = len(hm.vertices); Q = np.empty(nv * 3); hm.vertices.foreach_get('co', Q); Q = Q.reshape(-1, 3)
+NR = np.empty(nv * 3); hm.vertex_normals.foreach_get('vector', NR); NR = NR.reshape(-1, 3)
+def sst(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def dline(pts):   # distance to a polyline, measured across the hand (x, z)
+    d = np.full(nv, 9.); X = Q[:, [0, 2]]
+    for a, b in zip(pts[:-1], pts[1:]):
+        a = np.array(a); b = np.array(b); ab = b - a; t = np.clip(((X - a) @ ab) / (ab @ ab), 0, 1)
+        d = np.minimum(d, np.linalg.norm(X - (a + t[:, None] * ab), axis=1))
+    return d
+back = sst(.15, .5, NR[:, 1]); palm = sst(.15, .5, -NR[:, 1]); h = np.zeros(nv)
+for pts, amp, w in (([(-.012, -.05), (-.016, 0), (-.010, .04), (-.020, .072), (-.019, .090)], .0011, .0019),
+                    ([(.008, -.03), (.012, .02), (.004, .05), (.002, .084)], .0010, .0018),
+                    ([(-.010, .04), (.000, .060), (.022, .082)], .0008, .0016),
+                    ([(.012, -.24), (.006, -.12), (.008, -.03)], .0010, .0022),
+                    ([(-.014, -.22), (-.010, -.11), (-.012, -.05)], .0008, .0020)):
+    h += back * amp * np.exp(-(dline(pts) / w) ** 2)                      # veins
+for f in ('index', 'middle', 'ring', 'pinky'):
+    m = J[f][0]; h += back * .0009 * np.exp(-(dline([(m.x * .35, .005), (m.x, m.z - .004)]) / .0035) ** 2)   # tendons
+    h += back * .0009 * np.exp(-(np.linalg.norm(Q - np.array(m) - np.array([0, .004, 0]), axis=1) / .007) ** 2)  # knuckle
+for pts in ([(-.036, .074), (-.012, .082), (.010, .088), (.024, .096)], [(.036, .072), (.012, .066), (-.010, .058), (-.028, .046)], [(.032, .074), (.016, .058), (.007, .034), (.004, .008)]):
+    h -= palm * .0007 * np.exp(-(dline(pts) / .0011) ** 2)                # palm lines
+for wz in (.002, -.003): h -= palm * .0005 * np.exp(-((Q[:, 2] - wz) / .0010) ** 2)   # wrist creases
+FL = {f: Vector((0, -1, 0)) for f in ('index', 'middle', 'ring', 'pinky')}; FL['thumb'] = Vector((-.75, -.65, 0)).normalized()
+for f, p in J.items():
+    fl = np.array(FL[f]); fx = sst(.15, .5, NR @ fl); bk = sst(.15, .5, -(NR @ fl))
+    cr = [(np.array(p[1]), (p[2] - p[0]).normalized(), 2), (np.array(p[2]), (p[3] - p[1]).normalized(), 1)]
+    a0 = (p[1] - p[0]).normalized()
+    if f != 'thumb': cr.append((np.array(p[0] + a0 * .020), a0, 0))
+    for c, a, kind in cr:
+        a = np.array(a); rel = Q - c; sd = rel @ a; near = 1 - sst(.011, .016, np.linalg.norm(rel - sd[:, None] * a, axis=1))
+        h -= near * fx * .0007 * (np.exp(-(sd / .0011) ** 2) + (kind == 2) * .7 * np.exp(-((sd - .003) / .0011) ** 2))   # creases where it folds
+        if kind: h += near * bk * .0003 * np.cos(sd / .0009) * np.exp(-(sd / .0035) ** 2)                                   # wrinkles over the joint
+    a = (p[3] - p[2]).normalized(); b = (-FL[f]) - a * ((-FL[f]) @ a); b.normalize(); sd_ = a.cross(b); k = 1.2 if f == 'thumb' else (.85 if f == 'pinky' else 1)
+    rel = Q - np.array(p[3]); e = ((rel @ np.array(a) + .0085 * k) / (.0065 * k)) ** 2 + ((rel @ np.array(sd_)) / (.0055 * k)) ** 2
+    nb = sst(.2, .6, NR @ np.array(b)) * (np.linalg.norm(rel, axis=1) < .03)
+    h += nb * (.0004 * (1 - sst(.75, 1.0, e)) - .0006 * np.exp(-((e - 1.05) / .18) ** 2))                                   # nail plate and its groove
+print('DETAIL range', round(float(h.min()), 5), round(float(h.max()), 5), 'verts', nv)
+hm.vertices.foreach_set('co', (Q + NR * h[:, None]).ravel()); hm.polygons.foreach_set('use_smooth', [True] * len(hm.polygons)); hm.update()
+img = bpy.data.images.new('nrm', 2048, 2048, alpha=False); img.colorspace_settings.name = 'Non-Color'
+mat = me.materials[0]; mat.use_nodes = True; tn = mat.node_tree.nodes.new('ShaderNodeTexImage'); tn.image = img; mat.node_tree.nodes.active = tn
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 1
+bk_ = sc.render.bake; bk_.use_selected_to_active = True; bk_.cage_extrusion = .004; bk_.max_ray_distance = .008; bk_.margin = 8
+bpy.ops.object.select_all(action='DESELECT'); hi.select_set(True); hand.select_set(True); bpy.context.view_layer.objects.active = hand
+bpy.ops.object.bake(type='NORMAL')
+img.filepath_raw = dst.replace('.glb', '-n.png'); img.file_format = 'PNG'; img.save(); print('BAKED')
+bpy.data.objects.remove(hi); hand.modifiers.remove(ss)
 # skeleton
 ad = bpy.data.armatures.new('rig'); ao = bpy.data.objects.new('rig', ad); sc.collection.objects.link(ao)
 bpy.context.view_layer.objects.active = ao; bpy.ops.object.mode_set(mode='EDIT')
