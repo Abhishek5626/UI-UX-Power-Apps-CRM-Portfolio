@@ -64,8 +64,8 @@
 .st-frame .hs { padding-top: 144px; padding-bottom: 96px; }
 .st-frame { isolation: isolate; }
 .st-frame .hs, .st-frame .sv:not(.pr) { background: none; }
-.st-specks { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--st-page); }
-.st-specks canvas { display: block; width: 100%; height: 100%; }
+.st-specks::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--st-page); }
+.st-specks canvas { position: fixed; inset: 0; z-index: 58; display: block; width: 100%; height: 100%; pointer-events: none; } /* specks float over every container, under the menus and overlays (60+) */
 
 /* badge above a heading (.section-header-badge): white pill, 28 tall, 16px icon, ring instead of a border */
 .st-frame .hs-chip { gap: 6px; min-height: 28px; box-sizing: border-box; padding: 4px 12px 4px 10px; border: 0; border-radius: 99px; background: var(--st-fill);

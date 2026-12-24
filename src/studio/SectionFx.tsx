@@ -104,7 +104,7 @@ export function SectionFx() {
         if (it.cv.width !== w || it.cv.height !== h) { it.cv.width = w; it.cv.height = h }
         if (glc.width < w || glc.height < h) { glc.width = Math.max(glc.width, w); glc.height = Math.max(glc.height, h) }
         const k = still ? 1 : Math.min(1, (now - it.t0) / 1800)
-        gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, still ? 20 : now / 1000 * 2.5); gl.uniform1f(uK, k * k * (3 - 2 * k)); gl.uniform1f(uM, it.m); gl.uniform1f(uD, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
+        gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, still ? 20 : now / 1000 * 1.3 /* user, 24 Dec: 2.5 was too fast */); gl.uniform1f(uK, k * k * (3 - 2 * k)); gl.uniform1f(uM, it.m); gl.uniform1f(uD, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
         gl.drawArrays(gl.TRIANGLES, 0, 3); it.ctx.drawImage(glc, 0, glc.height - h, w, h, 0, 0, w, h)
         it.cv.dataset.f = String(+(it.cv.dataset.f || 0) + 1)
       }
