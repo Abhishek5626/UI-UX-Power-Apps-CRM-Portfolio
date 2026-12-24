@@ -49,14 +49,14 @@ const skin=new THREE.MeshPhysicalMaterial({color:0xf3b29a,roughness:.42,sheen:1,
 const rig=new THREE.Group();S.add(rig);const B={};let hand=null;
 const CURL={index:[.06,.05,.03],middle:[.85,1.15,.6],ring:[1.0,1.2,.65],pinky:[.95,1.1,.6]}; // radians per joint when pointing
 const AX=new THREE.Vector3(1,0,0),Q=new THREE.Quaternion();
-// The model's joints are siblings, not a chain, so each bend is carried down the finger by hand. All bends turn about the knuckle line WL.
-const WL=new THREE.Vector3(),V=new THREE.Vector3(),QC=new THREE.Quaternion();
-const pose=f=>{for(const k in CURL){const ch=['phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(n=>B[k+'-finger-'+n]);if(ch.some(b=>!b||!b.userData.p))return;ch.forEach(b=>b.position.copy(b.userData.p));QC.identity();
- ch.forEach((b,j)=>{if(j<3){Q.setFromAxisAngle(WL,-CURL[k][j]*f*AX.x);QC.premultiply(Q);for(let m=j+1;m<4;m++)ch[m].position.sub(b.position).applyQuaternion(Q).add(b.position)}b.quaternion.copy(QC).multiply(b.userData.q)})}}; // f 0 = open hand, 1 = pointing
-new GLTFLoader().load('/studio/hand/hand-smooth.glb',g=>{hand=g.scene;hand.traverse(o=>{if(o.isMesh){o.material=skin;o.frustumCulled=false;o.castShadow=o.receiveShadow=true}B[o.name]=o});
- const piv=new THREE.Group();hand.scale.setScalar(11.8);piv.add(hand);piv.rotation.z=Math.PI;rig.add(piv);rig.updateMatrixWorld(true);
- const a=rig.worldToLocal(B.wrist.getWorldPosition(new THREE.Vector3())),b=rig.worldToLocal(B['middle-finger-phalanx-proximal'].getWorldPosition(new THREE.Vector3()));piv.position.sub(a.add(b).multiplyScalar(.5)); // palm at the rig's origin
- WL.copy(B['pinky-finger-phalanx-proximal'].position).sub(B['index-finger-phalanx-proximal'].position).normalize();for(const n in B){B[n].userData.q=B[n].quaternion.clone();B[n].userData.p=B[n].position.clone()}window.hh.flat=B['index-finger-tip'].parent===B['index-finger-phalanx-proximal'].parent;window.hh.ready=true;play()});
+// The hand is my own model (built in Blender by art-video-src/hand_build.py): chained finger bones that each bend about their own X axis.
+const THUMB={'thumb-metacarpal':.25,'thumb-phalanx-proximal':.45,'thumb-phalanx-distal':.5};
+const pose=f=>{for(const k in CURL)['phalanx-proximal','phalanx-intermediate','phalanx-distal'].forEach((n,j)=>{const b=B[k+'-finger-'+n];if(b&&b.userData.q)b.quaternion.copy(b.userData.q).multiply(Q.setFromAxisAngle(AX,CURL[k][j]*f))});
+ for(const n in THUMB){const b=B[n];if(b&&b.userData.q)b.quaternion.copy(b.userData.q).multiply(Q.setFromAxisAngle(AX,THUMB[n]*f*(window.hh.th??1)))}}; // f 0 = open hand, 1 = pointing
+const nailM=new THREE.MeshPhysicalMaterial({color:0xffe3da,roughness:.18,clearcoat:1,clearcoatRoughness:.1});
+new GLTFLoader().load('/studio/hand/hand2.glb',g=>{hand=g.scene;hand.traverse(o=>{if(o.isMesh){o.material=/nail/i.test(o.name+o.material.name)?nailM:skin;o.frustumCulled=false;o.castShadow=o.receiveShadow=true}B[o.name]=o});
+ hand.scale.setScalar(13);hand.position.y=-.055*13;rig.add(hand); // palm at the rig's origin
+ for(const n in B)B[n].userData.q=B[n].quaternion.clone();window.hh.ready=true;play()});
 function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,0,13*Math.max(1,.8/cam.aspect));cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 // a DOM element's centre as a point in the scene (on the z = 0 plane)
@@ -70,7 +70,7 @@ const P=new THREE.Vector3(),QO=new THREE.Quaternion(),QR=new THREE.Quaternion(),
 R.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;mx+=(tx-mx)*.04;my+=(ty-my)*.04;const t=still?99:now/1000-t0;
  // 1 the hand comes up from below; 2 it closes into a point and taps towards the button
  const up=back(t/RISE),pt=ease((t-POINT)/.6),poke=Math.sin(Math.min(1,Math.max(0,(t-POKE)/.45))*Math.PI);
- rig.position.set(0,Y0-5.5*(1-up)+poke*.16+Math.sin(T*.7)*.03,0);rig.rotation.set(-.1*pt-poke*.05,(window.hh.yaw||0)-Math.PI/2-.75+.25*pt+mx*.25+Math.sin(T*.5)*.04,0);
+ rig.position.set(0,Y0-5.5*(1-up)+poke*.16+Math.sin(T*.7)*.03,0);rig.rotation.set(-.1*pt-poke*.05,(window.hh.yaw??-.95)+.15*pt+mx*.25+Math.sin(T*.5)*.04,0);
  if(hand)pose(.25+.75*pt+Math.sin(T*.8)*.04);
  if(!poked&&t>POKE+.2){poked=true;cta.classList.add('is-poked');setTimeout(()=>cta.classList.remove('is-poked'),500)}
  // 3 the tools leave the badge one by one and settle into the ring
