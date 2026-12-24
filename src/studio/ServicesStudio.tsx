@@ -83,6 +83,7 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
   useEffect(() => { let live = true; serviceIcons().then(v => { if (live) setIco(v) }); return () => { live = false } }, [])
   const [run, setRun] = useState(false)      // typing starts once Glint lands on his seat (or the section has been on screen a moment)
   const [cmd, setCmd] = useState('')         // the command typed so far
+  const outRef = useRef<string[]>([])       // ejected cartridges, read by the run's timers: the run waits while a skill is out
   const [stage, setStage] = useState(0)      // 0 typing the command · 1…N that many lines shown after it
   const root = useRef<HTMLElement>(null), seat = useRef<HTMLSpanElement>(null), keys = useRef<HTMLSpanElement>(null), meter = useRef<HTMLSpanElement>(null)
   const auto = useRef(true), seen = useRef(false) // services play one after another until the visitor picks one
@@ -109,8 +110,8 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
       for (const k of [key, ms[hit++ % ms.length] as HTMLElement]) { k.classList.add('is-down'); window.setTimeout(() => k.classList.remove('is-down'), 140) }
       window.dispatchEvent(new CustomEvent('glint-key', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })) // he looks at the key
     }
-    const next = () => { if (matchMedia('(max-width: 767px)').matches) return /* on phones the visitor swipes the steps; nothing moves by itself */; if (auto.current && seen.current) setSel(i => (i + 1) % items.length); else if (auto.current) t = window.setTimeout(next, 1500) }
-    const line = (k: number) => { if (dead) return; setStage(k); t = window.setTimeout(k < N ? () => line(k + 1) : next, k < N ? 700 : 4200) }
+    const next = () => { if (matchMedia('(max-width: 767px)').matches) return /* on phones the visitor swipes the steps; nothing moves by itself */; if (outRef.current.length) t = window.setTimeout(next, 500); else if (auto.current && seen.current) setSel(i => (i + 1) % items.length); else if (auto.current) t = window.setTimeout(next, 1500) }
+    const line = (k: number) => { if (dead) return; if (outRef.current.length) { t = window.setTimeout(() => line(k), 400); return } /* a skill is out: wait for it */ setStage(k); t = window.setTimeout(k < N ? () => line(k + 1) : next, k < N ? 700 : 4200) }
     const type = () => {
       if (dead) return
       if (n < full.length) { n++; setCmd(full.slice(0, n)); press(); t = window.setTimeout(type, full[n - 1] === ' ' ? 90 : 38 + Math.random() * 46) }
@@ -123,8 +124,11 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
   useEffect(() => { const c = tabsEl.current!, el = c.querySelectorAll<HTMLElement>('[role=tab]')[sel]; if (c.scrollWidth > c.clientWidth + 4) c.scrollTo({ left: el.offsetLeft - (c.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' }) }, [sel])
 
   const [out, setOut] = useState<string[]>([]) // ejected skill cartridges
-  useEffect(() => setOut([]), [sel])
-  const s = items[sel], done = stage >= N, busy = run && !done, state = done ? 'done' : busy ? 'busy' : 'idle'
+  const [log, setLog] = useState<{ k: string; gone: boolean; left: number; id: number }[]>([]) // what the terminal says about each eject and reload
+  outRef.current = out
+  useEffect(() => { setOut([]); setLog([]) }, [sel, again])
+  const flip = (k: string) => { const gone = !out.includes(k), o = gone ? [...out, k] : out.filter(x => x !== k); setOut(o); setLog(l => [...l, { k, gone, left: o.length, id: Date.now() }].slice(-3)) }
+  const s = items[sel], done = stage >= N, busy = run && !done, state = out.length ? 'err' : done ? 'done' : busy ? 'busy' : 'idle'
   const pick = (i: number) => { auto.current = false; setSel(i); setRun(true) }
   const onKeys = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -133,7 +137,7 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
     const i = (sel + d + items.length) % items.length
     pick(i); e.currentTarget.querySelectorAll<HTMLElement>('[role=tab]')[i].focus()
   }
-  const status = !run ? 'ready' : stage === 0 ? 'typing' : stage === 1 ? 'loading skills' : stage <= 5 ? `step ${stage - 1} of 4` : stage === 6 ? 'writing files' : 'done'
+  const status = out.length ? `${out.length} skill${out.length > 1 ? 's' : ''} missing` : !run ? 'ready' : stage === 0 ? 'typing' : stage === 1 ? 'loading skills' : stage <= 5 ? `step ${stage - 1} of 4` : stage === 6 ? 'writing files' : 'done'
   return (
     <section className="sv" ref={root} aria-labelledby={`${uid}-h`} data-tabs={tabs} data-lay={lay} data-cart={cart}>
       <div className="sv-head">
@@ -161,6 +165,9 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
               {stage >= 1 && <p className="sv-line is-in is-dim"><Step done={stage >= 2} />loading skills {s.skills.map(k => <b className={`sv-tok${out.includes(k) ? ' is-out' : ''}`} key={k}><Ft name={k} />{k}</b>)}</p>}
               {s.steps.map((l, j) => stage >= j + 2 && <p className="sv-line is-in is-step" key={l}><Step done={stage >= j + 3} />{l}</p>)}
               {stage >= 6 && <div className="sv-tree is-in">{s.files.map((f, j) => <p className="sv-line" key={f} style={{ animationDelay: `${j * 90}ms` }}><span className="sv-branch">{j === s.files.length - 1 ? '└─' : '├─'}</span><span className={`sv-path${hot === f ? ' is-hot' : ''}`} onMouseEnter={() => setHot(f)} onMouseLeave={() => setHot('')}><Ft name={f} />{f}</span></p>)}</div>}
+              {log.map(e => e.gone
+                ? <p className="sv-line is-in is-err" key={e.id}><span className="sv-okmark">✗</span>skill removed: {e.k} · {done ? 'the next run will fail without it' : 'run paused'}</p>
+                : <p className="sv-line is-in is-back" key={e.id}><span className="sv-okmark">✓</span>skill loaded: {e.k}{e.left ? ` · still missing ${e.left}` : done ? '' : ' · resuming'}</p>)}
               {done && <p className="sv-line is-in is-ok"><span className="sv-okmark">✓</span>output: {s.out}</p>}
               {done && <p className="sv-line is-in" style={{ animationDelay: '.25s' }}><Prompt /><i className="sv-caret" /></p>}
             </div>
@@ -175,13 +182,13 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
                 <span className="sv-seat" ref={seat} data-glint-stop="" />
                 <span className="sv-kb" aria-hidden="true"><span className="sv-keys" ref={keys}>{Array.from({ length: 22 }, (_, k) => <i key={k} />)}</span></span>
               </span>
-              <div className="sv-now"><span className="sv-status" data-state={state}><i />{done ? 'Done' : busy ? 'Working' : 'Ready'}</span><p className="sv-ai">Abhishek’s AI Assistant</p></div>
+              <div className="sv-now"><span className="sv-status" data-state={state}><i />{out.length ? 'Paused' : done ? 'Done' : busy ? 'Working' : 'Ready'}</span><p className="sv-ai">Abhishek’s AI Assistant</p></div>
             </div>
             {/* Lights up bar by bar as he types. */}
             <span className="sv-meter" ref={meter} aria-hidden="true">{Array.from({ length: 28 }, (_, k) => <i key={k} />)}</span>
             <div className="sv-row"><p className="sv-lab">Skills <span>{out.length ? `${out.length} ejected · tap to load` : 'tap a cartridge to eject'}</span></p>
               {/* Skill files are cartridges: they drop into the bay when the terminal loads them. Tap one to eject it, tap again to push it back. */}
-              <div className="sv-skills" key={`s${sel}`} data-on={stage >= 1}>{s.skills.map(k => <button type="button" className="sv-cart" key={k} aria-pressed={!out.includes(k)} aria-label={`${k}, ${out.includes(k) ? 'ejected' : 'loaded'}`} onClick={() => setOut(o => o.includes(k) ? o.filter(x => x !== k) : [...o, k])}><i aria-hidden="true" /><span>{k.replace('.md', '')}</span><em>.md</em></button>)}<i className="sv-led" aria-hidden="true" /></div>
+              <div className="sv-skills" key={`s${sel}`} data-on={stage >= 1}>{s.skills.map(k => <button type="button" className="sv-cart" key={k} aria-pressed={!out.includes(k)} aria-label={`${k}, ${out.includes(k) ? 'ejected' : 'loaded'}`} onClick={() => flip(k)}><i aria-hidden="true" /><span>{k.replace('.md', '')}</span><em>.md</em></button>)}<i className="sv-led" aria-hidden="true" /></div>
             </div>
             {/* Output is a file list, not chips: each row ticks when the terminal writes that file. */}
             <div className="sv-row"><p className="sv-lab">Output</p>
