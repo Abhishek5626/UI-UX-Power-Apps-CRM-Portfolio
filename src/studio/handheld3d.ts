@@ -118,7 +118,7 @@ const labelArt = () => paint(64, 44.5, c => {
 const cartArt = () => paint(56, 27.2, c => {
   for (const x of [3.5, 5.5, 48.5, 50.5]) { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x, 1.2, .9, 5); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(x + .9, 1.2, .35, 5) }
   rr(c, 13, 1.6, 30, 4.4, 2.2); c.fillStyle = 'rgba(0,0,0,.16)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = .25; c.stroke(); c.fillStyle = 'rgba(255,255,255,.5)'; c.textAlign = 'center'; c.font = '700 2.4px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 28, 4.7)
-  rr(c, 5.5, 8, 45, 30, 1.4); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill(); rr(c, 6, 8.5, 44, 30, 1.2); c.fillStyle = '#f3ead8'; c.fill(); c.fillStyle = '#4a2fb6'; c.fillRect(6, 9.6, 44, 5.4); c.fillStyle = '#fff'; c.font = '700 2.9px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 28, 13.5)
+  rr(c, 5.5, 8, 45, 30, 1.4); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill(); rr(c, 6, 8.5, 44, 30, 1.2); c.fillStyle = '#f3ead8'; c.fill(); c.fillStyle = '#3a2590'; c.fillRect(6, 9.6, 44, 5.4); c.fillStyle = '#fff'; c.font = '700 2.9px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 28, 13.5)
   c.fillStyle = '#a3dd72'; c.fillRect(9, 16.5, 38, 11); c.fillStyle = '#fbd49c'; c.fillRect(9, 21, 38, 2.6); c.fillRect(26.5, 16.5, 3.2, 11); c.fillStyle = '#6d4fe0'; c.fillRect(27.2, 19, 1.8, 2.3); c.fillStyle = '#f0635a'; c.fillRect(13, 17.6, 6, 2.6); c.fillStyle = '#4f90d6'; c.fillRect(37, 24.2, 7, 2.6)
 })
 const grain = () => { // fine plastic grain, used as a bump map
@@ -161,7 +161,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   // key: a warm spot from the upper left whose cone is all penumbra, so the light falls off softly down the body (its angle follows the console's size in layout).
   // Two cool rims from behind pick out the edges; ambient is kept low so the key and the relief do the modelling.
   const key = new THREE.SpotLight('#fff8f0', 2.25, 0, .33, 1, 0); key.position.set(-700, 1000, 1700); scene.add(key)
-  const rim = new THREE.DirectionalLight('#eef2ff', 1.75); rim.position.set(700, 900, -1700); scene.add(rim) // mirrors the key behind the console: a rim from the front, the back's own key when it is turned round
+  const rim = new THREE.DirectionalLight('#eef2ff', 1.55); rim.position.set(700, 900, -1700); scene.add(rim) // mirrors the key behind the console: a rim from the front, the back's own key when it is turned round
   const rim2 = new THREE.DirectionalLight('#dfe6ff', .7); rim2.position.set(-900, -150, -800); scene.add(rim2); scene.add(new THREE.AmbientLight('#ffffff', .22))
 
   const g = new THREE.Group(); g.rotation.order = 'XYZ'; scene.add(g); key.target.position.set(0, 28, 0); g.add(key.target) // aimed at the lens
@@ -176,12 +176,13 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   // body: a front and a back shell half that meet in a seam round the sides. Outlines are inset by the bevel, so the solid is exactly 90 x 148 x 32.
   const BV = 1.6, F = BODY.d / 2, SEAM = 3 // F = z of the front face
   const half = (shape: THREE.Shape, z0: number, z1: number, face?: THREE.Material) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 }); geo.translate(0, 0, z0 + BV); return add(geo, (face ? [face, shell] : shell) as THREE.Material) } // an extrusion's material 0 is its two faces, 1 its walls
-  // front half: the D-pad dish, A/B well and pill wells are holes with a rounded rim and a floor set a little way in; the speaker slots are wound the
-  // other way, which leaves them a sharp rim and no walls, each over a dark plate just inside the shell
+  // front half: the wells and speaker slots are holes wound against the outline, which leaves each a sharp rim and no walls of its own. The D-pad dish,
+  // A/B well and pill wells get a cup set into them; each speaker slot opens onto a dark plate just inside the shell
   const face = new THREE.MeshStandardMaterial({ color: SHELL, normalMap: frontRelief(), ...aged(BODY.w, BODY.h, 7, false, faceDirt) }), frontShape = outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5)
-  frontShape.holes.push(capsule(DISH), capsule(AB), ...PILLS.map(p => capsule(p)), ...SLOTS.map(p => capsule(p, true)))
+  frontShape.holes.push(...[DISH, AB, ...PILLS, ...SLOTS].map(p => capsule(p, true)))
   half(frontShape, SEAM - .35, F, face)
-  for (const [w, d] of [[DISH, 1.1], [AB, .6], [PILLS[0], .7], [PILLS[1], .7]] as const) { const geo = new THREE.ShapeGeometry(new THREE.Shape(capsule(w).getPoints(16))); geo.translate(0, 0, F - d); add(geo, face) }
+  const cup = face.clone(), cupWall = shell.clone(); cup.side = cupWall.side = THREE.BackSide // a well is a little box seen from inside: its far face is the floor
+  for (const [w, d] of [[DISH, 1.1], [AB, .6], [PILLS[0], .7], [PILLS[1], .7]] as const) { const geo = new THREE.ExtrudeGeometry(new THREE.Shape(capsule(w).getPoints(16)), { depth: d, bevelEnabled: false }); geo.translate(0, 0, F - d); add(geo, [cup, cupWall] as unknown as THREE.Material) }
   add(mergeGeometries(SLOTS.map(([x, y, a, hl, r]) => { const geo = new THREE.ShapeGeometry(new THREE.Shape(capsule([x, y, a, hl + .3, r + .9]).getPoints(8))); geo.translate(0, 0, F - .25); return geo })), new THREE.MeshStandardMaterial({ color: '#141316', roughness: .9 })) // dark just under each slot, wider than it, so no steep view sees past
 
   // seam: the front half ends in a square lip and the back half is .5 mm smaller all round, so the halves meet in a real step
@@ -215,8 +216,9 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const pill = (x: number, y: number, act: Act) => { const m = add(new THREE.CapsuleGeometry(1.9, 7.6, 8, 20), rubber, x, y, F + .1, act); m.rotation.z = -Math.PI / 2 + .44; m.scale.z = .55; return m }
   const pillS = pill(-9, -53, 'sound'), pillE = pill(6, -53, 'exit')
   // back: the cartridge drops into the slot (its top edge shows from above), with the moulded panel under it
-  add(flat(new THREE.BoxGeometry(57.4, 30, 9)), shell, 0, 58.5, -1); { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face
-    const cs = new THREE.Shape(), cm = plastic('#5536c4', .5); cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
+  add(flat(new RoundedBoxGeometry(57.4, 30, 9, 3, 1.5)), shell, 0, 58.5, -1); // slot floor; its rounded top edge carries the seam step across the slot
+  { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face
+    const cs = new THREE.Shape(), cm = plastic('#3f2a96', .5) // kept dark: a bright blue-purple washes out to lavender under the tone mapping; cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
     const cg = new THREE.ExtrudeGeometry(cs, { depth: 6.7, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2 }); cg.translate(0, 55.2, -12.6); add(cg, cm); add(new RoundedBoxGeometry(47, 1.5, 1, 2, .4), cm, 1.5, 72.1, -13.1)
   }
   decal(cartArt(), 56, 27.2, 0, 59.6, -13.03, Math.PI)
