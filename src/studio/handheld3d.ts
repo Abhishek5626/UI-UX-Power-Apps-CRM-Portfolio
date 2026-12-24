@@ -57,10 +57,10 @@ const aged = (w: number, h: number, seed: number, tile = false, dirt?: (c: Canva
   const lines = (c: CanvasRenderingContext2D, r: () => number, n: number, tones: string[], a0: number, a1: number) => { c.lineWidth = .09; for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, a = r() * 6.28, l = 2 + r() * 10; c.strokeStyle = `rgba(${tones[i % tones.length]},${a0 + r() * (a1 - a0)})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() } }
   const map = paint(w, h, c => {
     const r = rng(seed); c.fillStyle = '#f3f2ee'; c.fillRect(0, 0, w, h)
-    blobs(c, r, 12 * k, '212,190,132', 14, 42, .03, .09); blobs(c, r, 14 * k, '84,70,48', 4, 18, .04, .11); blobs(c, r, 10 * k, '255,255,255', 3, 11, .25, .6) // yellowing, dirt, rubbed pale
-    lines(c, rng(seed + 1), 46 * k, ['255,255,255', '60,52,36'], .1, .26); dirt?.(c)
+    blobs(c, r, 14 * k, '208,182,120', 14, 42, .05, .13); blobs(c, r, 20 * k, '84,70,48', 4, 20, .05, .16); blobs(c, r, 10 * k, '255,255,255', 3, 11, .25, .6) // yellowing, dirt, rubbed pale
+    lines(c, rng(seed + 1), 60 * k, ['255,255,255', '60,52,36'], .12, .3); dirt?.(c)
   })
-  const rough = paint(w, h, c => { const r = rng(seed + 2); c.fillStyle = '#9c9c9c'; c.fillRect(0, 0, w, h); blobs(c, r, 10 * k, '70,70,70', 8, 26, .2, .5); blobs(c, r, 8 * k, '215,215,215', 4, 14, .2, .45); lines(c, rng(seed + 1), 46 * k, ['230,230,230'], .3, .6) })
+  const rough = paint(w, h, c => { const r = rng(seed + 2); c.fillStyle = '#9c9c9c'; c.fillRect(0, 0, w, h); blobs(c, r, 10 * k, '70,70,70', 8, 26, .2, .5); blobs(c, r, 8 * k, '215,215,215', 4, 14, .2, .45); lines(c, rng(seed + 1), 60 * k, ['230,230,230'], .3, .6) })
   rough.colorSpace = THREE.NoColorSpace
   for (const t of [map, rough]) { t.repeat.set(1 / w, 1 / h); if (tile) t.wrapS = t.wrapT = THREE.RepeatWrapping; else t.offset.set(.5, .5) } // UVs are in mm (see flat() and the extrusions)
   return { map, roughnessMap: rough, roughness: 1 }
@@ -75,7 +75,16 @@ const faceDirt = (c: CanvasRenderingContext2D) => {
   for (const x of [36, 51]) { c.save(); c.translate(x, 127); c.rotate(-.44); soft(.28, 1); rr(c, -6.6, -2.9, 13.2, 5.8, 2.9); c.fill(); c.restore() }           // pill wells
   for (const [x, y, a, hl, r] of SLOTS) { c.save(); c.translate(x + 45, 74 - y); c.rotate(-a); soft(.22, 1.2); rr(c, -hl - r, -r, (hl + r) * 2, r * 2, r); c.fill(); c.restore() }                // speaker
   c.shadowBlur = 0; c.shadowColor = 'transparent'
-  const e = c.createRadialGradient(45, 70, 50, 45, 70, 92); e.addColorStop(0, 'rgba(84,70,48,0)'); e.addColorStop(1, 'rgba(84,70,48,.16)'); c.fillStyle = e; c.fillRect(0, 0, 90, 148)
+  held(c, [[3, 100, 26, .22], [88, 96, 24, .2], [8, 143, 24, .24], [70, 147, 26, .2], [45, 1, 30, .1]])
+  const e = c.createRadialGradient(45, 70, 50, 45, 70, 92); e.addColorStop(0, 'rgba(84,70,48,0)'); e.addColorStop(1, 'rgba(84,70,48,.25)'); c.fillStyle = e; c.fillRect(0, 0, 90, 148)
+}
+/** Yellow-brown patches where hands hold the shell: [x, y, radius, strength]. */
+const held = (c: CanvasRenderingContext2D, spots: number[][]) => { for (const [x, y, r, a] of spots) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(150,118,58,${a})`); g.addColorStop(1, 'rgba(150,118,58,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } }
+/** The back half's own face: grime between the ribs and round the door, dirt along the panel and slot edges. Layout as the front, seen from behind. */
+const backDirt = (c: CanvasRenderingContext2D) => {
+  c.fillStyle = 'rgba(66,54,36,.42)'; c.fillRect(0, 72.5, 90, 76)
+  c.shadowColor = c.strokeStyle = 'rgba(74,60,38,.45)'; c.shadowBlur = 1.5 * K; c.lineWidth = 1; c.strokeRect(13, 28.5, 64, 44.5); c.strokeRect(16.5, -2, 57, 30); c.shadowBlur = 0; c.shadowColor = 'transparent'
+  held(c, [[5, 108, 28, .22], [85, 108, 28, .22], [45, 150, 30, .16]])
 }
 
 /* In the painters below, (0,0) is the top-left of the face and y runs down, in mm. X = x + 45, Y = 74 - y. */
@@ -180,7 +189,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   // back half: a notch in the top edge is the cartridge slot, four holes are the screw wells; its face sits .5 mm in, and the ribs, panel and door stand on it
   const backShape = outline(BODY.w - BV * 2 - 1, BODY.h - BV * 2 - 1, 2.5, 2.5, 18.5, 2.5, 28.5 + BV, 28)
   for (const x of [-37, 37]) for (const y of [58, 8]) { const p = new THREE.Path(); p.absarc(x, y, 3.4, 0, Math.PI * 2, false); backShape.holes.push(p); add(new THREE.CylinderGeometry(2, 2, .6, 20), new THREE.MeshStandardMaterial({ color: '#6b675f', metalness: .8, roughness: .4 }), x, y, -F + 4).rotation.x = Math.PI / 2 }
-  half(backShape, -F + .5, SEAM + .35)
+  half(backShape, -F + .5, SEAM + .35, new THREE.MeshStandardMaterial({ color: SHELL, bumpMap: bump, bumpScale: .35, ...aged(BODY.w, BODY.h, 41, false, backDirt) }))
   decal(frontArt(), BODY.w, BODY.h, 0, 0, F + .03)
   // lens: a glossy periwinkle plate with a dark LCD frame; the game's DOM screen floats just above it
   const lens = new THREE.ExtrudeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), { depth: .3, bevelEnabled: true, bevelSize: .4, bevelThickness: .3, bevelSegments: 3, curveSegments: 20 })
