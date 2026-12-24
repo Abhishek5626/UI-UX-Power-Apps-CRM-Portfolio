@@ -158,9 +158,11 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   // body: a front and a back shell half that meet in a seam round the sides. Outlines are inset by the bevel, so the solid is exactly 90 x 148 x 32.
   const BV = 1.6, F = BODY.d / 2, SEAM = 3 // F = z of the front face
   const half = (shape: THREE.Shape, z0: number, z1: number, face?: THREE.Material) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0 - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 }); geo.translate(0, 0, z0 + BV); return add(geo, (face ? [face, shell] : shell) as THREE.Material) } // an extrusion's material 0 is its two faces, 1 its walls
-  half(outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5), SEAM - .35, F, new THREE.MeshStandardMaterial({ color: SHELL, normalMap: frontRelief(), ...aged(BODY.w, BODY.h, 7, false, faceDirt) })) // the halves overlap by .7 mm, which leaves a shallow V groove where their bevels cross
+  half(outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5), SEAM - .35, F, new THREE.MeshStandardMaterial({ color: SHELL, normalMap: frontRelief(), ...aged(BODY.w, BODY.h, 7, false, faceDirt) })) 
+  // seam: the front half ends in a square lip and the back half is .5 mm smaller all round, so the halves meet in a real step
+  { const lip = new THREE.ExtrudeGeometry(outline(BODY.w, BODY.h, 2.5 + BV, 2.5 + BV, 19 + BV, 2.5 + BV), { depth: 1.9, bevelEnabled: false, curveSegments: 24 }); lip.translate(0, 0, SEAM - .6); add(lip, shell) }
   // back half: a notch in the top edge is the cartridge slot, four holes are the screw wells; its face sits .5 mm in, and the ribs, panel and door stand on it
-  const backShape = outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5, 28.5 + BV, 28)
+  const backShape = outline(BODY.w - BV * 2 - 1, BODY.h - BV * 2 - 1, 2.5, 2.5, 18.5, 2.5, 28.5 + BV, 28)
   for (const x of [-37, 37]) for (const y of [58, 8]) { const p = new THREE.Path(); p.absarc(x, y, 3.4, 0, Math.PI * 2, false); backShape.holes.push(p); add(new THREE.CylinderGeometry(2, 2, .6, 20), new THREE.MeshStandardMaterial({ color: '#6b675f', metalness: .8, roughness: .4 }), x, y, -F + 4).rotation.x = Math.PI / 2 }
   half(backShape, -F + .5, SEAM + .35)
   decal(frontArt(), BODY.w, BODY.h, 0, 0, F + .03)
@@ -189,19 +191,19 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const ribs: THREE.BufferGeometry[] = [], door: THREE.BufferGeometry[] = []
   const bar = (list: THREE.BufferGeometry[], x0: number, x1: number, yc: number, h = 2.5, wrap = false) => { const d = wrap ? F + SEAM - .1 : 1, geo = new RoundedBoxGeometry(x1 - x0, h, d, 2, .5); geo.translate((x0 + x1) / 2, yc, -F + d / 2); list.push(geo) }
   for (let i = 0; i < 22; i++) {
-    const top = 73.4 + i * 3.3, yc = 74 - top - 1.25, wrap = i > 0 && i < 14, xr = wrap ? 45.4 : yc < -55 ? 25.5 + Math.sqrt(Math.max(0, 302 - (-55 - yc) ** 2)) : 43, xl = wrap ? -45.4 : -43
+    const top = 73.4 + i * 3.3, yc = 74 - top - 1.25, wrap = i > 0 && i < 14, xr = wrap ? 45.1 : yc < -53.4 ? 24 + Math.sqrt(Math.max(0, 342 - (-53.4 - yc) ** 2)) : 42.6, xl = wrap ? -45.1 : -42.6
     if (i === 0) bar(ribs, xl, xr, yc); else { bar(ribs, xl, -30.4, yc, 2.5, wrap); bar(ribs, 30.4, xr, yc, 2.5, wrap); if (top < 126) bar(door, -29.9, 29.9, yc) }
   }
   bar(door, -29.9, 29.9, 74 - 136, 19.2)
   add(flat(mergeGeometries(ribs)), shell); add(flat(mergeGeometries(door)), doorMat)
   add(flat(new RoundedBoxGeometry(13, 6.5, 1.4, 2, .5)), doorMat, 0, -1.75, -F + .55); add(new THREE.BoxGeometry(7, 1.5, .3), plastic('#3a3830', .7), 0, -3.4, -F - .08) // door latch
-  // sides: a knurled wheel in a dark recess each side, link port on the right, power jack on the left; all sit on the seam
+  // sides: a knurled wheel in a dark recess each side, link port on the right, power jack on the left; all sit on the back half, just behind the seam
   const knurl = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 2; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 8, 2); c.fillStyle = '#000'; c.fillRect(4, 0, 4, 2); const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(46, 1); return t })()
   const black = plastic('#1c1c20', .5), metal = new THREE.MeshStandardMaterial({ color: '#8a8780', metalness: .85, roughness: .35 }), wheelMat = new THREE.MeshStandardMaterial({ color: '#2b2c31', roughness: .55, bumpMap: knurl, bumpScale: 2.5 })
-  const ZS = 1.5, tube = (r: number, len: number, mat: THREE.Material, x: number, y: number, z: number, axis: 'x' | 'y' | 'z') => { const m = add(new THREE.CylinderGeometry(r, r, len, 32), mat, x, y, z); if (axis === 'x') m.rotation.z = Math.PI / 2; if (axis === 'z') m.rotation.x = Math.PI / 2; return m }
-  for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 12.5, 4.4), black, sx * 44.8, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.6, 32, ZS, 'z') }
-  add(new RoundedBoxGeometry(.6, 10.5, 6.4, 2, .25), black, 44.76, 52, ZS); add(new THREE.BoxGeometry(.4, 7.4, 1.5), plastic('#4b4b52', .4), 44.95, 52, ZS); for (const dz of [-1.9, 1.9]) add(new THREE.BoxGeometry(.3, 7.4, .35), new THREE.MeshStandardMaterial({ color: '#b9973f', metalness: .9, roughness: .3 }), 44.98, 52, ZS + dz) // link port: tongue and two contact rows
-  tube(2.9, .6, black, -44.76, 53, ZS, 'x'); tube(1.9, .7, plastic('#0c0c0e', .3), -44.76, 53, ZS, 'x'); tube(.6, 1, metal, -44.7, 53, ZS, 'x')                                 // power jack
+  const ZS = -1, tube = (r: number, len: number, mat: THREE.Material, x: number, y: number, z: number, axis: 'x' | 'y' | 'z') => { const m = add(new THREE.CylinderGeometry(r, r, len, 32), mat, x, y, z); if (axis === 'x') m.rotation.z = Math.PI / 2; if (axis === 'z') m.rotation.x = Math.PI / 2; return m }
+  for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 12.5, 4.4), black, sx * 44.3, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.1, 32, ZS, 'z') }
+  add(new RoundedBoxGeometry(.6, 10.5, 6.4, 2, .25), black, 44.26, 52, ZS); add(new THREE.BoxGeometry(.4, 7.4, 1.5), plastic('#4b4b52', .4), 44.45, 52, ZS); for (const dz of [-1.9, 1.9]) add(new THREE.BoxGeometry(.3, 7.4, .35), new THREE.MeshStandardMaterial({ color: '#b9973f', metalness: .9, roughness: .3 }), 44.48, 52, ZS + dz) // link port: tongue and two contact rows
+  tube(2.9, .6, black, -44.26, 53, ZS, 'x'); tube(1.9, .7, plastic('#0c0c0e', .3), -44.26, 53, ZS, 'x'); tube(.6, 1, metal, -44.2, 53, ZS, 'x')                                 // power jack
   // top: the power switch slides in a slot on the front half; two hairline grooves carry the front face's notches over the edge
   add(new THREE.BoxGeometry(15, .5, 4.6), black, -27, 73.8, 9); add(new RoundedBoxGeometry(7, 1.5, 4, 2, .5), plastic('#a9a69d', .55), -23.6, 74.3, 9); for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(.45, .5, 3.4), plastic('#8f8c84', .55), -23.6 + i * 1.3, 75.1, 9)
   for (const x of [-33, 33]) add(new THREE.BoxGeometry(.35, .2, 10), plastic('#8d8a82', .8), x, 73.93, 9.4)
