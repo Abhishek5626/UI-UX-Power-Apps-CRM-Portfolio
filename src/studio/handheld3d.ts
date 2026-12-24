@@ -19,10 +19,10 @@ export type Hooks = { dir: (dx: number, dy: number) => void; a: () => void; b: (
 
 const INK = '#2c3270', K = 8 // K = texture pixels per mm
 /* Openings cut into the front face, each a capsule in model mm: [centre x, centre y, angle, half length of its core, radius]. */
-const DISH = [-24, -30, 0, 0, 15.5], AB = [22.5, -27.5, .44, 8, 9.5], PILLS = [[-9, -53, .44, 3.7, 2.9], [6, -53, .44, 3.7, 2.9]]
+const DISH = [-24, -30, 0, 0, 15.5], AB = [26.5, -27.5, .44, 7.6, 8.6], PILLS = [[-6.5, -50.5, .44, 3.7, 2.9], [8, -50.5, .44, 3.7, 2.9]]
 /** Six speaker slots leaning right; each is shortened from its lower end until it clears the big corner and the bottom edge. */
 const SLOTS = Array.from({ length: 6 }, (_, i) => {
-  const a = -.44 - Math.PI / 2, dx = Math.cos(a), dy = Math.sin(a), x = (i - 2.5) * 4.4, tx = 27 + x * Math.cos(.44), ty = -59 - x * Math.sin(.44); let hl = 9.45 - Math.abs(i - 2) * .3
+  const a = -.44 - Math.PI / 2, dx = Math.cos(a), dy = Math.sin(a), x = (i - 2.5) * 4.4, tx = 28 + x * Math.cos(.44), ty = -61.5 - x * Math.sin(.44); let hl = 7.4 - Math.abs(i - 2) * .25
   const topX = tx - dx * hl, topY = ty - dy * hl, clear = (px: number, py: number) => px <= 42 && py >= -70.3 && (px <= 24.4 || py >= -53.4 || Math.hypot(px - 24.4, py + 53.4) <= 16.9)
   while (hl > 2 && !clear(topX + dx * hl * 2, topY + dy * hl * 2)) hl -= .2
   return [topX + dx * hl, topY + dy * hl, a, hl, 1.05]
@@ -71,8 +71,8 @@ const faceDirt = (c: CanvasRenderingContext2D) => {
   soft(.5, 1.6); c.lineWidth = 1; c.beginPath(); c.roundRect(6, 11, 78, 60, [2.5, 2.5, 13, 2.5]); c.stroke()                                                   // round the lens
   soft(.3, .8); c.lineWidth = .4; c.beginPath(); c.moveTo(0, 5); c.lineTo(90, 5); c.moveTo(12, 0); c.lineTo(12, 5); c.moveTo(78, 0); c.lineTo(78, 5); c.stroke() // top grooves
   soft(.2, 3); c.beginPath(); c.arc(21, 104, 9, 0, 7); c.fill()                                                                                                // under the D-pad
-  c.save(); c.translate(67.5, 101.5); c.rotate(-.44); soft(.2, 2); c.lineWidth = 1; rr(c, -16.5, -8.5, 33, 17, 8.5); c.stroke(); c.restore()                    // A/B well
-  for (const x of [36, 51]) { c.save(); c.translate(x, 127); c.rotate(-.44); soft(.28, 1); rr(c, -6.6, -2.9, 13.2, 5.8, 2.9); c.fill(); c.restore() }           // pill wells
+  c.save(); c.translate(71.5, 101.5); c.rotate(-.44); soft(.2, 2); c.lineWidth = 1; rr(c, -15.2, -7.6, 30.4, 15.2, 7.6); c.stroke(); c.restore()                    // A/B well
+  for (const x of [38.5, 53]) { c.save(); c.translate(x, 124.5); c.rotate(-.44); soft(.28, 1); rr(c, -6.6, -2.9, 13.2, 5.8, 2.9); c.fill(); c.restore() }           // pill wells
   for (const [x, y, a, hl, r] of SLOTS) { c.save(); c.translate(x + 45, 74 - y); c.rotate(-a); soft(.22, 1.2); rr(c, -hl - r, -r, (hl + r) * 2, r * 2, r); c.fill(); c.restore() }                // speaker
   c.shadowBlur = 0; c.shadowColor = 'transparent'
   held(c, [[3, 100, 26, .22], [88, 96, 24, .2], [8, 143, 24, .24], [70, 147, 26, .2], [45, 1, 30, .1]])
@@ -93,8 +93,8 @@ const frontArt = () => paint(BODY.w, BODY.h, c => {
   c.textAlign = 'left'; c.fillStyle = INK; c.font = '700 3.5px Inter, system-ui, sans-serif'; c.fillText('Pocket', 6.5, 80.2)
   c.font = 'italic 300 5px Inter, system-ui, sans-serif'; c.fillText('TOWN', 19.6, 80.3)
   const slant = (text: string, x: number, y: number, size: number, sp = 0) => { c.save(); c.translate(x, y); c.rotate(-.44); c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = INK; (c as unknown as { letterSpacing: string }).letterSpacing = `${sp}px`; c.fillText(text, 0, 0); c.restore() }
-  slant('A', 81.5, 107.5, 3.6); slant('B', 66.5, 114.5, 3.6)
-  for (const [x, y, t] of [[36, 127, 'SOUND'], [51, 127, 'EXIT']] as const) { slant(t, x + 2.6, y + 7.4, 2.2, .25) }
+  slant('A', 85.3, 107.8, 3.4); slant('B', 70.6, 114.2, 3.4)
+  for (const [x, y, t] of [[38.5, 124.5, 'SOUND'], [53, 124.5, 'EXIT']] as const) { slant(t, x + 2.6, y + 7.4, 2.2, .25) }
   emboss(c, '◂ PHONES ▸', 45, 145.6, 1.8)
 })
 const lensArt = () => paint(78, 60, c => {
@@ -210,15 +210,15 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
     const arrow = add(new THREE.ExtrudeGeometry(tri, { depth: .25, bevelEnabled: false }), plastic('#3d3e45', .4), p.position.x + dx * 2.2, p.position.y + dy * 2.2, F + 2.85); arrow.rotation.z = Math.atan2(-dx, dy); on(arrow)
   }
   // A and B: magenta domes
-  const dome = (x: number, y: number, act: Act) => { const m = add(new THREE.SphereGeometry(6.1, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), magenta, x, y, F - .6, act); m.rotation.x = Math.PI / 2; m.scale.y = .55; return m }
-  const btnA = dome(29.5, -24, 'a'), btnB = dome(15.5, -31, 'b')
+  const dome = (x: number, y: number, act: Act) => { const m = add(new THREE.SphereGeometry(5.7, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), magenta, x, y, F - .6, act); m.rotation.x = Math.PI / 2; m.scale.y = .55; return m }
+  const btnA = dome(33.4, -24.3, 'a'), btnB = dome(19.6, -30.7, 'b')
   // Sound and Exit: slanted rubber pills
   const pill = (x: number, y: number, act: Act) => { const m = add(new THREE.CapsuleGeometry(1.9, 7.6, 8, 20), rubber, x, y, F + .1, act); m.rotation.z = -Math.PI / 2 + .44; m.scale.z = .55; return m }
-  const pillS = pill(-9, -53, 'sound'), pillE = pill(6, -53, 'exit')
+  const pillS = pill(-6.5, -50.5, 'sound'), pillE = pill(8, -50.5, 'exit')
   // back: the cartridge drops into the slot (its top edge shows from above), with the moulded panel under it
   add(flat(new RoundedBoxGeometry(57.4, 30, 9, 3, 1.5)), shell, 0, 58.5, -1); // slot floor; its rounded top edge carries the seam step across the slot
-  { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face
-    const cs = new THREE.Shape(), cm = plastic('#3f2a96', .5) // kept dark: a bright blue-purple washes out to lavender under the tone mapping; cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
+  { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face. Its purple is kept dark: a bright one washes out to lavender
+    const cs = new THREE.Shape(), cm = plastic('#3f2a96', .5); cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
     const cg = new THREE.ExtrudeGeometry(cs, { depth: 6.7, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2 }); cg.translate(0, 55.2, -12.6); add(cg, cm); add(new RoundedBoxGeometry(47, 1.5, 1, 2, .4), cm, 1.5, 72.1, -13.1)
   }
   decal(cartArt(), 56, 27.2, 0, 59.6, -13.03, Math.PI)
