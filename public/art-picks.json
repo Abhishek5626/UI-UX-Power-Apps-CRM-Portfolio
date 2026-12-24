@@ -64,7 +64,7 @@
    "ar": 1.624
   }
  ],
- "note": "rounds 1-4 picked by the user 24 Dec, view: clear; taste = American Luminism, strongest for Gifford glowing mountain lakes and Heade dusk marshes; no busy harbours; round 5 at art-vote-5.html; blur vote comes next",
+ "note": "rounds 1-5 picked by the user 24 Dec, view: clear; taste = American Luminism (Gifford glowing lakes, Heade dusk marshes); artwork rounds finished; blur vote at art-vote-blur.html, motion vote at art-vote-motion.html (user: \"too static, I want animation\")",
  "round2_picked": [
   {
    "n": 1,
@@ -282,6 +282,64 @@
    "a": "Martin Johnson Heade",
    "t": "View of Marshfield by Martin Johnson Heade",
    "ar": 1.997
+  }
+ ],
+ "round5_picked": [
+  {
+   "n": 6,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Sanford_Robinson_Gifford%2C_Siout%2C_Egypt%2C_1874%2C_NGA_107525.jpg/1280px-Sanford_Robinson_Gifford%2C_Siout%2C_Egypt%2C_1874%2C_NGA_107525.jpg",
+   "a": "Sanford Gifford",
+   "t": "Sanford Robinson Gifford, Siout, Egypt, 1874, NGA 107525",
+   "ar": 1.935
+  },
+  {
+   "n": 7,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/The_Great_Swamp_by_Martin_Johnson_Heade%2C_1868.JPG/1280px-The_Great_Swamp_by_Martin_Johnson_Heade%2C_1868.JPG",
+   "a": "Martin Johnson Heade",
+   "t": "The Great Swamp by Martin Johnson Heade, 1868",
+   "ar": 2.05
+  },
+  {
+   "n": 8,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Sanford_Robinson_Gifford_-_Indian_Summer_in_the_White_Mountains_-_Google_Art_Project.jpg/1280px-Sanford_Robinson_Gifford_-_Indian_Summer_in_the_White_Mountains_-_Google_Art_Project.jpg",
+   "a": "Sanford Gifford",
+   "t": "Sanford Robinson Gifford - Indian Summer in the White Mountains - Goog",
+   "ar": 1.906
+  },
+  {
+   "n": 10,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/John_William_Casilear%2C_Ullswater_Lake_%281867%29.jpg/1280px-John_William_Casilear%2C_Ullswater_Lake_%281867%29.jpg",
+   "a": "John William Casilear",
+   "t": "John William Casilear, Ullswater Lake (1867)",
+   "ar": 1.71
+  },
+  {
+   "n": 11,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Sanford_Robinson_Gifford_-_Cr%C3%A9puscule_sur_le_mont_Hunter.jpg/1280px-Sanford_Robinson_Gifford_-_Cr%C3%A9puscule_sur_le_mont_Hunter.jpg",
+   "a": "Sanford Gifford",
+   "t": "Sanford Robinson Gifford - Crépuscule sur le mont Hunter",
+   "ar": 1.803
+  },
+  {
+   "n": 14,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/A_View_from_the_Berkshire_Hills%2C_near_Pittsfield%2C_Massachusetts_by_Sanford_Robinson_Gifford.JPG/1280px-A_View_from_the_Berkshire_Hills%2C_near_Pittsfield%2C_Massachusetts_by_Sanford_Robinson_Gifford.JPG",
+   "a": "Sanford Gifford",
+   "t": "A View from the Berkshire Hills, near Pittsfield, Massachusetts by San",
+   "ar": 1.657
+  },
+  {
+   "n": 18,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/John_William_Casilear_-_Lake_George.jpg/1280px-John_William_Casilear_-_Lake_George.jpg",
+   "a": "John William Casilear",
+   "t": "John William Casilear - Lake George",
+   "ar": 1.825
+  },
+  {
+   "n": 19,
+   "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Jervis_McEntee_-_Kaaterskill_Clove.jpg/1280px-Jervis_McEntee_-_Kaaterskill_Clove.jpg",
+   "a": "Jervis McEntee",
+   "t": "Jervis McEntee - Kaaterskill Clove",
+   "ar": 1.675
   }
  ]
 }
