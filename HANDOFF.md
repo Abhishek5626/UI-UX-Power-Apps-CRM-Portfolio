@@ -43,3 +43,9 @@ Real phone for anything; the ticket animation by eye (verified by stepping the a
 - Art: code-drawn + Kenney RPG Urban Pack (CC0), see `public/studio/arcade/CREDITS.txt`. Pack people columns: 23 left, 24 front, 25 back, 26 right.
 - Wanted by the user: seat the game in the Free3D "Gameboy" model (free3d.com/3d-model/gameboy-10824.html, Personal Use licence, no textures). The site's download did not complete from automation; the user needs to download the zip by hand.
 - Before any push: merge origin/main and use the site's corner theme toggle (`PixelThemeToggle`) instead of Studio's own fixed `.tg`.
+
+## Footer console = real 3D model (24 Dec, ongoing)
+- `src/studio/handheld3d.ts`: three.js model built from primitives + painted canvases (mm units, 90 x 148 x 32). No downloaded mesh, no brand marks.
+- The game's screen stays DOM (`.fa-cab`), rotated by CSS with the same `--rx/--ry`; sizes come from `place()` in `FooterArcade.tsx` (`--cw`, `--top`). Scene is in CSS px, camera at the CSS perspective distance (1400).
+- Reference to match: artstation.com/artwork/d8gPrQ (front, back, sides). Ongoing job: compare each side and close gaps (see the open list in the last report).
+- Older CSS-shell rules (rounds 1-4 in `footer-studio.css`) are overridden by the round 5 block and can be deleted in a clean-up.

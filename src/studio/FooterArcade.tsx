@@ -1,4 +1,3 @@
-import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -11,6 +10,7 @@ import { createPortal } from 'react-dom'
    Arrow keys or WASD walk, Z / Space / Enter = A, X = B. Art: code-drawn plus a CC0 pack (public/studio/arcade/CREDITS.txt); nothing is taken from their game. */
 
 import { createGame, loadArt, LINKEDIN, type Spot } from './arcadeGame'
+import type { createHandheld } from './handheld3d'
 
 export function FooterArcade() {
   const [phase, setPhase] = useState<'idle' | 'launching' | 'active' | 'returning'>('idle')
@@ -42,13 +42,13 @@ export function FooterArcade() {
   const open = () => {
     if (phase !== 'idle') return
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches, top = measure(), p = page()
-    document.documentElement.style.overflow = 'hidden'; setFrom(true); setPhase('launching')
+    document.documentElement.style.overflow = 'hidden'; setFrom(true); setPhase('launching'); console3d()
     requestAnimationFrame(() => requestAnimationFrame(() => { setFrom(false); if (p && !still) { p.style.transition = 'transform 1.1s cubic-bezier(.455,.03,.515,.955)'; p.style.transform = `translateY(${-top}px)` } }))
     timer.current = window.setTimeout(() => { setPhase('active'); game.current?.run(true); cv.current?.focus() }, still ? 0 : 1250)
   }
   const close = () => {
     if (phase !== 'active' && phase !== 'launching') return
-    clearTimeout(timer.current); game.current?.run(false); setSay(null); setPhase('returning'); setFrom(true)
+    clearTimeout(timer.current); game.current?.run(false); setSay(null); setPhase('returning'); setFrom(true); turn(0, 0)
     const p = page(); if (p) p.style.transform = ''
     timer.current = window.setTimeout(() => { setPhase('idle'); document.documentElement.style.overflow = ''; if (p) p.style.transition = '' }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1150)
   }
@@ -69,16 +69,25 @@ export function FooterArcade() {
   // A: press the open message's button if it has one, else talk / feed / read the nearest thing. B: put the message away, else whistle for the dog.
   const pressA = () => { const b = say && sayEl.current?.querySelector<HTMLElement>('a, button'); if (b) b.click(); else game.current?.act() }
   const pressB = () => { if (say) setSay(null); else game.current?.whistle() }
-  // 3D: drag the shell (not the screen or a button) to turn the console; it stays where you leave it. Double-click the shell to face it forward again.
-  const rot = useRef({ x: 0, y: 0, px: 0, py: 0, on: false })
-  const turn = (x: number, y: number) => { const r = rot.current, st = layer.current?.style; r.x = Math.max(-24, Math.min(24, x)); r.y = Math.max(-38, Math.min(38, y)); st?.setProperty('--rx', `${r.x.toFixed(1)}deg`); st?.setProperty('--ry', `${r.y.toFixed(1)}deg`) }
-  const drag = {
-    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => { if ((e.target as HTMLElement).closest('.fa-screen, button')) return; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.drag = 'true'; Object.assign(rot.current, { px: e.clientX, py: e.clientY, on: true }) },
-    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => { const r = rot.current; if (!r.on) return; turn(r.x - (e.clientY - r.py) * .35, r.y + (e.clientX - r.px) * .35); r.px = e.clientX; r.py = e.clientY },
-    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => { rot.current.on = false; delete e.currentTarget.dataset.drag },
-    onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => { rot.current.on = false; delete e.currentTarget.dataset.drag },
-    onDoubleClick: (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest('.fa-screen, button')) turn(0, 0) },
+  // The console is a real 3D model (handheld3d.ts) drawn on a WebGL canvas behind the game's screen. Dragging its shell turns it (any angle,
+  // back included); the screen is rotated by CSS with the same angles so it stays on the lens. Double-click the shell to face it forward.
+  const gl = useRef<HTMLCanvasElement>(null), hh = useRef<ReturnType<typeof createHandheld> | null>(null), rot = useRef({ x: 0, y: 0 })
+  const turn = (x: number, y: number) => { const r = rot.current, st = layer.current?.style; r.x = Math.max(-85, Math.min(85, x)); r.y = y; st?.setProperty('--rx', `${r.x.toFixed(2)}deg`); st?.setProperty('--ry', `${r.y.toFixed(2)}deg`); hh.current?.rot(r.x, r.y) }
+  const place = () => { // one size rule for both the model and the screen: body width, and how far down it sits (its bottom may run off the window)
+    const w = innerWidth, h = innerHeight, cw = Math.min(640, w * .94, (h - 96) / 1.45), top = Math.max(76, Math.min(h - cw * 1.644 + 30, h - cw * 1.45))
+    layer.current?.style.setProperty('--cw', `${cw}px`); layer.current?.style.setProperty('--top', `${top}px`); hh.current?.layout(w, h, cw, top)
   }
+  const act = useRef({ a: () => {}, b: () => {}, sound: () => {}, exit: () => {} }) // the model's buttons call whatever these are on the latest render
+  const console3d = () => {
+    place(); if (hh.current || !gl.current) return
+    import('./handheld3d').then(m => {
+      if (hh.current || !gl.current) return
+      hh.current = m.createHandheld(gl.current, { dir: (dx, dy) => game.current?.hold(dx, dy), a: () => act.current.a(), b: () => act.current.b(), sound: () => act.current.sound(), exit: () => act.current.exit(), drag: (dx, dy) => turn(rot.current.x - dy * .4, rot.current.y + dx * .4), reset: () => turn(0, 0) })
+      place(); turn(rot.current.x, rot.current.y)
+    })
+  }
+  useEffect(() => { addEventListener('resize', place); return () => { removeEventListener('resize', place); hh.current?.destroy(); hh.current = null } }, [])
+  act.current = { a: pressA, b: pressB, sound: () => setMuted(m => !m), exit: close }
   const dpad = (dx: number, dy: number, name: string, label: string) => (
     <button type="button" className={`fa-d fa-d-${name}`} aria-label={label} tabIndex={-1} onContextMenu={e => e.preventDefault()}
       onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); game.current?.hold(dx, dy) }} onPointerUp={() => game.current?.hold(0, 0)} onPointerCancel={() => game.current?.hold(0, 0)} />
@@ -99,8 +108,9 @@ export function FooterArcade() {
         <div className="fa-layer" ref={layer} data-phase={phase} data-from={from} role="dialog" aria-label="Footer game: walk around a small town" aria-hidden={phase === 'idle'}>
           <span className="fa-logo fa-logo-top">{Mark}</span>
           <button type="button" className="fa-close" onClick={close} tabIndex={phase === 'active' ? 0 : -1}>Close</button>
-          <div className="fa-cab" {...drag}>
-            <span className="fa-depth" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ '--i': i + 1 } as React.CSSProperties} />)}</span>
+          <canvas className="fa-gl" ref={gl} aria-hidden="true" />
+          <div className="fa-cab">
+            <span className="fa-depth" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ '--i': i + 1 } as Record<string, number>} />)}</span>
             <div className="fa-screen">
               <canvas ref={cv} tabIndex={-1} aria-label="A pixel town. Tap a place or a person to walk there. Arrow keys walk, Z talks, X whistles."
                 onClick={e => phase === 'active' && game.current?.tap(e.clientX, e.clientY)} />

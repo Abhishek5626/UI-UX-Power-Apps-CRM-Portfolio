@@ -1,0 +1,177 @@
+/* The footer game's console as a real 3D model (three.js), used by FooterArcade.tsx.
+   Form studied from a late-80s handheld (reference: an ArtStation model study, artwork d8gPrQ): 90 x 148 x 32 mm body with one big
+   bottom-right corner, periwinkle lens, black D-pad, two magenta buttons, two slanted rubber pills, six speaker slots, ribbed back with a
+   battery door, cartridge, side wheels and grips. Everything is built here from primitives and painted canvases: no downloaded mesh or
+   texture, no brand marks.
+   Units: the model is in millimetres, origin at the body centre, +y up, +z toward the viewer. The scene is in CSS pixels with the camera
+   at the CSS perspective distance, so the game's DOM screen (rotated by CSS with the same angles) sits exactly on the lens. */
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+
+export const BODY = { w: 90, h: 148, d: 32 }
+/** The LCD window in mm from the body centre: the DOM screen is laid over this. z is how far it floats in front of the centre. */
+export const LCD = { w: 64, h: 47, top: 55, z: 17 }
+export const PERSPECTIVE = 1400
+type Act = 'u' | 'd' | 'l' | 'r' | 'a' | 'b' | 'sound' | 'exit'
+export type Hooks = { dir: (dx: number, dy: number) => void; a: () => void; b: () => void; sound: () => void; exit: () => void; drag: (dx: number, dy: number) => void; reset: () => void }
+
+const INK = '#2c3270', K = 8 // K = texture pixels per mm
+const paint = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) => {
+  const cv = document.createElement('canvas'); cv.width = w * K; cv.height = h * K
+  const c = cv.getContext('2d')!; c.scale(K, K); draw(c)
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+}
+const rr = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => { c.beginPath(); c.roundRect(x, y, w, h, r) }
+/** Engraved line: a dark line with a light one just under it. */
+const groove = (c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, w = .35) => {
+  c.lineWidth = w; c.strokeStyle = 'rgba(40,36,28,.34)'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke()
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(x0 + (y0 === y1 ? 0 : w), y0 + (y0 === y1 ? w : 0)); c.lineTo(x1 + (y0 === y1 ? 0 : w), y1 + (y0 === y1 ? w : 0)); c.stroke()
+}
+const emboss = (c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number) => { c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.6)'; c.fillText(text, x, y + .18); c.fillStyle = 'rgba(40,36,28,.3)'; c.fillText(text, x, y) }
+const grime = (c: CanvasRenderingContext2D, w: number, h: number, seed: number) => { // faint smudges and hairline scratches, like handled plastic
+  let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
+  for (let i = 0; i < 16; i++) { const x = r() * w, y = r() * h, rad = 6 + r() * 16, g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(70,60,40,${.03 + r() * .05})`); g.addColorStop(1, 'rgba(70,60,40,0)'); c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2) }
+  c.lineWidth = .08; for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h, a = r() * 6.28, l = 2 + r() * 9; c.strokeStyle = `rgba(${r() < .5 ? '255,255,255' : '50,44,30'},${.1 + r() * .14})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
+  const e = c.createRadialGradient(w / 2, h * .45, h * .3, w / 2, h * .45, h * .75); e.addColorStop(0, 'rgba(70,60,40,0)'); e.addColorStop(1, 'rgba(70,60,40,.12)'); c.fillStyle = e; c.fillRect(0, 0, w, h)
+}
+
+/* In the painters below, (0,0) is the top-left of the face and y runs down, in mm. X = x + 45, Y = 74 - y. */
+const frontArt = () => paint(BODY.w, BODY.h, c => {
+  grime(c, 90, 148, 7)
+  groove(c, 0, 5, 90, 5); groove(c, 12, 0, 12, 5); groove(c, 78, 0, 78, 5); emboss(c, '◂ OFF · ON ▸', 24, 3.6, 1.9)
+  c.textAlign = 'left'; c.fillStyle = INK; c.font = '700 3.5px Inter, system-ui, sans-serif'; c.fillText('Pocket', 6.5, 80.2)
+  c.font = 'italic 300 5px Inter, system-ui, sans-serif'; c.fillText('TOWN', 19.6, 80.3)
+  const well = (x: number, y: number, r: number) => { const g = c.createRadialGradient(x, y - .6, r * .5, x, y, r); g.addColorStop(0, 'rgba(60,54,40,.13)'); g.addColorStop(.85, 'rgba(60,54,40,.07)'); g.addColorStop(1, 'rgba(60,54,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = .25; c.beginPath(); c.arc(x, y, r - .4, .5, 2.6); c.stroke() }
+  well(21, 104, 15.5)                                                       // D-pad dish
+  c.save(); c.translate(67.5, 101.5); c.rotate(-.44); rr(c, -17.5, -9.5, 35, 19, 9.5); c.fillStyle = 'rgba(60,54,40,.09)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = .25; c.stroke(); c.restore() // A/B well
+  const slant = (text: string, x: number, y: number, size: number, sp = 0) => { c.save(); c.translate(x, y); c.rotate(-.44); c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = INK; (c as unknown as { letterSpacing: string }).letterSpacing = `${sp}px`; c.fillText(text, 0, 0); c.restore() }
+  slant('A', 81.5, 107.5, 3.6); slant('B', 66.5, 114.5, 3.6)
+  for (const [x, y, t] of [[36, 127, 'SOUND'], [51, 127, 'EXIT']] as const) { c.save(); c.translate(x, y); c.rotate(-.44); rr(c, -6.6, -2.9, 13.2, 5.8, 2.9); c.fillStyle = 'rgba(60,54,40,.14)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .25; c.stroke(); c.restore(); slant(t, x + 2.6, y + 7.4, 2.2, .25) }
+  c.save(); c.translate(72, 133); c.rotate(.44)                             // speaker: six slots leaning right
+  for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 4.4, len = 21 - Math.abs(i - 2) * .6; rr(c, x - 1.05, -len / 2, 2.1, len, 1.05); c.fillStyle = '#4a4741'; c.fill(); rr(c, x - .55, -len / 2 + .5, 1.1, len - 1, .55); c.fillStyle = '#2a2824'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .22; c.beginPath(); c.moveTo(x + 1.25, -len / 2 + 1.2); c.lineTo(x + 1.25, len / 2 - 1.2); c.stroke() }
+  c.restore()
+  emboss(c, '◂ PHONES ▸', 45, 145.6, 1.8)
+})
+const lensArt = () => paint(78, 60, c => {
+  const line = (x0: number, x1: number) => { c.fillStyle = '#9c2a55'; c.fillRect(x0, 3.6, x1 - x0, .45); c.fillStyle = INK; c.fillRect(x0, 4.9, x1 - x0, .45) }
+  line(3.5, 28); line(61.5, 74.5)
+  c.fillStyle = '#f4f4fb'; c.textAlign = 'center'; c.font = '600 1.75px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.22px'; c.fillText('8-BIT COLOUR · POCKET TOWN', 44.8, 5.1)
+  c.font = '600 1.5px Inter, system-ui, sans-serif'; c.fillText('POWER', 3.6, 27.6)
+  const g = c.createLinearGradient(0, 0, 78, 60); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,20,60,.1)'); c.fillStyle = g; c.fillRect(0, 0, 78, 60)
+  c.lineWidth = .06; let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
+  for (let i = 0; i < 14; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 3 + r() * 10; c.strokeStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
+})
+const backArt = () => paint(BODY.w, BODY.h, c => {
+  grime(c, 90, 148, 23)
+  for (const [x, y] of [[7, 12], [83, 12], [7, 60], [83, 60], [7, 139], [72, 139]]) { const g = c.createRadialGradient(x, y - .5, .4, x, y, 2.6); g.addColorStop(0, '#15140f'); g.addColorStop(.75, '#3a3830'); g.addColorStop(1, 'rgba(58,56,48,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill() } // screw wells
+  rr(c, 13, 44, 64, 28, 1); c.fillStyle = 'rgba(60,54,40,.07)'; c.fill(); c.strokeStyle = 'rgba(40,36,28,.22)'; c.lineWidth = .25; c.stroke()                // label recess
+  c.fillStyle = '#eceae6'; c.fillRect(31, 46.5, 28, 4.2); c.strokeStyle = '#8f97c9'; c.lineWidth = .3; c.strokeRect(31, 46.5, 28, 4.2); c.fillStyle = '#5b63a8'; c.textAlign = 'center'; c.font = '600 2.7px Inter, system-ui, sans-serif'; c.fillText('AK-PT 2026 0001', 45, 49.6) // serial strip
+  c.fillStyle = 'rgba(40,36,28,.5)'; c.font = '700 2.1px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 45, 56); c.font = '500 1.5px Inter, system-ui, sans-serif'
+  ;['MODEL AK-01 · A PORTFOLIO FOOTER GAME', 'DESIGNED AND BUILT BY ABHISHEK KASHID', 'MADE WITH CODE · NO BATTERIES NEEDED'].forEach((t, i) => c.fillText(t, 45, 59.6 + i * 2.6))
+  for (let y = 76; y < 146; y += 3.3) groove(c, 3, y, y > 128 ? 87 - (y - 128) * 1.1 : 87, y, .4)                                                                  // ribs across the lower back
+  rr(c, 16, 84, 58, 52, 1.2); c.fillStyle = 'rgba(216,213,205,.55)'; c.fill(); c.strokeStyle = 'rgba(40,36,28,.38)'; c.lineWidth = .35; c.stroke()                // battery door
+  for (let y = 90; y < 134; y += 3.3) groove(c, 18, y, 72, y, .4)
+  rr(c, 39, 78.5, 12, 6.5, 1); c.fillStyle = '#cfccc3'; c.fill(); c.stroke(); c.fillStyle = '#3a3830'; c.fillRect(42, 82.4, 6, 1.4)                               // door latch
+})
+const cartArt = () => paint(58, 40, c => {
+  rr(c, 5, 9, 48, 27, 1.5); c.fillStyle = '#f3ead8'; c.fill(); c.fillStyle = '#5b3fd6'; c.fillRect(5, 9, 48, 6); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 3px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 29, 13.3)
+  c.fillStyle = '#a3dd72'; c.fillRect(9, 18, 40, 14); c.fillStyle = '#fbd49c'; c.fillRect(9, 23.5, 40, 3); c.fillRect(27, 18, 3.5, 14); c.fillStyle = '#6d4fe0'; c.fillRect(27.8, 22, 2, 2.6); c.fillStyle = '#f0635a'; c.fillRect(13, 19.5, 6, 3); c.fillStyle = '#4f90d6'; c.fillRect(38, 27.5, 7, 3)
+  for (let x = 8; x < 50; x += 3) { c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x, 3, 1.4, 3.4) }
+})
+const grain = () => { // fine plastic grain, used as a bump map
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d')!, im = c.createImageData(256, 256)
+  for (let i = 0; i < im.data.length; i += 4) { const v = 118 + Math.random() * 20; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255 }
+  c.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.12, .12); return t
+}
+/** A rounded rectangle outline with its own radius per corner (tl, tr, br, bl), centred on (0, 0). */
+const outline = (w: number, h: number, tl: number, tr: number, br: number, bl: number) => {
+  const s = new THREE.Shape(), x = w / 2, y = h / 2
+  s.moveTo(-x + tl, y); s.lineTo(x - tr, y); s.absarc(x - tr, y - tr, tr, Math.PI / 2, 0, true); s.lineTo(x, -y + br); s.absarc(x - br, -y + br, br, 0, -Math.PI / 2, true)
+  s.lineTo(-x + bl, -y); s.absarc(-x + bl, -y + bl, bl, -Math.PI / 2, -Math.PI, true); s.lineTo(-x, y - tl); s.absarc(-x + tl, y - tl, tl, Math.PI, Math.PI / 2, true); return s
+}
+
+export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 50, 6000)
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42
+  const key = new THREE.DirectionalLight('#fff6ea', 1.55); key.position.set(-500, 900, 1300); scene.add(key)
+  const rim = new THREE.DirectionalLight('#cfd8ff', .9); rim.position.set(700, -200, -900); scene.add(rim); scene.add(new THREE.AmbientLight('#ffffff', .35))
+
+  const g = new THREE.Group(); g.rotation.order = 'XYZ'; scene.add(g)
+  const bump = grain()
+  const plastic = (color: string, rough = .6) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, bumpMap: bump, bumpScale: .35 })
+  const shell = plastic('#cdcac1'), dark = plastic('#26272c', .55), rubber = plastic('#6f6e76', .8), magenta = new THREE.MeshStandardMaterial({ color: '#9a1c52', roughness: .34 })
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, act?: Act) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (act) m.userData.act = act; g.add(m); return m }
+  const decal = (tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, back = false) => { const m = add(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .6, depthWrite: false }), x, y, z); if (back) m.rotation.y = Math.PI; m.renderOrder = 2; return m }
+
+  // body: the outline is inset by the bevel, so the finished solid is exactly 90 x 148 x 32
+  const BV = 1.6, body = new THREE.ExtrudeGeometry(outline(BODY.w - BV * 2, BODY.h - BV * 2, 2.5, 2.5, 19, 2.5), { depth: BODY.d - BV * 2, bevelEnabled: true, bevelSize: BV, bevelThickness: BV, bevelSegments: 5, curveSegments: 24 })
+  body.translate(0, 0, -(BODY.d - BV * 2) / 2); add(body, shell)
+  const F = BODY.d / 2 // z of the front face
+  decal(frontArt(), BODY.w, BODY.h, 0, 0, F + .03); decal(backArt(), BODY.w, BODY.h, 0, 0, -F - .03, true)
+  // lens: a glossy periwinkle plate with a dark LCD frame; the game's DOM screen floats just above it
+  const lens = new THREE.ExtrudeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), { depth: .3, bevelEnabled: true, bevelSize: .4, bevelThickness: .3, bevelSegments: 3, curveSegments: 20 })
+  add(lens, new THREE.MeshStandardMaterial({ color: '#747aa6', roughness: .28, metalness: .05 }), 0, 33, F)
+  decal(lensArt(), 78, 60, 0, 33, F + .95)
+  add(new THREE.PlaneGeometry(LCD.w + 4, LCD.h + 4), new THREE.MeshStandardMaterial({ color: '#30323f', roughness: .5 }), 0, LCD.top - LCD.h / 2, F + .93)
+  add(new THREE.PlaneGeometry(LCD.w, LCD.h), new THREE.MeshBasicMaterial({ color: '#1b1918' }), 0, LCD.top - LCD.h / 2, F + .96)
+  add(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshStandardMaterial({ color: '#ff5a4d', emissive: '#ff2a1c', emissiveIntensity: 1.4, roughness: .3 }), -35.4, 39.4, F + .6).scale.z = .5
+  // D-pad: two bars and a centre dish; each arm is its own press target
+  const arm = (w: number, h: number, x: number, y: number, act: Act) => add(new RoundedBoxGeometry(w, h, 3.4, 3, .7), dark, -24 + x, -30 + y, F + 1.2, act)
+  const pads = [arm(7.4, 7.6, 0, 7.4, 'u'), arm(7.4, 7.6, 0, -7.4, 'd'), arm(7.6, 7.4, -7.4, 0, 'l'), arm(7.6, 7.4, 7.4, 0, 'r')]
+  add(new RoundedBoxGeometry(7.4, 7.4, 3.4, 3, .5), dark, -24, -30, F + 1.2); add(new THREE.SphereGeometry(2.1, 20, 12), plastic('#1b1c20', .5), -24, -30, F + 2.75).scale.z = .16
+  for (const p of pads) for (let i = -1; i <= 1; i++) { const u = p.userData.act === 'u' || p.userData.act === 'd'; add(new THREE.BoxGeometry(u ? 3.6 : .5, u ? .5 : 3.6, .3), plastic('#17181b', .5), p.position.x + (u ? 0 : i * 1.2), p.position.y + (u ? i * 1.2 : 0), F + 2.95) } // grip ridges
+  // A and B: magenta domes
+  const dome = (x: number, y: number, act: Act) => { const m = add(new THREE.SphereGeometry(6.1, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), magenta, x, y, F + .2, act); m.rotation.x = Math.PI / 2; m.scale.y = .42; return m }
+  const btnA = dome(29.5, -24, 'a'), btnB = dome(15.5, -31, 'b')
+  // Sound and Exit: slanted rubber pills
+  const pill = (x: number, y: number, act: Act) => { const m = add(new THREE.CapsuleGeometry(1.9, 7.6, 8, 20), rubber, x, y, F + .1, act); m.rotation.z = -Math.PI / 2 + .44; m.scale.z = .55; return m }
+  const pillS = pill(-9, -53, 'sound'), pillE = pill(6, -53, 'exit')
+  // back: cartridge with its label
+  add(new RoundedBoxGeometry(58, 40, 7, 3, 1), plastic('#6d4fe0', .5), 0, 53, -F + 2.6); decal(cartArt(), 58, 40, 0, 53, -F - .95, true)
+  // sides, top and bottom: wheels, link port, power switch, jack, grips
+  const wheel = (x: number) => { const m = add(new THREE.CylinderGeometry(5.2, 5.2, 2.6, 40), dark, x, 22, 2); m.rotation.x = Math.PI / 2; return m }
+  wheel(43.4); wheel(-43.4)
+  add(new THREE.BoxGeometry(.8, 10, 6), plastic('#1c1c20', .5), -44.8, 4, 1); add(new THREE.BoxGeometry(.6, 8, 4), plastic('#3a3a40', .4), -45.1, 4, 1)
+  add(new RoundedBoxGeometry(11, 1.6, 4, 2, .5), dark, -27, 74.3, 6); for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(.5, .5, 3.6), plastic('#17181b', .5), -27 + i * 1.6, 75.2, 6)
+  const jack = add(new THREE.CylinderGeometry(2.1, 2.1, .8, 24), plastic('#1c1c20', .4), -8, -73.9, 2); jack.userData.keep = 1
+  for (const sx of [-1, 1]) for (let i = 0; i < 9; i++) add(new RoundedBoxGeometry(1, 1.5, 18, 2, .4), shell, sx * 45, -6 - i * 3.3, -2)
+
+  const raf = { id: 0 }
+  const render = () => { if (!raf.id) raf.id = requestAnimationFrame(() => { raf.id = 0; renderer.render(scene, camera) }) }
+  let S = 1
+  /** Place the console: w / h = the layer's size in CSS px, cw = the body's width in px, top = the body's top edge in px. */
+  const layout = (w: number, h: number, cw: number, top: number) => {
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = 2 * Math.atan(h / 2 / PERSPECTIVE) * 180 / Math.PI; camera.position.set(0, 0, PERSPECTIVE); camera.updateProjectionMatrix()
+    S = cw / BODY.w; g.scale.setScalar(S); g.position.set(0, h / 2 - (top + BODY.h * S / 2), -BODY.d / 2 * S); render() // pushed back by half its depth: the front face sits on the page plane, so it is drawn at true size
+  }
+  /** Angles in CSS terms (the DOM screen uses rotateX(rx) rotateY(ry)); CSS has y pointing down, so the X turn flips here. */
+  const rot = (rx: number, ry: number) => { g.rotation.set(-rx * Math.PI / 180, ry * Math.PI / 180, 0); render() }
+
+  // pointer: a press on a button works it, a press anywhere else on the console drags it round
+  const ray = new THREE.Raycaster(), targets = [...pads, btnA, btnB, pillS, pillE]
+  const DIR: Record<string, number[]> = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }
+  let held: THREE.Mesh | null = null, drag: { x: number; y: number } | null = null
+  const hit = (e: PointerEvent, list: THREE.Object3D[]) => { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); return ray.intersectObjects(list, false)[0]?.object as THREE.Mesh | undefined }
+  const release = () => { if (held) { held.position.z += held.userData.sink; if (DIR[held.userData.act]) hooks.dir(0, 0); held = null; render() } drag = null; canvas.style.cursor = '' }
+  const down = (e: PointerEvent) => {
+    const all = hit(e, g.children); if (!all) return
+    try { canvas.setPointerCapture(e.pointerId) } catch { /* a scripted press has no live pointer to capture */ } const m = hit(e, targets), act = m && all === m ? m.userData.act as Act : null
+    if (!m || !act) { drag = { x: e.clientX, y: e.clientY }; canvas.style.cursor = 'grabbing'; return }
+    held = m; m.userData.sink = DIR[act] ? .7 : 1.2; m.position.z -= m.userData.sink; render()
+    if (DIR[act]) hooks.dir(DIR[act][0], DIR[act][1]); else hooks[act as 'a' | 'b' | 'sound' | 'exit']()
+  }
+  const move = (e: PointerEvent) => { if (drag) { hooks.drag(e.clientX - drag.x, e.clientY - drag.y); drag = { x: e.clientX, y: e.clientY } } else if (!held) canvas.style.cursor = hit(e, g.children) ? (hit(e, targets) ? 'pointer' : 'grab') : '' }
+  const dbl = (e: MouseEvent) => { if (hit(e as PointerEvent, g.children) && !hit(e as PointerEvent, targets)) hooks.reset() }
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release); canvas.addEventListener('dblclick', dbl)
+
+  return {
+    layout, rot,
+    destroy: () => {
+      cancelAnimationFrame(raf.id); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', release); canvas.removeEventListener('pointercancel', release); canvas.removeEventListener('dblclick', dbl)
+      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); const mat = m.material as THREE.MeshStandardMaterial | undefined; mat?.map?.dispose(); mat?.dispose() }); bump.dispose(); pm.dispose(); renderer.dispose()
+    },
+  }
+}
