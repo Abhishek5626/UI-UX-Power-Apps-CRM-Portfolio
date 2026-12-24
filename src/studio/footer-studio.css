@@ -288,3 +288,4 @@
 .fa-say { left: 2cqw; right: 2cqw; bottom: 2cqw; padding: 2cqw 2.6cqw; gap: 2cqw; } .fa-say p { font-size: clamp(10px, 3.2cqw, 14px); line-height: 1.4; } .fa-say :is(a, button) { font-size: clamp(10px, 3.2cqw, 14px); line-height: 1.4; padding: 1.4cqw 3cqw; }
 .fa-hud { left: 2cqw; top: 2cqw; }
 .fa-logo-top, .fa-close { z-index: 3; }
+.fa-hud, .fa-tag, .fa-tip, .fa-bub { font-size: clamp(9px, 2.8cqw, 12px); }
