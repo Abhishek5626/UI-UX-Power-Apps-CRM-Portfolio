@@ -50,8 +50,17 @@ const skin=new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roug
 skin.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*.34;').replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.05;')};
 const ART=/look=art/.test(location.search),RAMP=(ART?[[-.40,0xf3e9ec],[-.05,0xf6e4e2],[.02,0xf9b29c],[.065,0xf58f7c],[.11,0xdba5c4],[.15,0xa48fe2],[.185,0xb3a2e8],[.215,0xdcd0f4]]:[[-.40,0xdfa88e],[-.05,0xe3aa92],[.03,0xe9a793],[.09,0xe7a290],[.16,0xeaa192],[.215,0xf09f96]]).map(([y,c])=>[y,new THREE.Color(c)]);
 // Default look is real skin with the baked detail map (veins, creases, nails); ?look=art keeps the airbrushed gradient.
-if(!ART){skin.onBeforeCompile=()=>{};skin.setValues({roughness:.5,sheen:.6,sheenColor:new THREE.Color(0xffc9b8),sheenRoughness:.4,clearcoat:.12,clearcoatRoughness:.5});const nt=new THREE.TextureLoader().load('/studio/hand/hand3-n.png');nt.flipY=false;skin.normalMap=nt}
-const paint=geo=>{const P=geo.attributes.position,C=new Float32Array(P.count*3),c=new THREE.Color();for(let i=0;i<P.count;i++){const y=P.getY(i)+P.getX(i)*.25;let j=1;while(j<RAMP.length-1&&y>RAMP[j][0])j++;const[a,ca]=RAMP[j-1],[b,cb]=RAMP[j];c.copy(ca).lerp(cb,THREE.MathUtils.smoothstep(y,a,b));C.set([c.r,c.g,c.b],i*3)}geo.setAttribute('color',new THREE.BufferAttribute(C,3))};
+// Real skin: blotchy tone and pores are drawn in the shader, so nothing is downloaded and it stays sharp at any size.
+const SKIN_FN=`float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
+float pore(vec2 p){vec2 i=floor(p),f=fract(p);float d=1.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);d=min(d,length(g+vec2(hsh(i+g),hsh(i+g+7.3))-f));}return d;}
+void main() {`;
+if(!ART){skin.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('void main() {',SKIN_FN)
+ .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=1.+.10*(vn(vNormalMapUv*60.)-.5)+.05*(vn(vNormalMapUv*240.)-.5);diffuseColor.gb*=1.-.06*vn(vNormalMapUv*22.+3.);')
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n {float hp=pore(vNormalMapUv*(window_PORE));normal=normalize(normal-vec3(dFdx(hp),dFdy(hp),0.)*.55);}'.replace('window_PORE','300.'))};skin.setValues({roughness:.5,sheen:.6,sheenColor:new THREE.Color(0xffc9b8),sheenRoughness:.4,clearcoat:.12,clearcoatRoughness:.5});const nt=new THREE.TextureLoader().load('/studio/hand/hand3-n.png');nt.flipY=false;skin.normalMap=nt}
+const PALMC=new THREE.Color(0xf3b6a6),REDC=new THREE.Color(0xe08a82),pv=new THREE.Vector3();
+const paint=(geo,JP=[])=>{const NA=geo.attributes.normal,P=geo.attributes.position,C=new Float32Array(P.count*3),c=new THREE.Color();for(let i=0;i<P.count;i++){const y=P.getY(i)+P.getX(i)*.25;let j=1;while(j<RAMP.length-1&&y>RAMP[j][0])j++;const[a,ca]=RAMP[j-1],[b,cb]=RAMP[j];c.copy(ca).lerp(cb,THREE.MathUtils.smoothstep(y,a,b));if(!ART){const palm=THREE.MathUtils.smoothstep(NA.getZ(i),.1,.6);pv.fromBufferAttribute(P,i);let r=0;for(const q of JP){const d=pv.distanceTo(q)/.012;r+=Math.exp(-d*d)}c.lerp(PALMC,.4*palm).lerp(REDC,Math.min(r,1)*.32*(1-.4*palm))} // palms are paler, joints redder
+ C.set([c.r,c.g,c.b],i*3)}geo.setAttribute('color',new THREE.BufferAttribute(C,3))};
 const rig=new THREE.Group();S.add(rig);const B={};let hand=null;
 const CURL={index:[-.12,-.2,-.15],middle:[.8,1.0,.5],ring:[.85,1.0,.5],pinky:[.8,.9,.5]}; // radians per joint when pointing
 const AX=new THREE.Vector3(1,0,0),Q=new THREE.Quaternion();
@@ -61,8 +70,9 @@ const THUMB={'thumb-metacarpal':.25,'thumb-phalanx-proximal':.45,'thumb-phalanx-
 const pose=f=>{for(const k in CURL)['phalanx-proximal','phalanx-intermediate','phalanx-distal'].forEach((n,j)=>{const b=B[k+'-finger-'+n];if(b&&b.userData.q)b.quaternion.copy(b.userData.q).multiply(Q.setFromAxisAngle(AX,REST[k][j]+(CURL[k][j]-REST[k][j])*f))});
  for(const n in THUMB){const b=B[n];if(b&&b.userData.q)b.quaternion.copy(b.userData.q).multiply(Q.setFromAxisAngle(AX,THUMB[n]*f*(window.hh.th??1)))}}; // f 0 = open hand, 1 = pointing
 const nailM=new THREE.MeshPhysicalMaterial({color:0xffe3da,roughness:.18,clearcoat:1,clearcoatRoughness:.1});
-new GLTFLoader().load('/studio/hand/hand3.glb',g=>{hand=g.scene;hand.traverse(o=>{if(o.isMesh){if(/nail/i.test(o.name+o.material.name))o.visible=false;else{o.material=skin;paint(o.geometry)}o.frustumCulled=false;o.castShadow=o.receiveShadow=true}B[o.name]=o});
+new GLTFLoader().load('/studio/hand/hand3.glb',g=>{hand=g.scene;hand.traverse(o=>{if(o.isMesh){if(/nail/i.test(o.name+o.material.name))o.visible=false;else{o.material=skin;window.hh.mesh=o}o.frustumCulled=false;o.castShadow=o.receiveShadow=true}B[o.name]=o});
  hand.scale.setScalar(13);hand.position.y=-.055*13;rig.add(hand); // palm at the rig's origin
+ rig.updateMatrixWorld(true);paint(window.hh.mesh.geometry,Object.keys(B).filter(n=>/phalanx/.test(n)).map(n=>hand.worldToLocal(B[n].getWorldPosition(new THREE.Vector3()))));
  for(const n in B)B[n].userData.q=B[n].quaternion.clone();window.hh.CURL=CURL;window.hh.THUMB=THUMB;window.hh.ready=true;play()});
 function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,0,13*Math.max(1,.8/cam.aspect));cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
