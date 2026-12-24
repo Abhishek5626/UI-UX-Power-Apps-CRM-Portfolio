@@ -195,3 +195,34 @@
 .fa-pad { transform-style: preserve-3d; } .fa-dpad { transform: translateZ(7px); } .fa-ab { transform: translateZ(9px); transform-style: preserve-3d; } .fa-mid { transform: translateZ(3px); }
 .fa-ab button:active { transform: translateZ(-5px); }
 .fa-tip { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 999px; background: #1d1733; color: #fff; font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+
+/* ---------- Handheld, round 3: the look of a late-80s handheld (reference: an ArtStation study of the 1989 classic). Built in CSS, no brand marks or wordmarks.
+   Warm grey grained plastic, a blue-grey lens with two pinstripes and a power light, black D-pad, two magenta buttons in a slanted well,
+   slanted rubber pills (Sound, Exit), a diagonal speaker grille and a big bottom-right corner. ---------- */
+.fa-layer { --gb: #dedbd3; --gb-edge: #b7b3a8; --gb-ink: #2c3270; }
+.fa-cab { padding: 30px 22px 18px; border-radius: 14px 14px calc(var(--cw) * .16) 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .22 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(160deg, #e9e6df, var(--gb) 45%, #cfcbc1);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), inset 0 -14px 22px rgba(60, 56, 44, .2), inset 4px 0 8px rgba(255, 255, 255, .3); }
+.fa-cab::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 2px; pointer-events: none; background: linear-gradient(to right, rgba(40, 36, 28, .2) 0 100%); box-shadow: 0 1px 0 rgba(255, 255, 255, .7), 34px -13px 0 -0px #0000; opacity: 1; transition: opacity .3s .8s;
+  -webkit-mask: linear-gradient(to right, #000 0 5%, #0000 5% 5.6%, #000 5.6% 94.4%, #0000 94.4% 95%, #000 95%); mask: linear-gradient(to right, #000 0 5%, #0000 5% 5.6%, #000 5.6% 94.4%, #0000 94.4% 95%, #000 95%); }
+.fa-layer[data-from='true'] .fa-cab::before, .fa-layer:not([data-phase='active']) .fa-cab::before { opacity: 0; transition-delay: 0s; }
+.fa-layer[data-from='true'] .fa-cab { padding: 14px; border-radius: 26px; }
+.fa-screen { height: calc((var(--cw) - 96px) * .7333 + 48px); border: solid #0000; border-width: 22px 26px 26px; border-radius: 12px 12px 46px 12px;
+  background: radial-gradient(circle, #ff5a4d 0 3px, #8f1d18 4px, #0000 5px) 7px 42% / 12px 12px no-repeat border-box, linear-gradient(#0000 8px, #8a2846 8px 10px, #0000 10px 13px, #2c3270 13px 15px, #0000 15px) 50% 0 / 86% 22px no-repeat border-box, linear-gradient(#858a9e, #747990) border-box;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18), 0 1px 0 rgba(255, 255, 255, .6); }
+.fa-screen canvas { background: #1b1918; box-shadow: 0 0 0 2px #2b2d3a; }
+.fa-layer[data-from='true'] .fa-screen { background: #1b1918; box-shadow: none; }
+.fa-brand { left: 6px; top: 10px; font-size: 15px; line-height: 20px; font-weight: 700; font-style: italic; letter-spacing: -.01em; text-transform: none; color: var(--gb-ink); }
+.fa-pad { padding-top: calc(var(--cw) * .12); }
+.fa-dpad { filter: none; position: relative; }
+.fa-dpad::before { content: ''; position: absolute; inset: -9%; border-radius: 50%; background: radial-gradient(circle, #cfccc3 55%, #d9d6ce 72%); box-shadow: inset 0 3px 6px rgba(40, 36, 28, .22), 0 1px 0 rgba(255, 255, 255, .7); }
+.fa-dpad :is(button, i) { position: relative; background: #25262b; box-shadow: 0 4px 0 #0c0c0f; }
+.fa-dpad i { background: radial-gradient(circle, #1a1b1f 0 28%, #25262b 30%); } .fa-d:active { background: #33353c; }
+.fa-ab { position: relative; }
+.fa-ab::before { content: ''; position: absolute; inset: 4% -9% -12%; border-radius: 999px; rotate: -24deg; transform: translateZ(-9px); background: #cfccc3; box-shadow: inset 0 3px 6px rgba(40, 36, 28, .22), 0 1px 0 rgba(255, 255, 255, .7); }
+.fa-ab button { position: relative; background: linear-gradient(#c23872, #9c1f55); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 4px 0 #641238, 0 8px 10px rgba(40, 20, 30, .35); }
+.fa-ab button:active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 1px 0 #641238, 0 3px 5px rgba(40, 20, 30, .35); }
+.fa-mid { left: 50%; right: auto; top: calc(var(--cw) * .5); bottom: auto; translate: -50% 0; gap: 6px; }
+.fa-mid button { rotate: -24deg; min-height: 30px; padding: 5px 14px; background: linear-gradient(#9a989d, #7f7d83); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 #55535a, 0 0 0 4px #cfccc3; }
+.fa-pad::after { content: ''; position: absolute; right: calc(var(--cw) * .04); top: calc(var(--cw) * .47); width: calc(var(--cw) * .2); height: calc(var(--cw) * .17); rotate: -24deg; pointer-events: none; border-radius: 10px;
+  background: repeating-linear-gradient(to right, #0000 0 9%, rgba(40, 36, 28, .32) 9% 13%, rgba(255, 255, 255, .7) 13% 14.5%, #0000 14.5% 17%); }
