@@ -2,19 +2,11 @@
    Five service tabs; under them a Mac terminal where Glint runs the selected service, and his own card (status, skills, output, tools) beside it.
    Glint himself is the hero's Glint: the grey box holds a [data-glint-stop] seat he flies to (HeroStudio.tsx). */
 import { ChipIcon } from './ChipIcon.tsx'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FigmaMark } from './HeroStudio.tsx'
-import { CLAUDE, GITHUB, OPENAI } from './stackIcons.ts'
 import { serviceIcons, type Finish } from './icons3d.ts'
 import './services-studio.css'
 
-const Mono = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={d} /></svg>
-const TOOL: Record<string, { el: ReactNode; color: string }> = {
-  Claude: { el: <Mono d={CLAUDE} />, color: '#d97757' },
-  Figma: { el: <FigmaMark />, color: '#000' },
-  GitHub: { el: <Mono d={GITHUB} />, color: '#0d1117' },
-  ChatGPT: { el: <Mono d={OPENAI} />, color: '#10a37f' },
-}
 
 // Service names: the user's reference. Everything else describes what each service is; no claims about clients or results.
 export const SERVICES = [
@@ -127,7 +119,21 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
   const [log, setLog] = useState<{ k: string; gone: boolean; left: number; id: number }[]>([]) // what the terminal says about each eject and reload
   outRef.current = out
   useEffect(() => { setOut([]); setLog([]) }, [sel, again])
-  const flip = (k: string) => { const gone = !out.includes(k), o = gone ? [...out, k] : out.filter(x => x !== k); setOut(o); setLog(l => [...l, { k, gone, left: o.length, id: Date.now() }].slice(-3)) }
+  // The controller lives in an iframe: it is told which skills, files and tools this step has, and it reports which cartridges are out.
+  const frame = useRef<HTMLIFrameElement>(null)
+  useEffect(() => {
+    const it = items[sel], post = () => frame.current?.contentWindow?.postMessage({ ctl: { skills: it.skills, files: it.files, tools: it.tools } }, location.origin)
+    const on = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow) return
+      if (e.data?.ctlReady) post()
+      const o = e.data?.ctlOut as string[] | undefined, prev = outRef.current
+      if (!o) return
+      const ch = [...o.filter(k => !prev.includes(k)).map(k => ({ k, gone: true })), ...prev.filter(k => !o.includes(k)).map(k => ({ k, gone: false }))]
+      setOut(o); setLog(l => [...l, ...ch.map((c, i) => ({ ...c, left: o.length, id: Date.now() + i }))].slice(-3))
+    }
+    post(); addEventListener('message', on)
+    return () => removeEventListener('message', on)
+  }, [sel, again])
   const s = items[sel], done = stage >= N, busy = run && !done, state = out.length ? 'err' : done ? 'done' : busy ? 'busy' : 'idle'
   const pick = (i: number) => { auto.current = false; setSel(i); setRun(true) }
   const onKeys = (e: React.KeyboardEvent) => {
@@ -174,32 +180,9 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
             <div className="sv-foot"><span className="sv-status" data-state={state} aria-hidden="true"><i />{status}</span>
               <button type="button" className="sv-again" data-on={done} tabIndex={done ? 0 : -1} onClick={() => { auto.current = false; setAgain(n => n + 1) }}><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.5 7a4.5 4.5 0 1 1-1.3-3.2M11.5 2v2.6H8.9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>Run again</button><span className="sv-prog"><i style={{ width: `${run ? (stage / N) * 100 : 0}%` }} /></span></div>
           </div>
-          <div className="sv-card">
-            {/* Glint, small, with nothing drawn behind him: he stands on his own shadow, holds a tiny keyboard, and a presence dot shows his state. */}
-            <div className="sv-desk">
-              <span className="sv-me" data-state={state}>
-                <i className="sv-floor" aria-hidden="true" /><i className="sv-dot" aria-hidden="true" />
-                <span className="sv-seat" ref={seat} data-glint-stop="" />
-                <span className="sv-kb" aria-hidden="true"><span className="sv-keys" ref={keys}>{Array.from({ length: 22 }, (_, k) => <i key={k} />)}</span></span>
-              </span>
-              <div className="sv-now"><span className="sv-status" data-state={state}><i />{out.length ? 'Paused' : done ? 'Done' : busy ? 'Working' : 'Ready'}</span><p className="sv-ai">Abhishek’s AI Assistant</p></div>
-            </div>
-            {/* Lights up bar by bar as he types. */}
-            <span className="sv-meter" ref={meter} aria-hidden="true">{Array.from({ length: 28 }, (_, k) => <i key={k} />)}</span>
-            <div className="sv-row"><p className="sv-lab">Skills <span>{out.length ? `${out.length} ejected · tap to load` : 'tap a cartridge to eject'}</span></p>
-              {/* Skill files are cartridges: they drop into the bay when the terminal loads them. Tap one to eject it, tap again to push it back. */}
-              <div className="sv-skills" key={`s${sel}`} data-on={stage >= 1}>{s.skills.map(k => <button type="button" className="sv-cart" key={k} aria-pressed={!out.includes(k)} aria-label={`${k}, ${out.includes(k) ? 'ejected' : 'loaded'}`} onClick={() => flip(k)}><i aria-hidden="true" /><span>{k.replace('.md', '')}</span><em>.md</em></button>)}<i className="sv-led" aria-hidden="true" /></div>
-            </div>
-            {/* Output is a file list, not chips: each row ticks when the terminal writes that file. */}
-            <div className="sv-row"><p className="sv-lab">Output</p>
-              <ul className="sv-files" key={`o${sel}`} data-on={stage >= 6}>
-                {s.files.map(k => <li className={hot === k ? 'is-hot' : ''} key={k} onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot('')}><Ft name={k} /><span>{k}</span><svg className="sv-tick" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 7.3l2.3 2.3 4.7-5.2" /></svg></li>)}
-              </ul>
-            </div>
-            <div className="sv-conn"><span>Connected</span>
-              <span className="sv-tools" key={sel}>{s.tools.map(k => <span className="sv-tool" key={k}><i style={{ color: TOOL[k].color }}>{TOOL[k].el}</i>{k}</span>)}</span>
-            </div>
-          </div>
+          {/* The assistant is a device now: the controller's display carries the status, skills, output and tools; its cartridges are the skill files. */}
+          {/* shortcut: an iframe of the dev-only test page (it imports three from /node_modules), move the model into src/ before this ships */}
+          <div className="sv-card is-ctl"><iframe ref={frame} src="/controller3d.html?embed" title={`Claude Controller, ${out.length ? 'paused' : 'working'}. Skills: ${s.skills.join(', ')}. Tap a cartridge to eject it.`} /></div>
         </div>
       </div>
     </section>
