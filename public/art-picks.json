@@ -204,12 +204,12 @@
  ],
  "applied_to_sections": {
   "hs": "8/84/Martin_Johnson_Heade_-_Sunlight_and_Shadow-_The_Newbury_Marshes_-_Google_Art_Project.jpg",
-  "sf": "8/88/John_F_Kensett_-_View_of_the_Shrewsbury_River%2C_New_Jersey_-_Google_Art_Project.jpg",
-  "hw": "4/40/Martin_Johnson_Heade_-_Jersey_Marshes.jpg",
+  "sf": "3/3c/John_William_Casilear%2C_Ullswater_Lake_%281867%29.jpg",
+  "hw": "d/dd/Sanford_Robinson_Gifford_-_Indian_Summer_in_the_White_Mountains_-_Google_Art_Project.jpg",
   "wk": "5/56/Martin_Johnson_Heade_-_Newburyport_Meadows_ATC.jpg",
   "pr": "f/f2/Clouds_over_Olana_Frederic_Edwin_Church.jpg",
   "ab": "f/f1/Autumnal_River_Landscape_by_John_Frederick_Kensett.jpg",
-  "tm": "b/b5/Fitz_Hugh_Lane_-_Boston_Harbor%2C_Sunset.jpg",
+  "tm": "6/6a/John_William_Casilear_-_Lake_George.jpg",
   "ct": "0/08/Martin_Johnson_Heade_-_Marsh_Sunset%2C_Newburyport%2C_Massachusetts_-_Google_Art_Project.jpg"
  },
  "round4_picked": [
@@ -341,5 +341,15 @@
    "t": "Jervis McEntee - Kaaterskill Clove",
    "ar": 1.675
   }
- ]
+ ],
+ "section_colours": {
+  "hs": "green",
+  "sf": "blue",
+  "hw": "orange",
+  "wk": "green",
+  "pr": "pink",
+  "ab": "gold",
+  "tm": "blue",
+  "ct": "orange"
+ }
 }

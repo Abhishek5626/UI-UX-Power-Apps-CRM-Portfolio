@@ -2,13 +2,13 @@
 import json,os,subprocess,urllib.request,sys
 S="Static locked-off camera, no zoom. A classical oil painting gently comes alive. ";T=" Nothing new appears, no birds, no people. Same painted brushwork, same colours, same composition. Slow, subtle, natural motion."
 Q=[('wk',"The long green meadow grass sways in waves in the wind. The rain clouds drift slowly and the shafts of light shift across the meadow. Water in the small pools ripples."),
- ('tm',"The tall sailing ships rock very gently at anchor, sails and flags stirring in a light breeze. The small rowing boat drifts slowly. Soft ripples and glittering reflections move on the calm harbour water. Thin sea mist drifts."),
+ ('tm',"The clouds drift slowly across the pale sky. Gentle ripples move over the calm lake and the reflections shimmer. Leaves on the trees stir in a light breeze. Thin haze drifts along the far shore."),
  ('pr',"The large pink and gold clouds drift and billow slowly across the sky, their light shifting. The dark hills below stay still."),
  ('ab',"The leaves of the large tree and the smaller trees rustle and sway in a light breeze. Warm hazy light shifts slowly. Grass stirs."),
  ('hs',"The clouds drift slowly and their shadows move across the green marsh. The marsh grass sways in the wind, the tree's leaves rustle, water in the creek ripples."),
  ('ct',"The low sun glows and its light shimmers on the marsh water. Marsh grass sways gently, thin mist drifts over the wetland, clouds drift slowly."),
- ('hw',"The marsh grass sways in the wind around the haystacks, clouds drift slowly, water in the channels ripples and glints."),
- ('sf',"Gentle ripples move across the calm river and the reflections shimmer. The small sailboats drift slowly. Thin haze drifts, clouds move slowly.")]
+
+ ('sf',"The clouds drift slowly across the sky and the sunbeams shift. The small canoe glides slowly across the lake. Light sparkles and ripples on the water. Thin mist drifts along the far hills.")]
 d=json.load(open('../public/art-picks.json',encoding='utf8'))['applied_to_sections'];out='../public/studio/art-video/'
 for k,p in Q:
     if os.path.exists(out+k+'.mp4'): continue
