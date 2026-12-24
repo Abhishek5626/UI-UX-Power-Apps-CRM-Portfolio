@@ -1,52 +1,83 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hero: hand and tools</title>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#ece6ff 0%,#f6f3ff 45%,#fff 100%)}#c{display:block;width:100%;height:100vh;touch-action:pan-y}</style></head><body>
-<canvas id="c" role="img" aria-label="A hand reaching up while the tools I use, Claude, Figma, GitHub and ChatGPT, circle around it"></canvas>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f3efff;font-family:Inter,system-ui,sans-serif;color:#1d1838}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hero{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(28px,7vh,72px) 20px 0;pointer-events:none}
+.badge{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(20,16,50,.06),0 8px 20px -12px rgba(60,40,140,.35);font-size:13px;font-weight:500;transition:scale .25s cubic-bezier(.3,1.6,.5,1)}
+.badge i{width:7px;height:7px;border-radius:50%;background:#7c5cff}.badge.is-pop{scale:1.07}
+h1{margin:18px 0 10px;font-size:clamp(34px,5.4vw,58px);line-height:1.04;letter-spacing:-.03em;font-weight:600;max-width:14em}
+p{margin:0 0 24px;font-size:17px;line-height:1.5;color:#5c5876;max-width:30em}
+.cta{pointer-events:auto;height:48px;padding:0 24px;border:0;border-radius:999px;font:600 15px Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(#8a6cff,#6a48f0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 24px -10px rgba(90,60,220,.7);cursor:pointer;transition:scale .3s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
+.cta.is-poked{scale:1.06;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 6px rgba(124,92,255,.18),0 16px 30px -10px rgba(90,60,220,.8)}
+#again{position:fixed;z-index:2;left:16px;bottom:16px;height:36px;padding:0 14px;border-radius:999px;border:0;background:#fff;box-shadow:0 1px 2px rgba(20,16,50,.1);font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
+</style></head><body>
+<canvas id="c" role="img" aria-label="A hand rises and points at the button while the tools I use, Claude, Figma, GitHub and ChatGPT, fly out of the badge and circle it"></canvas>
+<div class="hero"><span class="badge" id="badge"><i></i>One-man design agency</span><h1>Design that ships, directed by one person</h1><p>Placeholder heading and text. The hand points at the button, then the tools leave the badge and circle it.</p><button class="cta" id="cta">Book a call</button></div>
+<button id="again">Replay</button>
 <script type="module">
 // shortcut: dev-only test page (imports three from /node_modules), move into src/ before it ships.
-// Hand: generic-hand from @webxr-input-profiles/assets (MIT), public/studio/hand/right.glb.
+// Hand: generic-hand from @webxr-input-profiles/assets (MIT), smoothed and given a forearm in Blender (public/studio/hand/hand-smooth.glb).
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {CLAUDE,GITHUB,OPENAI} from '/src/studio/stackIcons.ts';
-const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,60);
+const cv=document.getElementById('c'),badge=document.getElementById('badge'),cta=document.getElementById('cta'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,60);
 const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
-const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.5;
-// light: warm from the front top on the fingers, violet and blue from behind and the sides
-const key=new THREE.DirectionalLight(0xfff1ea,3);key.position.set(1.5,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=6;key.shadow.bias=-.002;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4});S.add(key);
-const rimL=new THREE.DirectionalLight(0xb9a8ff,1.6);rimL.position.set(-5,1,-3);S.add(rimL);
-const rimR=new THREE.DirectionalLight(0xffd0c2,1.2);rimR.position.set(5,2,-2);S.add(rimR);
-// tools on glass tiles
+// the page's own lavender-to-white wash, inside the scene so the glass has something to bend
+S.background=tex(16,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#e9e2ff');g.addColorStop(.5,'#f5f2ff');g.addColorStop(1,'#ffffff');x.fillStyle=g;x.fillRect(0,0,w,h)});
+S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.75;
+const key=new THREE.DirectionalLight(0xfff2ea,2.6);key.position.set(2,5,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=7;key.shadow.bias=-.0015;Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-5});S.add(key);
+const rimL=new THREE.DirectionalLight(0xa890ff,2.2);rimL.position.set(-5,1.5,-3);S.add(rimL);
+const rimR=new THREE.DirectionalLight(0xffc4b0,1.5);rimR.position.set(5,2,-2);S.add(rimR);
+// tools: brand colours inside frosted glass tiles
 const icon=(k,c,x)=>{if(k==='figma'){[[30,14,[10,0,0,10],'#f24e1e'],[50,14,[0,10,10,0],'#ff7262'],[30,34,[10,0,0,10],'#a259ff'],[50,34,0,'#1abcfe'],[30,54,[10,0,10,10],'#0acf83']].forEach(([px,py,r,col])=>{x.fillStyle=col;x.beginPath();r?x.roundRect(px,py,20,20,r):x.arc(px+10,py+10,10,0,7);x.fill()})}
  else{x.fillStyle=c;x.save();x.translate(18,12);x.scale(2.7,2.7);x.fill(new Path2D(k));x.restore()}};
-const TOOLS=[['Claude',CLAUDE,'#d97757'],['Figma','figma',''],['GitHub',GITHUB,'#0d1117'],['ChatGPT',OPENAI,'#10a37f']],N=8,RAD=1.72;
-const ring=new THREE.Group(),spin=new THREE.Group();ring.add(spin);S.add(ring);ring.rotation.set(.42,0,-.22);ring.position.set(0,-.35,0);
-const glass=new THREE.MeshPhysicalMaterial({color:0xf1eeff,metalness:0,roughness:.28,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:1.1,sheen:.6,sheenColor:0xcfc4ff});
-const tiles=[];for(let i=0;i<N;i++){const [,k,col]=TOOLS[i%TOOLS.length],a=i/N*Math.PI*2,g=new THREE.Group();
- const bx=new THREE.Mesh(new RoundedBoxGeometry(.86,.86,.2,6,.16),glass);bx.castShadow=bx.receiveShadow=true;g.add(bx);
+const TOOLS=[['Claude',CLAUDE,'#d97757'],['Figma','figma',''],['GitHub',GITHUB,'#0d1117'],['ChatGPT',OPENAI,'#10a37f']],N=8,RAD=1.78,Y0=-1.55;
+const ring=new THREE.Group();S.add(ring);ring.position.set(0,Y0-.35,0);
+const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.5,roughness:.14,ior:1.42,attenuationColor:0xd9cfff,attenuationDistance:4,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.3});
+const tiles=[];for(let i=0;i<N;i++){const [,k,col]=TOOLS[i%TOOLS.length],g=new THREE.Group();
+ const bx=new THREE.Mesh(new RoundedBoxGeometry(.9,.9,.24,8,.2),glass);bx.castShadow=true;g.add(bx);
  const t=tex(256,256,x=>{x.scale(256/100,256/88);icon(k,col,x)});
- for(const s of[1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.6,.53),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));p.position.z=.103*s;if(s<0)p.rotation.y=Math.PI;g.add(p)}
- g.position.set(Math.cos(a)*RAD,0,Math.sin(a)*RAD);g.rotation.y=-a+Math.PI/2;g.userData={a,ph:i*1.7};spin.add(g);tiles.push(g)}
-// the hand
-const skin=new THREE.MeshPhysicalMaterial({color:0xe8a088,roughness:.5,sheen:.8,sheenColor:0xffa8b8,sheenRoughness:.45,emissive:0x5a1a20,emissiveIntensity:.18});
+ for(const s of[1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.56,.49),new THREE.MeshBasicMaterial({map:t,alphaTest:.4,toneMapped:false}));p.position.z=.123*s;if(s<0)p.rotation.y=Math.PI;g.add(p)}
+ g.userData={a:i/N*Math.PI*2,ph:i*1.7,k:0};g.visible=false;S.add(g);tiles.push(g)}
+// the hand: a soft, toy-like finish so it reads as a 3D illustration, not skin
+const skin=new THREE.MeshPhysicalMaterial({color:0xf3b29a,roughness:.42,sheen:1,sheenColor:0xffb0bd,sheenRoughness:.35,clearcoat:.3,clearcoatRoughness:.45,emissive:0x6a2018,emissiveIntensity:.12});
 const rig=new THREE.Group();S.add(rig);const B={};let hand=null;
-new GLTFLoader().load('/studio/hand/right.glb',g=>{hand=g.scene;hand.traverse(o=>{if(o.isMesh){o.material=skin;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.geometry.computeVertexNormals()}if(o.isBone||o.type==='Object3D')B[o.name]=o});
- const box=new THREE.Box3().setFromObject(hand),sz=box.getSize(new THREE.Vector3()),k=2.5/Math.max(sz.x,sz.y,sz.z);const piv=new THREE.Group();hand.scale.setScalar(k);const c=box.getCenter(new THREE.Vector3()).multiplyScalar(k);hand.position.sub(c);piv.add(hand);piv.rotation.z=Math.PI;rig.add(piv);rig.rotation.y=window.hh.ry;rig.updateMatrixWorld(true);
- const w=rig.worldToLocal(B.wrist.getWorldPosition(new THREE.Vector3())),arm=new THREE.Mesh(new THREE.CylinderGeometry(1,1.3,5,48,1,true),skin);arm.scale.set(.25,1,.37);arm.position.set(w.x,w.y-2.3,w.z);rig.add(arm);window.hh.arm=arm
- for(const n in B)B[n].userData.q=B[n].quaternion.clone();window.hh.pose();window.hh.ready=true;window.hh.size=sz.toArray().map(v=>+v.toFixed(3))});
-// fingers: [bone, curl] in radians about each bone's own bend axis; hh.ax picks that axis
-const POSE={'index-finger-phalanx-proximal':.08,'index-finger-phalanx-intermediate':.06,'middle-finger-phalanx-proximal':.55,'middle-finger-phalanx-intermediate':.75,'middle-finger-phalanx-distal':.4,'ring-finger-phalanx-proximal':.8,'ring-finger-phalanx-intermediate':.85,'ring-finger-phalanx-distal':.45,'pinky-finger-phalanx-proximal':.65,'pinky-finger-phalanx-intermediate':.75,'pinky-finger-phalanx-distal':.4,'thumb-phalanx-proximal':.2,'thumb-phalanx-distal':.25};
-window.hh={ry:-Math.PI/2-.65,py:.25,ax:[1,0,0],flex:0,pose(){const A=new THREE.Vector3(...this.ax),q=new THREE.Quaternion();for(const n in POSE){B[n].quaternion.copy(B[n].userData.q).multiply(q.setFromAxisAngle(A,POSE[n]*(1+this.flex)))}},rig,B,ring,spin,cam,ready:false,get hand(){return hand}};
-function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,.3,11.5*Math.max(1,.95/cam.aspect));cam.lookAt(0,.2,0);cam.updateProjectionMatrix()}
+const CURL={index:[.06,.05,.03],middle:[.85,1.15,.6],ring:[1.0,1.2,.65],pinky:[.95,1.1,.6]}; // radians per joint when pointing
+const AX=new THREE.Vector3(1,0,0),Q=new THREE.Quaternion();
+// The model's joints are siblings, not a chain, so each bend is carried down the finger by hand. All bends turn about the knuckle line WL.
+const WL=new THREE.Vector3(),V=new THREE.Vector3(),QC=new THREE.Quaternion();
+const pose=f=>{for(const k in CURL){const ch=['phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(n=>B[k+'-finger-'+n]);if(ch.some(b=>!b||!b.userData.p))return;ch.forEach(b=>b.position.copy(b.userData.p));QC.identity();
+ ch.forEach((b,j)=>{if(j<3){Q.setFromAxisAngle(WL,-CURL[k][j]*f*AX.x);QC.premultiply(Q);for(let m=j+1;m<4;m++)ch[m].position.sub(b.position).applyQuaternion(Q).add(b.position)}b.quaternion.copy(QC).multiply(b.userData.q)})}}; // f 0 = open hand, 1 = pointing
+new GLTFLoader().load('/studio/hand/hand-smooth.glb',g=>{hand=g.scene;hand.traverse(o=>{if(o.isMesh){o.material=skin;o.frustumCulled=false;o.castShadow=o.receiveShadow=true}B[o.name]=o});
+ const piv=new THREE.Group();hand.scale.setScalar(11.8);piv.add(hand);piv.rotation.z=Math.PI;rig.add(piv);rig.updateMatrixWorld(true);
+ const a=rig.worldToLocal(B.wrist.getWorldPosition(new THREE.Vector3())),b=rig.worldToLocal(B['middle-finger-phalanx-proximal'].getWorldPosition(new THREE.Vector3()));piv.position.sub(a.add(b).multiplyScalar(.5)); // palm at the rig's origin
+ WL.copy(B['pinky-finger-phalanx-proximal'].position).sub(B['index-finger-phalanx-proximal'].position).normalize();for(const n in B){B[n].userData.q=B[n].quaternion.clone();B[n].userData.p=B[n].position.clone()}window.hh.flat=B['index-finger-tip'].parent===B['index-finger-phalanx-proximal'].parent;window.hh.ready=true;play()});
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,0,13*Math.max(1,.8/cam.aspect));cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-let mx=0,my=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,T=0;
-R.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(!still)T+=dt;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
- spin.rotation.y=T*.28;ring.rotation.x=.42+my*.12+Math.sin(T*.4)*.03;ring.rotation.z=-.22+mx*.1;
- tiles.forEach(g=>{g.position.y=Math.sin(T*.9+g.userData.ph)*.07;g.rotation.z=Math.sin(T*.6+g.userData.ph)*.1});
- rig.rotation.y=window.hh.ry+mx*.25+Math.sin(T*.5)*.05;rig.position.y=window.hh.py+Math.sin(T*.7)*.04;if(hand&&!still){window.hh.flex=Math.sin(T*.8)*.12;window.hh.pose()}
+// a DOM element's centre as a point in the scene (on the z = 0 plane)
+const at=el=>{const r=el.getBoundingClientRect(),v=new THREE.Vector3((r.left+r.width/2)/innerWidth*2-1,-(r.top+r.height/2)/innerHeight*2+1,.5).unproject(cam).sub(cam.position).normalize();return cam.position.clone().add(v.multiplyScalar(-cam.position.z/v.z))};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3),back=t=>{t=Math.min(1,Math.max(0,t));const c=1.4;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+let t0=0,last=0,T=0,mx=0,my=0,tx=0,ty=0,poked=false,src=new THREE.Vector3();const RISE=1.3,POINT=1.25,POKE=2.0,FLY=2.35,GAP=.13,DUR=1.0;
+function play(){t0=performance.now()/1000;poked=false;cta.classList.remove('is-poked');tiles.forEach(g=>{g.userData.k=0;g.userData.out=false;g.visible=false});src=at(badge)}
+document.getElementById('again').onclick=play;addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
+window.hh={AX,rig,B,ring,tiles,play,ready:false,seek:s=>{t0=performance.now()/1000-s;if(s<FLY)tiles.forEach(g=>{g.userData.out=false;g.visible=false})},get t(){return performance.now()/1000-t0}};
+const P=new THREE.Vector3(),QO=new THREE.Quaternion(),QR=new THREE.Quaternion(),QF=new THREE.Quaternion(),E=new THREE.Euler();
+R.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;mx+=(tx-mx)*.04;my+=(ty-my)*.04;const t=still?99:now/1000-t0;
+ // 1 the hand comes up from below; 2 it closes into a point and taps towards the button
+ const up=back(t/RISE),pt=ease((t-POINT)/.6),poke=Math.sin(Math.min(1,Math.max(0,(t-POKE)/.45))*Math.PI);
+ rig.position.set(0,Y0-5.5*(1-up)+poke*.16+Math.sin(T*.7)*.03,0);rig.rotation.set(-.1*pt-poke*.05,(window.hh.yaw||0)-Math.PI/2-.75+.25*pt+mx*.25+Math.sin(T*.5)*.04,0);
+ if(hand)pose(.25+.75*pt+Math.sin(T*.8)*.04);
+ if(!poked&&t>POKE+.2){poked=true;cta.classList.add('is-poked');setTimeout(()=>cta.classList.remove('is-poked'),500)}
+ // 3 the tools leave the badge one by one and settle into the ring
+ ring.rotation.set(.4+my*.1+Math.sin(T*.4)*.03,0,-.2+mx*.08);ring.updateMatrixWorld();ring.getWorldQuaternion(QR);const spin=T*.3;
+ tiles.forEach((g,i)=>{const u=g.userData,s=(t-FLY-i*GAP)/DUR;if(s<=0)return;if(!u.out){u.out=true;g.visible=true;badge.classList.add('is-pop');setTimeout(()=>badge.classList.remove('is-pop'),160)}
+  const k=ease(s),a=u.a+spin;P.set(Math.cos(a)*RAD,Math.sin(T*.9+u.ph)*.07,Math.sin(a)*RAD).applyMatrix4(ring.matrixWorld);
+  g.position.lerpVectors(src,P,k);g.position.y+=Math.sin(Math.min(1,s)*Math.PI)*.5*(1-k*.4);g.scale.setScalar(.15+.85*k);
+  QO.copy(QR).multiply(QF.setFromEuler(E.set(0,-a+Math.PI/2,Math.sin(T*.6+u.ph)*.1)));g.quaternion.identity().slerp(QO,k)});
  R.render(S,cam)});
 </script></body></html>
