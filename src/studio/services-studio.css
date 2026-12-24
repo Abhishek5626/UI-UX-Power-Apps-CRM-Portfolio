@@ -328,13 +328,3 @@
 [data-cart='boy'] .sv-cart i { left: 7px; right: 21px; top: 4px; height: 7px; border-radius: 0; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .3) 0 2px, rgba(255, 255, 255, .5) 2px 3px, transparent 3px 7px); }
 [data-cart='boy'] .sv-cart span { top: 16px; left: 8px; right: 8px; border-radius: 3px; background-image: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .14)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 0 0 2px #8a8983, 0 1px 0 2px rgba(255, 255, 255, .5); }
 [data-cart='boy'] .sv-cart em { color: #55544e; }
-
-/* The controller replaces the assistant card. It has no box: it floats over the terminal's top right corner, and the terminal sits in the middle. */
-.sv .sv-card.is-ctl { padding: 0; background: none; box-shadow: none; border: 0; outline: 0; border-radius: 0; overflow: visible; min-height: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.sv .sv-card.is-ctl::before, .sv .sv-card.is-ctl::after { content: none; }
-.sv-card.is-ctl iframe { flex: 1; width: 100%; min-height: 460px; border: 0; display: block; background: none; color-scheme: normal; filter: drop-shadow(0 34px 28px rgba(20, 16, 50, .32)); }
-@media (min-width: 768px) {
-  .sv-stage:has(.is-ctl) { justify-content: center; }
-  .sv-stage:has(.is-ctl) .sv-term { flex: 0 1 880px; }
-  .sv-card.is-ctl { position: absolute; z-index: 3; right: -40px; top: -190px; width: 430px; height: 660px; flex: none; }
-}
