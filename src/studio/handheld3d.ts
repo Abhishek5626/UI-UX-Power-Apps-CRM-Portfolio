@@ -32,9 +32,9 @@ const capsule = ([cx, cy, a, hl, r]: number[], cw = false) => {
   if (cw) { p.absarc(cx + dx, cy + dy, r, a + q, a - q, true); p.absarc(cx - dx, cy - dy, r, a - q, a - 3 * q, true) } else { p.absarc(cx + dx, cy + dy, r, a - q, a + q, false); p.absarc(cx - dx, cy - dy, r, a + q, a + 3 * q, false) }
   p.closePath(); return p
 }
-const paint = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) => {
-  const cv = document.createElement('canvas'); cv.width = w * K; cv.height = h * K
-  const c = cv.getContext('2d')!; c.scale(K, K); draw(c)
+const paint = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, k = K) => {
+  const cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k
+  const c = cv.getContext('2d')!; c.scale(k, k); draw(c)
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }
 const rr = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => { c.beginPath(); c.roundRect(x, y, w, h, r) }
@@ -43,7 +43,7 @@ const groove = (c: CanvasRenderingContext2D, x0: number, y0: number, x1: number,
   c.lineWidth = w; c.strokeStyle = 'rgba(40,36,28,.34)'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke()
   c.strokeStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(x0 + (y0 === y1 ? 0 : w), y0 + (y0 === y1 ? w : 0)); c.lineTo(x1 + (y0 === y1 ? 0 : w), y1 + (y0 === y1 ? w : 0)); c.stroke()
 }
-const emboss = (c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number) => { c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.6)'; c.fillText(text, x, y + .18); c.fillStyle = 'rgba(40,36,28,.3)'; c.fillText(text, x, y) }
+const emboss = (c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, k = 1) => { c.font = `700 ${size}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = `rgba(255,255,255,${Math.min(1, .6 * k)})`; c.fillText(text, x, y + .18); c.fillStyle = `rgba(40,36,28,${.3 * k})`; c.fillText(text, x, y) } // k = contrast
 /** Aged plastic for a w x h mm surface: a colour map that multiplies the shell colour (yellowed patches, dirt, rubbed pale spots, hairlines) and a
     roughness map (handled patches go shinier, scuffs duller). tile = the pattern wraps, for surfaces that repeat it. dirt = extra painting on the colour map. */
 const aged = (w: number, h: number, seed: number, tile = false, dirt?: (c: CanvasRenderingContext2D) => void) => {
@@ -100,23 +100,23 @@ const frontArt = () => paint(BODY.w, BODY.h, c => {
 const lensArt = () => paint(78, 60, c => {
   c.beginPath(); c.roundRect(0, 0, 78, 60, [2.5, 2.5, 13, 2.5]); c.clip() // keep the sheen inside the lens's big corner
   const line = (x0: number, x1: number) => { c.fillStyle = '#9c2a55'; c.fillRect(x0, 3.6, x1 - x0, .45); c.fillStyle = INK; c.fillRect(x0, 4.9, x1 - x0, .45) }
-  line(3.5, 28); line(61.5, 74.5)
-  c.fillStyle = '#f4f4fb'; c.textAlign = 'center'; c.font = '600 1.75px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.22px'; c.fillText('8-BIT COLOUR · POCKET TOWN', 44.8, 5.1)
-  c.font = '600 1.5px Inter, system-ui, sans-serif'; c.fillText('POWER', 3.6, 27.6)
+  line(3.5, 27); line(62.5, 74.5)
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 1.95px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.2px'; c.fillText('8-BIT COLOUR · POCKET TOWN', 44.8, 5.15)
+  c.font = '700 1.7px Inter, system-ui, sans-serif'; (c as unknown as { letterSpacing: string }).letterSpacing = '.1px'; c.fillText('POWER', 4.2, 27.9)
   const g = c.createLinearGradient(0, 0, 78, 60); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,20,60,.1)'); c.fillStyle = g; c.fillRect(0, 0, 78, 60)
   c.lineWidth = .06; let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647
   for (let i = 0; i < 14; i++) { const x = r() * 78, y = r() * 60, a = r() * 6.28, l = 3 + r() * 10; c.strokeStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() }
-})
+}, 14)
 /* The moulded panel on the back, under the cartridge: 64 x 44.5 mm. */
 const labelArt = () => paint(64, 44.5, c => {
   c.fillStyle = '#eceae6'; c.fillRect(18, 4, 28, 4.2); c.strokeStyle = '#8f97c9'; c.lineWidth = .3; c.strokeRect(18, 4, 28, 4.2); c.fillStyle = '#5b63a8'; c.textAlign = 'center'; c.font = '600 2.7px Inter, system-ui, sans-serif'; c.fillText('AK-PT 2026 0001', 32, 7.1) // serial sticker
-  rr(c, 9, 12, 46, 15, .6); c.strokeStyle = 'rgba(40,36,28,.2)'; c.lineWidth = .22; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.5)'; rr(c, 9.2, 12.2, 46, 15, .6); c.stroke()
-  emboss(c, 'POCKET TOWN', 32, 16.2, 2.3); for (const [i, t] of ['MODEL AK-01 · A PORTFOLIO FOOTER GAME', 'DESIGNED AND BUILT BY ABHISHEK KASHID', 'MADE WITH CODE · NO BATTERIES NEEDED'].entries()) emboss(c, t, 32, 19.6 + i * 2.5, 1.45)
-  groove(c, 9, 31, 55, 31, .25); emboss(c, 'OPEN ▾', 32, 41.5, 1.6)
+  rr(c, 9, 12, 46, 15, .6); c.strokeStyle = 'rgba(40,36,28,.42)'; c.lineWidth = .22; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.5)'; rr(c, 9.2, 12.2, 46, 15, .6); c.stroke()
+  emboss(c, 'POCKET TOWN', 32, 16.2, 2.3, 1.9); for (const [i, t] of ['MODEL AK-01 · A PORTFOLIO FOOTER GAME', 'DESIGNED AND BUILT BY ABHISHEK KASHID', 'MADE WITH CODE · NO BATTERIES NEEDED'].entries()) emboss(c, t, 32, 19.6 + i * 2.5, 1.5, 1.9)
+  groove(c, 9, 31, 55, 31, .25); emboss(c, 'OPEN ▾', 32, 41.5, 1.7, 1.9)
 })
 /* The part of the cartridge that shows above the shell: 56 x 27.2 mm, y from the cartridge's top edge. */
 const cartArt = () => paint(56, 27.2, c => {
-  for (const x of [3, 5, 51, 53]) { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x, 1.2, .9, 5); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(x + .9, 1.2, .35, 5) }
+  for (const x of [3.5, 5.5, 48.5, 50.5]) { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x, 1.2, .9, 5); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(x + .9, 1.2, .35, 5) }
   rr(c, 13, 1.6, 30, 4.4, 2.2); c.fillStyle = 'rgba(0,0,0,.16)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = .25; c.stroke(); c.fillStyle = 'rgba(255,255,255,.5)'; c.textAlign = 'center'; c.font = '700 2.4px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 28, 4.7)
   rr(c, 5.5, 8, 45, 30, 1.4); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill(); rr(c, 6, 8.5, 44, 30, 1.2); c.fillStyle = '#f3ead8'; c.fill(); c.fillStyle = '#5b3fd6'; c.fillRect(6, 9.6, 44, 5.4); c.fillStyle = '#fff'; c.font = '700 2.9px Inter, system-ui, sans-serif'; c.fillText('POCKET TOWN', 28, 13.5)
   c.fillStyle = '#a3dd72'; c.fillRect(9, 16.5, 38, 11); c.fillStyle = '#fbd49c'; c.fillRect(9, 21, 38, 2.6); c.fillRect(26.5, 16.5, 3.2, 11); c.fillStyle = '#6d4fe0'; c.fillRect(27.2, 19, 1.8, 2.3); c.fillStyle = '#f0635a'; c.fillRect(13, 17.6, 6, 2.6); c.fillStyle = '#4f90d6'; c.fillRect(37, 24.2, 7, 2.6)
@@ -169,7 +169,7 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const plastic = (color: string, rough = .6) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, bumpMap: bump, bumpScale: .35 })
   const SHELL = '#d1cec4', age = aged(64, 64, 23, true), shell = new THREE.MeshStandardMaterial({ color: SHELL, bumpMap: bump, bumpScale: .35, ...age }), doorMat = new THREE.MeshStandardMaterial({ color: '#d6d3c8', bumpMap: bump, bumpScale: .35, ...age }), dark = plastic('#26272c', .55), rubber = plastic('#6f6e76', .8), magenta = new THREE.MeshStandardMaterial({ color: '#9a1c52', roughness: .34 })
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, act?: Act) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (act) m.userData.act = act; g.add(m); return m }
-  const decal = (tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, back = false) => { const m = add(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .6, depthWrite: false }), x, y, z); if (back) m.rotation.y = Math.PI; m.renderOrder = 2; return m }
+  const decal = (tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, turn = 0, lit = true) => { const m = add(new THREE.PlaneGeometry(w, h), lit ? new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .6, depthWrite: false }) : new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }), x, y, z); m.rotation.y = turn; m.renderOrder = 2; return m } // lit = false: print that stays crisp at any angle
 
   /** Give a geometry UVs in mm (its x and y), so the shell's aged maps run across separate parts at one scale. */
   const flat = <T extends THREE.BufferGeometry>(geo: T) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), p.getY(i)); return geo }
@@ -194,10 +194,10 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   // lens: a glossy periwinkle plate with a dark LCD frame; the game's DOM screen floats just above it
   const lens = new THREE.ExtrudeGeometry(outline(78 - .8, 60 - .8, 2.5, 2.5, 13, 2.5), { depth: .3, bevelEnabled: true, bevelSize: .4, bevelThickness: .3, bevelSegments: 3, curveSegments: 20 })
   add(lens, new THREE.MeshStandardMaterial({ color: '#747aa6', roughness: .28, metalness: .05 }), 0, 33, F)
-  decal(lensArt(), 78, 60, 0, 33, F + .95)
+  decal(lensArt(), 78, 60, 0, 33, F + .95, 0, false)
   add(new THREE.PlaneGeometry(LCD.w + 4, LCD.h + 4), new THREE.MeshStandardMaterial({ color: '#30323f', roughness: .5 }), 0, LCD.top - LCD.h / 2, F + .93)
   add(new THREE.PlaneGeometry(LCD.w, LCD.h), new THREE.MeshBasicMaterial({ color: '#1b1918' }), 0, LCD.top - LCD.h / 2, F + .96)
-  add(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshStandardMaterial({ color: '#ff5a4d', emissive: '#ff2a1c', emissiveIntensity: 1.4, roughness: .3 }), -35.4, 39.4, F + .6).scale.z = .5
+  add(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({ color: '#ff2438', toneMapped: false }), -35.4, 39.4, F + .6).scale.z = .5 // unlit, so the power light stays red from any angle
   // D-pad: two bars and a centre dish; each arm is its own press target
   const arm = (w: number, h: number, x: number, y: number, act: Act) => add(new RoundedBoxGeometry(w, h, 4, 3, .7), dark, -24 + x, -30 + y, F + .9, act) // stands on the dish floor
   const pads = [arm(7.4, 7.6, 0, 7.4, 'u'), arm(7.4, 7.6, 0, -7.4, 'd'), arm(7.6, 7.4, -7.4, 0, 'l'), arm(7.6, 7.4, 7.4, 0, 'r')]
@@ -210,16 +210,21 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const pill = (x: number, y: number, act: Act) => { const m = add(new THREE.CapsuleGeometry(1.9, 7.6, 8, 20), rubber, x, y, F + .1, act); m.rotation.z = -Math.PI / 2 + .44; m.scale.z = .55; return m }
   const pillS = pill(-9, -53, 'sound'), pillE = pill(6, -53, 'exit')
   // back: the cartridge drops into the slot (its top edge shows from above), with the moulded panel under it
-  add(flat(new THREE.BoxGeometry(57.4, 30, 9)), shell, 0, 58.5, -1); add(new RoundedBoxGeometry(56, 36, 7.5, 3, .8), plastic('#6d4fe0', .5), 0, 55.2, -9.25); decal(cartArt(), 56, 27.2, 0, 59.6, -13.03, true)
-  add(flat(new RoundedBoxGeometry(64, 44.5, 1.2, 2, .5)), shell, 0, 23.25, -F + .6); decal(labelArt(), 64, 44.5, 0, 23.25, -F - .03, true)
+  add(flat(new THREE.BoxGeometry(57.4, 30, 9)), shell, 0, 58.5, -1); { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face
+    const cs = new THREE.Shape(), cm = plastic('#6d4fe0', .5); cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
+    const cg = new THREE.ExtrudeGeometry(cs, { depth: 6.7, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2 }); cg.translate(0, 55.2, -12.6); add(cg, cm); add(new RoundedBoxGeometry(47, 1.5, 1, 2, .4), cm, 1.5, 72.1, -13.1)
+  }
+  decal(cartArt(), 56, 27.2, 0, 59.6, -13.03, Math.PI)
+  add(flat(new RoundedBoxGeometry(64, 44.5, 1.2, 2, .5)), shell, 0, 23.25, -F + .6); decal(labelArt(), 64, 44.5, 0, 23.25, -F - .03, Math.PI)
   // ribs across the lower back; the middle rows run round onto the sides as grips, and the battery door is its own piece with a gap round it
   const ribs: THREE.BufferGeometry[] = [], door: THREE.BufferGeometry[] = []
   const bar = (list: THREE.BufferGeometry[], x0: number, x1: number, yc: number, h = 2.5, wrap = false) => { const d = wrap ? F + SEAM - .1 : 1, geo = new RoundedBoxGeometry(x1 - x0, h, d, 2, .5); geo.translate((x0 + x1) / 2, yc, -F + d / 2); list.push(geo) }
   for (let i = 0; i < 22; i++) {
     const top = 73.4 + i * 3.3, yc = 74 - top - 1.25, wrap = i > 0 && i < 14, xr = wrap ? 45.1 : yc < -53.4 ? 24 + Math.sqrt(Math.max(0, 342 - (-53.4 - yc) ** 2)) : 42.6, xl = wrap ? -45.1 : -42.6
-    if (i === 0) bar(ribs, xl, xr, yc); else { bar(ribs, xl, -30.4, yc, 2.5, wrap); bar(ribs, 30.4, xr, yc, 2.5, wrap); if (top < 126) bar(door, -29.9, 29.9, yc) }
+    if (i === 0) bar(ribs, xl, xr, yc); else { bar(ribs, xl, -30.7, yc, 2.5, wrap); bar(ribs, 30.7, xr, yc, 2.5, wrap); if (top < 126) bar(door, -29.9, 29.9, yc) }
   }
   bar(door, -29.9, 29.9, 74 - 136, 19.2)
+  { const plate = new RoundedBoxGeometry(59.8, 69.2, .75, 2, .3); plate.translate(0, 74 - 111, -F + .625); door.push(plate) } // the door's own floor stands half proud of the shell's, so a groove outlines the whole door
   add(flat(mergeGeometries(ribs)), shell); add(flat(mergeGeometries(door)), doorMat)
   add(flat(new RoundedBoxGeometry(13, 6.5, 1.4, 2, .5)), doorMat, 0, -1.75, -F + .55); add(new THREE.BoxGeometry(7, 1.5, .3), plastic('#3a3830', .7), 0, -3.4, -F - .08) // door latch
   // sides: a knurled wheel in a dark recess each side, link port on the right, power jack on the left; all sit on the back half, just behind the seam
