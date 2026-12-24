@@ -218,10 +218,11 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   add(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({ color: '#ff2438', toneMapped: false }), -35.4, 39.4, F + .6).scale.z = .5 // unlit, so the power light stays red from any angle
   // D-pad: two bars and a centre dish; each arm is its own press target
   const arm = (w: number, h: number, x: number, y: number, act: Act) => add(new RoundedBoxGeometry(w, h, 4.6, 3, .7), dark, -24 + x, -30 + y, F + 1.2, act) // stands on the dish floor
+  const marks: THREE.Mesh[] = [] // ridges and arrows on the D-pad: a press on one counts as a press on its arm
   const pads = [arm(7.4, 7.6, 0, 7.4, 'u'), arm(7.4, 7.6, 0, -7.4, 'd'), arm(7.6, 7.4, -7.4, 0, 'l'), arm(7.6, 7.4, 7.4, 0, 'r')]
   add(new RoundedBoxGeometry(7.4, 7.4, 4, 3, .5), dark, -24, -30, F + .9); { const bowl = add(new THREE.LatheGeometry([[0, -.6], [1.3, -.5], [2.5, -.22], [3.4, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 28), new THREE.MeshStandardMaterial({ color: '#232429', roughness: .5, side: THREE.DoubleSide }), -24, -30, F + 3.5); bowl.rotation.x = Math.PI / 2 } // the hub sits lower than the arms and carries a shallow bowl up to their height
   for (const p of pads) { // each arm: three grip ridges toward the hub and a moulded arrow at its tip; a press on either counts as a press on the arm
-    const [dx, dy] = ({ u: [0, 1], d: [0, -1], l: [-1, 0], r: [1, 0] } as Record<string, number[]>)[p.userData.act], on = (m: THREE.Mesh) => { m.userData.on = p }
+    const [dx, dy] = ({ u: [0, 1], d: [0, -1], l: [-1, 0], r: [1, 0] } as Record<string, number[]>)[p.userData.act], on = (m: THREE.Mesh) => { m.userData.on = p; marks.push(m) }
     for (let i = 0; i < 3; i++) on(add(new THREE.BoxGeometry(dx ? .5 : 3.6, dx ? 3.6 : .5, .3), plastic('#17181b', .5), p.position.x + dx * (i - 2.1), p.position.y + dy * (i - 2.1), F + 3.55))
     const tri = new THREE.Shape(); tri.moveTo(-1.2, -.7); tri.lineTo(1.2, -.7); tri.lineTo(0, .9); tri.closePath()
     const arrow = add(new THREE.ExtrudeGeometry(tri, { depth: .25, bevelEnabled: false }), plastic('#3d3e45', .4), p.position.x + dx * 2.2, p.position.y + dy * 2.2, F + 3.45); arrow.rotation.z = Math.atan2(-dx, dy); on(arrow)
@@ -237,8 +238,8 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   { // cartridge: one top corner is notched, and a moulded lip runs along the top of its face. Its purple is kept dark: a bright one washes out to lavender
     const cs = new THREE.Shape(), cm = plastic('#3f2a96', .5); cs.moveTo(-27.6, -17.6); cs.lineTo(27.6, -17.6); cs.lineTo(27.6, 17.6); cs.lineTo(-24.7, 17.6); cs.lineTo(-24.7, 14); cs.lineTo(-27.6, 14); cs.closePath()
     const cg = new THREE.ExtrudeGeometry(cs, { depth: 6.7, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2 }); cg.translate(0, 55.2, -12.6); add(cg, cm); add(new RoundedBoxGeometry(47, 1.5, 1, 2, .4), cm, 1.5, 72.1, -13.1)
-    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) add(new RoundedBoxGeometry(.7, .5, 5.2, 1, .2), cm, 1.5 + sx * (7 + i * 1.9), 73.3, -9.25) // top edge, seen from above: grip ridges either side of an arrow
-    { const tri = new THREE.Shape(); tri.moveTo(-2.4, -1.6); tri.lineTo(2.4, -1.6); tri.lineTo(0, 2); tri.closePath(); add(new THREE.ExtrudeGeometry(tri, { depth: .35, bevelEnabled: false }), cm, 1.5, 73.2, -9.25).rotation.x = -Math.PI / 2 }
+    const hi = plastic('#6b58cf', .45); for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) add(new RoundedBoxGeometry(.7, .5, 5.2, 1, .2), hi, 1.5 + sx * (7 + i * 1.9), 73.3, -9.25) // top edge, seen from above: grip ridges either side of an arrow
+    { const tri = new THREE.Shape(); tri.moveTo(-3.2, -2); tri.lineTo(3.2, -2); tri.lineTo(0, 2.4); tri.closePath(); add(new THREE.ExtrudeGeometry(tri, { depth: .6, bevelEnabled: false }), hi, 1.5, 73.2, -9.25).rotation.x = -Math.PI / 2 }
   }
   decal(cartArt(), 56, 27.2, 0, 59.6, -13.03, Math.PI)
   add(flat(new RoundedBoxGeometry(64, 44.5, 1.2, 2, .5)), shell, 0, 23.25, -F + .6); decal(labelArt(), 64, 44.5, 0, 23.25, -F - .03, Math.PI)
@@ -258,8 +259,13 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
   const knurl = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 2; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 8, 2); c.fillStyle = '#000'; c.fillRect(4, 0, 4, 2); const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(46, 1); return t })()
   const black = plastic('#1c1c20', .5), metal = new THREE.MeshStandardMaterial({ color: '#8a8780', metalness: .85, roughness: .35 }), wheelMat = new THREE.MeshStandardMaterial({ color: '#2b2c31', roughness: .55, bumpMap: knurl, bumpScale: 2.5 })
   const ZS = SEAM - 4, tube = (r: number, len: number, mat: THREE.Material, x: number, y: number, z: number, axis: 'x' | 'y' | 'z') => { const m = add(new THREE.CylinderGeometry(r, r, len, 32), mat, x, y, z); if (axis === 'x') m.rotation.z = Math.PI / 2; if (axis === 'z') m.rotation.x = Math.PI / 2; return m }
-  for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 12.5, 4.4), black, sx * 44.3, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.1, 32, ZS, 'z') }
-  add(new RoundedBoxGeometry(.6, 10.5, 6.4, 2, .25), black, 44.26, 52, ZS); add(new THREE.BoxGeometry(.4, 7.4, 1.5), plastic('#4b4b52', .4), 44.45, 52, ZS); for (const dz of [-1.9, 1.9]) add(new THREE.BoxGeometry(.3, 7.4, .35), new THREE.MeshStandardMaterial({ color: '#b9973f', metalness: .9, roughness: .3 }), 44.48, 52, ZS + dz) // link port: tongue and two contact rows
+  const pocket = plastic('#8b8982', .8); for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(.5, 12.5, 4.4), pocket, sx * 44.3, 32, ZS); tube(5.6, 2.6, wheelMat, sx * 40.1, 32, ZS, 'z') }
+  { // link port: a shadowed pocket in the shell, a dark opening with two cut corners, then the tongue and two contact rows
+    add(new RoundedBoxGeometry(.5, 13, 8, 2, .2), pocket, 44.3, 52, ZS)
+    const o = new THREE.Shape(); o.moveTo(-2.7, -4.8); o.lineTo(2.7, -4.8); o.lineTo(2.7, 3.4); o.lineTo(1.5, 4.8); o.lineTo(-1.5, 4.8); o.lineTo(-2.7, 3.4); o.closePath()
+    add(new THREE.ExtrudeGeometry(o, { depth: .12, bevelEnabled: false }), black, 44.5, 52, ZS).rotation.y = Math.PI / 2
+    add(new THREE.BoxGeometry(.2, 7, 1.5), plastic('#4b4b52', .4), 44.66, 51.6, ZS); for (const dz of [-1.7, 1.7]) add(new THREE.BoxGeometry(.2, 7, .35), new THREE.MeshStandardMaterial({ color: '#b9973f', metalness: .9, roughness: .3 }), 44.68, 51.6, ZS + dz)
+  }
   tube(2.9, .6, black, -44.26, 53, ZS, 'x'); tube(1.9, .7, plastic('#0c0c0e', .3), -44.26, 53, ZS, 'x'); tube(.6, 1, metal, -44.2, 53, ZS, 'x')                                 // power jack
   // moulded words on the sides, reading upward, each on the front half beside its part
   const sideText = (text: string, sx: number, y: number) => decal(paint(4, 14, c => { c.translate(2.7, 7); c.rotate(-Math.PI / 2); emboss(c, text, 0, 0, 2, 2.6) }), 4, 14, sx * 45.04, y, SEAM + 6.5, sx * Math.PI / 2)
@@ -283,19 +289,22 @@ export function createHandheld(canvas: HTMLCanvasElement, hooks: Hooks) {
 
   // pointer: a press on a button works it, a press anywhere else on the console drags it round
   const ray = new THREE.Raycaster(), targets = [...pads, btnA, btnB, pillS, pillE]
+  // Pointer tests run against the buttons plus one plain block in the body's outline, not the detailed shell: a ray test on the shell took about 20 ms.
+  const block = new THREE.ExtrudeGeometry(outline(BODY.w, BODY.h, 2.5 + BV, 2.5 + BV, 19 + BV, 2.5 + BV), { depth: BODY.d, bevelEnabled: false, curveSegments: 8 }); block.translate(0, 0, -F)
+  const proxy = add(block, new THREE.MeshBasicMaterial({ visible: false })), quick = [proxy, ...targets, ...marks]
   const DIR: Record<string, number[]> = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }
   let held: THREE.Mesh | null = null, drag: { x: number; y: number } | null = null
-  const hit = (e: PointerEvent, list: THREE.Object3D[]) => { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); return ray.intersectObjects(list, false)[0]?.object as THREE.Mesh | undefined }
+  const hit = (e: PointerEvent, list: THREE.Object3D[]) => { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); g.updateMatrixWorld(); return ray.intersectObjects(list, false)[0]?.object as THREE.Mesh | undefined } // matrices are refreshed here because a turn only reaches them on the next drawn frame
   const release = () => { if (held) { held.position.z += held.userData.sink; if (DIR[held.userData.act]) hooks.dir(0, 0); held = null; render() } drag = null; canvas.style.cursor = '' }
   const down = (e: PointerEvent) => {
-    const all = hit(e, g.children); if (!all) return
+    const all = hit(e, quick); if (!all) return
     try { canvas.setPointerCapture(e.pointerId) } catch { /* a scripted press has no live pointer to capture */ } const m = hit(e, targets), act = m && (all === m || all.userData.on === m) ? m.userData.act as Act : null
     if (!m || !act) { drag = { x: e.clientX, y: e.clientY }; canvas.style.cursor = 'grabbing'; return }
     held = m; m.userData.sink = DIR[act] ? .7 : 1.2; m.position.z -= m.userData.sink; render()
     if (DIR[act]) hooks.dir(DIR[act][0], DIR[act][1]); else hooks[act as 'a' | 'b' | 'sound' | 'exit']()
   }
-  const move = (e: PointerEvent) => { if (drag) { hooks.drag(e.clientX - drag.x, e.clientY - drag.y); drag = { x: e.clientX, y: e.clientY } } else if (!held) canvas.style.cursor = hit(e, g.children) ? (hit(e, targets) ? 'pointer' : 'grab') : '' }
-  const dbl = (e: MouseEvent) => { if (hit(e as PointerEvent, g.children) && !hit(e as PointerEvent, targets)) hooks.reset() }
+  const move = (e: PointerEvent) => { if (drag) { hooks.drag(e.clientX - drag.x, e.clientY - drag.y); drag = { x: e.clientX, y: e.clientY } } else if (!held) { const top = hit(e, quick); canvas.style.cursor = !top ? '' : top === proxy ? 'grab' : 'pointer' } }
+  const dbl = (e: MouseEvent) => { if (hit(e as PointerEvent, quick) === proxy) hooks.reset() }
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release); canvas.addEventListener('dblclick', dbl)
 
   return {
