@@ -1,16 +1,25 @@
-/* Artwork version (user, 24 Dec): each section sits on a public-domain landscape painting that fades into the page colour.
-   Switched by the temporary "Artwork" button (data-art on <html>). Paintings: Church, Sisley, Shishkin, Moran, via Wikimedia Commons.
-   shortcut: images load from Wikimedia, save them into /public/studio/art before this version goes live. */
-:root[data-art] .st-frame { --art-p: light-dark(#fff, #0d0d13); --art-p7: light-dark(rgba(255, 255, 255, .72), rgba(13, 13, 19, .78)); --art-p2: light-dark(rgba(255, 255, 255, .12), rgba(13, 13, 19, .35));
-  --art-low: linear-gradient(180deg, var(--art-p) 0, var(--art-p) 26%, var(--art-p7) 52%, var(--art-p2) 100%); --art-high: linear-gradient(0deg, var(--art-p) 0, var(--art-p) 30%, var(--art-p7) 58%, var(--art-p2) 100%); }
+/* Artwork versions (user, 24 Dec): each section carries a soft, blurred landscape artwork at its own proportions (land at the bottom, sky at the top) that drifts slowly.
+   Three looks, switched by the temporary "Artwork" button (data-art on <html>): oil (19th-century oil landscapes), pixel (the same paintings
+   redrawn as chunky pixels in code), hand (Japanese woodblock landscapes by Kawase Hasui and Hiroshi Yoshida, the closest free hand-drawn look to Ghibli).
+   The art layers (.st-artbg) are added by ArtToggle in StudioPage.tsx.
+   shortcut: images load from Wikimedia Commons, save them into /public/studio/art and re-check each licence before this goes live. */
+:root[data-art] .st-frame { --art-wash: light-dark(rgba(255, 255, 255, .16), rgba(13, 13, 19, .4)); }
 :root[data-art] .st-frame :is(.st-bg, .st-fx, .st-blob, .pr-sky) { display: none !important; }
 :root[data-art] .st-frame .sv.tm::before, :root[data-art] .st-frame .sv.tm::after { display: none; }
-:root[data-art] .st-frame .hs { background: var(--art-low), url("https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Frederic_Edwin_Church_-_Home_by_the_Lake_%281852%29.jpg/1920px-Frederic_Edwin_Church_-_Home_by_the_Lake_%281852%29.jpg") 50% 100% / cover no-repeat !important; }
-:root[data-art] .st-frame .sv.sf { background: var(--art-low), url("https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Alfred_Sisley_Saint_Mammes.JPG/1920px-Alfred_Sisley_Saint_Mammes.JPG") 50% 100% / cover no-repeat !important; }
-:root[data-art] .st-frame .sv:not(.sf, .pr, .ab, .tm, .ct) { background: var(--art-low), url("https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Landschaft_mit_Bauernhaus%2C_Alfred_Sisley.jpg/1920px-Landschaft_mit_Bauernhaus%2C_Alfred_Sisley.jpg") 50% 100% / cover no-repeat !important; }
-:root[data-art] .st-frame .sv.pr { background: linear-gradient(180deg, var(--art-p) 0, var(--art-p7) 30%, var(--art-p2) 100%), url("https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Clouds_over_Olana_Frederic_Edwin_Church.jpg/1920px-Clouds_over_Olana_Frederic_Edwin_Church.jpg") 50% 100% / cover no-repeat !important; }
-:root[data-art] .st-frame .sv.ab { background: var(--art-high), url("https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/0597Fc._Shishkin_I.I._Park_of_Count_Mordvinov%27s_Dacha%2C_1891.jpg/1920px-0597Fc._Shishkin_I.I._Park_of_Count_Mordvinov%27s_Dacha%2C_1891.jpg") 50% 0 / cover no-repeat !important; }
-:root[data-art] .st-frame .sv.tm { background: var(--art-low), url("https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/La_prairie.jpg/1920px-La_prairie.jpg") 50% 100% / cover no-repeat !important; }
-:root[data-art] .st-frame .sv.ct { background: linear-gradient(180deg, var(--art-p) 0, var(--art-p) 30%, light-dark(rgba(255, 255, 255, .86), rgba(13, 13, 19, .86)) 60%, light-dark(rgba(255, 255, 255, .5), rgba(13, 13, 19, .6)) 100%), url("https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Lotus_Eaters%2C_by_Thomas_Moran%2C_1895%2C_oil_on_canvas_-_Portland_Museum_of_Art_-_Portland%2C_Maine_-_DSC04269.jpg/1920px-The_Lotus_Eaters%2C_by_Thomas_Moran%2C_1895%2C_oil_on_canvas_-_Portland_Museum_of_Art_-_Portland%2C_Maine_-_DSC04269.jpg") 50% 100% / cover no-repeat !important; } /* text sits straight on this one, so the wash stays heavier */
+:root[data-art] .st-frame :is(.hs, .sv) { isolation: isolate; background: light-dark(#fff, #0d0d13) !important; }
+.st-frame .st-artbg.st-artbg { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; height: auto !important; max-height: none !important; min-height: 0 !important; margin: 0 !important; }
+/* the painting keeps its own proportions (--ar): land, houses and water sit along the bottom, its sky and clouds along the top, clear page between */
+.st-artbg i { position: absolute; left: -3%; width: 106%; aspect-ratio: var(--ar); max-height: 78%; background: 50% 100% / cover no-repeat; filter: blur(5px) saturate(1.06); will-change: transform; animation: st-art-drift 38s ease-in-out infinite alternate; }
+.st-artbg-lo { bottom: -2%; -webkit-mask-image: linear-gradient(0deg, #000 25%, #0000 64%); mask-image: linear-gradient(0deg, #000 25%, #0000 64%); }
+.st-artbg-hi { top: -2%; opacity: .5; max-height: 48%; background-position: 50% 0; -webkit-mask-image: linear-gradient(180deg, #000 0, #0000 30%); mask-image: linear-gradient(180deg, #000 0, #0000 30%); }
+/* About: the weight is at the top, only a hint at the bottom */
+.sv.ab .st-artbg-hi { opacity: 1; max-height: 86%; -webkit-mask-image: linear-gradient(180deg, #000 30%, #0000 92%); mask-image: linear-gradient(180deg, #000 30%, #0000 92%); }
+.sv.ab .st-artbg-lo { display: none; }
+.st-artbg::after { content: ''; position: absolute; inset: 0; background: var(--art-wash); }
+:root[data-art] .st-frame .sv.ct { --art-wash: light-dark(rgba(255, 255, 255, .6), rgba(13, 13, 19, .7)); } /* text sits straight on this one */
+:root[data-art='pixel'] .st-artbg i { filter: none; image-rendering: pixelated; }
+@keyframes st-art-drift { from { transform: scale(1) translate3d(-1%, 0, 0); } to { transform: scale(1.04) translate3d(1%, -.6%, 0); } }
+@media (prefers-reduced-motion: reduce) { .st-artbg i { animation: none; } }
+@media (max-width: 767px) { .st-artbg i { left: -40%; width: 180%; } } /* phones: the picture is drawn wider than the screen so the band is tall enough to read */
 .st-art-toggle { bottom: 56px; }
-.st-art-toggle { bottom: 56px; }
+:root[data-art] .st-frame .sv.ab { --art-wash: light-dark(rgba(255, 255, 255, .5), rgba(13, 13, 19, .62)); } /* the statement is read over the artwork */

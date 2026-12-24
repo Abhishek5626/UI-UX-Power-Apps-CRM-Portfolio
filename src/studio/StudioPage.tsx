@@ -146,25 +146,68 @@ const Bg = ({ kind }: { kind: string }) => (
     {kind === 'photo' ? <img src="/case-study-20/home.webp" alt="" /> : kind === 'portrait' ? <img src="/landing/about-me-portrait.webp" alt="" /> : <><i /><i /><i /><i /><i /></>}
   </div>
 )
-/* temporary: the artwork version. The work section's aurora lives in an iframe, so its painting is set inside that document. */
-const WORK_ART = 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/%27View_of_the_Hudson_River_Valley_from_Olana%27_by_Frederic_Church.jpg/1920px-%27View_of_the_Hudson_River_Valley_from_Olana%27_by_Frederic_Church.jpg'
+/* temporary: the artwork versions (oil, pixel, hand-drawn). Adds one blurred, slowly drifting art layer to each section; styles in art-studio.css.
+   The work section's aurora lives in an iframe, so its layer is added inside that document. */
+const ART_W = 'https://upload.wikimedia.org/wikipedia/commons/thumb/'
+const art = (p: string) => `${ART_W}${p}/1280px-${p.slice(p.lastIndexOf('/') + 1)}`
+const ART_SEL = { hs: '.hs', sf: '.sv.sf', hw: '.sv:not(.sf, .pr, .ab, .tm, .ct)', pr: '.sv.pr', ab: '.sv.ab', tm: '.sv.tm', ct: '.sv.ct' } as const
+type ArtKey = keyof typeof ART_SEL | 'wk'
+const ART_OIL: Record<ArtKey, string> = { // landscapes only, no people
+  hs: 'e/e9/Landschaft_mit_Bauernhaus%2C_Alfred_Sisley.jpg', sf: '8/85/Alfred_Sisley_Saint_Mammes.JPG', hw: '2/2e/La_prairie.jpg',
+  wk: '9/9f/%27View_of_the_Hudson_River_Valley_from_Olana%27_by_Frederic_Church.jpg', pr: 'f/f2/Clouds_over_Olana_Frederic_Edwin_Church.jpg',
+  ab: '8/8f/An_Arizona_sunset_near_the_Grand_Canyon.jpg', tm: 'f/f0/Moonlight_seascape.jpg', ct: 'e/ed/Rainbow_over_the_Grand_Canyon_of_the_Yellowstone%2C_1900%2C_by_Thomas_Moran.jpg',
+}
+const ART_HAND: Record<ArtKey, string> = {
+  hs: 'a/a2/KawaseHasuiFrostyMorningInNagaoka.jpg', sf: '1/12/Hiroshi_Landschaft.jpg', hw: 'd/d8/Fuji_vanaf_het_dorp_Narusawa_Narusawa_no_Fuji_%%28titel_op_object%%29%%2C_RP-P-1968-276.jpg', wk: '4/4d/Kawase_Hasui_-_Lake_Toya%2C_Hokkaido.jpg',
+  pr: 'a/a4/Fuji_vanaf_het_dorp_Narusawa_Narusawa_no_Fuji_%28titel_op_object%29%2C_RP-P-1968-276_%28cropped%29.jpg', ab: '1/1a/Hikawa_park_in_Omiya_Omiya_Hikawa_no_koen_%28titel_op_object%29%2C_RP-P-1994-49_%28cropped%29.jpg',
+  tm: '9/98/Herfst_in_Oirase_Autumn_in_Oirase_%28titel_op_object%29%2C_AK-MAK-1631_%28cropped%29.jpg', ct: '1/1d/Miyajima_in_de_mist_Kiri_no_Miyajima_%28titel_op_object%29%2C_AK-MAK-1629_%28cropped%29.jpg',
+}
+const ART_MODES = ['off', 'oil', 'pixel', 'hand'] as const
+/** Loads a painting and gives back its url and width/height. For the pixel look it is redrawn 112 px wide with six levels per colour channel. */
+const loadArt = (url: string, pixel: boolean) => new Promise<{ url: string; ar: number }>(done => {
+  const im = new Image(); im.crossOrigin = 'anonymous'
+  im.onload = () => {
+    const ar = im.naturalWidth / im.naturalHeight; if (!pixel) return done({ url, ar })
+    const c = document.createElement('canvas'); c.width = 112; c.height = Math.round(112 / ar)
+    const x = c.getContext('2d')!; x.drawImage(im, 0, 0, c.width, c.height)
+    const d = x.getImageData(0, 0, c.width, c.height)
+    for (let i = 0; i < d.data.length; i++) if (i % 4 !== 3) d.data[i] = Math.round(d.data[i] / 51) * 51
+    x.putImageData(d, 0, 0); done({ url: c.toDataURL(), ar })
+  }
+  im.onerror = () => done({ url, ar: 1.45 }); im.src = url
+})
 function ArtToggle() {
-  const [on, setOn] = useState(false)
+  const [mode, setMode] = useState<(typeof ART_MODES)[number]>('off')
   useEffect(() => {
-    document.documentElement.toggleAttribute('data-art', on)
-    const f = document.querySelector<HTMLIFrameElement>('.st-work')
-    const put = () => {
-      const d = f?.contentDocument; if (!d?.head) return
-      d.getElementById('st-art')?.remove(); if (!on) return
-      const st = d.createElement('style'); st.id = 'st-art'
-      const p = document.documentElement.dataset.theme === 'dark' ? '13,13,19' : '255,255,255'
-      st.textContent = `html{background:linear-gradient(180deg,rgb(${p}) 0,rgb(${p}) 30%,rgba(${p},.6) 52%,rgba(${p},0) 100%),url("${WORK_ART}") 50% 100% / cover no-repeat !important}body,.stage{background:none !important}canvas.gl{opacity:0 !important}`
-      d.head.appendChild(st)
+    if (mode === 'off') return
+    const root = document.documentElement, f = document.querySelector<HTMLIFrameElement>('.st-work'), made: Element[] = []
+    let live = true
+    root.setAttribute('data-art', mode)
+    const src = mode === 'hand' ? ART_HAND : ART_OIL
+    const img = (k: ArtKey) => loadArt(art(src[k]), mode === 'pixel')
+    // one layer = the painting twice at its own proportions: its sky along the section's top, its land along the bottom
+    const layer = (d: Document, a: { url: string; ar: number }) => {
+      const w = d.createElement('div'); w.className = 'st-artbg'; w.setAttribute('aria-hidden', 'true'); w.style.setProperty('--ar', String(a.ar))
+      for (const c of ['st-artbg-hi', 'st-artbg-lo']) { const i = d.createElement('i'); i.className = c; i.style.backgroundImage = `url("${a.url}")`; w.appendChild(i) }
+      made.push(w); return w
     }
-    put(); f?.addEventListener('load', put)
-    return () => { f?.removeEventListener('load', put); document.documentElement.removeAttribute('data-art'); f?.contentDocument?.getElementById('st-art')?.remove() }
-  }, [on])
-  return <button type="button" className="st-wrap-toggle st-art-toggle" aria-pressed={on} onClick={() => setOn(!on)}>Artwork: {on ? 'on' : 'off'}</button>
+    for (const k of Object.keys(ART_SEL) as (keyof typeof ART_SEL)[]) img(k).then(a => { const s = document.querySelector(`.st-frame ${ART_SEL[k]}`); if (live && s) s.appendChild(layer(document, a)) })
+    const work = () => img('wk').then(a => {
+      const d = f?.contentDocument; if (!live || !d?.body) return
+      d.querySelectorAll('.st-artbg, #st-art').forEach(e => e.remove())
+      const p = root.dataset.theme === 'dark' ? '13,13,19' : '255,255,255', st = d.createElement('style'); st.id = 'st-artbg'
+      st.textContent = `html{background:rgb(${p}) !important}body,.stage{background:none !important}canvas.gl{opacity:0 !important}.st-artbg{position:fixed;inset:0;overflow:hidden;pointer-events:none}`
+        + `.st-artbg i{position:absolute;left:-3%;width:106%;aspect-ratio:var(--ar);max-height:78%;background:50% 100%/cover no-repeat;${mode === 'pixel' ? 'image-rendering:pixelated' : 'filter:blur(5px) saturate(1.06)'};will-change:transform;animation:d 38s ease-in-out infinite alternate}`
+        + `.st-artbg-lo{bottom:-2%;-webkit-mask-image:linear-gradient(0deg,#000 25%,#0000 64%);mask-image:linear-gradient(0deg,#000 25%,#0000 64%)}.st-artbg-hi{top:-2%;opacity:.5;max-height:48%;background-position:50% 0;-webkit-mask-image:linear-gradient(180deg,#000 0,#0000 30%);mask-image:linear-gradient(180deg,#000 0,#0000 30%)}`
+        + `.st-artbg::after{content:'';position:absolute;inset:0;background:rgba(${p},.16)}`
+        + `@keyframes d{from{transform:scale(1) translate3d(-1%,0,0)}to{transform:scale(1.04) translate3d(1%,-.6%,0)}}@media (prefers-reduced-motion:reduce){.st-artbg i{animation:none}}@media (max-width:767px){.st-artbg i{left:-40%;width:180%}}`
+      made.push(st); d.head.appendChild(st); d.body.prepend(layer(d, a))
+    })
+    work(); f?.addEventListener('load', work)
+    const mo = new MutationObserver(work); mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] }) // the iframe's wash follows the theme
+    return () => { live = false; mo.disconnect(); f?.removeEventListener('load', work); root.removeAttribute('data-art'); made.forEach(e => e.remove()) }
+  }, [mode])
+  return <button type="button" className="st-wrap-toggle st-art-toggle" onClick={() => setMode(ART_MODES[(ART_MODES.indexOf(mode) + 1) % ART_MODES.length])}>Artwork: {mode === 'hand' ? 'hand-drawn' : mode}</button>
 }
 /** Glint, the portfolio mascot, as this page's guide. Read-only use of the mascot module. */
 const GUIDE_OUTFIT: Outfit = 'hoodie'
