@@ -195,3 +195,32 @@ Nothing overflowing, cut off, clipping or floating. Floor is one flat colour wit
 6. Back glass roughness 0.3 with a soft gradient reflection; buttons in band colour; band #A7A199 with anisotropy and antenna lines; key light down 15%; tight contact shadow.
 
 **Good enough for the desk at a third size, from above? Front yes, after fixes 1 and 2. Back no.**
+
+## Printer, round 1 (25 Dec)
+
+Judged by eye (no image library for pixel sampling); hex values and mm are estimates on a 300 mm wide body.
+
+**Top-down: close in layout, far in material and light.** Proportions, slot position and paper width (about 65% of body) are right. The rest is not.
+
+**Three-quarter: the body holds up; the paper feed and the dark card do not.**
+
+**Plainly wrong**
+- Body and paper are both blown to pure white, so the sheet melts into the printer. Reference body is light grey, paper brighter.
+- Slot is a deep charcoal pit. Reference is a shallow light-grey tray with four small black paper guides.
+- Paper bridges the slot like a lid over a void; it does not come out of anything.
+- Almost no shadow: the printer reads as a flat sticker. Reference has a soft shadow falling right and down.
+- Desk is a plain greige gradient, lighter and pinker than the stone.
+- Cable is twice too thick, straight, grey, with a smooth plug.
+- Corners too round. Rim line only shows on the right and bottom.
+- Crop too tight: body fills 94% of the width (reference 76%).
+- Dark card has no thickness or shadow: a decal. Paper edge is razor thin. Print ink is grey, not black.
+
+**Top 6 fixes**
+1. Exposure: body #DCDBD8, roughness 0.45; paper #F0F0F2, roughness 0.6. Nothing clips.
+2. Light: one large softbox upper left, about 45° high; shadow 15-25 mm, soft, to the right and below. Add a tight contact shadow.
+3. Slot: floor and walls #C9C9C6, 8-10 mm deep; four black guides about 6 x 12 mm; paper rises from a 2 mm gap at the back wall.
+4. Desk: warm grey stone #8F877E, roughness 0.6, soft mottling and faint veins.
+5. Cable: 4.5 mm, #111111, gentle S-curve to the upper right; ribbed strain relief 11 x 15 mm, five rings.
+6. Corner radius 30 → 19 mm; full 0.5 mm groove 3 mm inside the rim; pull camera back 1.25x; card 0.3 mm thick with shadow.
+
+**Good enough for the desk at a third size? No.** After fixes 1-3, yes.
