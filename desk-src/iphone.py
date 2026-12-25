@@ -69,6 +69,12 @@ for o in list(S.objects):
     if o is not ph: o.parent = ph
 bpy.context.view_layer.update()
 bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -T / 2 - m(3.3))); fl = bpy.context.object; fl.data.materials.append(mat('floor', (.66, .62, .82), 0, .85))
+if len(sys.argv) > sys.argv.index('--') + 2:   # for the page
+    for M in bpy.data.materials:
+        b = M.node_tree.nodes['Principled BSDF']
+        for ln in list(b.inputs['Normal'].links): M.node_tree.links.remove(ln)
+    for o in S.objects: o.select_set(o.type == 'MESH')
+    bpy.ops.export_scene.gltf(filepath=sys.argv[sys.argv.index('--') + 2], use_selection=True, export_yup=False, export_format='GLB', export_apply=True, export_image_format='JPEG'); print('glb done'); sys.exit(0)
 S.render.engine = 'CYCLES'; pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
 for d in pr.devices: d.use = d.type != 'CPU'
 S.cycles.device = 'GPU'; S.cycles.samples = 200; S.cycles.use_denoising = True; S.render.resolution_x = 1500; S.render.resolution_y = 1100; S.view_settings.view_transform = 'Standard'

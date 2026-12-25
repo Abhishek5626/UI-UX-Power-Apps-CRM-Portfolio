@@ -70,7 +70,7 @@ const floorMat=new THREE.ShaderMaterial({uniforms:{uS:{value:shRT.texture},uM:{v
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`});
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(15,15),floorMat);floor.rotation.x=-Math.PI/2;view.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),floorMat);floor.rotation.x=-Math.PI/2;view.add(floor);
 const shadowPass=()=>{shCam.updateMatrixWorld();floorMat.uniforms.uM.value.multiplyMatrices(shCam.projectionMatrix,shCam.matrixWorldInverse);
  const bg=S.background,fg=S.fog;S.background=null;S.fog=null;S.overrideMaterial=depthMat;floor.visible=false;noSh.forEach(m=>m.visible=false);R.setRenderTarget(shRT);R.setClearColor(0,1);R.clear();R.render(S,shCam);
  R.setRenderTarget(null);S.overrideMaterial=null;floor.visible=true;noSh.forEach(m=>m.visible=true);S.background=bg;S.fog=fg};
@@ -205,6 +205,12 @@ things.push({hit:bookHit,book:true,h:0,want:0,wait:0,apply(k){book.position.z=k*
 const padG=new THREE.Group(),stickG=new THREE.Group();flat.add(padG,stickG);
 [[padG,.86,.9,-.57,0,/^pad/],[stickG,1.25,.86,.62,.015,/^note/]].forEach(([G,w,h,cx,cy,re])=>{const hit=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.z=.02;G.add(hit);G.userData={cx,cy,re};
  things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==G)G.position.z=k*.06},open:{obj:G,w,h,rx:Math.PI*.25}})});
+// Phone (desk-src/iphone.py): lit lock screen
+const phG=new THREE.Group();flat.add(phG);{const hit=new THREE.Mesh(new THREE.PlaneGeometry(.36,.72),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.z=.03;phG.add(hit);
+ things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==phG)phG.position.z=.028+k*.08},open:{obj:phG,w:.36,h:.72,rx:Math.PI*.25}})}
+new GLTFLoader().load('/studio/desk/phone.glb',gl=>{const all=[];gl.scene.traverse(o=>{if(o.isMesh)all.push(o)});all.forEach(o=>{if(o.material.emissiveMap){o.material.emissive.set(0xffffff);o.material.emissiveIntensity=.9}phG.add(o)})});
+// sharp print at a slant: without this every texture blurs when seen at the desk's 45 degrees
+{const AN=R.capabilities.getMaxAnisotropy(),sharp=()=>S.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(M=>['map','emissiveMap','normalMap'].forEach(k=>{const t=M[k];if(t&&t.anisotropy!==AN){t.anisotropy=AN;t.needsUpdate=true}}))});[1500,4000,9000].forEach(t=>setTimeout(sharp,t))}
 // Pricing: a desktop printer with the one-project card coming out and the subscription card beside it (desk-src/printer.py)
 const prG=new THREE.Group();flat.add(prG);{const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.9),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.set(0,-.1,.21);prG.add(hit);
  things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==prG)prG.position.z=k*.05},open:{obj:prG,w:2.3,h:1.9,rx:Math.PI*.25}})}
@@ -285,7 +291,7 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
  title.scale.setScalar((ph?.8:.52)*v/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?-v*.36:v*.2,ph?-1.72:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.2:-.1));
  tiles.position.set(ph?v*.16:-v*.15,ph?-.72:-.62,0);tiles.rotation.z=ph?-.1:.05;tiles.scale.setScalar(ph?v*.62/.86:1.2);
- EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.3*K:6.6;prG.position.set(ph?-v*.1:-.25,ph?-6.6:-4.75,0);prG.rotation.z=ph?.04:-.04;prG.scale.setScalar(ph?.42:.55);padG.position.set(ph?-v*.18:-.72,ph?-4.25:-3.4,0);padG.rotation.z=ph?.1:.06;padG.scale.setScalar(ph?.8:.85);stickG.position.set(ph?v*.12:.5,ph?-5.1:-3.3,0);stickG.rotation.z=ph?-.08:-.05;stickG.scale.setScalar(ph?.62:.8);
+ EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.3*K:6.6;phG.position.x=ph?-v*.27:-.02;phG.position.y=ph?-3.62:-1.9;phG.rotation.z=ph?.18:-.22;prG.position.set(ph?-v*.1:-.25,ph?-6.6:-4.75,0);prG.rotation.z=ph?.04:-.04;prG.scale.setScalar(ph?.42:.55);padG.position.set(ph?-v*.18:-.72,ph?-4.25:-3.4,0);padG.rotation.z=ph?.1:.06;padG.scale.setScalar(ph?.8:.85);stickG.position.set(ph?v*.12:.5,ph?-5.1:-3.3,0);stickG.rotation.z=ph?-.08:-.05;stickG.scale.setScalar(ph?.62:.8);
  gb.position.set(ph?v*.27:v*.27,ph?-3.42:-2.3,0);gb.rotation.z=ph?-.2:.16;gb.scale.setScalar(.857);pass.position.set(ph?-v*.12:-.35,ph?-2.72:-2.42,.004);pass.rotation.z=ph?.13:.07;pass.scale.setScalar(.88);
  book.position.set(ph?v*.3:-.78,ph?-1.55:-1.68,0);book.rotation.z=ph?-.12:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);

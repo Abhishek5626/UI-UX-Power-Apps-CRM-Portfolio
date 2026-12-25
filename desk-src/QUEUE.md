@@ -4,7 +4,7 @@ Rule: one object at a time. Each goes render -> auditor -> fix -> render again u
 
 | # | Object | Script | Reference | Last verdict | On desk |
 |---|---|---|---|---|---|
-| 1 | Printer + two pricing cards | printer.py | ref/printer.jpg | round 1: close layout, far material/light; round 2 rendering | no |
+| 1 | Printer + two pricing cards | printer.py | ref/printer.jpg | round 3: close, good enough for the desk | yes (not final) |
 | 2 | iPhone, lock screen | iphone.py | real iPhone Pro | round 2: front close, back far | no |
 | 3 | Notepad sheets + sticky notes | notes.py | ref/notepad.jpg, ref/stickies.jpg | round 5: close | yes (not final) |
 | 4 | Laptop | macbook.py | space-black MacBook Pro 14 | round 1: far | no |
