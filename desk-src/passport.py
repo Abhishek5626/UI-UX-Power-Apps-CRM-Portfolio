@@ -25,13 +25,13 @@ def apply_mods(o):
 
 # ---- leatherette: near-black navy, lighter where edges wear, scanned grain for relief and sheen
 lm = bpy.data.materials.new('leather'); lm.use_nodes = True; nt = lm.node_tree; b = nt.nodes['Principled BSDF']
-tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.6, 1.6, 1.6); nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
+tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2.6, 2.6, 2.6); nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
 def scan(name): t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(SCAN, name)); t.image.colorspace_settings.name = 'Non-Color'; nt.links.new(mp.outputs[0], t.inputs[0]); return t
-n = scan('Leather026_NormalGL.jpg'); r = scan('Leather026_Roughness.jpg'); nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.3; nt.links.new(n.outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs[0], b.inputs['Normal'])
-rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = .42; rr.inputs['To Max'].default_value = .8; nt.links.new(r.outputs['Color'], rr.inputs['Value']); nt.links.new(rr.outputs[0], b.inputs['Roughness'])
+n = scan('Leather026_NormalGL.jpg'); r = scan('Leather026_Roughness.jpg'); nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 3.0; nt.links.new(n.outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs[0], b.inputs['Normal'])
+rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = .3; rr.inputs['To Max'].default_value = .62; nt.links.new(r.outputs['Color'], rr.inputs['Value']); nt.links.new(rr.outputs[0], b.inputs['Roughness'])
 geo = nt.nodes.new('ShaderNodeNewGeometry'); wr = nt.nodes.new('ShaderNodeValToRGB'); wr.color_ramp.elements[0].position = .52; wr.color_ramp.elements[1].position = .62; noise = nt.nodes.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 9
 mixn = nt.nodes.new('ShaderNodeMath'); mixn.operation = 'MULTIPLY'; nt.links.new(geo.outputs['Pointiness'], wr.inputs[0]); nt.links.new(wr.outputs[0], mixn.inputs[0]); nt.links.new(noise.outputs[0], mixn.inputs[1])
-col = nt.nodes.new('ShaderNodeMix'); col.data_type = 'RGBA'; col.inputs['A'].default_value = (*hx('151b3d'), 1); col.inputs['B'].default_value = (*hx('3a4270'), 1); nt.links.new(mixn.outputs[0], col.inputs['Factor']); nt.links.new(col.outputs['Result'], b.inputs['Base Color'])
+col = nt.nodes.new('ShaderNodeMix'); col.data_type = 'RGBA'; col.inputs['A'].default_value = (*hx('0f1430'), 1); col.inputs['B'].default_value = (*hx('2a3162'), 1); nt.links.new(mixn.outputs[0], col.inputs['Factor']); nt.links.new(col.outputs['Result'], b.inputs['Base Color'])
 # ---- pages
 def page_mats(side, file):
     top = bpy.data.materials.new('pagetop'); top.use_nodes = True; nt = top.node_tree; b = nt.nodes['Principled BSDF']; uv = nt.nodes.new('ShaderNodeUVMap'); uv.uv_map = 'src'
@@ -70,7 +70,7 @@ def bake(o, size, kinds):
         im = bpy.data.images.new(o.name + '_' + kind, size, size); out[kind] = im
         if kind != 'DIFFUSE': im.colorspace_settings.name = 'Non-Color'
         for m in o.data.materials: nd = m.node_tree.nodes.new('ShaderNodeTexImage'); nd.image = im; m.node_tree.nodes.active = nd
-        if kind == 'DIFFUSE': bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT', 'COLOR'})
+        if kind == 'DIFFUSE': bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'} if o.name.startswith('cover') else {'DIRECT', 'INDIRECT', 'COLOR'})  # a cover shows both faces as the book opens, so no baked shadow on it
         else: bpy.ops.object.bake(type=kind)
     fm = bpy.data.materials.new(o.name); fm.use_nodes = True; nt = fm.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .9
     def tex(kind): t = nt.nodes.new('ShaderNodeTexImage'); t.image = out[kind]; return t
