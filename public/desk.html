@@ -28,6 +28,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} 
 // a floor that fades into the background so the desk has no edge; a camera rig the wheel glides and the mouse turns; objects that fly in,
 // lift on hover and come up to the camera when opened.
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -154,15 +155,11 @@ new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
 
 // ---- Game Boy (simple stand-in for the detailed footer model): lies on the desk, its screen is a live 160 x 144 canvas ----
 const gb=new THREE.Group();flat.add(gb);
-{const shell=new THREE.MeshPhysicalMaterial({color:0xdcd8e8,roughness:.55}),dark=new THREE.MeshPhysicalMaterial({color:0x2a2833,roughness:.5}),mag=new THREE.MeshPhysicalMaterial({color:0x9c2a6b,roughness:.35,clearcoat:.6});
- const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);gb.add(m);return m};
- const body=add(new RoundedBoxGeometry(.5,.82,.1,6,.035),shell,0,0,.05);add(new RoundedBoxGeometry(.42,.36,.012,3,.02),dark,0,.185,.102);
- add(new RoundedBoxGeometry(.14,.045,.02,3,.01),dark,-.13,-.16,.105);add(new RoundedBoxGeometry(.045,.14,.02,3,.01),dark,-.13,-.16,.105);
- for(const [x,y] of [[.09,-.185],[.175,-.135]]){const b=add(new THREE.CylinderGeometry(.036,.036,.02,32),mag,x,y,.106);b.rotation.x=Math.PI/2}
- for(const x of [-.05,.045]){const b=add(new RoundedBoxGeometry(.07,.02,.012,3,.008),dark,x,-.3,.103);b.rotation.z=.45}
+{const body=new THREE.Mesh(new THREE.BoxGeometry(.5,.82,.17),new THREE.MeshBasicMaterial());body.position.z=.085;body.visible=false;gb.add(body); // unseen hover target; the model is made and baked in Blender (desk-src/gameboy.py)
+ new GLTFLoader().load('/studio/desk/gameboy.glb',g=>{g.scene.rotation.x=Math.PI/2;gb.add(g.scene)});
  things.push({hit:[body],h:0,want:0,wait:0,apply(k){gb.position.z=k*.1}})}
 const scr=document.createElement('canvas');scr.width=160;scr.height=144;const sx=scr.getContext('2d'),scrTex=new THREE.CanvasTexture(scr);scrTex.colorSpace=THREE.SRGBColorSpace;scrTex.magFilter=THREE.NearestFilter;scrTex.minFilter=THREE.NearestFilter;scrTex.generateMipmaps=false;
-{const m=new THREE.Mesh(new THREE.PlaneGeometry(.31,.279),new THREE.MeshBasicMaterial({map:scrTex,toneMapped:false,fog:false}));m.position.set(0,.185,.1085);gb.add(m)}
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(.31,.279),new THREE.MeshBasicMaterial({map:scrTex,toneMapped:false,fog:false}));m.position.set(0,.2,.1752);gb.add(m)}
 const drawScreen=(k,blink)=>{ // k<0: off, waiting; 0..1: boot, the name slides down like a start-up logo
  sx.textAlign='center';sx.textBaseline='middle';if(k<0){sx.fillStyle='#1c231d';sx.fillRect(0,0,160,144);if(blink){sx.fillStyle='#5d6f55';sx.font='700 11px monospace';sx.fillText('PRESS START',80,74)}}
  else{sx.fillStyle='#c4cfa1';sx.fillRect(0,0,160,144);sx.fillStyle='#1f2a1a';sx.font='700 22px monospace';sx.fillText('ABHISHEK',80,-14+78*cl(k/.7));if(k>.78){sx.font='700 9px monospace';sx.fillText('PRODUCT DESIGNER',80,84)}if(k>=1){sx.fillRect(40,98,80,1)}}
