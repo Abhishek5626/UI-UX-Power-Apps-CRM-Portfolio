@@ -38,11 +38,11 @@ rr('band', W, H, m(11.5), -T / 2 + m(.5), T / 2 - m(.5), ti, bev=m(1.1))
 rr('glass', W - m(1.6), H - m(1.6), m(10.7), T / 2 - m(.6), T / 2, mat('glass', (.004, .004, .005), 0, .04, **{'Coat Weight': 1}), bev=m(.35))
 scr = mat('screen', (0, 0, 0), 0, .05); nt = scr.node_tree; b = nt.nodes['Principled BSDF']; im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.join(HERE, 'tex', 'phone0.png'))
 nt.links.new(im.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1.0; b.inputs['Coat Weight'].default_value = 1
-SW, SH = W - m(4.4), H - m(4.4); rr('screen', SW, SH, m(9.4), T / 2, T / 2 + m(.03), scr)
+SW, SH = W - m(6.0), H - m(6.0); rr('screen', SW, SH, m(8.7), T / 2, T / 2 + m(.03), scr)
 rr('island', m(20.5), m(6.1), m(3.05), T / 2 + m(.03), T / 2 + m(.05), mat('island', (.002, .002, .002), 0, .08), cy=SH / 2 - m(7.6))
 cyl('frontlens', m(1.5), T / 2 + m(.05), T / 2 + m(.06), mat('flens', (.01, .012, .03), 0, .02, **{'Coat Weight': 1}), m(6.2), SH / 2 - m(7.6))
 # back: frosted glass in the titanium tone, raised camera plateau with three lenses, flash and sensor
-frost = mat('back', (.47, .45, .42), 0, .42, **{'Coat Weight': .25, 'Coat Roughness': .35})
+frost = mat('back', (.5, .47, .41), 0, .38, **{'Coat Weight': .3, 'Coat Roughness': .1})
 rr('backglass', W - m(1.6), H - m(1.6), m(10.7), -T / 2, -T / 2 + m(.6), frost, bev=m(.35))
 PX, PY = -(W / 2 - m(22.5)), H / 2 - m(23.5)   # back seen from behind: plateau top-left, so -x here mirrors correctly once flipped
 PX = W / 2 - m(22.5)
@@ -57,10 +57,10 @@ cyl('lidar', m(2.6), -T / 2 - m(1.5), -T / 2 - m(1.35), mat('lidar', (.01, .01, 
 cyl('mic', m(.55), -T / 2 - m(1.45), -T / 2 - m(1.35), mat('mic', (.02, .02, .02), 0, .5), PX + m(0.3), PY - m(16.5))
 # side buttons (as seen from the front): action + volume on the left, power on the right, camera control lower right
 def btn(name, x, y, ln, wd=2.9): rr(name, m(1.0), m(ln), m(.45), -m(wd / 2), m(wd / 2), ti, bev=m(.25), cx=x, cy=y)
-L, Rr = -W / 2 - m(.25), W / 2 + m(.25)
+L, Rr = -W / 2 + m(.1), W / 2 - m(.1)
 btn('action', L, H / 2 - m(31), 6.2); btn('volup', L, H / 2 - m(45.5), 10.2); btn('voldn', L, H / 2 - m(58.5), 10.2); btn('power', Rr, H / 2 - m(50), 15.5); btn('camctl', Rr, -H / 2 + m(48), 13.5)
 dk = mat('port', (.01, .01, .01), .5, .4)
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -H / 2 + m(.2), 0)); u = bpy.context.object; u.scale = (m(8.6), m(1.2), m(2.8)); u.data.materials.append(dk); bv = u.modifiers.new('b', 'BEVEL'); bv.width = m(1.3); bv.segments = 6
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -H / 2 + m(.2), 0)); u = bpy.context.object; u.scale = (m(8.4), m(3), m(2.7)); bpy.ops.object.transform_apply(scale=True); u.data.materials.append(dk); bv = u.modifiers.new('b', 'BEVEL'); bv.width = m(1.3); bv.segments = 6
 for i in range(5):
     for sx in (-1, 1):
         bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=m(.6), depth=m(1), location=(sx * m(11 + i * 2.6), -H / 2 + m(.2), 0), rotation=(math.pi / 2, 0, 0)); bpy.context.object.data.materials.append(dk)
@@ -72,11 +72,11 @@ bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -T / 2 - m(3.3))); fl 
 S.render.engine = 'CYCLES'; pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
 for d in pr.devices: d.use = d.type != 'CPU'
 S.cycles.device = 'GPU'; S.cycles.samples = 200; S.cycles.use_denoising = True; S.render.resolution_x = 1500; S.render.resolution_y = 1100; S.view_settings.view_transform = 'Standard'
-w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; nt = w.node_tree; env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(os.path.join(HERE, '..', 'public', 'studio', 'desk', 'studio.hdr')); nt.links.new(env.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value = .1
-bpy.ops.object.light_add(type='AREA', location=(-.9, .5, 1.3)); l = bpy.context.object; l.data.energy = 5; l.data.size = 1.4; l.rotation_euler = (Vector((0, 0, 0)) - l.location).to_track_quat('-Z', 'Y').to_euler()
-bpy.ops.object.camera_add(); cam = bpy.context.object; S.camera = cam; cam.data.lens = 55
+w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; nt = w.node_tree; env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(os.path.join(HERE, '..', 'public', 'studio', 'desk', 'studio.hdr')); nt.links.new(env.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value = .2
+bpy.ops.object.light_add(type='AREA', location=(-.9, .5, 1.3)); l = bpy.context.object; l.data.energy = 16; l.data.size = 2.5; l.rotation_euler = (Vector((0, 0, 0)) - l.location).to_track_quat('-Z', 'Y').to_euler()
+bpy.ops.object.camera_add(); cam = bpy.context.object; S.camera = cam; cam.data.lens = 80
 def shot(tag, loc):
     cam.location = loc; cam.rotation_euler = (Vector((0, 0, 0)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); S.render.filepath = PRE + tag + '.png'; bpy.ops.render.render(write_still=True)
 ph.rotation_euler = (0, 0, .35); shot('_a', (.3, -1.45, 1.3))
-ph.rotation_euler = (0, math.pi, -.35); ph.location.z = m(3.3); fl.location.z = -T / 2 - m(.05); shot('_b', (.3, -1.45, 1.3))
+ph.rotation_euler = (0, math.pi, -.35); fl.location.z = -T / 2 - m(.08); shot('_b', (.3, -1.45, 1.3))
 bpy.ops.wm.save_as_mainfile(filepath=PRE + '.blend'); print('phone done')

@@ -142,3 +142,26 @@ Nothing overflowing, cut off, clipping or floating. Floor is one flat colour wit
 5. Ink: per-letter jitter (size, baseline, rotation), stroke-end pooling, slight bleed; fibre bump doubled or add a fibre colour map.
 
 **Good enough at quarter size? Yes, narrowly.** Shapes, colours and words read cleanly at 400 px and the font and fibre flaws vanish. What still shows is the dull grey white and mustard yellow, so do fix 1 first.
+
+## Phone, round 1 (25 Dec)
+
+**Front: close. Back: far.**
+
+**Plainly wrong**
+- Back view: orange, pink and blue screen light leaks onto the desk under the phone. A face-down phone sits flush, so it is floating or the emission is far too strong.
+- USB-C port is a square-cornered black rectangle. It should be a stadium.
+- Lens glass shows faceted black shards (low-poly interior). Flash is a flat cream sticker.
+- Back panel is muddy flat grey (about #8A867E) with no glass sheen. Reads as painted plastic.
+- Side buttons are blown white and stick out about 1 mm.
+- Front: wallpaper wraps over the bottom glass curve, so there is no even black border. Screen reflections are hard-edged polygons.
+- Phone icon handset reads as a smile. Labels are in an over-wide font. Only 4 icon rows, so the grid looks top-heavy.
+
+**Top 6 fixes**
+1. Seat it: glass 0 mm off the desk when face-down; screen emission 1.0-1.5 max; add a 1-2 mm tight contact shadow in both views.
+2. Back glass: #B8B2A6, roughness 0.35-0.4, thin clearcoat (0.3, roughness 0.1), 0.3 mm chamfer to the band. Plateau raised 1.0 mm with a 2.5 mm fillet, same glass.
+3. Lenses: 64-segment rings, 15.5 mm outer, polished titanium (roughness 0.15). Glass recessed 0.6 mm, IOR 1.5, over a black barrel with 3 concentric rings and a 5 mm iris. Flash: 6.5 mm frosted dome over a yellow LED (#E8D48A).
+4. Band: #A7A199, metallic 1, roughness 0.3, anisotropic 0.6 along its length, 0.4 mm edge chamfers. Port 8.3 x 2.6 mm stadium, 3 mm deep. Add 1 mm antenna lines (#8E8A84). Buttons in band colour, 0.4 mm proud.
+5. Screen: uniform 1.5 mm black border on all four sides, flat display under the glass. Replace polygon reflections with one large softbox (1.5 x 1 m, upper left) at under 15% strength.
+6. Lighting: key from 45 degrees left-back, fill at 1:3, desk lifted to about #B9B0CC. Home screen: add rows 5-6 or widgets, SF-like narrow labels, redraw the handset.
+
+**Good enough for the desk at a third size, from above? Front yes, back no.** Screen-up, the silhouette, island, grid and dock read as an iPhone, and the port and font flaws vanish. Do fix 1 and 5 first: the missing bottom border and weak contact shadow still show at small size.
