@@ -182,6 +182,19 @@ const drawPass=()=>{const x=passC.getContext('2d'),P1='#6a48f0',CAP='#8b879c',SP
  const main=new THREE.Group();pass.add(main);main.position.x=-.15;const a=piece(main,0,.73,.8),b=piece(stub,.73,1,.3);stub.position.x=.4;
  things.push({hit:[a,b],h:0,want:0,wait:0,apply(k){pass.position.z=.004+k*.1}})}
 
+// ---- Passport, lying open: navy cover, two visa pages that arc up from the gutter like a real open book, security print on the paper ----
+const book=new THREE.Group();flat.add(book);const PW=.8,PH=1.14,pageZ=x=>.018+.04*Math.sin(Math.PI*Math.pow(Math.min(1,Math.abs(x)/PW),.6));
+{const cover=new THREE.Mesh(new RoundedBoxGeometry(PW*2+.06,PH+.06,.012,3,.006),new THREE.MeshPhysicalMaterial({color:0x1b2148,roughness:.55,clearcoat:.3,clearcoatRoughness:.5}));cover.position.z=.006;book.add(cover);
+ const pageC=side=>{const c=stock(560,800,'#f3efe2',1800,side*7+3),x=c.getContext('2d');
+  x.lineWidth=1;for(let k=0;k<26;k++){x.strokeStyle=k%2?'rgba(96,120,190,.11)':'rgba(190,120,150,.09)';x.beginPath();for(let X=0;X<=560;X+=8){const Y=30+k*29+Math.sin(X*.035+k*.9)*14+Math.sin(X*.011+k)*10;X?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()} // guilloche
+  x.fillStyle='rgba(70,80,130,.5)';x.font='700 19px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('VISAS',280,44);x.font='600 15px Inter,system-ui,sans-serif';x.fillText(side<0?'8':'9',side<0?40:520,770);
+  const g=x.createLinearGradient(side<0?560:0,0,side<0?400:160,0);g.addColorStop(0,'rgba(40,30,20,.3)');g.addColorStop(1,'rgba(40,30,20,0)');x.fillStyle=g;x.fillRect(0,0,560,800);return c}; // shade falling into the gutter
+ for(const side of [-1,1]){const g=new THREE.PlaneGeometry(PW,PH,28,1),q=g.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,pageZ(q.getX(i)+side*PW/2));g.computeVertexNormals();
+  const c=pageC(side),m=new THREE.Mesh(g,paperMat({map:texOf(c),bumpMap:new THREE.CanvasTexture(c),bumpScale:.4,side:THREE.FrontSide}));m.position.x=side*PW/2;book.add(m);
+  const sh=new THREE.Shape();sh.moveTo(0,.012);for(let k=0;k<=28;k++){const X=k/28*PW;sh.lineTo(X,pageZ(X)-.0015)}sh.lineTo(PW,.012);const body=new THREE.ExtrudeGeometry(sh,{depth:PH,bevelEnabled:false});body.rotateX(Math.PI/2);body.translate(0,PH/2,0);
+  const b=new THREE.Mesh(body,paperMat({color:0xe9e3d0}));b.scale.x=side;book.add(b)}}
+const SPOT=[[-.56,.3],[-.27,-.03],[-.55,-.35],[.3,.27],[.52,-.2]]; // where each stamp sits on the spread
+
 // ---- Passport stamps: one design per country, after the real entry stamps' shapes and wording, with made-up numbers (1 OF 5 ...) where the date would be ----
 const stamps=[],stampC=[];
 const arcText=(x,t,r,mid,size,flip)=>{x.font=`800 ${size}px Inter,system-ui,sans-serif`;const tot=[...t].reduce((a,c)=>a+x.measureText(c).width+2,0);let a=mid-(flip?-1:1)*tot/2/r;for(const c of t){const w=x.measureText(c).width+2,h=(flip?-1:1)*w/2/r;a+=h;x.save();x.rotate(a);x.translate(0,flip?r:-r);x.fillText(c,0,0);x.restore();a+=h}};
@@ -214,7 +227,8 @@ const drawStamp=i=>{const c=stampC[i],x=c.getContext('2d'),v=document.createElem
  const a=rnd(i,70)*6.283,pg=x.createLinearGradient(210+Math.cos(a)*200,210+Math.sin(a)*200,210-Math.cos(a)*120,210-Math.sin(a)*120);pg.addColorStop(0,'rgba(0,0,0,.55)');pg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=pg;x.fillRect(0,0,420,420); // lighter pressure on one side
  x.globalCompositeOperation='source-over';if(stamps[i])stamps[i].material.map.needsUpdate=true};
 for(let i=0;i<5;i++){const c=document.createElement('canvas');c.width=c.height=840;stampC.push(c);drawStamp(i);
- const m=new THREE.Mesh(new THREE.PlaneGeometry(.52,.52),new THREE.MeshBasicMaterial({map:texOf(c),transparent:true,toneMapped:false,depthWrite:false}));m.scale.setScalar(.0001);flat.add(m);stamps.push(m);noSh.push(m);
+ const sg=new THREE.PlaneGeometry(.42,.42,14,1),sq=sg.attributes.position,[sx,sy]=SPOT[i];for(let k=0;k<sq.count;k++)sq.setZ(k,pageZ(sx+sq.getX(k))-pageZ(sx)); // the ink follows the page's curve
+ const m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:texOf(c),transparent:true,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(sx,sy,pageZ(sx)+.002);m.scale.setScalar(.0001);book.add(m);stamps.push(m);noSh.push(m);
  if(MODE!=='pass')tw(2600+i*160,600,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack)}
 drawPass();Promise.all([document.fonts.load('40px "Share Tech Mono"'),document.fonts.load('800 20px Inter')]).then(()=>{drawPass();for(let i=0;i<5;i++)drawStamp(i)}).catch(()=>{}); // redraw once the print fonts arrive
 const stampIn=i=>{const m=stamps[i];if(m.userData.on)return;m.userData.on=true;tw(0,520,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack,true)};
@@ -247,9 +261,9 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
  title.scale.setScalar((ph?.8:.52)*vis/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?0:vis*.2,ph?-1.5:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.14:-.1));
  tiles.position.set(ph?0:-vis*.2,ph?-2.75:-.55,0);tiles.rotation.z=ph?0:.07;tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);
- EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.4:3.3;
- gb.position.set(ph?0:vis*.29,ph?-4.15:-2.65,0);gb.rotation.z=ph?.05:.16;pass.position.set(ph?0:-.55,ph?-6.05:-2.85,.004);pass.rotation.z=ph?-.04:.07;pass.scale.setScalar(ph?Math.min(1,vis*.86/1.08):1);
- stamps.forEach((m,i)=>{const sp=ph?Math.min(.5,vis*.19):.54;m.position.set((ph?0:-.55)+(i-2)*sp*(ph?1:1.12),(ph?-5.2:-2.1)+(ph?Math.cos((i-2)*.7)*.1-.1:[.1,-.12,.14,-.1,.08][i]),.002);const k=m.scale.x<.01?.0001:1;m.scale.setScalar(k)});if(!intro)rig.position.set(0,REST,2.5)};
+ EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.9:3.6;
+ gb.position.set(ph?0:vis*.29,ph?-4.15:-2.65,0);gb.rotation.z=ph?.05:.16;pass.position.set(ph?0:-.55,ph?-6.45:-3.12,.004);pass.rotation.z=ph?-.04:.07;pass.scale.setScalar(ph?Math.min(1,vis*.86/1.08):1);
+ book.position.set(ph?0:-.55,ph?-5.35:-2.05,0);book.rotation.z=ph?.03:-.06;book.scale.setScalar(ph?Math.min(1,vis*.9/1.66):1);if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
 const closePaper=()=>{if(!P.isOpen)return;P.isOpen=false;P.busy=true;P.from.copy(paper.position);P.fromQ.copy(paper.quaternion);
  tw(0,1000,t=>{paper.position.lerpVectors(P.from,P.rest,t);paper.quaternion.slerpQuaternions(P.fromQ,P.restQ,t);if(t>=1)P.busy=false})};
@@ -290,7 +304,7 @@ fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0);p
  tw(1300,2400,t=>{paper.visible=true;p0.set(P.rest.x-4.6,P.rest.y+2.6,1.7);p1.set(P.rest.x-.9,P.rest.y+.5,.75);const r=1-t;
   paper.position.copy(p0).multiplyScalar(r*r).add(v.copy(p1).multiplyScalar(2*r*t)).add(v.copy(P.rest).multiplyScalar(t*t));paper.quaternion.slerpQuaternions(fq,P.restQ,Math.min(1,t*1.15));if(t>=1)P.busy=false},ease.outCubic)}
 requestAnimationFrame(loop);
-window.desk={sheet,passC,stampC,entry,start,MODE,gb,pass,stamps,S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){stamps.forEach((m,i)=>stampIn(i));entry.active=false;hold=false;goBtn.hidden=true;intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
+window.desk={book,sheet,passC,stampC,entry,start,MODE,gb,pass,stamps,S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){stamps.forEach((m,i)=>stampIn(i));entry.active=false;hold=false;goBtn.hidden=true;intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
 </script>
 </body>
 </html>
