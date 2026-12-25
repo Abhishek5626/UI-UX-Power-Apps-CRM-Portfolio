@@ -94,19 +94,21 @@ STACK.forEach(([n,k],i)=>{const g=new THREE.Group(),b=new THREE.Mesh(tileGeo,til
  const l=new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),new THREE.MeshBasicMaterial({map:logoTex(k),transparent:true,toneMapped:false,fog:false}));l.position.z=.0378;g.add(l);
  const rx=(i%4-1.5)*.33,ry=-Math.floor(i/4)*.33,yaw=(rnd(i,1)*2-1)*Math.PI*.03,sx=(rnd(i,2)<.5?-1:1)*(5+rnd(i,3)*5),up=1+rnd(i,4)*2;
  g.userData={rx,ry,yaw,h:0,wait:0,tip:(rnd(i,5)<.5?-1:1)};g.position.set(rx+sx,ry,.0375+up);g.rotation.z=yaw;g.name=n;tiles.add(g);
- // fly in: sideways glide (2s outCubic) and a bouncing drop (1.5s outBounce), one tile every 105 ms
- tw(1400+i*105,2000,t=>{g.position.x=rx+sx*(1-t)},ease.outCubic);tw(1400+i*105,1500,t=>{g.userData.drop=up*(1-t)},ease.outBounce);g.userData.drop=up});
+ // arrive like bags on a carousel: one after another round a bend from the right, turning as they come, with a small hop into place
+ g.visible=false;tw(900+i*150,1900,t=>{g.visible=true;const r=1-t,u=g.userData;g.position.x=rx+4.6*r;u.oy=Math.sin(r*Math.PI)*1.1;u.spin=r*Math.PI*1.5;u.drop=Math.sin(t*Math.PI)*.1*r*4});g.userData.drop=0});
 
 // Name and role: letters lying on the desk that grow up out of it one after another (1.5s outBack).
 const lean=g=>g.applyMatrix4(new THREE.Matrix4().makeShear(0,0,.28,0,0,0));
 const title=new THREE.Group();flat.add(title);let NW=7;
 const word=(f,text,size,depth,mat,y,delay)=>{let x=0;const row=new THREE.Group(),ch=[...text];ch.forEach((c,i)=>{if(c===' '){x+=size*.5;return}
-  const g=new TextGeometry(c,{font:f,size,depth,curveSegments:12,bevelEnabled:true,bevelThickness:size*.01,bevelSize:size*.01,bevelSegments:1});g.computeBoundingBox();const b=g.boundingBox;g.translate(-b.min.x,0,0);lean(g);
-  const m=new THREE.Mesh(g,mat);m.position.x=x;m.scale.z=.0001;row.add(m);x+=b.max.x-b.min.x+size*.12;tw(delay+i*1000/ch.length,1500,t=>{m.scale.z=Math.max(.0001,t)},ease.outBack)});
+  const g=new TextGeometry(c,{font:f,size,depth,curveSegments:12,bevelEnabled:true,bevelThickness:size*.01,bevelSize:size*.01,bevelSegments:1});g.computeBoundingBox();const b=g.boundingBox;g.translate(-b.min.x,-size*.5,0);lean(g);
+  const m=new THREE.Mesh(g,mat);m.position.set(x,size*.5,0);m.visible=false;row.add(m);x+=b.max.x-b.min.x+size*.12;
+  // each letter flips over three times and settles, left to right, like a departure board
+  tw(delay+i*85,1200,t=>{m.visible=true;const r=1-t;m.rotation.x=-r*Math.PI*3;m.position.z=Math.sin(Math.min(1,r*1.4)*Math.PI*.5)*size*.6;m.scale.setScalar(.7+.3*t)},ease.outCubic)});
  row.userData.w=x;row.children.forEach(m=>m.position.x-=x/2);row.position.y=y;title.add(row);return row};
 new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
- const name=word(f,'ABHISHEK',1,.1,new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.45}),0,1000);NW=name.userData.w;
- word(f,'PRODUCT DESIGNER',.2,.05,new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.1}),-.42,1700);fit();window.desk.ready=true});
+ const name=word(f,'ABHISHEK',1,.1,new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.45}),0,600);NW=name.userData.w;
+ word(f,'PRODUCT DESIGNER',.2,.05,new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.1}),-.42,1500);fit();window.desk.ready=true});
 
 // ---- Game Boy (simple stand-in for the detailed footer model): lies on the desk, its screen is a live 160 x 144 canvas ----
 const gb=new THREE.Group();flat.add(gb);
@@ -211,12 +213,13 @@ const loop=now=>{requestAnimationFrame(loop);dt=Math.min(50,Math.max(1,now-last)
  else if(P.isOpen&&!P.busy){paper.quaternion.slerp(P.openQ.clone().multiply(P.spin),Math.min(1,dt*.01))}
  // tiles: hovering the set lifts each one 0.1 and tips it 18 degrees, each after its own short delay, so the row ripples
  tiles.children.forEach((g,i)=>{const u=g.userData;if(tileThing.want){u.wait+=dt}else u.wait=0;const on=tileThing.want&&u.wait>rnd(i,6)*260;u.h=cl(u.h+(on?1:-1)*dt/500);const k=ease.inOutQuart(u.h);
-  g.position.y=u.ry;g.position.z=.0375+(u.drop||0)+k*.1;g.rotation.set(k*Math.PI*.1*u.tip,0,u.yaw)});
+  g.position.y=u.ry+(u.oy||0);g.position.z=.0375+(u.drop||0)+k*.1;g.rotation.set(k*Math.PI*.1*u.tip,0,u.yaw+(u.spin||0))});
  floorMat.uniforms.uT.value=(now*.06)%100;shadowPass();if(entry.active){entryCam(now);R.render(S,EC)}else R.render(S,C)};
 fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0);paper.position.copy(P.rest);paper.quaternion.copy(P.restQ);
-// the paper is thrown in from the side, tumbling, and settles (outQuart)
-{const from=new THREE.Vector3(-5,P.rest.y,6),fq=new THREE.Quaternion().setFromEuler(new THREE.Euler(2.1,-1.3,.9));P.busy=true;paper.position.copy(from);paper.quaternion.copy(fq);
- tw(900,2000,t=>{paper.position.lerpVectors(from,P.rest,t);paper.quaternion.slerpQuaternions(fq,P.restQ,t);if(t>=1)P.busy=false})}
+// the paper glides in like a paper plane: a long banked swoop from the far left, levelling out as it lands and sliding the last bit
+{const p0=new THREE.Vector3(),p1=new THREE.Vector3(),v=new THREE.Vector3(),fq=new THREE.Quaternion().setFromEuler(new THREE.Euler(.55,-.7,-1.0));P.busy=true;paper.visible=false;
+ tw(1300,2400,t=>{paper.visible=true;p0.set(P.rest.x-4.6,P.rest.y+2.6,1.7);p1.set(P.rest.x-.9,P.rest.y+.5,.75);const r=1-t;
+  paper.position.copy(p0).multiplyScalar(r*r).add(v.copy(p1).multiplyScalar(2*r*t)).add(v.copy(P.rest).multiplyScalar(t*t));paper.quaternion.slerpQuaternions(fq,P.restQ,Math.min(1,t*1.15));if(t>=1)P.busy=false},ease.outCubic)}
 requestAnimationFrame(loop);
 window.desk={entry,start,MODE,gb,pass,stamps,S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){stamps.forEach((m,i)=>stampIn(i));entry.active=false;hold=false;goBtn.hidden=true;intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
 </script>
