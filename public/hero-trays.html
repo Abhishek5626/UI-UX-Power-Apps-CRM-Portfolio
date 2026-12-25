@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero tray concepts</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#f5f2ff;color:#1c1830;font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:980px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;font-weight:600}
+.lead{margin:0 0 28px;color:#5d5876}
+section{margin:0 0 36px}
+h2{font-size:19px;letter-spacing:-.01em;margin:0 0 2px;font-weight:600}
+section p{margin:0 0 12px;color:#5d5876;font-size:15px}
+canvas{display:block;width:100%;aspect-ratio:16/10;border-radius:24px;touch-action:pan-y;cursor:pointer;box-shadow:0 20px 50px -24px rgba(60,40,140,.35)}
+@media (max-width:767px){canvas{aspect-ratio:1/1.18}}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<main>
+<h1>Hero tray concepts</h1>
+<p class="lead">Four ways to hold the tools. Tap a scene to replay its motion.</p>
+<section><h2>1 · Frosted glass tray</h2><p>The black tray becomes a slab of frosted glass. The tools stay in their real colours.</p><canvas data-v="1"></canvas></section>
+<section><h2>2 · Stacked deck</h2><p>Glass tiles arrive as a fanned stack, then spread out. Tap to gather and spread.</p><canvas data-v="2"></canvas></section>
+<section><h2>3 · Floating shelf</h2><p>No container. The tools float above a thin glass shelf.</p><canvas data-v="3"></canvas></section>
+<section><h2>4 · Glass dome</h2><p>The tools sit on a white plate under a clear glass cover.</p><canvas data-v="4"></canvas></section>
+</main>
+<script type="module">
+// Test page only: four ways to hold the hero's tools. Works on the Vite dev server (bare node_modules imports).
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {CLAUDE,GITHUB,OPENAI} from '/src/studio/stackIcons.ts';
+
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const icon=(k,c,x)=>{if(k==='figma'){[[30,14,[10,0,0,10],'#f24e1e'],[50,14,[0,10,10,0],'#ff7262'],[30,34,[10,0,0,10],'#a259ff'],[50,34,0,'#1abcfe'],[30,54,[10,0,10,10],'#0acf83']].forEach(([px,py,r,col])=>{x.fillStyle=col;x.beginPath();r?x.roundRect(px,py,20,20,r):x.arc(px+10,py+10,10,0,7);x.fill()})}
+ else{x.fillStyle=c;x.save();x.translate(18,12);x.scale(2.7,2.7);x.fill(new Path2D(k));x.restore()}};
+// name, logo, tile colour, logo colour on the tile, logo colour on glass
+const TOOLS=[['Claude',CLAUDE,'#d97757','#fff','#d97757'],['Figma','figma','#1e1e1e','',''],['GitHub',GITHUB,'#0d1117','#fff','#0d1117'],['ChatGPT',OPENAI,'#10a37f','#fff','#10a37f']];
+const logo=(k,c)=>tex(300,264,x=>{x.scale(3,3);icon(k,c,x)});
+const STEP=1.22,ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)},back=v=>{v=Math.min(1,Math.max(0,v));const c=1.5;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2)};
+const slots=cols=>[0,1,2,3].map(i=>cols===4?[(i-1.5)*STEP,0]:[(i%2-.5)*STEP,(.5-Math.floor(i/2))*STEP]);
+const BG=tex(16,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#e6deff');g.addColorStop(.55,'#f3efff');g.addColorStop(1,'#fdfcff');x.fillStyle=g;x.fillRect(0,0,w,h)});
+
+function tile(i,glass){
+ const [,k,col,onTile,onGlass]=TOOLS[i],g=new THREE.Group();
+ const body=glass
+  ?new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.5,roughness:.16,ior:1.42,attenuationColor:0xd9cfff,attenuationDistance:4,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.3})
+  :new THREE.MeshPhysicalMaterial({color:col,roughness:.32,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:i===1||i===2?.45:1.1}); // dark tiles reflect less, or they turn silver
+ const bx=new THREE.Mesh(new RoundedBoxGeometry(1,1,.26,8,.24),body);bx.castShadow=true;bx.receiveShadow=true;g.add(bx);
+ const lm=new THREE.MeshBasicMaterial({map:logo(k,glass?onGlass:onTile),transparent:glass,alphaTest:.4,toneMapped:false}); // opaque on solid tiles, so the logo still shows through a glass cover
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(.6,.528),lm);f.position.z=.134;g.add(f);
+ if(glass){const b=f.clone();b.rotation.y=Math.PI;b.position.z=-.134;g.add(b)}
+ return g}
+
+function stage(cv,build){
+ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ const S=new THREE.Scene();S.background=BG;S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.8;
+ const C=new THREE.PerspectiveCamera(28,1,.1,100),key=new THREE.DirectionalLight(0xfff4ec,2.4);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=6;key.shadow.bias=-.0004;
+ Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5});S.add(key,new THREE.DirectionalLight(0xb9a6ff,.9).translateX(5).translateY(1).translateZ(2));
+ const world=new THREE.Group();S.add(world);
+ let cols=0,v=null,t0=performance.now()/1000,seen=false;
+ const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setSize(w,h,false);C.aspect=w/h;const c=w<560?2:4;if(c!==cols){cols=c;world.clear();v=build(world,cols);t0=performance.now()/1000}
+  const tan=Math.tan(C.fov*Math.PI/360),d=Math.max(v.w/(2*tan*C.aspect),v.h/(2*tan))*1.12;C.position.set(0,-d*.24,d);C.lookAt(0,0,0);C.updateProjectionMatrix()};
+ new ResizeObserver(fit).observe(cv);fit();
+ new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(cv);
+ let mx=0,tx=0;cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();tx=(e.clientX-b.left)/b.width*2-1});
+ cv.addEventListener('click',()=>{if(v.tap)v.tap();else t0=performance.now()/1000});
+ const loop=()=>{requestAnimationFrame(loop);if(!seen||!v)return;const T=performance.now()/1000;mx+=(tx-mx)*.06;world.rotation.y=mx*.12+Math.sin(T*.4)*.03;v.tick(T-t0,T);R.render(S,C)};loop();
+ return {get v(){return v}}}
+
+// Frosted look without real refraction: refracting glass smeared ghost copies of the tiles in front of it.
+const frosted=o=>new THREE.MeshPhysicalMaterial(Object.assign({color:0xf1ecff,roughness:.42,clearcoat:.8,clearcoatRoughness:.22,sheen:.6,sheenColor:new THREE.Color(0xffffff),transparent:true,opacity:.86,envMapIntensity:1.2},o));
+const dims=cols=>({w:cols*STEP+.36,h:(cols===4?1:2)*STEP+.36,rows:cols===4?1:2});
+
+// 1 · frosted glass tray with shallow pockets and a quiet play bar
+const s1=stage(document.querySelector('[data-v="1"]'),(W,cols)=>{
+ const d=dims(cols),bar=.62,H=d.h+bar,P=slots(cols),oy=-bar/2;
+ const tray=new THREE.Mesh(new RoundedBoxGeometry(d.w,H,.5,8,.34),frosted());tray.position.z=-.34;tray.receiveShadow=true;tray.castShadow=true;W.add(tray);
+ const pk=new THREE.MeshPhysicalMaterial({color:0xddd3f8,roughness:.75});
+ const ink=new THREE.MeshBasicMaterial({color:0x2b2545,transparent:true,opacity:.55});
+ const line=new THREE.Mesh(new THREE.BoxGeometry(d.w-.9,.016,.01),ink);line.position.set(.12,H/2-bar*.55,-.085);W.add(line);
+ const play=new THREE.Mesh(new THREE.CircleGeometry(.11,32),ink);play.position.set(-d.w/2+.3,H/2-bar*.55,-.085);W.add(play);
+ const dot=new THREE.Mesh(new THREE.CircleGeometry(.05,24),new THREE.MeshBasicMaterial({color:0x6a48f0}));dot.position.z=-.08;dot.position.y=line.position.y;W.add(dot);
+ const ts=P.map(([x,y],i)=>{const p=new THREE.Mesh(new RoundedBoxGeometry(1.1,1.1,.04,6,.26),pk);p.position.set(x,y+oy,-.09);p.receiveShadow=true;W.add(p);const t=tile(i,false);t.userData.p=[x,y+oy];W.add(t);return t});
+ W.rotation.x=-.32;
+ return {w:d.w,h:H,tick(t){const p=ease(t/2.6);dot.position.x=line.position.x-(d.w-.9)/2+(d.w-.9)*p;
+  ts.forEach((g,i)=>{const k=back((t-.35-i*.32)/.9),[x,y]=g.userData.p;g.position.set(x,y+(1-k)*.4,.08+(1-k)*3.2);g.rotation.set((1-k)*-.9,(1-k)*.7,(1-k)*.5);g.visible=t>.35+i*.32-.01})}}});
+
+// 2 · stacked deck: a fan of glass tiles that spreads into the grid
+stage(document.querySelector('[data-v="2"]'),(W,cols)=>{
+ const d=dims(cols),P=slots(cols),ts=[0,1,2,3].map(i=>{const t=tile(i,true);W.add(t);return t});let open=1,k=0,auto=true;
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.16}));floor.position.z=-.5;floor.receiveShadow=true;W.add(floor);
+ W.rotation.x=-.25;
+ return {w:d.w,h:d.h,tap(){open=1-open;auto=false},tick(t,T){if(auto)open=t>1.1?1:0;k+=(open-k)*.07;
+  ts.forEach((g,i)=>{const [x,y]=P[i],e=ease(k),sx=(i-1.5)*.2,sy=(i-1.5)*-.06,sz=i*.34-.4;
+   g.position.set(sx+(x-sx)*e,sy+(y-sy)*e+Math.sin(T*.9+i*1.7)*.02*e,sz+(.05-sz)*e);g.rotation.set(-.1*(1-e),(.55)*(1-e)+Math.sin(T*.6+i)*.05*e,(1.5-i)*.1*(1-e))})}}});
+
+// 3 · floating shelf: no container, tiles hover above a thin glass shelf
+stage(document.querySelector('[data-v="3"]'),(W,cols)=>{
+ const d=dims(cols),P=slots(cols),ts=P.map(([x,y],i)=>{const t=tile(i,false);t.userData.p=[x,y];W.add(t);return t});
+ for(let r=0;r<d.rows;r++){const sh=new THREE.Mesh(new RoundedBoxGeometry(d.w+.2,.09,.9,6,.045),frosted({roughness:.2,opacity:.8}));sh.position.set(0,(d.rows===1?0:(.5-r)*STEP)-.6,-.05);sh.receiveShadow=true;sh.castShadow=true;W.add(sh)}
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.14}));floor.position.z=-.55;floor.receiveShadow=true;W.add(floor);
+ W.rotation.x=-.18;
+ return {w:d.w+.3,h:d.h+.3,tick(t,T){ts.forEach((g,i)=>{const k=back((t-.2-i*.14)/.8),[x,y]=g.userData.p;g.position.set(x,y-(1-k)*1.4+Math.sin(T*.8+i*1.9)*.035,.1);g.rotation.set(Math.sin(T*.5+i)*.04,Math.sin(T*.6+i*2)*.08,0);g.scale.setScalar(.6+.4*k);g.visible=t>.2+i*.14-.01})}}});
+
+// 4 · glass dome: tiles on a white plate under a clear cover
+stage(document.querySelector('[data-v="4"]'),(W,cols)=>{
+ const d=dims(cols),P=slots(cols);
+ const plate=new THREE.Mesh(new RoundedBoxGeometry(d.w+.3,d.h+.3,.22,8,.11),new THREE.MeshPhysicalMaterial({color:0xfbfaff,roughness:.35,clearcoat:.8,clearcoatRoughness:.2}));plate.position.z=-.3;plate.receiveShadow=true;plate.castShadow=true;W.add(plate);
+ const ts=P.map(([x,y],i)=>{const t=tile(i,false);t.position.set(x,y,-.04);W.add(t);return t});
+ const dome=new THREE.Mesh(new RoundedBoxGeometry(d.w+.1,d.h+.1,.95,10,.42),new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:.12,roughness:.03,ior:1.45,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.6,transparent:true}));dome.position.z=.2;W.add(dome);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.16}));floor.position.z=-.42;floor.receiveShadow=true;W.add(floor);
+ return {w:d.w+.5,h:d.h+.5,tick(t,T){const k=back(t/1.1);dome.position.z=.2+(1-k)*2.2;dome.rotation.x=(1-k)*-.5;W.rotation.x=-.34+Math.sin(T*.35)*.04;ts.forEach((g,i)=>{g.rotation.y=Math.sin(T*.5+i)*.03})}}});
+window.trays={s1};
+</script>
+</body>
+</html>
