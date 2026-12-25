@@ -1347,3 +1347,115 @@ Not checked: back views.
 **Lesson:** dark skin or dark tops in shade vanish at 100 px: place in sun or dress at value 0.6+.
 
 Not checked: 3D contact; door height (builder's figure).
+
+## Town people set, round 4 (26 Dec)
+
+**Closeness: 74% (was 71%).** Shadow sides went muddy.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|11.5/15|C bell gone; men narrow.|
+|Face, hair|14.5/20|E happy; F gapes.|
+|Hands, feet, shoes|7.5/10|D hands read.|
+|Clothing construction|15/20|Dress, overshirt better; no pleats.|
+|Materials, finish|10/15|Sheen in; grey shadows.|
+|Pose, props|8/10|String reads; phone waves.|
+|Lighting, polish|7.5/10|Dark, dull shadow sides.|
+
+|Fig|Charm|Worst fault|
+|---|---|---|
+|A|7|Tee reads as bare chest|
+|B|6|Top is her skin colour|
+|C|7|Phone held like a wave|
+|D|7|Jumper grey|
+|E|8|Brown tee on brown skin|
+|F|6|"O" mouth, stares ahead|
+
+**Measured.** Top saturation lit/shadow: A 42/36, B 50/57, C 36/46, D **20**/31, E 55/54, F 25/**11**. Round 3 shadows: A 57, C 78, D 77, F 47. Lit value 64–80, shadow value 13–45.
+Reference, 8 garments: lit value 86–99; shadow saturation 50–70; shadow value 66–80 on light cloth. Ours: darker, duller.
+Lit top vs ground, max channel: −39 to −71; A tee −29.
+Top to own skin: B 26, A tee 84, E 87, others 121–139.
+Skin highlight over median value: light skins 15–30, A 42, D 58, E 104; reference 4–73. E skin median value 33: too dark.
+Shoulder÷head: A 1.64–1.82, B 1.34–1.42.
+Small render: survive: overshirt, cup, collars, cuffs, belt, bag, balloon, string, cap, book. Lost: star, buttons, glasses, A's tee, E's torso.
+
+**Round 3 mistakes.** Fixed: 1. Partly: 2, 3, 4 (hue right, grey), 5, 6, 7 (star).
+**Regressions:** shadow saturation down 20–45; D lit 50→20; A tee; F mouth.
+
+**Answers.** (a) Lit fresher, shadow duller; far duller than the reference. Lit targets: A 150,105,200; A tee 200,195,185; B 198,95,125; C 100,180,95; D 105,140,200; E 203,168,85; F 95,195,170. (b) Bodice, flare, cuffs right; no pleats; eyes open, not on the phone. (c) Follows the body. Tee kills it: reference uses white or dark tees. (d) Hue yes; too grey. (e) Yes; star lost in town. (f) No smile; looks ahead. (g) Skin: improvement. Cloth: grey film. (h) A, C, D, F read; B muddy; E is a cap and a balloon.
+
+**Open mistakes**
+1. MUST Shadow side: no shadow desaturation; sheen 0.15, tint = base colour; raise fill until shadow value is 0.5× lit.
+2. MUST Lit colours as (a).
+3. MUST E: star 40,55,120 at 0.18 m; skin value ×1.4.
+4. F: closed smile arc 0.18 head, corners up 0.01 m; head 20° down.
+5. C: 6 pleats 0.012 m; phone 0.15 m lower, 0.10 m inward; pupils 0.004 m toward it.
+6. A: 2 sleeve folds 0.008 m; shoulders ×1.05.
+
+**Keep:** round 3 list; flare; cuffs; D hands; E eyes; string; skin sheen.
+
+**Biggest lever:** mistake 1.
+
+**Lesson:** measure shadow-side saturation every round; it must not fall below the lit side.
+
+**Expected final:** 77–78%.
+
+Not checked: back views; C's pupils.
+
+## Town people set, round 5, final (26 Dec)
+
+**Closeness: 77% (was 74%).** Lit colours hit; shadow sides now inky.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|12/15|A wider; heads small.|
+|Face, hair|15/20|F looks down; B blank.|
+|Hands, feet, shoes|7.5/10|Five identical brown shoes.|
+|Clothing construction|16/20|Stripes, star, folds; pleats faint.|
+|Materials, finish|10.5/15|Lit fresh; shadow channels crushed.|
+|Pose, props|8.5/10|C reads her phone.|
+|Lighting, polish|7.5/10|Shadows dark, over-saturated.|
+
+|Fig|Charm|Worst fault|
+|---|---|---|
+|A|8|Tee warm grey, not white|
+|B|7|Blank face|
+|C|7|Skirt shadow near black-green|
+|D|8|Trousers black in shadow|
+|E|8|Tee close to skin; shiny skin|
+|F|7|Pout, no smile|
+
+**Measured (cloth-only boxes).** Lit RGB, distance to target: A 145,106,199 (5); B 201,94,125 (3); C 100,180,77 (18); D 113,143,199 (8); E 201,162,91 (8); F 115,194,166 (20).
+Saturation lit/shadow: A 47/70, B 53/75, C 57/95, D 43/91, E 55/98; reference shadow 50–70. Shadow RGB: C 4,81,10; D 8,40,91; E 93,66,2.
+Shadow÷lit value: A 0.56, B 0.37, C 0.45, D 0.46, E 0.46; reference about 0.8. F unmeasurable (dark stripes).
+Lit value 71–79; reference 86–99. Lit vs ground: −32 to −53 (was −39 to −71).
+Top to skin: B 151 (was 26); E 74, lit-to-lit only 32; others 131–180.
+A tee 193,185,170: warm grey.
+E skin value 52 (was 33); highlight +90, reference at most 73.
+Small render: all tops, props, collars, belt survive. Lost: buttons, glasses, pleats, star shape (blue blotch), F stripes.
+
+**Round 4 mistakes.** 1 partly (overshoots). 2 fixed. 3 fixed. 4 partly. 5 partly. 6 fixed.
+**Regressions:** shadow saturation 91–98 with channels under 10.
+
+**Answers.** (a) Lit right; shadow garish and too dark. (b) A, D, E charming; B blank; F sulky. (c) Phone reads; pleats only shallow folds. (d) Hue separates in the middle, merges in highlights; star reads, 0.72 head. (e) All six read.
+
+**Final open mistakes**
+Visible at town size:
+1. Shadows: fill light at 0.4× key until shadow value is 0.7× lit; remove shadow saturation boost; no channel under 20.
+2. Lit value: garment base value ×1.12.
+3. E tee: 235,205,95.
+4. Shoes: B white trainers, C dark red, F tan.
+Line-up only:
+5. F: closed smile arc 0.18 head, corners up 0.01 m.
+6. B: same smile; brows up 0.005 m.
+7. C: pleat depth 0.02 m, scalloped hem; pocket in dress colour.
+8. Skin roughness 0.6 on A, D, E.
+
+**Keep:** round 4 list; lit colours; B stripes; star; C phone pose; F head down; A folds.
+
+**Reuse:** yes, with fixes 1 and 2. Variants first: elderly woman, wheelchair user, dog with owner, hi-vis worker, cyclist.
+**Show client:** yes, with caveats: shadow sides, six figures only.
+
+**Lesson:** raise shadow value with fill light, never saturation; cap shadow saturation at lit +15.
+
+Not checked: back views; shoulder ratios; C's pupils.

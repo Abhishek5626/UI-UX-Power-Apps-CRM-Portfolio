@@ -306,3 +306,25 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - References show several people mid-stride: each building needs 2 to 4 walkers, not only standers and sitters.
 - Ready to reuse from McDonald's: glass and glow recipe, canopy, lettering, slats, paving, plinth, planters, lantern, bench, bin, bollards, table sets, menu boards, sunlit people.
 
+## From town people set, round 4 build
+- Sheen 0.4 adds about +30 grey: darken and saturate garment bases after adding it (base max about 115 renders lit about 200).
+- people.py tops now desaturate on the side away from the shared sun (shader trick): valid only while the sun direction is unchanged.
+- A child's chest is about 0.15 m wide: a print over 0.10 m does not fit.
+
+## From town people set audit 4 (74%)
+- Measure shadow-side saturation every round; it must not fall below the lit side. No shadow-desaturation shader tricks; cloth sheen at most 0.15 with the tint = the garment's base colour (0.4 white sheen = grey film). Skin sheen is fine.
+- Reference garments: lit value 86 to 99, shadow saturation 50 to 70. Lit targets for the set: A 150,105,200; A tee 200,195,185; B 198,95,125; C 100,180,95; D 105,140,200; E 203,168,85; F 95,195,170.
+- Inner tees are white or dark in the reference, never tan (tan reads as a bare chest).
+- Auditor again asked for more fill light: overruled (lights are shared by the town); fix through materials only.
+
+## From town people set, round 5 build (final)
+- Under AgX a base colour with a near-zero channel gives 90 to 100 shadow saturation: keep the lowest base channel at 15% or more of the highest.
+- Measure garments at ray-cast points on the garment (people5/jm.py), never hand patch boxes (skin contaminated them).
+- Pleats need about 0.020 m depth and 10 of them to show at line-up size; 0.012 m is invisible.
+
+## From town people set audit 5, final (77%, parked: town standard with 2 fixes)
+- Never lift shadow sides with saturation; cap shadow saturation at lit +15 and keep every shadow channel above 20.
+- Three people audits in a row asked for more fill (figure shadow value 0.45x lit vs reference about 0.8x), while building audits asked for DEEPER ground shadows. Both go into the one town-wide light test at assembly (world/sun/fill tried on all parked elements together); until then, materials only.
+- Garment base value x1.12 next time people.py is touched (lit value 71 to 79 vs reference 86 to 99); E tee (235,205,95); vary shoes (white trainers, dark red, tan), not five identical brown pairs.
+- Variants the town needs next: elderly woman, wheelchair user, dog with owner, hi-vis worker, cyclist.
+
