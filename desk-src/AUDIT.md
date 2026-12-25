@@ -165,3 +165,33 @@ Nothing overflowing, cut off, clipping or floating. Floor is one flat colour wit
 6. Lighting: key from 45 degrees left-back, fill at 1:3, desk lifted to about #B9B0CC. Home screen: add rows 5-6 or widgets, SF-like narrow labels, redraw the handset.
 
 **Good enough for the desk at a third size, from above? Front yes, back no.** Screen-up, the silhouette, island, grid and dock read as an iPhone, and the port and font flaws vanish. Do fix 1 and 5 first: the missing bottom border and weak contact shadow still show at small size.
+
+## Phone, round 2 (25 Dec)
+
+**Front: close (not yet matches). Back: still far, though nearer.**
+
+**Improved**
+- Light leak gone; phone sits flush face-down. Port is a proper stadium. Back is lighter and no longer muddy. Lock screen reads as an iPhone at a glance.
+
+**Regressed**
+- Scene is now high-key and washed: the band turns pinkish and almost merges with the desk. Contact shadow is weaker than before.
+- Right-hand screen reflection is near white and wipes out the wallpaper.
+
+**Plainly wrong**
+- Border is not even: the left side reads about twice the right and looks grey, not black. 3 mm is also too thick; a real Pro shows about 1.5 mm.
+- Dynamic Island looks like a glossy pit with a streak inside. It should be a flat black pill.
+- Padlock touches the island. Home bar sits on the bottom border and is too wide and too solid.
+- Clock is too small, too heavy and too wide (extended font). Date line is too bold.
+- Back view: buttons are still blown white. Flash is a flat cream disc touching the lens ring. Lens glass is still faceted shards. Back glass has no sheen at all: flat putty.
+
+**Fine as is:** status icons (could be 15% larger), torch and camera buttons (move 2 mm further in from the edges).
+
+**Top 6 fixes**
+1. Replace the polygon reflections with one soft-edged softbox, under 15% strength.
+2. Border: pure black, 1.5-2 mm, identical on all four sides; check the left edge.
+3. Lock-screen type: clock 1.5x taller in a normal-width SF-like semibold, about 55% of screen width; date in medium weight; padlock 3 mm below the island; home bar 35% width, 3 mm above the screen edge.
+4. Island: flat black, at most a faint 1 mm lens dot.
+5. Lenses and flash as in round 1 fix 3; move the flash 2 mm clear of the ring.
+6. Back glass roughness 0.3 with a soft gradient reflection; buttons in band colour; band #A7A199 with anisotropy and antenna lines; key light down 15%; tight contact shadow.
+
+**Good enough for the desk at a third size, from above? Front yes, after fixes 1 and 2. Back no.**
