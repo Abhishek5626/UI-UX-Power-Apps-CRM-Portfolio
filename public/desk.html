@@ -7,13 +7,19 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#f1eefa;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#menu{position:fixed;z-index:2;top:14px;left:50%;translate:-50% 0;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.6);backdrop-filter:blur(14px);box-shadow:0 8px 24px -12px rgba(60,40,140,.35),inset 0 0 0 1px rgba(255,255,255,.7);font:500 13px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+#menu a{padding:9px 14px;border-radius:999px;color:#4b4568;text-decoration:none}#menu a[aria-current]{background:#fff;color:#1c1830;box-shadow:0 2px 8px -3px rgba(60,40,140,.35)}
+#go{position:fixed;z-index:2;left:50%;bottom:9vh;translate:-50% 0;height:48px;padding:0 26px;border:0;border-radius:999px;font:600 15px Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(#8a6cff,#6a48f0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 24px -10px rgba(90,60,220,.7);cursor:pointer;transition:opacity .4s,translate .4s}
+#go[hidden]{display:block;opacity:0;translate:-50% 12px;pointer-events:none}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* real text for readers and search; the 3D name is the visible one */
 </style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 </head>
 <body>
 <h1>Abhishek Kashid, Product Designer</h1>
+<nav id="menu" aria-label="Entrance"><a href="?enter=gb">Game Boy</a><a href="?enter=pass">Boarding pass</a><a href="?enter=orig">Original</a></nav>
 <canvas id="c"></canvas>
+<button id="go" type="button" hidden>Press Start</button>
 <script type="module">
 // Desk-style hero (test page, dev server only). Built on the mechanics studied from the reference (numbers in comments):
 // no lights, only an environment map on physical materials; one contact-shadow pass (depth seen from under the desk, blurred onto the floor);
@@ -36,6 +42,9 @@ const C=new THREE.PerspectiveCamera(50,1,.1,10),view=new THREE.Group(),rig=new T
 const ease={outQuart:t=>1-Math.pow(1-t,4),outQuint:t=>1-Math.pow(1-t,5),outCubic:t=>1-Math.pow(1-t,3),inOutQuart:t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2,outBack:t=>1+2.70158*Math.pow(t-1,3)+1.70158*Math.pow(t-1,2),
  outBounce:t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375}};
 const cl=t=>Math.min(1,Math.max(0,t));
+// Entrance: ?enter=gb (Game Boy is the door), ?enter=pass (boarding pass and a flight over the stamps), ?enter=orig (camera drops in).
+const MODE=({gb:'gb',pass:'pass',orig:'orig'})[new URLSearchParams(location.search).get('enter')]||'gb';let hold=MODE!=='orig'; // the desk's own entrances wait until the door opens
+document.querySelectorAll('#menu a').forEach(a=>{if(a.getAttribute('href')==='?enter='+MODE)a.setAttribute('aria-current','true')});
 
 // ---- contact shadows: the scene's depth seen from just under the desk, looking up; near the desk = dark ----
 const SH=PHONE?1024:2048,shRT=new THREE.WebGLRenderTarget(SH,SH),shCam=new THREE.OrthographicCamera(-7.5,7.5,7.5,-7.5,0,5);
@@ -55,12 +64,12 @@ const floorMat=new THREE.ShaderMaterial({uniforms:{uS:{value:shRT.texture},uM:{v
  }`});
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(15,15),floorMat);floor.rotation.x=-Math.PI/2;view.add(floor);
 const shadowPass=()=>{shCam.updateMatrixWorld();floorMat.uniforms.uM.value.multiplyMatrices(shCam.projectionMatrix,shCam.matrixWorldInverse);
- const bg=S.background,fg=S.fog;S.background=null;S.fog=null;S.overrideMaterial=depthMat;floor.visible=false;R.setRenderTarget(shRT);R.setClearColor(0,1);R.clear();R.render(S,shCam);
- R.setRenderTarget(null);S.overrideMaterial=null;floor.visible=true;S.background=bg;S.fog=fg};
+ const bg=S.background,fg=S.fog;S.background=null;S.fog=null;S.overrideMaterial=depthMat;floor.visible=false;noSh.forEach(m=>m.visible=false);R.setRenderTarget(shRT);R.setClearColor(0,1);R.clear();R.render(S,shCam);
+ R.setRenderTarget(null);S.overrideMaterial=null;floor.visible=true;noSh.forEach(m=>m.visible=true);S.background=bg;S.fog=fg};
 
 // ---- desk content. `flat` lays XY drawings on the desk: x right, y away from the viewer, z up ----
 const flat=new THREE.Group();flat.rotation.x=-Math.PI/2;S.add(flat);
-const tweens=[],tw=(delay,dur,fn,e=ease.outQuart)=>tweens.push({t:-delay,dur,fn,e});
+const tweens=[],tw=(delay,dur,fn,e=ease.outQuart,free=false)=>tweens.push({t:-delay,dur,fn,e,free}),noSh=[]; // noSh: flat prints that must not cast a contact shadow
 const things=[]; // hoverable: {hit:[meshes], h:0..1, want:0|1, wait:ms, apply(k)}
 
 // Blank paper. Drop the image at /studio/desk/paper.png (or .jpg/.webp) and it prints on the sheet.
@@ -99,13 +108,77 @@ new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
  const name=word(f,'ABHISHEK',1,.1,new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.45}),0,1000);NW=name.userData.w;
  word(f,'PRODUCT DESIGNER',.2,.05,new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.1}),-.42,1700);fit();window.desk.ready=true});
 
+// ---- Game Boy (simple stand-in for the detailed footer model): lies on the desk, its screen is a live 160 x 144 canvas ----
+const gb=new THREE.Group();flat.add(gb);
+{const shell=new THREE.MeshPhysicalMaterial({color:0xdcd8e8,roughness:.55}),dark=new THREE.MeshPhysicalMaterial({color:0x2a2833,roughness:.5}),mag=new THREE.MeshPhysicalMaterial({color:0x9c2a6b,roughness:.35,clearcoat:.6});
+ const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);gb.add(m);return m};
+ const body=add(new RoundedBoxGeometry(.5,.82,.1,6,.035),shell,0,0,.05);add(new RoundedBoxGeometry(.42,.36,.012,3,.02),dark,0,.185,.102);
+ add(new RoundedBoxGeometry(.14,.045,.02,3,.01),dark,-.13,-.16,.105);add(new RoundedBoxGeometry(.045,.14,.02,3,.01),dark,-.13,-.16,.105);
+ for(const [x,y] of [[.09,-.185],[.175,-.135]]){const b=add(new THREE.CylinderGeometry(.036,.036,.02,32),mag,x,y,.106);b.rotation.x=Math.PI/2}
+ for(const x of [-.05,.045]){const b=add(new RoundedBoxGeometry(.07,.02,.012,3,.008),dark,x,-.3,.103);b.rotation.z=.45}
+ things.push({hit:[body],h:0,want:0,wait:0,apply(k){gb.position.z=k*.1}})}
+const scr=document.createElement('canvas');scr.width=160;scr.height=144;const sx=scr.getContext('2d'),scrTex=new THREE.CanvasTexture(scr);scrTex.colorSpace=THREE.SRGBColorSpace;scrTex.magFilter=THREE.NearestFilter;scrTex.minFilter=THREE.NearestFilter;scrTex.generateMipmaps=false;
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(.31,.279),new THREE.MeshBasicMaterial({map:scrTex,toneMapped:false,fog:false}));m.position.set(0,.185,.1085);gb.add(m)}
+const drawScreen=(k,blink)=>{ // k<0: off, waiting; 0..1: boot, the name slides down like a start-up logo
+ sx.textAlign='center';sx.textBaseline='middle';if(k<0){sx.fillStyle='#1c231d';sx.fillRect(0,0,160,144);if(blink){sx.fillStyle='#5d6f55';sx.font='700 11px monospace';sx.fillText('PRESS START',80,74)}}
+ else{sx.fillStyle='#c4cfa1';sx.fillRect(0,0,160,144);sx.fillStyle='#1f2a1a';sx.font='700 22px monospace';sx.fillText('ABHISHEK',80,-14+78*cl(k/.7));if(k>.78){sx.font='700 9px monospace';sx.fillText('PRODUCT DESIGNER',80,84)}if(k>=1){sx.fillRect(40,98,80,1)}}
+ scrTex.needsUpdate=true};
+drawScreen(MODE==='gb'?-1:1,false);
+
+// ---- Boarding pass with a tear-off stub, and five passport stamps (the countries visited so far) ----
+const pass=new THREE.Group(),stub=new THREE.Group();flat.add(pass);pass.add(stub);
+{const c=document.createElement('canvas');c.width=1080;c.height=440;const x=c.getContext('2d'),INK='#1c1830',SOFT='#7d7799',P='#6a48f0';
+ x.fillStyle='#fdfcff';x.fillRect(0,0,1080,440);x.fillStyle=P;x.fillRect(0,0,1080,74);x.fillStyle='#fff';x.font='700 30px Inter,system-ui,sans-serif';x.textBaseline='middle';x.fillText('BOARDING PASS',36,38);x.textAlign='right';x.fillText('AK 2027',744,38);x.fillText('1A',1044,38);x.textAlign='left';
+ const cell=(l,v,X,Y,big)=>{x.fillStyle=SOFT;x.font='600 17px Inter,system-ui,sans-serif';x.fillText(l,X,Y);x.fillStyle=INK;x.font=`700 ${big||30}px Inter,system-ui,sans-serif`;x.fillText(v,X,Y+(big?50:36))};
+ cell('PASSENGER','ABHISHEK KASHID',36,118);cell('FROM','HELLO',36,224,54);cell('TO','PORTFOLIO',330,224,54);x.fillStyle=P;x.font='700 40px Inter,system-ui,sans-serif';x.fillText('→',256,276);
+ cell('CLASS','Product Designer',36,350);cell('GATE','Scroll',380,350);cell('SEAT','1A',560,350);
+ x.setLineDash([10,10]);x.strokeStyle='#c9c2e2';x.lineWidth=3;x.beginPath();x.moveTo(780,74);x.lineTo(780,440);x.stroke();x.setLineDash([]);
+ cell('PASSENGER','A. KASHID',812,118,26);cell('TO','PORTFOLIO',812,214,26);x.fillStyle=INK;let bx=812;for(let i=0;i<46;i++){const w=[2,4,2,6,3,2,5][i*5%7];x.fillRect(bx,320,w,84);bx+=w+[3,2,4,2][i%4];if(bx>1040)break}
+ const piece=(g,u0,u1,w)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();t.repeat.set(u1-u0,1);t.offset.set(u0,0);
+  const b=new THREE.Mesh(new RoundedBoxGeometry(w,.44,.005,2,.0025),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.8}));g.add(b);const f=new THREE.Mesh(new THREE.PlaneGeometry(w,.44),new THREE.MeshPhysicalMaterial({map:t,roughness:.8}));f.position.z=.003;g.add(f);return b};
+ const main=new THREE.Group();pass.add(main);main.position.x=-.15;const a=piece(main,0,780/1080,.78),b=piece(stub,780/1080,1,.3);stub.position.x=.39;
+ things.push({hit:[a,b],h:0,want:0,wait:0,apply(k){pass.position.z=.004+k*.1}})}
+const COUNTRIES=[['THAILAND','#b3263f'],['VIETNAM','#c9362b'],['AZERBAIJAN','#1f8f6a'],['INDIA','#d9772a'],['RUSSIA','#2f55b5']],stamps=[];
+COUNTRIES.forEach(([n,col],i)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.translate(128,128);x.rotate((rnd(i,8)-.5)*.5);x.strokeStyle=x.fillStyle=col;x.globalAlpha=.82;
+ x.lineWidth=7;x.beginPath();x.arc(0,0,112,0,7);x.stroke();x.lineWidth=2.5;x.beginPath();x.arc(0,0,98,0,7);x.stroke();x.beginPath();x.arc(0,0,58,0,7);x.stroke();
+ x.textAlign='center';x.textBaseline='middle';x.font=`800 ${n.length>8?22:27}px Inter,system-ui,sans-serif`;x.fillText(n,0,2);x.font='700 13px Inter,system-ui,sans-serif';x.fillText('VISITED',0,-32);x.fillText(`${i+1} OF 5`,0,34);
+ for(let k=0;k<16;k++){const a=k/16*6.283;x.beginPath();x.arc(Math.cos(a)*78,Math.sin(a)*78,2.6,0,7);x.fill()}
+ x.globalCompositeOperation='destination-out';x.globalAlpha=.5;for(let k=0;k<260;k++){x.beginPath();x.arc((rnd(i,k)*2-1)*120,(rnd(k,i+9)*2-1)*120,rnd(k,3)*2.2,0,7);x.fill()} // worn ink
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.36,.36),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthWrite:false}));m.scale.setScalar(.0001);flat.add(m);stamps.push(m);noSh.push(m);
+ if(MODE!=='pass')tw(2600+i*160,600,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack)});
+const stampIn=i=>{const m=stamps[i];if(m.userData.on)return;m.userData.on=true;tw(0,520,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack,true)};
+
+// ---- the door: a second camera that starts close over the Game Boy or the pass, then hands over to the desk camera ----
+const EC=new THREE.PerspectiveCamera(50,1,.05,12),entry={active:MODE!=='orig',started:false,u:0,pose:null,blend:u=>u},goBtn=document.getElementById('go'),W=(o)=>o.getWorldPosition(new THREE.Vector3());
+const ePos=new THREE.Vector3(),eLook=new THREE.Vector3(),mPos=new THREE.Vector3(),mQ=new THREE.Quaternion(),eM=new THREE.Matrix4(),eQ=new THREE.Quaternion();
+const fitH=(w,hh)=>{const t=Math.tan(EC.fov*Math.PI/360);return Math.max(w/(2*t*EC.aspect),hh/(2*t))*1.3}; // how high the door camera must be to frame a thing this big
+const over=(o,h,back)=>{const w=W(o);return [new THREE.Vector3(w.x,h,w.z+back),new THREE.Vector3(w.x,0,w.z)]};
+const start=()=>{if(!entry.active||entry.started)return;entry.started=true;goBtn.hidden=true;
+ if(MODE==='gb'){tw(0,1100,t=>drawScreen(t,false),t=>t,true);tw(1500,2800,t=>{entry.u=t;if(t>=1)entry.active=false},ease.inOutQuart,true);tw(2300,1,()=>{hold=false},t=>t,true)}
+ else{ // tear the stub off, then fly the route: over each stamp (it inks as the camera passes), then up to the desk
+  tw(0,700,t=>{stub.position.set(.39+.2*t,-.07*t,.06*Math.sin(t*Math.PI));stub.rotation.z=-.32*t},ease.outQuart,true);
+  const h=fitH(1.08*pass.scale.x,.44),a=over(pass,h,.3),pts=[a[0]],looks=[a[1]];stamps.forEach(m=>{const o=over(m,Math.min(h,1.15)*.72,.42);pts.push(o[0]);looks.push(o[1])});
+  const end=over(title,1.6,1.6);pts.push(end[0]);looks.push(end[1]);const cp=new THREE.CatmullRomCurve3(pts),cl2=new THREE.CatmullRomCurve3(looks);
+  entry.pose=u=>{cp.getPoint(u,ePos);cl2.getPoint(u,eLook);const seg=u*(pts.length-1);stamps.forEach((m,i)=>{if(seg>i+.75)stampIn(i)})};entry.blend=u=>{const k=cl((u-.74)/.26);return k*k*(3-2*k)};
+  tw(650,4600,t=>{entry.u=t;if(t>=1)entry.active=false},ease.inOutQuart,true);tw(650+2900,1,()=>{hold=false},t=>t,true)}};
+if(entry.active){goBtn.textContent=MODE==='gb'?'Press Start':'Board the flight';goBtn.hidden=false;goBtn.addEventListener('click',e=>{e.stopPropagation();start()});
+ addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')start()})}
+const entryCam=now=>{C.updateWorldMatrix(true,false);C.getWorldPosition(mPos);C.getWorldQuaternion(mQ);
+ if(entry.pose)entry.pose(entry.u);else{const o=MODE==='gb'?over(gb,fitH(.5,.82),.32):over(pass,fitH(1.08*pass.scale.x,.44),.3);ePos.copy(o[0]);eLook.copy(o[1])}
+ eM.lookAt(ePos,eLook,C.up);eQ.setFromRotationMatrix(eM);const k=entry.blend(entry.u);EC.position.lerpVectors(ePos,mPos,k);EC.quaternion.slerpQuaternions(eQ,mQ,k);
+ if(MODE==='gb'&&!entry.started)drawScreen(-1,Math.floor(now/600)%2===0)};
+
 // ---- camera rig, scroll, pointer ----
 const scroll={current:0,target:0,max:4},mouse=new THREE.Vector2(),aim=new THREE.Object3D(),camAim=new THREE.Vector3(),ray=new THREE.Raycaster();
-let touch=false,yawT=0,lx=0,ly=0,REST=2.5,OPEN_D=2,down=false,dragged=false,hot=null,hasPtr=false,intro={t:0};
+let touch=false,yawT=0,lx=0,ly=0,REST=2.5,OPEN_D=2,down=false,dragged=false,hot=null,hasPtr=false,intro=MODE==='orig'?{t:0}:null;
 const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,false);C.aspect=w/h;C.fov=ph?80:50;C.updateProjectionMatrix();REST=ph?3:2.5;OPEN_D=ph?1.5:2;
  const vis=2*Math.hypot(REST,2.5)*Math.tan(C.fov*Math.PI/360)*C.aspect; // desk width in view at the name
  title.scale.setScalar((ph?.8:.48)*vis/NW);title.position.set(ph?0:-vis*.19,.1,0);P.rest.set(ph?0:-vis*.19,ph?-1.5:-1.2,.004);
- tiles.position.set(ph?0:vis*.2,ph?-2.75:-.7,0);tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);if(!intro)rig.position.set(0,REST,2.5)};
+ tiles.position.set(ph?0:vis*.2,ph?-2.75:-.7,0);tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);
+ EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.4:3.3;
+ gb.position.set(ph?0:vis*.27,ph?-4.15:-2.05,0);gb.rotation.z=ph?.05:-.1;pass.position.set(ph?0:-.25,ph?-6.05:-2.85,.004);pass.rotation.z=ph?-.04:.05;pass.scale.setScalar(ph?Math.min(1,vis*.86/1.08):1);
+ stamps.forEach((m,i)=>{const sp=ph?Math.min(.4,vis*.2):.42;m.position.set((ph?0:-.25)+(i-2)*sp,(ph?-5.2:-2.05)+Math.cos((i-2)*.7)*.1-.1,.002);const k=m.scale.x<.01?.0001:1;m.scale.setScalar(k)});if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
 const closePaper=()=>{if(!P.isOpen)return;P.isOpen=false;P.busy=true;P.from.copy(paper.position);P.fromQ.copy(paper.quaternion);
  tw(0,1000,t=>{paper.position.lerpVectors(P.from,P.rest,t);paper.quaternion.slerpQuaternions(P.fromQ,P.restQ,t);if(t>=1)P.busy=false})};
@@ -113,20 +186,20 @@ const openPaper=()=>{P.isOpen=true;P.busy=true;P.spin.identity();P.from.copy(pap
  // up to the camera: OPEN_D in front of the rig and 1 higher, turned to face it (800ms outQuart)
  const to=new THREE.Vector3(0,-(2.5-OPEN_D*.7071+scroll.current),REST-OPEN_D*.7071+1),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI*.25,0,0));
  tw(0,800,t=>{paper.position.lerpVectors(P.from,to,t);paper.quaternion.slerpQuaternions(P.fromQ,q,t);if(t>=1)P.busy=false});P.openQ=q};
-addEventListener('wheel',e=>{e.preventDefault();closePaper();scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+e.deltaY*.03/dt))},{passive:false});
+addEventListener('wheel',e=>{e.preventDefault();if(entry.active)return;closePaper();scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+e.deltaY*.03/dt))},{passive:false});
 addEventListener('mousemove',e=>{touch=false;hasPtr=true;const nx=e.clientX/innerWidth*2-1,ny=-(e.clientY/innerHeight)*2+1;
  if(down){dragged=true;if(P.isOpen&&!P.busy){P.spin.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(ny-mouse.y)*2.2,0,(nx-mouse.x)*2.2)))}}mouse.set(nx,ny)});
 addEventListener('mousedown',()=>{down=true;dragged=false});
-addEventListener('mouseup',()=>{down=false;if(dragged)return;if(hot&&hot.paper&&!P.isOpen)openPaper();else if(!(hot&&hot.paper))closePaper()});
+addEventListener('mouseup',e=>{down=false;if(e.target.closest&&e.target.closest('#menu'))return;if(entry.active){start();return}if(dragged)return;if(hot&&hot.paper&&!P.isOpen)openPaper();else if(!(hot&&hot.paper))closePaper()});
 addEventListener('touchstart',e=>{touch=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;dragged=false;mouse.set(lx/innerWidth*2-1,-(ly/innerHeight)*2+1);hasPtr=true},{passive:true});
 addEventListener('touchmove',e=>{const t=e.touches[0];dragged=true;if(P.isOpen){P.spin.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((t.clientY-ly)*.01,0,(t.clientX-lx)*.01)))}
- else{scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+(ly-t.clientY)*.01));yawT=Math.max(-1,Math.min(1,yawT+(lx-t.clientX)*.01))}lx=t.clientX;ly=t.clientY},{passive:true});
-addEventListener('touchend',()=>{if(dragged)return;pick();if(hot&&hot.paper&&!P.isOpen)openPaper();else closePaper()});
-const pick=()=>{hot=null;if(!hasPtr||intro)return;ray.setFromCamera(mouse,C);let best=1e9;for(const th of things){const r=ray.intersectObjects(th.hit,false)[0];if(r&&r.distance<best){best=r.distance;hot=th}}};
+ else if(!entry.active){scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+(ly-t.clientY)*.01));yawT=Math.max(-1,Math.min(1,yawT+(lx-t.clientX)*.01))}lx=t.clientX;ly=t.clientY},{passive:true});
+addEventListener('touchend',e=>{if(e.target.closest&&e.target.closest('#menu'))return;if(entry.active){start();return}if(dragged)return;pick();if(hot&&hot.paper&&!P.isOpen)openPaper();else closePaper()});
+const pick=()=>{hot=null;if(!hasPtr||intro||entry.active)return;ray.setFromCamera(mouse,C);let best=1e9;for(const th of things){const r=ray.intersectObjects(th.hit,false)[0];if(r&&r.distance<best){best=r.distance;hot=th}}};
 
 let last=performance.now(),dt=16.7;
 const loop=now=>{requestAnimationFrame(loop);dt=Math.min(50,Math.max(1,now-last));last=now;
- for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;if(w.t<0)continue;const k=cl(w.t/w.dur);w.fn(k>=1?1:w.e(k));if(k>=1)tweens.splice(i,1)}
+ for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];if(hold&&!w.free)continue;w.t+=dt;if(w.t<0)continue;const k=cl(w.t/w.dur);w.fn(k>=1?1:w.e(k));if(k>=1)tweens.splice(i,1)}
  scroll.current+=(scroll.target-scroll.current)/10;view.position.z=scroll.current;
  if(P.isOpen)aim.rotation.set(0,0,0);else if(touch)aim.rotation.set(0,yawT*Math.PI*-.1,0);else aim.rotation.set(mouse.y*Math.PI*.05,mouse.x*Math.PI*-.1,0);
  rig.quaternion.slerp(aim.quaternion,Math.min(1,dt*.003));camAim.set(0,P.isOpen?1:0,0);C.position.lerp(camAim,Math.min(1,dt*.005));
@@ -139,13 +212,13 @@ const loop=now=>{requestAnimationFrame(loop);dt=Math.min(50,Math.max(1,now-last)
  // tiles: hovering the set lifts each one 0.1 and tips it 18 degrees, each after its own short delay, so the row ripples
  tiles.children.forEach((g,i)=>{const u=g.userData;if(tileThing.want){u.wait+=dt}else u.wait=0;const on=tileThing.want&&u.wait>rnd(i,6)*260;u.h=cl(u.h+(on?1:-1)*dt/500);const k=ease.inOutQuart(u.h);
   g.position.y=u.ry;g.position.z=.0375+(u.drop||0)+k*.1;g.rotation.set(k*Math.PI*.1*u.tip,0,u.yaw)});
- floorMat.uniforms.uT.value=(now*.06)%100;shadowPass();R.render(S,C)};
+ floorMat.uniforms.uT.value=(now*.06)%100;shadowPass();if(entry.active){entryCam(now);R.render(S,EC)}else R.render(S,C)};
 fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0);paper.position.copy(P.rest);paper.quaternion.copy(P.restQ);
 // the paper is thrown in from the side, tumbling, and settles (outQuart)
 {const from=new THREE.Vector3(-5,P.rest.y,6),fq=new THREE.Quaternion().setFromEuler(new THREE.Euler(2.1,-1.3,.9));P.busy=true;paper.position.copy(from);paper.quaternion.copy(fq);
  tw(900,2000,t=>{paper.position.lerpVectors(from,P.rest,t);paper.quaternion.slerpQuaternions(fq,P.restQ,t);if(t>=1)P.busy=false})}
 requestAnimationFrame(loop);
-window.desk={S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
+window.desk={entry,start,MODE,gb,pass,stamps,S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){stamps.forEach((m,i)=>stampIn(i));entry.active=false;hold=false;goBtn.hidden=true;intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
 </script>
 </body>
 </html>
