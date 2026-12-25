@@ -224,3 +224,60 @@ Judged by eye (no image library for pixel sampling); hex values and mm are estim
 6. Corner radius 30 → 19 mm; full 0.5 mm groove 3 mm inside the rim; pull camera back 1.25x; card 0.3 mm thick with shadow.
 
 **Good enough for the desk at a third size? No.** After fixes 1-3, yes.
+
+## Printer, round 2 (25 Dec)
+
+Pixels sampled with PIL (12 px patches, clip histogram); ink, cable, texture and geometry judged by eye.
+
+**Top-down: close.** Layout now matches: body 75% of frame width (ref 76%), aspect 1.28 (1.29), paper 64% of body (65%), overhang 38% (39%). Exposure does not.
+
+**Three-quarter: close.** Believable object; lit paper is blown.
+
+**Improved:** framing, corner radius, shadow direction (right and down) and softness, light tray with guides, paper rising from the back, cable thickness, S-curve and ribbed relief, dark card now reads as a card.
+
+**Plainly wrong / regressed**
+- "Nothing clipped" is false: 17.9% (a) and 18.2% (b) of pixels are ≥250. Body left and paper are both #FFFFFF; reference clips 0%, body #DDDFDE, paper #DBDBE3 (cooler, not brighter). Sheet still melts into the body on the lit side.
+- Light falls off across the body: #FFFFFF left to #D4D4D1 right. Reference is even (#DD to #DC).
+- New: a dark band where the paper bends over the front edge, #8F8F8D against the reference's #D3D3DB. Reads as dirty.
+- Desk has the right colour top-left (#D0C8BF vs #CBC6C0) but no stone: flat gradient, no mottling or veins, and too light lower right (#716C66 vs #4A453F).
+- Ink is charcoal, cable dark grey, not black. Paper edge reads about 1 mm thick.
+- Rim line gone on top and left (lost in the clip). Dark card is cut by the frame in (a). Feed gap is a heavy dark bar in (b); paper seems to kink at the upper right guide. No floating seen.
+
+**Top 6 fixes**
+1. Exposure: key down about 0.6 stop; body #DDDFDE, paper cooler #E4E4EA, nothing above 245.
+2. Bigger softbox or right-side fill so the body varies under 5% left to right.
+3. Paper: bend radius 25-30 mm, slight translucency; shaded side no darker than #C0C0C0.
+4. Desk: low-contrast mottling, hairline veins, fine bump; darker falloff lower right.
+5. Ink and cable #141414; sheet edge visibly thinner; card fully in or out of (a).
+6. Feed gap 2 mm and lighter; check right guides for intersection; confirm full rim line.
+
+**Good enough for the desk at a third size? No.** One pass away: fixes 1-3 make it yes.
+
+## Printer, round 3 (25 Dec)
+
+Pixels sampled with PIL (12 px patches, clip histogram, desk residual after removing the gradient); ink, cable, geometry judged by eye.
+
+**Top-down: close.** **Three-quarter: close.** Neither matches yet.
+
+**Improved**
+- Clipping 17.9% to 2.2% (a), 18.2% to 2.6% (b). Reference 0%.
+- Body #E8E8E6 left, #D4D4D2 right; reference at the same points #DEE0DF, #C9CBCA. Same falloff, about 10 levels bright.
+- Paper bend #D0CFCD (was #8F8F8D; reference #D5D6DB). Dirty band gone, bend in (b) is clean.
+- Sheet edge thin, feed gap lighter, guides clear of the paper, card out of (a). No floating or intersections seen.
+
+**Regressed / plainly wrong**
+- Desk went dark and flat: top-left #9B958E (round 2 #D0C8BF, reference #D0CBC5), lower right #89837C (reference #59524C). Reference runs light to dark across the frame; mine is one grey.
+- Mottling and veins do not show at all: residual sd 0.48 against the reference's 3.89. Not fake-looking, just invisible.
+- Shadows lost: right of the body #65615B on a #89 desk (reference #322E26). Almost no paper shadow on the desk in (a), so the sheet looks pasted.
+- Paper flat part still #F3F3F1 and warm; reference #DBDBE3, cool. 6-9% of pixels are 245 or above.
+- Ink and cable still charcoal: darkest 0.5% is 56 (reference 25).
+- Tray guides read as four heavy grey blocks in (a).
+
+**Top 5 fixes**
+1. Bring back a directional key from upper left: desk #D0 top-left falling to #55 lower right, body shadow near #35.
+2. Paper albedo down to about 0.80 with a slight blue tint; nothing above 240.
+3. Desk texture contrast up about 8 times (target residual sd 3-4), veins just visible.
+4. Ink and cable #141414, cable less glossy.
+5. Guides smaller and lighter; body down about 10 levels.
+
+**Good enough for the desk at a third size? Yes** for the printer and sheet, once fix 4 is in and the portfolio desk supplies the shadow. This desk plane is not usable.
