@@ -23,6 +23,8 @@ import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {CLAUDE,GITHUB,OPENAI} from '/src/studio/stackIcons.ts';
+import {VERCEL,REACT,BLENDER,THREE_JS} from '/studio/desk/icons.js';
 
 const BG=0xdad3ee,cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -42,6 +44,19 @@ const print=new THREE.Mesh(new THREE.PlaneGeometry(1,1.414),new THREE.MeshStanda
 const TL=new THREE.TextureLoader(),tryImg=list=>{if(!list.length)return;TL.load(list[0],t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;print.material.map=t;print.material.needsUpdate=true;print.visible=true},undefined,()=>tryImg(list.slice(1)))};
 tryImg(['/studio/desk/paper.png','/studio/desk/paper.jpg','/studio/desk/paper.webp']);
 
+// Tech stack: glossy black tiles, one logo each, laid a little unevenly like tiles dropped on the desk.
+const STACK=[['Claude',CLAUDE],['Figma','figma'],['GitHub',GITHUB],['ChatGPT',OPENAI],['Vercel',VERCEL],['React',REACT],['Blender',BLENDER],['Three.js',THREE_JS]];
+const logoTex=k=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ if(k==='figma'){x.translate(128-64,128-96);x.scale(3.2,3.2);[[0,0,[10,0,0,10],'#f24e1e'],[20,0,[0,10,10,0],'#ff7262'],[0,20,[10,0,0,10],'#a259ff'],[20,20,0,'#1abcfe'],[0,40,[10,0,10,10],'#0acf83']].forEach(([px,py,r,col])=>{x.fillStyle=col;x.beginPath();r?x.roundRect(px,py,20,20,r):x.arc(px+10,py+10,10,0,7);x.fill()})}
+ else{x.fillStyle='#f4f2fb';x.translate(40,40);x.scale(176/24,176/24);x.fill(new Path2D(k))}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const tiles=new THREE.Group();flat.add(tiles);
+const tileGeo=new RoundedBoxGeometry(.42,.42,.13,5,.022),tileMat=new THREE.MeshPhysicalMaterial({color:0x0c0d12,roughness:.14,metalness:.35,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.6});
+const JIT=[.05,-.07,.06,-.02,-.05,.03,.07,-.04];
+STACK.forEach(([n,k],i)=>{const g=new THREE.Group(),b=new THREE.Mesh(tileGeo,tileMat);b.castShadow=true;b.receiveShadow=true;g.add(b);
+ const l=new THREE.Mesh(new THREE.PlaneGeometry(.24,.24),new THREE.MeshBasicMaterial({map:logoTex(k),transparent:true,toneMapped:false}));l.position.z=.0665;g.add(l);
+ g.position.set((i%4-1.5)*.46,-Math.floor(i/4)*.47,.065);g.rotation.set(JIT[(i+3)%8]*.5,JIT[(i+5)%8]*.5,JIT[i]);g.name=n;tiles.add(g)});
+
 // Name and role: solid letters lying on the desk, leaning like italics.
 const lean=g=>{g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,0);g.applyMatrix4(new THREE.Matrix4().makeShear(0,0,.28,0,0,0));return g};
 const title=new THREE.Group();flat.add(title);let NW=11;
@@ -50,10 +65,11 @@ new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
  const role=new THREE.Mesh(lean(new TextGeometry('PRODUCT  DESIGNER',{font:f,size:.3,depth:.16,curveSegments:8,bevelEnabled:true,bevelThickness:.012,bevelSize:.01,bevelSegments:3})),new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.15}));
  name.geometry.computeBoundingBox();NW=name.geometry.boundingBox.max.x-name.geometry.boundingBox.min.x;role.position.y=-.62;[name,role].forEach(m=>{m.castShadow=true;m.receiveShadow=true;title.add(m)});fit();window.desk.ready=true});
 
-const scroll={current:0,target:0,max:3},mouse=new THREE.Vector2(),aim=new THREE.Object3D();let touch=false,yawT=0,lx=0,ly=0,REST=2.5;
+const scroll={current:0,target:0,max:4},mouse=new THREE.Vector2(),aim=new THREE.Object3D();let touch=false,yawT=0,lx=0,ly=0,REST=2.5;
 const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,false);C.aspect=w/h;C.fov=ph?80:50;C.updateProjectionMatrix();REST=ph?3:2.5;
  const vis=2*Math.hypot(REST,2.5)*Math.tan(C.fov*Math.PI/360)*C.aspect; // desk width in view at the name
  title.scale.setScalar((ph?.8:.5)*vis/NW);title.position.set(ph?0:-vis*.18,.1,0);paper.position.set(ph?0:-vis*.18,ph?-1.5:-1.25,.004);
+ tiles.position.set(ph?0:vis*.2,ph?-2.75:-.75,0);tiles.scale.setScalar(ph?Math.min(1,vis*.9/1.84):1);
  if(!intro)rig.position.set(0,REST,2.5)};
 // Intro: the rig drops in from far above and behind over 3s (outQuint).
 let intro={t0:performance.now()};
@@ -70,7 +86,7 @@ const loop=now=>{requestAnimationFrame(loop);dt=Math.min(50,Math.max(1,now-last)
  if(intro){const k=Math.min(1,(now-intro.t0)/3000),e=1-Math.pow(1-k,5);rig.position.set(0,20+(REST-20)*e,-20+(2.5+20)*e);if(k>=1)intro=null}
  R.render(S,C)};
 fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0); // aim once from the rest pose, like the reference: 45 degrees down
-requestAnimationFrame(loop);window.desk={S,C,rig,view,scroll,mouse,paper,title,ready:false,skip(){intro=null;rig.position.set(0,REST,2.5)}};
+requestAnimationFrame(loop);window.desk={tiles,S,C,rig,view,scroll,mouse,paper,title,ready:false,skip(){intro=null;rig.position.set(0,REST,2.5)}};
 </script>
 </body>
 </html>
