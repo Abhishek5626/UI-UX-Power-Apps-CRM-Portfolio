@@ -51,3 +51,94 @@ Judged from 4 renders + 2 live screenshots (Original view, top and scroll end, 1
 3. Paper objects (blank sheet, notepad, stickies): real 0.1 mm thickness, curl, fibre maps, handwritten ink.
 4. Laptop: lighter metallic aluminium, chamfer highlights, real screen, then place it on the page.
 5. Chips: SSS + clearcoat carried into the live page, embossed icons, 2x size.
+
+## Round 2: notes (25 Dec)
+
+Render judged: notes_r4.png. Note: ref/notepad.jpg is a flat vector graphic, so it sets likeness (colour, layout, holes), not photorealism.
+
+**Notepad: close (likeness), still not photoreal.**
+- Improved: no longer a grey slab; orange and charcoal match the ref; hole-and-slot edge reads right; the stack order and fan are correct.
+- Not improved: white sheet has an embossed rim like 1 mm card; white is dull (~#ECE8E4); surface mottling reads as plaster, not fibre; sheets lie dead flat with no shadow between them; type is Arial-like and covers ~40% of sheet width (ref ~75%); holes ~35% too small.
+
+**Stickies: close.**
+- Improved: real curl with shadow under lifted edges, handwriting face, two ink colours, yellow much nearer.
+- Not improved: yellow still dirty (~#E6D36E vs ref ~#F7E87A); writing is an obvious font (uniform stroke, perfect baselines) and too small on notes 1-2; glued top edge of note 2 is wavy; no visible fibre; under-edge shadows too pale.
+
+Exposure: nothing blown or muddy. Lighting is soft and flat; top-left floor is near clipping.
+
+## Top 5 fixes (round 2)
+1. Thickness: `sd.thickness` .0006 -> .0001 (0.1 mm). Kill the rim on the white sheet (likely Normal Map `Strength` .7 at the alpha edge: drop to .25, fibre scale 3x finer).
+2. Sticky colour #F7E87A, roughness .82 -> .7; keep the top 15 mm (glue strip) perfectly flat; raise `lift` values about 1.5x at the bottom corners only.
+3. Ink: per-letter jitter (rotation +/-3 deg, baseline +/-0.4 mm), stroke 1.2-2.5 mm varying, ink #1B1B1B / #2340A8 at roughness .35; writing fills 70-80% of note width; add one cross-out or scribble.
+4. Notepad: white #FAFAF7; geometric sans (Poppins), headline at 70% of sheet width; holes 5.4 mm at 8.8 mm pitch on a 100 mm sheet; lift the top sheet's free corner 2-3 mm, 0.3 mm gap between sheets.
+5. Light: area `size` 1.2 -> 0.6 for firmer contact shadows; `energy` 190 -> 160 to pull the top-left floor back.
+
+## Round 3: notes (25 Dec)
+
+Render judged: notes_r5.png. Pixel samples: sticky face #C9B66A-#DCC773, white sheet #E7E2E2, floor top-left #EDE3FE (max 254).
+
+**Notepad: close (likeness), far on photorealism. No real change.**
+- Improved: firmer contact shadow under the stack; grain no longer plaster.
+- Not improved: white sheet still has a soft bevelled rim and the charcoal sheet shows a light edge, so both read as 1 mm card; white is dull grey; headline ~30% of sheet width (ref ~75%), Arial-like; holes small; sheets dead flat.
+
+**Stickies: close. Shape better, colour worse.**
+- Improved: flat glue strip, convincing bottom-corner curl, firmer darker under-shadows, hand-drawn underline on "WHY?".
+- Regressed: rendered yellow is darker and more mustard than round 2 (~#D7C371 vs ref #F7E87A), and uneven across notes (note 1 to note 6 drops ~10%).
+- Still wrong: writing still reads as a font (jitter invisible at this size); notes 1-2 text ~45% of width; no circle visible; no fibre, surface reads as matte plastic; note 2's right and bottom edges are wavy; notes 4-5 corner shadows are long enough to look like 8-10 mm lift.
+
+Wrong now: nothing clipping or unreadable; top-left floor one step from blown.
+
+## Top 5 fixes (round 3)
+1. Sticky colour: render must land at #F7E87A, not the base colour. Raise base value ~15% (or key energy back to 190 and shrink spread to stop the top-left hot spot); even falloff across the six.
+2. Notepad edge: remove bevel/solidify rim and normal map at the alpha edge; true 0.12 mm, sharp cut.
+3. Notepad type: Poppins, headline 70% of sheet width, body 55%; holes 5.4 mm at 8.8 mm pitch; white #FAFAF7.
+4. Lift top sheet's free corner 2-3 mm, 0.3 mm gaps; cap sticky corner lift at 4-5 mm, straighten note 2's edges.
+5. Ink: jitter 3x (rotation +/-6 deg, size +/-12%), stroke 1.5-2.5 mm, fill 70-80% of width on notes 1-2, add the circle; fibre bump at 0.1 mm scale, strength .1.
+
+## Round 4: notes (25 Dec)
+
+Render judged: notes_r7.png. Pixel samples: white sheet #FFFFFF (94% of its face clipped, sd 0), stickies #FFFF98-#FFFFA5 (R and G clipped), orange #FF8353 (R clipped), charcoal #565458, floor #F1E7FF everywhere (B clipped). 95% of the frame has a channel at 250+.
+
+**Notepad: close on likeness, far on photorealism.**
+- Improved: new artwork arrived; sheet is white; rim gone, edges read as thin paper; big headline, "no. 01", tight contact line under the white sheet.
+- Regressed: exposure. The white face is pure clipped white with zero shading, so it reads as a vector shape.
+- Wrong: holes read as a comb of square teeth, about 17 across (ref 11 round holes with a narrow slot); charcoal is mid-grey and reads as a cast shadow, not a sheet; body copy is pale grey hairline (#DFDDDE average), near unreadable; headline about 55% of sheet width (ref 75%); lifted corner not visible; no gaps between sheets.
+
+**Stickies: close on likeness, far on photorealism.**
+- Improved: writing now reads as a hand; underline and circle present; colour even across the six; edges straight.
+- Regressed: yellow overshot to clipped lemon (ref #F7E87A); notes now nearly dead flat, curl and glue-strip break gone; shadows thin slivers.
+- Wrong: notes 1-2 writing small and thin (about 60% width); circle cuts through "users"; no fibre.
+
+Nothing clipped off, overflowing or floating. Blown out: yes, whole frame.
+
+## Top 5 fixes (round 4)
+1. Exposure: sun strength down about 35-40% (or exposure -0.6), Filmic/AgX. Targets: white sheet #F4F3EF max, stickies #F7E87A, floor under 240. Sun at 35-45 degrees elevation, angular size 3-5 degrees, so faces grade and shadows have direction.
+2. Holes: round, 5.4 mm, slot 2 mm wide, pitch = sheet width / 11.
+3. Charcoal to #2D2D2D with its own floor shadow; 0.3-0.5 mm gaps between sheets; top sheet free corner up 3 mm with a visible shadow wedge.
+4. Stickies: bend along the glue strip, free edge 3-5 mm up, each note different; shadow widening to 4-6 mm at the free edge.
+5. Ink and paper: body copy #2D2D2D, regular weight; headline 70% width; notes 1-2 strokes 2 mm, 75% width; circle clear of letters; fibre bump at 0.1 mm.
+
+## Round 5: notes (25 Dec)
+
+Render judged: notes_r8.png. Pixel samples: clipping 0% (was 95%). White sheet #DDD8D8, stickies #DBC971-#DECD76, orange #DA6942, charcoal #3E3C3D, floor #C4BBD5 identical far/near/left. Fibre, curl height and font judged by eye.
+
+**Notepad: close on likeness, far on photorealism.**
+- Improved: holes round with slots, 11 on the white sheet; charcoal reads as a sheet; headline about 70% width; body copy legible; nothing clipped.
+- Regressed: exposure overcorrected. White is flat grey (lum 217-219 over the whole face, no gradient).
+- Wrong: orange sheet's top edge still reads as square comb teeth; lifted corner barely visible, no shadow wedge; no gaps between sheets; shadow under the pad is a thin line.
+
+**Stickies: close on likeness, far on photorealism.**
+- Improved: stroke weight and size, three-line layouts, circle clears "5 users", no clipping.
+- Regressed: yellow now dull mustard (target #F7E87A).
+- Wrong: curl still reads flat (face lum varies only 175-182, no glue-strip crease); shadows 2-3 px slivers; lettering is plainly a font (identical repeated letters, uniform ink); fibre not visible.
+
+Nothing overflowing, cut off, clipping or floating. Floor is one flat colour with zero falloff, which reads as CG backdrop.
+
+## Top 5 fixes (round 5)
+1. Exposure up about +0.3 stop: white #F2F0EC, stickies #F7E87A, orange #F26F3F. Keep under 250.
+2. Add light falloff: smaller, lower key (30-35 degrees) plus soft fill, so faces and floor grade 8-12% across.
+3. Stickies: real crease at the glue strip, free edge 6-10 mm at this camera, shadow widening to 5-7 mm.
+4. Notepad: orange holes round like the white sheet; corner lift 8 mm with shadow wedge; 0.5 mm sheet gaps.
+5. Ink: per-letter jitter (size, baseline, rotation), stroke-end pooling, slight bleed; fibre bump doubled or add a fibre colour map.
+
+**Good enough at quarter size? Yes, narrowly.** Shapes, colours and words read cleanly at 400 px and the font and fibre flaws vanish. What still shows is the dull grey white and mustard yellow, so do fix 1 first.

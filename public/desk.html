@@ -201,6 +201,12 @@ const leaf=new THREE.Group(),leafIn=new THREE.Group(),pagesL=new THREE.Group(),p
 const B={k:0,busy:false},setBook=k=>{B.k=k;leaf.rotation.y=Math.PI*(1-k);const z=.3+.7*k;for(const g of [pagesL,pagesR]){g.scale.z=z;g.position.z=.014*(1-z)}};setBook(0);
 const moveBook=(to,d=0,then)=>{if(B.busy||B.k===to)return;B.busy=true;const from=B.k;tw(d,1200,t=>{setBook(from+(to-from)*t);if(t>=1){B.busy=false;then&&then()}},ease.inOutQuart,true)};
 things.push({hit:bookHit,book:true,h:0,want:0,wait:0,apply(k){book.position.z=k*.05}});
+// How I work: torn notepad sheets and sticky notes, modelled in Blender (desk-src/notes.py)
+const padG=new THREE.Group(),stickG=new THREE.Group();flat.add(padG,stickG);
+[[padG,.86,.9,-.57,0,/^pad/],[stickG,1.25,.86,.62,.015,/^note/]].forEach(([G,w,h,cx,cy,re])=>{const hit=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.z=.02;G.add(hit);G.userData={cx,cy,re};
+ things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==G)G.position.z=k*.06},open:{obj:G,w,h,rx:Math.PI*.25}})});
+new GLTFLoader().load('/studio/desk/notes.glb',gl=>{const all=[];gl.scene.traverse(o=>{if(o.isMesh)all.push(o)});all.forEach(o=>{const G=[padG,stickG].find(g=>g.userData.re.test(o.name));if(!G)return;
+ o.material.alphaTest=.5;o.material.transparent=false;o.material.side=THREE.DoubleSide;o.material.roughness=.8;o.material.metalness=0;o.position.x-=G.userData.cx;o.position.y-=G.userData.cy;G.add(o)})});
 const SPOT=[[-.57,.36],[-.42,.02],[-.24,-.3],[.4,-.02],[.57,.3], [-.25,.33],[-.58,-.33],[.25,.36],[.24,-.34],[.57,-.33]]; // five arrivals (the camera's route), then five departures // where each stamp sits on the spread
 
 // ---- Passport stamps: one design per country, after the real entry stamps' shapes and wording, with made-up numbers (1 OF 5 ...) where the date would be ----
@@ -275,7 +281,7 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
  title.scale.setScalar((ph?.8:.52)*v/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?-v*.36:v*.2,ph?-1.72:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.2:-.1));
  tiles.position.set(ph?v*.16:-v*.15,ph?-.72:-.62,0);tiles.rotation.z=ph?-.1:.05;tiles.scale.setScalar(ph?v*.62/.86:1.2);
- EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?2.7*K:3.1;
+ EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?4.3*K:4.5;padG.position.set(ph?-v*.18:-.72,ph?-4.25:-3.4,0);padG.rotation.z=ph?.1:.06;padG.scale.setScalar(ph?.8:.85);stickG.position.set(ph?v*.12:.5,ph?-5.1:-3.3,0);stickG.rotation.z=ph?-.08:-.05;stickG.scale.setScalar(ph?.62:.8);
  gb.position.set(ph?v*.27:v*.27,ph?-3.42:-2.3,0);gb.rotation.z=ph?-.2:.16;gb.scale.setScalar(.857);pass.position.set(ph?-v*.12:-.35,ph?-2.72:-2.42,.004);pass.rotation.z=ph?.13:.07;pass.scale.setScalar(.88);
  book.position.set(ph?v*.3:-.78,ph?-1.55:-1.68,0);book.rotation.z=ph?-.12:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
