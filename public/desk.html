@@ -13,6 +13,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #go[hidden]{display:block;opacity:0;translate:-50% 12px;pointer-events:none}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* real text for readers and search; the 3D name is the visible one */
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 </head>
 <body>
@@ -73,8 +75,21 @@ const tweens=[],tw=(delay,dur,fn,e=ease.outQuart,free=false)=>tweens.push({t:-de
 const things=[]; // hoverable: {hit:[meshes], h:0..1, want:0|1, wait:ms, apply(k)}
 
 // Blank paper. Drop the image at /studio/desk/paper.png (or .jpg/.webp) and it prints on the sheet.
-const paper=new THREE.Group(),sheet=new THREE.Mesh(new RoundedBoxGeometry(1,1.414,.006,2,.003),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.8}));paper.add(sheet);flat.add(paper);
-const print=new THREE.Mesh(new THREE.PlaneGeometry(1,1.414),new THREE.MeshPhysicalMaterial({roughness:.8,transparent:true}));print.position.z=.0035;print.visible=false;paper.add(print);
+// Paper stock, drawn once: a slightly warm white (never pure white), soft mottle, and thousands of short fibres. The same canvas is the bump map.
+const rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
+const stock=(w,h,base,fibres,seed)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,w,h);
+ const im=x.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*7;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(im,0,0);
+ for(let i=0;i<70;i++){const X=rnd(i,seed)*w,Y=rnd(i,seed+1)*h,r=40+rnd(i,seed+2)*90,g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,rnd(i,seed+3)<.5?'rgba(0,0,0,.022)':'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2)}
+ x.lineWidth=.6;for(let i=0;i<fibres;i++){const X=Math.random()*w,Y=Math.random()*h,a=Math.random()*6.283,l=6+Math.random()*14;x.strokeStyle=Math.random()<.5?'rgba(70,60,50,.05)':'rgba(255,255,255,.1)';x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a)*l*.5+(Math.random()-.5)*4,Y+Math.sin(a)*l*.5+(Math.random()-.5)*4,X+Math.cos(a)*l,Y+Math.sin(a)*l);x.stroke()}
+ return c};
+const texOf=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
+const paperMat=o=>new THREE.MeshPhysicalMaterial(Object.assign({roughness:.9,metalness:0,sheen:.25,sheenColor:new THREE.Color(0xffffff),sheenRoughness:.8,specularIntensity:.4,side:THREE.DoubleSide},o));
+// The sheet is not a flat slab: it waves a fraction of a millimetre and one corner lifts, so the contact shadow thickens there.
+const sheetGeo=new THREE.PlaneGeometry(1,1.414,40,56);{const q=sheetGeo.attributes.position;for(let i=0;i<q.count;i++){const X=q.getX(i),Y=q.getY(i),c=Math.max(0,(X+.5)*.9+(Y/1.414+.5)*.9-1.25);
+ q.setZ(i,.004+Math.sin(X*5.1+1)*Math.cos(Y*3.7)*.0035+c*c*.11)}sheetGeo.computeVertexNormals()}
+const sheetC=stock(1024,1448,'#f7f6f1',3200,11),sheetBump=new THREE.CanvasTexture(sheetC);
+const paper=new THREE.Group(),sheet=new THREE.Mesh(sheetGeo,paperMat({map:texOf(sheetC),bumpMap:sheetBump,bumpScale:.6}));paper.add(sheet);flat.add(paper);
+const print=new THREE.Mesh(sheetGeo,paperMat({transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));print.visible=false;paper.add(print);
 const TL=new THREE.TextureLoader(),tryImg=list=>{if(!list.length)return;TL.load(list[0],t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();print.material.map=t;print.material.needsUpdate=true;print.visible=true},undefined,()=>tryImg(list.slice(1)))};
 tryImg(['/studio/desk/paper.png','/studio/desk/paper.jpg','/studio/desk/paper.webp']);
 const P={rest:new THREE.Vector3(),lift:0,open:0,from:new THREE.Vector3(),fromQ:new THREE.Quaternion(),restQ:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.14)),spin:new THREE.Quaternion(),isOpen:false,busy:false};
@@ -88,7 +103,6 @@ const logoTex=k=>{const c=document.createElement('canvas');c.width=c.height=256;
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
 const tiles=new THREE.Group();flat.add(tiles);
 const tileGeo=new RoundedBoxGeometry(.3,.3,.075,4,.0075),tileMat=new THREE.MeshPhysicalMaterial({color:0x000000,roughness:0,metalness:0});
-const rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
 const tileThing={hit:[],h:0,want:0,wait:0,apply(){}};things.push(tileThing);
 STACK.forEach(([n,k],i)=>{const g=new THREE.Group(),b=new THREE.Mesh(tileGeo,tileMat);g.add(b);tileThing.hit.push(b);
  const l=new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),new THREE.MeshBasicMaterial({map:logoTex(k),transparent:true,toneMapped:false,fog:false}));l.position.z=.0378;g.add(l);
@@ -127,28 +141,82 @@ const drawScreen=(k,blink)=>{ // k<0: off, waiting; 0..1: boot, the name slides 
  scrTex.needsUpdate=true};
 drawScreen(MODE==='gb'?-1:1,false);
 
-// ---- Boarding pass with a tear-off stub, and five passport stamps (the countries visited so far) ----
-const pass=new THREE.Group(),stub=new THREE.Group();flat.add(pass);pass.add(stub);
-{const c=document.createElement('canvas');c.width=1080;c.height=440;const x=c.getContext('2d'),INK='#1c1830',SOFT='#7d7799',P='#6a48f0';
- x.fillStyle='#fdfcff';x.fillRect(0,0,1080,440);x.fillStyle=P;x.fillRect(0,0,1080,74);x.fillStyle='#fff';x.font='700 30px Inter,system-ui,sans-serif';x.textBaseline='middle';x.fillText('BOARDING PASS',36,38);x.textAlign='right';x.fillText('AK 2027',744,38);x.fillText('1A',1044,38);x.textAlign='left';
- const cell=(l,v,X,Y,big)=>{x.fillStyle=SOFT;x.font='600 17px Inter,system-ui,sans-serif';x.fillText(l,X,Y);x.fillStyle=INK;x.font=`700 ${big||30}px Inter,system-ui,sans-serif`;x.fillText(v,X,Y+(big?50:36))};
- cell('PASSENGER','ABHISHEK KASHID',36,118);cell('FROM','HELLO',36,224,54);cell('TO','PORTFOLIO',330,224,54);x.fillStyle=P;x.font='700 40px Inter,system-ui,sans-serif';x.fillText('→',256,276);
- cell('CLASS','Product Designer',36,350);cell('GATE','Scroll',380,350);cell('SEAT','1A',560,350);
- x.setLineDash([10,10]);x.strokeStyle='#c9c2e2';x.lineWidth=3;x.beginPath();x.moveTo(780,74);x.lineTo(780,440);x.stroke();x.setLineDash([]);
- cell('PASSENGER','A. KASHID',812,118,26);cell('TO','PORTFOLIO',812,214,26);x.fillStyle=INK;let bx=812;for(let i=0;i<46;i++){const w=[2,4,2,6,3,2,5][i*5%7];x.fillRect(bx,320,w,84);bx+=w+[3,2,4,2][i%4];if(bx>1040)break}
- const piece=(g,u0,u1,w)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();t.repeat.set(u1-u0,1);t.offset.set(u0,0);
-  const b=new THREE.Mesh(new RoundedBoxGeometry(w,.44,.005,2,.0025),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.8}));g.add(b);const f=new THREE.Mesh(new THREE.PlaneGeometry(w,.44),new THREE.MeshPhysicalMaterial({map:t,roughness:.8}));f.position.z=.003;g.add(f);return b};
- const main=new THREE.Group();pass.add(main);main.position.x=-.15;const a=piece(main,0,780/1080,.78),b=piece(stub,780/1080,1,.3);stub.position.x=.39;
+// ---- Boarding pass with a tear-off stub: thermal card stock (80 x 203 mm, 2.5:1), pre-printed band and captions, thermal-printed data, a PDF417-style code ----
+const pass=new THREE.Group(),stub=new THREE.Group();flat.add(pass);pass.add(stub);const inked=[];
+const passC=document.createElement('canvas');passC.width=2000;passC.height=800;
+const pdf417=(x,X,Y,rows,cols,m,rh,seed)=>{let n=0;const word=(ws,px)=>{let bar=true;for(const w of ws){if(bar)x.fillRect(px,0,w*m,rh);px+=w*m;bar=!bar}return px};
+ for(let r=0;r<rows;r++){x.save();x.translate(X,Y+r*rh);let px=word([8,1,1,1,1,1,1,3],0);for(let c=0;c<cols+2;c++){const ws=[1,1,1,1,1,1,1,1];for(let k=0;k<9;k++)ws[Math.floor(rnd(n++,seed)*8)]++;px=word(ws,px)}word([7,1,1,3,1,1,1,2,1],px);x.restore()}};
+const drawPass=()=>{const x=passC.getContext('2d'),P1='#6a48f0',CAP='#8b879c',SPLIT=1460,MONO='"Share Tech Mono",ui-monospace,monospace',SANS='Inter,system-ui,sans-serif';
+ x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(stock(2000,800,'#f5f4ee',2600,23),0,0);
+ // security tint: microtext across the whole card, barely there
+ x.save();x.rotate(-.35);x.fillStyle='rgba(106,72,240,.055)';x.font=`700 13px ${SANS}`;for(let r=-10;r<70;r++)x.fillText('BOARDING PASS · AK AIR · '.repeat(22),-900+(r%2)*60,r*22);x.restore();
+ // pre-printed: colour band, brand, captions
+ const g=x.createLinearGradient(0,0,2000,0);g.addColorStop(0,'#7252f4');g.addColorStop(1,'#5536d6');x.fillStyle=g;x.fillRect(0,0,2000,118);
+ x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.font=`800 44px ${SANS}`;x.fillText('AK AIR',56,62);x.font=`600 30px ${SANS}`;x.globalAlpha=.85;x.fillText('BOARDING PASS',300,64);x.textAlign='right';x.fillText('PRODUCT DESIGNER CLASS',SPLIT-40,64);x.textAlign='left';x.fillText('BOARDING PASS',SPLIT+44,64);x.globalAlpha=1;
+ x.save();x.translate(246,62);x.rotate(-.5);x.beginPath();x.moveTo(22,0);x.lineTo(-6,-5);x.lineTo(-16,-22);x.lineTo(-22,-22);x.lineTo(-15,-4);x.lineTo(-24,-2);x.lineTo(-28,-10);x.lineTo(-32,-10);x.lineTo(-29,0);x.lineTo(-32,10);x.lineTo(-28,10);x.lineTo(-24,2);x.lineTo(-15,4);x.lineTo(-22,22);x.lineTo(-16,22);x.lineTo(-6,5);x.closePath();x.fill();x.restore();
+ const cap=(t,X,Y)=>{x.fillStyle=CAP;x.font=`600 20px ${SANS}`;x.fillText(t,X,Y)};
+ // thermal layer: black only, on its own canvas so it can be streaked along the feed direction
+ const th=document.createElement('canvas');th.width=2000;th.height=800;const t=th.getContext('2d');t.fillStyle='#1c1c1e';t.textBaseline='middle';
+ const val=(v,X,Y,size=40)=>{t.font=`${size}px ${MONO}`;t.fillText(v,X,Y)};
+ cap('NAME OF PASSENGER',56,170);val('KASHID/ABHISHEK MR',56,214,46);
+ cap('FROM',56,292);val('HLO',56,372,118);cap('HELLO',56,446);cap('TO',520,292);val('PFO',520,372,118);cap('PORTFOLIO',520,446);
+ t.save();t.translate(388,372);t.lineWidth=7;t.strokeStyle='#1c1c1e';t.beginPath();t.moveTo(-58,0);t.lineTo(52,0);t.moveTo(26,-24);t.lineTo(54,0);t.lineTo(26,24);t.stroke();t.restore();
+ [['FLIGHT','AK 2027'],['DATE','25DEC'],['BOARDING','NOW']].forEach(([c,v],i)=>{cap(c,920+i*185,170);val(v,920+i*185,214,36)});
+ [['SEAT','01A',92,920],['ZONE','1',92,1090],['GATE','SCROLL',40,1180],['SEQ','001',40,1350]].forEach(([c,v,sz,X])=>{cap(c,X,292);val(v,X,sz>50?362:350,sz)});
+ cap('ETKT',920,446);val('000 2027 000 001',990,448,30);cap('PNR',56,520);val('AK2027',112,522,34);
+ pdf417(t,56,566,9,5,4.2,20,5);cap('GATE CLOSES WHEN YOU STOP SCROLLING',56,772);
+ // stub
+ cap('NAME',SPLIT+44,170);val('KASHID/ABHISHEK',SPLIT+44,212,34);cap('FROM',SPLIT+44,286);val('HLO',SPLIT+44,340,70);cap('TO',SPLIT+270,286);val('PFO',SPLIT+270,340,70);
+ cap('FLIGHT',SPLIT+44,414);val('AK 2027',SPLIT+44,452,34);cap('DATE',SPLIT+270,414);val('25DEC',SPLIT+270,452,34);cap('SEAT',SPLIT+44,520);val('01A',SPLIT+44,574,64);cap('SEQ',SPLIT+270,520);val('001',SPLIT+270,574,64);
+ pdf417(t,SPLIT+44,640,5,3,3.1,22,9);
+ // thermal print head: faint light streaks along the feed, one weak band
+ t.globalCompositeOperation='destination-out';for(let i=0;i<46;i++){t.fillStyle=`rgba(0,0,0,${.1+rnd(i,31)*.25})`;t.fillRect(0,rnd(i,32)*800,2000,1+rnd(i,33)*1.6)}t.fillStyle='rgba(0,0,0,.2)';t.fillRect(0,330,2000,26);
+ x.globalAlpha=.9;x.filter='blur(.4px)';x.drawImage(th,0,0);x.filter='none';x.globalAlpha=1;
+ // micro-perforation, corner wear, scuffs
+ x.fillStyle='rgba(60,50,90,.5)';for(let Y=4;Y<800;Y+=9){x.beginPath();x.arc(SPLIT,Y,1.9,0,7);x.fill()}
+ for(const [X,Y] of [[0,0],[2000,0],[0,800],[2000,800]]){const w=x.createRadialGradient(X,Y,0,X,Y,70);w.addColorStop(0,'rgba(255,255,255,.75)');w.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=w;x.fillRect(X-70,Y-70,140,140)}
+ x.strokeStyle='rgba(60,60,70,.06)';x.lineWidth=1.2;for(let i=0;i<9;i++){const Y=rnd(i,41)*800,X=rnd(i,42)*1500;x.beginPath();x.moveTo(X,Y);x.lineTo(X+200+rnd(i,43)*500,Y+(rnd(i,44)-.5)*26);x.stroke()}
+ inked.forEach(t=>t.needsUpdate=true)};
+{const piece=(g,u0,u1,w)=>{const t=texOf(passC);inked.push(t);t.repeat.set(u1-u0,1);t.offset.set(u0,0);
+  const b=new THREE.Mesh(new RoundedBoxGeometry(w,.44,.004,2,.002),paperMat({color:0xf5f4ee,roughness:.62,side:THREE.FrontSide}));g.add(b);const f=new THREE.Mesh(new THREE.PlaneGeometry(w,.44),paperMat({map:t,roughness:.62,sheen:.35,side:THREE.FrontSide}));f.position.z=.0025;g.add(f);return b};
+ const main=new THREE.Group();pass.add(main);main.position.x=-.15;const a=piece(main,0,.73,.8),b=piece(stub,.73,1,.3);stub.position.x=.4;
  things.push({hit:[a,b],h:0,want:0,wait:0,apply(k){pass.position.z=.004+k*.1}})}
-const COUNTRIES=[['THAILAND','#b3263f'],['VIETNAM','#c9362b'],['AZERBAIJAN','#1f8f6a'],['INDIA','#d9772a'],['RUSSIA','#2f55b5']],stamps=[];
-COUNTRIES.forEach(([n,col],i)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.translate(128,128);x.rotate((rnd(i,8)-.5)*.5);x.strokeStyle=x.fillStyle=col;x.globalAlpha=.82;
- x.lineWidth=7;x.beginPath();x.arc(0,0,112,0,7);x.stroke();x.lineWidth=2.5;x.beginPath();x.arc(0,0,98,0,7);x.stroke();x.beginPath();x.arc(0,0,58,0,7);x.stroke();
- x.textAlign='center';x.textBaseline='middle';x.font=`800 ${n.length>8?22:27}px Inter,system-ui,sans-serif`;x.fillText(n,0,2);x.font='700 13px Inter,system-ui,sans-serif';x.fillText('VISITED',0,-32);x.fillText(`${i+1} OF 5`,0,34);
- for(let k=0;k<16;k++){const a=k/16*6.283;x.beginPath();x.arc(Math.cos(a)*78,Math.sin(a)*78,2.6,0,7);x.fill()}
- x.globalCompositeOperation='destination-out';x.globalAlpha=.5;for(let k=0;k<260;k++){x.beginPath();x.arc((rnd(i,k)*2-1)*120,(rnd(k,i+9)*2-1)*120,rnd(k,3)*2.2,0,7);x.fill()} // worn ink
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
- const m=new THREE.Mesh(new THREE.PlaneGeometry(.36,.36),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthWrite:false}));m.scale.setScalar(.0001);flat.add(m);stamps.push(m);noSh.push(m);
- if(MODE!=='pass')tw(2600+i*160,600,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack)});
+
+// ---- Passport stamps: one design per country, after the real entry stamps' shapes and wording, with made-up numbers (1 OF 5 ...) where the date would be ----
+const stamps=[],stampC=[];
+const arcText=(x,t,r,mid,size,flip)=>{x.font=`800 ${size}px Inter,system-ui,sans-serif`;const tot=[...t].reduce((a,c)=>a+x.measureText(c).width+2,0);let a=mid-(flip?-1:1)*tot/2/r;for(const c of t){const w=x.measureText(c).width+2,h=(flip?-1:1)*w/2/r;a+=h;x.save();x.rotate(a);x.translate(0,flip?r:-r);x.fillText(c,0,0);x.restore();a+=h}};
+const plane=(x,X,Y,k,rot)=>{x.save();x.translate(X,Y);x.rotate(rot);x.scale(k,k);x.beginPath();x.moveTo(22,0);x.lineTo(-6,-5);x.lineTo(-16,-22);x.lineTo(-22,-22);x.lineTo(-15,-4);x.lineTo(-24,-2);x.lineTo(-28,-10);x.lineTo(-32,-10);x.lineTo(-29,0);x.lineTo(-32,10);x.lineTo(-28,10);x.lineTo(-24,2);x.lineTo(-15,4);x.lineTo(-22,22);x.lineTo(-16,22);x.lineTo(-6,5);x.closePath();x.fill();x.restore()};
+const star8=(x,X,Y,r)=>{x.beginPath();for(let i=0;i<16;i++){const a=i/16*6.283,q=i%2?r*.45:r;x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q)}x.closePath();x.fill()};
+const DESIGN=[
+ (x,S)=>{x.lineWidth=5;x.beginPath();x.roundRect(-150,-100,300,200,16);x.stroke();x.lineWidth=2;x.beginPath();x.roundRect(-140,-90,280,180,10);x.stroke();
+  x.font=`700 9px ${S}`;x.fillText('IMM-TH-05 '.repeat(5),6,-80);x.fillText('IMM-TH-05 '.repeat(5),6,82);x.save();x.rotate(-Math.PI/2);x.font=`800 12px ${S}`;x.fillText('IMMIGRATION THAILAND',0,-124);x.restore();
+  x.font=`700 12px ${S}`;x.textAlign='left';x.fillText('VISA CLASS . . . . . . . . . . .',-104,-56);x.fillText('ADMITTED',-104,-26);x.fillText('UNTIL',-104,36);x.fillText('SIGNED . . . . . . .',-104,62);x.textAlign='center';x.font=`800 34px ${S}`;x.fillText('1 OF 5',36,-8)},
+ (x,S)=>{x.lineWidth=5;x.beginPath();x.moveTo(-135,-95);x.lineTo(135,-95);x.lineTo(150,-80);x.lineTo(150,80);x.lineTo(135,95);x.lineTo(-135,95);x.lineTo(-150,80);x.lineTo(-150,-80);x.closePath();x.stroke();
+  x.font=`800 17px ${S}`;x.fillText('VIET NAM - IMMIGRATION',0,-68);x.lineWidth=3;x.strokeRect(-82,-40,164,70);x.font=`800 36px ${S}`;x.fillText('2 OF 5',0,-3);
+  x.save();x.rotate(Math.PI/2);x.font=`800 13px ${S}`;x.fillText('VIỆT NAM',0,-124);x.restore();x.save();x.rotate(-Math.PI/2);x.font=`700 11px ${S}`;x.fillText('AK-0002',0,-124);x.restore();
+  plane(x,-96,62,.7,-.5);x.lineWidth=3;x.strokeRect(84,48,30,28);x.beginPath();x.moveTo(52,62);x.lineTo(98,62);x.moveTo(88,53);x.lineTo(98,62);x.lineTo(88,71);x.stroke()},
+ (x,S)=>{x.lineWidth=5;x.strokeRect(-155,-100,310,200);x.font=`800 13px ${S}`;x.fillText('AZƏRBAYCAN RESPUBLİKASI',0,-78);x.fillText('DÖVLƏT SƏRHƏD XİDMƏTİ',0,-60);star8(x,-136,-70,9);star8(x,136,-70,9);
+  x.lineWidth=3;x.strokeRect(-80,-40,160,62);x.font=`800 32px ${S}`;x.fillText('3 OF 5',-8,-8);x.beginPath();x.moveTo(52,-9);x.lineTo(72,-9);x.moveTo(64,-17);x.lineTo(72,-9);x.lineTo(64,-1);x.stroke();
+  plane(x,0,46,.62,-Math.PI/2);x.font=`800 12px ${S}`;x.fillText('BEYNƏLXALQ HAVA LİMANI',0,80);x.fillText('03',-136,80);x.fillText('03',136,80)},
+ (x,S)=>{x.lineWidth=4;x.beginPath();for(let i=0;i<=72;i++){const a=i/72*6.283,q=1+Math.sin(a*24)*.025;x.lineTo(Math.cos(a)*158*q,Math.sin(a)*112*q)}x.closePath();x.stroke();x.lineWidth=2.5;x.beginPath();x.ellipse(0,0,146,100,0,0,7);x.stroke();x.beginPath();x.ellipse(0,0,96,56,0,0,7);x.stroke();
+  x.save();x.scale(1,.69);arcText(x,'IMMIGRATION INDIA',124,0,19,false);arcText(x,'BHARAT · ARRIVAL',124,0,19,true);x.restore();x.font=`800 30px ${S}`;x.fillText('4 OF 5',0,2);x.font=`700 11px ${S}`;x.fillText('COUNTER 04',0,-30);x.fillText('ARRIVAL',0,32);star8(x,-121,0,8);star8(x,121,0,8)},
+ (x,S)=>{x.lineWidth=5;x.strokeRect(-150,-98,300,196);plane(x,-108,-62,.8,-.5);x.textAlign='right';x.font=`800 20px ${S}`;x.fillText('Россия',132,-70);x.fillText('КПП',132,-46);x.textAlign='center';
+  x.lineWidth=3;x.strokeRect(-128,-24,256,62);x.font=`800 34px ${S}`;x.fillText('5 OF 5',-24,9);x.beginPath();x.moveTo(74,-8);x.lineTo(104,7);x.lineTo(74,22);x.closePath();x.fill();x.textAlign='left';x.font=`800 14px ${S}`;x.fillText('ВЪЕЗД',-128,68);x.textAlign='right';x.fillText('005',128,68)}];
+const INK=['#c8323c','#3b3fa8','#1f6b4f','#3a6ea5','#d2452f'];
+const drawStamp=i=>{const c=stampC[i],x=c.getContext('2d'),v=document.createElement('canvas');v.width=v.height=840;const q=v.getContext('2d');
+ q.scale(2,2);q.translate(210,210);q.rotate((rnd(i,8)-.5)*.24);q.strokeStyle=q.fillStyle=INK[i];q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';DESIGN[i](q,'Inter,system-ui,sans-serif');
+ if(i===0){q.fillStyle='#3b3fa8';q.font='800 20px "Share Tech Mono",monospace';q.textAlign='left';q.rotate(-.05);q.fillText('NEXT TRIP',-44,40)}
+ x.setTransform(2,0,0,2,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,420,420);
+ x.globalAlpha=.16;x.drawImage(v,2,1.5,420,420);x.globalAlpha=.82;x.filter='blur(.7px)';x.drawImage(v,0,0,420,420);x.filter='none';x.globalAlpha=.5;x.drawImage(v,0,0,420,420);x.globalAlpha=1; // ghost of a double strike, soft bleed, darker core
+ x.globalCompositeOperation='destination-out'; // where the rubber did not quite meet the page
+ for(let k=0;k<26;k++){const X=rnd(i*7+k,51)*420,Y=rnd(i*7+k,52)*420,r=14+rnd(k,53+i)*40,g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(0,0,0,${.3+rnd(k,54+i)*.5})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2)}
+ for(let k=0;k<1500;k++){x.fillStyle=`rgba(0,0,0,${.25+rnd(k,i+60)*.6})`;x.fillRect(rnd(k,i+61)*420,rnd(k,i+62)*420,1+rnd(k,i+63)*1.6,1+rnd(k,i+64)*1.6)}
+ const a=rnd(i,70)*6.283,pg=x.createLinearGradient(210+Math.cos(a)*200,210+Math.sin(a)*200,210-Math.cos(a)*120,210-Math.sin(a)*120);pg.addColorStop(0,'rgba(0,0,0,.55)');pg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=pg;x.fillRect(0,0,420,420); // lighter pressure on one side
+ x.globalCompositeOperation='source-over';if(stamps[i])stamps[i].material.map.needsUpdate=true};
+for(let i=0;i<5;i++){const c=document.createElement('canvas');c.width=c.height=840;stampC.push(c);drawStamp(i);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.52,.52),new THREE.MeshBasicMaterial({map:texOf(c),transparent:true,toneMapped:false,depthWrite:false}));m.scale.setScalar(.0001);flat.add(m);stamps.push(m);noSh.push(m);
+ if(MODE!=='pass')tw(2600+i*160,600,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack)}
+drawPass();Promise.all([document.fonts.load('40px "Share Tech Mono"'),document.fonts.load('800 20px Inter')]).then(()=>{drawPass();for(let i=0;i<5;i++)drawStamp(i)}).catch(()=>{}); // redraw once the print fonts arrive
 const stampIn=i=>{const m=stamps[i];if(m.userData.on)return;m.userData.on=true;tw(0,520,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack,true)};
 
 // ---- the door: a second camera that starts close over the Game Boy or the pass, then hands over to the desk camera ----
@@ -159,15 +227,15 @@ const over=(o,h,back)=>{const w=W(o);return [new THREE.Vector3(w.x,h,w.z+back),n
 const start=()=>{if(!entry.active||entry.started)return;entry.started=true;goBtn.hidden=true;
  if(MODE==='gb'){tw(0,1100,t=>drawScreen(t,false),t=>t,true);tw(1500,2800,t=>{entry.u=t;if(t>=1)entry.active=false},ease.inOutQuart,true);tw(2300,1,()=>{hold=false},t=>t,true)}
  else{ // tear the stub off, then fly the route: over each stamp (it inks as the camera passes), then up to the desk
-  tw(0,700,t=>{stub.position.set(.39+.2*t,-.07*t,.06*Math.sin(t*Math.PI));stub.rotation.z=-.32*t},ease.outQuart,true);
-  const h=fitH(1.08*pass.scale.x,.44),a=over(pass,h,.3),pts=[a[0]],looks=[a[1]];stamps.forEach(m=>{const o=over(m,Math.min(h,1.15)*.72,.42);pts.push(o[0]);looks.push(o[1])});
+  tw(0,700,t=>{stub.position.set(.4+.2*t,-.07*t,.06*Math.sin(t*Math.PI));stub.rotation.z=-.32*t},ease.outQuart,true);
+  const h=fitH(1.1*pass.scale.x,.44),a=over(pass,h,.3),pts=[a[0]],looks=[a[1]];stamps.forEach(m=>{const o=over(m,Math.min(h,1.15)*.72,.42);pts.push(o[0]);looks.push(o[1])});
   const end=over(title,1.6,1.6);pts.push(end[0]);looks.push(end[1]);const cp=new THREE.CatmullRomCurve3(pts),cl2=new THREE.CatmullRomCurve3(looks);
   entry.pose=u=>{cp.getPoint(u,ePos);cl2.getPoint(u,eLook);const seg=u*(pts.length-1);stamps.forEach((m,i)=>{if(seg>i+.75)stampIn(i)})};entry.blend=u=>{const k=cl((u-.74)/.26);return k*k*(3-2*k)};
   tw(650,4600,t=>{entry.u=t;if(t>=1)entry.active=false},ease.inOutQuart,true);tw(650+2900,1,()=>{hold=false},t=>t,true)}};
 if(entry.active){goBtn.textContent=MODE==='gb'?'Press Start':'Board the flight';goBtn.hidden=false;goBtn.addEventListener('click',e=>{e.stopPropagation();start()});
  addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')start()})}
 const entryCam=now=>{C.updateWorldMatrix(true,false);C.getWorldPosition(mPos);C.getWorldQuaternion(mQ);
- if(entry.pose)entry.pose(entry.u);else{const o=MODE==='gb'?over(gb,fitH(.5,.82),.32):over(pass,fitH(1.08*pass.scale.x,.44),.3);ePos.copy(o[0]);eLook.copy(o[1])}
+ if(entry.pose)entry.pose(entry.u);else{const o=MODE==='gb'?over(gb,fitH(.5,.82),.32):over(pass,fitH(1.1*pass.scale.x,.44),.3);ePos.copy(o[0]);eLook.copy(o[1])}
  eM.lookAt(ePos,eLook,C.up);eQ.setFromRotationMatrix(eM);const k=entry.blend(entry.u);EC.position.lerpVectors(ePos,mPos,k);EC.quaternion.slerpQuaternions(eQ,mQ,k);
  if(MODE==='gb'&&!entry.started)drawScreen(-1,Math.floor(now/600)%2===0)};
 
@@ -181,7 +249,7 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  tiles.position.set(ph?0:-vis*.2,ph?-2.75:-.55,0);tiles.rotation.z=ph?0:.07;tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);
  EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.4:3.3;
  gb.position.set(ph?0:vis*.29,ph?-4.15:-2.65,0);gb.rotation.z=ph?.05:.16;pass.position.set(ph?0:-.55,ph?-6.05:-2.85,.004);pass.rotation.z=ph?-.04:.07;pass.scale.setScalar(ph?Math.min(1,vis*.86/1.08):1);
- stamps.forEach((m,i)=>{const sp=ph?Math.min(.4,vis*.2):.42;m.position.set((ph?0:-.55)+(i-2)*sp*(ph?1:1.12),(ph?-5.2:-2.1)+(ph?Math.cos((i-2)*.7)*.1-.1:[.1,-.12,.14,-.1,.08][i]),.002);const k=m.scale.x<.01?.0001:1;m.scale.setScalar(k)});if(!intro)rig.position.set(0,REST,2.5)};
+ stamps.forEach((m,i)=>{const sp=ph?Math.min(.5,vis*.19):.54;m.position.set((ph?0:-.55)+(i-2)*sp*(ph?1:1.12),(ph?-5.2:-2.1)+(ph?Math.cos((i-2)*.7)*.1-.1:[.1,-.12,.14,-.1,.08][i]),.002);const k=m.scale.x<.01?.0001:1;m.scale.setScalar(k)});if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
 const closePaper=()=>{if(!P.isOpen)return;P.isOpen=false;P.busy=true;P.from.copy(paper.position);P.fromQ.copy(paper.quaternion);
  tw(0,1000,t=>{paper.position.lerpVectors(P.from,P.rest,t);paper.quaternion.slerpQuaternions(P.fromQ,P.restQ,t);if(t>=1)P.busy=false})};
@@ -222,7 +290,7 @@ fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0);p
  tw(1300,2400,t=>{paper.visible=true;p0.set(P.rest.x-4.6,P.rest.y+2.6,1.7);p1.set(P.rest.x-.9,P.rest.y+.5,.75);const r=1-t;
   paper.position.copy(p0).multiplyScalar(r*r).add(v.copy(p1).multiplyScalar(2*r*t)).add(v.copy(P.rest).multiplyScalar(t*t));paper.quaternion.slerpQuaternions(fq,P.restQ,Math.min(1,t*1.15));if(t>=1)P.busy=false},ease.outCubic)}
 requestAnimationFrame(loop);
-window.desk={entry,start,MODE,gb,pass,stamps,S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){stamps.forEach((m,i)=>stampIn(i));entry.active=false;hold=false;goBtn.hidden=true;intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
+window.desk={sheet,passC,stampC,entry,start,MODE,gb,pass,stamps,S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){stamps.forEach((m,i)=>stampIn(i));entry.active=false;hold=false;goBtn.hidden=true;intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
 </script>
 </body>
 </html>
