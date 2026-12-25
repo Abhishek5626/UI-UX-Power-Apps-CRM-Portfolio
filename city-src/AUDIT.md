@@ -1459,3 +1459,288 @@ Line-up only:
 **Lesson:** raise shadow value with fill light, never saturation; cap shadow saturation at lit +15.
 
 Not checked: back views; shoulder ratios; C's pupils.
+
+## Nike store, round 1 (26 Dec)
+
+**Closeness: 68%. Verdict: far (near close).** Hand boxes.
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|10|Squat; no steps.|
+|Materials and surface texture|20|13.5|Slab swoosh.|
+|Interior glow and glass|20|15.5|Yellower.|
+|Props and vegetation|15|10|Trees green.|
+|Lighting, shadow and grounding|15|10|Shade bright.|
+|Edges|5|3|Facets.|
+|Camera, backdrop and grade|10|6|Cool backdrop.|
+
+**Measured** (ours / ref)
+- Left:right face 1.41 / 1.11; wall height/left width 0.63 / 0.88.
+- Swoosh width/roof 0.61 / 0.56; height/width 0.28 / 0.39; length/thickness 3.6 / 2.5; tail at 40% 0.15 / 0.09. Colour (229,218,207) / (242,238,231). Relief 19 px hard / 8-17 px rounded.
+- Roof (84,82,76) / (84,89,86).
+- Wordmark width/face 0.30 / 0.31; height/wall 0.21 / 0.15 (eye); black share 10% / 3%.
+- Wall lit L229 / 229; shade 163 hue 32 / 137 hue 213; ratio 1.40 / 1.67.
+- Glazing left 0.33 / 0.27, right 0.35 / 0.16. Glass L169 / 143; p90 215 / 207; clip under 0.8% / 1.5%; hue 28-30 / 19-24.
+- Awnings 2 / 2, white; ours flat, slitted; ref ribbed.
+- Trees (58,68,32) sat 59 / (74,71,59) sat 22. Boxes 7 tan / 10 greige. Bench 1/1, branded boxes 3/3, steps 0/5.
+- Ground lit (228,200,178) / (231,208,191); ref charcoal plinth.
+- p5/p95 79/229 vs 48/237; clip 0 / 0.04%.
+- People 6 outside / 0.
+
+**Questions**
+- (a) No. Match the reference: tall hook, slim tail.
+- (b) 1.4x too tall, so it covers the awning top; ref sits on the frieze.
+- (c) Mouldings fine. Right face over-glazed.
+- (d) Ref shows shoes at glass.
+- (e) Yes.
+- (f) Shade 19% too bright, warm not cool.
+- (g) Keep 3. Bearded man hides the front corner; purple walker overlaps the stack.
+
+**OPEN MISTAKES**
+1. MUST Swoosh: redraw from ref; hook rise 0.39 of width, tail 0.09; height x0.75; bevel 0.04 m, 4 segments; resolution 24; (242,238,231).
+2. MUST Proportions: long side -20%, walls +15%.
+3. MUST SHADE_K x0.84, fill tint (0.85,0.93,1.0); target wall (132,137,143).
+4. MUST Plinth charcoal (70,72,75), two tiers, 5 steps 1.6 m wide; paving scale x0.4.
+5. Wordmark scale 0.72; base 0.05 m above awning; extrusion x0.5.
+6. Awnings: solid, 6 ribs, depth +40%.
+7. Glass emission -15%, hue 21; right face 0.5 m stall riser; shoe shelves at the glass.
+8. Trees saturation x0.4, value x1.2; boxes (193,168,151), 10; people 3: sitter at bench end, walker front-left, door man 1.2 m out.
+
+**Keep:** roof colour, lit wall, frieze, glow, branded boxes, bench.
+
+**Biggest lever:** swoosh plus cube proportions.
+
+**Lesson:** trace a logo from the client's reference and bevel it; a hard-edged extrusion reads as a slab.
+
+Not checked: plinth RGB; italic angle.
+
+## Nike store, round 2 (26 Dec)
+
+**Closeness: 74% (was 68). Verdict: near close.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|11|Tall cube; no cornice.|
+|Materials and surface texture|20|15|Awnings flat.|
+|Interior glow and glass|20|16|Right bay hot.|
+|Props and vegetation|15|11|Spiky trees.|
+|Lighting, shadow and grounding|15|11.5|Shadow heavy.|
+|Edges|5|3.5|Fascia seams.|
+|Camera, backdrop and grade|10|6|Backdrop cool.|
+
+**Measured** (ours / ref)
+- Face ratio 1.13 / 1.11. Wall height/left width 0.92 (1.00 with skirting) / 0.88. Fascia 0.10 / 0.065.
+- Swoosh width/roof 0.57 / 0.57; height/width 0.38 / 0.39; tail 0.033 / 0.034. Top (242,235,229) / (249,245,238); side area/top 0.04 / 0.24. Edge smooth.
+- Wordmark width/face 0.27 / 0.31; height/wall 0.23 / 0.29; base buried in awning.
+- Wall lit (239,228,218) / (235,216,202); shade (131,135,138) / (127,136,144); ratio 1.72 / 1.67. Speckle 6.7 shade, 3.2 lit / 6.2.
+- Glazing matches. Glass hue 24, 20 / 24, 18. Near-clip left 7.3% / 7.4%; right 9-16% / 3.2%.
+- Awnings solid; 5 seams / 8 ribs; right (164,156,144) / (126,155,171).
+- Steps 3 cream / 5-7 greige.
+- Trees (79,68,45) sat 32 / (88,78,62) sat 20; purple 2%. Boxes (192,161,140) / (193,168,151).
+- Backdrop (191,197,201) / (230,212,199). Cast shadow L97 / 186.
+- People 5; door man hides 45% of steps.
+
+**Round 1 list:** 1 fixed. 2 ratio fixed, height over-corrected. 3 fixed. 4 overruled; steps partly. 5 worse. 6 partly. 7 partly (shoes not). 8 trees partly, boxes fixed, people overruled.
+
+**Regressions:** walls tall; wordmark in awning; right bay clip.
+
+**Questions**
+- (a) Shape, edge yes. Extrusion thin.
+- (b) Tall cube, 8% over. Overhang right; fascia heavy, corner seams open, no white cornice; frieze short.
+- (c) 13% small, jammed.
+- (d) Colour right. Speckle equals ref.
+- (e) Blocks, not shoes. Mannequins read.
+- (f) Solid; seams, not ribs.
+- (g) Not purple; spiky.
+- (h) Move door man off the steps.
+
+**OPEN MISTAKES**
+1. MUST Fascia height x0.6; mitre corners; white cornice under, two 0.08 m steps.
+2. MUST Wall height x0.92; awnings and window heads 0.10 wall height lower; wordmark x1.15, base 0.05 m above awning.
+3. MUST Right bay emission x0.75; 5 white shoes, 0.35 m, on stands 0.3 m behind glass.
+4. Steps: 5 risers, width x1.6, (205,183,165); door man 1.2 m left.
+5. Awnings: 8 rounded ribs 0.03 m; right tint (0.90,0.96,1.0).
+6. Backdrop (230,212,199); shadow L170.
+7. Trees: smooth cones, saturation x0.65; swoosh extrusion x1.6.
+
+**Keep:** swoosh outline, face ratio, wall colours, glass hue, boxes, bench, 5 people.
+
+**Biggest lever:** cornice plus height.
+
+**Lesson:** after rescaling a body, re-measure everything hung on it against the reference.
+
+**Ceiling:** 84% in two rounds.
+
+Not checked: italic angle.
+
+## Nike store, round 3 (26 Dec)
+
+**Closeness: 78% (was 74; 2 points from overruled items). Verdict: near.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|12|No cornice.|
+|Materials and surface texture|20|15.5|Right awning untinted.|
+|Interior glow and glass|20|16.5|No shoes.|
+|Props and vegetation|15|10.5|Trees worse.|
+|Lighting, shadow and grounding|15|12.5|Flat blacks.|
+|Edges|5|4|Swoosh edge sharp.|
+|Camera, backdrop and grade|10|7.5|Low contrast.|
+
+**Measured** (ours / ref)
+- Wall with skirting/left width 0.895 / 0.88. Fascia 0.069 / 0.065. Seams closed.
+- Cornice, lit face L: 119, 210-233, no lines / 236,194,220,190 (two steps).
+- Wordmark width/face 0.325 / 0.31; height/wall 0.317 / 0.29; base touches awning / nearly.
+- Swoosh side/top 0.06 / 0.24.
+- Wall lit (241,230,221) / (235,216,202); ratio 1.72 / 1.67.
+- Glass near-clip left 9.3% / 7.4%; right 3.1% / 3.2%.
+- Shoe/pane width 0.3 / 0.7.
+- Awnings 8 ribs / 8. Right (158,154,145) hue 43 / (126,155,171) hue 202.
+- Steps 5 / 5-7; (204,173,146) / (203,181,163).
+- Trees lit (156,149,132) L150 sat 15 / (117,105,85) L106 sat 27; shade (77,71,61) / (84,79,65). Texture 13 lit, 5 shade / 18-20.
+- p5/p95 70/229 / 48/237.
+
+**Round 2 list:** 1 partly (cornice not). 2 fixed. 3 partly (shoes not). 4 fixed. 5 partly (tint not). 6 overruled. 7 trees worse, swoosh not.
+
+**Regressions:** trees 40 L lighter, stacked blobs; left clip up; wordmark 5-9% over; side mannequin headless; walker covers tree.
+
+**Questions**
+- (a) Edge yes. Cornice no.
+- (b) Acceptable; slightly large.
+- (c) A quarter of ref.
+- (d) Wedges, not shoes. Side mannequin legs only. Glow right.
+- (e) Confirmed: grey clay pawns. Ref: one cone each, no tiers, rounded tip; height/base 2.4 rear, 1.4 front; (120,108,88) lit, (84,79,65) shade; flocked. My round 2 "smooth" misled.
+- (f) Door clear. Walker hides tree base.
+- (g) Trees.
+
+**OPEN MISTAKES**
+1. MUST Trees: single cones as (e); base colour sRGB (112,100,80); hair 0.03 m, 4000 per tree; texture 18 both sides.
+2. MUST Right bay: 2 white sneakers per pane, 0.55 m long, side-on, 0.15 m behind glass; remove shelves; delete in_staff.
+3. MUST Cornice: two white steps under fascia, each 0.10 m high, projecting 0.10 and 0.05 m, 0.02 m gaps; fascia (95,100,104).
+4. Swoosh extrusion x2.5; bevel 0.03 m.
+5. Right awning base (0.62,0.80,0.92); left glass emission x0.9.
+6. Roof and fascia value x0.75 (p5 under 55); wordmark x0.93; walker 0.8 m right.
+
+**Keep:** proportions, fascia, swoosh outline, walls, right-bay level, ribs, steps, boxes, clear door.
+
+**Biggest lever:** trees plus sneakers.
+
+**Lesson:** state fixes as the reference's measured RGB and texture number, never a multiplier or adjective.
+
+**Expected:** 82 after one round, 85 after two.
+
+Not checked: italic angle, parapet depth.
+
+## Nike store, round 4 (26 Dec)
+
+**Closeness: 83% (was 78). Verdict: near.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|13|Cornice in.|
+|Materials and surface texture|20|15.5|Awning right; roof, fascia worse.|
+|Interior glow and glass|20|17.5|Shoes are wedges.|
+|Props and vegetation|15|13|Trees right.|
+|Lighting, shadow and grounding|15|12|Blacks crushed.|
+|Edges|5|4|Swoosh edge 1 px.|
+|Camera, backdrop and grade|10|8|p1 low.|
+
+**Measured** (ours / ref)
+- Trees lit (109-121,101-112,81-92) / (117-130,105-114,85-97); shade (84,79,65) / same. Fine texture 17 / 18-20. Height/base 2.43, 1.31 / 2.48, 1.51.
+- Swoosh side/width 0.057 / 0.057. Side L 18 on roof L 58 / L 45 on roof L 110. Edge 1 px / 3 px roll, L 190-200.
+- Roof (62,57,50) / (112,107,99).
+- Fascia lit (97,103,108) / (124,120,114); shade (31,39,49) / (70,92,100); rim top (84,94,103) / (128,117,106).
+- Awnings: left (245,235,224) / (252,243,228); right (130,157,172) / (128,157,172).
+- Walls: lit (241,230,221) / (235,216,202); shade (130,136,142) sat 8 / (123,134,143) sat 14.
+- Shoe/pane 0.59 front, 0.36 side / 0.7; 7 shoes / 3.
+- Glass near-clip 8.1%, 3.1% / 8.4%, 4.0%; hue 24, 21 / 24, 20.
+- p5/p95 56/228 / 48/237; p1 12 / 27.
+- Walker-tree gap 10 px.
+
+**Round 3 list:** 1 fixed. 2 partly. 3 fixed. 4 thickness: my error, builder right; bevel not. 5 fixed. 6 worse (my brief was wrong); wordmark fixed; walker partly.
+
+**Regressions:** roof half reference brightness; fascia navy; swoosh side lost.
+
+**Questions**
+- (a) Yes.
+- (b) Thickness right; keep. Round 3's 0.24 was an area including soft shadow: withdrawn. The gap is contrast and edge.
+- (c) Correct: shade colour, matches within 2. Looks too blue because our shade wall is greyer and fascia navy. Targets: left (252,243,228), right (128,157,172).
+- (d) Wrong, from my round 3 brief. Reference: one neutral warm grey.
+- (e) Glow and clip match. Shoes read as doorstops; too many, too small. Mannequins fine.
+- (f) Black roof and navy fascia.
+
+**OPEN MISTAKES**
+1. MUST Roof deck rendered (112,107,99).
+2. MUST Fascia and rim, same material: lit (124,120,114), shade (70,92,100).
+3. MUST Right bay: 3 trainers, one per pane, 0.7 of pane width; white sole band 0.03 m, rounded toe, heel above toe, dark collar opening; no coloured plinths.
+4. Swoosh: bevel 0.011 x width; side rendered (39,55,51). Extrusion unchanged.
+5. Shade wall (123,134,143); lit wall (235,216,202).
+6. Front tree height/base 1.5; walker gap 20 px.
+
+**Keep:** trees, awnings, cornice, swoosh thickness, wordmark, glass, steps, boxes.
+
+**Biggest lever:** one neutral grey for roof, rim and fascia.
+
+**Lesson:** sample the reference surface itself before prescribing its colour; never infer it from a whole-image percentile.
+
+**Expected final:** 87.
+
+Not checked: italic angle, left-bay shoes.
+
+## Nike store, round 5, final (26 Dec)
+
+**Closeness: 85% (was 83; expected 87). Verdict: near.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|13|Green band.|
+|Materials and surface texture|20|16.5|Roof, fascia right; side painted.|
+|Interior glow and glass|20|18|Shoes read as boots.|
+|Props and vegetation|15|13.5|Front tree right.|
+|Lighting, shadow and grounding|15|12.5|Blacks low.|
+|Edges|5|4|Roll 2 px.|
+|Camera, backdrop and grade|10|8|No teal shadows.|
+
+**Measured** (ours / ref)
+- Roof (113,108,99) / (115,109,101).
+- Fascia lit (124,119,112) / (124,120,114); shade (69,92,98) / (70,92,100). Rim top (114,113,107) / (128,117,106).
+- Swoosh side, shade: (27,50,45) hue 167 sat 46 L45, flat / (20,42,39) hue 172 sat 52 L37, falling to (3,22,18).
+- Side where lit: (123,145,123) hue 121 / (168,148,132) hue 28. Lit green pixels 838 / 16.
+- Other deep shadows (19,27,28) hue 187 / (17,40,40) hue 180.
+- Edge roll 2 px, 0.0056 W / 3 px, 0.011 W.
+- Trainers 3 per bay / 3. Width/pane 0.76, 0.83, 0.50 (awning-cut) / 0.7.
+- Glass near-clip 7.7%, 2.9% / 8.4%, 4.0%; hue matches.
+- Walls lit (238,222,211) sat 11 / (235,216,202) sat 14; shade (126,135,142) / (123,134,143). Shade speckle 9.6 / 3.5.
+- Trees height/base 2.43, 1.47 / 2.48, 1.51.
+- p1 20 / 27; building only 13 / 21.
+- Walker to white box 22 px; no overlaps.
+
+**Swoosh side answer:** reference pixels are teal, but as shadow light: every deep shadow there is teal, and its side turns warm grey when lit. Ours is green paint. My round 4 target was wrong.
+
+**Round 4 list:** 1 fixed. 2 fascia fixed, rim partly. 3 partly. 4 bevel partly; side worse. 5 fixed. 6 fixed.
+
+**Regressions:** green swoosh side.
+
+**FINAL OPEN MISTAKES**
+
+Visible at town size:
+1. Swoosh side: neutral grey material, R=G=B. Shade (24,32,34) ±6, hue 180-200, sat under 30, L 28-36. Lit end hue 25-40; green pixels 0.
+2. Trainers: width 0.7 of pane; toe height under 0.35 of heel; rounded toe; oval collar; sole band 25 L darker; one dark shoe.
+3. Blacks: building p1 20 or more; skirting L23 to L30; parapet shadow L25 to L35.
+4. Rim top (128,117,106).
+
+Close-up only:
+5. Edge roll 4 px (0.011 W).
+6. Shade-wall speckle 3.5-5.
+7. Lit wall (235,216,202), sat 14.
+8. Tree lit side +8 L.
+
+**Keep:** roof, fascia, awnings, cornice, wordmark, glass, trees, steps, boxes, people, swoosh thickness.
+
+**Lesson:** a colour sampled in a reference shadow is light, not paint; prescribe the material, then check the surface where it is lit and against the scene's other shadows.
+
+**Showable parked:** yes with caveats; fix 1 first.
+
+**Past 90%:** fixes 1-3 plus teal-shadow grade.
+
+Not checked: left-bay shoes.

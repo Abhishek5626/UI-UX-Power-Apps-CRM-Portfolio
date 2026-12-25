@@ -328,3 +328,58 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - Garment base value x1.12 next time people.py is touched (lit value 71 to 79 vs reference 86 to 99); E tee (235,205,95); vary shoes (white trainers, dark red, tan), not five identical brown pairs.
 - Variants the town needs next: elderly woman, wheelchair user, dog with owner, hi-vis worker, cyclist.
 
+## From Nike round 1 build
+- Something a distance d behind glass appears shifted d along the wall and d up in the iso view: offset interior figures and displays first.
+- Signs must not collide with awnings: place lettering on clear fascia above them.
+- Curved logo outlines need 64+ segments (the swoosh edge showed facets).
+
+## From Nike audit 1 (68%)
+- Match a logo's proportions to the client's reference (hook rise, tail thickness measured there), and bevel it: a hard-edged extrusion with a pale side face reads as a slab.
+- Measure the building's face ratio and wall-height ratio in the reference before massing (ours was squat: wall height / left width 0.63 vs 0.88).
+- A reference's shade wall can be cool (hue 213) where ours was warm: tint the building-local shade fill, never the shared lights.
+- Auditor asked for a charcoal two-tier plinth and smaller paving: overruled (plate, plinth and paving are shared by the town); steps at the door are building-local and allowed.
+- First-round scores: Tree 25, House 48, Starbucks 70, McDonald's 71.5, Nike 68 (new facade type costs a few points; reuse still holds).
+
+## From Nike round 2 build
+- Measure a logo's SIDE face in the reference before briefing its colour (the reference swoosh has dark sides; pale sides inflate the shape).
+- A cool shade wall needed its own tinted plaster material; shade fill x0.84 + tint alone was not enough.
+- Glazing briefs: give a range and the reference value together; the right face went to 0.14 (reference 0.16) against a brief of 0.20 to 0.25.
+
+## From Nike audit 2 (74%)
+- After rescaling a body, re-measure everything hung on it (wordmark, awnings, window heads, fascia) against the reference; include the skirting when measuring wall height.
+- Classic shopfronts need a thin fascia (0.065 of wall height here), mitred corners and a white stepped cornice under it; a heavy plain band reads as a lid.
+- Awnings: rounded ribs (8), not flat seams; the shaded awning is cool-tinted.
+- Shoes behind glass must be shoe-sized light shapes on stands close to the glass; coloured blocks read as boxes.
+- Auditor asked for a warm backdrop and lighter cast shadow: overruled (shared rig); goes to the town-wide light test with the other shadow requests.
+
+## From Nike round 3 build
+- 600 px tests read glass near-clip at about half the 1200 px value: calibrate lamps on a 1200 px crop.
+- Trees at saturation 18 read as grey stone: a reference's dull green still needs hue; floor for foliage is saturation 28 with a clear green hue.
+- When a briefed move collides with a prop (door man 1.2 m hit the box stack), move the smaller prop or pick the free side; report it.
+
+## From Nike audit 3 (78%)
+- State fixes as the reference's measured RGB and texture number, never a multiplier or an adjective ("smooth, saturation x0.65" produced grey pawns).
+- Reference cone trees (user_05): ONE cone each, rounded tip, height/base 2.4 (rear) and 1.4 (front), lit (117,105,85), shade (84,79,65), flocked texture (patch std 18 to 20).
+- A cornice must show as light/dark lines in the render (two steps); check the lit-face profile, not the model.
+- Shoes in a window: 2 per pane, side-on, about 0.55 m long (shoe/pane width 0.7), 0.15 m behind the glass.
+- About half of a score gain can come from no longer penalising overruled items: read the auditor's note on real gain.
+
+## From Nike round 4 build
+- Check a briefed multiplier against the reference in pixels before applying: the swoosh side was already right (0.057 of width vs reference 0.056); the audit's "a quarter of the reference" was a wrong measure. Builder was right to refuse x2.5.
+- Flocked model trees: about 4000 small mesh spikes per cone + a dark base (#3F4443) gave lit (109 to 121, 101 to 112, 81 to 92), std 18 to 21: reusable recipe for model-style trees.
+- Removing interior furniture changes glass brightness a lot (right bay clipped 50% after the racks went): re-calibrate lamps at 1200 px after any interior change.
+
+## From Nike audit 4 (83%)
+- Sample the reference surface itself before prescribing its colour; never infer it from a whole-image percentile (darkening the roof to chase p5 made it half the reference's brightness: roof target (112,107,99)).
+- Roof deck, rim and fascia are ONE neutral warm grey material in the reference; a separate blue-grey fascia reads navy.
+- A correct colour can look wrong because its neighbours are wrong (the blue shade awning matched within 2; the wall and fascia beside it were off). Check neighbours before changing it.
+- Area ratios that include soft shadow are not thickness: measure a profile in pixels.
+- Use p1 (not p5) for blacks once plinth and shadow are out of scope.
+
+## From Nike round 5 build and audit 5 (final, 85%)
+- A colour sampled in a reference SHADOW is light, not paint: prescribe the material (neutral), then check the surface where it is lit and against the scene's other shadows (the swoosh side painted teal read as green paint).
+- A bevel modifier on a shape with thin tips clamps to about 1 px: build the edge roll by hand and check the edge column.
+- Trainers behind glass: toe height under 0.35 of heel, rounded toe, oval collar, sole band 25 L darker, one dark shoe among white; keep them below the awning line.
+- When the spacing rule pins a figure against a prop, move the figure to another free zone (done: walker to front right).
+- Nike trend: 68, 74, 78, 83, 85. Building trend: House 77, Starbucks 82.5, McDonald's 84.5, Nike 85.
+
