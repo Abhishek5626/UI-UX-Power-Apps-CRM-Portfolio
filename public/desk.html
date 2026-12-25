@@ -102,9 +102,9 @@ const lean=g=>g.applyMatrix4(new THREE.Matrix4().makeShear(0,0,.28,0,0,0));
 const title=new THREE.Group();flat.add(title);let NW=7;
 const word=(f,text,size,depth,mat,y,delay)=>{let x=0;const row=new THREE.Group(),ch=[...text];ch.forEach((c,i)=>{if(c===' '){x+=size*.5;return}
   const g=new TextGeometry(c,{font:f,size,depth,curveSegments:12,bevelEnabled:true,bevelThickness:size*.01,bevelSize:size*.01,bevelSegments:1});g.computeBoundingBox();const b=g.boundingBox;g.translate(-b.min.x,-size*.5,0);lean(g);
-  const m=new THREE.Mesh(g,mat);m.position.set(x,size*.5,0);m.visible=false;row.add(m);x+=b.max.x-b.min.x+size*.12;
-  // each letter flips over three times and settles, left to right, like a departure board
-  tw(delay+i*85,1200,t=>{m.visible=true;const r=1-t;m.rotation.x=-r*Math.PI*3;m.position.z=Math.sin(Math.min(1,r*1.4)*Math.PI*.5)*size*.6;m.scale.setScalar(.7+.3*t)},ease.outCubic)});
+  const m=new THREE.Mesh(g,mat);m.position.set(x,size*.5,0);m.visible=false;m.scale.z=.02;row.add(m);x+=b.max.x-b.min.x+size*.12;
+  // stamped, then raised: each letter is pressed onto the desk flat, one after another, and then the whole word rises into 3D
+  tw(delay+i*70,260,t=>{m.visible=true;const k=1.22-.22*t;m.scale.x=m.scale.y=k},ease.outCubic);tw(delay+ch.length*70+260+i*35,900,t=>{m.scale.z=Math.max(.02,t)},ease.outBack)});
  row.userData.w=x;row.children.forEach(m=>m.position.x-=x/2);row.position.y=y;title.add(row);return row};
 new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
  const name=word(f,'ABHISHEK',1,.1,new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.45}),0,600);NW=name.userData.w;
@@ -176,11 +176,12 @@ const scroll={current:0,target:0,max:4},mouse=new THREE.Vector2(),aim=new THREE.
 let touch=false,yawT=0,lx=0,ly=0,REST=2.5,OPEN_D=2,down=false,dragged=false,hot=null,hasPtr=false,intro=MODE==='orig'?{t:0}:null;
 const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,false);C.aspect=w/h;C.fov=ph?80:50;C.updateProjectionMatrix();REST=ph?3:2.5;OPEN_D=ph?1.5:2;
  const vis=2*Math.hypot(REST,2.5)*Math.tan(C.fov*Math.PI/360)*C.aspect; // desk width in view at the name
- title.scale.setScalar((ph?.8:.48)*vis/NW);title.position.set(ph?0:-vis*.19,.1,0);P.rest.set(ph?0:-vis*.19,ph?-1.5:-1.2,.004);
- tiles.position.set(ph?0:vis*.2,ph?-2.75:-.7,0);tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);
+ // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
+ title.scale.setScalar((ph?.8:.52)*vis/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?0:vis*.2,ph?-1.5:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.14:-.1));
+ tiles.position.set(ph?0:-vis*.2,ph?-2.75:-.55,0);tiles.rotation.z=ph?0:.07;tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);
  EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.4:3.3;
- gb.position.set(ph?0:vis*.27,ph?-4.15:-2.05,0);gb.rotation.z=ph?.05:-.1;pass.position.set(ph?0:-.25,ph?-6.05:-2.85,.004);pass.rotation.z=ph?-.04:.05;pass.scale.setScalar(ph?Math.min(1,vis*.86/1.08):1);
- stamps.forEach((m,i)=>{const sp=ph?Math.min(.4,vis*.2):.42;m.position.set((ph?0:-.25)+(i-2)*sp,(ph?-5.2:-2.05)+Math.cos((i-2)*.7)*.1-.1,.002);const k=m.scale.x<.01?.0001:1;m.scale.setScalar(k)});if(!intro)rig.position.set(0,REST,2.5)};
+ gb.position.set(ph?0:vis*.29,ph?-4.15:-2.65,0);gb.rotation.z=ph?.05:.16;pass.position.set(ph?0:-.55,ph?-6.05:-2.85,.004);pass.rotation.z=ph?-.04:.07;pass.scale.setScalar(ph?Math.min(1,vis*.86/1.08):1);
+ stamps.forEach((m,i)=>{const sp=ph?Math.min(.4,vis*.2):.42;m.position.set((ph?0:-.55)+(i-2)*sp*(ph?1:1.12),(ph?-5.2:-2.1)+(ph?Math.cos((i-2)*.7)*.1-.1:[.1,-.12,.14,-.1,.08][i]),.002);const k=m.scale.x<.01?.0001:1;m.scale.setScalar(k)});if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
 const closePaper=()=>{if(!P.isOpen)return;P.isOpen=false;P.busy=true;P.from.copy(paper.position);P.fromQ.copy(paper.quaternion);
  tw(0,1000,t=>{paper.position.lerpVectors(P.from,P.rest,t);paper.quaternion.slerpQuaternions(P.fromQ,P.restQ,t);if(t>=1)P.busy=false})};
