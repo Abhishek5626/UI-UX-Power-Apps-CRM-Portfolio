@@ -33,14 +33,17 @@ import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {CLAUDE,GITHUB,OPENAI} from '/src/studio/stackIcons.ts';
 import {VERCEL,REACT,BLENDER,THREE_JS} from '/studio/desk/icons.js';
 
-const BG=new THREE.Color(0xf1eefa),FLOOR=new THREE.Color(0xd8d2ec),cv=document.getElementById('c'),PHONE=matchMedia('(pointer:coarse)').matches;
+const BG=new THREE.Color(0xebe7f8),FLOOR=new THREE.Color(0xcbc3e8),cv=document.getElementById('c'),PHONE=matchMedia('(pointer:coarse)').matches;
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:!PHONE});R.setPixelRatio(PHONE?Math.min(2,devicePixelRatio):Math.max(2,devicePixelRatio)); // desktop supersamples (floor of 2)
 R.toneMapping=THREE.NeutralToneMapping;R.sortObjects=false;
-const S=new THREE.Scene();S.background=BG;S.fog=new THREE.Fog(BG,4,7);
+const S=new THREE.Scene();S.background=BG;S.fog=new THREE.Fog(BG,6.5,11); // haze only far down the desk: nothing in view is washed out
 S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.02).texture;
+// The real light: a studio made in Blender (desk-src/hdri.py) - warm key softbox, cool fill, rim strip. The even room above only shows until it loads.
+new HDRLoader().load('/studio/desk/studio.hdr',t=>{t.mapping=THREE.EquirectangularReflectionMapping;S.environment=t;S.environmentIntensity=.55;S.environmentRotation.y=ENV_ROT});const ENV_ROT=-Math.PI/2;
 const C=new THREE.PerspectiveCamera(50,1,.1,10),view=new THREE.Group(),rig=new THREE.Group();S.add(view);view.add(rig);rig.add(C);
 const ease={outQuart:t=>1-Math.pow(1-t,4),outQuint:t=>1-Math.pow(1-t,5),outCubic:t=>1-Math.pow(1-t,3),inOutQuart:t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2,outBack:t=>1+2.70158*Math.pow(t-1,3)+1.70158*Math.pow(t-1,2),
  outBounce:t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375}};
@@ -60,7 +63,7 @@ const floorMat=new THREE.ShaderMaterial({uniforms:{uS:{value:shRT.texture},uM:{v
  void main(){float a=h(gl_FragCoord.xy+uT)*6.283,s=0.;
   for(int i=0;i<20;i++){float f=float(i)+.5,r=sqrt(f/20.)*.0065,t=a+f*2.39996;s+=texture2D(uS,vS+vec2(cos(t),sin(t))*r).r;}
   s=smoothstep(0.,1.,s/20.);
-  vec3 c=mix(uF,uF*vec3(.34,.32,.46),s*.85);          // shadow tinted toward violet, not grey
+  vec3 c=mix(uF,uF*vec3(.24,.22,.4),s);          // shadow tinted toward violet, not grey
   c=mix(c,uB,smoothstep(1.6,6.2,length(vP)));          // the desk fades into the background: no visible edge
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
@@ -115,7 +118,7 @@ STACK.forEach(([n],i)=>{const g=new THREE.Group(),sl=CHIP_SLOT[i],hit=new THREE.
  // each chip comes in from the right spinning, with two small bounces, and settles into its turn
  g.visible=false;tw(900+i*130,1500,t=>{g.visible=true;const r=1-t,u=g.userData;g.position.x=rx+3.2*r;u.spin=r*Math.PI*4;u.drop=Math.abs(Math.sin(r*Math.PI*2.5))*.12*r});g.userData.drop=0});
 new GLTFLoader().load('/studio/desk/chips.glb',gl=>{tiles.children.map((g,i)=>[g,gl.scene.getObjectByName('chip'+i),i]).forEach(([g,m,i])=>{if(!m)return;const o=m.material;
- m.material=new THREE.MeshPhysicalMaterial({map:o.map,normalMap:o.normalMap,metalness:o.metalness,roughness:o.metalness?.28:.2,clearcoat:.8,clearcoatRoughness:.08});
+ m.material=new THREE.MeshPhysicalMaterial({map:o.map,normalMap:o.normalMap,metalness:o.metalness,roughness:o.metalness?.28:.3,clearcoat:.15,clearcoatRoughness:.2});
  m.rotation.set(Math.PI/2,0,0);if(i===1||i===4)m.rotation.y=Math.PI/12;m.position.set(0,0,CHIP_Z[i]);g.add(m)})});
 
 // Name and role: letters lying on the desk that grow up out of it one after another (1.5s outBack).
@@ -128,8 +131,8 @@ const word=(f,text,size,depth,mat,y,delay)=>{let x=0;const row=new THREE.Group()
   tw(delay+i*70,260,t=>{m.visible=true;const k=1.22-.22*t;m.scale.x=m.scale.y=k},ease.outCubic);tw(delay+ch.length*70+260+i*35,900,t=>{m.scale.z=Math.max(.02,t)},ease.outBack)});
  row.userData.w=x;row.children.forEach(m=>m.position.x-=x/2);row.position.y=y;title.add(row);return row};
 new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
- const name=word(f,'ABHISHEK',1,.1,new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.45}),0,600);NW=name.userData.w;
- word(f,'PRODUCT DESIGNER',.2,.05,new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.1}),-.42,1500);fit();window.desk.ready=true});
+ const name=word(f,'ABHISHEK',1,.18,new THREE.MeshPhysicalMaterial({color:0x241d4a,roughness:.22,clearcoat:1,clearcoatRoughness:.08}),0,600);NW=name.userData.w;
+ word(f,'PRODUCT DESIGNER',.2,.1,new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.1}),-.42,1500);fit();window.desk.ready=true});
 
 // ---- Game Boy (simple stand-in for the detailed footer model): lies on the desk, its screen is a live 160 x 144 canvas ----
 const gb=new THREE.Group();flat.add(gb);
