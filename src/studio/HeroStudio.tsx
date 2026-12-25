@@ -422,7 +422,7 @@ export function HeroStudio() {
       gl?.layout(rel(cardEl), wells.map(rel), rel(chipEl).y)
       if (!raf) tiles.forEach((_, i) => { tracks[i] = []; cur[i] = docked ? well(i) : start(i); paint(i) })
       // Glint's line floats above him: the tail (10% in from the right) points down at his head.
-      const b = rel(wells[4]); const rl = rel(el.querySelector<HTMLElement>('.hs-ruler')!); bubble.style.left = `${b.x + b.w * 0.68}px`; bubble.style.top = `${rl.y - 4}px` // above the ruler, so the playhead's 5s end and the keyframes stay in view
+      const b = rel(wells[4]); const rl = rel(el.querySelector<HTMLElement>('.hs-ruler')!); bubble.style.left = `${b.x + b.w * 0.68}px`; bubble.style.top = `${Math.min(rl.y - 4, b.y)}px` // above the ruler, so the playhead's 5s end and the keyframes stay in view
     }
     let lastW = 0
     const ro = new ResizeObserver(() => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; snap() } })

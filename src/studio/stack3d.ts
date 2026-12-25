@@ -106,13 +106,14 @@ export function mountStack3D(el: HTMLElement) {
     s.lineTo(x1, y1 + r); s.absarc(x1 - r, y1 + r, r, 0, -Math.PI / 2, true)
     s.lineTo(x0 + r, y1); s.absarc(x0 + r, y1 + r, r, -Math.PI / 2, -Math.PI, true)
     s.lineTo(x0, y0 - r); s.absarc(x0 + r, y0 - r, r, Math.PI, Math.PI / 2, true)
-    for (const w of wells) s.holes.push(new THREE.Path(squircle(w.w, w.h, w.x + w.w / 2, -(w.y + w.h / 2)).reverse()))
+    const inC = wells.filter(w => w.y + w.h / 2 > card.y) // a seat outside the card (Glint's, on phones) gets no pocket
+    for (const w of inC) s.holes.push(new THREE.Path(squircle(w.w, w.h, w.x + w.w / 2, -(w.y + w.h / 2)).reverse()))
     tray.geometry.dispose()
     tray.geometry = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: bt, bevelSize: bt, bevelOffset: -bt, bevelSegments: 5, curveSegments: 24 })
     tray.position.z = -(d + bt)                                  // its top face is the page plane, so the card's text sits on it
     // The floor only has to sit under the pockets; kept inside the card's rounded corners so it never peeks out.
-    const wl = wells[0], wr = wells[wells.length - 1], fw = wr.x + wr.w - wl.x + 8 * u, fh = wl.h + 8 * u
-    floor.scale.set(fw, fh, 1); floor.position.set(wl.x + (wr.x + wr.w - wl.x) / 2, -(wl.y + wl.h / 2), -pocket)
+    const fx0 = Math.min(...inC.map(w => w.x)), fx1 = Math.max(...inC.map(w => w.x + w.w)), fy0 = Math.min(...inC.map(w => w.y)), fy1 = Math.max(...inC.map(w => w.y + w.h))
+    floor.scale.set(fx1 - fx0 + 8 * u, fy1 - fy0 + 8 * u, 1); floor.position.set((fx0 + fx1) / 2, -(fy0 + fy1) / 2, -pocket)
     // Both canvases cover the same block: from the badge down past the card, with room for shadows.
     const pad = 80
     R = { x: clamp(card.x - pad, 0, W), y: clamp(top - pad, 0, H), w: 0, h: 0 }

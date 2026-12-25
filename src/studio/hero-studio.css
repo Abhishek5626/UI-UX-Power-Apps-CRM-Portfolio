@@ -183,7 +183,12 @@
 .hs.is-away .hs-say { opacity: 0; } /* Glint has left his pocket: his line goes with him */
 /* Phone: a quiet media-player bar. Round ghost button (44px tap area), small clock, a hairline scrubber with a dot and the keyframe dots. */
 @media (max-width: 767px) {
-  .hs-card { aspect-ratio: auto; height: calc(70px + (100cqw - 32px) * .22); border-radius: 12px; }
+  /* Phone: the four tools sit in a 2 x 2 grid so the card is big; Glint perches on the card's top edge instead of taking a fifth pocket. */
+  .hs-card, .st-frame .hs-card.hs-card { aspect-ratio: auto; height: calc(100cqw + 20px); border-radius: 16px; margin-top: 108px; } /* room for Glint and his line between the button and the card */
+  .hs-cslots { top: 62px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+  .hs-cslot { width: auto; }
+  .hs-cslot:nth-child(5) { position: absolute; right: 10px; bottom: calc(100% + 62px + 2px); width: 60px; background: none; box-shadow: none; }
+  .hs-cslot:nth-child(5) .hs-ghost { display: none; }
   .hs-pause { left: 12px; top: 11px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .1); }
   .hs-pause:hover { background: rgba(255, 255, 255, .16); }
   .hs-pause::after { content: ''; position: absolute; inset: -8px; }
