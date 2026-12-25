@@ -93,3 +93,59 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - State the mask/box used for every measurement; builder and auditor numbers disagreed when masks differed.
 - REUSE for every later building (copy from elements/diorama_house.py): plate, plaster, roof tiles, glass and glow rig (check each window's p90), lights, backdrop, camera, grade, planters/hedges, grass, gravel, lanterns, bench. NOT reusable yet: deck wood (too saturated), blossom tree (shading, trunk, placement).
 
+## From shop round 1 build
+- Reusing the house rig works: first round in 15 minutes with glow, backdrop, shadow and clipping already on target.
+- The iso camera shows an interior only within about 0.3 units of the glass: put counter, people and furniture at the glazing.
+- Dark materials on a shaded, raised face get no ground bounce and go near black (lit/shaded 3 to 4, want about 1.5): add a low cool fill or lighten the shaded cladding.
+- A big roof plane dominates the picture from this camera: break it with seams, skylights, plant boxes or a lower pitch.
+
+## From shop audit 1 (70%)
+- Dark brand colours need their own fill; a rig tuned on white plaster crushes them (green wall L26). Add a cool area fill on the shaded side until dark cladding is L55+ and p5 is about 65.
+- A roof seen from above should be greyed and lightened (sat about 12%, L about 130), not the brand colour at full strength, and should take under about 9% of the image.
+- Lettering needs a dark band behind it; white letters on glowing glass vanish.
+- People: at least 4 to 5, with head, torso, arms and light clothes; dark pegs read as posts.
+- Signs are drawn in Blender (curves/meshes), never a downloaded logo file.
+
+## From shop round 2 build
+- Calibrate area-fill watts on a test; "0.3 of the sun" by formula overshot 2.5x.
+- Warm sun yellows a grey-green: set the base bluer (#58727A rendered as the target #6F8478 family).
+- A tall sign pylon throws a shadow across the roof: check where it lands before the final (move the sun a few degrees or shorten the pylon).
+- Removing something to hit a clearance number (an interior figure) is a change to declare, not a fix.
+
+## From shop audit 2 (75%)
+- Judge a brand mark at render size (about 80 px): if the silhouette is not the logo, rebuild its big shapes (face, crown, two raised tails), not finer lines.
+- The sun is shared by the whole town: never rotate it to fix one building. Move or resize the object that casts the bad shadow.
+- Per-pane glass clipping must be measured (one pane reached 46%); cap each pane under about 28%.
+- Trees: uneven clumps of different sizes in one canopy; equal balls read as topiary.
+- Fill the interior tables with seated people; empty lit rooms look like a showroom.
+
+## From shop round 3 build
+- Sun-side signs shadow the roof or facade: place tall signs down-sun of the building, fully on the plate (not hanging off its edge).
+- When a big object moves, re-check the composition: what it leaves behind (a stub pier) and whether the plate still feels balanced.
+- A logo drawn from thin strokes fails at 80 px three rounds running: build it as a few bold filled shapes and test the 80 px silhouette alone before the scene render.
+
+## From shop audit 3 (78%)
+- Never move a reference's signature element away to fix a shadow (the sign through the roof IS the shop). Keep it attached; put it at the down-sun end of the building so its shadow falls off the building. The sun still never rotates.
+- A logo is best made as a flat image drawn by our own script (PIL, 1024 px, bold filled shapes) and mapped on the disc; check it downscaled to 95 px before using it.
+- Added cool fill lights tint the floor shadow blue (sat 15% -> 28%): keep the backdrop shadow at sat 20% or less (user_10's value) after adding any light.
+- A structural piece must carry something: no stub piers.
+
+## From shop round 4 build and audit 4 (80%)
+- Measure the signature element against the reference every round (sign disc / wall height: user_04 0.84); shrinking it to dodge a problem is a regression.
+- The backdrop shadow's colour comes from the overhead fill, not the side lights.
+- When a builder fails the same item twice, I do it myself (the emblem: tools/emblem.py draws it; four builder rounds failed).
+- When one element is removed (a pier), check what the facade lost (wood/green balance: user_04 is about 32% wood, 53% deep green).
+- Brand deep green needs lit L under about 75 (#23483A family); fill light turned it sage.
+
+## From shop round 5
+- A flat sign on a wall seen by the iso camera is sheared; that lean is correct perspective, not a mapping bug (I misread it once). Check by de-shearing the crop before calling it wrong.
+- A pane's mean brightness is set by its dark contents (people, furniture), not floor light; judge panes by p90.
+- Reuse for later shops: emblem() with explicit UVs, people builder, paving, pylon, slatted screen, fascia lettering band.
+
+## From shop audit 5, final (82.5%)
+- When restoring a material the reference has, measure its SHARE against the reference (user_04: wood about 30% of the non-glass facade); the fix overshot to 64%.
+- Wood under this warm sun renders orange: base toward #8D5432 (sat x0.7, value x0.75).
+- Small signs: an emblem needs cream under about 30% of the disc and striped (not solid) tails to read; the small wall emblem needs to be 1.3x larger or dropped.
+- People: bend forearms about 40 degrees; straight-down arms read stiff.
+- REUSE for later shops: paving, people (bend arms), emblem-on-disc method, pylon, fascia lettering, slat screen (half width), shopfront and interior rig, parasol and furniture (new colour per shop), street tree, shade fill.
+

@@ -21,4 +21,4 @@ Rule: one element at a time. Each gets its own script (elements/<name>.py), a cl
 | 15 | Landmark: Home (cottage) | - |
 | 16 | Coast: sea, pier, lighthouse | - |
 | 17 | Assembly, light, camera, final render settings | - |
-| 18 | Places I love: Starbucks FIRST (ref user_04), then McDonald's (user_02/03), Nike (user_05); own models, brand signage (user's OK 26 Dec) | Starbucks round 1 building | - | - |
+| 18 | Places I love. Starbucks (elements/diorama_shop.py, final elements/shop_r5b.png): parked after 5 audits, 82.5% (70, 75, 78, 80). McDonald's (elements/diorama_mcd.py, refs user_02/03): round 1 building. Nike (user_05): not started | see left | Starbucks 82.5% | Starbucks, visible small: 1 wood too much (64% vs 30%) and orange; 2 emblem crude (tails blocky, too much cream); 3 fascia green pale; 4 backdrop shadow blue; 5 parasol dark side. Close-up: 6 sign board grooves, edge emblem, thin neck; 7 streaks, pane 2/5, glow hue; 8 stiff arms, canopy balls |

@@ -470,3 +470,265 @@ Not checked: scene values, bevels, shutter contact.
 **Show the client:** yes, as proof of the house, light and grade, with the tree named as unfinished.
 
 Not checked: tile variation, 3D contact, scene values.
+
+## Starbucks shop, round 1 (26 Dec)
+
+**Closeness: 70%** (house 77%). Verdict: **close**, lower end.
+
+| Area | Wt | Score | Why |
+|---|---|---|---|
+| Design, charm | 15 | 10.5 | user_04 massing right; emblem a blob |
+| Materials | 20 | 12 | roof flat green, wood washed |
+| Glow, glass | 20 | 16 | matches user_03; best part |
+| Props, vegetation | 15 | 9 | lollipop tree, peg people |
+| Light, grounding | 15 | 10.5 | shaded faces crush; shadow heavy, blue |
+| Edges | 5 | 4 | clean |
+| Camera, grade | 10 | 7.5 | house rig, darker toe |
+
+**Measured** (L mean/p90)
+- Wood lit 170/183, shaded 61/66: ratio 2.8. Roof lit 88/108, green wall 26/30: 3.4. user_04's wall is also 25, but in a dark image (p95 154); here it is a hole.
+- Roof L88, sat 31%, hue 139 vs user_04 L129, 7%, 170. Share 12.0% vs 7.9%.
+- Glass p90 222/215 (user_03 230/224), hue 33/31 (31/32), clipped 16%/4% (27%/13%).
+- Paving 195,171,150, sat 11-23%; user_04 92,87,84 grey; user_03 201,159,122, sat 39%.
+- Wood sat 38% vs user_04 63-73%, user_10 50%.
+- p5/p95 48/211 vs user_10 68/226. Backdrop shadow 208 to 98 (2.1), sat 29% blue.
+- Backdrop 195 top, 208 bottom (user_10 194/201). Parasol 187,177,248 vs 185,168,240; blue clips.
+
+**Questions**
+- (a) Emblem crude, not a siren. Lettering legible only at full size, white on glowing glass.
+- (b) Counter, lamps, tables read. Barista not confirmed. People are dark pegs.
+- (c) Yes: 1.5x user_04's share, 4.5x its saturation.
+- (d) Lollipop.
+- (e) Below user_03 (2 people vs 9). Standing person seems to meet the ramp rail; nothing cut off.
+- (f) Same plate, backdrop, light; contrast harsher.
+
+**Open mistakes** (first 4 = next round)
+1. Emblem: real-logo image decal on a 0.9 m disc, emission 0.3.
+2. Roof: #6F8478 (sat 12%), roughness 0.45, ribs 0.03 m, noise +-4% value.
+3. Shade fill: cool area light from right at 0.3 sun; green wall L55+, shaded wood L90, p5 65.
+4. Tree: final-tree crown, 5-7 clumps, trunk 0.12 m.
+5. People: 4-5 at 1.7 m with heads, arms, light clothes; one barista.
+6. Lettering: on a dark green fascia 0.45 m high, letters 0.3 m, emission 1.5.
+7. Wood: saturation x1.4 (#B9713F), grain bump 0.2.
+8. Shadow: sun size 6 to 10 degrees, L130+, sat under 15%; parasol 16 segments.
+
+**Keep:** glass and glow rig, interior, plate, paving, planters, lantern, bench, A-board, backdrop, camera.
+
+**Biggest lever:** shade fill (3).
+
+**Lesson:** dark brand colours need their own fill; a rig tuned on white plaster crushes them.
+
+Not checked: barista, 3D contact, close-up texture (no zoom).
+
+## Starbucks shop, round 2 (26 Dec)
+
+**Closeness: 75%** (round 1: 70%; house 77%). Verdict: **close**.
+
+| Area | Wt | Score | Why |
+|---|---|---|---|
+| Design, charm | 15 | 11.5 | fascia lettering, pylon good; emblem not the siren |
+| Materials | 20 | 13.5 | roof right; wood washed or candy |
+| Glow, glass | 20 | 15.5 | hue right; clips more, opaque streaks |
+| Props, vegetation | 15 | 11 | people read; topiary tree |
+| Light, grounding | 15 | 11.5 | shade readable; pylon shadow smears roof |
+| Edges | 5 | 4 | clean |
+| Camera, grade | 10 | 8 | toe fixed; all peach |
+
+**Measured** (L mean/p90)
+- Green wall 68/83, shaded wood 99/108.
+- Roof lit L137-141, sat 11-14%, hue 139; user_04 L138, 13%, hue 160-168. Share 8.6% vs 7.2%.
+- Pylon shadow on roof: 70/103, sat 27% teal; 18% of roof under L97.
+- Glass p90 left to right 164, 234, 219, 239, 218; side 210, 231. Hue 29-33. Clip 0/11/20/46/27% (user_03 28/15%).
+- p5/p95 65/212 (user_10 69/226). Backdrop shadow 208 to 102, sat 15%; ends 195/210.
+- Wood sat: lit 43%, shaded 53%, by door 78%; user_04 64-71%.
+- Paving 225,193,174. Tree 78,117,68, sat 47% (user_10 35%). Parasol clips 54%.
+
+**Round 1 mistakes:** emblem partly; roof fixed; shade fill fixed; tree partly; people partly; lettering fixed; wood not (door side worse); shadow partly (depth and parasol not).
+
+**Regressions:** roof shadow band; pane clip 46%; candy wood.
+
+**Questions**
+- (a) Neat, but at 80 px a striped jellyfish with a crown. Side emblem mush.
+- (b) Yes: 3 outside, barista + 1 customer inside (user_03: 9). Inside tables empty.
+- (c) Topiary: 5 equal balls. Trunk width fine; pale.
+- (d) Reads; seems to drift from band top (S) to bottom (EE).
+- (e) Right; slightly yellow. (f) Readable, single-lit, slightly flat. (g) None seen.
+
+**Open mistakes** (first 4 = next round)
+1. Emblem: logo decal, or rebuild: 0.20 m face with eyes, nose, mouth; 3-point crown, 0.07 m star; two thick wavy locks per side; two tails raised at 10 and 2 o'clock, fins outward. Roughness 0.6. Side disc 0.75 m.
+2. Roof shadow: rotate sun azimuth 20-30 degrees; under 6% of roof below L100.
+3. Wood, interior: base #B06A3A, lit sat 55-60%, L155; interior light #FFD9B0, -20%; door-side sat under 60%, pane clip under 28%.
+4. Tree: 7 uneven clumps 0.5-1.1 m in one 2.8 m canopy, 5 m tall; bent trunk #6B5446; leaves 95,125,70.
+5. Glass streaks: opacity 15%.
+6. Parasol: 24 segments, smooth, #B7ABE6.
+7. Lettering: parallel to fascia, 60% of band, emission 1.0.
+8. Backdrop shadow L130+ (sun angle 14 degrees); 3 more people, 2 seated inside.
+
+**Keep:** round 1 list plus roof, shade fill, green wall, barista, tree pit, pylon.
+
+**Biggest lever:** emblem (1).
+
+**Lesson:** judge a brand mark at render size; if the 80 px silhouette is not the logo, use a decal.
+
+Not checked: round 1 image, 3D contact.
+
+## Starbucks shop, round 3 (26 Dec)
+
+**Closeness: 78%** (round 2: 75%; house 77%). Verdict: **close**; gains are materials, not design.
+
+| Area | Wt | Score | Why |
+|---|---|---|---|
+| Design, charm | 15 | 11.5 | emblem still not the siren; sign left the building |
+| Materials | 20 | 15 | wood and roof now right |
+| Glow, glass | 20 | 16 | clip down; streaks opaque, pane 1 dim |
+| Props, vegetation | 15 | 12 | 7 people read; tree a bonsai |
+| Light, grounding | 15 | 12 | roof clean; backdrop shadow bluer |
+| Edges | 5 | 4 | gutter rib pierces pier top |
+| Camera, grade | 10 | 8 | unchanged, peach |
+
+**Measured** (L mean/p90)
+- Roof 144/153, sat 9%, hue 128 (user_04 130/161, 8%, hue 170). Under L100: 0.0%. Share 7.1%.
+- Lit wood 147/165, sat 60%, hue 24 (user_04 121/131, 64%, hue 22). Pier by door 141/152, sat 57%.
+- Glass p90: 173, 241, 208, 236, 208; side 199, 229. Clip 2/16/4/27/13%.
+- Glow hue 28, sat 35% (same mask: user_03 35, 45%; user_10 36, 41%): pinker and paler, not too orange.
+- Green wall 53/59. p5/p95 64/211 (user_10 68/226).
+- Backdrop shadow 208 to 97 (2.1), sat 28% blue (was 15%). Ends 195/209.
+- Tree 106,134,86, sat 36% (user_10 35%). Trunk 155,131,108, pale. Parasol clips 45%.
+
+**Round 2 mistakes:** 1 emblem partly; 2 roof shadow fixed; 3 wood fixed; 4 tree partly; 5 streaks not; 6 parasol partly (smooth, still clips); 7 lettering fixed; 8 partly (people yes, shadow worse).
+
+**Regressions:** blue backdrop shadow; pylon crowds the plate corner; pier stub; pane 1 at 173 beside 241.
+
+**Questions**
+- (a) No. A crowned smiley over four equal worms; no twin tails, no hair masses. Simplified is enough (user_04's 140 px sign reads by crown, face, two tails), but this one dropped the tails.
+- (b) Worse. user_04's signature is the sign through the roof. On the plate, about 0.1 m from both rims. Pier reads as a stub: ends 0.3 m above the eave, carries nothing.
+- (c) No. Good leaves, but three balls on a Y stick, shorter than the eave.
+- (d) Yes: barista, standing customer, one seated. 7 people vs 9; right half of paving empty.
+- (e) Gutter rib intersects pier top; standing customer ghosted by a streak. Nothing floating or cut off.
+
+**Open mistakes** (1-3 MUST)
+1. MUST Emblem: 1024 px decal, white on #00704A: plain oval face (eyes, nose, no smile), 3-point crown + star, two hair masses 0.18 d wide, two tails raised to 10 and 2 o'clock touching the rim. Check at 95 px.
+2. MUST Sign back on the left pier: pier 6.5 m, head 1.6 x 1.6 x 0.35 m, disc 1.3 m; rotate sun 20-30 degrees until under 6% of roof is below L100.
+3. MUST Backdrop shadow: L130+, sat under 12% (sun angle 14 degrees, neutral world +30%).
+4. Tree: 5 m, 6-7 uneven clumps 0.5-1.1 m, trunk 0.14 m, one bend, #6B5446.
+5. Streaks: opacity 15%, two only; pane 1 p90 200; pane 4 clip under 20%.
+6. Parasol #B7ABE6, value -8%.
+7. Two walkers by the side window; interior light #FFDDA8.
+
+**Keep:** round 2 list plus wood, slats, lettering, interior people, leaf texture and colour.
+
+**Biggest lever:** emblem (1).
+
+**Lesson:** fix a bad shadow by moving the light, never by moving the reference's signature element.
+
+**Ceiling:** 84-85% in two rounds.
+
+Not checked: 3D contact, earlier rounds.
+
+## Starbucks shop, round 4 (26 Dec)
+
+**Closeness: 80%** (round 3: 78%). Verdict: **close**; glass and street life gained, the building's identity lost.
+
+| Area | Wt | Score | Why |
+|---|---|---|---|
+| Design, charm | 15 | 11 | sign half size at the far corner; facade is a plain sage box |
+| Materials | 20 | 15 | wood, roof, paving good; wall flat pale paint |
+| Glow, glass | 20 | 17 | clip gone, panes even; streaks still opaque |
+| Props, vegetation | 15 | 12.5 | 9 people; tree better, still clumps on a Y |
+| Light, grounding | 15 | 12.5 | backdrop shadow lighter, still blue |
+| Edges | 5 | 4 | rib clash gone; sign head hangs off the corner |
+| Camera, grade | 10 | 8 | unchanged |
+
+**Measured** (L mean/p90)
+- Roof 142/151, sat 10%, hue 124. Clean.
+- Lit wood: fascia 140/177, sign board 137/161, sat 63-67%, hue 24-27; post 95/109. Below the fascia: none.
+- Green wall lit 125/128, sat 23%, sage (110,136,104); shaded 55/60. user_04 wall L19, pier 102/134. Exterior facade: user_04 32% wood, 53% dark green; r4 about 0% wood (mask's 22% is fascia edge and frame leak), 64% green at L88 vs 36.
+- Glass p90: 193, 234, 210, 236, 186; side 201, 231. Clip 0-1%. Pane 5 mean 114.
+- Glow hue 27, sat 42% (refs 35-36).
+- p5/p95 75/211 confirmed.
+- Backdrop 196 to 114 (darkest 5%: 91), sat 20% blue: confirmed.
+- Tree 95,125,72, sat 46%; trunk 154,128,105; 280 px = 1.25x eave.
+- Parasol mean #927CC4, L139/173; #AE99DA is only its lit side. Yes, dark and heavy.
+- Sign disc 81 px = 0.40 wall height; user_04 177 px = 0.84.
+
+**Round 3 mistakes:** 1 emblem not (redraw pending); 2 sign worse; 3 shadow partly; 4 tree partly; 5 streaks partly (9% of glass at L240); 6 parasol overshot; 7 partly (walker yes, glow hue not).
+
+**Regressions:** facade wood gone, wall sage not deep green; sign shrunk; parasol dark; pane 5 dim.
+
+**Questions**
+- (a) Yes, both. Any sign left of the roof shadows the roof under this sun, so stay at the right corner, but make it a pylon through the roof corner.
+- (b) Yes, plain. Return a left-corner pier under the fascia, a door surround and a slatted screen; none cast on the roof.
+- (c) Nearer. Leaves good; four balls, symmetric Y, pale trunk.
+- (d) Door customer stiff, arms pinned. Back-right walker is one stride from the rim, facing off the plate. None floating.
+- (e) Nothing intersecting or cut off at 2x; sign post stands beside the fascia.
+
+**Open mistakes** (1-3 MUST)
+1. MUST Sign: head x1.9 (disc 155 px), pier 0.55 m square through the roof corner, 2.1x wall height, head bottom 0.5 m above the eave.
+2. MUST Facade: wall #23483A (lit L under 75); pier 0.5 m wide; door surround 0.12 m; slats 60 mm at 120 mm centres on the blank left panel.
+3. MUST Streaks: two, opacity 15%, under L215; pane 5 mean 150.
+4. Backdrop shadow L130+, sat under 12%: neutral world +25%.
+5. Parasol #B9A8F0, value +20%, sat 28%.
+6. Walker 1.2 m inward, turned along the facade; customer's arm bent 40 degrees with a cup; trunk #6B5446, two extra clumps 0.5-0.8 m.
+
+**Keep:** round 3 list plus clip-free glass, 9 people, paving, planters, lantern, bench.
+
+**Biggest lever:** sign (1).
+
+**Lesson:** measure the signature element against the reference every round (disc / wall height); shrinking it to dodge a problem is a regression.
+
+Not checked: 3D contact, earlier rounds, slats' round 3 state.
+
+## Starbucks shop, round 5, final (26 Dec)
+
+**Closeness: 82.5%** (round 4: 80%). Verdict: **close, not matched**; the sign and facade identity are back, the wood overshot and the emblem is crude.
+
+| Area | Wt | Score | Why |
+|---|---|---|---|
+| Design, charm | 15 | 12.5 | sign full size on a corner pylon; emblem blobby; facade wood-heavy |
+| Materials | 20 | 15.5 | wood orange and over-saturated; fascia green still pale |
+| Glow, glass | 20 | 17 | streaks fewer, one pane clips, one dim, hue unchanged |
+| Props, vegetation | 15 | 13 | trunk and parasol fixed; two stiff figures; canopy still balls |
+| Light, grounding | 15 | 12.5 | backdrop shadow untouched, blue |
+| Edges | 5 | 4 | clean; lettering tight to both ends |
+| Camera, grade | 10 | 8 | unchanged |
+
+**Measured** (L mean/p90)
+- Sign disc 122 x 156 px = 0.77 wall height (user_04 0.84; round 4 0.40).
+- Green: fascia lit 90/113, sat 33% (69,99,68); right wall 49/61 (27,56,42); user_04 wall 19.
+- Non-glass facade: wood 64%, green 20% (user_04 30% / 37%). Wood sat 76-81%, sign board (211,129,70) vs user_04 (141,84,50).
+- Roof 145/153, sat 10%, 0% under L100.
+- Glass p90: 172, 223, 203, 219, 208; side 195, 199. Clip 0-1.1% (pane 2). Pane 5 mean 129. Streaks 2.3% of glass at L230.
+- Glow hue 28, sat 42%.
+- p5/p95 69/211.
+- Backdrop shadow 124, darkest 5% L89, sat 29% blue.
+- Parasol mean (161,148,228), lit (188,173,237), dark third (126,114,215).
+- Tree (50,81,40), L72, p10 35; trunk (120,92,70).
+
+**Round 4 mistakes:** 1 sign fixed; 2 facade partly (overshot wood, fascia L90 not under 75); 3 streaks partly; 4 shadow not; 5 parasol partly; 6 partly (walker and trunk yes; customer and clumps not).
+
+**Regressions:** wood dominates and is orange; canopy darker; grooved sign board plus a second mini emblem on its edge.
+
+**Questions**
+- (a) Nearly on the sign: star, crown and face read, tails are stepped blocks, cream fills 42% of the disc. No on the wall (a squiggle). Not neat.
+- (b) Yes, it reads as a pylon behind the right corner; head overhangs right of a thinner neck. Size right, a touch small.
+- (c) No, wood-heavy. Fussy: slat screen beside a pier, nine board grooves, edge emblem.
+- (d) Door customer and bench sitter stiff, arms straight down. None floating or off the plate. Tree acceptable small.
+- (e) Nothing intersecting. "S" and final "E" sit about 10 px from the fascia ends.
+
+**FINAL OPEN MISTAKES**
+1. S Wood: saturation x0.7, value x0.75 (toward #8D5432); remove the left pier, keep the screen; target 35% wood.
+2. S Emblem: tails as two 3-stripe curves, cream under 30% of the disc; wall emblem x1.3.
+3. S Fascia green #1F4636, lit L under 75.
+4. S Backdrop shadow: neutral world fill +25%, L130+, sat under 12%.
+5. S Parasol: dark side sat 30% (sun-side fill +0.3).
+6. C Sign: grooves from 9 to 4 at 3 mm; delete the edge emblem; neck as wide as the pier.
+7. C Glass: streak opacity 15%; pane 2 emission -15%, pane 5 +20%; glow hue 34.
+8. C People: customer and sitter forearms bent 40 degrees; canopy two extra 0.5 m clumps, value +15%.
+
+**REUSE:** paving yes; people yes (bend the arms); emblem-on-disc method yes, this drawing no; pylon yes; fascia lettering yes; slat screen yes, half width; shopfront and interior rig yes; parasol and furniture yes, new colour per shop; street tree yes; shade fill yes.
+
+**Lesson:** when restoring a material the reference has, measure its share against the reference (wood 30%), or the fix overshoots.
+
+Good enough to show the client as proof of the shop look: yes, with the emblem named as unfinished.
+
+Not checked: 3D contact, earlier rounds, the 250 px view itself (S/C are estimates from scale 0.36).
