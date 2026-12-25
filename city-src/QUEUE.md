@@ -1,0 +1,24 @@
+# City element queue (26 Dec)
+
+Rule: one element at a time. Each gets its own script (elements/<name>.py), a close-up studio render, and audit rounds logged in AUDIT.md until the verdict is "matches". Each element gets 4 to 5 audit rounds, then moves on carrying its closeness % (vs real reference photos) and its open-mistakes list below. The town is assembled from these elements; open mistakes are picked up again at assembly. town.py is the layout sketch, not the final.
+
+| # | Element | Status | Closeness | Open mistakes |
+|---|---|---|---|---|
+| 1 | Tree (flocked, green; then pink blossom variant) | parked after 5 audits (file elements/tree_r5.png) | 63% (r1~25, r2~41, r3~49, r4 58) | 1 base floats, no contact shadow (must fix before town); 2 trunk too thin, needs flared roots (must fix); 3 trunk is a regular helix; 4 shadow pale; 5 crown too sparse (must fix); 6 leaves uniform, no fibre net; 7 bare lower limbs with knob ends |
+| 2 | House in the user's isometric diorama style (elements/diorama_house.py, final elements/dh_r5.png) | parked after 5 audits | 77% (48, 57, 65, 73) | Visible small: 1 tree crown dark crescent; 2 tree too close to the eave; 3 side slider glow weak, upper side windows too hot; 4 door/shutters too saturated; 5 shaded wall tan. Close-up only: 6 trunk a smooth cone, no limbs; 7 deck too orange; 8 topiary/ivy pale tips, ivy strip; 9 lit plaster slightly sterile |
+| 3 | Me, the main character | - |
+| 4 | Street lamp | - |
+| 5 | Ground: paving, road, kerb, grass lot | - |
+| 6 | Sign pill | - |
+| 7 | Passer-by, car, bench (street life) | - |
+| 8 | Landmark: My Studio | - |
+| 9 | Landmark: Travel (plane, runway, tower) | - |
+| 10 | Landmark: Mimi's Poha (bowl on a striped stall) | - |
+| 11 | Landmark: Arcade | - |
+| 12 | Landmark: Say Hello (envelope, postbox) | - |
+| 13 | Landmark: My Work (gallery) | - |
+| 14 | Landmark: How I Work (workshop) | - |
+| 15 | Landmark: Home (cottage) | - |
+| 16 | Coast: sea, pier, lighthouse | - |
+| 17 | Assembly, light, camera, final render settings | - |
+| 18 | Places I love: Starbucks FIRST (ref user_04), then McDonald's (user_02/03), Nike (user_05); own models, brand signage (user's OK 26 Dec) | Starbucks round 1 building | - | - |
