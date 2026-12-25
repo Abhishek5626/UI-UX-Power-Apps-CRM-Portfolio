@@ -98,21 +98,46 @@ tryImg(['/studio/desk/paper.png','/studio/desk/paper.jpg','/studio/desk/paper.we
 const P={rest:new THREE.Vector3(),lift:0,open:0,from:new THREE.Vector3(),fromQ:new THREE.Quaternion(),restQ:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.14)),spin:new THREE.Quaternion(),isOpen:false,busy:false};
 things.push({hit:[sheet],h:0,want:0,wait:0,apply(k){P.lift=k*.1},paper:true});
 
-// Tech stack: black gloss tiles (0.3 wide, 0.075 thick, 0.03 apart, mirror-smooth), each turned a few degrees.
+// Tech stack: holographic trading cards at true size (63 x 88 mm), one per tool, each turned a few degrees.
 const STACK=[['Claude',CLAUDE],['Figma','figma'],['GitHub',GITHUB],['ChatGPT',OPENAI],['Vercel',VERCEL],['React',REACT],['Blender',BLENDER],['Three.js',THREE_JS]];
 const logoTex=k=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
  if(k==='figma'){x.translate(128-64,128-96);x.scale(3.2,3.2);[[0,0,[10,0,0,10],'#f24e1e'],[20,0,[0,10,10,0],'#ff7262'],[0,20,[10,0,0,10],'#a259ff'],[20,20,0,'#1abcfe'],[0,40,[10,0,10,10],'#0acf83']].forEach(([px,py,r,col])=>{x.fillStyle=col;x.beginPath();r?x.roundRect(px,py,20,20,r):x.arc(px+10,py+10,10,0,7);x.fill()})}
  else{x.fillStyle='#fff';x.translate(40,40);x.scale(176/24,176/24);x.fill(new Path2D(k))}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
 const tiles=new THREE.Group();flat.add(tiles);
-const tileGeo=new RoundedBoxGeometry(.3,.3,.075,4,.0075),tileMat=new THREE.MeshPhysicalMaterial({color:0x000000,roughness:0,metalness:0});
+const CWD=.3,CHT=.419,cardShape=new THREE.Shape();{const w=CWD/2,h=CHT/2,r=.016;cardShape.moveTo(-w+r,-h);cardShape.lineTo(w-r,-h);cardShape.quadraticCurveTo(w,-h,w,-h+r);cardShape.lineTo(w,h-r);cardShape.quadraticCurveTo(w,h,w-r,h);cardShape.lineTo(-w+r,h);cardShape.quadraticCurveTo(-w,h,-w,h-r);cardShape.lineTo(-w,-h+r);cardShape.quadraticCurveTo(-w,-h,-w+r,-h)}
+const cardBody=new THREE.ExtrudeGeometry(cardShape,{depth:.003,bevelEnabled:false}),cardFace=new THREE.ShapeGeometry(cardShape,6);{const q=cardFace.attributes.position,uv=cardFace.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i)/CWD+.5,q.getY(i)/CHT+.5)}
+const cardBackGeo=cardFace.clone().rotateY(Math.PI),edgeMat=new THREE.MeshPhysicalMaterial({color:0xf2f0f7,roughness:.6});
+const INFO=[['AI','Thinks, writes and builds with me','#d97757'],['UI','Where every screen starts','#8a4be8'],['GIT','Every change, kept safe','#4b5563'],['AI','Sketches ideas and artwork','#10a37f'],['SHIP','From commit to live in seconds','#16161a'],['CODE','Interfaces that move','#1596b8'],['3D','Models, light and renders','#e2761b'],['3D','3D that runs in the browser','#4a5cf0']];
+const cardTex=(n,k,i)=>{const c=document.createElement('canvas');c.width=600;c.height=838;const x=c.getContext('2d'),[tag,line,col]=INFO[i],S='Inter,system-ui,sans-serif';
+ const fr=x.createLinearGradient(0,0,600,838);fr.addColorStop(0,'#f1eefb');fr.addColorStop(.5,'#cfc8ea');fr.addColorStop(1,'#ebe7f8');x.fillStyle=fr;x.fillRect(0,0,600,838);
+ x.fillStyle='#fbfaff';x.beginPath();x.roundRect(24,24,552,790,22);x.fill();
+ x.fillStyle='#1c1830';x.textBaseline='middle';x.font=`800 44px ${S}`;x.fillText(n,48,74);x.font=`700 15px ${S}`;x.fillStyle='#8b879c';x.fillText('TOOL',48,40);
+ x.fillStyle=col;x.beginPath();x.roundRect(470,48,84,48,24);x.fill();x.fillStyle='#fff';x.font=`800 22px ${S}`;x.textAlign='center';x.fillText(tag,512,73);x.textAlign='left';
+ const g=x.createRadialGradient(300,250,30,300,300,360);g.addColorStop(0,col);g.addColorStop(1,'#0e0c18');x.fillStyle=g;x.beginPath();x.roundRect(44,112,512,372,14);x.fill();x.lineWidth=5;x.strokeStyle='#d9d3ee';x.stroke();
+ x.save();x.beginPath();x.roundRect(44,112,512,372,14);x.clip();x.globalAlpha=.1;x.strokeStyle='#fff';x.lineWidth=2;for(let r=60;r<520;r+=44){x.beginPath();x.arc(300,298,r,0,7);x.stroke()}x.restore();
+ x.drawImage(logoTex(k).image,300-112,298-112,224,224);
+ x.fillStyle='#f3f0fb';x.beginPath();x.roundRect(44,508,512,150,14);x.fill();x.fillStyle='#1c1830';x.font=`800 30px ${S}`;x.fillText('What it does',68,552);x.font=`500 25px ${S}`;x.fillStyle='#4a4660';x.fillText(line,68,606);
+ x.fillStyle=col;x.beginPath();x.roundRect(44,682,512,8,4);x.fill();
+ x.fillStyle='#8b879c';x.font=`700 19px ${S}`;x.fillText("ABHISHEK'S STACK",48,764);x.textAlign='right';x.fillText(`0${i+1} / 08`,552,764);return texOf(c)};
+const backTex=(()=>{const c=document.createElement('canvas');c.width=600;c.height=838;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,600,838);g.addColorStop(0,'#7a5cf5');g.addColorStop(1,'#4a2fc9');x.fillStyle='#f2f0f7';x.fillRect(0,0,600,838);x.fillStyle=g;x.beginPath();x.roundRect(24,24,552,790,22);x.fill();
+ x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;for(let r=40;r<700;r+=38){x.beginPath();x.arc(300,419,r,0,7);x.stroke()}x.fillStyle='#fff';x.font='800 120px Inter,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('AK',300,425);return texOf(c)})();
+// The foil: a rainbow that slides across the card as the viewing angle changes (mouse, scroll, hover tilt). Nothing loops.
+const holoMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+ vertexShader:'varying vec2 vUv;varying vec3 vV,vN;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`varying vec2 vUv;varying vec3 vV,vN;void main(){vec3 r=reflect(-vV,normalize(vN));float t=r.x*2.4+r.z*1.8+vUv.x*.9+vUv.y*.6;vec3 c=.5+.5*cos(6.2832*(t+vec3(0.,.33,.67)));
+  float band=.72+.28*sin((vUv.x+vUv.y*1.7)*11.+t*7.);vec2 g=floor(vUv*vec2(34.,48.));float h=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);float sp=step(.92,h)*pow(max(0.,sin(t*14.+h*40.)),8.);
+  float art=step(.075,vUv.x)*step(vUv.x,.925)*step(.425,vUv.y)*step(vUv.y,.865);float edge=1.-step(.04,vUv.x)*step(vUv.x,.96)*step(.03,vUv.y)*step(vUv.y,.97);
+  float m=art*.2+edge*.24;gl_FragColor=vec4(c*band*m+sp*.45*art,1.);}`});
 const tileThing={hit:[],h:0,want:0,wait:0,apply(){}};things.push(tileThing);
-STACK.forEach(([n,k],i)=>{const g=new THREE.Group(),b=new THREE.Mesh(tileGeo,tileMat);g.add(b);tileThing.hit.push(b);
- const l=new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),new THREE.MeshBasicMaterial({map:logoTex(k),transparent:true,toneMapped:false,fog:false}));l.position.z=.0378;g.add(l);
- const rx=(i%4-1.5)*.33,ry=-Math.floor(i/4)*.33,yaw=(rnd(i,1)*2-1)*Math.PI*.03,sx=(rnd(i,2)<.5?-1:1)*(5+rnd(i,3)*5),up=1+rnd(i,4)*2;
- g.userData={rx,ry,yaw,h:0,wait:0,tip:(rnd(i,5)<.5?-1:1)};g.position.set(rx+sx,ry,.0375+up);g.rotation.z=yaw;g.name=n;tiles.add(g);
- // arrive like bags on a carousel: one after another round a bend from the right, turning as they come, with a small hop into place
- g.visible=false;tw(900+i*150,1900,t=>{g.visible=true;const r=1-t,u=g.userData;g.position.x=rx+4.6*r;u.oy=Math.sin(r*Math.PI)*1.1;u.spin=r*Math.PI*1.5;u.drop=Math.sin(t*Math.PI)*.1*r*4});g.userData.drop=0});
+STACK.forEach(([n,k],i)=>{const g=new THREE.Group(),b=new THREE.Mesh(cardBody,edgeMat);g.add(b);tileThing.hit.push(b);
+ const f=new THREE.Mesh(cardFace,new THREE.MeshPhysicalMaterial({map:cardTex(n,k,i),roughness:.32,clearcoat:.7,clearcoatRoughness:.18}));f.position.z=.0032;g.add(f);
+ const bk=new THREE.Mesh(cardBackGeo,new THREE.MeshPhysicalMaterial({map:backTex,roughness:.4,clearcoat:.5}));bk.position.z=-.0002;g.add(bk);
+ const ho=new THREE.Mesh(cardFace,holoMat);ho.position.z=.0034;g.add(ho);noSh.push(ho);
+ const rx=(i%4-1.5)*.335,ry=-Math.floor(i/4)*.455,yaw=(rnd(i,1)*2-1)*Math.PI*.03;
+ g.userData={rx,ry,yaw,h:0,wait:0,tip:(rnd(i,5)<.5?-1:1)};g.position.set(rx,ry,.002);g.rotation.z=yaw;g.name=n;tiles.add(g);
+ // dealt: each card slides in face-down from the right, one after another, and turns over as it lands
+ g.visible=false;tw(900+i*150,1700,t=>{g.visible=true;const r=1-t,u=g.userData;g.position.x=rx+3.6*r;u.oy=Math.sin(r*Math.PI)*.5;u.spin=r*.9;u.flip=Math.PI*cl(r*2.2);u.drop=Math.sin(cl(1-r*2.2)*Math.PI)*.16+r*.2});g.userData.drop=0});
 
 // Name and role: letters lying on the desk that grow up out of it one after another (1.5s outBack).
 const lean=g=>g.applyMatrix4(new THREE.Matrix4().makeShear(0,0,.28,0,0,0));
@@ -283,7 +308,7 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  const vis=2*Math.hypot(REST,2.5)*Math.tan(C.fov*Math.PI/360)*C.aspect; // desk width in view at the name
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
  title.scale.setScalar((ph?.8:.52)*vis/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?0:vis*.2,ph?-1.5:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.14:-.1));
- tiles.position.set(ph?0:-vis*.2,ph?-2.75:-.55,0);tiles.rotation.z=ph?0:.07;tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);
+ tiles.position.set(ph?0:-vis*.2,ph?-2.75:-.55,0);tiles.rotation.z=ph?0:.05;tiles.scale.setScalar(ph?Math.min(1,vis*.9/1.31):1);
  EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6:2.9;
  gb.position.set(ph?0:vis*.27,ph?-4.15:-2.3,0);gb.rotation.z=ph?.05:.16;gb.scale.setScalar(.857);pass.position.set(ph?0:-.35,ph?-5.7:-2.42,.004);pass.rotation.z=ph?-.04:.07;pass.scale.setScalar(ph?Math.min(.88,vis*.86/1.08):.88);
  book.position.set(ph?0:-.78,ph?-4.98:-1.68,0);book.rotation.z=ph?.03:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
@@ -319,7 +344,7 @@ const loop=now=>{requestAnimationFrame(loop);dt=Math.min(50,Math.max(1,now-last)
  else if(P.isOpen&&!P.busy){paper.quaternion.slerp(P.openQ.clone().multiply(P.spin),Math.min(1,dt*.01))}
  // tiles: hovering the set lifts each one 0.1 and tips it 18 degrees, each after its own short delay, so the row ripples
  tiles.children.forEach((g,i)=>{const u=g.userData;if(tileThing.want){u.wait+=dt}else u.wait=0;const on=tileThing.want&&u.wait>rnd(i,6)*260;u.h=cl(u.h+(on?1:-1)*dt/500);const k=ease.inOutQuart(u.h);
-  g.position.y=u.ry+(u.oy||0);g.position.z=.0375+(u.drop||0)+k*.1;g.rotation.set(k*Math.PI*.1*u.tip,0,u.yaw+(u.spin||0))});
+  g.position.y=u.ry+(u.oy||0);g.position.z=.002+(u.drop||0)+k*.07;g.rotation.set(k*Math.PI*.08*u.tip,u.flip||0,u.yaw+(u.spin||0))});
  floorMat.uniforms.uT.value=(now*.06)%100;shadowPass();if(entry.active){entryCam(now);R.render(S,EC)}else R.render(S,C)};
 fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0);paper.position.copy(P.rest);paper.quaternion.copy(P.restQ);
 // the paper glides in like a paper plane: a long banked swoop from the far left, levelling out as it lands and sliding the last bit
