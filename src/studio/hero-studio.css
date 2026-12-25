@@ -204,6 +204,33 @@
   .hs-key { bottom: -9px; width: 4px; height: 4px; rotate: none; border-radius: 50%; box-shadow: none; }
 }
 
+/* Light theme: the tray is frosted lavender glass (stack3d.ts paints the 3D one with a dot grid), so its controls turn dark. Dark theme keeps the black tray. */
+html:not([data-theme="dark"]) .hs .hs-card { background: radial-gradient(rgba(120, 100, 200, .16) 1px, transparent 1.4px) 0 0 / 14px 14px, linear-gradient(rgba(255, 255, 255, .72), rgba(238, 232, 255, .6)); backdrop-filter: blur(18px); color: #1c1830; box-shadow: 0 calc(var(--u) * 24) calc(var(--u) * 60) calc(var(--u) * -12) rgba(80, 60, 160, .28); }
+html:not([data-theme="dark"]) .hs.is-3d .hs-card { background: none; backdrop-filter: none; }
+html:not([data-theme="dark"]) .hs:not(.is-3d) .hs-cslot { background: rgba(110, 90, 190, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), inset 0 calc(var(--u) * 8) calc(var(--u) * 18) rgba(80, 60, 160, .14); }
+html:not([data-theme="dark"]) .hs .hs-cslot { color: rgba(40, 30, 80, .22); }
+html:not([data-theme="dark"]) .hs .hs-ghost-name { color: rgba(40, 30, 80, .45); }
+html:not([data-theme="dark"]) .hs .hs-pause { background: rgba(90, 70, 180, .12); color: #1c1830; }
+html:not([data-theme="dark"]) .hs .hs-pause svg * { stroke: #1c1830; }
+html:not([data-theme="dark"]) .hs .hs-pause:hover { background: rgba(90, 70, 180, .2); }
+html:not([data-theme="dark"]) .hs .hs-pause:focus-visible { outline-color: #6a48f0; }
+html:not([data-theme="dark"]) .hs .hs-time, html:not([data-theme="dark"]) .hs .hs-dur b, html:not([data-theme="dark"]) .hs .hs-sec.is-past { color: #1c1830; }
+html:not([data-theme="dark"]) .hs .hs-time i, html:not([data-theme="dark"]) .hs .hs-dur, html:not([data-theme="dark"]) .hs .hs-hint { color: #7d7799; }
+html:not([data-theme="dark"]) .hs .hs-sec { color: #aaa3c4; }
+html:not([data-theme="dark"]) .hs .hs-div, html:not([data-theme="dark"]) .hs .hs-tick { background: rgba(40, 30, 80, .16); }
+html:not([data-theme="dark"]) .hs .hs-dur b { background: rgba(90, 70, 180, .1); }
+html:not([data-theme="dark"]) .hs .hs-range { background: rgba(90, 70, 180, .14); }
+html:not([data-theme="dark"]) .hs .hs-range::before, html:not([data-theme="dark"]) .hs .hs-range::after, html:not([data-theme="dark"]) .hs .hs-head, html:not([data-theme="dark"]) .hs .hs-head::before { background: #6a48f0; }
+html:not([data-theme="dark"]) .hs .hs-head { box-shadow: 0 0 calc(var(--u) * 8) rgba(106, 72, 240, .4); }
+html:not([data-theme="dark"]) .hs .hs-key { box-shadow: 0 0 0 calc(var(--u) * 1.5) #f1ecff; }
+html:not([data-theme="dark"]) .hs .hs-key.is-github { background: #24292f; }
+@media (max-width: 767px) {
+  html:not([data-theme="dark"]) .hs .hs-cslot:nth-child(5) { background: none; box-shadow: none; }
+  html:not([data-theme="dark"]) .hs .hs-ruler { background: rgba(40, 30, 80, .12); }
+  html:not([data-theme="dark"]) .hs .hs-range { background: #6a48f0; }
+  html:not([data-theme="dark"]) .hs .hs-key { box-shadow: none; }
+}
+
 /* The section badge is quiet: no metal rim, keyline or gloss, so the heading under it leads. */
 .hs-chip { background: light-dark(#f5f5f7, var(--st-panel)); box-shadow: none; } .hs-chip::before { background: light-dark(#f5f5f7, var(--st-panel)); box-shadow: none; } .hs-chip::after { display: none; }
 /* Only Inter 400 and 500 are shipped. Heavier weights would be faked by the browser (smeared strokes), so they are never synthesised. */
