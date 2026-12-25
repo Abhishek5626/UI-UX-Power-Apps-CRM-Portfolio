@@ -46,7 +46,7 @@ S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'
 try:
     pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
     for d in pr.devices: d.use = d.type != 'CPU'
-    S.cycles.device = 'GPU'
+    if 'cpu' not in argv: S.cycles.device = 'GPU'
 except Exception as ex: print('GPU off:', ex)
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 1
 
