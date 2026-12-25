@@ -271,11 +271,11 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  const vis=2*Math.hypot(REST,2.5)*Math.tan(C.fov*Math.PI/360)*C.aspect; // desk width in view at the name
  K=ph?2:1.5;flat.scale.setScalar(K);const v=vis/K; // the same width measured in the desk's own (enlarged) units
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
- title.scale.setScalar((ph?.8:.52)*v/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?0:v*.2,ph?-1.5:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.14:-.1));
- tiles.position.set(ph?0:-v*.17,ph?-2.75:-.8,0);tiles.rotation.z=ph?0:.05;tiles.scale.setScalar(ph?Math.min(1,v*.9/1.42):.8);
- EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?5.2*K:3.1;
- gb.position.set(ph?0:v*.27,ph?-4.15:-2.3,0);gb.rotation.z=ph?.05:.16;gb.scale.setScalar(.857);pass.position.set(ph?0:-.35,ph?-5.7:-2.42,.004);pass.rotation.z=ph?-.04:.07;pass.scale.setScalar(ph?Math.min(.88,v*.86/1.08):.88);
- book.position.set(ph?0:-.78,ph?-4.98:-1.68,0);book.rotation.z=ph?.03:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
+ title.scale.setScalar((ph?.8:.52)*v/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?-v*.36:v*.2,ph?-1.72:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.2:-.1));
+ tiles.position.set(ph?v*.16:-v*.17,ph?-.72:-.8,0);tiles.rotation.z=ph?-.1:.05;tiles.scale.setScalar(ph?v*.66/1.42:.8);
+ EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?2.7*K:3.1;
+ gb.position.set(ph?v*.27:v*.27,ph?-3.42:-2.3,0);gb.rotation.z=ph?-.2:.16;gb.scale.setScalar(.857);pass.position.set(ph?-v*.12:-.35,ph?-2.72:-2.42,.004);pass.rotation.z=ph?.13:.07;pass.scale.setScalar(.88);
+ book.position.set(ph?v*.3:-.78,ph?-1.55:-1.68,0);book.rotation.z=ph?-.12:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
 const closePaper=()=>{if(!P.isOpen)return;P.isOpen=false;P.busy=true;P.from.copy(paper.position);P.fromQ.copy(paper.quaternion);
  tw(0,1000,t=>{paper.position.lerpVectors(P.from,P.rest,t);paper.quaternion.slerpQuaternions(P.fromQ,P.restQ,t);if(t>=1)P.busy=false})};
