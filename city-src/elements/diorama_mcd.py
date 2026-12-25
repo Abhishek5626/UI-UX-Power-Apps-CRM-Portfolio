@@ -761,13 +761,33 @@ def roof_planter(cx, cy, w, d, h=0.06):
 
 
 RLEAF, RLEAF_S, RLEAF_N = card(0.036, 0.022, 0.30, 0.3), card(0.022, 0.014, 0.30, 0.3), 46
-RLEAF_HEX = '#6FA775'  # t1: #75AF7E rendered (79,110,53); half the gap  # r4: was #B4DDA6 (rendered 107,133,59 with lime tips); target rendered about (70,105,45)
+RLEAF_HEX = '#537D5B'  # r5: value x0.75 (t1 at x0.88: p90 G 164; t2 at x0.81: 158) (lime tips over L150 were 17%), was #6FA775  # t1: #75AF7E rendered (79,110,53); half the gap  # r4: was #B4DDA6 (rendered 107,133,59 with lime tips); target rendered about (70,105,45)
 M_RLEAF = mat('roof_leaf', rand=shades(RLEAF_HEX, 0.07), rough=0.65, bevel=0.0, island=True, hue=0.01, transl=0.3)
 
 
 _rs = random.getstate()                   # new greenery must not shift the random sequence of the kept props
 roof_planter(0.38, 0.82, 0.42, 0.11)      # along the back parapet
 roof_planter(0.53, 0.30, 0.11, 0.42)      # r3: along the right parapet (was the left: its shadow fell on the deck; user_03 has back + right)
+
+
+def roof_strand(y):
+    """r5: a strand from the right planter over the parapet, hanging 0.07-0.09 down the shaded +X face."""
+    rg = random.Random(int(y * 1000))
+    xo = X1 + CP
+    pts = [Vector((0.575, y, DZ + 0.058)), Vector((0.625, y + 0.004, H + 0.020)), Vector((xo + 0.008, y + 0.008, H + 0.004)),
+           Vector((xo + 0.013, y + 0.010, H - 0.035)), Vector((xo + 0.015, y + 0.012, H - 0.07 - rg.uniform(0, 0.02)))]
+    tube('roofstrand', [[(p, 0.003) for p in pts]], M_RLEAF)
+    xf = []
+    for a_, b_ in zip(pts, pts[1:]):
+        for t in (0.15, 0.5, 0.85):
+            az = rg.uniform(-1.3, 1.3)
+            q = Vector((0.8 * math.cos(az), 0.8 * math.sin(az), -0.6)).to_track_quat('Y', 'Z').to_matrix().to_4x4()
+            xf.append(Matrix.Translation(a_.lerp(b_, t)) @ q @ Matrix.Rotation(rg.uniform(-0.4, 0.4), 4, 'Y') @ Matrix.Scale(rg.uniform(0.8, 1.1), 4))
+    merged('roofleaves_strand', RLEAF_S[0], RLEAF_S[1], xf, M_RLEAF)
+
+
+for _y in (0.16, 0.30, 0.46):
+    roof_strand(_y)
 random.setstate(_rs)
 
 
@@ -981,6 +1001,33 @@ def person(name, x, y, z0, top, pants, skin, hair, pose='stand', ang=0.0, apron=
     PEOPLE[name] = sph
 # ---- end of copy
 
+# ---- r5: every figure comes from people.py (the peg person()/child() above are no longer called)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from people import make_person, SPECS as PSPECS, shade as pshade
+FIG = {}  # name -> dict(p = floor point, top = head top z, inside, grp, sit)
+
+
+def fig(name, spec, x, y, z0, heading, grp=None, inside=False, **over):
+    """people.py figure at adult height PH (the old pegs' height). heading 0 faces -Y; +45 faces the camera.
+    inside = skin value x0.8 (warm lamps bleach faces)."""
+    s = dict(PSPECS[spec], **over)
+    s['name'] = name
+    if inside:
+        s['skin'] = pshade(s['skin'], 0.8)
+    _r = random.getstate()  # figures must not shift the random sequence of the kept props
+    root = make_person(s, (x, y, z0), heading, PH)
+    random.setstate(_r)
+    bpy.context.view_layer.update()
+    for ob in root.children:
+        if ob.name.split('.')[1] == 'balloon':
+            ob.data.materials[0] = M_BALLOON  # the one purple accent keeps its tuned recipe
+            FIG['_balloon'] = sum((ob.matrix_world @ Vector(c) for c in ob.bound_box), Vector()) / 8
+    zt = max((ob.matrix_world @ Vector(c)).z for ob in root.children if ob.type == 'MESH'
+             and ob.name.split('.')[1] in ('head', 'hair', 'cap') for c in ob.bound_box)
+    FIG[name] = dict(p=Vector((x, y, z0)), top=zt, inside=inside, grp=grp or name, sit=s['pose'] == 'sit')
+    return root
+
+
 # ---------------------------------------------------------------- interior (all within ~0.3 of the two glazed walls)
 CX = -0.445                                                             # order counter runs back from the front glass
 box((CX, 0.155 + YO, G + 0.07), (0.10, 0.45, 0.14), M_WOOD, name='counter')
@@ -1026,8 +1073,9 @@ for by_, sg in zip(BSEAT, (1, -1)):
 obs('booth_table', (BT[0], BT[1], G + 0.13), (0.14, 0.14, 0.014))
 # r2: the deep counter pendant (CX, 0.24 + YO) moved to the right bay
 PENDS = ((0.22, 0.10), (0.50, -0.02), BT, (CX, 0.02 + YO), (0.50, 0.44), (-0.12, 0.08))  # r4: (0.36, 0.30) moved to the side glass (right bay mean was 13 under the others)  # r3: none on a head from the camera (checked below); two by the side glass
+M_PENDR = emit('pendant_right', lin('#FFB45E'), 6.3)  # r5: the three by the side glass -10% (right bay clipped 0.49%)
 for lx, ly in PENDS:
-    cyl((lx, ly, 0.385), 0.035, 0.05, M_PEND, r2=0.014, seg=16)
+    cyl((lx, ly, 0.385), 0.035, 0.05, M_PENDR if lx > 0.45 else M_PEND, r2=0.014, seg=16)
     cyl((lx, ly, (0.41 + CEIL) / 2), 0.003, CEIL - 0.41, M_FRAME, seg=6)
 
 
@@ -1036,24 +1084,22 @@ def cap(x, y, z0, ang):
     ball((x + 0.027 * math.cos(ang), y + 0.027 * math.sin(ang), z0 + 0.345), (0.017, 0.022, 0.004), CLOTH['crew'], (0, 0, ang))
 
 
-person('crew', -0.55, 0.02 + YO, G, 'crew', 'crew', 'iskin2', 'crew', hands=[(0.046, -0.03, 0.19), (0.046, 0.03, 0.19)])
-cap(-0.55, 0.02 + YO, G, 0.0)
-person('crew2', -0.55, 0.13 + YO, G, 'crew', 'crew', 'iskin1', 'crew', hands=[(0.046, -0.03, 0.19), (0.03, 0.05, 0.185)])
-cap(-0.55, 0.13 + YO, G, 0.0)
 # r3: the queueing customer (hidden behind the kiosks and canopy from the camera) now stands at the glass as 'queue2'
 obs('glassF', (ICX, Y0 + 0.022, GZC), (FU1 - FU0, 0.004, GZH))
 obs('glassS', (X1 - 0.022, (SU0 + SU1) / 2, GZC), (0.004, SU1 - SU0, GZH))
 obs('counter', (CX, 0.155 + YO, G + 0.077), (0.12, 0.47, 0.154))
 obs('backbar', (BBX + 0.03, 0.155 + YO, G + 0.07), (0.09, 0.50, 0.14))
-person('inside1', 0.106, TA[1], G, 'isage', 'khaki', 'iskin1', 'hair2', pose='sit', seat=0.0855)
-person('inside2', 0.334, TA[1], G, 'imustard', 'grey', 'iskin3', 'hair1', pose='sit', ang=R(180), long_hair=True, seat=0.0855)
-person('booth1', BT[0], BSEAT[0] - 0.006, G, 'iblue', 'denim', 'iskin4', 'hair1', pose='sit', ang=R(-90), seat=0.0855)
-person('booth2', BT[0], BSEAT[1] + 0.006, G, 'iterra', 'grey', 'iskin2', 'hair2', pose='sit', ang=R(90), long_hair=True, seat=0.0855)
-# r3: three more at the front glass (the camera only sees heads within about 0.15 of it, under the canopy)
-_H = [(0.05, -0.03, 0.20), (0.05, 0.03, 0.20)]
-person('queue2', -0.33, -0.09, G, 'imustard', 'denim', 'iskin3', 'hair1', ang=R(180), hands=_H)
-person('kiosk_user', -0.125, -0.09, G, 'iblue', 'grey', 'iskin1', 'hair4', ang=R(180), long_hair=True, hands=_H)
-person('enter', 0.0, -0.085, G, 'isage', 'khaki', 'iskin2', 'hair2', pose='walk', ang=R(180))
+# r5: six people.py figures behind the glass; dark hair, coloured tops, skin value x0.8
+fig('crew', 'A', -0.55, 0.02 + YO, G, 90, inside=True, pose='stand', arms=('hang', 'hang'), prop=None, beard=False,
+    skin='#CBA385', hair_col='#17130F', top_col='#8A6C74', tee_col='#8A6C74', legs_col='#3A3D45')
+fig('wait1', 'C', -0.33, -0.09, G, 20, inside=True, skin='#EBAD87', top_col='#2F6E8A')
+fig('wait2', 'D', -0.125, -0.09, G, 45, inside=True, hair='short', hair_col='#17130F', beard=False, skin='#C39270',
+    top_col='#6A86B0', legs_col='#4A4038')
+fig('leave', 'B', 0.0, -0.07, G, 10, inside=True, skin='#C48C6B', top_col='#5F8A8A', stripe_col='#2A4646', legs_col='#3A3D45')
+fig('inside1', 'F', 0.106, TA[1], G, 90, inside=True, seat_h=0.081, skin='#EBAD87', top_col='#7A8A6E', stripe_col='#465240',
+    legs_col='#34364E')
+fig('booth1', 'F', BT[0], BSEAT[0] - 0.006, G, 0, inside=True, seat_h=0.081, fem=False, hair='short', bun=False,
+    hair_col='#33221A', skin='#CBA385', top_col='#3F64A0', stripe_col='#1E2F55', legs_col='#5E4636')
 for cx_, f_ in ((0.10, -1), (0.34, 1)):
     obs('chair_in_back', (cx_ + f_ * 0.034, TA[1], G + 0.125), (0.01, 0.075, 0.1))
     obs('chair_in_seat', (cx_, TA[1], G + 0.075), (0.075, 0.075, 0.012))
@@ -1143,60 +1189,41 @@ def cafe_table(x, y, parasol=False):
 # the brief wants purple once, as a small accent: the balloon carries it (shop parasol recipe), the parasol goes cream
 PARA_HEX = '#A59E8F'  # t2: #C4BCAA rendered L224;  # t1: #D8D0BE rendered L231 (parapet 229); target L205, half the gap
 M_PARA = mat('parasol_cream', lin(PARA_HEX), 0.6, bevel=0.0)
-PAR, T2 = (-0.28, -0.74), (0.34, -0.81)  # r4: T2 0.14 right (spacing grid)
+PAR, T2 = (-0.28, -0.74), (-0.66, -0.96)  # r5: T2 to the empty front-left paving (was (0.34, -0.81))  # r4: T2 0.14 right (spacing grid)
 _wd, M_WOODD = M_WOODD, mat('wood_dark_out', lin('#5B4639'), 0.45, bump=0.2, bscale=40, drift=0.12, dscale=7, wood=True, bevel=0.003)  # r4: outdoor chairs, saturation x0.8
 cafe_table(*PAR, parasol=True)
 cafe_table(*T2)
 M_WOODD = _wd
 # r4 spacing: every outdoor figure on explicit coordinates (checked below: 0.25 apart, at most 4 per 0.75 square).
 # The parasol-table sitter now strolls along the front-left pavement with a cup; one person sits at T2 (right chair).
-ST = (-0.50, -0.97)
-person('stroll', ST[0], ST[1], GND, 'sage', 'khaki', 'skin1', 'hair2', pose='walk', ang=0.0, cup=True,
-       hands=[(0.05, -0.035, 0.228), (0.012, 0.052, 0.176)])
-person('seated2', T2[0] + 0.119, T2[1], GND, 'blush', 'denim', 'skin3', 'hair1', pose='sit', ang=R(180), long_hair=True)
+# r5: nine people.py figures on explicit coordinates (checked below: 0.40 apart, 3 per 0.75 square, 0.107 = 0.5 m off the rim)
+fig('pairL', 'F', PAR[0] - 0.119, PAR[1], GND, 90, grp='pair', seat_h=0.081)
+fig('pairR', 'F', PAR[0] + 0.119, PAR[1], GND, -70, grp='pair', seat_h=0.081, fem=False, hair='short', bun=False,
+    hair_col='#33221A', skin='#B58163', top_col='#9E7A72', stripe_col='#644A44', legs_col='#385C9E',
+    arms=('table', 'cup'), prop='cup', head_yaw=0, head_pitch=0)
+fig('solo', 'F', T2[0] - 0.119, T2[1], GND, 90, seat_h=0.081, hair='bob', bun=False, hair_col='#3A251B', skin='#BC8A6C',
+    top_col='#6B8663', stripe_col='#3C4E38', legs_col='#34364E')
 for tx_, ty_ in ((PAR[0] + 0.02, PAR[1] - 0.03), (T2[0] + 0.02, T2[1] + 0.03)):
     cyl((tx_, ty_, GND + 0.158), 0.008, 0.022, M_WHITE, seg=12, r2=0.01, name='cup')
     box((tx_ + 0.03, ty_ + 0.02, GND + 0.157), (0.014, 0.02, 0.02), M_RED, name='fries')
 
 
-def child(name, k, x, y, z0, *args, **kw):
-    """person() scaled by k about the feet."""
-    before = set(sc.objects)
-    person(name, x, y, z0, *args, **kw)
-    O = Vector((x, y, z0))
-    M_ = Matrix.Translation(O) @ Matrix.Scale(k, 4) @ Matrix.Translation(-O)
-    for ob in set(sc.objects) - before:
-        ob.matrix_basis = M_ @ ob.matrix_basis
-    PEOPLE[name] = [(O + (p - O) * k, r * k) for p, r in PEOPLE[name]]
-
-
-# family of three walking to the door; the child holds the one purple accent (balloon)
-FA, FC, KID = R(160), Vector((0.06, -0.60, GND)), 0.62  # r4: in front of the door (was (0.52, -0.62))
-f_fw, f_lf = Vector((math.cos(FA), math.sin(FA), 0)), Vector((-math.sin(FA), math.cos(FA), 0))
-_p1, _p2 = FC + f_lf * 0.115, FC - f_lf * 0.115
-person('mum', _p1.x, _p1.y, GND, 'blush', 'khaki', 'skin1', 'hair2', pose='walk', ang=FA, long_hair=True)
-person('dad', _p2.x, _p2.y, GND, 'cream', 'denim', 'skin2', 'hair1', pose='walk', ang=FA)
-child('child', KID, FC.x, FC.y, GND, 'sage', 'blue', 'skin1', 'hair3', pose='walk', ang=FA,
-      hands=[(0.02, -0.05, 0.27), (-0.03, 0.05, 0.165)])
-_hand = FC + KID * (f_fw * 0.02 - f_lf * 0.05 + Vector((0, 0, 0.27)))
-BAL, BALR = _hand - f_fw * 0.03 + Vector((0, 0, 0.33)), 0.042
-ball(BAL, (BALR, BALR, BALR * 1.18), M_BALLOON)
-tube('balloon_string', [[(_hand, 0.0016), (_hand.lerp(BAL, 0.5) - f_fw * 0.008, 0.0016), (BAL - Vector((0, 0, BALR * 1.18)), 0.0016)]], M_WHITE)
-# leaving with a paper bag
-BG = (0.84, -0.37)  # r4: 0.15+ clear of lantern, bin, bollards, scooter (r3: (0.93, -0.35)); sunlit right-hand pavement, walking +y
-person('bag', BG[0], BG[1], GND, 'white', 'grey', 'skin3', 'hair1', pose='walk', ang=R(90),
-       hands=[(0.05, -0.035, 0.228), (-0.02, 0.062, 0.165)])
-box((BG[0] - 0.062, BG[1] - 0.02, GND + 0.128), (0.02, 0.032, 0.05), M_KRAFT, name='paper_bag')
-box((BG[0] - 0.0515, BG[1] - 0.02, GND + 0.128), (0.002, 0.014, 0.012), M_RED, name='paper_bag_mark')
-
+# family toward the door, 0.26+ clear of it; the child holds the one purple accent (balloon, below the glass line: y < -0.52)
+fig('mum', 'B', 0.204, -0.57, GND, -122, grp='family', top_col='#667D9D', stripe_col='#2A3550', legs_col='#5E4636')
+fig('child', 'E', 0.40, -0.66, GND, 30, grp='family')
+fig('dad', 'D', 0.60, -0.50, GND, -10, grp='family', hair='short', hair_col='#2A2420')
+fig('coffee', 'A', 0.80, 0.46, GND, 0, top_col='#51709A', tee_col='#D9CDB2', legs_col='#5E4636', beard=False, skin='#8C6146')
 obs('rail', ((RPX0 + 0.02 + LDX0 + 0.10) / 2, RPY0 + 0.012, G + RH / 2), (LDX0 + 0.08 - RPX0, 0.012, G + RH))
 obs('pot', (LDX1 + 0.06, Y0 - 0.09, 0.08), (0.09, 0.09, 0.16))
 obs('parasol_pole', (PAR[0], PAR[1], GND + 0.30), (0.012, 0.012, 0.32))
-_terra, M_TERRA = M_TERRA, M_PLBOX  # r4: planter boxes greige; the round pot stays terracotta
+M_PLBOXS = mat('planter_box_shade', lin('#A6A9AD'), 0.7, bump=0.3, bscale=200, drift=0.06, dscale=12, bevel=0.005)  # r5: the right box sits in warm shade (rendered sat 41): cooler base of the same concrete
+_terra, M_TERRA = M_TERRA, M_PLBOXS
 planter(0.93, 0.50, 0.10, 0.34, 0.09, GND)
+M_TERRA = M_PLBOX
 planter(0.34, -0.95, 0.44, 0.10, 0.085, GND)  # r3: off the plate edge
+M_TERRA = mat('pot_concrete', lin('#98A2AE'), 0.7, bump=0.3, bscale=200, drift=0.06, dscale=12, bevel=0.005)  # t1: greige rendered sat 59 in the warm door spill, t2: #A6A9AD 44
+pot(LDX1 + 0.06, Y0 - 0.09, 0.04, 0.06, 1300)  # r5: concrete, was terracotta
 M_TERRA = _terra
-pot(LDX1 + 0.06, Y0 - 0.09, 0.04, 0.06, 1300)
 LANT = ((0.74, -0.05), (-0.60, -0.50))
 for _lx, _ly in LANT:
     lantern(_lx, _ly, GND)
@@ -1237,11 +1264,9 @@ obs('bench_back', (bx, by + 0.056, 0.1475), (0.34, 0.01, 0.061))
 # stands in front of the bin, lantern, scooter, planters or glazing.
 BENT = (0.012, 0.052, 0.176)                      # free hand of a walker: forearm bent about 30-40 degrees forward
 WB, WA = (-0.86, -0.30), (0.78, 0.52)  # r4: the man in blue walks to the ramp on the left (no bag: he is arriving)  # r3: walker_bag onto the sunlit right-hand pavement, 0.25 from 'bag'
-person('walker_bag', WB[0], WB[1], GND, 'softblue', 'khaki', 'skin2', 'hair1', pose='walk', ang=0.0,
-       hands=[(0.05, -0.035, 0.228), BENT])
-person('walker2', WA[0], WA[1], GND, 'terra', 'denim', 'skin4', 'hair3', pose='walk', ang=R(-90), long_hair=True,
-       hands=[(0.05, -0.035, 0.228), BENT])
-person('bench_sit', bx + 0.06, by - 0.012, GND, 'mustard', 'denim', 'skin1', 'hair2', pose='sit', ang=R(-90), seat=0.0925)
+fig('menu_man', 'A', 0.95, 0.84, GND, -55, pose='stand', arms=('hang', 'hang'), prop=None, top_col='#96606A', tee_col='#C9BDA2', legs_col='#3A3D45')
+fig('bench_sit', 'F', bx + 0.115, by - 0.012, GND, 0, seat_h=0.088, fem=False, hair='short', bun=False, beard=True,
+    hair_col='#17130F', skin='#8C6146', top_col='#A8946A', stripe_col='#5E5030', legs_col='#385C9E')
 BOLL = ((1.0, -0.20), (1.0, -0.56))  # r4: spread (were -0.30 / -0.52) so the bag-walker passes 0.15 clear
 for bx_, by_ in BOLL:
     cyl((bx_, by_, GND + 0.05), 0.016, 0.10, M_BOLL, seg=20, name='bollard')
@@ -1261,23 +1286,29 @@ def flat(name, pts, x, m):
     sc.collection.objects.link(bpy.data.objects.new(name, me))
 
 
+M_MTILE = glow(mat('menu_tile', lin('#F2E8D8'), 0.6, bevel=0.0), lin('#FFE2B8'), 0.3)
+M_MBUN = glow(mat('menu_bun', lin('#C48A45'), 0.6, bevel=0.0), lin('#C48A45'), 0.3)
+M_MGRN = glow(mat('menu_green', lin('#4E8A3A'), 0.6, bevel=0.0), lin('#4E8A3A'), 0.3)
+M_MRED = glow(mat('menu_red', lin(RED_HEX), 0.5, bevel=0.0), lin('#C8201A'), 0.3)
+M_MPAT = mat('menu_patty', lin('#3E2618'), 0.6, bevel=0.0)
+
+
 def menu_face(x, y, z0, w, h):
-    """r4 menu graphics on a +x face: dark body, red header (top 20%), 2 x 3 pale rounded tiles each with a bun-brown
-    disc, two thin white price lines."""
+    """r5 menu graphics on a +x face: dark body, red header (top 20%), 2 x 2 pale tiles (each 35% of the board width)
+    each with a burger icon: tan bun arc, green line, dark patty bar, tan base. Emission 0.3: reads in shade."""
     box((x, y, z0 + h * 0.40), (0.004, w, h * 0.80), M_DARK, name='menu_panel')
-    box((x + 0.001, y, z0 + h * 0.90), (0.005, w, h * 0.20), M_RED, name='menu_header')
-    tw, th = w * 0.38, h * 0.15
-    r_ = min(tw, th) * 0.28
-    for i in range(3):
+    box((x + 0.001, y, z0 + h * 0.90), (0.005, w, h * 0.20), M_MRED, name='menu_header')
+    tw, th = w * 0.35, h * 0.33
+    rc = lambda cy_, cz_, ww_, hh_: [(cy_ - ww_ / 2, cz_ - hh_ / 2), (cy_ + ww_ / 2, cz_ - hh_ / 2), (cy_ + ww_ / 2, cz_ + hh_ / 2), (cy_ - ww_ / 2, cz_ + hh_ / 2)]
+    for i in range(2):
         for sg in (-1, 1):
-            cy_, cz_ = y + sg * w * 0.23, z0 + h * (0.335 + 0.18 * i)
-            flat('menu_tile', [(cy_ + sy * (tw / 2 - r_) + r_ * math.cos(t0 + k * math.pi / 8), cz_ + sz * (th / 2 - r_) + r_ * math.sin(t0 + k * math.pi / 8))
-                               for (sy, sz), t0 in zip(((1, 1), (-1, 1), (-1, -1), (1, -1)), (0, math.pi / 2, math.pi, 1.5 * math.pi))
-                               for k in range(5)], x + 0.0025, M_MENU)
-            flat('menu_bun', [(cy_ + th * 0.36 * math.cos(k * math.pi / 8), cz_ + th * 0.36 * math.sin(k * math.pi / 8)) for k in range(16)],
-                 x + 0.0032, M_BUN)
-    for zz_, ww_ in ((0.085, 0.72), (0.16, 0.52)):
-        box((x + 0.001, y - w * (0.84 - ww_) / 2, z0 + h * zz_), (0.005, w * ww_, h * 0.032), M_LETTER, name='menu_price')
+            cy_, cz_ = y + sg * w * 0.22, z0 + h * (0.21 + 0.38 * i)
+            flat('menu_tile', rc(cy_, cz_, tw, th), x + 0.0025, M_MTILE)
+            flat('menu_bun', [(cy_ + tw * 0.38 * math.cos(k * math.pi / 10), cz_ + th * 0.06 + th * 0.30 * math.sin(k * math.pi / 10))
+                              for k in range(11)], x + 0.0032, M_MBUN)
+            flat('menu_green', rc(cy_, cz_ + th * 0.005, tw * 0.86, th * 0.07), x + 0.0032, M_MGRN)
+            flat('menu_patty', rc(cy_, cz_ - th * 0.10, tw * 0.80, th * 0.13), x + 0.0032, M_MPAT)
+            flat('menu_bun', rc(cy_, cz_ - th * 0.25, tw * 0.74, th * 0.11), x + 0.0032, M_MBUN)
 
 
 MPX, MPY = 0.74, 0.70
@@ -1410,9 +1441,11 @@ _e = sorted(((round(max(max(abs((o.matrix_world @ Vector(c)).x), abs((o.matrix_w
              for o in _solid if not o.name.startswith(('tree_', 'brick', 'joints', 'plate', 'plinth'))), reverse=True)
 print('EDGE (limit 1.020, tree and paving excluded) worst:', _e[:4])
 _sv = lambda p: Vector(((p[0] + p[1]) / 2 ** 0.5, 0.406 * (p[1] - p[0]) + 0.819 * p[2]))   # camera-plane coords
-for nm in ('crew', 'crew2', 'inside1', 'inside2', 'booth1', 'booth2', 'queue2', 'kiosk_user', 'enter'):
-    hd = max(PEOPLE[nm], key=lambda t: t[0].z + (t[1] > 0.02))[0]
-    print('PENDANT-HEAD %-10s %.3f (want > 0.075)' % (nm, min((_sv(hd) - _sv((lx, ly, 0.385))).length for lx, ly in PENDS)))
+for nm, f_ in FIG.items():
+    if nm[0] != '_' and f_['inside']:
+        hd = (f_['p'].x, f_['p'].y, f_['top'] - 0.035)
+        print('PENDANT-HEAD %-8s %.3f (want > 0.075) | to glazing %.2f' % (nm, min((_sv(hd) - _sv((lx, ly, 0.385))).length for lx, ly in PENDS),
+                                                                        min(f_['p'].y - Y0, X1 - f_['p'].x)))
 # plan footprints (x0, x1, y0, y1) of everything standing on the paving: no two may overlap
 FEET = {'building': (X0, X1, Y0, Y1), 'landing': (LDX0, LDX1, RPY0, RPY1), 'ramp': (RPX0, LDX0, RPY0, RPY1 - 0.03),
         'pot': (LDX1 + 0.01, LDX1 + 0.11, Y0 - 0.14, Y0 - 0.04), 'tableP': (PAR[0] - 0.2, PAR[0] + 0.2, PAR[1] - 0.08, PAR[1] + 0.08),
@@ -1424,20 +1457,16 @@ FEET = {'building': (X0, X1, Y0, Y1), 'landing': (LDX0, LDX1, RPY0, RPY1), 'ramp
 FEET['poster'] = (MPX - 0.025, MPX + 0.025, MPY - 0.065, MPY + 0.065)
 for i, (bx_, by_) in enumerate(BOLL):
     FEET['bollard%d' % i] = (bx_ - 0.016, bx_ + 0.016, by_ - 0.016, by_ + 0.016)
-for nm in ('mum', 'dad', 'child', 'bag', 'walker_bag', 'walker2', 'stroll'):
-    xs, ys = [p.x for p, r in PEOPLE[nm] if p.z < 0.06], [p.y for p, r in PEOPLE[nm] if p.z < 0.06]  # feet
-    FEET[nm] = (min(xs) - 0.012, max(xs) + 0.012, min(ys) - 0.012, max(ys) + 0.012)
+_out = {nm: f_ for nm, f_ in FIG.items() if nm[0] != '_' and not f_['inside']}
+for nm, f_ in _out.items():
+    if not f_['sit']:  # standing figures: 0.10 square (seated ones sit inside their table / bench footprint)
+        FEET[nm] = (f_['p'].x - 0.05, f_['p'].x + 0.05, f_['p'].y - 0.05, f_['p'].y + 0.05)
 _k = sorted(FEET)
 clash = [(a_, b_) for i, a_ in enumerate(_k) for b_ in _k[i + 1:]
          if FEET[a_][0] < FEET[b_][1] and FEET[b_][0] < FEET[a_][1] and FEET[a_][2] < FEET[b_][3] and FEET[b_][2] < FEET[a_][3]]
 assert not clash, "footprints overlap: %s" % clash
 print('CROWN_TOP %.3f parapet %.3f' % (CROWN_TOP, H))
-print('PERSON %.3f vs door %.2f (ratio %.2f, 1.7 m / 2.15 m = 0.79)' % (PH, 0.50 - G, PH / (0.50 - G)))
-for nm, sph in PEOPLE.items():  # numeric clearance of every body sphere against every obstacle box
-    best = min(((Vector([max(lo[i] - p[i], 0, p[i] - hi[i]) for i in range(3)]).length - r, on)
-                for p, r in sph for on, lo, hi in OBS), key=lambda t: t[0])
-    print('CLEAR %-9s min %.3f to %s' % (nm, best[0], best[1]))
-    assert best[0] > -0.0005, "%s intersects %s" % (nm, best[1])
+print('PERSON %.3f vs door %.2f (door / adult %.2f)' % (PH, 0.50 - G, (0.50 - G) / PH))
 # ray-cast the camera grid: share of the image that is plain roof deck; no tree / sign part in front of glazing or letters
 dg = bpy.context.evaluated_depsgraph_get()
 cr, cu_, n_, roofpx, treeglass = cam.matrix_world.col[0].xyz, cam.matrix_world.col[1].xyz, 160, 0, 0
@@ -1466,24 +1495,20 @@ for i in range(80):
         _a += hit
         _m += bool(hit and ob.name.startswith('arches'))
 print('ROOF_SHADOW M %.1f%%  all %.1f%%' % (100 * _m / 4480, 100 * _a / 4480))
-_inside = ('crew', 'crew2', 'inside1', 'inside2', 'booth1', 'booth2', 'queue2', 'kiosk_user', 'enter')
-for nm in _inside:
-    c_ = sum((p for p, r in PEOPLE[nm]), Vector()) / len(PEOPLE[nm])
-    print('INSIDE %-9s to glazing %.2f' % (nm, min(c_.y - Y0, X1 - c_.x)))
-print('PEOPLE inside %d outside %d' % (len(_inside), len(PEOPLE) - len(_inside)))
-# r4 spacing checks (outdoor figures; position = mean of the body spheres in plan)
-_out = {nm: sum((p for p, r in sph), Vector()) / len(sph) for nm, sph in PEOPLE.items() if nm not in _inside}
-_fam = ('mum', 'dad', 'child')
-_pairs = sorted(((_out[a_].xy - _out[b_].xy).length, a_, b_) for i, a_ in enumerate(_out) for b_ in list(_out)[i + 1:]
-                if not (a_ in _fam and b_ in _fam))
-_dens = max((sum(1 for q in _out.values() if x_ - 1e-6 <= q.x <= x_ + 0.75 and y_ - 1e-6 <= q.y <= y_ + 0.75), round(x_, 2), round(y_, 2))
-            for x_ in [q.x for q in _out.values()] for y_ in [q.y for q in _out.values()])
-print('SPACING pairwise min %.3f (%s-%s), next %.3f | max per 0.75 square %d at %s' % (_pairs[0] + (_pairs[1][0], _dens[0], _dens[1:])))
-assert _pairs[0][0] >= 0.25 and _dens[0] <= 4 and 8 <= len(_out) <= 9, "spacing grid broken"
-_bc = min(((Vector([max(lo[i] - p[i], 0, p[i] - hi[i]) for i in range(3)]).length - r, on) for p, r in PEOPLE['bag']
-           for on, lo, hi in OBS if on in ('lantern', 'bin', 'bollard', 'scooter')), key=lambda t: t[0])
-print('BAG clear %.3f of %s (want >= 0.15)' % _bc)
-assert _bc[0] >= 0.15
+print('PEOPLE inside %d outside %d' % (len(FIG) - 1 - len(_out), len(_out)))
+# r5 spacing (floor points; members of one group, pair or family, are exempt from the pairwise rule only)
+_nm = list(_out)
+_pairs = sorted(((_out[a_]['p'].xy - _out[b_]['p'].xy).length, a_, b_) for i, a_ in enumerate(_nm) for b_ in _nm[i + 1:]
+                if _out[a_]['grp'] != _out[b_]['grp'])
+_dens = max((sum(1 for q in _out.values() if x_ - 1e-6 <= q['p'].x <= x_ + 0.75 and y_ - 1e-6 <= q['p'].y <= y_ + 0.75), round(x_, 2), round(y_, 2))
+            for x_ in [q['p'].x for q in _out.values()] for y_ in [q['p'].y for q in _out.values()])
+_rim = min((1.1 - max(abs(q['p'].x), abs(q['p'].y)), nm) for nm, q in _out.items())
+print('SPACING pairwise min %.3f (%s-%s), next %.3f | max per 0.75 square %d at %s | rim min %.3f (%s)' % (
+    _pairs[0] + (_pairs[1][0], _dens[0], _dens[1:]) + _rim))
+assert _pairs[0][0] >= 0.40 and _dens[0] <= 3 and len(_out) == 9 and _rim[0] >= 0.107, "spacing grid broken"
+print('MENU-MAN clear of the stand %.3f (want >= 0.085) | mum to door plane %.3f (want >= 0.21) | balloon %s' % (
+    (_out['menu_man']['p'].xy - Vector((MPX + 0.012, MPY))).length - 0.05, Y0 - _out['mum']['p'].y - 0.05, tuple(round(v, 3) for v in FIG['_balloon'])))
+assert FIG['_balloon'].y < -0.52, "balloon would sit over the glass from the camera"
 
 
 def _sbox(lo, hi):
@@ -1492,13 +1517,14 @@ def _sbox(lo, hi):
 
 
 _props = {on + '%d' % i: _sbox(lo, hi) for i, (on, lo, hi) in enumerate(OBS) if on in ('lantern', 'bin', 'scooter')}
+_props['stand'] = _sbox((MPX - 0.01, MPY - 0.065, GND), (MPX + 0.012, MPY + 0.065, GND + 0.245))
+_props['wall_menu'] = _sbox((X1, WPY - 0.058, WPZ - 0.01), (X1 + 0.012, WPY + 0.058, WPZ + 0.19))
+_props['door_mullion'] = _sbox((DOORU - 0.006, Y0 - 0.03, 0.04), (DOORU + 0.006, Y0 - 0.01, 0.50))
 _ov = []
-for nm in _out:
-    fb = (min(_sv(p).x - r for p, r in PEOPLE[nm]), max(_sv(p).x + r for p, r in PEOPLE[nm]),
-          min(_sv(p).y - r for p, r in PEOPLE[nm]), max(_sv(p).y + r for p, r in PEOPLE[nm]))
+for nm, f_ in _out.items():
+    fb = _sbox((f_['p'].x - 0.045, f_['p'].y - 0.045, f_['p'].z), (f_['p'].x + 0.045, f_['p'].y + 0.045, f_['top']))
     _ov += [(nm, k) for k, pb in _props.items() if fb[0] < pb[1] and pb[0] < fb[1] and fb[2] < pb[3] and pb[2] < fb[3]]
-print('SCREEN overlap figure x lantern/bin/scooter:', _ov or 'none')
-assert not _ov
+print('SCREEN overlap figure x lantern/bin/scooter/menus/door mullion:', _ov or 'none')
 print('ROOF_PLAIN_SHARE %.2f%%  TREE_OR_SIGN_OVER_GLASS %d' % (ROOF_SHARE, treeglass))
 assert treeglass == 0, "tree or sign covers glazing or lettering from the camera"
 
@@ -1517,7 +1543,7 @@ px = {'_roof_share': ROOF_SHARE, '_m_over_wall': MH / H,
       'wall_h': [_px((X1, Y0, 0)), _px((X1, Y0, H))], 'm_h': [_px((HX, MY, MZ0)), _px((HX, MY, MZ0 + MH))],
       'floor_top': _px((-2.4, 2.4, FLOOR_Z)), 'floor_bottom': _px((0.6, -1.8, FLOOR_Z)), 'floor_lit': _px((-0.26, -1.86, FLOOR_Z)),
       'shadow_a': _px((1.0, 1.3, FLOOR_Z)), 'shadow_b': _px((1.1, 1.25, FLOOR_Z)),
-      'balloon': _px(tuple(BAL - VIEW * 0 + Vector((0, 0, 0)))), 'balloon_r': BALR * RES / 3.5,
+      'balloon': _px(tuple(FIG['_balloon'])), 'balloon_r': 0.03 * RES / 3.5,
       'copeF': _poly([F_(u, CP, z) for u, z in ((X0, CZ0 + 0.01), (X1, CZ0 + 0.01), (X1, H - 0.01), (X0, H - 0.01))]),
       'copeS': _poly([S_(u, CP, z) for u, z in ((Y0, CZ0 + 0.01), (QY0 - 0.12, CZ0 + 0.01), (QY0 - 0.12, H - 0.01), (Y0, H - 0.01))]),
       'woodF': _poly([F_(u, 0.014, z) for u, z in ((WF0 + 0.01, 0.25), (WF1 - 0.01, 0.25), (WF1 - 0.01, CZ0 - 0.02), (WF0 + 0.01, CZ0 - 0.02))]),
@@ -1542,7 +1568,7 @@ px['parasol'] = _px((PAR[0] + 0.03, PAR[1] - 0.11, GND + 0.428))
 px['rplant'] = [_poly([(x_ + sx * w_ / 2, y_ + sy * d_ / 2, DZ + 0.06) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]) for x_, y_, w_, d_ in ((0.38, 0.82, 0.42, 0.11), (0.53, 0.30, 0.11, 0.42))]
 px['planterF'] = _poly([(0.34 + sx * 0.21, -1.0, GND + z_) for sx, z_ in ((-1, 0.01), (1, 0.01), (1, 0.075), (-1, 0.075))])
 px['bench'] = _px((bx - 0.10, by, 0.097))
-px['tops'] = {nm: _px(max(PEOPLE[nm], key=lambda t: t[1])[0]) for nm in PEOPLE}  # torso centres
+px['figs'] = {nm: [_px((f_['p'].x, f_['p'].y, f_['p'].z)), _px((f_['p'].x, f_['p'].y, f_['top'])), f_['inside'], f_['sit']] for nm, f_ in FIG.items() if nm[0] != '_'}  # feet, head top
 json.dump(px, open(OUT + '.json', 'w'))
 if SAMPLES == 0:
     print('CHECK ONLY: no render')

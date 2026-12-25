@@ -1135,3 +1135,215 @@ Close-up only:
 **Lesson:** after a saturation fix, re-measure lit and shadow separately; one multiplier overshoots one end.
 
 Not checked: back view.
+
+## Town people set, round 1 (26 Dec)
+
+**Closeness: 55%. Plain dolls with staring eyes.**
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|9/15|Tube bodies; child a shrunk adult.|
+|Face, hair|10/20|Eyes stare; B, C blank; helmet bob.|
+|Hands, feet, shoes|6/10|Mittens, oversized.|
+|Clothing construction|9/20|No collar, belt, print, pocket.|
+|Materials, finish|9/15|Flat clay; pale pastels.|
+|Pose, props|5/10|F reaches at nothing.|
+|Lighting, polish|7/10|Pale faces wash out.|
+
+|Fig|Charm|Worst fault|
+|---|---|---|
+|A|6|Staring eyes|
+|B|4|Cream on cream|
+|C|3|Hospital-gown dress|
+|D|6|Staring eyes|
+|E|3|Adult proportions|
+|F|4|Zombie arms|
+
+**Measured (PIL, hand boxes; ±0.01).** Head÷height A 0.20, B 0.22, C 0.23, D 0.20, E 0.25 (reference 0.31). Shoulder÷head (estimate) 1.5–1.8. Hand÷head 0.77, 0.62, 0.63, 0.60, 0.76, 0.58 (reference 0.5). Ground 234,220,207.
+Top RGB/sat: A 126,88,181/51; B 214,167,81/**62**; C 160,183,145/**21**; D 220,130,90/59; E 230,201,123/47; F 104,171,154/39. Legs: A 99,127,175/43; B 209,177,134/36; C bare 233,186,157/33; D 83,68,57; E 50,77,122/59; F 102,48,46/55. Dark skins sat 61–76. Shoes: A 167,138,112 (−66 vs ground); others −100 to −187.
+Value vs ground, top/legs: A −52/−58; B **−20/−25**; C −51/**−1**; D −13/−150; E **−4**/−112; F −63/−132.
+Small render: A 57, B 57, C 59, D 59, E 37, F 49 px. Survive: A purple, blue; B mustard; C green (weak); D rust, bag; E cap, yellow, balloon; F teal, maroon; all hair. Lost: B trousers and face; C legs and face; A shoes; E legs, face.
+
+**Answers.** (a) Family yes; individuals by colour only. (b) No: B, C dot eyes, no brows, tiny mouths; A, D, F stare. (c) Tubes with wigs; trousers fine, dress shapeless. (d) Wrong: head small, limbs thin. (e) Visible at line-up; in town only stripes, belts, big prints show. (f) Stiff except A, D; all mittens. (g) No. (h) D, F, A read; B, C half vanish; E a dot.
+
+**Open mistakes**
+1. MUST Town colours: B trousers 52,72,110; C dress 70,150,105 plus leggings 60,60,80; A shoes 60,50,45.
+2. MUST Eyes: delete white discs; dark dots 0.05 head; add brows, smile arc 0.25 head.
+3. MUST Women: waist ×0.78, hips ×1.05, shoulders ×0.88; C belt, hem flare ×1.25; B tucked top.
+4. MUST Child: head ×1.25, limb thickness ×1.3, balloon arm up 60°, cap peak up 15°.
+5. F: book on lap, lean back 8°.
+6. Details: B 3 stripes, belt; C collar, pocket; D shirt collar, ribbed hem; E star print, striped socks; F stripes.
+7. Hands ×0.8; separate thumb, 3 finger grooves.
+8. C fringe split; B scrunchie.
+
+**Keep:** A; D strap grip, bag; balloon; ponytail; bun; palette spread.
+
+**Biggest lever:** mistake 1.
+
+**Lesson:** choose people colours against the paving: every block 40+ value away.
+
+**Missing types:** wheelchair user, dog with owner, elderly woman, hi-vis worker.
+
+Not checked: back views, eye spacing.
+
+## Town people set, round 2 (26 Dec)
+
+**Closeness: 66% (was 55%). Friendly; over-saturated, bib collars.**
+
+**Eyes (reference, 34 visible faces, ±3):** disc + pupil 22; dots 0; arcs 6; unreadable 6. Round 1 "delete discs" was wrong. Rule: white disc 0.09 head, pupil half, brows; one in six shut.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|10/15|Child better; adults tubes.|
+|Face, hair|13/20|Smiles, brows; no ears.|
+|Hands, feet, shoes|7/10|Smaller; B, C mitts.|
+|Clothing construction|13/20|Details in; collars huge.|
+|Materials, finish|9/15|Flat clay; over-saturated.|
+|Pose, props|7/10|Props work; D, E stiff.|
+|Lighting, polish|7/10|Unchanged.|
+
+|Fig|Charm|Worst fault|
+|---|---|---|
+|A|7|Slab cardigan|
+|B|6|Flares|
+|C|5|Doll dress|
+|D|7|Bib collar|
+|E|6|Stiff|
+|F|6|Blob mouth|
+
+**Measured.** Head÷height A 0.20, B 0.22, C 0.21, D 0.20, E 0.28 (was 0.25; reference 0.29–0.31). Hand÷head 0.59, 0.56, 0.52, 0.43, F 0.55 (±0.08; was 0.58–0.77).
+Value vs ground 233,219,207, top/legs/shoes/hair: A −77/−52/−170/−180; B −99/−111/−141/−198; C −75/−197/−177/−141; D **−36**/−153/−154/−84 (beard); E −93/−81/−155/−44 (cap); F −54/−123/−91/−200. Skin: A −51, B **−18**, C **−9**, D −101, E −148, F **−38**. Builder's claim fails (D jumper, F skin); passes by luminance.
+Top saturation: A 59, B **99** (135,97,1), C 47, D **83** (197,89,34), E **100** (141,72,0), F 33.
+Small render: sizes unchanged (E 37 px). Survive: every block; C collar, belt; D collar, bag; socks; book; cup. Lost: B stripes, B belt, star, balloon string.
+
+**Round 1 mistakes.** Fixed: 1, 2 (discs rightly kept), 5. Partly: 3, 4, 6, 7, 8.
+**Regressions:** saturation (was 62/59/47); collars; E's town salute.
+
+**Answers.** (a) Yes; pale faces read. (b) B yes bar flares; C a doll dress, cape collar; F fine. (c) Proportions right; arm salutes in town. (d) Bib yes; too orange yes. (e) Better; A, D fingered. (f) A, B, C alive; D, E, F static. (g) All six distinct.
+
+**Open mistakes**
+1. MUST Saturation cap 60: B 200,160,85; D 195,115,80; E 220,165,90.
+2. MUST Collars C, D: scale ×0.55, lobe depth 0.12 head.
+3. MUST Adults: shoulders ×1.15; women waist ×0.85; C hem ×0.85 plus 6 folds 0.01 m; B trouser hem ×0.75.
+4. MUST Town: B 2 stripes 0.10 m; balloon string 0.012 m, 90,90,100, balloon at 1.4× child height; star to camera.
+5. Faces: E smile arc 0.25 head; F closed smile 0.18 head; ears 0.14 head on all.
+6. B, C hands: thumb, 3 grooves.
+7. A 4 buttons 0.012 m; C pocket; fabric bump 0.05.
+8. F bench; E feet apart 0.08 m, head up 10°; D head turn 15°.
+
+**Keep:** round 1 list; eyes; brows; cuffed jeans; D beard, glasses; socks; book; C belt.
+
+**Biggest lever:** mistake 1.
+
+**Lesson:** count a feature on the reference before banning it; fix its size, not its type.
+
+**Ready for a building render:** after top 4 fixes.
+
+Not checked: back views.
+
+## Town people set, round 3 (26 Dec)
+
+**Closeness: 71% (was 66%).** Calmer colours; stiff clothes.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|11/15|Shoulders nearer; C a bell.|
+|Face, hair|14/20|Arcs, smiles; F glum.|
+|Hands, feet, shoes|7/10|D hands vanish.|
+|Clothing construction|14/20|Details right; no folds.|
+|Materials, finish|10/15|Ribbing in; no sheen.|
+|Pose, props|8/10|Bench, balloon good.|
+|Lighting, polish|7/10|Pale on pale.|
+
+|Fig|Charm|Worst fault|
+|---|---|---|
+|A|7|Slab cardigan|
+|B|7|Dead hanging arm|
+|C|6|Bell dress|
+|D|7|Hands melt into jumper|
+|E|7|Tee vanishes in town|
+|F|5|Glum mouth|
+
+**Measured.** Head÷height A 0.20, B 0.22, C 0.21, D 0.21, E 0.29. Hand÷head A 0.52, B 0.49, C 0.54, F 0.53; D, E unreadable.
+Shoulder÷head width, three-quarter view: A 1.6–1.7, B 1.35–1.45, D 1.4–1.5; front-on about 1.9, 1.7, 1.8. Reference front-on: men 1.9–2.4, women 1.4–1.9.
+Top saturation, median/lit/shadow: A 58/44/57, B 51/29/–, C 49/39/78, D **64**/50/77, E 46/30/72, F 39/25/47. Builder's claim holds.
+Max channel vs ground 233,220,207: E tee −20, lit side **+6**; B top lit **+3**; A tee −18; skin B −13, C −24. Builder's "E only" fails.
+Collars: C 0.59 head wide, D 0.88; lobes 0.12.
+Small render: survive: stripes, string (faint), cup, belt, collars, bag, cap, socks, bench. Lost: star, book (pale), buttons; E's torso (373 px against about 700).
+
+**Round 2 mistakes.** Fixed: 1, 2. Partly: 3 (no folds), 4 (star), 5 (F), 6, 7, 8.
+**Regressions:** E tee melts into ground; D jumper matches his skin; E mouth red; F sullen.
+
+**Answers.** (a) Nearer; men 10% narrow. (b) Arcs charm; wrong at a phone. Reference dress: fitted bodice, skirt 1.15× hips, knee hem, soft pleats, sleeves hugging the arm. (c) Collar yes; colour no, see 4. (d) Smile too red; pose, grip fine; tee too pale. (e) Reads sad; bench natural. (f) See 3. (g) Cloth sheen. (h) A, B, C, D read; F reads, book lost; E fails.
+
+**Open mistakes**
+1. MUST Pale tops: lit side 30 under ground. E tee 195,135,78; B 200,160,105; F book 150,60,50.
+2. MUST C dress: skirt hem 1.15× hips, at knee, 6 pleats 0.012 m; sleeve cuffs on arm; open eyes at phone.
+3. MUST A cardigan: shrinkwrap, offset 0.012 m, front gap 0.08 m, 2 folds 0.008 m; men's shoulders ×1.08.
+4. D jumper 105,125,150.
+5. Faces: F smile arc 0.18 head, corners up 0.01 m; E mouth 120,45,35.
+6. Shader: cloth sheen 0.4, roughness 0.85, bump 0.08; skin subsurface 0.12; shoes roughness 0.45.
+7. Star 0.14 m; string 0.016 m, 70,70,80; B arm bend 15°.
+
+**Keep:** round 2 list; collars; stripes; buttons; pocket; bench; balloon; ribbing.
+
+**Biggest lever:** mistake 1.
+
+**Lesson:** check each garment against the ground and the wearer's skin: 30 darker than ground, clearly off skin.
+
+**Expected after two more rounds:** 78–80%.
+
+Not checked: back views.
+
+## McDonald's, round 5, final (26 Dec)
+
+**Closeness: 84.5%. Verdict: close; show with caveats.** (was 83)
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|13|Menus read.|
+|Materials and surface texture|20|15.5|Yellow flat.|
+|Interior glow and glass|20|17.5|Skin fixed; standers ghostly.|
+|Props and vegetation|15|13.5|Real people; roof plants dark.|
+|Lighting, shadow and grounding|15|12|Shade figures lose form.|
+|Edges|5|4|Clean.|
+|Camera, backdrop and grade|10|9|Same.|
+
+**Measured** (mean / p90)
+- Roof M (214,173,76)/(230,189,108); red (200,30,5); whites 228/163; wood sat 60/52.
+- Glass 131/134/133, p90 224/219/218, clip 0/0/0.47%; p5/p95 57/216; image clip 0.03%.
+- Roof plants (57,76,37): 53% under L70, lime 2% (was 17%). Too dark. Strands spill 0.5 m: good.
+- People 9 outside, 6 inside. Adult 102-110 px, door 1.27x.
+- Face L: inside 128-164; sunlit 79-117; menu man 52, walker 44.
+- Planter sat 22/29. Tops muted, sat 45-58 (rough).
+
+**Round 4 mistakes:** 1 partly (pendant not). 2 partly. 3 fixed. 4 fixed. 5 partly (overshot).
+
+**Regressions:** roof plants dark; shade silhouettes; tree table on the pit.
+
+**Questions**
+- (a) Yes: stripes, hair, bag, cap read. Fail: hidden sitter, menu man, walker, bunched interior standers, balloon (12 px blob).
+- (b) Right: reference door is 1.6x its people. Do not enlarge.
+- (c) Five clusters. Front-left paving empty. Nobody strides; reference has four walkers.
+- (d) Yes.
+- (e) Glow good; sitters read, standers pale.
+
+**FINAL OPEN MISTAKES**
+1. Shade figures: skin value x1.5 (face L90-110); tops value 0.6+ (cream, sky 120,170,220); menu man 0.5 m toward camera into sun.
+2. Interior standers: keep 2, 0.8 m apart, third to the left-bay counter; top saturation +20%; trousers value 0.25.
+3. Roof plants: leaf value x1.3 (about 68,92,44).
+4. Poses: walker and bag man stride 0.35 m, arms 20 degrees; one walker on front-left paving.
+5. Hidden sitter: to the camera-side chair, head 0.2 m clear of the parasol.
+6. Balloon: radius 0.2 m, string 0.9 m, in the child's hand, red 220,40,30.
+7. Right pendant emission -10%; tree table 0.4 m off the pit.
+8. M: (245,200,40), roughness 0.35, bevel 0.01 m.
+
+**Keep:** M shape, red, lettering, glass, wood, parasol, scooter, lantern, bench man, child, bag man, tree, menus, strands.
+
+**REUSE:** ready: glass and glow recipe, canopy, lettering, slats, paving, plinth, planters, lantern, bench, bin, bollards, table sets, menu boards, sunlit people. Not ready: roof plant value, shade figures, interior standers.
+
+**Client-ready:** with caveats: 1, 2, 3.
+
+**Lesson:** dark skin or dark tops in shade vanish at 100 px: place in sun or dress at value 0.6+.
+
+Not checked: 3D contact; door height (builder's figure).

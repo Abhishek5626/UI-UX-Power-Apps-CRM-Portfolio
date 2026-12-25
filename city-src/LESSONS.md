@@ -257,3 +257,52 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - Town people: shoes 15% darker than the ground; denim base sat x1.4 from the r5 value; free arm 8% shorter with the hand clear of any bag; both sleeves the same roll.
 - Reuse: body method, face, hair, beard, props = yes; shirt, jeans, shoes, hands (smaller), pose (arm) = with the fixes above.
 
+## From town people set, round 1 build
+- people.py: make_person(spec 'A'..'F' or dict, location, heading, scale); TOWN_SCALE 0.37; under 1.2 s per figure. Untested: import from a building script, seat_h, balloon off: test these before a building relies on them.
+- Lay rows across the sun direction so nobody stands in a neighbour's shadow.
+- Pale clothes need base saturation above 35 to survive pale paving at town size.
+
+## From town people set audit 1 (55%)
+- Choose people colours AGAINST THE PAVING (234,220,207): every colour block (top, legs, shoes, hair) at least 40 value away from the ground; cream/pale clothes and bare pale legs vanish.
+- At town size only stripes, belts and big prints survive as detail: give each figure one of those, not collars and buttons.
+- Women are not men's tubes with wigs: waist x0.78, hips x1.05, shoulders x0.88; dresses need a belt and a flared hem.
+- Children: head/height about 0.31, thicker limbs; never a scaled-down adult.
+- A seated figure needs something to do with its hands (book, cup, table).
+- Auditors disagreed on eyes (white discs with pupils vs plain dark dots): rule until settled = small discs (0.08 head) with LARGE pupils (0.65) and always brows; ask the next auditor to count both kinds on the reference.
+
+## From town people set, round 2 build
+- Working import for buildings: sys.path.insert(0, elements_dir); from people import make_person, TOWN_SCALE; make_person('F', (x,y,0), heading_deg, TOWN_SCALE, seat_h=0.45*TOWN_SCALE); balloon=False works. High seats leave feet dangling: match seat_h to the chair.
+- Small bright accents (mouth, cap) render about 60 brighter in sun: pick the base 40% darker than the target.
+
+## From town people set audit 2 (66%)
+- EYES SETTLED by count on the reference (34 faces): white disc + pupil 22, plain dots 0, closed arcs 6. Rule: white disc 0.09 head, pupil half, brows; about one figure in six has closed-arc eyes. Count a feature on the reference before banning it; fix its size, not its type.
+- Clothing saturation cap 60 applies to the RENDERED colour (B mustard hit 99, E 100, D 83): measure after render.
+- Value-vs-ground check: use max channel AND luminance; orange near pale paving fails on max channel.
+- Collars: lobe depth about 0.12 head; bigger reads as a bib or cape.
+- At town size lost: thin stripes, belts, small prints, thin strings. Use 2 broad stripes (0.10 m), strings 0.012 m and dark.
+- Every head needs ears (0.14 head).
+
+## From town people set, round 3 build
+- A chest print or face only survives at town size if the figure's heading faces the town camera: set headings from the small render first.
+- A torso cannot hold two 0.10 m stripes; two at about 0.08 m is the limit.
+
+## From town people set audit 3 (71%)
+- Check each garment against the ground AND the wearer's skin: lit side at least 30 darker than the ground (max channel), and clearly off the skin colour (D's rust jumper matched his skin; E's pale tee melted into paving).
+- Reference dress: fitted bodice, skirt 1.15x hips, knee hem, soft pleats, sleeves hugging the arm. Closed-arc eyes do not suit someone looking at a phone.
+- Open garments (cardigan/overshirt) must follow the body: shrinkwrap with 0.012 m offset and a front gap, plus 2 folds; otherwise a slab.
+- Cloth shader for people: sheen 0.4, roughness 0.85, bump 0.08; skin subsurface 0.12; shoes roughness 0.45.
+- Men's shoulders front-on 1.9 to 2.4 head widths; women 1.4 to 1.9.
+
+## From McDonald's round 5 build (people from people.py)
+- people.py skins are already darker than the old pegs: do NOT apply the interior x0.8 again; set interior skin from a light base and measure face centres at 1200 px (target L170 to 185).
+- Adults in a building: door = 1.15x adult height; here adults came out 0.363 (door/adult 1.27): size people from the door, not from the old pegs.
+- Never seat someone behind a parasol from the town camera; never show a main figure as a dark back view; briefs give distances in scene units AND metres.
+- A lamp that clips needs its BODY material dimmed, not only its light.
+
+## From McDonald's audit 5, final (84.5%, parked)
+- CORRECTION to my own rule: in the client's reference a door is about 1.6x its people, so adults at door/1.27 are right. Do not enlarge people; the "door = 1.15x adult" rule is withdrawn. (I called them too small by eye; the reference says otherwise.)
+- Dark skin or dark tops in shade vanish at 100 px: place figures in sun, or dress them at value 0.6+ (cream, sky blue) when they must stand in shade.
+- Roof/planter leaves: mean about (68,92,44); (57,76,37) is too dark, (72,102,48) slightly lime.
+- References show several people mid-stride: each building needs 2 to 4 walkers, not only standers and sitters.
+- Ready to reuse from McDonald's: glass and glow recipe, canopy, lettering, slats, paving, plinth, planters, lantern, bench, bin, bollards, table sets, menu boards, sunlit people.
+
