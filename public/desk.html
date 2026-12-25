@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abhishek Kashid · Product Designer</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#dad3ee;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#f1eefa;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* real text for readers and search; the 3D name is the visible one */
 </style>
@@ -15,9 +15,10 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} 
 <h1>Abhishek Kashid, Product Designer</h1>
 <canvas id="c"></canvas>
 <script type="module">
-// Desk-style hero (test page, dev server only). Camera rig follows the reference's mechanics, measured from how it behaves:
-// a rig 2.5 up and 2.5 back looking 45 degrees down at the desk; the wheel pushes a scroll target the view eases to (1/10 per frame);
-// the mouse turns the whole rig (18 degrees side to side, 9 up and down) with a slow slerp; the rig drops in from far above on load.
+// Desk-style hero (test page, dev server only). Built on the mechanics studied from the reference (numbers in comments):
+// no lights, only an environment map on physical materials; one contact-shadow pass (depth seen from under the desk, blurred onto the floor);
+// a floor that fades into the background so the desk has no edge; a camera rig the wheel glides and the mouse turns; objects that fly in,
+// lift on hover and come up to the camera when opened.
 import * as THREE from 'three';
 import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
@@ -26,67 +27,125 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {CLAUDE,GITHUB,OPENAI} from '/src/studio/stackIcons.ts';
 import {VERCEL,REACT,BLENDER,THREE_JS} from '/studio/desk/icons.js';
 
-const BG=0xdad3ee,cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-const S=new THREE.Scene();S.background=new THREE.Color(BG);S.fog=new THREE.Fog(BG,4,7);
-S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.55;
+const BG=new THREE.Color(0xf1eefa),FLOOR=new THREE.Color(0xd8d2ec),cv=document.getElementById('c'),PHONE=matchMedia('(pointer:coarse)').matches;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:!PHONE});R.setPixelRatio(PHONE?Math.min(2,devicePixelRatio):Math.max(2,devicePixelRatio)); // desktop supersamples (floor of 2)
+R.toneMapping=THREE.NeutralToneMapping;R.sortObjects=false;
+const S=new THREE.Scene();S.background=BG;S.fog=new THREE.Fog(BG,4,7);
+S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.02).texture;
 const C=new THREE.PerspectiveCamera(50,1,.1,10),view=new THREE.Group(),rig=new THREE.Group();S.add(view);view.add(rig);rig.add(C);
-const key=new THREE.DirectionalLight(0xfff6ee,3);key.position.set(-3,3.2,-1.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=6;key.shadow.bias=-.0003;
-Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:14});view.add(key,key.target);S.add(new THREE.HemisphereLight(0xffffff,0xd8d0f0,.7));
+const ease={outQuart:t=>1-Math.pow(1-t,4),outQuint:t=>1-Math.pow(1-t,5),outCubic:t=>1-Math.pow(1-t,3),inOutQuart:t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2,outBack:t=>1+2.70158*Math.pow(t-1,3)+1.70158*Math.pow(t-1,2),
+ outBounce:t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375}};
+const cl=t=>Math.min(1,Math.max(0,t));
 
-// The desk is the XZ plane (y up). `flat` lays things drawn in XY down on it, top edge away from the viewer.
+// ---- contact shadows: the scene's depth seen from just under the desk, looking up; near the desk = dark ----
+const SH=PHONE?1024:2048,shRT=new THREE.WebGLRenderTarget(SH,SH),shCam=new THREE.OrthographicCamera(-7.5,7.5,7.5,-7.5,0,5);
+shCam.position.set(0,-.05,0);shCam.up.set(0,0,-1);shCam.lookAt(0,1,0);view.add(shCam);
+const depthMat=new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(vec3(pow(1.-gl_FragCoord.z,10.)),1.);}'});
+const floorMat=new THREE.ShaderMaterial({uniforms:{uS:{value:shRT.texture},uM:{value:new THREE.Matrix4()},uF:{value:FLOOR},uB:{value:BG},uT:{value:0}},
+ vertexShader:'uniform mat4 uM;varying vec2 vS;varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vS=(uM*w).xy*.5+.5;vP=position.xy;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`uniform sampler2D uS;uniform vec3 uF,uB;uniform float uT;varying vec2 vS;varying vec2 vP;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){float a=h(gl_FragCoord.xy+uT)*6.283,s=0.;
+  for(int i=0;i<20;i++){float f=float(i)+.5,r=sqrt(f/20.)*.0065,t=a+f*2.39996;s+=texture2D(uS,vS+vec2(cos(t),sin(t))*r).r;}
+  s=smoothstep(0.,1.,s/20.);
+  vec3 c=mix(uF,uF*vec3(.34,.32,.46),s*.85);          // shadow tinted toward violet, not grey
+  c=mix(c,uB,smoothstep(1.6,6.2,length(vP)));          // the desk fades into the background: no visible edge
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+ }`});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(15,15),floorMat);floor.rotation.x=-Math.PI/2;view.add(floor);
+const shadowPass=()=>{shCam.updateMatrixWorld();floorMat.uniforms.uM.value.multiplyMatrices(shCam.projectionMatrix,shCam.matrixWorldInverse);
+ const bg=S.background,fg=S.fog;S.background=null;S.fog=null;S.overrideMaterial=depthMat;floor.visible=false;R.setRenderTarget(shRT);R.setClearColor(0,1);R.clear();R.render(S,shCam);
+ R.setRenderTarget(null);S.overrideMaterial=null;floor.visible=true;S.background=bg;S.fog=fg};
+
+// ---- desk content. `flat` lays XY drawings on the desk: x right, y away from the viewer, z up ----
 const flat=new THREE.Group();flat.rotation.x=-Math.PI/2;S.add(flat);
-const desk=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:BG,roughness:.9}));desk.receiveShadow=true;view.add(desk);desk.rotation.x=-Math.PI/2;
+const tweens=[],tw=(delay,dur,fn,e=ease.outQuart)=>tweens.push({t:-delay,dur,fn,e});
+const things=[]; // hoverable: {hit:[meshes], h:0..1, want:0|1, wait:ms, apply(k)}
 
-// Blank paper below the name. Drop the image at /studio/desk/paper.png (or .jpg/.webp) and it prints on the sheet.
-const paper=new THREE.Mesh(new RoundedBoxGeometry(1,1.414,.006,2,.003),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.82}));paper.castShadow=true;paper.receiveShadow=true;paper.rotation.z=.14;flat.add(paper);
-const print=new THREE.Mesh(new THREE.PlaneGeometry(1,1.414),new THREE.MeshStandardMaterial({roughness:.82,transparent:true}));print.position.z=.0035;print.visible=false;paper.add(print);
-const TL=new THREE.TextureLoader(),tryImg=list=>{if(!list.length)return;TL.load(list[0],t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;print.material.map=t;print.material.needsUpdate=true;print.visible=true},undefined,()=>tryImg(list.slice(1)))};
+// Blank paper. Drop the image at /studio/desk/paper.png (or .jpg/.webp) and it prints on the sheet.
+const paper=new THREE.Group(),sheet=new THREE.Mesh(new RoundedBoxGeometry(1,1.414,.006,2,.003),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.8}));paper.add(sheet);flat.add(paper);
+const print=new THREE.Mesh(new THREE.PlaneGeometry(1,1.414),new THREE.MeshPhysicalMaterial({roughness:.8,transparent:true}));print.position.z=.0035;print.visible=false;paper.add(print);
+const TL=new THREE.TextureLoader(),tryImg=list=>{if(!list.length)return;TL.load(list[0],t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();print.material.map=t;print.material.needsUpdate=true;print.visible=true},undefined,()=>tryImg(list.slice(1)))};
 tryImg(['/studio/desk/paper.png','/studio/desk/paper.jpg','/studio/desk/paper.webp']);
+const P={rest:new THREE.Vector3(),lift:0,open:0,from:new THREE.Vector3(),fromQ:new THREE.Quaternion(),restQ:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,.14)),spin:new THREE.Quaternion(),isOpen:false,busy:false};
+things.push({hit:[sheet],h:0,want:0,wait:0,apply(k){P.lift=k*.1},paper:true});
 
-// Tech stack: glossy black tiles, one logo each, laid a little unevenly like tiles dropped on the desk.
+// Tech stack: black gloss tiles (0.3 wide, 0.075 thick, 0.03 apart, mirror-smooth), each turned a few degrees.
 const STACK=[['Claude',CLAUDE],['Figma','figma'],['GitHub',GITHUB],['ChatGPT',OPENAI],['Vercel',VERCEL],['React',REACT],['Blender',BLENDER],['Three.js',THREE_JS]];
 const logoTex=k=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
  if(k==='figma'){x.translate(128-64,128-96);x.scale(3.2,3.2);[[0,0,[10,0,0,10],'#f24e1e'],[20,0,[0,10,10,0],'#ff7262'],[0,20,[10,0,0,10],'#a259ff'],[20,20,0,'#1abcfe'],[0,40,[10,0,10,10],'#0acf83']].forEach(([px,py,r,col])=>{x.fillStyle=col;x.beginPath();r?x.roundRect(px,py,20,20,r):x.arc(px+10,py+10,10,0,7);x.fill()})}
- else{x.fillStyle='#f4f2fb';x.translate(40,40);x.scale(176/24,176/24);x.fill(new Path2D(k))}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ else{x.fillStyle='#fff';x.translate(40,40);x.scale(176/24,176/24);x.fill(new Path2D(k))}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
 const tiles=new THREE.Group();flat.add(tiles);
-const tileGeo=new RoundedBoxGeometry(.42,.42,.13,5,.022),tileMat=new THREE.MeshPhysicalMaterial({color:0x0c0d12,roughness:.14,metalness:.35,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.6});
-const JIT=[.05,-.07,.06,-.02,-.05,.03,.07,-.04];
-STACK.forEach(([n,k],i)=>{const g=new THREE.Group(),b=new THREE.Mesh(tileGeo,tileMat);b.castShadow=true;b.receiveShadow=true;g.add(b);
- const l=new THREE.Mesh(new THREE.PlaneGeometry(.24,.24),new THREE.MeshBasicMaterial({map:logoTex(k),transparent:true,toneMapped:false}));l.position.z=.0665;g.add(l);
- g.position.set((i%4-1.5)*.46,-Math.floor(i/4)*.47,.065);g.rotation.set(JIT[(i+3)%8]*.5,JIT[(i+5)%8]*.5,JIT[i]);g.name=n;tiles.add(g)});
+const tileGeo=new RoundedBoxGeometry(.3,.3,.075,4,.0075),tileMat=new THREE.MeshPhysicalMaterial({color:0x000000,roughness:0,metalness:0});
+const rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
+const tileThing={hit:[],h:0,want:0,wait:0,apply(){}};things.push(tileThing);
+STACK.forEach(([n,k],i)=>{const g=new THREE.Group(),b=new THREE.Mesh(tileGeo,tileMat);g.add(b);tileThing.hit.push(b);
+ const l=new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),new THREE.MeshBasicMaterial({map:logoTex(k),transparent:true,toneMapped:false,fog:false}));l.position.z=.0378;g.add(l);
+ const rx=(i%4-1.5)*.33,ry=-Math.floor(i/4)*.33,yaw=(rnd(i,1)*2-1)*Math.PI*.03,sx=(rnd(i,2)<.5?-1:1)*(5+rnd(i,3)*5),up=1+rnd(i,4)*2;
+ g.userData={rx,ry,yaw,h:0,wait:0,tip:(rnd(i,5)<.5?-1:1)};g.position.set(rx+sx,ry,.0375+up);g.rotation.z=yaw;g.name=n;tiles.add(g);
+ // fly in: sideways glide (2s outCubic) and a bouncing drop (1.5s outBounce), one tile every 105 ms
+ tw(1400+i*105,2000,t=>{g.position.x=rx+sx*(1-t)},ease.outCubic);tw(1400+i*105,1500,t=>{g.userData.drop=up*(1-t)},ease.outBounce);g.userData.drop=up});
 
-// Name and role: solid letters lying on the desk, leaning like italics.
-const lean=g=>{g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,0);g.applyMatrix4(new THREE.Matrix4().makeShear(0,0,.28,0,0,0));return g};
-const title=new THREE.Group();flat.add(title);let NW=11;
+// Name and role: letters lying on the desk that grow up out of it one after another (1.5s outBack).
+const lean=g=>g.applyMatrix4(new THREE.Matrix4().makeShear(0,0,.28,0,0,0));
+const title=new THREE.Group();flat.add(title);let NW=7;
+const word=(f,text,size,depth,mat,y,delay)=>{let x=0;const row=new THREE.Group(),ch=[...text];ch.forEach((c,i)=>{if(c===' '){x+=size*.5;return}
+  const g=new TextGeometry(c,{font:f,size,depth,curveSegments:12,bevelEnabled:true,bevelThickness:size*.01,bevelSize:size*.01,bevelSegments:1});g.computeBoundingBox();const b=g.boundingBox;g.translate(-b.min.x,0,0);lean(g);
+  const m=new THREE.Mesh(g,mat);m.position.x=x;m.scale.z=.0001;row.add(m);x+=b.max.x-b.min.x+size*.12;tw(delay+i*1000/ch.length,1500,t=>{m.scale.z=Math.max(.0001,t)},ease.outBack)});
+ row.userData.w=x;row.children.forEach(m=>m.position.x-=x/2);row.position.y=y;title.add(row);return row};
 new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
- const name=new THREE.Mesh(lean(new TextGeometry('ABHISHEK',{font:f,size:1.5,depth:.5,curveSegments:10,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:4})),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.35,clearcoat:.6,clearcoatRoughness:.3}));
- const role=new THREE.Mesh(lean(new TextGeometry('PRODUCT  DESIGNER',{font:f,size:.3,depth:.16,curveSegments:8,bevelEnabled:true,bevelThickness:.012,bevelSize:.01,bevelSegments:3})),new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.15}));
- name.geometry.computeBoundingBox();NW=name.geometry.boundingBox.max.x-name.geometry.boundingBox.min.x;role.position.y=-.62;[name,role].forEach(m=>{m.castShadow=true;m.receiveShadow=true;title.add(m)});fit();window.desk.ready=true});
+ const name=word(f,'ABHISHEK',1,.1,new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.45}),0,1000);NW=name.userData.w;
+ word(f,'PRODUCT DESIGNER',.2,.05,new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.1}),-.42,1700);fit();window.desk.ready=true});
 
-const scroll={current:0,target:0,max:4},mouse=new THREE.Vector2(),aim=new THREE.Object3D();let touch=false,yawT=0,lx=0,ly=0,REST=2.5;
-const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,false);C.aspect=w/h;C.fov=ph?80:50;C.updateProjectionMatrix();REST=ph?3:2.5;
+// ---- camera rig, scroll, pointer ----
+const scroll={current:0,target:0,max:4},mouse=new THREE.Vector2(),aim=new THREE.Object3D(),camAim=new THREE.Vector3(),ray=new THREE.Raycaster();
+let touch=false,yawT=0,lx=0,ly=0,REST=2.5,OPEN_D=2,down=false,dragged=false,hot=null,hasPtr=false,intro={t:0};
+const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,false);C.aspect=w/h;C.fov=ph?80:50;C.updateProjectionMatrix();REST=ph?3:2.5;OPEN_D=ph?1.5:2;
  const vis=2*Math.hypot(REST,2.5)*Math.tan(C.fov*Math.PI/360)*C.aspect; // desk width in view at the name
- title.scale.setScalar((ph?.8:.5)*vis/NW);title.position.set(ph?0:-vis*.18,.1,0);paper.position.set(ph?0:-vis*.18,ph?-1.5:-1.25,.004);
- tiles.position.set(ph?0:vis*.2,ph?-2.75:-.75,0);tiles.scale.setScalar(ph?Math.min(1,vis*.9/1.84):1);
- if(!intro)rig.position.set(0,REST,2.5)};
-// Intro: the rig drops in from far above and behind over 3s (outQuint).
-let intro={t0:performance.now()};
+ title.scale.setScalar((ph?.8:.48)*vis/NW);title.position.set(ph?0:-vis*.19,.1,0);P.rest.set(ph?0:-vis*.19,ph?-1.5:-1.2,.004);
+ tiles.position.set(ph?0:vis*.2,ph?-2.75:-.7,0);tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
-addEventListener('wheel',e=>{e.preventDefault();scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+e.deltaY*.03/dt))},{passive:false});
-addEventListener('mousemove',e=>{touch=false;mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1)});
-addEventListener('touchstart',e=>{touch=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',e=>{const t=e.touches[0];scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+(ly-t.clientY)*.01));yawT=Math.max(-1,Math.min(1,yawT+(lx-t.clientX)*.01));lx=t.clientX;ly=t.clientY},{passive:true});
+const closePaper=()=>{if(!P.isOpen)return;P.isOpen=false;P.busy=true;P.from.copy(paper.position);P.fromQ.copy(paper.quaternion);
+ tw(0,1000,t=>{paper.position.lerpVectors(P.from,P.rest,t);paper.quaternion.slerpQuaternions(P.fromQ,P.restQ,t);if(t>=1)P.busy=false})};
+const openPaper=()=>{P.isOpen=true;P.busy=true;P.spin.identity();P.from.copy(paper.position);P.fromQ.copy(paper.quaternion);
+ // up to the camera: OPEN_D in front of the rig and 1 higher, turned to face it (800ms outQuart)
+ const to=new THREE.Vector3(0,-(2.5-OPEN_D*.7071+scroll.current),REST-OPEN_D*.7071+1),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI*.25,0,0));
+ tw(0,800,t=>{paper.position.lerpVectors(P.from,to,t);paper.quaternion.slerpQuaternions(P.fromQ,q,t);if(t>=1)P.busy=false});P.openQ=q};
+addEventListener('wheel',e=>{e.preventDefault();closePaper();scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+e.deltaY*.03/dt))},{passive:false});
+addEventListener('mousemove',e=>{touch=false;hasPtr=true;const nx=e.clientX/innerWidth*2-1,ny=-(e.clientY/innerHeight)*2+1;
+ if(down){dragged=true;if(P.isOpen&&!P.busy){P.spin.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(ny-mouse.y)*2.2,0,(nx-mouse.x)*2.2)))}}mouse.set(nx,ny)});
+addEventListener('mousedown',()=>{down=true;dragged=false});
+addEventListener('mouseup',()=>{down=false;if(dragged)return;if(hot&&hot.paper&&!P.isOpen)openPaper();else if(!(hot&&hot.paper))closePaper()});
+addEventListener('touchstart',e=>{touch=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;dragged=false;mouse.set(lx/innerWidth*2-1,-(ly/innerHeight)*2+1);hasPtr=true},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];dragged=true;if(P.isOpen){P.spin.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((t.clientY-ly)*.01,0,(t.clientX-lx)*.01)))}
+ else{scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+(ly-t.clientY)*.01));yawT=Math.max(-1,Math.min(1,yawT+(lx-t.clientX)*.01))}lx=t.clientX;ly=t.clientY},{passive:true});
+addEventListener('touchend',()=>{if(dragged)return;pick();if(hot&&hot.paper&&!P.isOpen)openPaper();else closePaper()});
+const pick=()=>{hot=null;if(!hasPtr||intro)return;ray.setFromCamera(mouse,C);let best=1e9;for(const th of things){const r=ray.intersectObjects(th.hit,false)[0];if(r&&r.distance<best){best=r.distance;hot=th}}};
+
 let last=performance.now(),dt=16.7;
 const loop=now=>{requestAnimationFrame(loop);dt=Math.min(50,Math.max(1,now-last));last=now;
+ for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;if(w.t<0)continue;const k=cl(w.t/w.dur);w.fn(k>=1?1:w.e(k));if(k>=1)tweens.splice(i,1)}
  scroll.current+=(scroll.target-scroll.current)/10;view.position.z=scroll.current;
- if(touch)aim.rotation.set(0,yawT*Math.PI*-.1,0);else aim.rotation.set(mouse.y*Math.PI*.05,mouse.x*Math.PI*-.1,0);
- rig.quaternion.slerp(aim.quaternion,Math.min(1,dt*.003));
- if(intro){const k=Math.min(1,(now-intro.t0)/3000),e=1-Math.pow(1-k,5);rig.position.set(0,20+(REST-20)*e,-20+(2.5+20)*e);if(k>=1)intro=null}
- R.render(S,C)};
-fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0); // aim once from the rest pose, like the reference: 45 degrees down
-requestAnimationFrame(loop);window.desk={tiles,S,C,rig,view,scroll,mouse,paper,title,ready:false,skip(){intro=null;rig.position.set(0,REST,2.5)}};
+ if(P.isOpen)aim.rotation.set(0,0,0);else if(touch)aim.rotation.set(0,yawT*Math.PI*-.1,0);else aim.rotation.set(mouse.y*Math.PI*.05,mouse.x*Math.PI*-.1,0);
+ rig.quaternion.slerp(aim.quaternion,Math.min(1,dt*.003));camAim.set(0,P.isOpen?1:0,0);C.position.lerp(camAim,Math.min(1,dt*.005));
+ if(intro){intro.t+=dt;const e=ease.outQuint(cl(intro.t/3000));rig.position.set(0,20+(REST-20)*e,-20+(2.5+20)*e);if(intro.t>=3000)intro=null}
+ if(!touch)pick();cv.style.cursor=hot?(hot.paper&&P.isOpen?'grab':'pointer'):'';
+ // hover: lift 0.1 over 500 ms (inOutQuart), reversible
+ for(const th of things){th.want=th===hot&&!(th.paper&&P.isOpen)?1:0;th.h=cl(th.h+(th.want?1:-1)*dt/500);th.apply(ease.inOutQuart(th.h))}
+ if(!P.isOpen&&!P.busy){paper.position.set(P.rest.x,P.rest.y,P.rest.z+P.lift);paper.quaternion.copy(P.restQ)}
+ else if(P.isOpen&&!P.busy){paper.quaternion.slerp(P.openQ.clone().multiply(P.spin),Math.min(1,dt*.01))}
+ // tiles: hovering the set lifts each one 0.1 and tips it 18 degrees, each after its own short delay, so the row ripples
+ tiles.children.forEach((g,i)=>{const u=g.userData;if(tileThing.want){u.wait+=dt}else u.wait=0;const on=tileThing.want&&u.wait>rnd(i,6)*260;u.h=cl(u.h+(on?1:-1)*dt/500);const k=ease.inOutQuart(u.h);
+  g.position.y=u.ry;g.position.z=.0375+(u.drop||0)+k*.1;g.rotation.set(k*Math.PI*.1*u.tip,0,u.yaw)});
+ floorMat.uniforms.uT.value=(now*.06)%100;shadowPass();R.render(S,C)};
+fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0);paper.position.copy(P.rest);paper.quaternion.copy(P.restQ);
+// the paper is thrown in from the side, tumbling, and settles (outQuart)
+{const from=new THREE.Vector3(-5,P.rest.y,6),fq=new THREE.Quaternion().setFromEuler(new THREE.Euler(2.1,-1.3,.9));P.busy=true;paper.position.copy(from);paper.quaternion.copy(fq);
+ tw(900,2000,t=>{paper.position.lerpVectors(from,P.rest,t);paper.quaternion.slerpQuaternions(fq,P.restQ,t);if(t>=1)P.busy=false})}
+requestAnimationFrame(loop);
+window.desk={S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
 </script>
 </body>
 </html>
