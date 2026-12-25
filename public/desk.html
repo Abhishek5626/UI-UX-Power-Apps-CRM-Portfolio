@@ -183,18 +183,19 @@ const drawPass=()=>{const x=passC.getContext('2d'),P1='#6a48f0',CAP='#8b879c',SP
  things.push({hit:[a,b],h:0,want:0,wait:0,apply(k){pass.position.z=.004+k*.1}})}
 
 // ---- Passport, lying open: navy cover, two visa pages that arc up from the gutter like a real open book, security print on the paper ----
-const book=new THREE.Group();flat.add(book);const PW=.8,PH=1.14,pageZ=x=>.02+.062*Math.sin(Math.PI*Math.pow(Math.min(1,Math.abs(x)/PW),.6));
-{const cover=new THREE.Mesh(new RoundedBoxGeometry(PW*2+.1,PH+.1,.014,4,.007),new THREE.MeshPhysicalMaterial({color:0x1a1f44,roughness:.72,bumpMap:new THREE.CanvasTexture(stock(256,256,'#808080',900,5)),bumpScale:1.2}));cover.position.z=.006;book.add(cover);
- const pageC=side=>{const c=stock(560,800,'#efe8d6',2200,side*7+3),x=c.getContext('2d');
+const book=new THREE.Group();flat.add(book);const PW=.8,PH=1.14,pageZ=x=>.02+.03*Math.sin(Math.PI*Math.pow(Math.min(1,Math.abs(x)/PW),.6));
+{const cover=new THREE.Mesh(new RoundedBoxGeometry(PW*2+.03,PH+.03,.014,4,.007),new THREE.MeshPhysicalMaterial({color:0x10132a,roughness:.6,clearcoat:.25,clearcoatRoughness:.45,bumpMap:(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=255}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,4);return t})(),bumpScale:2}));cover.position.z=.006;book.add(cover);
+ const pageC=side=>{const c=stock(560,800,'#e3ddd0',2200,side*7+3),x=c.getContext('2d');
   x.strokeStyle='rgba(120,130,180,.1)';x.lineWidth=1.2;for(let k=0;k<22;k++){x.beginPath();for(let a=0;a<=6.3;a+=.05){const r=150+Math.sin(a*12+k*.3)*(8+k*3);x.lineTo(280+Math.cos(a)*r*.9,400+Math.sin(a)*r)}x.stroke()} // watermark rosette
   {const v=x.createRadialGradient(280,400,220,280,400,560);v.addColorStop(0,'rgba(120,90,40,0)');v.addColorStop(1,'rgba(120,90,40,.2)');x.fillStyle=v;x.fillRect(0,0,560,800)} // pages yellow toward the edges
   x.lineWidth=1;for(let k=0;k<26;k++){x.strokeStyle=k%2?'rgba(96,120,190,.16)':'rgba(200,110,140,.14)';x.beginPath();for(let X=0;X<=560;X+=8){const Y=30+k*29+Math.sin(X*.035+k*.9)*14+Math.sin(X*.011+k)*10;X?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()} // guilloche
-  x.fillStyle='rgba(70,80,130,.5)';x.font='700 19px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('VISAS',280,44);x.font='600 15px Inter,system-ui,sans-serif';x.fillText(side<0?'8':'9',side<0?40:520,770);
-  const g=x.createLinearGradient(side<0?560:0,0,side<0?400:160,0);g.addColorStop(0,'rgba(40,30,20,.5)');g.addColorStop(.35,'rgba(40,30,20,.1)');g.addColorStop(1,'rgba(40,30,20,0)');x.fillStyle=g;x.fillRect(0,0,560,800);return c}; // shade falling into the gutter
+  x.fillStyle='rgba(70,80,130,.5)';x.font='700 19px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('< VISAS >',280,44);x.font='600 17px Inter,system-ui,sans-serif';x.fillText(side<0?'16':'17',side<0?44:516,770);
+  const g=x.createLinearGradient(side<0?560:0,0,side<0?400:160,0);g.addColorStop(0,'rgba(40,30,20,.5)');g.addColorStop(.35,'rgba(40,30,20,.1)');g.addColorStop(1,'rgba(40,30,20,0)');x.fillStyle=g;x.fillRect(0,0,560,800);
+  x.globalCompositeOperation='destination-out';x.fillStyle='#000';const ox=side<0?0:560,sg2=side<0?1:-1;for(const oy of [0,800]){const sy=oy?-1:1;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+sg2*30,oy);x.arc(ox+sg2*30,oy+sy*30,30,sy>0?-Math.PI/2:Math.PI/2,side<0?Math.PI:0,(side<0)===(sy>0));x.lineTo(ox,oy);x.fill()}x.globalCompositeOperation='source-over';return c} // rounded outer corners; // shade falling into the gutter
  for(const side of [-1,1]){const g=new THREE.PlaneGeometry(PW,PH,28,1),q=g.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,pageZ(q.getX(i)+side*PW/2));g.computeVertexNormals();
-  const c=pageC(side),m=new THREE.Mesh(g,paperMat({map:texOf(c),bumpMap:new THREE.CanvasTexture(c),bumpScale:.4,side:THREE.FrontSide}));m.position.x=side*PW/2;book.add(m);
+  const c=pageC(side),m=new THREE.Mesh(g,paperMat({map:texOf(c),bumpMap:new THREE.CanvasTexture(c),bumpScale:.4,side:THREE.FrontSide,alphaTest:.5}));m.position.x=side*PW/2;book.add(m);
   const sh=new THREE.Shape();sh.moveTo(0,.012);for(let k=0;k<=28;k++){const X=k/28*PW;sh.lineTo(X,pageZ(X)-.0015)}sh.lineTo(PW,.012);const body=new THREE.ExtrudeGeometry(sh,{depth:PH,bevelEnabled:false});body.rotateX(Math.PI/2);body.translate(0,PH/2,0);
-  const b=new THREE.Mesh(body,paperMat({color:0xddd4bb}));b.scale.set(side*1.02,1.022,1);book.add(b)}}
+  const b=new THREE.Mesh(body,paperMat({color:0xebe7dc}));b.scale.set(side*.975,.98,1);book.add(b)}}
 const SPOT=[[-.57,.36],[-.42,.02],[-.24,-.3],[.4,-.02],[.57,.3], [-.25,.33],[-.58,-.33],[.25,.36],[.24,-.34],[.57,-.33]]; // five arrivals (the camera's route), then five departures // where each stamp sits on the spread
 
 // ---- Passport stamps: one design per country, after the real entry stamps' shapes and wording, with made-up numbers (1 OF 5 ...) where the date would be ----
@@ -222,7 +223,7 @@ const EXIT=(name,shape)=>(x,S)=>{x.lineWidth=4;const ring=k=>{x.beginPath();if(s
 DESIGN.push(EXIT('THAILAND','oval'),EXIT('VIET NAM','hex'),EXIT('AZERBAIJAN','box'),EXIT('INDIA','circle'),EXIT('RUSSIA','hex'));
 const INK=['#c8323c','#3b3fa8','#1f6b4f','#3a6ea5','#d2452f','#2d2d38','#b0343c','#7a3fa0','#1f6b4f','#30508f'];
 const drawStamp=i=>{const c=stampC[i],x=c.getContext('2d'),v=document.createElement('canvas');v.width=v.height=840;const q=v.getContext('2d');
- q.scale(2,2);q.translate(210,210);q.rotate((rnd(i,8)-.5)*.75);q.strokeStyle=q.fillStyle=INK[i];q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';DESIGN[i](q,'Inter,system-ui,sans-serif');
+ q.scale(2,2);q.translate(210,210);q.rotate((rnd(i,8)-.5)*.42);q.strokeStyle=q.fillStyle=INK[i];q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';DESIGN[i](q,'Inter,system-ui,sans-serif');
  if(i===0){q.fillStyle='#3b3fa8';q.font='800 20px "Share Tech Mono",monospace';q.textAlign='left';q.rotate(-.05);q.fillText('NEXT TRIP',-44,40)}
  x.setTransform(2,0,0,2,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,420,420);
  x.globalAlpha=.16;x.drawImage(v,2,1.5,420,420);x.globalAlpha=.82;x.filter='blur(.7px)';x.drawImage(v,0,0,420,420);x.filter='none';x.globalAlpha=.5;x.drawImage(v,0,0,420,420);x.globalAlpha=1; // ghost of a double strike, soft bleed, darker core
@@ -247,14 +248,14 @@ const start=()=>{if(!entry.active||entry.started)return;entry.started=true;goBtn
  if(MODE==='gb'){tw(0,1100,t=>drawScreen(t,false),t=>t,true);tw(1500,2800,t=>{entry.u=t;if(t>=1)entry.active=false},ease.inOutQuart,true);tw(2300,1,()=>{hold=false},t=>t,true)}
  else{ // tear the stub off, then fly the route: over each stamp (it inks as the camera passes), then up to the desk
   tw(0,700,t=>{stub.position.set(.4+.2*t,-.07*t,.06*Math.sin(t*Math.PI));stub.rotation.z=-.32*t},ease.outQuart,true);
-  const h=fitH(1.1*pass.scale.x,.44),a=over(pass,h,.3),pts=[a[0]],looks=[a[1]];stamps.forEach(m=>{const o=over(m,Math.min(h,1.15)*.72,.42);pts.push(o[0]);looks.push(o[1])});
+  const h=fitH(1.1*pass.scale.x,.44),a=over(pass,h,.3),pts=[a[0]],looks=[a[1]];stamps.forEach(m=>{const o=over(m,.42,.2);pts.push(o[0]);looks.push(o[1])});
   const end=over(title,1.6,1.6);pts.push(end[0]);looks.push(end[1]);const cp=new THREE.CatmullRomCurve3(pts),cl2=new THREE.CatmullRomCurve3(looks);
   entry.pose=u=>{cp.getPoint(u,ePos);cl2.getPoint(u,eLook);const seg=u*(pts.length-1);stamps.forEach((m,i)=>{if(seg>i+.75)stampIn(i)})};entry.blend=u=>{const k=cl((u-.74)/.26);return k*k*(3-2*k)};
   tw(650,4600,t=>{entry.u=t;if(t>=1)entry.active=false},ease.inOutQuart,true);tw(650+2900,1,()=>{hold=false},t=>t,true)}};
 if(entry.active){goBtn.textContent=MODE==='gb'?'Press Start':'Board the flight';goBtn.hidden=false;goBtn.addEventListener('click',e=>{e.stopPropagation();start()});
  addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')start()})}
 const entryCam=now=>{C.updateWorldMatrix(true,false);C.getWorldPosition(mPos);C.getWorldQuaternion(mQ);
- if(entry.pose)entry.pose(entry.u);else{const o=MODE==='gb'?over(gb,fitH(.5,.82),.32):over(pass,fitH(1.1*pass.scale.x,.44),.3);ePos.copy(o[0]);eLook.copy(o[1])}
+ if(entry.pose)entry.pose(entry.u);else{const o=MODE==='gb'?over(gb,fitH(.43,.7),.28):over(pass,fitH(1.1*pass.scale.x,.44),.3);ePos.copy(o[0]);eLook.copy(o[1])}
  eM.lookAt(ePos,eLook,C.up);eQ.setFromRotationMatrix(eM);const k=entry.blend(entry.u);EC.position.lerpVectors(ePos,mPos,k);EC.quaternion.slerpQuaternions(eQ,mQ,k);
  if(MODE==='gb'&&!entry.started)drawScreen(-1,Math.floor(now/600)%2===0)};
 
@@ -266,9 +267,9 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
  title.scale.setScalar((ph?.8:.52)*vis/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?0:vis*.2,ph?-1.5:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.14:-.1));
  tiles.position.set(ph?0:-vis*.2,ph?-2.75:-.55,0);tiles.rotation.z=ph?0:.07;tiles.scale.setScalar(ph?Math.min(1.25,vis*.9/1.29):1.25);
- EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.9:3.6;
- gb.position.set(ph?0:vis*.29,ph?-4.15:-2.65,0);gb.rotation.z=ph?.05:.16;pass.position.set(ph?0:-.55,ph?-6.45:-3.12,.004);pass.rotation.z=ph?-.04:.07;pass.scale.setScalar(ph?Math.min(1,vis*.86/1.08):1);
- book.position.set(ph?0:-.55,ph?-5.35:-2.05,0);book.rotation.z=ph?.03:-.06;book.scale.setScalar(ph?Math.min(1,vis*.9/1.66):1);if(!intro)rig.position.set(0,REST,2.5)};
+ EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6:2.9;
+ gb.position.set(ph?0:vis*.27,ph?-4.15:-2.3,0);gb.rotation.z=ph?.05:.16;gb.scale.setScalar(.857);pass.position.set(ph?0:-.35,ph?-5.7:-2.42,.004);pass.rotation.z=ph?-.04:.07;pass.scale.setScalar(ph?Math.min(.88,vis*.86/1.08):.88);
+ book.position.set(ph?0:-.78,ph?-4.98:-1.68,0);book.rotation.z=ph?.03:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
 const closePaper=()=>{if(!P.isOpen)return;P.isOpen=false;P.busy=true;P.from.copy(paper.position);P.fromQ.copy(paper.quaternion);
  tw(0,1000,t=>{paper.position.lerpVectors(P.from,P.rest,t);paper.quaternion.slerpQuaternions(P.fromQ,P.restQ,t);if(t>=1)P.busy=false})};
