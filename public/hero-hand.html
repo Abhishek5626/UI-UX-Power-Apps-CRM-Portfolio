@@ -48,17 +48,20 @@ const tiles=[];for(let i=0;i<N;i++){const [,k,col]=TOOLS[i%TOOLS.length],g=new T
 // Airbrushed finish: colour runs up the hand (white forearm, coral palm, lavender fingers, pale tips), matte, lit softly, with fine grain.
 const skin=new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:.95,sheen:1,sheenColor:0xffffff,sheenRoughness:.5});
 skin.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*.34;').replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.05;')};
-const ART=/look=art/.test(location.search),RAMP=(ART?[[-.40,0xf3e9ec],[-.05,0xf6e4e2],[.02,0xf9b29c],[.065,0xf58f7c],[.11,0xdba5c4],[.15,0xa48fe2],[.185,0xb3a2e8],[.215,0xdcd0f4]]:[[-.40,0xdfa88e],[-.05,0xe3aa92],[.03,0xe9a793],[.09,0xe7a290],[.16,0xeaa192],[.215,0xf09f96]]).map(([y,c])=>[y,new THREE.Color(c)]);
+const ART=/look=art/.test(location.search),RAMP=(ART?[[-.40,0xf3e9ec],[-.05,0xf6e4e2],[.02,0xf9b29c],[.065,0xf58f7c],[.11,0xdba5c4],[.15,0xa48fe2],[.185,0xb3a2e8],[.215,0xdcd0f4]]:[[-.40,0xd9b093],[-.05,0xdcb196],[.03,0xdfb098],[.09,0xdfae97],[.16,0xe1ac97],[.215,0xe6aa9a]]).map(([y,c])=>[y,new THREE.Color(c)]);
 // Default look is real skin with the baked detail map (veins, creases, nails); ?look=art keeps the airbrushed gradient.
 // Real skin: blotchy tone and pores are drawn in the shader, so nothing is downloaded and it stays sharp at any size.
 const SKIN_FN=`float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
 float pore(vec2 p){vec2 i=floor(p),f=fract(p);float d=1.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);d=min(d,length(g+vec2(hsh(i+g),hsh(i+g+7.3))-f));}return d;}
 void main() {`;
-if(!ART){skin.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('void main() {',SKIN_FN)
- .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=1.+.10*(vn(vNormalMapUv*60.)-.5)+.05*(vn(vNormalMapUv*240.)-.5);diffuseColor.gb*=1.-.06*vn(vNormalMapUv*22.+3.);')
- .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n {float hp=pore(vNormalMapUv*(window_PORE));normal=normalize(normal-vec3(dFdx(hp),dFdy(hp),0.)*.55);}'.replace('window_PORE','300.'))};skin.setValues({roughness:.5,sheen:.6,sheenColor:new THREE.Color(0xffc9b8),sheenRoughness:.4,clearcoat:.12,clearcoatRoughness:.5});const nt=new THREE.TextureLoader().load('/studio/hand/hand3-n.png');nt.flipY=false;skin.normalMap=nt}
-const PALMC=new THREE.Color(0xf3b6a6),REDC=new THREE.Color(0xe08a82),pv=new THREE.Vector3();
+const mkT=new THREE.TextureLoader().load('/studio/hand/hand3-m.png');mkT.flipY=false; // red nails, green veins, blue creases
+if(!ART){rimL.intensity=.9;rimR.intensity=.7; // real skin wants soft, even light
+ skin.onBeforeCompile=sh=>{sh.uniforms.uMask={value:mkT};sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform sampler2D uMask;\n'+SKIN_FN)
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.16,texture2D(uMask,vNormalMapUv).r);')
+ .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=1.+.10*(vn(vNormalMapUv*60.)-.5)+.05*(vn(vNormalMapUv*240.)-.5);diffuseColor.gb*=1.-.05*vn(vNormalMapUv*22.+3.);vec3 mk=texture2D(uMask,vNormalMapUv).rgb;diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.2*mk.b),vec3(.93,.72,.68),mk.r*.6);diffuseColor.rgb*=mix(vec3(1.),vec3(.84,.93,.97),mk.g*.55);')
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n {float hp=pore(vNormalMapUv*(window_PORE));normal=normalize(normal-vec3(dFdx(hp),dFdy(hp),0.)*.3);}'.replace('window_PORE','300.'))};skin.setValues({roughness:.5,sheen:.6,sheenColor:new THREE.Color(0xffc9b8),sheenRoughness:.4,clearcoat:.12,clearcoatRoughness:.5});const nt=new THREE.TextureLoader().load('/studio/hand/hand3-n.png');nt.flipY=false;skin.normalMap=nt}
+const PALMC=new THREE.Color(0xecc2ae),REDC=new THREE.Color(0xd9907f),pv=new THREE.Vector3();
 const paint=(geo,JP=[])=>{const NA=geo.attributes.normal,P=geo.attributes.position,C=new Float32Array(P.count*3),c=new THREE.Color();for(let i=0;i<P.count;i++){const y=P.getY(i)+P.getX(i)*.25;let j=1;while(j<RAMP.length-1&&y>RAMP[j][0])j++;const[a,ca]=RAMP[j-1],[b,cb]=RAMP[j];c.copy(ca).lerp(cb,THREE.MathUtils.smoothstep(y,a,b));if(!ART){const palm=THREE.MathUtils.smoothstep(NA.getZ(i),.1,.6);pv.fromBufferAttribute(P,i);let r=0;for(const q of JP){const d=pv.distanceTo(q)/.012;r+=Math.exp(-d*d)}c.lerp(PALMC,.4*palm).lerp(REDC,Math.min(r,1)*.32*(1-.4*palm))} // palms are paler, joints redder
  C.set([c.r,c.g,c.b],i*3)}geo.setAttribute('color',new THREE.BufferAttribute(C,3))};
 const rig=new THREE.Group();S.add(rig);const B={};let hand=null;
