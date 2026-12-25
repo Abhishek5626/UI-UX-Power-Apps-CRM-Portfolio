@@ -16,7 +16,7 @@ def mat(name, col, rough, metal=0, bump=0, emit=None):
         bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .0004; nt.links.new(nz.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], b.inputs['Normal'])
     if emit: b.inputs['Emission Color'].default_value = (*hx(emit), 1); b.inputs['Emission Strength'].default_value = 1
     return M
-ALU = mat('alu', '3a3b40', .42, 1, .12); KEY = mat('key', '0b0b0c', .5); WELL = mat('well', '050506', .7); GLASS = mat('glass', '020203', .04); PAD = mat('pad', '3a3b40', .3, 1); INK = mat('ink', 'e8e8ea', .6, 0, 0, 'd8d8da'); RUB = mat('rubber', '0a0a0b', .8)
+ALU = mat('alu', '55575e', .34, 1, .1); KEY = mat('key', '0b0b0c', .5); WELL = mat('well', '050506', .7); GLASS = mat('glass', '020203', .04); PAD = mat('pad', '5b5d64', .26, 1); INK = mat('ink', 'e8e8ea', .6, 0, 0, 'd8d8da'); RUB = mat('rubber', '0a0a0b', .8)
 
 def rr(name, w, d, r, z0, z1, M, x=0, y=0, bevel=0, seg=3, n=10):
     r = min(r, w / 2 - 1e-5, d / 2 - 1e-5); pts = []
@@ -85,9 +85,10 @@ parts.append(rr('lid', W, D, R, PZ - LID, PZ, ALU, y=HY + D / 2, bevel=m(1.2), s
 parts.append(rr('glass', W - m(2.4), D - m(2.4), R - m(1.2), PZ - .0002, PZ + .0003, GLASS, y=HY + D / 2))
 SW, SD = W - m(10), D - m(18); SY = HY + D / 2 + m(3.5)
 SCR = bpy.data.materials.new('screen'); SCR.use_nodes = True; nt = SCR.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Roughness'].default_value = .05
-tc = nt.nodes.new('ShaderNodeTexCoord'); wv = nt.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = .55; wv.inputs['Distortion'].default_value = 9; wv.inputs['Detail'].default_value = 0; wv.inputs['Detail Scale'].default_value = .5; nt.links.new(tc.outputs['Object'], wv.inputs['Vector'])
-cr = nt.nodes.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].position = .55; e[0].color = (*hx('07060c'), 1); e[1].position = 1; e[1].color = (*hx('8f7be8'), 1); nt.links.new(wv.outputs['Color'], cr.inputs[0]); nt.links.new(cr.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1.6
-parts.append(rr('screen', SW, SD, m(5), PZ + .0003, PZ + .0005, SCR, y=SY)); parts.append(rr('notch', m(30), m(7), m(2), PZ + .0004, PZ + .0007, GLASS, y=SY + SD / 2 - m(2.5)))
+im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tex', 'laptop0.png')); nt.links.new(im.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1.0
+scr = rr('screen', SW, SD, m(5), PZ + .0008, PZ + .0012, SCR, y=SY); uv = scr.data.uv_layers.new(name='UVMap')
+for lp in scr.data.loops: co = scr.data.vertices[lp.vertex_index].co; uv.data[lp.index].uv = ((co.x + SW / 2) / SW, (co.y - (SY - SD / 2)) / SD)
+parts.append(scr); parts.append(rr('notch', m(30), m(7), m(2), PZ + .0013, PZ + .0016, GLASS, y=SY + SD / 2 - m(2.5)))
 bpy.context.view_layer.update()
 for p in parts: p.parent = hinge; p.matrix_parent_inverse = hinge.matrix_world.inverted()
 hinge.rotation_euler = (math.radians(70), 0, 0)
@@ -95,13 +96,22 @@ bpy.ops.mesh.primitive_cylinder_add(radius=m(3.4), depth=W - m(60), vertices=48,
 for o in S.objects:
     if o.type == 'MESH' and o.name != 'legends': act(o); bpy.ops.object.shade_auto_smooth(angle=math.radians(40))
 
+if len(sys.argv) > sys.argv.index('--') + 2:   # for the page
+    for M in bpy.data.materials:
+        b = M.node_tree.nodes['Principled BSDF']
+        for ln in list(b.inputs['Normal'].links): M.node_tree.links.remove(ln)
+    nt = GR.node_tree; b = nt.nodes['Principled BSDF']   # the dotted grille is procedural: the page gets a plain dark strip
+    for ln in list(b.inputs['Base Color'].links): nt.links.remove(ln)
+    b.inputs['Base Color'].default_value = (*hx('2a2b2f'), 1)
+    for o in S.objects: o.select_set(o.type == 'MESH')
+    bpy.ops.export_scene.gltf(filepath=sys.argv[sys.argv.index('--') + 2], use_selection=True, export_yup=False, export_format='GLB', export_apply=True, export_image_format='JPEG'); print('glb done'); sys.exit(0)
 # ---- preview
 S.render.engine = 'CYCLES'; pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
 for d in pr.devices: d.use = d.type != 'CPU'
 S.cycles.device = 'GPU'; S.cycles.samples = 128; S.cycles.use_denoising = True; S.render.resolution_x = 1400; S.render.resolution_y = 940; S.view_settings.view_transform = 'Standard'
-w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (*hx('cfcfcf'), 1); w.node_tree.nodes['Background'].inputs[1].default_value = .9
+w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; env = w.node_tree.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'studio', 'desk', 'studio.hdr')); w.node_tree.links.new(env.outputs[0], w.node_tree.nodes['Background'].inputs[0]); w.node_tree.nodes['Background'].inputs[1].default_value = .3
 bpy.ops.mesh.primitive_plane_add(size=30); bpy.context.object.data.materials.append(mat('floor', 'cccccc', .9))
-bpy.ops.object.light_add(type='AREA', location=(-1.5, -1.2, 3)); l = bpy.context.object; l.data.energy = 160; l.data.size = 3; l.rotation_euler = (Vector((0, 0, 0)) - l.location).to_track_quat('-Z', 'Y').to_euler()
+bpy.ops.object.light_add(type='AREA', location=(-1.5, -1.2, 3)); l = bpy.context.object; l.data.energy = 70; l.data.size = 3; l.rotation_euler = (Vector((0, 0, 0)) - l.location).to_track_quat('-Z', 'Y').to_euler()
 bpy.ops.object.camera_add(); cam = bpy.context.object; S.camera = cam; cam.data.lens = 70
 for tag, loc, aim in (('a', (2.6, -4.6, 2.6), (0, .2, .4)), ('b', (0, -2.2, 6.2), (0, .35, .3))):
     cam.location = loc; cam.rotation_euler = (Vector(aim) - cam.location).to_track_quat('-Z', 'Y').to_euler(); S.render.filepath = OUT + '_' + tag + '.png'; bpy.ops.render.render(write_still=True); print('rendered', tag, flush=True)
