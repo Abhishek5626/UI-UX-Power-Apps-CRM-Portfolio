@@ -5,61 +5,72 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abhishek Kashid · Product Designer</title>
 <style>
-html,body{margin:0;background:#ece8f6}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#track{height:220vh} /* scroll length: the camera travels down the desk with it */
+html,body{margin:0;height:100%;overflow:hidden;background:#dad3ee;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* real text for readers and search; the 3D name is the visible one */
 </style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 </head>
 <body>
 <h1>Abhishek Kashid, Product Designer</h1>
-<canvas id="c"></canvas><div id="track"></div>
+<canvas id="c"></canvas>
 <script type="module">
-// Desk-style hero (test page, dev server only): a desk seen from above; scrolling flies the camera down it.
+// Desk-style hero (test page, dev server only). Camera rig follows the reference's mechanics, measured from how it behaves:
+// a rig 2.5 up and 2.5 back looking 45 degrees down at the desk; the wheel pushes a scroll target the view eases to (1/10 per frame);
+// the mouse turns the whole rig (18 degrees side to side, 9 up and down) with a slow slerp; the rig drops in from far above on load.
 import * as THREE from 'three';
 import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const BG=0xdad3ee,cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-const S=new THREE.Scene();S.background=new THREE.Color(0xece8f6);S.fog=new THREE.Fog(0xece8f6,14,30);
+const S=new THREE.Scene();S.background=new THREE.Color(BG);S.fog=new THREE.Fog(BG,4,7);
 S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.55;
-const C=new THREE.PerspectiveCamera(32,1,.1,80);
-const key=new THREE.DirectionalLight(0xfff6ee,2.6);key.position.set(-5,9,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=7;key.shadow.bias=-.0004;
-Object.assign(key.shadow.camera,{left:-12,right:12,top:12,bottom:-12,far:40});S.add(key,new THREE.HemisphereLight(0xffffff,0xd8d0f0,.7));
+const C=new THREE.PerspectiveCamera(50,1,.1,10),view=new THREE.Group(),rig=new THREE.Group();S.add(view);view.add(rig);rig.add(C);
+const key=new THREE.DirectionalLight(0xfff6ee,3);key.position.set(-3,3.2,-1.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=6;key.shadow.bias=-.0003;
+Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:14});view.add(key,key.target);S.add(new THREE.HemisphereLight(0xffffff,0xd8d0f0,.7));
 
-// The desk is the XY plane (z up); everything lies on it.
-const desk=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xece8f6,roughness:.9}));desk.receiveShadow=true;S.add(desk);
+// The desk is the XZ plane (y up). `flat` lays things drawn in XY down on it, top edge away from the viewer.
+const flat=new THREE.Group();flat.rotation.x=-Math.PI/2;S.add(flat);
+const desk=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:BG,roughness:.9}));desk.receiveShadow=true;view.add(desk);desk.rotation.x=-Math.PI/2;
 
-// Blank paper under the name. Drop the image at /studio/desk/paper.png (or .jpg) and it prints on the sheet.
-const paperMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.82});
-const paper=new THREE.Mesh(new RoundedBoxGeometry(4.2,5.94,.02,2,.01),paperMat);paper.castShadow=true;paper.receiveShadow=true;
-paper.position.set(-2.4,-5.3,.012);paper.rotation.z=.14;S.add(paper);
-const print=new THREE.Mesh(new THREE.PlaneGeometry(4.2,5.94),new THREE.MeshStandardMaterial({roughness:.82,transparent:true}));print.position.z=.011;print.visible=false;paper.add(print);
-const TL=new THREE.TextureLoader(),tryImg=(list)=>{if(!list.length)return;TL.load(list[0],t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;print.material.map=t;print.material.needsUpdate=true;print.visible=true},undefined,()=>tryImg(list.slice(1)))};
+// Blank paper below the name. Drop the image at /studio/desk/paper.png (or .jpg/.webp) and it prints on the sheet.
+const paper=new THREE.Mesh(new RoundedBoxGeometry(1,1.414,.006,2,.003),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.82}));paper.castShadow=true;paper.receiveShadow=true;paper.rotation.z=.14;flat.add(paper);
+const print=new THREE.Mesh(new THREE.PlaneGeometry(1,1.414),new THREE.MeshStandardMaterial({roughness:.82,transparent:true}));print.position.z=.0035;print.visible=false;paper.add(print);
+const TL=new THREE.TextureLoader(),tryImg=list=>{if(!list.length)return;TL.load(list[0],t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;print.material.map=t;print.material.needsUpdate=true;print.visible=true},undefined,()=>tryImg(list.slice(1)))};
 tryImg(['/studio/desk/paper.png','/studio/desk/paper.jpg','/studio/desk/paper.webp']);
 
-// Name and role as solid letters standing on the desk, leaning like italics.
+// Name and role: solid letters lying on the desk, leaning like italics.
 const lean=g=>{g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,0);g.applyMatrix4(new THREE.Matrix4().makeShear(0,0,.28,0,0,0));return g};
-const title=new THREE.Group();S.add(title);
+const title=new THREE.Group();flat.add(title);let NW=11;
 new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
- const name=new THREE.Mesh(lean(new TextGeometry('ABHISHEK',{font:f,size:1.5,depth:.34,curveSegments:10,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:4})),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.35,clearcoat:.6,clearcoatRoughness:.3}));
- const role=new THREE.Mesh(lean(new TextGeometry('PRODUCT  DESIGNER',{font:f,size:.3,depth:.12,curveSegments:8,bevelEnabled:true,bevelThickness:.012,bevelSize:.01,bevelSegments:3})),new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.15}));
+ const name=new THREE.Mesh(lean(new TextGeometry('ABHISHEK',{font:f,size:1.5,depth:.5,curveSegments:10,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:4})),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.35,clearcoat:.6,clearcoatRoughness:.3}));
+ const role=new THREE.Mesh(lean(new TextGeometry('PRODUCT  DESIGNER',{font:f,size:.3,depth:.16,curveSegments:8,bevelEnabled:true,bevelThickness:.012,bevelSize:.01,bevelSegments:3})),new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.15}));
  name.geometry.computeBoundingBox();NW=name.geometry.boundingBox.max.x-name.geometry.boundingBox.min.x;role.position.y=-.62;[name,role].forEach(m=>{m.castShadow=true;m.receiveShadow=true;title.add(m)});fit();window.desk.ready=true});
 
-let p=0,tp=0,mx=0,my=0,W=1,NW=11;
-const fit=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();W=w;
- const ph=w<700,vis=2*(ph?17:13)*Math.tan(C.fov*Math.PI/360)*C.aspect; // desk width in view at the name
- title.scale.setScalar((ph?.86:.56)*vis/NW);title.position.set(ph?0:-vis*.17,.3,0);paper.position.x=w<700?0:-2.4;paper.scale.setScalar(w<700?.62:1);paper.position.y=w<700?-3.4:-4.3};
-addEventListener('resize',fit);fit();
-addEventListener('scroll',()=>{tp=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)},{passive:true});
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
-const loop=()=>{requestAnimationFrame(loop);p+=(tp-p)*.08;const T=performance.now()/1000,dist=W<700?17:13;
- const y=1.2-p*7.5;C.position.set(mx*.35+Math.sin(T*.3)*.08,y-dist*.52-my*.2,dist*.86);C.up.set(0,0,1);C.lookAt(mx*.1,y,0);R.render(S,C)};
-loop();window.desk={S,C,paper,title,ready:false};
+const scroll={current:0,target:0,max:3},mouse=new THREE.Vector2(),aim=new THREE.Object3D();let touch=false,yawT=0,lx=0,ly=0,REST=2.5;
+const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,false);C.aspect=w/h;C.fov=ph?80:50;C.updateProjectionMatrix();REST=ph?3:2.5;
+ const vis=2*Math.hypot(REST,2.5)*Math.tan(C.fov*Math.PI/360)*C.aspect; // desk width in view at the name
+ title.scale.setScalar((ph?.8:.5)*vis/NW);title.position.set(ph?0:-vis*.18,.1,0);paper.position.set(ph?0:-vis*.18,ph?-1.5:-1.25,.004);
+ if(!intro)rig.position.set(0,REST,2.5)};
+// Intro: the rig drops in from far above and behind over 3s (outQuint).
+let intro={t0:performance.now()};
+addEventListener('resize',fit);
+addEventListener('wheel',e=>{e.preventDefault();scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+e.deltaY*.03/dt))},{passive:false});
+addEventListener('mousemove',e=>{touch=false;mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1)});
+addEventListener('touchstart',e=>{touch=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+(ly-t.clientY)*.01));yawT=Math.max(-1,Math.min(1,yawT+(lx-t.clientX)*.01));lx=t.clientX;ly=t.clientY},{passive:true});
+let last=performance.now(),dt=16.7;
+const loop=now=>{requestAnimationFrame(loop);dt=Math.min(50,Math.max(1,now-last));last=now;
+ scroll.current+=(scroll.target-scroll.current)/10;view.position.z=scroll.current;
+ if(touch)aim.rotation.set(0,yawT*Math.PI*-.1,0);else aim.rotation.set(mouse.y*Math.PI*.05,mouse.x*Math.PI*-.1,0);
+ rig.quaternion.slerp(aim.quaternion,Math.min(1,dt*.003));
+ if(intro){const k=Math.min(1,(now-intro.t0)/3000),e=1-Math.pow(1-k,5);rig.position.set(0,20+(REST-20)*e,-20+(2.5+20)*e);if(k>=1)intro=null}
+ R.render(S,C)};
+fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0); // aim once from the rest pose, like the reference: 45 degrees down
+requestAnimationFrame(loop);window.desk={S,C,rig,view,scroll,mouse,paper,title,ready:false,skip(){intro=null;rig.position.set(0,REST,2.5)}};
 </script>
 </body>
 </html>
