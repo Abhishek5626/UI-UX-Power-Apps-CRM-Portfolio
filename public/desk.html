@@ -290,8 +290,8 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  K=ph?2:1.5;flat.scale.setScalar(K);const v=vis/K; // the same width measured in the desk's own (enlarged) units
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
  title.scale.setScalar((ph?.8:.52)*v/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?-v*.36:v*.2,ph?-1.72:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.2:-.1));
- tiles.position.set(ph?v*.16:-v*.15,ph?-.72:-.62,0);tiles.rotation.z=ph?-.1:.05;tiles.scale.setScalar(ph?v*.62/.86:1.2);
- EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.3*K:6.6;phG.position.x=ph?-v*.27:-.02;phG.position.y=ph?-3.62:-1.9;phG.rotation.z=ph?.18:-.22;prG.position.set(ph?-v*.1:-.25,ph?-6.6:-4.75,0);prG.rotation.z=ph?.04:-.04;prG.scale.setScalar(ph?.42:.55);padG.position.set(ph?-v*.18:-.72,ph?-4.25:-3.4,0);padG.rotation.z=ph?.1:.06;padG.scale.setScalar(ph?.8:.85);stickG.position.set(ph?v*.12:.5,ph?-5.1:-3.3,0);stickG.rotation.z=ph?-.08:-.05;stickG.scale.setScalar(ph?.62:.8);
+ tiles.position.set(ph?v*.04:-v*.15,ph?-.72:-.62,0);tiles.rotation.z=ph?-.1:.05;tiles.scale.setScalar(ph?v*.52/.86:1.2);
+ EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?6.2*K:6.5;phG.position.x=ph?-v*.27:-.02;phG.position.y=ph?-3.62:-1.9;phG.rotation.z=ph?.18:-.22;prG.position.set(ph?-v*.1:-.25,ph?-6.6:-4.75,0);prG.rotation.z=ph?.04:-.04;prG.scale.setScalar(ph?.5:.55);padG.position.set(ph?-v*.18:-.72,ph?-4.25:-3.4,0);padG.rotation.z=ph?.1:.06;padG.scale.setScalar(ph?.8:.85);stickG.position.set(ph?v*.12:.5,ph?-5.1:-3.3,0);stickG.rotation.z=ph?-.08:-.05;stickG.scale.setScalar(ph?.62:.8);
  gb.position.set(ph?v*.27:v*.27,ph?-3.42:-2.3,0);gb.rotation.z=ph?-.2:.16;gb.scale.setScalar(.857);pass.position.set(ph?-v*.12:-.35,ph?-2.72:-2.42,.004);pass.rotation.z=ph?.13:.07;pass.scale.setScalar(.88);
  book.position.set(ph?v*.3:-.78,ph?-1.55:-1.68,0);book.rotation.z=ph?-.12:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
@@ -322,7 +322,8 @@ const pick=()=>{hot=null;if(!hasPtr||intro||entry.active)return;ray.setFromCamer
 let last=performance.now(),dt=16.7;
 const loop=now=>{requestAnimationFrame(loop);dt=Math.min(50,Math.max(1,now-last));last=now;
  for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];if(hold&&!w.free)continue;w.t+=dt;if(w.t<0)continue;const k=cl(w.t/w.dur);w.fn(k>=1?1:w.e(k));if(k>=1)tweens.splice(i,1)}
- scroll.current+=(scroll.target-scroll.current)/10;view.position.z=scroll.current;
+ scroll.current+=(scroll.target-scroll.current)/10;view.position.z=scroll.current;title.visible=scroll.current<1.5; // the name leaves before it would slide under the menu
+ 
  if(P.isOpen||OP)aim.rotation.set(0,0,0);else if(touch)aim.rotation.set(0,yawT*Math.PI*-.1,0);else aim.rotation.set(mouse.y*Math.PI*.05,mouse.x*Math.PI*-.1,0);
  rig.quaternion.slerp(aim.quaternion,Math.min(1,dt*.003));camAim.set(0,P.isOpen||OP?1:0,0);C.position.lerp(camAim,Math.min(1,dt*.005));
  if(intro){intro.t+=dt;const e=ease.outQuint(cl(intro.t/3000));rig.position.set(0,20+(REST-20)*e,-20+(2.5+20)*e);if(intro.t>=3000)intro=null}

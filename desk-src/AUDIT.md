@@ -281,3 +281,30 @@ Pixels sampled with PIL (12 px patches, clip histogram, desk residual after remo
 5. Guides smaller and lighter; body down about 10 levels.
 
 **Good enough for the desk at a third size? Yes** for the printer and sheet, once fix 4 is in and the portfolio desk supplies the shadow. This desk plane is not usable.
+
+
+## Live page audit (25 Dec)
+
+Page desk.html?enter=orig, steps f = 0 / 0.33 / 0.66 / 1 of desk.scroll.max. Desktop 1415x931 (max 6.6), phone 375x812 (max 12.6). Console: no errors. Laptop absent (known).
+
+### Desktop
+- **f=0:** Name readable; "PRODUCT DESIGNER" barely (extrusion smears the letters). Chips: 6 logos readable, GitHub coin edge-on (barely), blue React chip washed out (unreadable). Blank sheet cut off right and bottom, a big empty cream slab. Top 30% dead space.
+- **f=0.33:** Passport cut off left and bottom, phone cut off bottom, sheet still dominates. Stamps readable, clock readable. Passport has a heavy dark shadow; chips and sheet have almost none (mismatch).
+- **f=0.66:** Name slides under the nav pill and is cut in half (broken). Background turns flat pale pink, vignette gone; passport, phone, boarding pass and Game Boy have no shadow, so they look pasted. Boarding pass: HLO > PFO readable, small print unreadable, cream on pink is washed out. Stamps barely. Game Boy screen readable. Bottom 25% empty.
+- **f=1:** Printer and dark card are cut off at the bottom; scroll ends before either is fully shown. Notepad headline readable, body barely (pale grey italic). Stickies: 4 readable, "Research first..." and "Ship it. Then polish." barely. White card: name readable, body unreadable. Dark card: name readable, body barely. Empty band between notepad row and printer. Top row (passport, phone, pass) hides under the nav.
+
+### Phone
+- **f=0:** Name readable, subtitle barely. Chips cut off at the right edge (2 of 8 half gone), logos unreadable. Sheet corner and passport corner poke in. Top 40% empty.
+- **f=0.33:** Name barely, subtitle unreadable. Passport cut off right (half the spread gone). Blank sheet fills the lower-left 40% of the screen with nothing on it. Stamps readable.
+- **f=0.66:** Phone cut off left, Game Boy cut off right, notepad cut off bottom ("...work" only). Name and chips tiny, unreadable. Boarding pass: route barely, rest unreadable. Clock readable.
+- **f=1:** Printer and both pricing cards MISSING; only two blurred shadows at the bottom edge. Everything else shrunk into the top 55%; bottom 40% empty. Stickies readable (two barely), notepad headline barely, body unreadable, pass unreadable.
+
+### Top 8 fixes
+1. Phone: extend the scroll/camera end so the printer and both pricing cards are fully on screen.
+2. Desktop f=1: same, the end frame must show the whole printer and dark card.
+3. Phone layout: one column inside the 375 width; nothing cut by the side edges (chips, passport, phone, Game Boy).
+4. Keep one lighting/background across the scroll; at desktop f=0.66 restore the vignette and give every object a contact shadow.
+5. Stop the name sliding under the nav pill (fade it or pin it clear).
+6. Shrink or fill the blank sheet; it is the largest object and carries nothing.
+7. Raise text contrast and size: notepad body, pricing card body, boarding pass small print, subtitle.
+8. Turn the GitHub coin face-up and darken the blue chip logo.
