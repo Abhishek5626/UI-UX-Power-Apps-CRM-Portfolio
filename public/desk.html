@@ -204,11 +204,15 @@ things.push({hit:bookHit,book:true,h:0,want:0,wait:0,apply(k){book.position.z=k*
 // How I work: torn notepad sheets and sticky notes, modelled in Blender (desk-src/notes.py)
 const padG=new THREE.Group(),stickG=new THREE.Group();flat.add(padG,stickG);
 [[padG,.86,.9,-.57,0,/^pad/],[stickG,1.25,.86,.62,.015,/^note/]].forEach(([G,w,h,cx,cy,re])=>{const hit=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.z=.02;G.add(hit);G.userData={cx,cy,re};
- things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==G)G.position.z=k*.06},open:{obj:G,w,h,rx:Math.PI*.25}})});
+ const th={hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==G)G.position.z=k*.06},open:{obj:G,w,h,rx:Math.PI*.25}};things.push(th);
+ if(G===padG){th.open.w=2.85;th.open.part=v=>{const sh=G.children.filter(o=>/^pad/.test(o.name)).sort((a,b)=>a.name<b.name?-1:1);   // the stack fans out into three separate sheets, one after another, each with a small overshoot
+  sh.forEach((o,i)=>{o.userData.b=o.userData.b||o.position.clone();o.userData.k=o.userData.k||0;const k0=o.userData.k,x1=(i-1)*.93-o.userData.b.x,ord=v?sh.length-1-i:i;
+   tw(v?350+ord*130:ord*70,v?900:500,t=>{const k=k0+(v-k0)*(v?ease.outBack(t):ease.outCubic(t));o.userData.k=k0+(v-k0)*t;o.position.x=o.userData.b.x+x1*k;o.position.y=o.userData.b.y*(1-k)+(i==1?.04:-.04)*k;o.position.z=o.userData.b.z+Math.sin(Math.min(1,t)*Math.PI)*.12*(v?1:0)})})}}});
 // Laptop (desk-src/macbook.py): open, with my own design-tool screen lit
 const lapG=new THREE.Group();flat.add(lapG);{const hit=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.set(0,.25,.3);lapG.add(hit);
- things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==lapG)lapG.position.z=k*.05},open:{obj:lapG,w:1.6,h:1.7,rx:Math.PI*.3}})}
-new GLTFLoader().load('/studio/desk/laptop.glb',gl=>{const all=[];gl.scene.traverse(o=>{if(o.isMesh)all.push(o)});all.forEach(o=>{if(o.material.emissiveMap){o.material.emissive.set(0xffffff);o.material.emissiveIntensity=.85}lapG.add(o)})});
+ things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==lapG)lapG.position.z=k*.05},open:{obj:lapG,w:1.6,h:1.7,rx:Math.PI*.3,back:1.1,part(v){const a0=lidG.rotation.x,a1=v?0:SHUT;tw(v?450:0,v?1100:600,t=>{lidG.rotation.x=a0+(a1-a0)*(v?ease.outBack(t)*.06+ease.inOutQuart(t)*.94:ease.inOutQuart(t))})}}})}
+const SHUT=Math.PI*110/180,lidG=new THREE.Group();lidG.position.set(0,.5219,.06);lidG.rotation.x=SHUT;lapG.add(lidG);   // closed until clicked
+new GLTFLoader().load('/studio/desk/laptop.glb',gl=>{const all=[];gl.scene.traverse(o=>{if(o.isMesh)all.push(o)});all.forEach(o=>{if(o.material.emissiveMap){o.material.emissive.set(0xffffff);o.material.emissiveIntensity=.85}if(/^(lid|glass|screen|notch)/.test(o.name)){o.position.y-=.5219;o.position.z-=.06;lidG.add(o)}else lapG.add(o)})});
 // Phone (desk-src/iphone.py): lit lock screen
 const phG=new THREE.Group();flat.add(phG);{const hit=new THREE.Mesh(new THREE.PlaneGeometry(.36,.72),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.z=.03;phG.add(hit);
  things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==phG)phG.position.z=.028+k*.08},open:{obj:phG,w:.36,h:.72,rx:Math.PI*.25}})}
@@ -216,11 +220,13 @@ new GLTFLoader().load('/studio/desk/phone.glb',gl=>{const all=[];gl.scene.traver
 // sharp print at a slant: without this every texture blurs when seen at the desk's 45 degrees
 {const AN=R.capabilities.getMaxAnisotropy(),sharp=()=>S.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(M=>['map','emissiveMap','normalMap'].forEach(k=>{const t=M[k];if(t&&t.anisotropy!==AN){t.anisotropy=AN;t.needsUpdate=true}}))});[1500,4000,9000].forEach(t=>setTimeout(sharp,t))}
 // Pricing: a desktop printer with the one-project card coming out and the subscription card beside it (desk-src/printer.py)
-const prG=new THREE.Group();flat.add(prG);{const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.9),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.set(0,-.1,.21);prG.add(hit);
- things.push({hit:[hit],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==prG)prG.position.z=k*.05},open:{obj:prG,w:2.3,h:1.9,rx:Math.PI*.25}})}
-new GLTFLoader().load('/studio/desk/printer.glb',gl=>{const all=[];gl.scene.traverse(o=>{if(o.isMesh)all.push(o)});all.forEach(o=>{o.material.side=THREE.DoubleSide;o.position.x-=.52;prG.add(o)})});
+const prG=new THREE.Group();flat.add(prG);const cards=[['sheet',-.52,-.6,.03,0,true],['sheet2',.756,-.262,.004,-.13,false]].map(([name,x,y,z,rz,swap])=>{const g=new THREE.PlaneGeometry(.705,1.076),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,1-u.getY(i));
+ const c=new THREE.Mesh(g,new THREE.MeshStandardMaterial({roughness:.8,side:THREE.DoubleSide}));c.userData={name,at:new THREE.Vector3(x,y,z),rz,swap};c.visible=!swap;flat.add(c);
+ things.push({hit:[c],h:0,want:0,wait:0,apply(k){if(!OP||OP.o!==c)c.position.z=c.userData.z0+k*.05},open:{obj:c,w:.705,h:1.076,rx:Math.PI*.25,part(v){if(!swap)return;const bent=prG.getObjectByName('sheet');if(v){c.visible=true;if(bent)bent.visible=false}else setTimeout(()=>{c.visible=false;if(bent)bent.visible=true},1000)}}});return c});
+{const hit=new THREE.Mesh(new THREE.PlaneGeometry(.72,1.15),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.set(-.52,-.28,.22);prG.add(hit);things[things.length-2].hit.push(hit)}   // the page is clicked where it lies on the printer
+new GLTFLoader().load('/studio/desk/printer.glb',gl=>{const all=[];gl.scene.traverse(o=>{if(o.isMesh)all.push(o)});all.forEach(o=>{o.material.side=THREE.DoubleSide;const c=cards.find(c=>c.userData.name===o.name);if(c){c.material.map=o.material.map;c.material.needsUpdate=true;if(!c.userData.swap)return}o.position.x-=.52;prG.add(o)})});
 new GLTFLoader().load('/studio/desk/notes.glb',gl=>{const all=[];gl.scene.traverse(o=>{if(o.isMesh)all.push(o)});all.forEach(o=>{const G=[padG,stickG].find(g=>g.userData.re.test(o.name));if(!G)return;
- o.material.alphaTest=.5;o.material.transparent=false;o.material.side=THREE.DoubleSide;o.material.roughness=.8;o.material.metalness=0;o.position.x-=G.userData.cx;o.position.y-=G.userData.cy;G.add(o)})});
+ o.material.alphaTest=.5;o.material.transparent=false;o.material.depthWrite=true;o.material.side=THREE.DoubleSide;o.material.roughness=.8;o.material.metalness=0;o.position.x-=G.userData.cx;o.position.y-=G.userData.cy;G.add(o)})});
 const SPOT=[[-.57,.36],[-.42,.02],[-.24,-.3],[.4,-.02],[.57,.3], [-.25,.33],[-.58,-.33],[.25,.36],[.24,-.34],[.57,-.33]]; // five arrivals (the camera's route), then five departures // where each stamp sits on the spread
 
 // ---- Passport stamps: one design per country, after the real entry stamps' shapes and wording, with made-up numbers (1 OF 5 ...) where the date would be ----
@@ -295,7 +301,7 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
  title.scale.setScalar((ph?.8:.52)*v/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?-v*.36:v*.2,ph?-1.72:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.2:-.1));
  tiles.position.set(ph?v*.04:-v*.15,ph?-.72:-.62,0);tiles.rotation.z=ph?-.1:.05;tiles.scale.setScalar(ph?v*.52/.86:1.2);
- EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?7.5*K:8.2;lapG.position.x=ph?v*.04:.3;lapG.position.y=ph?-6.7:-5.05;lapG.rotation.z=ph?-.06:-.12;lapG.scale.setScalar(ph?.36:.5);phG.position.x=ph?-v*.27:-.02;phG.position.y=ph?-3.62:-1.9;phG.rotation.z=ph?.18:-.22;prG.position.set(ph?-v*.1:-.25,ph?-7.9:-6.4,0);prG.rotation.z=ph?.04:-.04;prG.scale.setScalar(ph?.5:.55);padG.position.set(ph?-v*.18:-.72,ph?-4.25:-3.4,0);padG.rotation.z=ph?.1:.06;padG.scale.setScalar(ph?.8:.85);stickG.position.set(ph?v*.12:.5,ph?-5.1:-3.3,0);stickG.rotation.z=ph?-.08:-.05;stickG.scale.setScalar(ph?.62:.8);
+ EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?7.9*K:8.7;lapG.position.x=ph?v*.04:.3;lapG.position.y=ph?-6.7:-5.05;lapG.rotation.z=ph?-.06:-.12;lapG.scale.setScalar(ph?.36:.5);phG.position.x=ph?-v*.27:-.02;phG.position.y=ph?-3.62:-1.9;phG.rotation.z=ph?.18:-.22;prG.position.set(ph?-v*.1:-.25,ph?-7.9:-6.4,0);prG.rotation.z=ph?.04:-.04;prG.scale.setScalar(ph?.5:.55);if(!OP){prG.updateMatrix();cards.forEach(c=>{c.position.copy(c.userData.at).applyMatrix4(prG.matrix);c.userData.z0=c.position.z;c.rotation.z=prG.rotation.z+c.userData.rz;c.scale.setScalar(prG.scale.x)})}padG.position.set(ph?-v*.18:-.72,ph?-4.25:-3.4,0);padG.rotation.z=ph?.1:.06;padG.scale.setScalar(ph?.8:.85);stickG.position.set(ph?v*.12:.5,ph?-5.1:-3.3,0);stickG.rotation.z=ph?-.08:-.05;stickG.scale.setScalar(ph?.62:.8);
  gb.position.set(ph?v*.27:v*.27,ph?-3.42:-2.3,0);gb.rotation.z=ph?-.2:.16;gb.scale.setScalar(.857);pass.position.set(ph?-v*.12:-.35,ph?-2.72:-2.42,.004);pass.rotation.z=ph?.13:.07;pass.scale.setScalar(.88);
  book.position.set(ph?v*.3:-.78,ph?-1.55:-1.68,0);book.rotation.z=ph?-.12:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
 addEventListener('resize',fit);
@@ -307,11 +313,14 @@ const openPaper=()=>{P.isOpen=true;P.busy=true;P.spin.identity();P.from.copy(pap
  tw(0,800,t=>{paper.position.lerpVectors(P.from,to,t);paper.quaternion.slerpQuaternions(P.fromQ,q,t);if(t>=1)P.busy=false});P.openQ=q};
 // Any other object opens the same way: it rises to the camera, turns to face it, grows to fill the view, and can be dragged round. A click elsewhere or a scroll puts it back.
 let OP=null;
-const closeObj=()=>{if(!OP||OP.closing)return;const a=OP,o=a.o,p0=o.position.clone(),q0=o.quaternion.clone(),s0=o.scale.x;a.closing=true;tw(0,1000,t=>{o.position.lerpVectors(p0,a.p,t);o.quaternion.slerpQuaternions(q0,a.q,t);o.scale.setScalar(s0+(a.s-s0)*t);if(t>=1&&OP===a)OP=null})};
+// a soft veil behind whatever is open, so nothing else on the desk sits on top of it
+const veil=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({color:BG,transparent:true,opacity:0,depthWrite:false,fog:false,toneMapped:false}));veil.visible=false;veil.renderOrder=5;C.add(veil);
+const veilTo=(v,d)=>{const o0=veil.material.opacity;if(v){veil.visible=true;veil.position.z=-d}tw(0,v?700:600,t=>{veil.material.opacity=o0+(v-o0)*t;if(t>=1&&!v)veil.visible=false})};
+const closeObj=()=>{if(!OP||OP.closing)return;const a=OP,o=a.o,p0=o.position.clone(),q0=o.quaternion.clone(),s0=o.scale.x;a.closing=true;veilTo(0);a.th.open.part&&a.th.open.part(0);tw(0,1000,t=>{o.position.lerpVectors(p0,a.p,t);o.quaternion.slerpQuaternions(q0,a.q,t);o.scale.setScalar(s0+(a.s-s0)*t);if(t>=1&&OP===a)OP=null})};
 const openObj=th=>{if(OP||P.isOpen)return;const o=th.open.obj,a={th,o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.x,spin:new THREE.Quaternion(),busy:true,closing:false};OP=a;
  const to=new THREE.Vector3(0,-(2.5-OPEN_D*.7071+scroll.current),REST-OPEN_D*.7071+1).divideScalar(K),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(th.open.rx,0,0)),
   wide=2*OPEN_D*Math.tan(C.fov*Math.PI/360)*Math.min(C.aspect,1.5)/K,s1=Math.min(wide*.78/th.open.w,wide*.5/C.aspect*1.5/th.open.h); // fit the object's width, and its height, inside the view
- a.openQ=q;tw(0,800,t=>{if(a.closing)return;o.position.lerpVectors(a.p,to,t);o.quaternion.slerpQuaternions(a.q,q,t);o.scale.setScalar(a.s+(s1-a.s)*t);if(t>=1)a.busy=false})};
+ a.openQ=q;veilTo(.9,OPEN_D+(th.open.back||.55));th.open.part&&th.open.part(1);tw(0,800,t=>{if(a.closing)return;o.position.lerpVectors(a.p,to,t);o.quaternion.slerpQuaternions(a.q,q,t);o.scale.setScalar(a.s+(s1-a.s)*t);if(t>=1)a.busy=false})};
 addEventListener('wheel',e=>{e.preventDefault();if(entry.active)return;closePaper();closeObj();scroll.target=Math.max(0,Math.min(scroll.max,scroll.target+e.deltaY*.03/dt))},{passive:false});
 addEventListener('mousemove',e=>{touch=false;hasPtr=true;const nx=e.clientX/innerWidth*2-1,ny=-(e.clientY/innerHeight)*2+1;
  if(down){dragged=true;if(OP&&!OP.busy&&!OP.closing)OP.spin.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(ny-mouse.y)*2.2,0,(nx-mouse.x)*2.2)));if(P.isOpen&&!P.busy){P.spin.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(ny-mouse.y)*2.2,0,(nx-mouse.x)*2.2)))}}mouse.set(nx,ny)});
