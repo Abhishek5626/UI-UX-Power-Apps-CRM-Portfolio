@@ -292,3 +292,32 @@
 /* the screen's bottom-right corner is curved like the lens around it (6 mm on a 90 mm body) */
 .fa-layer:not([data-from='true']) :is(.fa-cab, .fa-screen, .fa-screen canvas, .fa-lcd, .fa-crt) { border-radius: 3px 3px calc(var(--cw) * .0667) 3px; }
 .fa-screen { overflow: hidden; }
+
+/* ---------- Footer layout from the wireframe (26 Dec): left = badge + small caps lines, middle = the console rising from the bottom edge, right = socials + copyright.
+   Playing brings the console up over a blurred page. ---------- */
+.ft[data-v='3'] { padding-bottom: 0; }
+.fa { grid-template-columns: 1fr minmax(0, 28.5%) 1fr; justify-items: stretch; align-items: end; gap: 24px; padding-top: 0; }
+.fa-left { justify-self: start; display: grid; gap: 24px; padding-bottom: 40px; }
+.fa-left .fa-logo { width: 72px; height: 72px; justify-content: center; border-radius: 16px; background: rgba(255, 255, 255, .08); font-size: 0; gap: 0; }
+.fa-left .fa-logo svg { width: 40px; height: 40px; transition: rotate .6s cubic-bezier(.2, .8, .2, 1); } .fa-left:hover .fa-logo svg { rotate: 360deg; }
+.fa-lines p { margin: 0; font: 500 12px/28px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #a9a4a0; }
+.fa-pill { display: inline-block; padding: 0 8px; border: 1px solid currentColor; border-radius: 999px; line-height: 20px; color: #f9f7f6; }
+.fa-dots { display: flex; gap: 3px; height: 28px; align-items: center; }
+.fa-dots i { width: 18px; height: 18px; box-sizing: border-box; border: 1px solid #77726f; border-radius: 50%; transition: background .3s, border-color .3s; transition-delay: calc(var(--i) * 60ms); }
+.fa-left:hover .fa-dots i { background: #7c5cff; border-color: #7c5cff; }
+.fa-center { position: relative; align-self: end; }
+.fa-center .fa-slot { display: block; width: 100%; height: clamp(170px, 15.6vw, 320px); border-bottom-width: 0; border-radius: 26px 26px 0 0; }
+.fa-center .fa-open { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px 9px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.fa-open svg { width: 16px; height: 16px; }
+.fa-right { justify-self: end; display: grid; justify-items: end; gap: 16px; padding-bottom: 40px; text-align: right; }
+.fa-soc { display: flex; gap: 12px; }
+.fa-soc a { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #f9f7f6; color: #1b1918; transition: background .2s, color .2s; }
+.fa-soc a:hover { background: #7c5cff; color: #fff; } .fa-soc a:focus-visible { outline: 2px solid #f9f7f6; outline-offset: 3px; }
+.fa-soc svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.fa-copy { margin: 0; font: 500 clamp(18px, 1.8vw, 26px)/1.25 Inter, system-ui, sans-serif; letter-spacing: -.01em; color: #f9f7f6; white-space: nowrap; }
+.fa-layer { background: rgba(27, 25, 24, .55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+@media (max-width: 699px) {
+  .fa { grid-template-columns: 1fr; gap: 28px; }
+  .fa-left, .fa-right { padding-bottom: 0; } .fa-right { justify-self: start; justify-items: start; text-align: left; }
+  .fa-center { order: 3; } .fa-center .fa-slot { height: 150px; }
+}
