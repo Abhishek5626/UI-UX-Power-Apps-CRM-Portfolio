@@ -183,20 +183,22 @@ const drawPass=()=>{const x=passC.getContext('2d'),P1='#6a48f0',CAP='#8b879c',SP
  things.push({hit:[a,b],h:0,want:0,wait:0,apply(k){pass.position.z=.004+k*.1}})}
 
 // ---- Passport, lying open: navy cover, two visa pages that arc up from the gutter like a real open book, security print on the paper ----
-const book=new THREE.Group();flat.add(book);const PW=.8,PH=1.14,pageZ=x=>.018+.04*Math.sin(Math.PI*Math.pow(Math.min(1,Math.abs(x)/PW),.6));
-{const cover=new THREE.Mesh(new RoundedBoxGeometry(PW*2+.06,PH+.06,.012,3,.006),new THREE.MeshPhysicalMaterial({color:0x1b2148,roughness:.55,clearcoat:.3,clearcoatRoughness:.5}));cover.position.z=.006;book.add(cover);
- const pageC=side=>{const c=stock(560,800,'#f3efe2',1800,side*7+3),x=c.getContext('2d');
-  x.lineWidth=1;for(let k=0;k<26;k++){x.strokeStyle=k%2?'rgba(96,120,190,.11)':'rgba(190,120,150,.09)';x.beginPath();for(let X=0;X<=560;X+=8){const Y=30+k*29+Math.sin(X*.035+k*.9)*14+Math.sin(X*.011+k)*10;X?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()} // guilloche
+const book=new THREE.Group();flat.add(book);const PW=.8,PH=1.14,pageZ=x=>.02+.062*Math.sin(Math.PI*Math.pow(Math.min(1,Math.abs(x)/PW),.6));
+{const cover=new THREE.Mesh(new RoundedBoxGeometry(PW*2+.1,PH+.1,.014,4,.007),new THREE.MeshPhysicalMaterial({color:0x1a1f44,roughness:.72,bumpMap:new THREE.CanvasTexture(stock(256,256,'#808080',900,5)),bumpScale:1.2}));cover.position.z=.006;book.add(cover);
+ const pageC=side=>{const c=stock(560,800,'#efe8d6',2200,side*7+3),x=c.getContext('2d');
+  x.strokeStyle='rgba(120,130,180,.1)';x.lineWidth=1.2;for(let k=0;k<22;k++){x.beginPath();for(let a=0;a<=6.3;a+=.05){const r=150+Math.sin(a*12+k*.3)*(8+k*3);x.lineTo(280+Math.cos(a)*r*.9,400+Math.sin(a)*r)}x.stroke()} // watermark rosette
+  {const v=x.createRadialGradient(280,400,220,280,400,560);v.addColorStop(0,'rgba(120,90,40,0)');v.addColorStop(1,'rgba(120,90,40,.2)');x.fillStyle=v;x.fillRect(0,0,560,800)} // pages yellow toward the edges
+  x.lineWidth=1;for(let k=0;k<26;k++){x.strokeStyle=k%2?'rgba(96,120,190,.16)':'rgba(200,110,140,.14)';x.beginPath();for(let X=0;X<=560;X+=8){const Y=30+k*29+Math.sin(X*.035+k*.9)*14+Math.sin(X*.011+k)*10;X?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()} // guilloche
   x.fillStyle='rgba(70,80,130,.5)';x.font='700 19px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('VISAS',280,44);x.font='600 15px Inter,system-ui,sans-serif';x.fillText(side<0?'8':'9',side<0?40:520,770);
-  const g=x.createLinearGradient(side<0?560:0,0,side<0?400:160,0);g.addColorStop(0,'rgba(40,30,20,.3)');g.addColorStop(1,'rgba(40,30,20,0)');x.fillStyle=g;x.fillRect(0,0,560,800);return c}; // shade falling into the gutter
+  const g=x.createLinearGradient(side<0?560:0,0,side<0?400:160,0);g.addColorStop(0,'rgba(40,30,20,.5)');g.addColorStop(.35,'rgba(40,30,20,.1)');g.addColorStop(1,'rgba(40,30,20,0)');x.fillStyle=g;x.fillRect(0,0,560,800);return c}; // shade falling into the gutter
  for(const side of [-1,1]){const g=new THREE.PlaneGeometry(PW,PH,28,1),q=g.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,pageZ(q.getX(i)+side*PW/2));g.computeVertexNormals();
   const c=pageC(side),m=new THREE.Mesh(g,paperMat({map:texOf(c),bumpMap:new THREE.CanvasTexture(c),bumpScale:.4,side:THREE.FrontSide}));m.position.x=side*PW/2;book.add(m);
   const sh=new THREE.Shape();sh.moveTo(0,.012);for(let k=0;k<=28;k++){const X=k/28*PW;sh.lineTo(X,pageZ(X)-.0015)}sh.lineTo(PW,.012);const body=new THREE.ExtrudeGeometry(sh,{depth:PH,bevelEnabled:false});body.rotateX(Math.PI/2);body.translate(0,PH/2,0);
-  const b=new THREE.Mesh(body,paperMat({color:0xe9e3d0}));b.scale.x=side;book.add(b)}}
-const SPOT=[[-.56,.3],[-.27,-.03],[-.55,-.35],[.3,.27],[.52,-.2]]; // where each stamp sits on the spread
+  const b=new THREE.Mesh(body,paperMat({color:0xddd4bb}));b.scale.set(side*1.02,1.022,1);book.add(b)}}
+const SPOT=[[-.57,.36],[-.42,.02],[-.24,-.3],[.4,-.02],[.57,.3], [-.25,.33],[-.58,-.33],[.25,.36],[.24,-.34],[.57,-.33]]; // five arrivals (the camera's route), then five departures // where each stamp sits on the spread
 
 // ---- Passport stamps: one design per country, after the real entry stamps' shapes and wording, with made-up numbers (1 OF 5 ...) where the date would be ----
-const stamps=[],stampC=[];
+const stamps=[],extra=[],allSt=[],stampC=[];
 const arcText=(x,t,r,mid,size,flip)=>{x.font=`800 ${size}px Inter,system-ui,sans-serif`;const tot=[...t].reduce((a,c)=>a+x.measureText(c).width+2,0);let a=mid-(flip?-1:1)*tot/2/r;for(const c of t){const w=x.measureText(c).width+2,h=(flip?-1:1)*w/2/r;a+=h;x.save();x.rotate(a);x.translate(0,flip?r:-r);x.fillText(c,0,0);x.restore();a+=h}};
 const plane=(x,X,Y,k,rot)=>{x.save();x.translate(X,Y);x.rotate(rot);x.scale(k,k);x.beginPath();x.moveTo(22,0);x.lineTo(-6,-5);x.lineTo(-16,-22);x.lineTo(-22,-22);x.lineTo(-15,-4);x.lineTo(-24,-2);x.lineTo(-28,-10);x.lineTo(-32,-10);x.lineTo(-29,0);x.lineTo(-32,10);x.lineTo(-28,10);x.lineTo(-24,2);x.lineTo(-15,4);x.lineTo(-22,22);x.lineTo(-16,22);x.lineTo(-6,5);x.closePath();x.fill();x.restore()};
 const star8=(x,X,Y,r)=>{x.beginPath();for(let i=0;i<16;i++){const a=i/16*6.283,q=i%2?r*.45:r;x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q)}x.closePath();x.fill()};
@@ -215,9 +217,12 @@ const DESIGN=[
   x.save();x.scale(1,.69);arcText(x,'IMMIGRATION INDIA',124,0,19,false);arcText(x,'BHARAT · ARRIVAL',124,0,19,true);x.restore();x.font=`800 30px ${S}`;x.fillText('4 OF 5',0,2);x.font=`700 11px ${S}`;x.fillText('COUNTER 04',0,-30);x.fillText('ARRIVAL',0,32);star8(x,-121,0,8);star8(x,121,0,8)},
  (x,S)=>{x.lineWidth=5;x.strokeRect(-150,-98,300,196);plane(x,-108,-62,.8,-.5);x.textAlign='right';x.font=`800 20px ${S}`;x.fillText('Россия',132,-70);x.fillText('КПП',132,-46);x.textAlign='center';
   x.lineWidth=3;x.strokeRect(-128,-24,256,62);x.font=`800 34px ${S}`;x.fillText('5 OF 5',-24,9);x.beginPath();x.moveTo(74,-8);x.lineTo(104,7);x.lineTo(74,22);x.closePath();x.fill();x.textAlign='left';x.font=`800 14px ${S}`;x.fillText('ВЪЕЗД',-128,68);x.textAlign='right';x.fillText('005',128,68)}];
-const INK=['#c8323c','#3b3fa8','#1f6b4f','#3a6ea5','#d2452f'];
+const EXIT=(name,shape)=>(x,S)=>{x.lineWidth=4;const ring=k=>{x.beginPath();if(shape==='circle')x.arc(0,0,118*k,0,7);else if(shape==='oval')x.ellipse(0,0,150*k,96*k,0,0,7);else if(shape==='hex')for(let a=0;a<6;a++)x.lineTo(Math.cos(a*Math.PI/3)*138*k,Math.sin(a*Math.PI/3)*112*k);else x.roundRect(-142*k,-88*k,284*k,176*k,24*k);x.closePath();x.stroke()};
+  ring(1);x.lineWidth=2;ring(.9);x.font=`800 ${name.length>8?21:25}px ${S}`;x.fillText(name,0,-30);x.font=`700 13px ${S}`;x.fillText('DEPARTED',0,-2);x.lineWidth=2;x.beginPath();x.moveTo(-60,14);x.lineTo(60,14);x.stroke();plane(x,0,42,.7,-.5)};
+DESIGN.push(EXIT('THAILAND','oval'),EXIT('VIET NAM','hex'),EXIT('AZERBAIJAN','box'),EXIT('INDIA','circle'),EXIT('RUSSIA','hex'));
+const INK=['#c8323c','#3b3fa8','#1f6b4f','#3a6ea5','#d2452f','#2d2d38','#b0343c','#7a3fa0','#1f6b4f','#30508f'];
 const drawStamp=i=>{const c=stampC[i],x=c.getContext('2d'),v=document.createElement('canvas');v.width=v.height=840;const q=v.getContext('2d');
- q.scale(2,2);q.translate(210,210);q.rotate((rnd(i,8)-.5)*.24);q.strokeStyle=q.fillStyle=INK[i];q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';DESIGN[i](q,'Inter,system-ui,sans-serif');
+ q.scale(2,2);q.translate(210,210);q.rotate((rnd(i,8)-.5)*.75);q.strokeStyle=q.fillStyle=INK[i];q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';DESIGN[i](q,'Inter,system-ui,sans-serif');
  if(i===0){q.fillStyle='#3b3fa8';q.font='800 20px "Share Tech Mono",monospace';q.textAlign='left';q.rotate(-.05);q.fillText('NEXT TRIP',-44,40)}
  x.setTransform(2,0,0,2,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,420,420);
  x.globalAlpha=.16;x.drawImage(v,2,1.5,420,420);x.globalAlpha=.82;x.filter='blur(.7px)';x.drawImage(v,0,0,420,420);x.filter='none';x.globalAlpha=.5;x.drawImage(v,0,0,420,420);x.globalAlpha=1; // ghost of a double strike, soft bleed, darker core
@@ -225,13 +230,13 @@ const drawStamp=i=>{const c=stampC[i],x=c.getContext('2d'),v=document.createElem
  for(let k=0;k<26;k++){const X=rnd(i*7+k,51)*420,Y=rnd(i*7+k,52)*420,r=14+rnd(k,53+i)*40,g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(0,0,0,${.3+rnd(k,54+i)*.5})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2)}
  for(let k=0;k<1500;k++){x.fillStyle=`rgba(0,0,0,${.25+rnd(k,i+60)*.6})`;x.fillRect(rnd(k,i+61)*420,rnd(k,i+62)*420,1+rnd(k,i+63)*1.6,1+rnd(k,i+64)*1.6)}
  const a=rnd(i,70)*6.283,pg=x.createLinearGradient(210+Math.cos(a)*200,210+Math.sin(a)*200,210-Math.cos(a)*120,210-Math.sin(a)*120);pg.addColorStop(0,'rgba(0,0,0,.55)');pg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=pg;x.fillRect(0,0,420,420); // lighter pressure on one side
- x.globalCompositeOperation='source-over';if(stamps[i])stamps[i].material.map.needsUpdate=true};
-for(let i=0;i<5;i++){const c=document.createElement('canvas');c.width=c.height=840;stampC.push(c);drawStamp(i);
- const sg=new THREE.PlaneGeometry(.42,.42,14,1),sq=sg.attributes.position,[sx,sy]=SPOT[i];for(let k=0;k<sq.count;k++)sq.setZ(k,pageZ(sx+sq.getX(k))-pageZ(sx)); // the ink follows the page's curve
- const m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:texOf(c),transparent:true,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(sx,sy,pageZ(sx)+.002);m.scale.setScalar(.0001);book.add(m);stamps.push(m);noSh.push(m);
+ x.globalCompositeOperation='source-over';if(allSt[i])allSt[i].material.map.needsUpdate=true};
+for(let i=0;i<10;i++){const c=document.createElement('canvas');c.width=c.height=840;stampC.push(c);drawStamp(i);
+ const sg=new THREE.PlaneGeometry(.56,.56,18,1),sq=sg.attributes.position,[sx,sy]=SPOT[i];for(let k=0;k<sq.count;k++)sq.setZ(k,pageZ(sx+sq.getX(k))-pageZ(sx)); // the ink follows the page's curve
+ const m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:texOf(c),transparent:true,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(sx,sy,pageZ(sx)+.002);m.scale.setScalar(.0001);book.add(m);(i<5?stamps:extra).push(m);allSt.push(m);noSh.push(m);
  if(MODE!=='pass')tw(2600+i*160,600,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack)}
-drawPass();Promise.all([document.fonts.load('40px "Share Tech Mono"'),document.fonts.load('800 20px Inter')]).then(()=>{drawPass();for(let i=0;i<5;i++)drawStamp(i)}).catch(()=>{}); // redraw once the print fonts arrive
-const stampIn=i=>{const m=stamps[i];if(m.userData.on)return;m.userData.on=true;tw(0,520,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack,true)};
+drawPass();Promise.all([document.fonts.load('40px "Share Tech Mono"'),document.fonts.load('800 20px Inter')]).then(()=>{drawPass();for(let i=0;i<10;i++)drawStamp(i)}).catch(()=>{}); // redraw once the print fonts arrive
+const stampIn=i=>{const m=allSt[i];if(m.userData.on)return;m.userData.on=true;if(i<5)setTimeout(()=>stampIn(i+5),240);tw(0,520,t=>m.scale.setScalar(Math.max(.0001,t)),ease.outBack,true)};
 
 // ---- the door: a second camera that starts close over the Game Boy or the pass, then hands over to the desk camera ----
 const EC=new THREE.PerspectiveCamera(50,1,.05,12),entry={active:MODE!=='orig',started:false,u:0,pose:null,blend:u=>u},goBtn=document.getElementById('go'),W=(o)=>o.getWorldPosition(new THREE.Vector3());
@@ -304,7 +309,7 @@ fit();rig.position.set(0,REST,2.5);rig.updateMatrixWorld(true);C.lookAt(0,0,0);p
  tw(1300,2400,t=>{paper.visible=true;p0.set(P.rest.x-4.6,P.rest.y+2.6,1.7);p1.set(P.rest.x-.9,P.rest.y+.5,.75);const r=1-t;
   paper.position.copy(p0).multiplyScalar(r*r).add(v.copy(p1).multiplyScalar(2*r*t)).add(v.copy(P.rest).multiplyScalar(t*t));paper.quaternion.slerpQuaternions(fq,P.restQ,Math.min(1,t*1.15));if(t>=1)P.busy=false},ease.outCubic)}
 requestAnimationFrame(loop);
-window.desk={book,sheet,passC,stampC,entry,start,MODE,gb,pass,stamps,S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){stamps.forEach((m,i)=>stampIn(i));entry.active=false;hold=false;goBtn.hidden=true;intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
+window.desk={allSt,book,sheet,passC,stampC,entry,start,MODE,gb,pass,stamps,S,C,rig,view,scroll,mouse,paper,title,tiles,P,ready:false,openPaper,closePaper,skip(){stamps.forEach((m,i)=>stampIn(i));entry.active=false;hold=false;goBtn.hidden=true;intro=null;rig.position.set(0,REST,2.5);tweens.forEach(w=>{w.t=w.dur});hasPtr=true}};
 </script>
 </body>
 </html>
