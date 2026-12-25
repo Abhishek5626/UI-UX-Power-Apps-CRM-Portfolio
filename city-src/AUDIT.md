@@ -732,3 +732,406 @@ Not checked: 3D contact, earlier rounds, slats' round 3 state.
 Good enough to show the client as proof of the shop look: yes, with the emblem named as unfinished.
 
 Not checked: 3D contact, earlier rounds, the 250 px view itself (S/C are estimates from scale 0.36).
+
+## McDonald's, round 1 (26 Dec)
+
+**Closeness: 71.5%. Verdict: close (low end).**
+
+| Area | Weight | Score | Why |
+|---|---|---|---|
+| Design and charm | 15 | 9.5 | Good fascia and lettering; M is 2.6x too big, on a chimney. |
+| Materials and surface texture | 20 | 13 | Paving good; whites flat, wood orange, red coral. |
+| Interior glow and glass | 20 | 15.5 | Glow matches user_03; two diners are unpainted cream. |
+| Props and vegetation | 15 | 11.5 | Parasol, scooter, planters good; right half empty. |
+| Lighting, shadow and grounding | 15 | 10 | Whites lit/shade 1.09; user_10 has 1.35. |
+| Edges | 5 | 4 | Clean. |
+| Camera, backdrop and grade | 10 | 8 | Backdrop equals user_10; M makes it lopsided. |
+
+**Measured** (colour masks in hand boxes; mean / p90)
+- Big M (206,168,54) / (223,183,91); user_03 (225,182,67) / (253,220,62); user_02 (235,191,28). Highlights dull.
+- M height / wall height 1.3 (296 / about 225 px); user_03 0.5, user_02 0.4. Leg width 13% of height, same as user_03.
+- Red (193,77,49), hue 12; user_03 (176,49,28); user_02 (184,40,35).
+- Whites L198 pier, 217 parapet. Charcoal L53 (user_03 44). Wood sat 75-80% (user_02 67, user_10 61).
+- Roof 7.7% of image, L203, sat 12; user_03 4.8%, L157.
+- Glass p90 231/215/200, clip 0, hue 28-29; user_03 p90 228, hue 30-31. Right bay mean 124 vs 149.
+- p5/p95 68/226 (user_10 the same; user_03 42/191). Backdrop shadow L107, sat 12% (user_10 L88, 8%).
+- People outside 6, inside 4; user_03 5 sharp plus about 4 blurred, inside about 7.
+
+**Questions**
+- (a) No. Narrow parabolas, centre legs fused into one trunk, square section, right outer leg hangs in the air. The pier reads as a chimney. Mount on the roof edge as user_03.
+- (b) Yes; the AC units are the same cream. References: darker roof, planters, skylight.
+- (c) Two of four are ghosts; the green one reads.
+- (d) No. Right half empty; missing menu posters, bollards, 2 walkers. Neither reference has a drive-thru.
+- (e) Fine; light (L116), slightly lollipop.
+- (f) Right arch leg floats. Arrow sign overlaps lantern and bin. Nothing cut (M 187 px from top, 124 from right).
+- (g) By numbers yes (backdrop, p5/p95); house and coffee renders not opened.
+
+**OPEN MISTAKES**
+1. TOP M: scale 0.4, delete the pier, stand it on the front-left parapet; equal arches, centre valley down to 35% of height, legs taper to 0.6, depth 0.35 of stroke width.
+2. TOP Brand colours: yellow #FFC72C, emission 0.3, p90 blue under 65; red #C8201A, rendered green under 50.
+3. TOP Roof: albedo x0.75 (L160); two 1.2 x 0.6 m planters, one skylight.
+4. TOP Interior people: hair and shirts (sat 40%+) on the cream two; add 3; right bay emission +15%.
+5. Sun +35%, fill -25%: whites 1.3.
+6. Wood sat x0.8; left slats value x0.8.
+7. Right pavement: 2 walkers, 0.6 x 0.9 m menu poster, 2 bollards; wall M x1.3.
+8. Move the arrow sign 0.5 m clear of the lantern.
+
+**Keep:** fascia lettering, glass glow, paving, plinth, parasol set, family with balloon, scooter, planters, backdrop.
+
+**Biggest lever:** the M.
+
+**Lesson:** size a sign as a ratio of wall height measured in the reference (0.4 to 0.5) before modelling it.
+
+Not checked: 3D contact, house and coffee renders; wall height is a by-eye corner estimate.
+
+## McDonald's, round 2 (26 Dec)
+
+**Closeness: 78%. Verdict: close.** (was 71.5)
+
+| Area | Weight | Score | Why |
+|---|---|---|---|
+| Design and charm | 15 | 11.5 | M right size and shape; signs are blank placeholders. |
+| Materials and surface texture | 20 | 14 | Red fixed; yellow still mustard, wood orange, clothes plastic. |
+| Interior glow and glass | 20 | 16 | Four painted diners; right bay dimmer, lime tops shout. |
+| Props and vegetation | 15 | 12 | Right side filled; roof and front-left now crowded. |
+| Lighting, shadow and grounding | 15 | 12 | Whites 1.32; ground shadow still pale. |
+| Edges | 5 | 4 | Clean. |
+| Camera, backdrop and grade | 10 | 8.5 | Balanced again; busier than user_10. |
+
+**Measured** (masks in hand boxes; mean / p90)
+- Roof M (201,157,48) / (220,174,73); user_03 (222,178,70) / (253,220,63); user_02 (234,189,28) / (253,240,23). Darker than round 1.
+- M height / wall 0.48 (113 / about 235 px). Stroke 14% of height (user_03 16%): not edge-on. Wall M 47 x 68 px, fine.
+- Red (200,31,6) hue 7; user_03 (180,28,16), user_02 (188,36,33).
+- Roof L164, sat 17, warm (B-R -28, not blue); user_03 L177. Under L100: 15.6%, cast by hedges (L67) and AC/duct shadows.
+- Whites 228 / 172 = 1.32 (user_10 1.44). Charcoal L44. Wood sat 72 (user_10 53).
+- Glass p90 226/219/207, clip 0, hue 27-31. Right bay mean 116 vs 137 (was 124).
+- p5/p95 56/220. Ground shadow L118, sat 11 (user_10 L97, 9).
+- People outside 9, inside 4; user_03 5 sharp, inside about 7.
+
+**Round 1 mistakes:** 1 M fixed. 2 red fixed, yellow worse. 3 roof partly. 4 partly (painted; none added; bay dimmer). 5 fixed. 6 partly. 7 partly. 8 fixed.
+
+**Regressions:** yellow darker; right bay dimmer; roof clutter (8 objects, user_03 has 3); clothes sat 97-99%.
+
+**Questions**
+- (a) Shape yes. It faces front-left like the lettering, correct; right leg sits on the very corner. Yellow not acceptable: p90 33 red, 46 green under user_03.
+- (b) Tone better, not blue; too busy. Planters are clipped balls; user_03 has loose leafy plants.
+- (c) They read. Lime (101,119,17) too loud; a pendant sits on one head; pink diner ghostly.
+- (d) Front-left crowded (6 people in 300 px). Back-right in building shade (paving L93); menu stand blank, touches the pier; arrow post 0.3 m from plate edge.
+- (e) Tree fine. Parasol: faceted cone, no ribs, merges with parapet cream.
+- (f) Getting cluttered; user_10 has one focal tree, no crowd.
+
+**OPEN MISTAKES**
+1. TOP Yellow: both Ms #FFC72C, emission 0.35, roughness 0.35; mean above (225,180,50), p90 above (250,215,60). Slide roof M 1.5 m left.
+2. TOP Roof: delete duct, vent, one hatch, one AC. Hedges to leafy plants 0.6 m tall, leaf value x1.5. Under-L100 below 8%.
+3. TOP Interior: right bay emission +20%; add 3 figures in left bay; tops sat max 60%; pendant 0.4 m off the head.
+4. TOP Outside: clothing sat max 65%; menu stand gets red header and 3 burger tiles, 0.3 m off the pier; swap arrow sign for a 0.6 x 0.9 m wall menu poster.
+5. Move 2 front-left walkers to the right pavement, 1.5 m apart.
+6. Wood sat x0.85; right slats value x1.5.
+7. Ground shadow to L97: world fill -15%.
+8. Parasol: 8 ribs, pole, smooth shading, L205.
+
+**Keep:** M size and shape, red, parapet contrast, lettering, paving, plinth, family with balloon, scooter, lantern, tree, backdrop.
+
+**Biggest lever:** brand yellow.
+
+**Lesson:** when adding props, count them against the reference; remove one for every one added beyond it.
+
+Not checked: 3D contact, round 1 image; wall height is by eye.
+
+## McDonald's, round 3 (26 Dec)
+
+**Closeness: 80.5%. Verdict: close, small gain.** (was 78)
+
+| Area | Weight | Score | Why |
+|---|---|---|---|
+| Design and charm | 15 | 12 | Menu boards exist but are three colour bars. |
+| Materials and surface texture | 20 | 15 | Yellow mean on target, highlight flat; wood 69; salmon planters. |
+| Interior glow and glass | 20 | 16.5 | About 8 read; pale mannequins; right bay dimmer. |
+| Props and vegetation | 15 | 12 | Roof calm; lime rosettes; front huddle. |
+| Lighting, shadow and grounding | 15 | 12 | Unchanged: whites 1.33, shadow L119. |
+| Edges | 5 | 4 | Clean. |
+| Camera, backdrop and grade | 10 | 9 | Calmer. |
+
+**Measured** (mean / p90)
+- Roof M (214,173,76) / (230,189,108); user_03 (222,178,70) / (253,220,63). Wall M (209,165,55).
+- Roof under L100 5.6% (my polygon); 4 objects (user_03 3). Plants (107,133,59), p90 (163,186,114).
+- Whites 228 / 172 = 1.33. Red (200,31,5). Wood sat 69 / 65 / 70 (user_10 53); right slats L65.
+- Glass p90 222 / 220 / 213, clip 0, hue 26-30; bay mean 135 / 137 / 122.
+- People outside 9, inside about 8. Clothing sat not measurable (boxes pick up wood); by eye pastel, loudest mustard (192,131,44).
+- p5/p95 60/216. Ground shadow L119, sat 10. Parasol L161, ribs and pole.
+
+**Round 2 mistakes:** 1 partly. 2 fixed (plants partly). 3 partly. 4 partly. 5 worse. 6 partly. 7 not. 8 fixed.
+
+**Regressions:** 6 people within 250 px front-right; rosettes are the lightest green in frame; interior skin ghostly.
+
+**Questions**
+- (a) Mean acceptable. Highlights 23 red, 31 green short and greyer (blue 108 vs 63): still gold beside the red.
+- (b) Calm enough. Plants read as plants, but spiky plastic agaves. M position good, clear of the corner.
+- (c) About 8 read, 3 as pale dummies. No lamp on a head; right pendant close. Colours calm.
+- (d) Confirmed: 6 in the huddle plus 1 at the menu; bag-walker overlaps bin and lantern. Left has 2 seated: lopsided. Menu boards read as swatches.
+- (e) Yes, calmer; the huddle keeps it toy-like.
+
+**OPEN MISTAKES**
+1. MUST Yellow highlight: M front faces #FFCC1A, emission 0.6, roughness 0.3; p90 above (248,212,70), mean above (225,180,60); wall M same.
+2. MUST Crowd: blue man 3 m left near the tree; bag-walker 1.5 m right, 0.6 m clear of lantern and bin; max 4 people per 3 m.
+3. MUST Shadow: world -15%, sun +10%; ground shadow L97, whites 1.42.
+4. Menus: red header 20%, 2 x 3 burger tiles, white price lines.
+5. Roof plants: leaf (70,105,45), two leaf sizes, tilt 25 degrees, 0.1 m droop over the rim.
+6. Interior: right bay emission +12%; skin value x0.8.
+7. Wood sat x0.8; right slats value x1.4; ground planters sat under 35.
+
+**Keep:** M shape and place, M shadow on roof, red, lettering, parasol, roof count, pastel clothes, family with balloon, scooter, tree, backdrop.
+
+**Biggest lever:** yellow highlight.
+
+**Lesson:** match a brand colour's p90, not only its mean.
+
+**Ceiling in two rounds:** 86-88%.
+
+Not checked: 3D contact, clothing saturation, earlier rounds.
+
+## McDonald's, round 4 (26 Dec)
+
+**Closeness: 83%. Verdict: close, small gain.** (was 80.5)
+
+| Area | Weight | Score | Why |
+|---|---|---|---|
+| Design and charm | 15 | 12.5 | Menus read as dice. |
+| Materials and surface texture | 20 | 15.5 | Wood calm; yellow flat. |
+| Interior glow and glass | 20 | 17 | Bays even; chalk skin. |
+| Props and vegetation | 15 | 13 | Plants leafy; crowd looser. |
+| Lighting, shadow and grounding | 15 | 12 | Unchanged. |
+| Edges | 5 | 4 | Clean. |
+| Camera, backdrop and grade | 10 | 9 | Same. |
+
+**Measured** (mean / p90)
+- Roof M (214,173,76) / (230,189,108), unchanged.
+- Roof plants (72,102,48) / (145,177,110); lime 17%.
+- Wood sat 63 / 55; right slats L93 (was 65). Planter sat: front 25, right 41.
+- Glass mean 135 / 133 / 133, p90 221 / 219 / 217, clip 0 / 0 / 0.49%, hue 27-31.
+- Whites 228 / 172. p5/p95 60/216.
+- People outside 9, inside 6. Skin inside L206-210, outside L181-196.
+
+**Round 3 mistakes:** 1 not (closed). 2 partly. 3 deferred. 4 partly. 5 fixed. 6 partly. 7 fixed.
+
+**Regressions:** right bay clip; parasol table set but empty.
+
+**Questions**
+- (a) Better, not even: 4 in 2.5 m at the door; front-left paving empty; back walker 0.4 m from rim.
+- (b) Dots on black: beige rings, no red.
+- (c) Yes. Slightly lime.
+- (d) Six read. Faces blank; mid-bay sitter a bald dummy.
+- (e) Menu man crosses the sign; second-table chair touches the planter.
+- (f) Nearly. Peg people.
+
+**OPEN MISTAKES**
+1. MUST Interior people: skin value x0.8, target L170-185; dark hair on mid-bay sitter; right pendant emission -10%.
+2. MUST Crowd: second table and sitter 1.5 m to front-left paving; menu man 0.8 m toward camera, 0.4 m clear of stand; back walker 0.6 m inward; balloon 0.5 m left.
+3. MUST Menus: 2 x 2 tiles, each 35% board width: tan bun, dark patty, green line; red header 20%; emission 0.3.
+4. Right planter: front planter material, sat under 30.
+5. Roof plants: 3 strands droop 0.1 m over the rim; leaf value max 150.
+
+**Keep:** M, red, lettering, glass reflections, bay balance, roof plants, wood, parasol, scooter, lantern, bench man, tree.
+
+**Biggest lever:** figures reading as people.
+
+**Lesson:** skin under warm lamps needs 20% less value than outdoor skin.
+
+Not checked: 3D contact.
+
+## Person (passer-by), round 1 (26 Dec)
+
+**Closeness: 42%. Verdict: far.** Hand-placed boxes, ±10%.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|8/15|Head small, no neck, small hands.|
+|Face, hair|6/20|Bead eyes, big dark nose, teeth, purple beard.|
+|Hands, feet, shoes|4/10|Hands 0.61 head; grey shoes.|
+|Clothing construction|6/20|No collar, placket, cuffs or seams.|
+|Materials, finish|6/15|Emission; waffle weave.|
+|Pose, props|6/10|Good stride; stiff arm; vague tote.|
+|Lighting, polish|6/10|Soft, clean; purple bleed on tee.|
+
+**Measured (ours/reference):** head÷height 0.176/0.19–0.21; shoulders÷head width 2.46/2.0–2.5; leg share 0.50/0.46; hand÷head 0.61/0.8; foot÷head 0.78/0.89; eye÷head width 0.085 black bead/0.11 white disc with pupil; spacing 0.34/0.30. Skin value 62, sat 66/73–82, 55–62 (fine for darker skin). Nose 30% darker than cheek/same as skin. Beard hue 300 (purple)/hair colour. Shirt sat 17; shadow side value 92, lit side 88/shirts sat 55–79. Denim 54,90,144/83,131,194. Shoes value 73, p90÷mean 1.23/92, 1.06–1.11 (duller). Skin p90÷mean 1.19/1.07–1.21: sheen fine. Weave period÷height: shirt 1.7%, tote 2.3%, denim 0.65%/shirts under 0.4%, chunkiest knit 1.4%.
+
+**Answers.** (a) Off. Reference: white eyes with pupils, hairline brows, small skin-colour nose, closed line smile, beard as one hair-coloured mass. (b) Helmet. (c) Confirmed: glows in shadow, scarf-roll collar, fleece. Reference: two pointed collar flaps on a band, buttoned placket strip, chest pocket, cuff bands, straight hem, thin cloth. (d) Width fine; cuff 5.1% of height vs 3.7%; twill too visible; no waistband, fly, pockets. (e) Hands small; shoe shape fine, too grey. (f) No: tee-coloured waffle slab. (g) Lively stride; hanging arm stiff, shoulders level; front foot planted, back foot unclear. (h) At 78 px: lilac top, blue legs, dark head, cup dot survive; face, beard, tote and shoes (plinth-coloured) are lost.
+
+**Open mistakes**
+1. MUST Overshirt: emission 0; cloth 2% of head thick; collar flaps 0.35 head; placket 0.12 head, 5 buttons; cuff bands 0.2 head; colour 140,125,215.
+2. MUST Face: white eye discs 0.11 head width, pupil 0.05, spacing 0.30; nose 60% size, skin colour; closed smile; beard 74,50,35.
+3. MUST Weave: shirt and tote period 0.4% of height, bump 0.1; denim bump halved.
+4. MUST Head ×1.12; neck 0.45 head wide, 0.2 tall; hands ×1.3.
+5. Jeans: waistband, fly, pockets, stitch lines; cuff 3.7%.
+6. Shoes 234,225,216, coloured sole.
+7. Hanging arm back 25°, elbow 20°; shoulders counter-rotate 10°.
+8. Tote: flat canvas, sat 50, one graphic 40% of its face.
+
+**Keep:** lilac, denim, cream palette; cup; stride; rolled cuffs; laces; soft light.
+
+**Biggest lever:** a thin, tailored, non-glowing shirt.
+
+**Lesson:** never put emission on clothes; reference cloth is thin, saturated, weave under 0.4% of figure height, with crisp collar, placket and seams.
+
+Not checked: 3D foot contact; reference weave (below its resolution).
+
+## Person (passer-by), round 2 (26 Dec)
+
+**Closeness: 47%. Verdict: still far.** Hand boxes, ±10%.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|9/15|Neck fixed; head small; jeans baggy.|
+|Face, hair|6/20|Mask line, strap beard, cap hair.|
+|Hands, feet, shoes|5/10|Shoes fixed; sausage fist.|
+|Clothing construction|10/20|Placket, pocket, fly; hood collar, inked seams.|
+|Materials, finish|6/15|Glossier skin; bleached shirt; waffle.|
+|Pose, props|5/10|Same-side limbs; floating tote.|
+|Lighting, polish|6/10|Lit side washes out.|
+
+**Measured (ours/reference):** head÷height 0.184/0.19–0.21; neck 0.42 head wide (fine); fist÷head width 0.71/0.8; eye disc 0.105 head width/0.09; pupil 0.45 of disc/0.5; brow 0.9 disc above eye centre/1.3. Mask line: yes. Hairline groove value 42 between hair 77 and skin 110. Beard 45 against skin 62, edged by lines 28–38. Hair 125,83,56, skin 160,97,56. Skin p90÷mean 1.25 forehead, 1.64 hand/1.07–1.21. Shirt lit 185,169,221 sat 24, shadow sat 52/55–79. Weave: shirt 1.5%, tee 1.8%, tote 0.6%, denim 0.44%/under 0.4%. Leg 0.92 head width/0.6–0.7.
+
+**Round 1 mistakes:** 1 partly; 2 partly; 3 not; 4 partly; 5 partly; 6 fixed; 7 not; 8 partly. **Regressions:** skin gloss; mask outline; track-stripe seam; same-side limbs.
+
+**Answers.** (a) Confirmed. Reference: lidless white discs, pupil half the disc, arched brows well above, skin-colour nose, mouth one thin curve (red-brown on dark skin, brown on light), plain ear lumps, hairline = edge of a thick mass. Beards: raised hair-colour mass or soft edgeless tint. (b) Still a cap, nearly skin-coloured. (c) Parts exist; hood collar, ink seams; too pale lit. (d) Yes; 40% too wide. (e) Yes. Reference: mitten palm, shallow creases, thumb in front. (f) Yes: rigid tile floating behind. (g) Confirmed. (h) Colours, cup, bean read; head one brown blob.
+
+**Open mistakes**
+1. MUST Face: delete rim and grooves. Eyes 0.09, pupil 0.55; arched brows 1.3 discs above; mouth one curve 0.3 head wide; nose skin colour.
+2. MUST Hair, beard: separate meshes, 35,28,26, roughness 0.7; hair 8–12% of head proud, 5–7 merged clumps; beard 4% proud, bevelled.
+3. MUST Skin roughness 0.6, no clearcoat; fist one rounded block, 3 creases 1% deep, thumb across.
+4. MUST Swap leg phase; tote vertical at hip, strap attached, 3% sag, flat print.
+5. Shirt: base 120,100,215; sheen 0; weave 0.4%, bump 0.1 (tee too); seams 0.5% ridges; two pointed collar flaps.
+6. Jeans: leg ×0.72; one tonal seam.
+7. Head ×1.06.
+8. Key light −20%.
+
+**Keep:** palette; cup; shoes; neck; denim colour; pocket, placket, buttons.
+
+**Biggest lever:** a clean head: dark sculpted hair and beard, no outlines.
+
+**Lesson:** never outline features with grooves or dark lines; make them separate raised masses in contrasting colour on matte skin.
+
+**Ceiling:** 70–75% in three rounds.
+
+Not checked: reference eye sizes (±30%).
+
+## Person (passer-by), round 3 (26 Dec)
+
+**Closeness: 61%. Verdict: in the family; not there.** Hand boxes, ±10%.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|10/15|Head right; legs now sticks.|
+|Face, hair|11/20|Clean and friendly; pin eyes, helmet, block.|
+|Hands, feet, shoes|6/10|Free mitten good; cup hand half lost.|
+|Clothing construction|12/20|Real parts; cropped hem, corduroy jeans.|
+|Materials, finish|9/15|Matte skin; oversaturated shirt, loud twill.|
+|Pose, props|6/10|Tote fixed; stiff arm and torso.|
+|Lighting, polish|7/10|No bleaching; inky shadows.|
+
+**Measured (ours/reference):** head÷height 0.19/0.19–0.21. Leg÷head width 0.42–0.48/0.6–0.7. Eye disc 0.07/0.09; pupil about 0.4, off-centre; dark rim one side; brow 1.4 discs up, thin. Hair 44,32,23; beard 30,21,19; skin 179,110,66; gap about 90 (good). Hair p90÷mean 1.16/1.46–1.74. Skin cheek 1.05–1.08. Shirt lit 157,145,222 sat 34; mid 103,99,198 hue 243 sat 50; shadow 36,48,144 sat 75. Reference shirts sat 18–33; brand hue 254 sat 30. Weave: shirt 0.38%; tee none; denim 0.41%, contrast 5.1 against shirt 2.0. Shoes 231,219,208, sole 163,139,193. Mouth 0.42 head wide, red 133,66,34, no clear teeth. Forearm value 30.
+
+**Round 2 mistakes:** 1 partly; 2 partly; 3 partly (skin fixed); 4 tote fixed, leg phase unconfirmed; 5 partly; 6 worse (overshot); 7 fixed; 8 fixed. **Regressions:** thin legs; corduroy denim; smaller eyes; ink-blue shirt shadow.
+
+**Answers.** (a) Nearly. Reference: bigger rimless eyes, half-disc pupils, bold brows, one mouth curve on skin. (b) Helmet and block. Reference: 5–7 lit clumps, quiff, jaw-hugging scalloped beard. (c) Fingers read; rest joins a black forearm. Free hand good. (d) Cropped trucker jacket; purple too blue and strong; collar small. (e) Too thin; fly and cuffs good. (f) Good; strap sits, ruler-straight. (g) Nearly; turn is right. (h) Shirt, tote, lid read; head one dark blob; cream shoes vanish.
+
+**Open mistakes**
+1. MUST Eyes ×1.3, pupil 0.5 centred, no rim; brows ×1.8 thick; mouth 0.3 wide with teeth strip, 3% skin below.
+2. MUST Hair: 5–7 clumps, valleys 3%, quiff 10% above skull, roughness 0.55. Beard 3% proud, tapering at sideburn, three scallops.
+3. MUST Legs ×1.3; twill bump ×0.35.
+4. Shirt base 150,128,225; fill +30%; hem +6% height; collar ×1.2.
+5. Cup hand: four finger ridges in front; forearm value 60.
+6. Free elbow 20°, swing 15°; torso lean 4°, shoulder twist 8°.
+7. Town copy: head ×1.15, beard trimmed to jaw, soles 110,90,170, cup ×1.2.
+
+**Keep:** skin; hairline; brow height; nose; tote; shoes; cup; pocket, placket; turn.
+
+**Biggest lever:** sculpted hair with bigger eyes.
+
+**Lesson:** after any fix, re-measure against the reference range; legs overshot from 0.92 to 0.45.
+
+**Town standard:** yes after the top 3. Hero needs likeness, fingers, eyelids, cloth folds.
+
+Not checked: leg phase; strap gap (one view).
+
+## Person (passer-by), round 4 (26 Dec)
+
+**Closeness: 65% (+4). Verdict: body nearly town-ready; face went back.** Boxes moved; ±10%.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|11/15|Legs fixed; free arm reaches knee.|
+|Face, hair|10/20|Startled eyes, frown, slab moustache; slick dome.|
+|Hands, feet, shoes|7/10|Cup fingers read; lilac soles.|
+|Clothing construction|14/20|Hem, denim fixed; shoulder pad, ringed sleeve.|
+|Materials, finish|10/15|Shirt near brand; glossy hair, cobalt jeans.|
+|Pose, props|6/10|Unchanged; dead arm.|
+|Lighting, polish|7/10|Forearm still inky.|
+
+**Measured (ours/reference):** head÷height 0.185/0.19–0.21. Shin÷head 0.54; thigh 0.45+ (tote hides)/0.6–0.7. Eye discs 0.089, 0.102 head/0.09; pupil 0.40; far eye dark rim. Brows 0.37–0.61 disc thick, 0.1–0.3 disc above eye (round 3: 1.4); near brow drops 9 px noseward. Hair p90÷mean 1.68 (gloss streak). Shirt lit 177,158,223 hue 257 sat 29; mid 115,110,199 hue 243 sat 45; shadow 51,56,144 hue 237 sat 64; brand hue 254 sat 30. Weave: denim 2.5–3.2, shirt 3.6. Denim shadow sat 89; reference jeans sat 24. Forearm value 28. Moustache 0.38 head wide; brown-red opening below, no teeth. Fingertips at 0.725 height (knee).
+
+**Round 3 mistakes:** 1 worse; 2 partly; 3 fixed; 4 fixed, mids partly; 5 partly; 6 not; 7 partly. **Regressions:** low frowning brows; glossy moustache slab; shoulder pad; sleeve rings.
+
+**Answers.** (a) Confirmed. Reference bearded men: beard and moustache one matte mass in hair colour; mouth a small open smile 0.2 head wide inside the beard, or none; thin arched brows high up; small centred pupils, no rim. (b) Comb grooves; no clumps, no quiff. (c) Yes; too cobalt. (d) Lit matches brand; mids 11° blue; hem, collar fine. (e) Hand fine, forearm not; keep hand, move elbow. (f) None gained. (g) Partly: cup, soles read; head a blob with 3 px face; shoes merge with plinth.
+
+**Open mistakes**
+1. MUST Face: delete moustache slab, merge into beard, roughness 0.85. Mouth D 0.2 head wide, 0.06 high, pink 205,120,105, white top strip. Brows 0.25 disc thick, 1.2 long, 0.7 above, inner ends up 8°. Pupils 0.5 centred; discs equal 0.09, unshadowed.
+2. MUST Hair: 5 clumps, valleys 3%, quiff 10% over brow; colour 70,50,38; roughness 0.7.
+3. MUST Free arm −8% length, elbow 20°, swing 15°; cup elbow out 12°, forearm value 55.
+4. Remove shoulder pad; 3 irregular sleeve folds.
+5. Denim saturation ×0.6; shirt base hue +8°.
+6. Town copy: shoes 12% darker; head ×1.1.
+
+**Keep:** skin; legs; hem; cuffs; shoes; cup hand; tote; shirt colour.
+
+**Biggest lever:** the face.
+
+**Lesson:** one facial feature per round, re-measured; brows swung 1.4 to 0.2 discs.
+
+**Reuse:** ready: body method, shirt, jeans, shoes, cup, tote. Not: face, hair, arm length, shoulder. Expected final: 72–75%.
+
+Not checked: back view; leg phase.
+
+## Person (passer-by), round 5, final (26 Dec)
+
+**Closeness: 69% (+4), under the expected 72–75. Verdict: town-ready with two fixes; not a hero.**
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|11/15|Fingertips still near knee; mitt hand.|
+|Face, hair|14/20|Friendly; hard hairline, far brow frowns.|
+|Hands, feet, shoes|7/10|Unchanged.|
+|Clothing construction|14/20|Folds added; sleeves mismatched; shoulder cap.|
+|Materials, finish|10/15|Hair matte; denim grey; shirt lit violet.|
+|Pose, props|6/10|Free arm dead behind tote.|
+|Lighting, polish|7/10|Cup forearm purple-black.|
+
+**Measured (ours/reference):** head÷height 0.189/0.19–0.21. Brows 0.20–0.37 disc thick, 0.53–0.80 above; far brow drops 9 px noseward. Eye discs 0.089, 0.098 head; pupils 0.51, 0.46, 3 px low; far-eye rim 0. Mouth 0.18 head wide, 0.05 high, 211,124,105, white strip. Hair 88,56,35; p90÷mean 1.51 top, 1.85 front. Fingertips 0.690 (knee 0.713; mid-thigh 0.62). Cup forearm value 39 mean, core 23 hue 294 (builder 44). Shirt lit 165,134,212 hue 264 sat 37; mid hue 253 sat 50; shadow hue 249 sat 68; brand 254/30. Denim lit sat 15, shadow 46–55; reference jeans 22→26 or 53→53. Sleeves: free 0.68 of arm, cup to wrist.
+
+**Round 4 mistakes:** 1 fixed; 2 fixed; 3 partly; 4 partly; 5 partly (denim overshot, shirt mids fixed); 6 not (shoe 232, plinth 225). **Regressions:** grey lit denim; shirt lit +7° violet, darker; mismatched sleeves.
+
+**Answers.** (a) Nearly: far brow, low pupils, blob nose. (b) Yes; hairline a hard step. (c) Arm 5% short of target; sleeves read as error; forearm inky. (d) Lit too grey, shadow too saturated. (e) Purple shirt, dark head, cup arm read; jeans grey; shoes vanish.
+
+**Final open mistakes**
+Town size:
+1. Shoes: 15% darker or plinth darker.
+2. Denim base saturation ×1.4, warm fill to desaturate shadows.
+3. Free arm −8%, elbow 20°, hand clear of tote.
+Close-up only:
+4. Cup forearm: skin emission 0.05 or rim light; value 55.
+5. Roll both sleeves to 0.68.
+6. Far brow inner end up 10°; pupils centred.
+7. Hairline: bevel, 3 irregular notches.
+8. Shirt base hue −8°, value +10%; shrink shoulder cap.
+
+**Keep:** face, beard, hair clumps, skin, legs, hem, cuffs, cup hand, tote.
+
+**Reuse:** body method yes; shirt with fix; jeans with fix; shoes with fix; face yes; hair yes; beard yes; hands with fix (smaller); props yes; pose with fix (arm).
+
+**Hero:** needs sculpted likeness, eyelids, ears, real fingers, cloth folds, expression. Script primitives stop near 75%. Free route: sculpt head from client photos over this body (Blender Multires), Rigify pose, cloth simulation.
+
+**Show client:** yes, with caveats: town-size proof only; arm, denim, shoes pending.
+
+**Lesson:** after a saturation fix, re-measure lit and shadow separately; one multiplier overshoots one end.
+
+Not checked: back view.

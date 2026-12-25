@@ -149,3 +149,111 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - People: bend forearms about 40 degrees; straight-down arms read stiff.
 - REUSE for later shops: paving, people (bend arms), emblem-on-disc method, pylon, fascia lettering, slat screen (half width), shopfront and interior rig, parasol and furniture (new colour per shop), street tree, shade fill.
 
+## From McDonald's round 1 build
+- Under AgX a sunlit yellow only stays saturated when its base is dark (#968600 gave 221,181,82); brighter bases wash to peach. Use emission for brand yellows instead of albedo if it must be brighter.
+- Third building, first round in 18 minutes with clip, p5/p95, shadow and glass already on target: the reuse list works.
+- Builders must not overwrite shared tools (city-src/tools is read-only for builders; scratchpad files are theirs).
+
+## From McDonald's audit 1 (71.5%)
+- Size a sign as a ratio of wall height MEASURED IN THE REFERENCE before briefing it (my brief said 0.8 for the M; user_03 is 0.5, user_02 0.4). The 0.8 figure was the coffee shop's and does not transfer.
+- White buildings: the shop's shade fill (made for dark green) flattens whites to 1.09; cut that local fill until white lit/shaded is about 1.3. Sun and world stay.
+- Roofs seen from above: L about 160, not the wall colour; give them planters or a skylight.
+- Every interior person needs hair and a coloured top (sat 40%+); cream figures are ghosts.
+- Brand red: rendered green channel under 50 (#C8201A family); coral reads cheap.
+
+## From McDonald's round 2 build
+- Under AgX a lit yellow cannot be both bright and saturated (about 205,160,50 is the limit); do not chase (250,200,50). Compare against the references' measured yellow instead (user_03 mean 225,182,67).
+- A coral red is gloss mirroring pale paving: cut specular, not the base colour.
+- Builders must open their own final render once before reporting.
+
+## From McDonald's audit 2 (78%)
+- When adding props, count them against the reference; remove one for every one added beyond it (roof had 8 objects, user_03 has 3). Calm beats busy: user_10 has one focal tree and no crowd.
+- Clothing saturation: 65% max outside, 60% max inside; lime and pure red tops shout.
+- Brand colour targets come from the reference's measured pixels (user_03 arches mean 222,178,70, p90 253,220,63), not from the brand hex.
+- No lamp may sit on a figure's head from the camera; check pendants against people.
+- Blank placeholder signs read as unfinished: give menu boards simple coloured tiles and a header.
+
+## From McDonald's round 3 build
+- Brand yellow recipe that works under this rig: base #A89700, roughness 0.35, emission #FFC800 at 0.12 -> rendered about (216,175,77). Emission above that or a brighter base only adds blue (peach).
+- Moving people out of one crowd makes another: give each figure a spot on a spacing grid (0.25 units apart minimum) rather than "move two".
+
+## From McDonald's audit 3 (80.5%)
+- Match a brand colour's p90, not only its mean (highlights carry the "bright yellow" read).
+- RIG-LEVEL, decide at assembly, not per building: auditors on three buildings asked for a deeper ground shadow (L119 here vs user_10's 97) and whites at 1.42. Test one town-wide change (world -15%, sun +10%) on all parked elements together before adopting it.
+- Skin inside warm rooms washes out: interior figures need skin value x0.8.
+- Auditors: write the section to a temp file, count words, then append (two commands).
+
+## From McDonald's round 4 build
+- Brand yellow is settled: three more variants all failed on blue; keep base #A89700 + emission #FFC800 at 0.12 and stop spending rounds on it.
+- Check wood saturation on a 1200 px crop; 600 px reads about 6 low.
+- Explicit coordinates for people work (min gap 0.40, max 4 per 0.75 square). Do not empty a table under a parasol: seated pairs give the scene its story.
+
+## People and animals (user's reference, 26 Dec: ref/user_12_people.jpg)
+- THE target for every human and animal: stylised 3D figures, clay/vinyl-toy finish, about 6 heads tall, long legs, broad rounded torso, big simple hands, small feet in real shoes, simple faces (nose, small or closed eyes, brows, smile, beards/glasses as shapes), sculpted hair, REAL clothing detail (denim weave and seams, knit, printed shirts, belts, rolled cuffs), a prop that tells who they are, lively asymmetric poses. Animals in the same style (cat, dog).
+- Build our own characters in this style; never copy a specific character from the reference.
+- The peg people in the house/shop/McDonald's renders are placeholders until this element is done.
+
+## From McDonald's audit 4 (83%)
+- Skin under warm lamps needs about 20% less value than outdoor skin (target L170 to 185).
+- Two auditors in a row named "peg people" as the main thing separating buildings from the references: the people element comes before any building's final round.
+- Menu boards: 2 x 2 large tiles (each 35% of board width) with bun, patty and a green line, plus the red header; small rings read as dice.
+
+## From person round 1 build
+- Body method that works: Catmull-Rom lofted tubes per garment, fused by voxel remesh + smooth; hair/beard as solidified subsurf shells. 400 samples renders in under 30 s.
+- Check limb overlap from the camera before posing (a prop hidden behind an arm is wasted).
+- Never put emission on clothing; it reads as glowing fleece.
+- At true town scale a person is about 52 px tall: detail below about 3 px is invisible there, so the town version needs only silhouette, colour blocks, hair and one prop.
+
+## From person audit 1 (42%)
+- Reference people, measured: head / height 0.19 to 0.21 (bigger head than I briefed), short visible neck, hands about 0.8 of head height, feet about 0.9; eyes = white discs 0.11 of head width with a pupil, spacing 0.30; hairline brows; small skin-coloured nose; closed line smile; beard one hair-coloured mass.
+- Reference cloth is thin, saturated (shirt sat 55 to 79), weave period under 0.4% of figure height, with crisp collar flaps on a band, buttoned placket, cuff bands, chest pocket, straight hem; jeans have waistband, fly, pockets, stitch lines, cuff about 3.7% of height. Shoes near-white (value 92) with a coloured sole.
+- Never emission on clothes. Shoes must not match the ground colour (they vanish at town size).
+- At 78 px only colour blocks, head and the cup survive: choose each town figure's top/legs/hair colours to contrast with paving and each other.
+
+## From person round 2 build
+- Set proportions as ratios, not multipliers (opening a neck lowered head/height). A collar fall over about 2 cm becomes a shoulder plate.
+- Faces: white eye discs with centred pupils and no lids look startled; a beard drawn as a dark outline reads as a mask. Eyes need an upper lid or a brow sitting on the eye, and the pupil large (about 60% of the disc).
+- Same-side arm and leg must oppose in a walk (left arm forward with right leg).
+
+## From person audit 2 (47%)
+- Never outline features with grooves or dark lines; make hair, beard and brows SEPARATE raised masses in a contrasting dark colour (about 35,28,26, roughness 0.7) on matte skin (roughness 0.6, no clearcoat). Hair 8 to 12% of head proud in 5 to 7 merged clumps; beard 4% proud, bevelled.
+- Reference face recipe: lidless white discs 0.09 of head width, pupil 0.55 of the disc, arched brows 1.3 discs above the eye centre, skin-coloured nose, mouth one thin curve 0.3 head wide (red-brown on dark skin), plain ear lumps.
+- Reference hands are a mitten palm with shallow creases and the thumb in front; legs are 0.6 to 0.7 of head width.
+- Hair and skin must differ strongly in value or the head is one blob at town size.
+- Auditor's ceiling for a script-built character: 70 to 75%.
+
+## From person round 3 build
+- After any pose change check foot separation from the camera; turn the FIGURE (never the lights) so both legs read.
+- Shirt base must be far more saturated than the target under this light: base (94,72,216) renders lit (159,145,224).
+- Doing the head first on cheap head-only renders fixed the face in one round: use that order for every character.
+
+## From person audit 3 (61%)
+- After any fix, re-measure against the reference RANGE: legs overshot from 0.92 to 0.45 of head width (range 0.6 to 0.7).
+- Hair needs lit clump breaks (reference hair p90/mean 1.46 to 1.74; ours 1.16): 5 to 7 clumps with 3% valleys, roughness 0.55, quiff 10% above the skull. Beard hugs the jaw, tapers at the sideburn.
+- Reference shirts are low-saturation (18 to 33); brand purple is hue 254 sat 30. Shadow side must not go ink-blue.
+- Denim weave contrast must stay below the shirt's (loud twill reads as corduroy).
+- Town copy of a person: head x1.15, beard trimmed to jaw, dark soles, prop x1.2; shoes never the ground colour.
+
+## From person round 4 build
+- A limb whose visible flank faces away from the sun cannot be lifted by small rotations: check normal dot sun before promising a value; change the pose or which arm holds the prop.
+- Bigger white eye discs with frowning brows read as startled: when eyes grow, brows must relax (arch up at the outer end) and the pupil grow with them.
+- A mouth inside a beard reads as an open grin whatever its width: on bearded faces use a moustache-only gap or a short line ABOVE the beard mass.
+- Builder and auditor must share ONE measuring script per element (scales differed by 1.2x this round).
+
+## From person audit 4 (65%)
+- One facial feature per round, re-measured: brows swung from 1.4 to 0.2 discs above the eye in one go and broke the face.
+- Reference bearded men: beard + moustache ONE matte mass in hair colour (roughness 0.85); mouth a small open smile 0.2 head wide inside it, or none; thin arched brows high (0.7 disc above the eye), inner ends up; small centred pupils, equal unshadowed discs.
+- Reference jeans are low saturation (about 24); ours went cobalt in shadow: denim sat x0.6.
+- Hands of a walking figure end at mid-thigh, not the knee.
+- Ready to reuse for town people: body method, shirt, jeans, shoes, cup, tote. Not yet: face, hair, arm length, shoulder.
+
+## From person round 5 build (final)
+- Compute a limb's normal dot sun over its whole reachable swivel BEFORE briefing a value; if every angle is negative, cover the limb (sleeve down) or put the prop in the sun-side hand.
+- One facial feature per close-up worked: brows, eyes, beard/mouth, hair, each checked. Keep this order for every character.
+
+## From person audit 5, final (69%, parked: town-ready with fixes, not a hero)
+- After a saturation fix, re-measure lit and shadow separately; one multiplier overshoots one end (denim went grey in light, still saturated in shadow).
+- Script-built figures stop near 75%. A close-up hero needs a sculpted head (Blender Multires from the client's photos) on this body, Rigify pose, cloth simulation.
+- Town people: shoes 15% darker than the ground; denim base sat x1.4 from the r5 value; free arm 8% shorter with the hand clear of any bag; both sleeves the same roll.
+- Reuse: body method, face, hair, beard, props = yes; shirt, jeans, shoes, hands (smaller), pose (arm) = with the fixes above.
+
