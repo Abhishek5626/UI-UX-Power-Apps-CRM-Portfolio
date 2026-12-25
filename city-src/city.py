@@ -50,7 +50,7 @@ def sign(label, x, y, z, w=None, size=.2):
 
 # ---- ground: one plate, a cross of roads, pavements
 box('ground', (90, 90, .4), (0, 0, -.2), 'ground', 0)
-box('roadX', (90, 2.2, .02), (0, 0, .011), 'road', 0); box('roadY', (2.2, 90, .02), (0, 0, .011), 'road', 0)
+box('roadX', (90, 2.2, .02), (0, 0, .011), 'road', 0); box('roadY', (2.2, 90, .016), (0, 0, .008), 'road', 0)
 for i in range(-30, 31):
     if abs(i) > 1:
         box('dash', (.5, .06, .004), (i * 1.0, 0, .024), 'line', 0); box('dash', (.06, .5, .004), (0, i * 1.0, .024), 'line', 0)
@@ -82,7 +82,7 @@ box('gal_glass', (3.2, .05, 1.2), (x, y - 1.405, .85), 'glow', .01)
 for k in range(3): box('frame', (.7, .04, .7), (x - 1.1 + k * 1.1, y - 1.44, .9), ('purple', 'white', 'lilac')[k], .02)
 sign('WORK', x, y - 1.46, 1.85, 1.2, .22)
 # 4. How I work - a workshop with a saw-tooth roof and a chimney, front right
-x, y = 5.4, -4.6
+x, y = 6.6, -6.0
 box('ws', (3.2, 2.6, 1.6), (x, y, .92), 'white', .05)
 box('ws_roof', (3.4, 2.8, .14), (x, y, 1.79), 'lilac', .05)
 for k in range(3): box('sky', (.7, 1.6, .22), (x - 1.0 + k * 1.0, y + .1, 1.95), 'white', .04)
