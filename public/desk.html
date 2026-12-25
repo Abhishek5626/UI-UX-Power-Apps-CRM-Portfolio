@@ -43,7 +43,9 @@ R.toneMapping=THREE.NeutralToneMapping;R.sortObjects=false;
 const S=new THREE.Scene();S.background=BG;S.fog=new THREE.Fog(BG,6.5,11); // haze only far down the desk: nothing in view is washed out
 S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.02).texture;
 // The real light: a studio made in Blender (desk-src/hdri.py) - warm key softbox, cool fill, rim strip. The even room above only shows until it loads.
-new HDRLoader().load('/studio/desk/studio.hdr',t=>{t.mapping=THREE.EquirectangularReflectionMapping;S.environment=t;S.environmentIntensity=.55;S.environmentRotation.y=ENV_ROT});const ENV_ROT=-Math.PI/2;
+new HDRLoader().load('/studio/desk/studio.hdr',t=>{t.mapping=THREE.EquirectangularReflectionMapping;S.environment=t;S.environmentIntensity=.42;S.environmentRotation.y=ENV_ROT});const ENV_ROT=-Math.PI/2;
+// One warm key from the top left, behind the desk: gives every object a lit side, a shaded side and a highlight. The studio picture above is the soft fill.
+{const key=new THREE.DirectionalLight(0xfff0dc,1.3);key.position.set(-3,5,-2.2);S.add(key);const fill=new THREE.DirectionalLight(0xdfe6ff,.3);fill.position.set(3.5,2.5,3);S.add(fill)}
 const C=new THREE.PerspectiveCamera(50,1,.1,10),view=new THREE.Group(),rig=new THREE.Group();S.add(view);view.add(rig);rig.add(C);
 const ease={outQuart:t=>1-Math.pow(1-t,4),outQuint:t=>1-Math.pow(1-t,5),outCubic:t=>1-Math.pow(1-t,3),inOutQuart:t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2,outBack:t=>1+2.70158*Math.pow(t-1,3)+1.70158*Math.pow(t-1,2),
  outBounce:t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375}};
@@ -111,28 +113,28 @@ const logoTex=k=>{const c=document.createElement('canvas');c.width=c.height=256;
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
 const tiles=new THREE.Group();flat.add(tiles);
 // Skill chips: thick glossy tokens, modelled and baked in Blender (desk-src/chips.py). They stand on edge in a row, each turned a little differently.
-const tileThing={hit:[],h:0,want:0,wait:0,apply(){},open:{obj:tiles,w:1.45,h:.3,rx:-Math.PI*.2}};things.push(tileThing);
+const tileThing={hit:[],h:0,want:0,wait:0,apply(){},open:{obj:tiles,w:.9,h:.5,rx:-Math.PI*.2}};things.push(tileThing);
 const CHIP_YAW=[.5,-.45,1.1,-.2,.55,-.6,.3,-.4],CHIP_SLOT=[1,0,2,3,4,5,6,7],CHIP_Z=[.09,.096,.1,.084,.096,.1,.09,.084];
 STACK.forEach(([n],i)=>{const g=new THREE.Group(),sl=CHIP_SLOT[i],hit=new THREE.Mesh(new THREE.BoxGeometry(.2,.06,.2),new THREE.MeshBasicMaterial());hit.visible=false;hit.position.z=.1;g.add(hit);tileThing.hit.push(hit);
- const rx=(sl-3.5)*.172,ry=0,yaw=CHIP_YAW[sl];g.userData={rx,ry,yaw,h:0,wait:0,tip:1};g.position.set(rx,ry,.002);g.rotation.z=yaw;g.name=n;tiles.add(g);
+ const rx=(sl%4-1.5)*.2+(sl>3?.06:0),ry=sl>3?-.2:0,yaw=CHIP_YAW[sl];g.userData={rx,ry,yaw,h:0,wait:0,tip:1};g.position.set(rx,ry,.002);g.rotation.z=yaw;g.name=n;tiles.add(g);
  // each chip comes in from the right spinning, with two small bounces, and settles into its turn
  g.visible=false;tw(900+i*130,1500,t=>{g.visible=true;const r=1-t,u=g.userData;g.position.x=rx+3.2*r;u.spin=r*Math.PI*4;u.drop=Math.abs(Math.sin(r*Math.PI*2.5))*.12*r});g.userData.drop=0});
 new GLTFLoader().load('/studio/desk/chips.glb',gl=>{tiles.children.map((g,i)=>[g,gl.scene.getObjectByName('chip'+i),i]).forEach(([g,m,i])=>{if(!m)return;const o=m.material;
- m.material=new THREE.MeshPhysicalMaterial({map:o.map,normalMap:o.normalMap,metalness:o.metalness,roughness:o.metalness?.28:.3,clearcoat:.15,clearcoatRoughness:.2});
+ m.material=new THREE.MeshPhysicalMaterial({map:o.map,normalMap:o.normalMap,metalness:o.metalness,roughness:o.metalness?.25:.16,clearcoat:1,clearcoatRoughness:.06});
  m.rotation.set(Math.PI/2,0,0);if(i===1||i===4)m.rotation.y=Math.PI/12;m.position.set(0,0,CHIP_Z[i]);g.add(m)})});
 
 // Name and role: letters lying on the desk that grow up out of it one after another (1.5s outBack).
 const lean=g=>g.applyMatrix4(new THREE.Matrix4().makeShear(0,0,.28,0,0,0));
 const title=new THREE.Group();flat.add(title);let NW=7;
 const word=(f,text,size,depth,mat,y,delay)=>{let x=0;const row=new THREE.Group(),ch=[...text];ch.forEach((c,i)=>{if(c===' '){x+=size*.5;return}
-  const g=new TextGeometry(c,{font:f,size,depth,curveSegments:12,bevelEnabled:true,bevelThickness:size*.01,bevelSize:size*.01,bevelSegments:1});g.computeBoundingBox();const b=g.boundingBox;g.translate(-b.min.x,-size*.5,0);lean(g);
+  const g=new TextGeometry(c,{font:f,size,depth,curveSegments:12,bevelEnabled:true,bevelThickness:size*.03,bevelSize:size*.018,bevelSegments:3});g.computeBoundingBox();const b=g.boundingBox;g.translate(-b.min.x,-size*.5,0);lean(g);
   const m=new THREE.Mesh(g,mat);m.position.set(x,size*.5,0);m.visible=false;m.scale.z=.02;row.add(m);x+=b.max.x-b.min.x+size*.12;
   // stamped, then raised: each letter is pressed onto the desk flat, one after another, and then the whole word rises into 3D
   tw(delay+i*70,260,t=>{m.visible=true;const k=1.22-.22*t;m.scale.x=m.scale.y=k},ease.outCubic);tw(delay+ch.length*70+260+i*35,900,t=>{m.scale.z=Math.max(.02,t)},ease.outBack)});
  row.userData.w=x;row.children.forEach(m=>m.position.x-=x/2);row.position.y=y;title.add(row);return row};
 new FontLoader().load('/studio/desk/helvetiker_bold.typeface.json',f=>{
  const name=word(f,'ABHISHEK',1,.18,new THREE.MeshPhysicalMaterial({color:0x241d4a,roughness:.22,clearcoat:1,clearcoatRoughness:.08}),0,600);NW=name.userData.w;
- word(f,'PRODUCT DESIGNER',.2,.1,new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.1}),-.42,1500);fit();window.desk.ready=true});
+ word(f,'PRODUCT DESIGNER',.3,.1,new THREE.MeshPhysicalMaterial({color:0x6a48f0,roughness:.3,clearcoat:1,clearcoatRoughness:.1}),-.62,1500);fit();window.desk.ready=true});
 
 // ---- Game Boy (simple stand-in for the detailed footer model): lies on the desk, its screen is a live 160 x 144 canvas ----
 const gb=new THREE.Group();flat.add(gb);
@@ -272,7 +274,7 @@ const fit=()=>{const w=innerWidth,h=innerHeight,ph=w<h&&w<800;R.setSize(w,h,fals
  K=ph?2:1.5;flat.scale.setScalar(K);const v=vis/K; // the same width measured in the desk's own (enlarged) units
  // Desktop layout: the name sits in the middle; tools to its lower left, the sheet to its lower right; the travel corner (stamps round the pass) and the Game Boy further down.
  title.scale.setScalar((ph?.8:.52)*v/NW);title.position.set(0,ph?.1:.4,0);P.rest.set(ph?-v*.36:v*.2,ph?-1.72:-1.0,.004);P.restQ.setFromEuler(new THREE.Euler(0,0,ph?.2:-.1));
- tiles.position.set(ph?v*.16:-v*.17,ph?-.72:-.8,0);tiles.rotation.z=ph?-.1:.05;tiles.scale.setScalar(ph?v*.66/1.42:.8);
+ tiles.position.set(ph?v*.16:-v*.15,ph?-.72:-.62,0);tiles.rotation.z=ph?-.1:.05;tiles.scale.setScalar(ph?v*.62/.86:1.2);
  EC.aspect=C.aspect;EC.fov=C.fov;EC.updateProjectionMatrix();scroll.max=ph?2.7*K:3.1;
  gb.position.set(ph?v*.27:v*.27,ph?-3.42:-2.3,0);gb.rotation.z=ph?-.2:.16;gb.scale.setScalar(.857);pass.position.set(ph?-v*.12:-.35,ph?-2.72:-2.42,.004);pass.rotation.z=ph?.13:.07;pass.scale.setScalar(.88);
  book.position.set(ph?v*.3:-.78,ph?-1.55:-1.68,0);book.rotation.z=ph?-.12:-.09;book.scale.setScalar(.525);if(!intro)rig.position.set(0,REST,2.5)};
