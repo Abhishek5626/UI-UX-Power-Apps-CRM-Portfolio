@@ -551,3 +551,26 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - Sign trend 53, 71, 79, 82, 86: the first design (pill on a tall post) was wrong for the world; asking "is this the right object at all" in audit 1 saved the element.
 - Sign reuse: fascia over the door, one line, about 9 characters, max 3.45 m; low sign max 3.0 m; font elements/fonts/Figtree-SemiBold.ttf.
 
+## Map pin round 1 build
+- Reference pins (user_13): head/total 0.63, dot/head 0.57, flat white (231,232,228), dark dot, +75 to 90 L over terrain, about 0.9 of the building under them, tips touch the ground, no shadow.
+- A face square to the town camera is edge-on to the sun: turn markers about 35 degrees sunward (camera-square gave disc saturation 78 to 100).
+- Pin API: from pin import make_pin, TOWN_SCALE; make_pin((x,y,roof_z), 'coral'|'teal'|'lilac'|'butter'|'charcoal', TOWN_SCALE, hover=0.75). Sprites: elements/pin_sprite_<theme>.png (transparent, for the page's bob).
+
+## From map pin audit 1 (62%)
+- Markers are UI: face the camera squarely, light them apart from the sun (own soft light via light linking, positive only), separate from pale walls by a cool white (247,248,251) and a soft contact blob below, never a dark rim or a sun-cast shadow.
+- Pin: flat-ish (thickness 0.28 of head), height 2.4 m (36 px at 300; clamp 36 to 64 px on the page), discs S about 50: coral (216,146,130), teal (112,172,170), lilac (160,142,198), butter (214,178,128); hover at most 0.5 of pin height; contact blob 0.6 x 0.3 m, minus 20 L, shrinking 15% as the pin rises.
+
+## From map pin audit 2 (77%)
+- Even lighting must not mean flat: bake a highlight, a rim falloff and an inner shadow into self-lit markers (highlight oval 0.22 x 0.10 of head width at upper left, peak 255; outer 8% rim falling to (226,229,238) lower right; disc well: upper inner crescent 0.06 of the disc, disc x 0.91).
+- Hover low: 0.5 m (bob to 0.7 m); a gap of 0.37 of the pin height reads detached. Blob 0.7 x 0.35 m, minus 18 L on every surface, tint (70,58,66); a black blob sprite at alpha 102 would be 5x too dark in the page: bake it at the right opacity.
+- Page bob spec: 2.4 s ease-in-out, 0.5 to 0.7 m, blob scale 0.85 and alpha x 0.7 at the top, phases offset per pin.
+
+## Map pin round 3 build
+- Under AgX, alpha tints darken dark surfaces more: lift the tint, and bake page sprites in display space (blob sprite peak alpha 0.118 gives minus 16 to 20 L).
+- Pin is now emission-only with painted form (highlight, rim, disc crescent); sprites 398x564, tip pivot (0.5, 0.931); bob spec in elements/pin_sprites.json.
+
+## From map pin audit 3 (85%, parked)
+- Judge page sprites composited as the browser does (plain alpha over), not as the scene render shows them: the baked halo (60,50,70) at 0.118 goes grey and dirty in a browser; re-bake warm (120,84,60) at peak alpha 0.09.
+- Rims and highlights need gradients, never plateaus: rim falloff over 35% of the radius; highlight a gaussian blob centred 0.50 R, peak (252,253,255), no clipping; core gradient (248,249,252) top to (238,240,246) tip.
+- Town draw scale for the pin sprite: 0.2945.
+

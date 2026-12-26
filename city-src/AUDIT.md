@@ -2596,3 +2596,132 @@ Close-up:
 **Past 90%:** fixes 1 to 4, plus a frosted cool face.
 
 Not checked: lit teal, shaded coral and lilac in a render; leg bevel.
+
+## Map pin, round 1 (26 Dec)
+
+**Fit: 62%**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Shape, proportion|25|17|Ratios match; too thick, turned.|
+|Materials, colour|25|13|Cream, dirty side, S 50.|
+|Town readability|20|12|Lost on lit wall.|
+|Floating, grounding|15|8|No shadow below.|
+|Edges, sprite|15|12|Clean alpha; shading baked.|
+
+**Measured (ours / reference):** w/h 0.646 / 0.63; disc/head 0.55 / 0.57; width at 25% up 0.48 / 0.48; thickness 0.5 of head / flat; disc centre 0.41 / 0.31 from top. Pin 1.08 adult, 0.59 box; 29 × 19 px at 300, disc 10 px. Sprite: 234 × 362 in 512, padding 139/70/139/80, edge band 2.5 px, no dark fringe, no faceting.
+
+**Builder's notes:** lit body (241,232,225), median (221,211,203); shade is (116,105,101), not (199,186,174), 17 to 20% of width. Against lit wall +3 L, ΔE 4.2 (not +11); sky +34; shaded wall +30 to +52. Turn confirmed: face 0.67 (square 0.82). Shadow 2.1 to 2.5 m off, −37 L, 0 L under the tip; misses the 1.2 m roof. Reference: (233,233,230), sides 13 L darker, tips touch. Shaded butter: not rendered.
+
+**Answers**
+(a) Square to camera, own soft light: every reference pin is.
+(b) Found at 28 px; 2.4 m (36 px) safer; clamp 36 to 64 px.
+(c) No outline. Sims markers: self-lit, saturated, none. Halo (60,50,70) at 20%, blur 0.15 of height.
+(d) Opaque cool white (247,248,251): ΔE 11.9 from wall. Translucent would vanish.
+(e) Flat; dot is 3 px. White symbol from 64 px. Four pastels; drop charcoal (L 83).
+(f) 0.4 of height fine; cap 0.5 (lilac 1.15 detaches). Yes: blob 0.6 × 0.3 m, −20 L, shrinking 15% on the rise.
+(g) Alpha ready; content not: sun and turn baked.
+
+**OPEN MISTAKES**
+1. MUST dark side: no part under (222,220,224).
+2. MUST cream body: (247,248,251), R−B 0 at most.
+3. MUST turn, sun, thickness: face 0.82; thickness 0.28 of head.
+4. Shadow: contact blob; no sun cast.
+5. Discs S 50, L 83 to 190: coral (216,146,130), teal (112,172,170), lilac (160,142,198), butter (214,178,128).
+6. Recess crescent L 72: within 15 L of disc.
+7. Height 2.4 m.
+
+**Keep:** w/h, disc/head, taper, tip, satin gloss (highlight 0.4%), alpha, hover 0.4.
+
+**Biggest lever:** a UI billboard, not a sunlit object.
+
+**Lesson:** markers are UI: face the camera, light apart from the sun, separate from pale walls by cool hue and a contact blob, never a dark rim.
+
+Not checked: discs in shade, other four sprites, motion.
+
+## Map pin, round 2 (26 Dec)
+
+**Fit: 77%**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Shape, proportion|25|22|Head round 1.009.|
+|Materials, colour|25|17|No form.|
+|Town readability|20|15|Lit wall ΔE 11; butter weak.|
+|Floating, grounding|15|10|Blob detached.|
+|Edges, sprite|15|13|Clean; wasteful canvas.|
+
+**Builder's numbers:** confirmed, except core shading 5 L; paving −27 unverifiable (brick noise); thickness, ray flags unseen.
+
+**Answers**
+(a) Small reference pins are flat too (sides ±1 L). Ours: rim −4 L over 3%, no highlight, disc L 159 to 160 flat. Use: body (244,245,249); highlight oval 0.22 × 0.10 head width at 0.30 across, 0.10 down, peak 255; rim outer 8% falling to (226,229,238) lower right, (236,238,244) upper left; disc well: upper inner crescent 0.06 disc wide, disc × 0.91 (−14 L).
+(b) Gap 0.37 of height reads detached. Hover 0.5 m, bob to 0.7 m; blob half-alpha 0.7 × 0.35 m, −18 L on every surface.
+(c) No: 1.27 × 1.98 m on screen, behind front signs. Avoid rooftop signs.
+(d) Found by the disc (ΔE 35); white edge faint (ΔE 10.7 to 11.1, +16 L).
+(e) Calm; butter/coral ΔE 22.6 (others 44 up); butter/paving 15.5.
+(f) None: disc 138 × 138.
+(g) Pin: pivot at tip (0.5, 0.879) band 1.4 px, no fringe. Blob: peak alpha 102 gives −93 L on roofs (render −19); centroid 5 px high.
+
+**Round 1 mistakes:** 1 fixed; 2 fixed; 3 fixed; 4 partly; 5 fixed; 6 over-corrected (1 L); 7 fixed.
+**Regressions:** satin highlight gone; taper 0.456; halo never added.
+
+**OPEN MISTAKES**
+1. MUST form: highlight and rim as (a).
+2. MUST blob: hover 0.5 m; composite at 0.2 opacity or re-bake; tint (70,58,66); centre it.
+3. MUST disc well as (a), baked into the emission.
+4. Lit wall: rim gives ΔE 13; add halo (60,50,70) 12%, blur 0.1 height.
+5. Butter (224,194,116): coral ΔE 36, paving 28.
+6. Taper 0.48; crop canvas to 0.08 height padding.
+
+**Keep:** body hue, round head, disc ratios, alpha, 2.4 m, no sun shadow.
+
+**Biggest lever:** shading painted onto the pin, not from scene lights.
+
+**Lesson:** even lighting must not mean flat: bake a highlight, rim falloff and inner shadow into self-lit markers.
+
+**Expected after round 3:** 87%. A 4th only as an in-page bob test.
+
+Not checked: other three sprites, motion, pins in shade, real buildings.
+
+## Map pin, round 3 (26 Dec)
+
+**Fit: 85%** (round 2: 77%)
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Shape, proportion|25|23|Head round 0.999; taper 0.481.|
+|Materials, colour|25|19|Form present but stripe + arc; core flat.|
+|Town readability|20|17|Butter fixed; edge ΔE 13 to 15.|
+|Floating, grounding|15|13|Gap 0.21; paving blob faint.|
+|Edges, sprite|15|13|Canvas, pivot right; halo composites wrong.|
+
+**Builder's numbers:** confirmed, except upper-left rim is (235,238,244), not (241,242,246); highlight 0.23 × 0.14; paving −17 inside brick noise (sd 15 to 21); tip radius unverified. Close JSON for teal, butter: off-frame junk.
+
+**Answers**
+(a) Confirmed. Rim: flat plateau 16 px then 5 px step, 13% of radius, −7 L upper left to −15 lower right. Highlight: centre 0.79 R out, inside the rim, 3:1 arc, 63% clipped at 255 (my round 2 position: too near the edge). Core 245.1 top to tip. Fix as mistakes 3 to 5.
+(b) Render: clean, warm (234,216,201), −13.5 L. Sprite in a browser: grey (223,210,201), −21 L, rim ΔE 12.6: dirty, no gain.
+(c) Yes: crescent −14.3 L, 0.06 wide, lower lip +4.6.
+(d) Grounded; roof −17 to −18; paving faint.
+(e) Yes. Butter/coral ΔE 35.9, paving 31.
+(f) Ship as marker. Rim is 1.5 px at 300 px. No 4th 3D round.
+(g) Ready: pivot (0.499, 0.931), bob px correct, alphas identical. Add town draw scale 0.2945.
+
+**Round 2 mistakes:** 1 partly; 2 fixed; 3 fixed; 4 partly; 5 fixed; 6 fixed.
+**Regressions:** highlight clipped; stale pin_sprite_charcoal.png (512 px, not in JSON).
+
+**OPEN MISTAKES**
+Town size:
+1. Halo: re-bake tint (120,84,60), peak alpha 0.09, giving (234,218,204), ΔE 14.2.
+2. Paving blob: alpha × 1.5 (peak 0.18) on textured ground.
+Close-up only:
+3. Rim: smooth falloff over 35% of radius, no plateau; edge (228,231,240) lower right, (241,243,247) upper left.
+4. Highlight: centre 0.50 R, oval 0.30 × 0.20 head width, gaussian, peak (252,253,255), no clipping.
+5. Core gradient: (248,249,252) head top to (238,240,246) tip.
+
+**Keep:** shape, disc colours, well, blob, hover, pivot.
+
+**Lesson:** judge sprites composited as the browser does; rims and highlights need gradients, never plateaus.
+
+**Verdict:** park the 3D. Fold 1 to 5 into the bob test as a sprite repaint: 90%.
+
+Not checked: motion, shade, real buildings.
