@@ -26,6 +26,7 @@ MU = TOWN_SCALE / ADULT_M
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 REBUILD = '--rebuild-ground' in argv
+NO_TINT = '--no-tint' in argv   # measure the places untinted (tint before/after)
 opt = {}
 for k in ('--pct', '--size'):
     if k in argv:
@@ -37,7 +38,7 @@ if '--places' in argv:
     nxt = argv[i + 1].split(',') if i + 1 < len(argv) else []
     PLACES_ON = nxt if nxt and set(nxt) <= set(KEYS) else []
     del argv[i:i + 1 + bool(PLACES_ON)]
-argv = [a for a in argv if a != '--rebuild-ground']
+argv = [a for a in argv if a not in ('--rebuild-ground', '--no-tint')]
 assert argv and os.path.isabs(argv[0]), 'usage: -- <abs out.png> <samples> [camera] [--places] [--pct N] [--size WxH]'
 OUT, SAMPLES = argv[0], int(argv[1]) if len(argv) > 1 else 48
 CAM = argv[2] if len(argv) > 2 else 'overview'
@@ -330,12 +331,37 @@ if PLACES_ON is not None:
         placed.append(key)
     link_pins(sc)   # after the sun: pins take no sun and cast no shadow
 
+# ---------------------------------------------------------------- plot edging (step 3): a cream stone band round EVERY place plot
+# One closed ring mesh per plot (no corner joints): inner edge 1 cm inside the plot slab, 0.15 m wide outside it, top +1.5 cm over
+# the plot / flags, bottom sunk into the block ground. Lit stone target ~(214,203,190) vs plot ground (231,219,208).
+EDGE_W, EDGE_UP, EDGE_IN = 0.15, 0.015, 0.01
+M_EDGE = mat('plot_edging', rand=shades('#ABAAA7', 0.02), rough=0.7, bump=0.3, bscale=90, drift=0.05, dscale=6, fine=0.08, bevel=0.006)
+PLOT_H = 1.1 / MU   # citymode PLOT_HALF (2.2 units square) in metres
+for n, (cx, cy), f, kind, s in L.PLACES:
+    bm = bmesh.new()
+    ri, ro = PLOT_H - EDGE_IN, PLOT_H + EDGE_W
+    sq = lambda r, z: [bm.verts.new((cx + a * r, cy + b * r, z)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    ot, it, ob, ib = sq(ro, PAVE_Z + EDGE_UP), sq(ri, PAVE_Z + EDGE_UP), sq(ro, TOP - 0.02), sq(ri, TOP - 0.02)
+    for k in range(4):
+        j = (k + 1) % 4
+        for q in ((ot[k], ot[j], it[j], it[k]), (ob[k], ib[k], ib[j], ob[j]), (ob[k], ob[j], ot[j], ot[k]), (ib[k], it[k], it[j], ib[j])):
+            bm.faces.new(q)
+    G._finish('plot_edging', bm, M_EDGE, ROOT)
+
 # ---------------------------------------------------------------- city-side tint pass (the parked audit scripts stay untouched)
 # key -> {material base name: (hue, saturation, value) of a Hue/Sat node put after the colour that feeds Base Color};
 # '#light <name>': (energy x, colour) for the place's own lights. Values found by measuring city_s2_studio.png (QUEUE open list).
 TINT = {'my_studio': {'blossom_studio': (0.515, 0.70, 1.20),     # blossom mid (201,153,146) -> ~(225,190,180)
                       'gk_blade': (0.5, 0.97, 1.05), 'gk_soil': (0.5, 0.97, 1.05),   # lawn shade (83,96,48) -> (112,126,70)
-                      '#light lantern_pool': (0.78, (1.0, 0.64, 0.08))}}   # pool: warm, +8 L over the surround
+                      '#light lantern_pool': (0.78, (1.0, 0.64, 0.08))},   # pool: warm, +8 L over the surround
+        # Starbucks (AUDIT r5 open list): wood sat x0.7 value x0.75 (sign board (211,129,70) -> ~(141,84,50)); fascia/wall green
+        # toward #1F4636, lit L under 75 (was L 90; the wall green_panel already renders L 62 hue 135 in the city: untouched); parasol dark side sat 0.30 and lighter (was (126,114,215) sat 0.47)
+        # t1 (sat 0.7 val 0.75): clad lit (214,130,70) L 149 sat .67 -> (196,136,96) L 150 sat .51; band hue 0.58 L 91 -> 82 still olive;
+        # parasol emit (0.6,0.5,1)@0.55: dark side sat .48 -> .18, L 126 -> 184 (overshot)
+        # t2 (sat 0.8 val 0.5): clad lit (168,99,51) L 115 sat .70; band hue 0.64 val 0.6: L 60 but hue 57 sat .20 (grey olive)
+        'starbucks': {'clad': (0.5, 0.65, 0.45), 'fascia': (0.5, 0.65, 0.45),
+                      'band_green': (0.5, 1.6, 0.70),   # the green band ON the fascia: city lit (89,93,51) L 87 olive -> #1F4636 family
+                      '#emit parasol': ((0.40, 0.31, 1.0), 0.50)}}
 
 
 def tint(m, hue, sat, val):
@@ -358,7 +384,15 @@ tinted = []
 for key in placed:
     col = bpy.data.collections[key]
     mats = {m for o in col.all_objects if o.type == 'MESH' for m in o.data.materials if m}   # this place's own copies only
-    for name, t in TINT.get(key, {}).items():
+    for name, t in ({} if NO_TINT else TINT.get(key, {})).items():
+        if name.startswith('#emit '):   # emission colour + strength of a self-glowing material (parasol)
+            for m in [m for m in mats if m.name.split('.')[0] == name[6:]]:
+                b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+                b.inputs['Emission Color'].default_value = (*t[0], 1)
+                b.inputs['Emission Strength'].default_value = t[1]
+                tinted.append(name)
+            assert name in tinted, (key, name)
+            continue
         if name.startswith('#light '):
             lo = next(o for o in col.all_objects if o.type == 'LIGHT' and o.name.split('.')[0] == name[7:])
             lo.data.energy *= t[0]
@@ -445,50 +479,90 @@ def place_probes(key, cam, W, H, dg, fwd):
             pts += [c for c, nn in fs if nn.dot(-fwd) > 0.3]
         rnd.shuffle(pts)
         return [c for c in pts[:n * 3] if seen(dg, fwd, c, lambda h: h in obs and base(h) == name)][:n]
-    out['blossom'] = [to_px(cam, c, W, H) for c in surf('tree_blossom', 400)]
-    out['lamp'] = [to_px(cam, c, W, H) for c in surf('lantern_glow', 60)]
-    gb = next(o for o in col.all_objects if base(o.name) == 'gk_grassbase')
-    bb = [gb.matrix_world @ Vector(c) for c in gb.bound_box]
-    x0, x1, y0, y1, zt = min(v.x for v in bb), max(v.x for v in bb), min(v.y for v in bb), max(v.y for v in bb), max(v.z for v in bb)
-    lit, shade = [], []
-    for _ in range(1500):
-        p = Vector((rnd.uniform(x0, x1), rnd.uniform(y0, y1), zt + 0.5))
-        h = sc.ray_cast(dg, p, Vector((0, 0, -1)))
-        if not (h[0] and base(h[4].name) in ('gk_blade', 'gk_grassbase') and h[4].name in obs):
-            continue
-        if not seen(dg, fwd, h[1], lambda n: n in obs and base(n) in ('gk_blade', 'gk_grassbase')):
-            continue
-        (shade if sc.ray_cast(dg, h[1] + sun_d * 0.03, sun_d)[0] else lit).append(to_px(cam, h[1], W, H))
-    out['lawn_lit'], out['lawn_shade'] = lit, shade
-    lg = next(o for o in col.all_objects if base(o.name) == 'lantern_glow').matrix_world.translation
-    for k, r0, r1 in (('pool', 0.12, 0.30), ('pool_surround', 0.55, 0.85)):   # metres from the lantern centre
-        pts = []
-        for _ in range(500):
-            a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1) * MU
-            h = sc.ray_cast(dg, Vector((lg.x + r * math.cos(a), lg.y + r * math.sin(a), lg.z + 0.5)), Vector((0, 0, -1)))
-            if h[0] and h[4].name in obs and base(h[4].name) in ('bed', 'plot', 'paver', 'slab', 'boulder') and seen(dg, fwd, h[1], lambda n: n == h[4].name):
-                pts.append(to_px(cam, h[1], W, H))
-        out[k] = pts
-    # plot seam: spot pairs 0.25 m inside / outside each plot side where both ends show plot / city ground
+    if key == 'my_studio':
+        out['blossom'] = [to_px(cam, c, W, H) for c in surf('tree_blossom', 400)]
+        out['lamp'] = [to_px(cam, c, W, H) for c in surf('lantern_glow', 60)]
+        gb = next(o for o in col.all_objects if base(o.name) == 'gk_grassbase')
+        bb = [gb.matrix_world @ Vector(c) for c in gb.bound_box]
+        x0, x1, y0, y1, zt = min(v.x for v in bb), max(v.x for v in bb), min(v.y for v in bb), max(v.y for v in bb), max(v.z for v in bb)
+        lit, shade = [], []
+        for _ in range(1500):
+            p = Vector((rnd.uniform(x0, x1), rnd.uniform(y0, y1), zt + 0.5))
+            h = sc.ray_cast(dg, p, Vector((0, 0, -1)))
+            if not (h[0] and base(h[4].name) in ('gk_blade', 'gk_grassbase') and h[4].name in obs):
+                continue
+            if not seen(dg, fwd, h[1], lambda n: n in obs and base(n) in ('gk_blade', 'gk_grassbase')):
+                continue
+            (shade if sc.ray_cast(dg, h[1] + sun_d * 0.03, sun_d)[0] else lit).append(to_px(cam, h[1], W, H))
+        out['lawn_lit'], out['lawn_shade'] = lit, shade
+        lg = next(o for o in col.all_objects if base(o.name) == 'lantern_glow').matrix_world.translation
+        for k, r0, r1 in (('pool', 0.12, 0.30), ('pool_surround', 0.55, 0.85)):   # metres from the lantern centre
+            pts = []
+            for _ in range(500):
+                a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1) * MU
+                h = sc.ray_cast(dg, Vector((lg.x + r * math.cos(a), lg.y + r * math.sin(a), lg.z + 0.5)), Vector((0, 0, -1)))
+                if h[0] and h[4].name in obs and base(h[4].name) in ('bed', 'plot', 'paver', 'slab', 'boulder') and seen(dg, fwd, h[1], lambda n: n == h[4].name):
+                    pts.append(to_px(cam, h[1], W, H))
+            out[k] = pts
+    for name in PROBE_MATS.get(key, ()):   # visible faces of one material, split sun-lit / shade (normal + shadow ray)
+        lit, shade = [], []
+        for o in [o for o in col.all_objects if o.type == 'MESH']:
+            slots = [base(sl.material.name) if sl.material else '' for sl in o.material_slots]
+            if name not in slots:
+                continue
+            me = o.evaluated_get(dg).to_mesh()
+            fs = []
+            for f in me.polygons:   # 6 random spots per face (big flat boxes have few faces)
+                if f.material_index < len(slots) and slots[f.material_index] == name:
+                    vs, nn = [me.vertices[i].co for i in f.vertices], (o.matrix_world.to_3x3() @ f.normal).normalized()
+                    for _ in range(6):
+                        wt = [rnd.random() ** 2 for _ in vs]
+                        fs.append((o.matrix_world @ (sum((v * w_ for v, w_ in zip(vs, wt)), Vector()) / sum(wt)), nn))
+            o.evaluated_get(dg).to_mesh_clear()
+            rnd.shuffle(fs)
+            for c, nn in fs[:400]:
+                if nn.dot(-fwd) <= 0.2 or not seen(dg, fwd, c, lambda h: h == o.name):
+                    continue
+                sh = nn.dot(sun_d) <= 0.05 or sc.ray_cast(dg, c + nn * 0.003, sun_d)[0]
+                (shade if sh else lit).append(to_px(cam, c, W, H))
+        out['mat_' + name + '_lit'], out['mat_' + name + '_shade'] = lit, shade
+    # plot seam (step 3): spot triples per plot side, 0.25 m inside the plot, on the edging midline, 0.25 m past the edging
     plot = next(o for o in col.all_objects if base(o.name) == 'plot')
     pb = [plot.matrix_world @ Vector(c) for c in plot.bound_box]
     px0, px1, py0, py1, pz = min(v.x for v in pb), max(v.x for v in pb), min(v.y for v in pb), max(v.y for v in pb), max(v.z for v in pb)
     gnames = {o.name for o in ROOT.children_recursive}
-    seam = []
+    is_edge = lambda nm: base(nm) == 'plot_edging'
+    down = lambda q: sc.ray_cast(dg, q + Vector((0, 0, 0.5)), Vector((0, 0, -1)))
+    em, eo = (EDGE_W / 2 - EDGE_IN / 2) * MU, (EDGE_W + 0.25) * MU
+    seam, ring = [], {'edging': 0, 'place_on_top': 0, 'gap': []}
     for side, (a0, a1, nrm) in {'S': ((px0, py0), (px1, py0), (0, -1)), 'E': ((px1, py0), (px1, py1), (1, 0)),
                                 'N': ((px0, py1), (px1, py1), (0, 1)), 'W': ((px0, py0), (px0, py1), (-1, 0))}.items():
-        for t in [i / 60 for i in range(2, 59)]:
+        nv = Vector((*nrm, 0))
+        for t in [i / 120 for i in range(-1, 122)]:   # 8.7 cm past both ends (edging is 15 cm): the corners are probed too
             e = Vector((a0[0] + (a1[0] - a0[0]) * t, a0[1] + (a1[1] - a0[1]) * t, pz))
-            pi_, po = e - Vector((*nrm, 0)) * 0.25 * MU, e + Vector((*nrm, 0)) * 0.25 * MU
-            ho = sc.ray_cast(dg, po + Vector((0, 0, 0.5)), Vector((0, 0, -1)))
-            if not ho[0] or ho[4].name not in gnames:
+            he = down(e + nv * em)
+            if he[0] and is_edge(he[4].name):
+                ring['edging'] += 1
+            elif he[0] and he[4].name in obs:
+                ring['place_on_top'] += 1
+            else:
+                ring['gap'].append((side, round(t, 3), base(he[4].name) if he[0] else None))
+            if not 0.02 < t < 0.98:
                 continue
-            hi = sc.ray_cast(dg, pi_ + Vector((0, 0, 0.5)), Vector((0, 0, -1)))   # inside: the plot or the place's own paving on it
+            hi, ho = down(e - nv * 0.25 * MU), down(e + nv * eo)
+            if not (he[0] and is_edge(he[4].name) and ho[0] and ho[4].name in gnames and not is_edge(ho[4].name)):
+                continue
             if not hi[0] or hi[4].name not in obs or hi[1].z - pz > 0.1 * MU:
                 continue
-            if seen(dg, fwd, hi[1], lambda n: n == hi[4].name) and seen(dg, fwd, ho[1], lambda n: n == ho[4].name):
-                seam.append((side, base(hi[4].name) + '|' + base(ho[4].name), to_px(cam, hi[1], W, H), to_px(cam, ho[1], W, H)))
-    out['seam'] = seam
+            if all(seen(dg, fwd, h[1], lambda n, h=h: n == h[4].name) for h in (hi, he, ho)):
+                seam.append((side, base(hi[4].name) + '|' + base(ho[4].name), to_px(cam, hi[1], W, H), to_px(cam, he[1], W, H),
+                             to_px(cam, ho[1], W, H)))
+    out['seam3'], out['edging_ring'] = seam, ring
+    etop = PAVE_Z + EDGE_UP
+    near = [round((v.z / MU - etop) * 1000, 1) for o in col.all_objects if o.type == 'MESH' and not o.get('pin_part')
+            for v in [o.matrix_world @ Vector(c) for c in o.bound_box]
+            if min(abs(v.x - px0), abs(v.x - px1), abs(v.y - py0), abs(v.y - py1)) < 0.03 * MU and abs(v.z / MU - etop) < 0.003]
+    out['coplanar_with_edging_mm'] = near[:10]   # place geometry within 3 mm of the edging top AT the plot edge = z-fight risk
     # nothing floats: the plot and every place object bottom vs the city plot ground under it
     gaps = []
     for o in col.all_objects:   # ray down from each object's bottom centre to whatever is under it
@@ -505,14 +579,18 @@ def place_probes(key, cam, W, H, dg, fwd):
     out['leftover_plate'] = [o.name for o in col.all_objects if base(o.name) in ('plate', 'plinth', 'floor', 'backdrop')]
     out['plot_z_m'], out['block_top_m'] = pz / MU, TOP
     out['root_matrix_pure_translation'] = all(abs(col.objects[key].matrix_world[i][j] - (i == j)) < 1e-9 for i in range(3) for j in range(3))
-    walls = [o for o in col.all_objects if base(o.name) in ('wallsW', 'wallsC', 'roofW', 'roofC', 'parapetW', 'cladboard')]
+    walls = [o for o in col.all_objects if base(o.name) in ('wallsW', 'wallsC', 'roofW', 'roofC', 'parapetW', 'cladboard', 'walls', 'fascia', 'sheet')]
     wp = [to_px(cam, o.matrix_world @ Vector(c), W, H) for o in walls for c in o.bound_box]
     out['building_px_box'] = (min(p[0] for p in wp), min(p[1] for p in wp), max(p[0] for p in wp), max(p[1] for p in wp))
-    out['lantern_px'] = to_px(cam, lg, W, H)
+    pr = next((o for o in col.all_objects if o.get('halo') and 'theme' in o), None)   # the place's 3D pin in this camera
+    if pr:
+        b = pin_box(cam, pr, W, H, dg)
+        out['pin'] = {'theme': pr['theme'], 'box': b, 'clear_px': roof_y(cam, pr, W, H, dg, b[0], b[2]) - b[3], 'roof_ob': ROOF_HIT[0]}
     return out
 
 
 PIN_MIN_PX, PIN_AIM_PX, PIN_CLEAR_OV = 28, 30, 12   # overview: pin height >= 28 px; tip >= 12 px over the roofline in its columns
+PROBE_MATS = {'starbucks': ('clad', 'fascia', 'green_panel', 'green_panel_shade', 'band_green', 'parasol')}   # tint check materials
 
 
 def pin_parts(root):
@@ -522,6 +600,9 @@ def pin_parts(root):
 def pin_box(cam, root, W, H, dg):
     pp = [to_px(cam, o.matrix_world @ v.co, W, H) for o in pin_parts(root) for v in o.evaluated_get(dg).data.vertices]
     return min(p[0] for p in pp), min(p[1] for p in pp), max(p[0] for p in pp), max(p[1] for p in pp)
+
+
+ROOF_HIT = [None]
 
 
 def roof_y(cam, root, W, H, dg, u0, u1):
@@ -538,6 +619,7 @@ def roof_y(cam, root, W, H, dg, u0, u1):
                 x, y = to_px(cam, o.matrix_world @ v.co, W, H)
                 if u0 <= x <= u1 and y < top:
                     top = y
+                    ROOF_HIT[0] = o.name   # which object sets the roofline (close-up pin check)
     return top
 
 
