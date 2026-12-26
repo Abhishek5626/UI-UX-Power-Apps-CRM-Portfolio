@@ -2725,3 +2725,258 @@ Close-up only:
 **Verdict:** park the 3D. Fold 1 to 5 into the bob test as a sprite repaint: 90%.
 
 Not checked: motion, shade, real buildings.
+
+## My Studio, round 1 (26 Dec)
+
+**Closeness: 58%. Verdict: far.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|7|Generic box.|
+|Materials|20|11.5|One hue.|
+|Interior glow and glass|20|11|Orange.|
+|Props and vegetation|15|6.5|Grey cone.|
+|Lighting, shadow, grounding|15|11|Hard.|
+|Edges|5|3.5|Unmeasured.|
+|Camera, backdrop, grade|10|8|Rig.|
+
+**Measured** (ours / user_10)
+- Wall lit (239,221,210) R-B 29 / (243,237,229) R-B 14; shade (138,138,137) / (160,164,165); ratio 1.62 / 1.45.
+- Roof (216,205,195) sd 1.2 / (230,222,212); 22% of building. Skylight (219,196,171) sd 0.4.
+- Wood lit (209,151,111), shade (146,104,73); deck (214,156,117) hue 24 / (201,149,94) hue 30. Slat pitch 4 px, 11 per door width.
+- Glass (215,159,119), (202,150,102), hue 26-28 / (232,203,156), hue 34-37 (user_08 29). Near-clip 0%, 1.8% / 0.3%, 14.2%. Door glass (218,159,113) = deck.
+- Tree (95,92,76) sat 11; bushes (72,117,54) hue 102 / pine (135,132,91). Lawn (88,96,70) L32; paving (227,197,174).
+- p1 object 27 / 18.
+- Door 89 px; wall 2.84 doors; person about 112 px (by eye).
+- Sign 95% of free wall, touches canopy. Pin x 518; roof centre x 642; door x 490.
+
+**Builder's notes:** confirmed; tree greyer; user_10 glow median 34-37.
+
+**Answers**
+(a) Generic. Do: roof terrace (glass balustrade, coral parasol, two chairs); blossom tree at front-right corner, crown 1.6 doors wide; coral door.
+(b) Terrace pavers (230,222,212), cap (243,237,229), skylight real glass glowing gold.
+(c) (243,237,229), R-B under 15, speckle sd under 2.
+(d) Too fine, pink: pitch 8-9 px (0.2 door), grooves 25 L darker, lit (201,149,94).
+(e) No. Monitor 1.6x facing glass, moodboard 2x, add desk lamp.
+(f) Yes. Sign 0.6 of wall, 22 px above canopy. Pin over roof centre.
+(g) Edged lawn (132,152,98), white kerb; stones 1.8x; blossom tree lit (226,180,186).
+
+**OPEN MISTAKES**
+1. MUST. Wall, paving, deck, cladding, door, glass all hue 22-28. Wall (243,237,229); paving (226,214,200); wood hue 30; glass hue 34-40.
+2. MUST. Roof a plain plane: terrace per (a), (b).
+3. MUST. Glass (232,203,156), near-clip 8-14% in side bay; door glass frosted, 40 L above wood.
+4. Cone and bushes: blossom tree; bushes (120,135,80).
+5. Lawn L32: L50-55, edged, 60% area.
+6. Sign and pin per (f).
+7. Door 125-130 px (1.15 person); wall then 1.9-2 doors.
+8. Deck empty: bench, planter, bike. Slats per (d). Blacks p1 18-22.
+
+**Keep:** bay massing, mullion rhythm, bookshelf, canopy, plinth.
+
+**Biggest lever:** split the palette: white, honey, gold, coral, green, pink.
+
+**Lesson:** when wall, floor, wood and glass share one hue the building reads as one material; separate hues by 8 degrees first.
+
+**Expected after round 2:** 71%.
+
+Not checked: edge roll px, stone skew, person facing.
+
+## My Studio, round 2 (26 Dec)
+
+**Closeness: 70%.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|10|Garden weak.|
+|Materials|20|14|Grooves harsh.|
+|Interior glow and glass|20|15|Door panel blank.|
+|Props and vegetation|15|9|Sapling.|
+|Lighting, shadow, grounding|15|11|Stray shadow.|
+|Edges|5|3.5|Same.|
+|Camera, backdrop, grade|10|8|Rig.|
+
+**Builder's numbers:** confirmed within 4, except person 114 px (not 104); deck (203,141,78) sat 62 / user_10 sat 53; grooves 51 L; p1 18 in building box only.
+
+**Answers**
+(a) Crown 92x80 px = 0.74 door, ball; user_10 471x285, about 2.2 doors, flat. Shade (167,117,136) hue 337 / (165,132,131) hue 1. Trunk a straight stick. Use: crown 1.6 doors x 0.95, 5-7 clusters with gaps; lit (236,208,206), shade (172,134,132); trunk 0.9 door to a 3-way fork, 16 px tapering to 9, lean 8 degrees, (96,72,48).
+(b) Ring ends x 599; bay cap starts 566. Scale 0.85, centre on door axis (x 466), span 392-545, 22 px above canopy.
+(c) Yes: L237 sd 0.5, wall L234. Use (236,220,196), 14 L top-to-bottom gradient, one mid rail.
+(d) Slab L224 on paving L212 is a patch; lawn 60 px deep. Garden bed twice as deep: 4 irregular stones 0.35 door, white kerb, the tree at its left third (clear of glass), 2 bushes.
+(e) Too much: six objects; parasol and pin are twin discs. Parasol cream (244,236,226), coral trim; bike off-white.
+(f) Keep front calm; the grey side wall is the blank one: upper window 0.9x0.45 door glowing (232,203,156).
+(g) Chairs (88,56,36) L61: pale oak (226,200,170). Balustrade reads; rail L62 is a wire: (196,200,200).
+(h) Partly; screen pale. Screen 1.3x, dark frame, 3 colour blocks.
+(i) Fixed: R-B 15.
+
+**Round 1:** 1 fixed; 2 fixed; 3 partly (door); 4 partly; 5 partly; 6 partly; 7 fixed; 8 partly (grooves).
+
+**Regressions:** stray shadow blob at (850,1050), 24 L under floor; black side window (p1); dark chairs.
+
+**OPEN MISTAKES**
+1. MUST. Tree per (a).
+2. MUST. Garden per (d).
+3. MUST. Sign per (b).
+4. Coral per (e); chairs per (g).
+5. Door panel per (c); side windows per (f).
+6. Grooves 25-30 L; deck (201,149,94).
+7. Remove stray shadow; rail per (g).
+
+**Keep:** terrace, skylight, herringbone, bay glow, bookshelf, swatch wall, bench, coral door, wall white.
+
+**Biggest lever:** garden corner.
+
+**Lesson:** size props in door heights off the reference first; a crown under 1.5 doors reads as a sapling.
+
+**Expected after round 3:** 78%.
+
+Not checked: edge roll, slat pitch, user_10 door px.
+
+## Main character, round 1 (26 Dec)
+
+**Closeness: 59%. Likeness: 4 of 10.** Gaps: hair ball; black strap beard with open mouth; high arched brows over white-ringed eyes.
+
+Proportions 10/15 (head 0.23 H, sheet 0.18–0.22; shoulders 0.33 H, sheet 0.39–0.43). Face/hair 10/20. Hands/feet 6/10. Clothing 11/20 (notch lapel, ribbing). Materials 10/15. Pose 5/10 (stiff). Lighting 7/10 (forehead 0.57× lit).
+
+**Measured (photo → render).** Hair width ÷ head width 1.08–1.13 → 1.26; side overhang 0.04 → 0.13. Hair above brows ÷ brow-to-chin 0.87 → 1.15. Fringe gap 0.22 → 0.16: fine, but even. Hair RGB 54,40,34 → 60,42,29: good. Beard 64,45,35 → 16,14,13; chin depth 0.33 → 0.12. Brow thickness 0.07 → 0.12; brow-to-eye 0.08 → 0.21; photo flat within 3°. Eyes: whites 0.17 wide; spacing 0.29 vs 0.40: close, not far. Skin 245,174,145 → 231,169,137: good. Shirt 196,180,167 → 214,195,173. Jacket ÷ shirt 0.30 → 0.50; sheet navy suit 0.37. Jacket length 0.32 H; sheet 0.35. Hands 0.11 H long. Watch dial white; photo black, steel. Ankle gap 0.025 H.
+
+**Builder notes.** Height: walk figure 0.99 of townsperson; 1.03 not confirmed. Jacket lit 102–117. Hair excess understated. Rest confirmed.
+
+**Answers.** (b) Yes, closed. (c) Brows thick enough, but high and arched; eyes too big, too close. (d) Lit 86,82,54; shade 58,56,36; darker reads black at 54 px. Trousers match at 0.92×. (e) Peak lapels 0.19 shoulder width, points up 25°; square shoulders 0.40 H; straight smooth sleeves; hem 0.36 H; no ribbing. (f) Full length, one break, no skin; shoes 110,52,24; sole 0.015 H. (g) Not large; flat: palm 1.5× thicker, fingers fused. (h) No: a dark blob among brights. Cue: static accent ground ring, 1.6× shoulders. (i) Yes: blazer open, relaxed, as sheet's navy suit.
+
+**Open mistakes**
+1. MUST hair: width 1.10× head, height 0.87, sides flush below temples, uneven fringe curls.
+2. MUST beard 62,44,34; chin depth 0.33; closed smile arc 0.18 head.
+3. MUST brows flat, 0.08 above eye centres; eyes dark dots 0.07, spacing 0.40.
+4. Jacket colour as (d); smooth cloth.
+5. Lapels, sleeves, hem as (e).
+6. Shoulders 0.40 H; head 0.20 H.
+7. Trousers full length.
+8. Shirt 226,214,196, V 0.08 H deep; patterned pocket-square puff; black dial.
+
+**Keep:** hair and skin colour, cream shirt, brown strap, wave, walk pose.
+**Biggest lever:** hair silhouette.
+**Lesson:** likeness lives in silhouette ratios: measure hair width and height against the face before detailing.
+**Expected after round 2:** 70%, likeness 6.
+
+Not checked: back view; sheet hand sizes; lapel width (by eye); shoes (not in photos).
+
+## My Studio, round 3 (26 Dec)
+
+**Closeness: 74%.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|10.5|Garden.|
+|Materials|20|15|Lawn a carpet.|
+|Interior glow and glass|20|15.5|Monitor cut.|
+|Props and vegetation|15|9.5|Tree same size.|
+|Lighting, shadow, grounding|15|12|Stray gone.|
+|Edges|5|3.5|Same.|
+|Camera, backdrop, grade|10|8|Rig.|
+
+**Builder's numbers:** confirmed within 5, except blossom lit (231,201,192) hue 12, peach (user_10 hue 2); bike (235,223,214); sign left gap 5 px (0.08 m). Crown 92x86 px = 0.74 door; round 2 was 92x80: door-height targets were built as metres.
+
+**Answers**
+(a) Door 125 px. Total 118 px = 0.94 door; crown bottom 0.25. user_10: total 2.1 doors, crown 2.2 wide, bottom 0.8. Cap here: total 3.1 m (1.5 doors), crown bottom 1.25 m, crown 2.6 x 1.5 m; base 0.4 m toward the plate's left corner (2.15 m along front edge, 0.9 m in), lean 8 degrees outward. Crown edge x 344; bike starts 352.
+(b) Bed over the right 2 m: 3 grass tufts 0.35-0.5 m (148,160,100), 2 boulders 0.45 and 0.3 m (214,204,192), cloud shrub 1.1 m at the end, ground lantern 0.35 m (255,226,170). No lamp.py (crosses glass), no mailbox.
+(c) Yes: 0.3 m = 0.15 door, in an arc. 5 slabs 0.6 x 0.4 m, 0.15 m gaps, paving to bench.
+(d) Calm (L233); balanced.
+(e) Better.
+(f) Sticker: 31 px, flat, black frame. 1.5 x 0.6 m, oak frame (150,108,70), 0.08 m reveal, one mullion, 14 L gradient.
+(g) Cut, yes. Top 0.12 m below head; add coral (235,150,125) and butter (245,214,140) blocks 0.18 m. At 300 px only glow reads.
+(h) 1 tree scale; 2 garden layers plus lantern light; 3 flat lawn and side wall. New: sticker window, peach blossom.
+
+**Round 2:** 1 partly (size no); 2 partly; 3 fixed; 4 fixed; 5 partly; 6 fixed; 7 fixed.
+
+**OPEN MISTAKES**
+1. MUST. Tree per (a).
+2. MUST. Bed per (b).
+3. MUST. Path per (c).
+4. Window per (f).
+5. Monitor per (g).
+6. Blossom lit (236,208,206), shade (172,134,132); lawn two tones 8 L apart; sign 0.12 m right.
+
+**Keep:** round 2 list, door glass, parasol, oak chairs, grooves, landing, kerb, petals.
+
+**Biggest lever:** tree at 1.5 doors.
+
+**Lesson:** convert door-height targets to metres and px before building; compare px with last round.
+
+**Expected after round 4:** 80%. Not the last.
+
+Not checked: sign-canopy gap, fork.
+
+## Main character, round 2 (26 Dec)
+
+**Closeness: 61%. Likeness: 5 of 10.** Gaps: ginger slab beard, no moustache; brows fused to eyes (angry); fringe drips hide forehead.
+
+Proportions 11/15. Face/hair 10/20. Hands/feet 5/10 (worse). Clothing 12/20. Materials 10/15. Pose 6/10. Lighting 7/10.
+
+**Builder numbers.** Confirmed: hair width 1.06; fade 38,27,23; mouth 0.22; jacket lit 75,71,45; shirt 213–224; height 1.03. Wrong: beard lit 135,80,50 = 2.3× hair (59,41,27); hair height ≈1.0; solid chin 0.09; eyes 0.055; trousers 41,40,27; lapel 28,30,24; head 0.22 H; shoulders ≈0.37; V 0.16 H.
+
+**Answers** (W face width, F brow-to-chin). (a) Reference: cheek line straight from ear-lobe top (0.50 F down) to 0.05 W outside mouth corner (0.60 F); sideburn 0.06 W merging into side hair; moustache 0.08 F thick, 0.44 W wide, shallow chevron, tips at mouth-corner level; bare gap 0.10 W to cheek beard; 0.03 W strand joins tip to chin; soul patch 0.15 W × 0.04 F, bare notches beside; chin band 0.16 F, darkest; neckline rounded, 0.03 F under jaw. Colour: chin = hair (62,43,30); moustache 72,47,36; cheeks ≤85,58,42. Shell ≤0.01 W, feathered edge. (b) one hair colour; curls overhang 0.03 to ear-top, scalloped; thin bevelled shell below, no loose balls. (c) Brows 0.07 thick touch eyes. Set 0.05 thick, centre 0.12 F above eye centre (skin gap 0.04), flat; eyes 0.075 W. (d) Yes: ~25 spheres → 8–10 flattened S-lobes; drips reach brows: three rounded curls, lowest ≥0.12, mean 0.20. (e) Nose fine; ears flattened discs. (f) smooth-shade, bevel, lapel ≥60,57,37; V 0.08 H. (g) sink to knuckles, show thumb and watch; hanging hand shade 102,51,19 → ≥140,95,70. (h) 60 px: suit reads; head one dark cap (67,46,30): not him yet.
+
+**Round 1 mistakes.** 1 partly (fringe worse). 2 partly (colour worse). 3 partly. 4, 7 fixed. 5, 6, 8 partly. **Regressions:** ginger beard, lost forehead, bare chest, claw hand, lapel tears.
+
+**Open mistakes**
+1. MUST beard as (a).
+2. MUST brows, eyes as (c).
+3. MUST fringe, curls as (d).
+4. Sides, back as (b).
+5. Hands as (g).
+6. Lapels as (f); pocket square one folded puff.
+7. Head 0.20 H; accent ring.
+
+**Keep:** hair width, skin, suit and shirt colour, trousers, low straight cheek line.
+**Biggest lever:** beard.
+**Lesson:** measure colour on lit pixels; the median hid a beard 2.3× brighter than hair.
+**Expected after round 3:** 71%, likeness 7.
+
+Not checked: front-on shoulders, hair height.
+
+## My Studio, round 4 (26 Dec)
+
+**Closeness: 78%**.
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and charm|15|11.5|Tree, path.|
+|Materials|20|15|Lawn, gravel.|
+|Interior glow and glass|20|16.5|Monitor, window.|
+|Props and vegetation|15|11.5|Puffs, stick trunk.|
+|Lighting, shadow, grounding|15|12|No lantern pool.|
+|Edges|5|3.5|Same.|
+|Camera, backdrop, grade|10|8|Rig.|
+
+**Builder's numbers:** confirmed within 6 (crown 168 px wide, blossom, tufts, shrub, lantern, slabs, glow, blocks, sign 3 px), except tree height 195 px = 1.56 doors, not 218; boulders (222,207,192); oak (148,108,69). Blossom hue 356 (user_10 10): lilac.
+
+**Answers**
+(a) Confirmed. Six puffs, no branches or gaps. Trunk 10 px = 6% of crown width, unforked (user_10 8%, forked). Crown hides the walker below y 637 (shins): move to the left paving, 1.7 m left of the trunk.
+(b) Confirmed. 20% of the garden, boxed by its own kerb; gravel (187,172,152) is 35 L under paving.
+(c) Confirmed. One tone, median (120,134,72), fibre contrast 70 L; darkest large area.
+(d) Good: 5 slabs 0.58 m, arc to bench; reads at 300 px.
+(e) Upper window fixed: oak frame, mullion, 22 L gradient. Wall window is a 6 px sliver with a black edge (51,32,5).
+(f) 1 tree structure; 2 ground (user_10: gravel, rocks, light pools); 3 glazing 60% of user_10's facade, here the bay only.
+(g) One garden-only round reaches 81-82%; ceiling 83%. Then park.
+
+**Round 3:** 1 partly (size yes, form no); 2 partly; 3 fixed; 4 fixed; 5 fixed; 6 partly (lawn no; sign 0.06 of 0.12 m).
+
+**Regressions:** walker's legs hidden.
+
+**OPEN MISTAKES**
+Visible at town size
+1. Crown: 3 puffs 0.7x size, 0.15 m gaps, fork trunk at 1.3 m, base 0.2 m wide. Blossom mid (225,190,180).
+2. Bed: remove inner kerb, extend to 3.5 m along the front; gravel (226,214,202).
+3. Lawn median (146,160,100), shade (112,126,70).
+4. Walker per (a).
+Close-up only
+5. Lantern pool: gravel within 0.4 m to (245,225,195).
+6. Wall window edge to oak (148,108,69); petals 0.04 m.
+
+**Keep:** round 3 list, tree size and place, path, upper window, monitor, tufts, boulders.
+
+**Lesson:** scaling a prop up exposes its build: recheck silhouette gaps and trunk ratio, and what it now hides.
+
+**Verdict:** not final; one garden round, then lock.
+
+Not checked: roof, rail, bike.

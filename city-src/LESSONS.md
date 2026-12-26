@@ -574,3 +574,59 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - Rims and highlights need gradients, never plateaus: rim falloff over 35% of the radius; highlight a gaussian blob centred 0.50 R, peak (252,253,255), no clipping; core gradient (248,249,252) top to (238,240,246) tip.
 - Town draw scale for the pin sprite: 0.2945.
 
+## My Studio round 1 build
+- Furniture within 1.3 m of the glass, screens facing -Y or +X, read through glass first time.
+- A flat roof seen from the iso camera is the largest surface in the picture: it needs designed content (parapet, terrace, planters, roof light with real glass), never a plain plane.
+
+## From My Studio audit 1 (58%)
+- When wall, floor, wood and glass share one hue the building reads as one material: split the palette first (white wall (243,237,229) R-B under 15, paving (226,214,200), honey wood hue 30, gold glass hue 34 to 40, plus one accent, green and pink), hues at least 8 degrees apart.
+- A landmark needs 3 design moves beyond the box (here: roof terrace with parasol and chairs, blossom tree, accent-colour door). A plain box with good materials scores 7 of 15 on design.
+- Cladding slats: pitch 0.2 of a door width, grooves 25 L darker; finer reads as noise.
+
+## My Studio round 2 build
+- A groove shows the slat's shaded side, so it renders darker than its colour: measure groove contrast at 1200 px (got 49 L for a 25 L target).
+- A canopy can hide the door head: measure door height in metres, not screen px (door 2.10 m = 125 px, adult 1.75 m = 104 px).
+
+## From My Studio audit 2 (70%)
+- Size props in door heights off the reference first: a tree crown under 1.5 doors wide reads as a sapling (user_10 cherry about 2.2 doors, flat, in 5 to 7 clusters with gaps; trunk forks, tapers, leans).
+- One accent colour on at most 3 objects; two same-colour discs near each other (parasol and pin) compete: make the larger one cream with accent trim.
+- A frosted panel must not equal the wall's lightness: tint it warm (236,220,196) with a gradient and a rail.
+- Do not scale a name board below cap 0.36 m to make it fit: move the board or the thing it collides with.
+
+## Main character round 1 build
+- A likeness at this scale comes from hair silhouette, beard outline and outfit colours; sample the photo's skin-to-shirt ratio, not absolute RGB.
+- hero.py: from hero import make_hero; make_hero(origin, heading_deg, scale, pose='stand'|'walk'|'wave'); it swaps two people.py module values during the call and restores them.
+
+## From main character audit 1 (59%, likeness 4 of 10)
+- Likeness lives in silhouette ratios: measure hair width and height against the face before detailing (his hair: width 1.10 of head, height above brows 0.87 of brow-to-chin, sides flush below the temples, uneven fringe curls).
+- His face cues: flat thick brows low over the eyes (0.08 above eye centres), small dark dot eyes, closed soft smile; beard brown (62,44,34), lighter than a black mask, sharply lined "Italian" style (refs user_16, user_17).
+- Olive suit in this rig: lit (86,82,54), shade (58,56,36); darker reads black at town size. Smooth cloth: ribbing reads as knit.
+
+## My Studio round 3 build
+- A crown sized in door widths can still read as a sapling: also set tree HEIGHT against the door (a garden tree is 1.3 to 1.6 doors tall, crown bottom above head height).
+- A tree at the plate edge casts its crown shadow off the plate onto the backdrop as a stray blob: keep crowns 1 crown-width inside the plate down-sun.
+
+## From My Studio audit 3 (74%)
+- Convert door-height targets to metres AND px before building, and compare the px with last round: the tree was "rebuilt" at the same 92 px twice.
+- Garden tree presence: total 1.5 doors (3.1 m), crown bottom 1.25 m, crown 2.6 x 1.5 m; user_10's is 2.1 doors tall.
+- Garden in layers: tree, bed with grass tufts and boulders, a cloud shrub, a small ground lantern; a path is 5 slabs 0.6 x 0.4 m with 0.15 m gaps, not pebbles.
+- A small wall window needs depth to not read as a sticker: 0.08 m reveal, a wood frame, a mullion and a glow gradient.
+
+## Main character round 2 build
+- Angle-space cut-outs on the egg head render as boxes: shape the mouth clearing as a rounded oval; check the beard against the hair's darkness by eye, not only RGB (on-target (66,46,39) read ginger next to near-black hair).
+- hero.py now builds its own head, face, jacket, arms and hands (people.py no longer patched).
+
+## My Studio round 4 build
+- A 3 m tree in the front garden hides whatever stands behind it up to waist height: place people before sizing trees.
+
+## From main character audit 2 (61%, likeness 5 of 10)
+- Measure colour on LIT pixels: the median hid a beard 2.3x brighter than the hair. Beard: chin = hair colour (62,43,30), moustache (72,47,36), cheeks at most (85,58,42).
+- Brow-to-eye as centre distances makes thick brows touch small eyes (reads angry): specify the SKIN GAP (0.04 of brow-to-chin) as well.
+- His beard (W = face width, F = brow-to-chin): cheek line straight from ear-lobe top to 0.05 W outside the mouth corner; sideburn 0.06 W merging into side hair; moustache 0.08 F thick, 0.44 W wide, shallow chevron; bare gap 0.10 W between moustache and cheek beard; thin 0.03 W strand joining moustache tip to chin; soul patch 0.15 W x 0.04 F; chin band 0.16 F darkest; rounded neckline 0.03 F under the jaw; shell at most 0.01 W thick with a feathered edge.
+- Curls: 8 to 10 flattened S-lobes, not 25 spheres; fringe = three rounded curls that stop well above the brows.
+
+## From My Studio audit 4 (78%)
+- Scaling a prop up exposes its build: recheck silhouette gaps and trunk ratio (trunk 8% of crown width, forked), and what it now hides.
+- A planting bed boxed by its own kerb reads as a leftover: merge it into the garden, gravel near the paving colour (226,214,202), and give a lantern a visible warm pool on the ground.
+- Lawn must not be the darkest large area: median (146,160,100), shade (112,126,70).
+
