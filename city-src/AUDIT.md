@@ -2370,3 +2370,229 @@ Close-up only:
 **Past 90%:** mistakes 1 to 3, edge radius 0.06 m.
 
 Not checked: rotation, town scene.
+
+## Sign pill, round 1 (26 Dec)
+
+**Fit: 53%.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design, proportion|25|9|Billboards.|
+|Type|20|12|Clean; slabby.|
+|Colour, materials|20|8|Dark, foreign hues.|
+|Town legibility|15|13|All five read.|
+|Mounting, grounding|10|5|Lollipop; brown.|
+|Edges, bevels|10|6|Dark outline.|
+
+**Measured:** pill 2.66 to 4.55 x 0.86 x 0.225 m = 1.5 to 2.6 adults, 0.89 to 1.52 of the 3 m box; top 3.23 m. Cap 0.45 m = 26.7 px, 6.7 at 300. Letter contrast: cream 178, plum 118, teal 96, coral 81. Pill vs paving: cream +16 (vanishes), coral −59, plum −88, teal −95. Coral S 57, chroma 132 > refs' p99 (116 to 123). Teal S 49, plum S 43: under refs' p95 (51 to 55) but V 64; plum hue covers 0.00% of all four refs, teal 0 to 0.2% of user_01/10. Pastel = S under 30, V over 85: all three fail. Padding 0.43 m each end (0.96 cap). Dot 0.34 m = 0.76 cap. Post 0.21 m = 0.24 pill height, 15 px; lamp 14. Rim 0.055 m, −28 to −57 L.
+
+**Answers**
+(a) Confirmed. Cap 0.38 m (5.6 px; floor 0.36), pill 0.66, thick 0.10, max 2.6 m. Longer names: two lines, same cap.
+(b) Half right: loud by darkness and hue, not saturation alone. Yes, ONE face.
+(c) Confirmed: (55,45,37), (51,34,20); extrusion 0.13 cap, stem 0.22.
+(d) Confirmed: (57,45,35) S 39; lamp (61,59,57) S 7.
+(e) Default: fascia-mounted pill above the door, as user_04/05. No building: low two-leg sign, top 1.5 m.
+(f) 0.89 of roof width, +39% height, 0.22 m from edge: billboard. Move to fascia.
+(g) Reads as record light or bullet.
+
+**OPEN MISTAKES**
+MUST:
+1. Size: answer (a); width at most 0.55 of facade.
+2. Mount: fascia, 0.05 m stand-off; no 2.8 m post.
+3. One face (246,240,232), letters (70,68,72), contrast 172. Theme only in dot and sides: coral (244,196,180), teal (178,216,212), lilac (212,198,232), cream (244,234,218).
+4. Letters: semibold (stem 0.17 cap), extrusion 0.05 cap, bevel 0.006 m.
+5. Legs: (61,59,57), 0.07 m.
+6. Rim: −12 L, not −57.
+7. Dot: 0.55 cap, gap 0.45 cap: (205,125,104), (96,160,158), (150,122,184).
+
+**Keep:** stadium shape, auto width, equal padding, no emission, clay finish, cream theme.
+
+**Biggest lever:** put it on the building.
+
+**Lesson:** legible town text needs a 0.36 m cap, so name signs are building signage, never street furniture.
+
+Not checked: optical padding on four signs; bevels under 0.02 m (close view is soft); town scene.
+
+## Sign pill, round 2 (26 Dec)
+
+**Fit: 71%.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design, proportion|25|15|Sized right; boards.|
+|Type|20|14|Slimmer; staggered rows.|
+|Colour, materials|20|15|Pastel; merges with wall.|
+|Town legibility|15|12|Reads; 5.6 px.|
+|Mounting, grounding|10|7|Fascia; crowds roof, door.|
+|Edges, bevels|10|8|Soft rim.|
+
+**Builder's numbers:** all confirmed. Added: contrast at 300 px 134 to 151; face vs wall (242,227,214) +7 L.
+
+**Answers**
+(a) Rule (1). One line always: cap 0.38, pill 0.66 high, at most 3.4 m and 0.57 of the facade, so facades 6 m or more. Names: 9 characters with dot, 11 without. In SF Pro, dot 0.70: My Studio 3.31 m, Say Hello 3.15, Mimi's Poha (no dot) 3.37.
+(b) Centred already (540 vs 543 px). Top margin 0.08 m against 0.92 at the sides; the 0.12 m door gap is hidden (depth hides 0.18). Rule: centred over the door; underside 0.30 m above the door head; 0.30 m or more to the roof.
+(c) Not enough: dot 5 px at 300; side a 1 px line. Dot 0.70 cap. No underline: only 0.14 m under the baseline.
+(d) Yes: +7 L, rim 7 L under the wall; only the shadow separates. Theme edge 0.03 m wide (now 0.012); stand-off 0.08.
+(e) Extrusion, bevel, baseline fine; kerning loose (by eye). "My" and "Say" sit 0.19 m right of centre: the dot reads as a badge.
+(f) Height, legs fine. But 1.2 m boards on 0.30 m stubs; Mimi's 3.63 m = 2.07 adults: hoarding.
+(g) Generic (Windows dialogs). SF Pro Display Semibold is installed: stem 0.174, 4% narrower.
+
+**Round 1 mistakes:** 1 partly (Mimi's 3.63); 2 fixed; 3 partly (teal S 12, lilac S 10: grey); 4 to 7 fixed.
+**Regressions:** two-line boards; door overlap; cap 6.7 to 5.6 px.
+
+**OPEN MISTAKES**
+MUST:
+1. Boards: rule (a).
+2. Placement: rule (b).
+3. Low sign: one line, top 1.25 m, at most 2.8 m, no dot; longer names need a building.
+4. Wall merge: (d).
+5. Dot 0.70 cap, gap 0.40.
+6. Sides: teal (178,216,208), lilac (208,192,230).
+7. Font: SF Pro Display Semibold.
+
+**Keep:** one cream face, letter colour, rim, extrusion, legs, stand-off pins, equal padding.
+
+**Biggest lever:** one line always.
+
+**Lesson:** a pill is one line; a name that wraps gets shortened, never a taller sign.
+
+**Expected after round 3:** 84%.
+
+Not checked: kerning measured; real buildings; SF Pro in Blender.
+
+## Sign pill, round 3 (26 Dec)
+
+**Fit: 79%.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design, proportion|25|20|One line; "y" on border.|
+|Type|20|15|Tighter; still Segoe.|
+|Colour, materials|20|16|Cream band = paving.|
+|Town legibility|15|12|Contrast down.|
+|Mounting, grounding|10|8|Legs 1 px.|
+|Edges, bevels|10|8|Letters shallow.|
+
+**Builder's numbers:** confirmed by pixels: widths (3.34, 2.71), cap, +5.6 to +7.2 L, band 0.036 m, band colours, dot 0.24 × 0.27, offset 0.00, name limits. JSON only: door, roof, heights.
+
+**Answers**
+(a) Neutral, not designed. Figtree 700 (installed, free): stem 0.189 cap, My Studio 3.42 m, Mimi's Poha 3.44.
+(b) Yes, thin: stem 0.91 px; fascia contrast 111 to 117 (was 134+). Segoe Bold: 1.25 px, counters 1.84 px, My Studio 3.47 m: no. Figtree 700: 1.07 px.
+(c) 3.45 m = 0.575 of 6 m: harmless. Low 3.0 m = 1.7 adults: fine; My Studio 2.95, About Me 2.94.
+(d) No. Dot 6 px (3 × 4); edge 40 to 90 px, 1 px wide. A 4% tint moves RGB 1 to 4; 12% coral equals the wall. Colour the whole 0.055 m border.
+(e) Close, yes. Legs 0.046 m = 1 px at 300: board floats. Cream face +31 L; its band (229,203,182) is paving (226,196,173).
+(f) Lit: band −22 L, shadow −25 to −54 L: enough. Shaded (wall × 0.71): face +4 L, shadow gone; only the band is left.
+(g) Letters 0.015 m proud (by eye); user_05 0.3 cap, dark sides.
+
+**Round 2 mistakes:** 1, 2, 3, 5, 6 fixed; 4 partly; 7 not (accepted).
+**Regressions:** fascia contrast at 300; "y" descender (0.128 m, room 0.078) crosses the border.
+
+**OPEN MISTAKES**
+Town size:
+1. Theme: whole border in band colour; cream band (236,198,150).
+2. Letters: Figtree 700; 0.04 m proud, sides 25 L darker; colour (48,50,60).
+3. Legs 0.07 m.
+Close-up:
+4. Descender: pill 0.70, text up 0.03 m.
+5. Board depth 0.14 m.
+6. Coral band hue 15°, wall 27°: (244,180,170).
+
+**Keep:** one line, placement, cap 0.38, dot, sides, face, padding (0.207 both), low height.
+
+**Lesson:** check descender depth against the room under the baseline.
+
+**Expected after round 4:** 86%. No 5th: test on a shaded building.
+
+**Reuse:** fascia on lit walls 6 m or wider now; cream low sign and shaded walls after round 4.
+
+Not checked: Figtree static weight in Blender; shaded wall; letter depth.
+
+## Sign pill, round 4, final (26 Dec)
+
+**Fit: 82%**.
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design, proportion|25|21|Descender clear; teal band heavy.|
+|Type|20|15|Bolder, but soft and fused.|
+|Colour, materials|20|16|Theme reads; teal loud, cream sandy.|
+|Town legibility|15|13|Contrast up; "e", "a" fill.|
+|Mounting, grounding|10|9|Legs visible.|
+|Edges, bevels|10|8|Legs unbevelled.|
+
+**Builder's numbers:** confirmed by pixels: width 3.39 m, ring colours, shaded +14 / −46, legs, ring, contrast (lit 192 to 201, shaded 169). Differs: sides 15 to 36 L darker. JSON only: descender 0.033, proud 0.04.
+
+**Answers**
+(a) Heavier, not better. Dark sides fuse with fronts: stroke 0.28 to 0.31 cap (round 3: 0.15; refused Segoe Bold: 0.22). "e", "a" counters closed at 300; "o" open. Grown Light: "e" aperture 0.062 cap (true 700: 0.115), corners rounded 0.05 cap. No halo in the pixels. Final: static Figtree 600 (fontTools 4.69 installed; stem 0.161, aperture 0.128). Fallback: Segoe Semibold with 0.04 m. Never Segoe Bold.
+(b) Loud: saturation 54%, other rings 11 to 24%; badge (25,64,68) near black. Coral pale but readable: 134 theme pixels at 300 (was 3).
+(c) Passes: face +14, letters 156 to 169.
+(d) Fine; crude close.
+(e) Still paving: (239,207,161) vs (226,196,173).
+(f) Lit coral, lilac: user_05's world. Louder than round 3: ink × 2.9, teal.
+
+**Round 3 mistakes:** 3, 4, 5 fixed; 1, 2, 6 partly.
+**Regressions:** stroke weight, closed counters, teal.
+
+**FINAL OPEN MISTAKES**
+Town size:
+1. Letter sides (104,104,120); stroke 0.22 cap at most.
+2. Teal in shade: ring (108,150,143), badge (60,120,120).
+3. Cream ring (243,214,140).
+4. Font: Figtree 600 static.
+Close-up:
+5. Legs: bevel 0.1 of width.
+6. Coral ring (244,180,170).
+
+**Keep:** pill 0.70, placement, cap 0.38, ring, face, letter colour, depth 0.14, legs 0.07.
+
+**Lesson:** dark extruded sides add to stroke weight in iso: judge front + side at 300 px, and theme colours in shade.
+
+**Reuse:** fascia over the door, top 3.1 m, 3.45 m at most; low sign 3.0 m. One theme per building. Lit walls: coral, lilac now. Shaded walls and teal after fix 2; cream after fix 3.
+
+**Past 90%:** fixes 1 to 4, plus a frosted face.
+
+Not checked: descender by pixels; Figtree 600 in Blender.
+
+## Sign pill, round 5, final (26 Dec)
+
+**Fit: 86%**.
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design, proportion|25|22|Teal band calmer.|
+|Type|20|17|Real Figtree 600; sides ghost close up.|
+|Colour, materials|20|17|Teal calmer; cream near paving.|
+|Town legibility|15|13|Counters open; contrast down.|
+|Mounting, grounding|10|9|Unchanged.|
+|Edges, bevels|10|8|Leg bevel unresolved.|
+
+**Builder's numbers:** confirmed: front stem 0.13 to 0.16 cap (JSON label still says "Figtree Light"), ring, side, teal colours. Contrast, my method (face − p10 ink): lit 147 to 162, shaded 127 (round 4: 184 to 194 / 159). Not rendered: lit teal, shaded coral, shaded lilac.
+
+**Answers**
+(a) Yes, best of three. Counter openness at 300: 0.55 to 0.93 (round 4: 0.21 to 0.67). Shaded "Travel": front + side 0.225, reads by eye. Contrast drop fine; floor 120.
+(b) No halo: sides 32 to 64 L darker than face; 2 to 6% of border pixels lighter, +5.6 L at most. Close up: grey ghost.
+(c) Right rule. Lit teal: S 8, ΔE 12 from face: reads grey-white. Lit lilac: ΔE 17.5, marginal. Shaded coral: S 71, loud.
+(d) Partly: ΔE 16.3 from paving (was 11.7; target 25.6).
+(e) Calm. Loudest: coral badge, S 58.
+
+**Round 4 mistakes:** 1, 2, 4, 6 fixed; 3, 5 partly.
+**Regressions:** contrast; ghost sides close up.
+
+**FINAL OPEN MISTAKES**
+Town size:
+1. Cream ring (243,214,140).
+2. Lit teal ring (170,212,200), or shade only.
+3. Coral badge (226,140,120).
+Close-up:
+4. Lit letter sides (160,158,168).
+5. Legs: bevel 0.1 of width.
+
+**Keep:** Figtree 600, tracking 1.0, pill 0.70, cap 0.38, depth 0.14, face, teal shade, coral ring, legs, rounded feet.
+
+**Lesson:** choose a theme by the wall's light: test each ring lit and shaded at 300 px (ΔE from face 15 at least, S 40 at most).
+
+**Reuse:** approved. Limits as round 4; about 9 characters, one line. Sunlit walls: coral, cream, lilac. Shaded walls: teal, lilac.
+
+**Past 90%:** fixes 1 to 4, plus a frosted cool face.
+
+Not checked: lit teal, shaded coral and lilac in a render; leg bevel.

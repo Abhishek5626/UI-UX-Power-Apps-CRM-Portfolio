@@ -509,3 +509,45 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - Town defaults: road 5.2 m kerb to kerb; pavement 2.0 to 2.2 m; kerb 0.09 m high (never lower), pale top 0.22 m; zebra 7 bars 0.35 m; dashes in runs of 3+, 2.2 m dash, 3.3 m gap, none on bends or arms under 8 m; brick for plazas and forecourts; grass as edged verges and lawns.
 - Ground trend 57, 71, 80, 86: two of the four rounds chased the auditor's own wrong specs (pavement colour, brick ratio). Ask for 4+ samples and a ratio BEFORE the first build.
 
+## Sign pill round 1 build
+- References: user_04/05 fascia letters are raised, pale (223,216,208) on a dark band, cap about 0.4 m, no glow; user_01 has only small dark boards. There is no pill sign in the references: this element is our own design, judged for fit.
+- Segoe UI Bold runs about 0.78 cap-heights per character: size the cap from the sign width you can afford. Cap 0.45 m = 6.7 px at 300 px (legible).
+- Sign API: from signpill import make_sign, TOWN_SCALE; make_sign(text, (x,y,z), heading_deg, TOWN_SCALE, mount='post'|'roof', theme='cream'|'coral'|'teal'|'plum', badge=False).
+
+## From sign pill audit 1 (53%)
+- Legible town text needs a cap of at least 0.36 m (5 px at 14.8 px/m), so name signs are building signage (fascia above the door), never street furniture. No building: a low two-leg sign, top 1.5 m, two lines.
+- Pastel = saturation under 30 and value over 85. Loudness comes from darkness and foreign hue as much as saturation (plum/teal hues are nearly absent from the references).
+- One sign face for all landmarks: (246,240,232) with letters (70,68,72); landmark colour only in the dot and pill sides.
+- A material set to neutral that renders brown is picking up bounce from warm paving at low value: check rendered saturation of dark metals beside the lamp's.
+
+## Sign pill round 2 build
+- Segoe Semibold at cap 0.38 m fits about 7 characters per line in 2.6 m with a dot: add up name length before briefing widths. (My brief error again: cap 0.38 + max 0.55 of a 4 m facade forces even "My Studio" onto two lines.)
+- Two-line pills read as boards, not pills: landmark names should be short (one or two words, about 9 characters) or the facade wide enough for one line.
+- Keep scale props clear of the element being judged (lamp overlapped a sign).
+
+## From sign pill audit 2 (71%)
+- A pill is one line; a name that wraps gets shortened, never a taller sign. Rule: cap 0.38 m, pill 0.66 m high, at most 3.4 m wide and 0.57 of the facade (facades 6 m+ where a sign goes). Landmark names: max 9 characters with a dot, 11 without.
+- Fascia placement: centred over the door, underside 0.30 m above the door head, 0.30 m+ clear to the roof. Low sign: one line, top 1.25 m, max 2.8 m, no dot; longer names need a building.
+- A cream sign on a cream wall (+7 L) needs a theme-coloured edge 0.03 m wide and a 0.08 m stand-off shadow to separate. Dot 0.70 of cap, gap 0.40.
+- Font: do NOT use SF Pro in renders (Apple's licence limits it to Apple-platform mock-ups); use Inter SemiBold if installed, else Segoe UI Semibold.
+
+## Sign pill round 3 build
+- Character counts are a guide; Segoe widths decide: check make_sign's fits flag for every landmark name ("Mimi's Poha" needs 3.42 m vs the 3.40 limit; "My Studio" and "About Me" do not fit a 2.8 m low sign).
+- One-line pill centred over the door, 0.30 m above the door head, 0.08 m stand-off, 0.03 m pastel edge band: the version that reads as part of the town.
+
+## From sign pill audit 3 (79%)
+- Check descender depth against the room under the baseline ("y" crossed the pill border: descender 0.128 m, room 0.078).
+- A 1 px colour edge does nothing at town size: colour the whole 0.055 m border. A theme band must differ from what is behind it (cream band = paving colour).
+- Town-size strokes need about 1 px+ stems: Figtree 700 (OFL, installed at %LOCALAPPDATA%/Microsoft/Windows/Fonts/Figtree[wght].ttf, variable: may need a static weight) over Segoe Semibold; letters 0.04 m proud with sides 25 L darker.
+- Limits: fascia max 3.45 m, low sign max 3.0 m. Legs 0.07 m. Test a sign on a shaded wall before calling it done.
+
+## From sign pill audit 4 (82%)
+- Dark extruded letter sides add to stroke weight in the iso view: judge front + side together at 300 px (stroke at most 0.22 of cap; sides only lightly darker, about (104,104,120)).
+- Judge theme colours in shade too: a pastel base goes dark and saturated on a shaded wall (teal S 54). Give rings a lighter, greyer value there or avoid strong hues on shaded walls.
+- Never thicken a Light font with Offset (counters close, corners round). Make a static weight from the variable file: fonttools varLib.instancer "Figtree[wght].ttf" wght=600.
+
+## From sign pill audit 5 (final, 86%)
+- One base colour cannot hit both lit and shade targets: choose a theme by the wall's light and test each ring lit and shaded at 300 px (delta E from the face at least 15, saturation at most 40). Town rule: sunlit walls coral, cream, lilac; shaded walls teal, lilac.
+- Sign trend 53, 71, 79, 82, 86: the first design (pill on a tall post) was wrong for the world; asking "is this the right object at all" in audit 1 saved the element.
+- Sign reuse: fascia over the door, one line, about 9 characters, max 3.45 m; low sign max 3.0 m; font elements/fonts/Figtree-SemiBold.ttf.
+
