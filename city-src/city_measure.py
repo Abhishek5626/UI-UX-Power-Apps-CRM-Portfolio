@@ -57,6 +57,29 @@ for f in sys.argv[1:]:
             crop = img[max(y0, 0):y1 + 1, max(x0, 0):x1 + 1]
             print('  close-up pin %s h %d px, clearance %.0f px (roofline set by %s), coral px %d' % (P['pin']['theme'], y1 - y0, P['pin']['clear_px'], P['pin'].get('roof_ob'),
                   int(((crop[..., 0] > 180) & (crop[..., 0] - crop[..., 2] > 50)).sum())))
+        if 'tree_cover' in P:
+            print('  tree cover (camera rays on the side glass): %s  (target each <= 0.10)' % P['tree_cover'])
+        if P.get('lamp_box'):
+            x0, y0, x1, y1 = P['lamp_box']
+            lb = np.array([img[y, x] for x, y, o, m in P.get('grid', []) if m == 'clay_front' and x0 <= x <= x1 and y0 <= y <= y1])
+            print('  lamp brick (clay_front in the wash box) %s  (target L <= 205)' % desc(lb))
+        if P.get('grid'):   # s4 building mask: first-hit grid minus people, trees, plot, pins, planters
+            NOT_B = ('plot', 'pin', 'tree', 'person', 'bagman', 'dad', 'kid', 'walkA', 'in_browse', 'bench', 'shopbag', 'planter', 'core',
+                     'leaves', 'step', 'riser', 'landing', 'easel', 'canvas', 'paint', 'art_disc', 'stackbox', 'box', 'board', 'cutter')
+            G = [(x, y, o, m) for x, y, o, m in P['grid'] if not o.startswith(NOT_B) and o not in ('C', 'D')]
+            Lg = np.array([luma(img[y, x]) for x, y, o, m in G])
+            print('  building mask n=%d luma p1 %.1f p5 %.1f median %.0f' % (len(G), np.percentile(Lg, 1), np.percentile(Lg, 5), np.median(Lg)))
+            from collections import Counter
+            dk = Counter('%s|%s' % (o, m) for (x, y, o, m), l in zip(G, Lg) if l < 21)
+            print('  pixels L<21 by object|material: %s' % dk.most_common(6))
+            for mm in ('roof_fascia', 'roof_zinc', 'swoosh_side', 'charcoal_shade', 'shoebox_dark', 'band_green', 'green_panel', 'roof_rim'):
+                a = np.array([img[y, x] for x, y, o, m in P['grid'] if m == mm])
+                if len(a):
+                    print('  grid %-18s %s | L p10 %.0f' % (mm, desc(a), np.percentile(luma(a), 10)))
+            sw = [img[y, x] for x, y, o, m in P['grid'] if m == 'swoosh_side']
+            if sw:
+                hs = [colorsys.rgb_to_hsv(*(c / 255)) for c in sw]
+                print('  swoosh_side grid n=%d green px (hue 70-170, sat>.2) %d | %s' % (len(sw), sum(70 <= h * 360 <= 170 and s_ > 0.2 for h, s_, v in hs), desc(np.array(sw))))
         print('  leftover plate/plinth/backdrop objects: %s' % P['leftover_plate'])
         print('  plot top %.4f m, block ground %.4f m (step %.1f mm) | root pure translation %s' % (
             P['plot_z_m'], P['block_top_m'], (P['plot_z_m'] - P['block_top_m']) * 1000, P['root_matrix_pure_translation']))

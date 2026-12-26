@@ -348,6 +348,11 @@ for n, (cx, cy), f, kind, s in L.PLACES:
             bm.faces.new(q)
     G._finish('plot_edging', bm, M_EDGE, ROOT)
 
+# s4 tuning values (sRGB 0-255 base colours for '#col' overrides; measured runs in QUEUE.md)
+BAND_RGB = (10, 64, 72)
+NIKE_T = {'#col roof_rim': (82, 89, 100), 'charcoal_shade': (0.5, 1.0, 1.4), 'shoebox_dark': (0.5, 1.0, 2.3), 'roof_dark': (0.5, 1.0, 1.7)}
+WORK_FASCIA = (122, 127, 138)
+WORK_T = {'#light lamp_wash': (0.6, (1.0, 0.62, 0.36))}
 # ---------------------------------------------------------------- city-side tint pass (the parked audit scripts stay untouched)
 # key -> {material base name: (hue, saturation, value) of a Hue/Sat node put after the colour that feeds Base Color};
 # '#light <name>': (energy x, colour) for the place's own lights. Values found by measuring city_s2_studio.png (QUEUE open list).
@@ -360,8 +365,13 @@ TINT = {'my_studio': {'blossom_studio': (0.515, 0.70, 1.20),     # blossom mid (
         # parasol emit (0.6,0.5,1)@0.55: dark side sat .48 -> .18, L 126 -> 184 (overshot)
         # t2 (sat 0.8 val 0.5): clad lit (168,99,51) L 115 sat .70; band hue 0.64 val 0.6: L 60 but hue 57 sat .20 (grey olive)
         'starbucks': {'clad': (0.5, 0.65, 0.45), 'fascia': (0.5, 0.65, 0.45),
-                      'band_green': (0.5, 1.6, 0.70),   # the green band ON the fascia: city lit (89,93,51) L 87 olive -> #1F4636 family
-                      '#emit parasol': ((0.40, 0.31, 1.0), 0.50)}}
+                      # s4: the band takes a colour override (City s3 lesson: Hue/Sat (0.5,1.6,0.7) stuck at L 67 hue 92 olive)
+                      '#col band_green': BAND_RGB,
+                      '#emit parasol': ((0.40, 0.31, 1.0), 0.50)},
+        # s4 Nike (AUDIT r5 list): rim top -> (128,117,106); blacks: building p1 13 -> >=20, skirting L23 -> 30
+        'nike': NIKE_T,
+        # s4 My Work (QUEUE open list): navy sign/fascia mount -> (70,68,64); lamp wash on the brick L <= 205
+        'my_work': WORK_T}
 
 
 def tint(m, hue, sat, val):
@@ -380,8 +390,86 @@ def tint(m, hue, sat, val):
         Lk.new(hs.outputs['Color'], bc)
 
 
+def override(m, rgb):
+    N, Lk = m.node_tree.nodes, m.node_tree.links
+    b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+    c = N.new('ShaderNodeRGB')
+    c.outputs[0].default_value = (*lin('#%02X%02X%02X' % tuple(rgb))[:3], 1)
+    bc = b.inputs['Base Color']
+    tos = [l.to_socket for l in Lk if bc.links and l.from_socket == bc.links[0].from_socket] or [bc]
+    for to in tos:   # base colour and any translucent mix fed by the same source
+        Lk.new(c.outputs[0], to)
+
+
+# s4 My Work tree (QUEUE open item 1): the r5 corner tree hid 56% of the side door + 22% of the window. Move its group (planter,
+# plants, trunk, crown) into the open paving right of the side window, behind the back-right corner; leaf cards that would land
+# inside the building are dropped. Local place units (diorama_work: mx = -0.80 + m*MU, my = -0.30 + m*MU).
+TREE_OLD, TREE_NEW = (6.4 + 0.9, 1.0 + 0.05), (7.45, 5.85)
+
+
+def move_work_tree(col):
+    root = col.objects['my_work']
+    mxw, myw = (lambda v: -0.80 + v * MU), (lambda v: -0.30 + v * MU)
+    d = Vector((mxw(TREE_NEW[0]) - mxw(TREE_OLD[0]), myw(TREE_NEW[1]) - myw(TREE_OLD[1]), 0))
+    cx, cy, r = mxw(TREE_OLD[0]), myw(TREE_OLD[1]), 0.45 * MU
+    moved = []
+    for o in col.all_objects:
+        if o.parent is not root or o.type not in ('MESH', 'CURVE'):
+            continue
+        if o.name.split('.')[0] in ('tree_branch', 'tree_leaves'):
+            moved.append(o); continue
+        bb = [Vector(c) for c in o.bound_box]
+        c = sum(bb, Vector()) / 8 + o.location
+        if abs(c.x - cx) < r and abs(c.y - cy) < r and o.name.split('.')[0] in ('planter', 'planter_soil', 'core', 'leaves'):
+            moved.append(o)
+    lv = next(o for o in moved if o.name.split('.')[0] == 'tree_leaves')
+    bm = bmesh.new(); bm.from_mesh(lv.data)
+    bm.verts.ensure_lookup_table()
+    seen_, drop = set(), []
+    for v0 in bm.verts:   # one leaf card = one connected island
+        if v0.index in seen_:
+            continue
+        isl, st = [], [v0]
+        seen_.add(v0.index)
+        while st:
+            v = st.pop(); isl.append(v)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w.index not in seen_:
+                    seen_.add(w.index); st.append(w)
+        q = sum((v.co for v in isl), Vector()) / len(isl) + d
+        if q.x < mxw(6.4) + 0.01 and myw(1.0) - 0.01 < q.y < myw(5.4) + 0.01:
+            drop += isl
+    bmesh.ops.delete(bm, geom=drop, context='VERTS')
+    bm.to_mesh(lv.data); bm.free()
+    for o in moved:
+        o.location += d
+    print('CITY my_work tree moved', len(moved), 'objects by m', tuple(round(v / MU, 2) for v in d), '| leaf verts dropped', len(drop))
+    return len(moved)
+
+
+def work_fascia(col, rgb):
+    """QUEUE 'fascia navy': the 0.12 m edge faces of the roof slabs (roof_zinc) read navy. They get their own material copy."""
+    n = 0
+    for o in [o for o in col.all_objects if o.name.split('.')[0] == 'roof_slab']:
+        me = o.data
+        big = max(me.polygons, key=lambda f: f.area).normal
+        m = next(m for m in me.materials if m.name.split('.')[0] == 'roof_zinc').copy()
+        m.name = 'roof_fascia'
+        override(m, rgb)
+        me.materials.append(m)
+        for f in me.polygons:
+            if abs(f.normal.dot(big)) < 0.5:
+                f.material_index = len(me.materials) - 1
+                n += 1
+    print('CITY my_work fascia faces', n)
+
+
 tinted = []
 for key in placed:
+    if key == 'my_work' and not NO_TINT:
+        move_work_tree(bpy.data.collections[key])
+        work_fascia(bpy.data.collections[key], WORK_FASCIA)
     col = bpy.data.collections[key]
     mats = {m for o in col.all_objects if o.type == 'MESH' for m in o.data.materials if m}   # this place's own copies only
     for name, t in ({} if NO_TINT else TINT.get(key, {})).items():
@@ -398,6 +486,13 @@ for key in placed:
             lo.data.energy *= t[0]
             lo.data.color = t[1]
             tinted.append(name[7:])
+            continue
+        if name.startswith('#col '):   # colour override: a flat base colour replaces whatever fed Base Color
+            hit = [m for m in mats if m.name.split('.')[0] == name[5:]]
+            assert hit, (key, name)
+            for m in hit:
+                override(m, t)
+            tinted.append(name)
             continue
         hit = [m for m in mats if m.name.split('.')[0] == name]
         assert hit, (key, name)
@@ -441,6 +536,8 @@ assert abs(ztop - TOP) < 1e-4, ztop
 assert len(cross) == 4, cross
 print('CITY islands %d | crossings %s | Main dashes %d | placeholder boxes %d | ground min z %.4f m | plot top %.4f m (flags %.4f) | places %s' % (
     len(islands), [(round(x, 1), round(y, 1)) for x, y, h, w in cross], n_dash, n_mass, zmin, ztop, PAVE_Z, placed))
+_pc = {BLEND[n]: c for n, c, f, k, s_ in L.PLACES if n in BLEND and BLEND[n] in placed}
+print('CITY place distances m', sorted((round(math.dist(_pc[a], _pc[b]), 1), a, b) for a in _pc for b in _pc if a < b)[:4])
 print('CITY objects %d, faces %d' % (len(sc.objects), sum(len(o.data.polygons) for o in sc.objects if o.type == 'MESH')))
 
 # ---------------------------------------------------------------- shots: one build, any number of cameras (the build takes ~20 min)
@@ -505,7 +602,7 @@ def place_probes(key, cam, W, H, dg, fwd):
                     pts.append(to_px(cam, h[1], W, H))
             out[k] = pts
     for name in PROBE_MATS.get(key, ()):   # visible faces of one material, split sun-lit / shade (normal + shadow ray)
-        lit, shade = [], []
+        lit, shade, top = [], [], []
         for o in [o for o in col.all_objects if o.type == 'MESH']:
             slots = [base(sl.material.name) if sl.material else '' for sl in o.material_slots]
             if name not in slots:
@@ -525,7 +622,11 @@ def place_probes(key, cam, W, H, dg, fwd):
                     continue
                 sh = nn.dot(sun_d) <= 0.05 or sc.ray_cast(dg, c + nn * 0.003, sun_d)[0]
                 (shade if sh else lit).append(to_px(cam, c, W, H))
+                if not sh and nn.z > 0.7:
+                    top.append(to_px(cam, c, W, H))
         out['mat_' + name + '_lit'], out['mat_' + name + '_shade'] = lit, shade
+        if top:
+            out['mat_' + name + '_top'] = top
     # plot seam (step 3): spot triples per plot side, 0.25 m inside the plot, on the edging midline, 0.25 m past the edging
     plot = next(o for o in col.all_objects if base(o.name) == 'plot')
     pb = [plot.matrix_world @ Vector(c) for c in plot.bound_box]
@@ -558,6 +659,51 @@ def place_probes(key, cam, W, H, dg, fwd):
                 seam.append((side, base(hi[4].name) + '|' + base(ho[4].name), to_px(cam, hi[1], W, H), to_px(cam, he[1], W, H),
                              to_px(cam, ho[1], W, H)))
     out['seam3'], out['edging_ring'] = seam, ring
+    if key in ('nike', 'my_work', 'starbucks'):   # s4: every 4th px -> (x, y, object, material) of the first hit on this place
+        fr = [cam.matrix_world @ p for p in cam.data.view_frame(scene=sc)]
+        g = []
+        for j in range(2, H, 4):
+            for i in range(2, W, 4):
+                u, v = i / W, j / H
+                q = fr[3].lerp(fr[0], u).lerp(fr[2].lerp(fr[1], u), v) - fwd * 60
+                for _ in range(6):   # skip hidden boolean cutters (ray_cast still hits them)
+                    hit, loc, nrm, fi, ob, mx_ = sc.ray_cast(dg, q, fwd)
+                    if not (hit and ob.hide_render):
+                        break
+                    q = loc + fwd * 1e-4
+                if hit and ob.name in obs:
+                    ms = ob.material_slots
+                    mi = ob.evaluated_get(dg).data.polygons[fi].material_index if ob.type == 'MESH' else 0
+                    g.append((i, j, base(ob.name), base(ms[mi].material.name) if mi < len(ms) and ms[mi].material else ''))
+        out['grid'] = g
+    if key == 'my_work':   # s4: tree cover of the side door + window (camera rays from a grid on each side glass)
+        root = col.objects['my_work'].matrix_world
+        gl = [o for o in col.all_objects if base(o.name) == 'glass']
+        side = []
+        for o in gl:
+            bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+            ex = [max(v[i] for v in bb) - min(v[i] for v in bb) for i in range(3)]
+            if ex[0] < ex[1] * 0.2:
+                side.append((ex[2], o, bb))
+        side.sort(key=lambda t: -t[0])   # taller = door
+        cov = {}
+        for nm, (hz, o, bb) in zip(('door', 'window'), side):
+            x = max(v.x for v in bb)
+            y0, y1, z0, z1 = min(v.y for v in bb), max(v.y for v in bb), min(v.z for v in bb), max(v.z for v in bb)
+            n = tr = 0
+            for a in range(1, 20):
+                for b_ in range(1, 30):
+                    p = Vector((x, y0 + (y1 - y0) * a / 20, z0 + (z1 - z0) * b_ / 30))
+                    h = sc.ray_cast(dg, p - fwd * 60, fwd)
+                    n += 1
+                    tr += h[0] and base(h[4].name) in ('tree_leaves', 'tree_branch')
+            cov[nm] = round(tr / n, 3)
+        out['tree_cover'] = cov
+        mxw, myw = (lambda v: -0.80 + v * MU), (lambda v: -0.30 + v * MU)
+        # lantern wash region on the front wall (diorama_work px['lamp_wash']: u LPU+.2..+.55, z LPZ +-.35) as a px box; the wall
+        # brick there is material clay_front (brick_work is the paving)
+        bx = [to_px(cam, root @ Vector((mxw(u), myw(1.0), z * MU)), W, H) for u in (5.75, 6.1) for z in (1.7, 2.4)]
+        out['lamp_box'] = (min(q[0] for q in bx), min(q[1] for q in bx), max(q[0] for q in bx), max(q[1] for q in bx))
     etop = PAVE_Z + EDGE_UP
     near = [round((v.z / MU - etop) * 1000, 1) for o in col.all_objects if o.type == 'MESH' and not o.get('pin_part')
             for v in [o.matrix_world @ Vector(c) for c in o.bound_box]
@@ -590,7 +736,9 @@ def place_probes(key, cam, W, H, dg, fwd):
 
 
 PIN_MIN_PX, PIN_AIM_PX, PIN_CLEAR_OV = 28, 30, 12   # overview: pin height >= 28 px; tip >= 12 px over the roofline in its columns
-PROBE_MATS = {'starbucks': ('clad', 'fascia', 'green_panel', 'green_panel_shade', 'band_green', 'parasol')}   # tint check materials
+PROBE_MATS = {'starbucks': ('clad', 'fascia', 'green_panel', 'green_panel_shade', 'band_green', 'parasol'),   # tint check materials
+              'nike': ('roof_rim', 'roof_rim_shade', 'swoosh_side', 'charcoal_shade', 'frame', 'roof_dark', 'plaster_nike'),
+              'my_work': ('clay_front', 'roof_zinc', 'roof_fascia')}
 
 
 def pin_parts(root):
@@ -605,10 +753,15 @@ def pin_box(cam, root, W, H, dg):
 ROOF_HIT = [None]
 
 
+def own_key(root):
+    """The place collection a pin belongs to (s4: the roofline is that place's only; Nike's roof sat above Starbucks' pin columns)."""
+    return next(c.name for c in root.users_collection if c.name in placed)
+
+
 def roof_y(cam, root, W, H, dg, u0, u1):
-    """Top px row of non-pin place geometry in the pin's screen columns (place objects only: the ground is lower)."""
+    """Top px row of non-pin geometry of the pin's own place in the pin's screen columns (the ground is lower)."""
     top = H
-    for key in placed:
+    for key in [own_key(root)]:
         for o in bpy.data.collections[key].all_objects:
             if o.type != 'MESH' or o.get('pin_part') or o.hide_render:
                 continue
@@ -628,7 +781,8 @@ def overview_pins(cam, W, H):
     undo, rep = [], []
     pz = to_px(cam, Vector((0, 0, 0)), W, H)[1] - to_px(cam, Vector((0, 0, 1)), W, H)[1]   # px per unit of height
     for root in [o for o in sc.objects if o.get('halo') and 'theme' in o]:
-        anchor = bpy.data.objects[root['anchor_ob']]
+        # s4: anchor_ob says 'pin_anchor' in every blend; appended places renamed theirs .001.. so take the one in this place
+        anchor = next(o for o in bpy.data.collections[own_key(root)].all_objects if o.name.split('.')[0] == root['anchor_ob'])
         undo.append((root, root.scale.copy(), root.location.copy(), anchor, anchor.scale.copy()))
         bpy.context.view_layer.update()
         dg = bpy.context.evaluated_depsgraph_get()
