@@ -1990,3 +1990,194 @@ Close-up only:
 **Lesson:** standing quadrupeds: belly gap ≤0.22 and four readable legs first; check MID tone sits in key light.
 **Reuse:** approved for the town at 35–80 px. Standing dog mid-distance until fixes 1–2.
 **Past 80%:** sculpted heads with eyelids; rig for bent hocks; flocked fur shader; town bounce light.
+
+## Street lamp, round 1 (26 Dec)
+
+**Closeness: 52%. Verdict: far.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and proportion|25|15|Clean; heads small.|
+|Materials and colour|20|9|Navy absent from refs.|
+|Lamp head and glow|25|9|Darker than paving; flat.|
+|Grounding|10|6|Shadow fine; no pool.|
+|Edges and bevels|10|7|Collar, base rounded.|
+|Readability at town size|10|6|Dark stick, dull dot.|
+
+**References verified**
+- user_01: no decorative lamp. One unlit cobra-head arm fixture, grey (95,97,99) sat 4; posts 2-3 px wide, 90-110 px tall (2 storeys), 2.5% of height, pale warm grey (174,154,140) to (217,188,167). No bases.
+- user_10: three ground box lanterns, 33x45 px, 0.23 of door (200 px). Panels (246,231,200) hue 41 sat 19; core (254,251,228); one-channel clip 32-41%; frame brown (115,84,56). Gravel pool (234,218,191) vs far (208,193,178): +25.
+
+**Measured (ours)**
+- Height 190 px, 1.83 adult. Pole 7-9 px, 4.7% of height: already 2x refs' posts. Collar 16 px; base 27-37 px (0.17 H).
+- Pole lit (67,70,81) hue 226 sat 18; shade (16,18,26). Navy.
+- Globe 28x23 px (0.15 H): (227,181,133) hue 31 sat 42, L 187, p95 210, clip 0%. Paving L 197.
+- Lantern glass 37x28, frame 46x60 (0.32 H): (222,180,138), clip 0%.
+- Cast shadow (171,131,97), (149,104,71); contact L 8. Paving under lantern 12 L darker.
+
+**Answers**
+(a) Pole is not the problem. Pole 0.06 H (11 px); globe 0.20 H (38 px); cap 0.6 of globe; base 0.18 H.
+(b) Warm charcoal: lit (98,96,94), shade (42,42,44), sat under 8. Alternative roof green, lit (62,96,84).
+(c) Body (248,232,200) sat under 20, core (255,250,228), rim (240,205,150), one-channel clip 25-40%, 55 L above paving, dark cap.
+(d) Lantern: user_10 has box lanterns. Globe as variant.
+(e) 2.0 adult (208 px).
+(f) Charm: globe 5, lantern 6.
+
+**OPEN MISTAKES**
+1. MUST. Head unlit: fix as (c).
+2. MUST. Navy metal: fix as (b); shade L 40 or more.
+3. MUST. No light pool: paving +15 to +25 L, radius 1.5 head widths, hue 37.
+4. Globe small: 0.20 H.
+5. Lantern panels: cream paper (246,231,200), frame bars 3 px.
+6. Contact black L 8: 25.
+
+**Keep:** height family, taper, collar, base profile, crook curve, lantern roof.
+
+**Lesson:** a lamp reads lit only when its head is the brightest thing nearby: check head L against the ground first, then clip and pool.
+
+Not checked: storey height in our town.
+
+## Street lamp, round 2 (26 Dec)
+
+**Closeness: 74%. Verdict: near; town-ready with fixes.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and proportion|25|19|Lantern roof heavy.|
+|Materials and colour|20|14|Roof, cap, arm blue.|
+|Lamp head and glow|25|19|Lit; globe flat.|
+|Grounding|10|6|Pool small, lemon.|
+|Edges and bevels|10|8|Clean.|
+|Readability at town size|10|8|Pool a stain.|
+
+**Measured**
+- Height 208 px, 2.0 adult; pole 13 px (0.063 H). Globe 46 px (0.22 H).
+- Heads: globe body (243,226,195), lantern (246,231,200), user_10's panels. Core (255,244,224); rim (240,208,164) sat 32. One-channel clip 34-36%. Head minus paving +31/+32.
+- Target corrected: +30 to +35 (user_10 lanterns sit +12 above lit gravel), not 55.
+- Pole lit (85,87,87) sat 4; shade (25,26,28) L 26. Roof (69,80,88) hue 203 sat 21 (shade sat 38); cap, arm same.
+- Pool: delta RGB (+12,+20,+14) (green); user_10 (+8,+9,0). Peak +20 globe, +13 lantern; core 45 px; lantern's erased by own shadow.
+- Lantern roof 65x27 px, glass 53x40: roof 0.68 of glass height; user_10 lid 0.2. Bars 2-3 px.
+- Contact L 82-93 (builder json).
+- Unlit: globe (241,228,216) white; lantern glass (178,154,134), dull.
+
+**Round 1 mistakes:** 1 fixed. 2 partly. 3 partly. 4 fixed. 5 fixed. 6 fixed. **Regressions:** lemon pool; roof heavier against glass.
+
+**Answers**
+(a) Both lit. Globe a flat gradient; lantern premium.
+(b) Ellipse 2.4 m by 1.2 m, under head, peak +18, soft edge, (244,216,180).
+(c) Roof tall, glass squat; finial fine.
+(d) Pole yes; roof, cap, arm no.
+(e) Shapes good, blue.
+(f) Globe yes, lantern no. By day: lit, pool +10.
+(g) Globe 6.5, lantern 7. With fixes.
+
+**OPEN MISTAKES**
+1. MUST. Pool lemon: delta R:G:B 1 : 0.8 : 0.3.
+2. MUST. Pool small, cut: size as (b).
+3. MUST. Roof, cap, arm blue: lit (98,96,94), shade (42,42,44), sat under 8.
+4. Lantern roof: height 0.4 of glass; glass 1.1 tall per wide.
+5. Globe flat: core 0.35 of diameter at (255,250,232).
+6. Unlit lantern glass: (236,226,208).
+
+**Keep:** height, pole, collar, base, crook, globe size, panel RGB, bars, clip.
+
+**Lesson:** judge a light pool by delta RGB against far paving (R gain at least G, B least), not by its hue.
+
+Expected after round 3: 85%. Fourth round: no.
+
+Not checked: town scale; unlit seen at 600 px only.
+
+## Street lamp, round 3 (26 Dec)
+
+**Closeness: 80%. Near; town-ready with fixes.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and proportion|25|21|Roof low now.|
+|Materials and colour|20|17|Neutral, by a hack.|
+|Lamp head and glow|25|22|Globe has a core.|
+|Grounding|10|5|Worse: orange stains.|
+|Edges and bevels|10|8|Clean.|
+|Readability at town size|10|7|Stains survive at 300 px.|
+
+**Measured**
+- Stains: (202,146,76) sat 62, peak 98; paving sat 23. Same pixels unlit (141,109,82): delta (+60,+36,-5). 0.9 m by 0.25 m each.
+- Pool, lit minus unlit: (+16,+16,+13) and (+14,+14,+12), peak +23 to +26; 1.3-1.8 m by 1.0-1.4 m, cut by shadow.
+- Metal lit/shade: pole (97,98,98) sat 1 / (42,41,42) sat 3; roof (102,103,103) / (58,62,65) sat 11; cap (93,94,93) / (34,34,35); arm (104,106,108) / (45,45,49) sat 9.
+- Lantern roof 21 px, glass 45: 0.47 (was 0.68); glass 1.0 tall per wide.
+- Globe body (245,228,199), core (254,239,217), 0.45 diameter. Clip 19%. Head minus paving +29.
+- Unlit glass (237,226,208).
+
+**The two tricks**
+1. Negative blue: not acceptable. It subtracts blue from the sky-filled shadow: the stains.
+2. Hardcoded sun in metal: not acceptable. Breaks when a lamp turns.
+
+Caller's plan is the better choice. user_10 is a bright day with soft warm sun, not dusk. Its lanterns are knee-high; glow reaches one lantern height, +0 L on sunlit gravel, +8 to +13 beside shade, colour (+8,+9,0). A 4 m head is ten times farther from the ground: no visible pool by day. Keep heads lit.
+
+**Round 2 mistakes:** 1 partly. 2 not. 3 fixed, by hack. 4 fixed. 5 fixed. 6 fixed. **Regressions:** orange stains; sun-baked shader.
+
+**Charm:** globe 7.5, lantern 8.
+
+**FINAL-ROUND OPEN MISTAKES**
+1. Stains: delete the negative light; shadow beside base renders (141,109,82) within 8, sat under 45.
+2. Pool: drop it; lit minus unlit paving 0 to +6 L, ratio 1 : 0.9 : 0.7, never negative.
+3. Metal: one neutral base, no sun term; lit (98,98,98), shade (40,41,45), sat under 15; same turned 180 degrees.
+4. Lantern roof 0.40 of glass; glass 1.1 tall per wide.
+
+**Keep:** height, pole, collar, base, crook, globe core, panel RGB, bars, low roof, unlit glass.
+
+**Lesson:** light only adds; never bake the sun into a material; by day a tall lamp gets a lit head, no pool.
+
+Expected after one small round: 86%.
+
+Not checked: town scale, rotation.
+
+## Street lamp, round 4, final (26 Dec)
+
+**Closeness: 86%. Town-ready.**
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Design and proportion|25|22|Roof near target.|
+|Materials and colour|20|18|Hacks gone; tops blue.|
+|Lamp head and glow|25|22|Unchanged.|
+|Grounding|10|8|Stains gone.|
+|Edges and bevels|10|8|Clean.|
+|Readability at town size|10|8|Lantern still faint.|
+
+**Measured**
+- Stains: gone. Max sat 68 (was 100), densest 9 px cell 13 px (was 67).
+- Shadow beside base: mean (178,136,99) sat 44; core (155,113,77) sat 51; paving sat 23.
+- Paving near minus far: globe -0.8 L, lantern -3.4 L. No pool.
+- Metal lit/shade: pole (99,97,94) sat 5 / (31,31,33) sat 8; roof (107,112,115) / (63,71,77) sat 18; cap (102,105,105) / (25,33,40) sat 39; arm (102,107,109) / (32,36,40) sat 20.
+- Lantern roof 22 px, glass 50: 0.44; eave pitch 25 degrees; glass 1.14 tall per top width, bottom 0.55 of top.
+- Clip: both 18%.
+- 300 px: globe head +33 over paving, lantern +14 to +22; lantern centre pixel is a bar (L190).
+
+**Verdict:** matches the forecast; one clean family.
+
+**Round 3 mistakes:** 1 fixed. 2 fixed. 3 partly (no sun term in lamp.py; tops over sat 15). 4 partly (0.44 not 0.40; 1.14).
+**Regressions:** pole shade L31 (was 42), shaft flatter. Lantern paving -3.4.
+
+**Charm:** globe 7.5, lantern 8.5.
+
+**FINAL OPEN MISTAKES**
+Visible at town size:
+1. Lantern head: panels (250,236,206), bars 0.6 of width; head +25 over paving.
+2. Pole shade: (40,41,45).
+3. Shadow core, shared rig: (146,116,92), sat under 40.
+
+Close-up only:
+4. Cap shade: (32,36,40), sat 20, as arm.
+5. Roof 0.40 of glass; glass bottom 0.7 of top.
+6. Clip under 10%; core peak 250.
+
+**Keep:** height, pole, collar, base, crook, globe core, bars, finial, low roof, clean shadow.
+
+**Lesson:** check a lit head against the surface behind it at town size, not against the backdrop.
+
+**Reuse:** lantern is the default on streets and squares; globe at corners and parks. Heads lit by day, no pool.
+
+**Past 90%:** brighter lantern panels, fluted base and collar rings, a rotated render.
+
+Not checked: rotation, unlit render (none for round 4), town scene.

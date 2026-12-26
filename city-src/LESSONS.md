@@ -442,3 +442,33 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - Standing quadrupeds: belly gap 0.22 or less and four readable legs first; check the MID tone of each figure sits in key light (turn seated animals about 35 degrees to the sun).
 - Animals trend 53, 59, 62, 64, 71. Script-built animals cap near 75; past 80 needs sculpted heads with eyelids, a rig for bent hocks, a flocked fur shader.
 
+## Street lamp round 1 build and audit 1 (52%)
+- A lamp reads lit only when its head is the brightest thing nearby: check head L against the ground first (ours 187 vs paving 197), then clip and pool. Target head body (248,232,200), core (255,250,228), one-channel clip 25 to 40%, 55 L above paving, dark cap; paving pool +15 to +25 L, radius 1.5 head widths (a lamp-local light is allowed, like interior spill).
+- Navy is absent from the references: metal is warm charcoal, lit (98,96,94), shade (42,42,44), saturation under 8. Dark poles go brown from warm specular: cut specular to 0.25 first.
+- My eye was wrong again: the pole was not too thin (4.7% of height vs the reference posts' 2.5%); it read thin because the head was small and dull. Head 0.20 of height.
+- References: user_01 has no decorative lamp (one grey cobra-head, thin posts); user_10 has ground box lanterns, panels (246,231,200), frame brown (115,84,56): the lantern style fits best.
+
+## Street lamp round 2 build
+- AgX whitens glow: use orange emission (core about 5 x (1,0.6,0.2)) and calibrate clip on a 1200 px crop.
+- Check that briefed targets agree with each other (head body 248,232,200 is only +35 L over paving, so "+50" was impossible): my brief's fault, second time; add up targets before sending.
+- Lamp light pool: a shadowless spot parented to the lamp with light linking that skips the lamps; off when lit=False.
+
+## From street lamp audit 2 (74%)
+- Judge a light pool by delta RGB against far paving (R gain at least G, B least; target ratio 1 : 0.8 : 0.3), not by its hue. Pool: ellipse about 2.4 m by 1.2 m under the head, peak +18 L, soft edge.
+- Every metal part of one object shares ONE material (pole was neutral, roof/cap/arm stayed blue).
+- A lit head sits +30 to +35 L over lit ground (user_10's lanterns +12); "+55" was the auditor's error.
+- Pole-top lantern: roof 0.4 of glass height, glass 1.1 tall per wide. Keep scale props (dog, person) out of the thing being judged (the dog's shadow erased the pool).
+
+## Street lamp round 3 build
+- AgX lifts blue with any added light, so a warm pool needs negative blue, and that turns filled shadows orange: a daylight light pool is a fake that shows. Prefer no pool by day (or a very weak one) and let the head carry "lit".
+- Builder hardcoded SUN_DIR into the metal shader (colour blended by face angle to the sun): breaks when a lamp is rotated or the town light test moves the sun. Materials must not know where the sun is.
+
+## From street lamp audit 3 (80%)
+- Light only adds: never use negative-colour lights. Never bake the sun into a material. By day a tall lamp gets a lit head and NO ground pool (user_10 is a bright day; its knee-high lanterns add +0 L on sunlit gravel).
+- The first pool brief was the auditor's and mine: three rounds went into a pool the reference does not support. Check that an effect exists in the reference's lighting condition before briefing it.
+
+## From street lamp audit 4 (final, 86%)
+- Check a lit head against the surface behind it at town size, not against the backdrop (lantern only +14 over paving at 300 px: frame bars dilute it; panels brighter, bars thinner).
+- Lamp trend 52, 74, 80, 86 in four rounds: small props finish fast when the brief is mostly measured RGB. Reuse: lantern default on streets and squares, globe at corners and parks; heads lit by day, no pool.
+- Lamp API: sys.path.insert(0, elements_dir); from lamp import make_lamp, TOWN_SCALE; make_lamp((x,y,z), heading_deg, TOWN_SCALE, style='lantern'|'globe', lit=True).
+
