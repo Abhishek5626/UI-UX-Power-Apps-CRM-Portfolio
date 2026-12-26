@@ -1466,7 +1466,7 @@ const phoneFisheyeLayout: FisheyeLayout = {
   maxScale: 1.45,
   strips: [
     {
-      height: 3565,
+      height: 3587,
       items: [
         { item: 0, x: 16, y: 61, w: 361, h: 220 }, // 1 Hero, with Currently at under the summary; About Me 22px below it
         { item: 1, x: 16, y: 303, w: 361, h: 303 }, // 2 About Me
@@ -1478,10 +1478,10 @@ const phoneFisheyeLayout: FisheyeLayout = {
         { item: 6, x: 16, y: 1970, w: 361, h: 158 }, // Building in Code
         { item: 7, x: 16, y: 2146, w: 361, h: 158 }, // Designing AI Product
         { item: 8, x: 16, y: 2322, w: 361, h: 158 }, // Storytelling + Play
-        { item: 9, x: 16, y: 2498, w: 361, h: 284 }, // Testimonial
-        { item: 10, x: 16, y: 2800, w: 361, h: 182 }, // Current
-        { item: 11, x: 16, y: 3000, w: 361, h: 204 }, // Music: small turntable beside controls
-        { item: 12, x: 16, y: 3222, w: 361, h: 282 }, // Design Strategy: wheel only
+        { item: 9, x: 16, y: 2498, w: 361, h: 306 }, // Testimonial
+        { item: 10, x: 16, y: 2822, w: 361, h: 182 }, // Current
+        { item: 11, x: 16, y: 3022, w: 361, h: 204 }, // Music: small turntable beside controls
+        { item: 12, x: 16, y: 3244, w: 361, h: 282 }, // Design Strategy: wheel only
       ],
     },
   ],
