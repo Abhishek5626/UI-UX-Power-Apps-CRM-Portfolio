@@ -1419,18 +1419,18 @@ const fisheyeLayout: FisheyeLayout = {
   maxScale: 1.2,
   strips: [
     {
-      height: 1245,
+      height: 1372,
       items: [
-        { item: 0, x: 0, y: 0, w: 584, h: 153 }, // the hero text's own height, so Design Strategy sits one gap below it
-        { item: 1, x: 0, y: 177, w: 584, h: 297 },
-        { item: 2, x: 0, y: 498, w: 281, h: 317 }, // 20 taller so the left column still ends level with the middle one
-        { item: 3, x: 303, y: 498, w: 281, h: 317 },
+        { item: 0, x: 0, y: 0, w: 584, h: 188 }, // the hero text's own height, so Design Strategy sits one gap below it (heights: user's Figma file, 27 Dec)
+        { item: 1, x: 0, y: 212, w: 584, h: 297 },
+        { item: 2, x: 0, y: 533, w: 281, h: 317 }, // 20 taller so the left column still ends level with the middle one
+        { item: 3, x: 303, y: 533, w: 281, h: 317 },
         { item: 4, x: 608, y: 0, w: 315, h: 351 },
         { item: 5, x: 608, y: 375, w: 315, h: 255 }, // Tools: tall enough for 6px-gap squares at the widest scale (user, 20 Dec)
-        { item: 6, x: 608, y: 654, w: 315, h: 161 }, // Storytelling + Play gives Tools those 46px; the column still ends at 815
-        { item: 7, x: 0, y: 839, w: 449.5, h: 191 },
-        { item: 8, x: 473.5, y: 839, w: 449.5, h: 191 },
-        { item: 9, x: 0, y: 1054, w: 923, h: 191 },
+        { item: 6, x: 608, y: 654, w: 315, h: 196 }, // Storytelling + Play gives Tools those 46px; the column still ends level with the left one, at 850
+        { item: 7, x: 0, y: 874, w: 449.5, h: 243 },
+        { item: 8, x: 473.5, y: 874, w: 449.5, h: 243 },
+        { item: 9, x: 0, y: 1141, w: 923, h: 231 },
       ],
     },
     {
@@ -1466,22 +1466,22 @@ const phoneFisheyeLayout: FisheyeLayout = {
   maxScale: 1.45,
   strips: [
     {
-      height: 3594,
+      height: 3565,
       items: [
-        { item: 0, x: 16, y: 61, w: 361, h: 252 }, // 1 Hero, with Currently at under the summary; About Me 22px below it
-        { item: 1, x: 16, y: 335, w: 361, h: 321 }, // 2 About Me
-        { item: 2, x: 16, y: 674, w: 361, h: 323 }, // 3 Quik assistant
-        { item: 3, x: 16, y: 1015, w: 361, h: 323 }, // 4 Agentic AI
-        { item: 4, x: 16, y: 1356, w: 361, h: 323 }, // 5 Power Apps + CRM
-        { item: 13, x: 16, y: 1697, w: 361, h: 52 }, // All Projects
-        { item: 5, x: 16, y: 1767, w: 361, h: 263 }, // Tools: tall enough for 6px-gap squares across a 430px phone (user, 20 Dec)
-        { item: 6, x: 16, y: 2048, w: 361, h: 158 }, // Building in Code
-        { item: 7, x: 16, y: 2224, w: 361, h: 158 }, // Designing AI Product
-        { item: 8, x: 16, y: 2400, w: 361, h: 158 }, // Storytelling + Play
-        { item: 9, x: 16, y: 2576, w: 361, h: 212 }, // Testimonial
-        { item: 10, x: 16, y: 2806, w: 361, h: 191 }, // Current
-        { item: 11, x: 16, y: 3015, w: 361, h: 200 }, // Music: small turntable beside controls
-        { item: 12, x: 16, y: 3233, w: 361, h: 300 }, // Design Strategy: wheel only
+        { item: 0, x: 16, y: 61, w: 361, h: 220 }, // 1 Hero, with Currently at under the summary; About Me 22px below it
+        { item: 1, x: 16, y: 303, w: 361, h: 303 }, // 2 About Me
+        { item: 2, x: 16, y: 624, w: 361, h: 323 }, // 3 Quik assistant
+        { item: 3, x: 16, y: 965, w: 361, h: 323 }, // 4 Agentic AI
+        { item: 4, x: 16, y: 1306, w: 361, h: 323 }, // 5 Power Apps + CRM
+        { item: 13, x: 16, y: 1647, w: 361, h: 44 }, // All Projects
+        { item: 5, x: 16, y: 1709, w: 361, h: 243 }, // Tools: tall enough for 6px-gap squares across a 430px phone (user, 20 Dec)
+        { item: 6, x: 16, y: 1970, w: 361, h: 158 }, // Building in Code
+        { item: 7, x: 16, y: 2146, w: 361, h: 158 }, // Designing AI Product
+        { item: 8, x: 16, y: 2322, w: 361, h: 158 }, // Storytelling + Play
+        { item: 9, x: 16, y: 2498, w: 361, h: 284 }, // Testimonial
+        { item: 10, x: 16, y: 2800, w: 361, h: 182 }, // Current
+        { item: 11, x: 16, y: 3000, w: 361, h: 204 }, // Music: small turntable beside controls
+        { item: 12, x: 16, y: 3222, w: 361, h: 282 }, // Design Strategy: wheel only
       ],
     },
   ],
