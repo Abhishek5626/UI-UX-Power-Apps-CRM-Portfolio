@@ -5,6 +5,7 @@
 # + glow, people, paving, planters, lantern, table/chairs, tree, lettering). New here: shell, flat roof + units, cladding,
 # canopy, golden arches, interior fit-out, scooter, pick-up sign, family + balloon.
 import sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import citymode as cm  # city mode: -- --city <abs out.blend> (citymode.py)
 
 # ---- copied unchanged from diorama_shop.py, lines 63-572
 import bpy, bmesh, random, json
@@ -1423,6 +1424,8 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 # ---- end of copy
 
+
+cm.finish(sc, 'mcdonalds', pin_xy=((X0 + X1) / 2, (Y0 + Y1) / 2))  # city mode: save the place and quit (no-op otherwise)
 
 # ---------------------------------------------------------------- self-check + sample points
 bpy.context.view_layer.update()

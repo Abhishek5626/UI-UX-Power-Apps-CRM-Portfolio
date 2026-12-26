@@ -5,6 +5,7 @@
 # import) is unchanged. New here (blocks marked NIKE): shell, dark tray roof + swoosh, pilasters, awnings, wordmark,
 # store interior, cone trees, box stack, branded boxes, bench, people.
 import sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import citymode as cm  # city mode: -- --city <abs out.blend> (citymode.py)
 
 # ---- copied unchanged from diorama_shop.py, lines 63-572
 import bpy, bmesh, random, json
@@ -1494,6 +1495,8 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 # ---- end of copy
 
+
+cm.finish(sc, 'nike', pin_xy=((X0 + X1) / 2, (Y0 + Y1) / 2))  # city mode: save the place and quit (no-op otherwise)
 
 # ---------------------------------------------------------------- NIKE self-check + sample points
 bpy.context.view_layer.update()

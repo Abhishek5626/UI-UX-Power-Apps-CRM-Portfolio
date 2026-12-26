@@ -61,6 +61,7 @@ if len(sys.argv) > 1 and sys.argv[1] == 'emblem':
     sys.exit()
 
 import bpy, bmesh, random, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import citymode as cm  # city mode: -- --city <abs out.blend> (citymode.py)
 from mathutils import Vector, Matrix, Euler, noise
 from bpy_extras.object_utils import world_to_camera_view
 
@@ -1167,6 +1168,8 @@ cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
 sc.collection.objects.link(cam)
 sc.camera = cam
 
+
+cm.finish(sc, 'starbucks', pin_xy=((X0 + X1) / 2, (Y0 + Y1) / 2))  # city mode: save the place and quit (no-op otherwise)
 
 # ---------------------------------------------------------------- self-check + sample points
 bpy.context.view_layer.update()

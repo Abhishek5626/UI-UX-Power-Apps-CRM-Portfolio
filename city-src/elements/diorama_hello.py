@@ -4,6 +4,7 @@
 # COPY of diorama_work.py's shared rig (render, camera, backdrop, sun, fills, world, plate, plinth, glass, paving recipe, helpers),
 # copied verbatim below; diorama_work.py itself is untouched. New here (block SAY HELLO): the post office, its props, sign, pin, two people.
 import sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import citymode as cm  # city mode: -- --city <abs out.blend> (citymode.py)
 
 # ---- copied unchanged from diorama_shop.py, lines 63-572
 import bpy, bmesh, random, json
@@ -1263,7 +1264,7 @@ SIGNU = (du0 + wu1) / 2
 SIGN = make_sign('Say Hello', (mx(SIGNU), my(HY0), 0.0), 0, TOWN_SCALE * SG, mount='fascia', theme='coral', badge=False,   # no dot: 'Say Hello' with a dot needs 3.24 m vs 3.18
                  door_top=SIGN_UNDER / SG - 0.30, facade_w=(HX1 - HX0) / SG, roof_z=EH / SG)
 PINX, PINY = (HX0 + HX1) / 2, (HY0 + HY1) / 2
-PIN = make_pin((mx(PINX), my(PINY), mz(TOPZ + 0.12 + PIN_LIFT)), 'lilac', TOWN_SCALE, hover=0.75, blob=False)
+PIN = make_pin((mx(PINX), my(PINY), mz(TOPZ + 0.12 + PIN_LIFT)), cm.theme('lilac'), TOWN_SCALE, hover=0.75, blob=False)
 for _n in bpy.data.objects[PIN['halo']].data.materials[0].node_tree.nodes:   # Travel r2: warm, faint halo
     if _n.type == 'EMISSION':
         _n.inputs['Color'].default_value = lin('#78543C')
@@ -1273,6 +1274,8 @@ link_pins(sc)
 _sw, _sc = SIGN['size_m'][0], SIGN['center_m']
 print('SIGN fits %s need %.2f limit %.2f | pill %.2f x %.2f m | underside %.2f top %.2f | opening heads %.2f | wall top %.2f' % (
     SIGN['fits'], SIGN['need_m'], SIGN['limit_m'], _sw, SIGN['size_m'][1], _sc - SIGN['size_m'][1] / 2, _sc + SIGN['size_m'][1] / 2, dz1, EH))
+
+cm.finish(sc, 'say_hello')  # city mode: save the place and quit (no-op otherwise)
 
 # ---------------------------------------------------------------- self-check + sample polygons
 bpy.context.view_layer.update()

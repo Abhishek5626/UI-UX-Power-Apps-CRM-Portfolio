@@ -5,6 +5,7 @@
 # recipe, flocked tree) is unchanged, copied verbatim below. New here (block MY STUDIO): two-volume shell, timber cladding, studio
 # window + interior, deck, lawn (ground.py), stones, planters, sign (signpill.py), pin (pin.py), one person (people.py).
 import sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import citymode as cm  # city mode: -- --city <abs out.blend> (citymode.py)
 
 # ---- copied unchanged from diorama_shop.py, lines 63-572
 import bpy, bmesh, random, json
@@ -1337,6 +1338,8 @@ print('SIGN fits %s need %.2f limit %.2f | pill %.2f x %.2f m = %.2f of the 6.0 
     SIGN['fits'], SIGN['need_m'], SIGN['limit_m'], _sw, SIGN['size_m'][1], _sw / (WX1 - WX0), _sc - SIGN['size_m'][1] / 2, CANOPY_TOP,
     _sc - SIGN['size_m'][1] / 2 - CANOPY_TOP, SIGN['roof_clear_m'], _sc - SIGN['size_m'][1] / 2 - CH, SIGNX - _sw / 2 - WX0, WX1 - SIGNX - _sw / 2))
 print('PIN height %.2f m hover %.2f m' % (PIN['height_m'], PIN['hover_m']))
+
+cm.finish(sc, 'my_studio')  # city mode: save the place and quit (no-op otherwise)
 
 # ---------------------------------------------------------------- self-check + sample polygons
 bpy.context.view_layer.update()

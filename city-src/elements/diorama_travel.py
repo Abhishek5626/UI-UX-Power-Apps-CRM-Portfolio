@@ -4,6 +4,7 @@
 # COPY of diorama_studio.py's shared rig (render, camera, backdrop, sun, fills, world, plate, plinth, glass, paving recipe, helpers),
 # copied verbatim below; diorama_studio.py itself is untouched. New here (block TRAVEL): the cottage, its props, sign, pin, one person.
 import sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import citymode as cm  # city mode: -- --city <abs out.blend> (citymode.py)
 
 # ---- copied unchanged from diorama_shop.py, lines 63-572
 import bpy, bmesh, random, json
@@ -1208,7 +1209,7 @@ import signpill
 signpill.CAP_M = 0.38 * 1.25   # r3: bigger letters in the same pill (cap 24 px -> ~30)
 SIGN = make_sign('Travel', (mx(DOORX), my(HY0), 0.0), 0, TOWN_SCALE * SG, mount='fascia', theme='cream', badge=True,
                  door_top=SIGN_UNDER / SG - 0.30, facade_w=(HX1 - HX0) / SG, roof_z=EH / SG)
-PIN = make_pin((mx(DOORX), my(RY), mz(RH + SLT + 0.63)), 'butter', TOWN_SCALE, hover=0.75, blob=False)   # r2: 0.75 m higher in all (tip was 18-22 px over the ridge), the blob greyed the ridge
+PIN = make_pin((mx(DOORX), my(RY), mz(RH + SLT + 0.63)), cm.theme('butter'), TOWN_SCALE, hover=0.75, blob=False)   # r2: 0.75 m higher in all (tip was 18-22 px over the ridge), the blob greyed the ridge
 for _n in bpy.data.objects[PIN['halo']].data.materials[0].node_tree.nodes:   # r2: warm, faint halo (120,84,60) at 0.09 instead of (60,50,70) at 0.12
     if _n.type == 'EMISSION':
         _n.inputs['Color'].default_value = lin('#78543C')
@@ -1221,6 +1222,8 @@ print('SIGN fits %s need %.2f limit %.2f | pill %.2f x %.2f m | underside %.2f t
     SIGN['fits'], SIGN['need_m'], SIGN['limit_m'], _sw, SIGN['size_m'][1], _sc - SIGN['size_m'][1] / 2, _sc + SIGN['size_m'][1] / 2, AWZ, VIS_TOP,
     VIS_TOP - (_sc + SIGN['size_m'][1] / 2)))
 print('PIN height %.2f m hover %.2f m | ridge %.2f m' % (PIN['height_m'], PIN['hover_m'], RH))
+
+cm.finish(sc, 'travel')  # city mode: save the place and quit (no-op otherwise)
 
 # ---------------------------------------------------------------- self-check + sample polygons
 bpy.context.view_layer.update()
