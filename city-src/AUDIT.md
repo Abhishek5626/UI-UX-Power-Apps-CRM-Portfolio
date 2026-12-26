@@ -2181,3 +2181,192 @@ Close-up only:
 **Past 90%:** brighter lantern panels, fluted base and collar rings, a rotated render.
 
 Not checked: rotation, unlit render (none for round 4), town scene.
+
+## Ground kit, round 1 (26 Dec)
+
+**Closeness: 57%.** Hand boxes; user_01 scale from a door (11.4 px/m, ±25%).
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Road, markings|20|13|Paint speckled; seam.|
+|Pavement|15|7|Narrow, tiled, pink.|
+|Kerbs, edges|15|10|Dark joints.|
+|Grass|20|9|Tufts on bare mat.|
+|Proportions|15|8|Pavement 0.2 of road.|
+|Lighting, grounding|5|4|Cooler.|
+|Toy finish|10|6|Tiles, not clay.|
+
+**Measured (user_01 / ours)**
+- Road lit: (100,104,108) to (105,116,121) / (101,103,106). Grain std at 14 px/m: 2.2 / 0.9.
+- Markings: user_01 has NO centre dashes or zebra: pale edge bands on kerbs, one stub (0.25 to 0.45 of road width), a kerbed roundabout island. Ours: line 0.045 of road, dash 1.4 m, gap 1.0 m, bars 0.45 x 2.2 m.
+- Paint std: clean / 9.5 (even flecks). Road width: 4.9 to 6.3 m / 5 m. Pavement: 1.8 to 3.5 m / 1.05 m.
+- Pavement: lit (189,187,172), tile std 0.4 / slab (206,188,167) std 4.7; herringbone (222,191,167), sat 55, std 8.7.
+- Kerb: 0.2 to 0.3 m band, (214,200,183), no joints / 0.30 x 0.16 m, (228,217,205), joint std 20.
+- Corners: slab radius 3.5 m / bend 1.5 m, lawn 0.35 m.
+- Grass: median (61,76,53), bright (137,149,114), std 8.7 / lit (97,104,63), shade (46,55,32), std 15.8. Tufts: unreadable (under 0.09 m) / 0.12 to 0.2 m.
+
+**Answers**
+(a) Reference: smooth flocked carpet, soft mottling, slab rim as edge. Ours: cover over 90%, blades 0.05 to 0.08 m, mat within 10 L of tips, mottle ±12 L over 2 m.
+(b) Neither: near-plain warm slab, joints 6 L darker. Herringbone for squares only.
+(c) Colour right; grain to std 2; wear at ends; dashes fat.
+(d) Size fine; joints dark.
+(e) Road 5.5 to 6 m, lane 4 m; pavement 2.5 m; kerb 0.25 x 0.13 m; junction radius 1.5 to 2 m.
+(f) Roundabout island, planted verges, forecourt aprons. No drains, bays or bollards.
+
+**OPEN MISTAKES**
+1. MUST Grass: std 7 to 10 at 14 px/m; no mat visible.
+2. MUST Pavement width 0.45 of road.
+3. MUST Slab: lit (200,192,176), sat under 25, tile std under 2.
+4. MUST Paint: std under 4; wear under 5%, at ends.
+5. Herringbone: (212,198,182), sat under 30.
+6. Kerb joints: 8 L under top, not 40.
+7. Dashes: width 0.03 of road, dash and gap 1.8 m.
+8. Road: hide the seam.
+
+**Keep:** asphalt colour, kerb profile, rounded bend, zebra layout, lawn edging.
+
+**Biggest lever:** dense flocked grass.
+
+**Lesson:** judge ground texture downscaled to the reference's px/m; detail at 72 px/m is speckle at 14.
+
+Not checked: rotation, town scene.
+
+## Ground kit, round 2 (26 Dec)
+
+**Closeness: 71%** (was 57).
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Road, markings|20|15|Grain right; zebra loud.|
+|Pavement|15|9|Wide now; olive; tiles.|
+|Kerbs, edges|15|10|Joints fixed; fat band.|
+|Grass|20|15|Dense; too yellow.|
+|Proportions|15|12|Zebra, band oversized.|
+|Lighting, grounding|5|4|Same.|
+|Toy finish|10|6|Crisp maquette, not clay.|
+
+**Claims:** all true (grass 98.1%, (98,106,62), std 9.5; slab (201,192,176); paint std 1.0; road 2.2) except slab joints: 11 to 21 L at full size. Kerb joints not measurable.
+
+**Answers**
+(a) My round 1 target was wrong. user_01 lit pavement, 5 spots: (158,140,127), (166,150,132), (174,157,137), (194,172,150), (218,183,155): hue 27 to 33, R−G equals G−B. Ours: hue 38, R−G 9, G−B 16; shade (89,91,82), hue 74, green. user_01 pavement is 0.70 to 0.88 of its rim (247,231,207). Target (203,186,167) = 0.83/0.80/0.76 of our plinth (244,231,220).
+(b) user_01: ONE pale band, 0.25 to 0.4 m, L 200 to 230, dark line (L 90) at the road. Ours: band L 224 + kerb L 216 = 0.42 m.
+(c) Bar 0.45 x 2.2 m = 0.26 x 1.26 body heights; paint L 224, above kerb. Shrink.
+(d) Std, mottle (±7 L), edge right. Hue 70, sat 44; user_01 hue about 100, sat 17 to 25.
+(e) Neither: L 104.5 / 103.8; R−B −4 / −9 to −20. Keep.
+(f) Flag 0.6 x 0.4 m; joints 11 to 21 L. user_01 shows none.
+(g) Not yet: sharp grooves, cool pavement.
+
+**Round 1 mistakes:** 1 fixed. 2 fixed. 3 partly (my target). 4 fixed. 5 partly. 6 fixed. 7 unseen (no dashes). 8 fixed.
+**Regressions:** edge band fattens kerb; pavement shade green; paint brighter than kerb.
+
+**OPEN MISTAKES**
+1. MUST Slab: lit (203,186,167); shade hue under 40.
+2. MUST Kerb: drop painted band; pale width under 0.30 m (0.055 of road).
+3. MUST Zebra: bar and gap 0.35 m, length 1.6 m; paint (218,208,198), 8 L under kerb top.
+4. Grass: lit (90,107,76), sat under 32.
+5. Slab joints: under 5 L at full size; flag 0.45 x 0.30 m.
+6. Herringbone joints: under 12 L (now 58).
+7. Block edge: dark step (L 67 to 85) above the plinth; run paving flush.
+
+**Keep:** asphalt, grass density, kerb profile and joints, pavement width, lawn edging, clean paint.
+
+**Biggest lever:** warm pavement colour.
+
+**Lesson:** sample a reference colour in 4+ lit spots, as a ratio to its own rim.
+
+**Expected after round 3:** 80%.
+
+Not checked: dashes, rotation, town scene.
+
+## Ground kit, round 3 (26 Dec)
+
+**Closeness: 80%** (was 71).
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Road, markings|20|16|Zebra right; bend dash wrong.|
+|Pavement|15|11|Colour right; blank.|
+|Kerbs, edges|15|12|Slim band; seam.|
+|Grass|20|17|Slightly green.|
+|Proportions|15|13|Brick square pale.|
+|Lighting, grounding|5|4|Same.|
+|Toy finish|10|7|Cast; crisp edges.|
+
+**Claims:** true: slab (203,185,165) hue 31, shade hue 32 to 36; kerb 0.20 to 0.24 m; zebra 0.34/0.33/1.54 m, paint 7 L under kerb; grass (89,106,76), std 9.1, 98.3%; slab joints 5 to 11 L; no dark step. Off: near gutter L 97 to 101; herringbone joints 11 L; far kerb 0.24 to 0.31 m pale plus 0.14 m face at L 115 to 175: 0.42 m, not 0.5.
+
+**Answers**
+(a) Too plain. Ours: patch std 0.9; 1 m block means differ 1.3 L. user_01: patch std 3.2, block std 8: soft drift, darker near kerbs, no tiles.
+(b) Lit face fine: seam −14 L; face 227 vs top 184 = 0.81. Shade seams −15 and −30 L: too strong.
+(c) Remove. Straight dash 0.17 to 0.23 x 1.70 m; user_01 about 0.3 x 2.5 to 3 m, greyer.
+(d) Right; 7 bars fine (4.4 m).
+(e) Yes: (215,202,186), 17 L above the slab.
+(f) No: face is mid-tone.
+(g) user_01 lit lawn (79,89,71) to (89,96,76), sat 18 to 20. Ours: G 10 high.
+(h) Nearly. Separators: flat pavement; unrounded edges.
+
+**Round 2 mistakes:** all 7 fixed; 5 overshot to blank.
+**Regressions:** blank pavement; pale brick; bend dash; shade seam.
+
+**OPEN MISTAKES**
+1. MUST Pavement: 2 to 4 m tone drift ±6 L (172 to 196); 8 L darker within 0.3 m of kerbs; patch std 2 to 3.
+2. MUST Brick: (192,168,146), 0.94 of slab L; tone steps under ±4 L.
+3. MUST Dashes: none on bends; straight 0.22 x 2.2 m; paint (216,208,198).
+4. Seam: one, under 8 L both faces; top edge radius 0.06 m.
+5. Grass: (90,100,74), sat 26; ±5 L drift.
+6. Far kerb height 0.10 m (now 0.14).
+
+**Keep:** asphalt, slab colour, kerb width, zebra, grass density, pores, lawn edging.
+
+**Biggest lever:** pavement tone drift.
+
+**Lesson:** replace a removed detail with the reference's low-frequency variation; blank is also wrong.
+
+**Expected after round 4:** 85%. No 5th round alone; judge in the town scene.
+
+Not checked: rotation, town scene. user_01 dash size: blurry zoom.
+
+## Ground kit, round 4, final (26 Dec)
+
+**Closeness: 86%** (was 80).
+
+|Area|Weight|Score|Why|
+|---|---|---|---|
+|Road, markings|20|18|Dash right.|
+|Pavement|15|12|Weak drift.|
+|Kerbs, edges|15|13|Seams gone.|
+|Grass|20|18|Colour right.|
+|Proportions|15|13|Brick vanishes.|
+|Lighting, grounding|5|4|Same.|
+|Toy finish|10|8|Crisp edges.|
+
+**Claims:** true: slab (202,184,164); patch std 2.5; kerb side −9 L; brick (191,172,149) = 0.93, joints 10 L; dash 2.1 to 2.2 x 0.23 m, none on bend; rim seamless; grass (88,96,71) sat 25. Drift patch-mean std 3.4 (user_01: 8). Far kerb face 0.08 to 0.10 m, not 0.10 to 0.13. Gutter L 75 to 85 but 0.03 to 0.05 m wide: hairline, keep. Kerb 0.09 m: step 1.2 px at town size; reads by pale band (+36 L slab, +116 road). Never lower.
+
+**Answers**
+(a) Worth having, squares 6 m up. Now −13 L, pattern std 1.8: gone. My 0.94 spec was wrong.
+(b) Natural; weak.
+(c) Fine.
+(d) Yes.
+(e) Survive: zebra, kerb line, grass, dash. Gone: brick square, joints, pores, drift.
+
+**Round 3 mistakes:** 1 partly; 2 fixed, spec wrong; 3, 5, 6 fixed; 4 fixed, radius partly.
+**Regressions:** brick square unreadable. Road blotch −10 L at bend = lamp-head shadow, not kit.
+
+**FINAL OPEN MISTAKES**
+Town size:
+1. Brick: (182,160,137) = 0.87 of slab; 0.30 m border (215,202,186).
+2. Drift: patch means 174 to 194, 3 to 4 m waves.
+3. Dashes: runs of 3 up, 2.2 m dash, 3.3 m gap; none on arms under 8 m.
+Close-up only:
+4. Far kerb joint at bend: 2 px at L 29 to 43; lift to 85.
+5. Far grass patch lacks the 0.10 m pale edging.
+6. Bricks in rows, not herringbone.
+
+**Keep:** asphalt (101,103,106), paint (217,209,197), zebra, slab colour, kerb top 0.22 m, gutter, grass, rim.
+
+**Lesson:** a tone step under 15 L vanishes at 14 px/m; town-size features need 20 L or a hue shift plus a 0.3 m border.
+
+**Reuse: USE.** Road 5.2 m kerb to kerb; pavement 2.0 to 2.2 m; kerb 0.09 m high; zebra 7 bars; brick for plazas and forecourts; grass as edged verges and lawns.
+
+**Past 90%:** mistakes 1 to 3, edge radius 0.06 m.
+
+Not checked: rotation, town scene.

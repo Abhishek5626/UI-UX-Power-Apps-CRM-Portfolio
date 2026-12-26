@@ -472,3 +472,40 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - Lamp trend 52, 74, 80, 86 in four rounds: small props finish fast when the brief is mostly measured RGB. Reuse: lantern default on streets and squares, globe at corners and parks; heads lit by day, no pool.
 - Lamp API: sys.path.insert(0, elements_dir); from lamp import make_lamp, TOWN_SCALE; make_lamp((x,y,z), heading_deg, TOWN_SCALE, style='lantern'|'globe', lit=True).
 
+## Ground kit round 1 build
+- Reference ground (user_01): road (105,108,110) nearly smooth (std 1 to 2.7); markings L 223 to 226, 0.05 of road width; pavement (207,191,170) with no readable tile; kerb L 218 to 231; grass (102,110,65) tufted (std 28 to 35); slab edge (245,229,200), about 0.58 of a road width thick.
+- Dense blade grass renders near black with blue 5: use sparse tufts over a mid-green carpet with a desaturated base (#7C9680).
+- Ground API: from ground import make_road, make_lane_line, make_crossing, make_pavement, make_kerb, make_grass, make_block_demo, TOWN_SCALE.
+
+## From ground kit audit 1 (57%)
+- Judge ground texture downscaled to the reference's px/m (user_01 is about 14 px/m): detail at 72 px/m is speckle at 14.
+- user_01 ground: smooth flocked grass carpet with soft mottling (std 7 to 10 at 14 px/m, blades under 0.09 m, no mat showing); near-plain warm pavement (200,192,176), joints only 6 L darker, 2.5 m wide (0.45 of road); road 5.5 to 6 m; kerb 0.25 x 0.13 m with joints 8 L under the top; clean paint; NO centre dashes or zebra (pale edge bands, a roundabout island, planted verges, forecourt aprons).
+- Decision (mine): keep thin dashes and the zebra as optional pieces (town life, wayfinding to landmarks), default roads follow the reference: edge bands, no centre dashes.
+- Herringbone only for squares, desaturated (212,198,182).
+
+## Ground kit round 2 build
+- A 10.4 m plate cannot hold a 5.5 m road plus 2.5 m pavements on both sides: proportion demos need one road with one full side, or a bigger plate.
+- Dense flocked grass that works: cover 98%, fibres 0.05 to 0.08 m, lit (100,107,65), std 9.1 at 14 px/m.
+- A measured pavement target (200,192,176) rendered right by numbers yet reads grey-green beside the warm slab edge (245,229,200) and the people/building paving (233,220,207): check a new surface next to its neighbours, not only against its own target.
+
+## From ground kit audit 2 (71%)
+- Sample a reference colour in 4+ lit spots and state it as a ratio to the reference's own rim/wall, so it sits right beside our other elements. (Auditor's round 1 pavement target was wrong: user_01 lit pavement is warm, hue 27 to 33, 0.70 to 0.88 of its rim. Our target: (203,186,167).)
+- A teal/cool base colour can hit a warm number in sun and turn green in shade: check the shade hue too (pavement shade hue under 40).
+- user_01 kerb = ONE pale band 0.25 to 0.4 m with a dark line at the road; no painted edge band on top of a kerb.
+- Paint is never brighter than the kerb top (8 L under). Zebra bar/gap 0.35 m, 1.6 m long. Grass lit (90,107,76), sat under 32 (plus/minus 8).
+
+## Ground kit round 3 build
+- A raised block's shaded side wall is the "dark step": face it in plate stone; flush alone does nothing.
+- Warm slab that works: lit (203,185,165) hue 31, shade hue 36, 0.84/0.81/0.76 of the plinth. Grass (89,106,76) sat 30.
+- Do not put a dash on a bend in a demo: a single curved dash reads as a mistake.
+
+## From ground kit audit 3 (80%)
+- Replace a removed detail with the reference's low-frequency variation; blank is also wrong. user_01 pavement: soft tone drift over 2 to 4 m (plus/minus 6 L), about 8 L darker within 0.3 m of kerbs, patch std 2 to 3, no tiles.
+- No dashes on bends. Straight dash 0.22 x 2.2 m, paint (216,208,198). Zebra 0.35/0.35/1.6 m, 7 bars is right.
+- Brick/herringbone must be darker than the slab (0.94 of slab L), not paler. Grass (90,100,74) sat 26.
+
+## From ground kit audit 4 (final, 86%)
+- A tone step under 15 L vanishes at 14 px/m: town-size features need 20 L or a hue shift plus a 0.3 m border. (Brick square at 0.93 of slab disappeared; use (182,160,137) = 0.87 with a 0.30 m pale border (215,202,186).)
+- Town defaults: road 5.2 m kerb to kerb; pavement 2.0 to 2.2 m; kerb 0.09 m high (never lower), pale top 0.22 m; zebra 7 bars 0.35 m; dashes in runs of 3+, 2.2 m dash, 3.3 m gap, none on bends or arms under 8 m; brick for plazas and forecourts; grass as edged verges and lawns.
+- Ground trend 57, 71, 80, 86: two of the four rounds chased the auditor's own wrong specs (pavement colour, brick ratio). Ask for 4+ samples and a ratio BEFORE the first build.
+
