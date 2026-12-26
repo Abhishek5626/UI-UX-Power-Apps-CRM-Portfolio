@@ -25,12 +25,19 @@ R = math.radians
 MU = TOWN_SCALE / ADULT_M
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-PLACES_ON = '--places' in argv
+REBUILD = '--rebuild-ground' in argv
 opt = {}
 for k in ('--pct', '--size'):
     if k in argv:
         i = argv.index(k); opt[k] = argv[i + 1]; del argv[i:i + 2]
-argv = [a for a in argv if a != '--places']
+PLACES_ON = None   # --places [key,key..]: None = no places, [] = all 7
+KEYS = ('my_studio', 'starbucks', 'nike', 'my_work', 'mcdonalds', 'travel', 'say_hello')
+if '--places' in argv:
+    i = argv.index('--places')
+    nxt = argv[i + 1].split(',') if i + 1 < len(argv) else []
+    PLACES_ON = nxt if nxt and set(nxt) <= set(KEYS) else []
+    del argv[i:i + 1 + bool(PLACES_ON)]
+argv = [a for a in argv if a != '--rebuild-ground']
 assert argv and os.path.isabs(argv[0]), 'usage: -- <abs out.png> <samples> [camera] [--places] [--pct N] [--size WxH]'
 OUT, SAMPLES = argv[0], int(argv[1]) if len(argv) > 1 else 48
 CAM = argv[2] if len(argv) > 2 else 'overview'
@@ -71,10 +78,6 @@ sc.render.filepath = OUT
 BX0, BX1, BY0 = -170.0, 120.0, -100.0   # ground bounds: past every corner of the overview frame on the ground (x -163..109, y -89..)
 COAST = L.COAST_Y
 R_CORNER = 1.0                          # kerb radius where two streets meet
-ROOT = bpy.data.objects.new('city', None)
-sc.collection.objects.link(ROOT)
-ROOT.scale = (MU,) * 3
-G.FIBRES = 1500   # shortcut: kit grass is 6000 fibres/m2 (audit plate); 1500 keeps the 505 m2 park in GPU memory. Raise for park close-ups.
 
 XS = [s for s in L.STREETS if s[1] == 'x']   # E-W streets: (name, 'x', y, x0, x1, carriageway, pavement)
 YS = [s for s in L.STREETS if s[1] == 'y']   # N-S streets
@@ -104,73 +107,8 @@ for y0, y1, ss, sn in rows:
         islands.append((xe[k][0], y0, xe[k + 1][0], y1, [ss, xe[k + 1][1], sn, xe[k][1]]))
 assert len(islands) == 15, len(islands)
 
-# ---------------------------------------------------------------- materials not in the kit
-def plain(name, hexc, rough=0.8, **kw):
-    return mat(name, lin(hexc), rough, **kw)
-
-
-M_PLOT = mat('plot_street', rand=shades('#C1C1C0', 0.03), rough=0.8, bump=0.4, bscale=140, drift=0.06, dscale=9, fine=0.12,
-             pores=0.3, pscale=40, bevel=0.004)   # citymode.py plot recipe: renders the shared street colour (228,215,203)
-M_SAND = plain('sand', '#CFC6AC', 0.9, bump=0.6, bscale=200, drift=0.05, dscale=6, fine=0.1, fscale=60)
-M_SEA = plain('sea', '#7FA9B4', 0.32, bump=0.15, bscale=12, drift=0.04, dscale=20)
-M_WOOD = plain('pier_wood', '#8A7058', 0.8, bump=0.4, bscale=120)
-M_MASS = plain('PLACEHOLDER_massing', '#B9B3A9', 0.85)   # test-framing stand-ins only: NOT the layout, replaced in step 5
-# Ground fix 1 (ground_r4 audit): square brick (182,160,137) = 0.87 of the slab, was (191,172,149): kit hex scaled per channel
-G._MATS['brick'] = mat('gk_brick_square', rand=shades('#797771', 0.02), rough=0.8, bump=0.4, bscale=140, drift=0.06, dscale=9,
-                       fine=0.12, pores=0.3, pscale=40, bevel=0.0015, island=True)
-
-
-def prism(name, poly, z0, z1, m):
-    bm = bmesh.new()
-    G._prism(bm, poly, z0, z1)
-    return G._finish(name, bm, m, ROOT)
-
-
-def rect_minus(r, holes):
-    """Axis rects: r minus each hole, as up to 4 rects per hole."""
-    out = [r]
-    for h in holes:
-        nxt = []
-        for a in out:
-            x0, y0, x1, y1 = max(a[0], h[0]), max(a[1], h[1]), min(a[2], h[2]), min(a[3], h[3])
-            if x0 >= x1 or y0 >= y1:
-                nxt.append(a); continue
-            nxt += [q for q in ((a[0], a[1], a[2], y0), (a[0], y1, a[2], a[3]), (a[0], y0, x0, y1), (x1, y0, a[2], y1))
-                    if q[2] - q[0] > 1e-6 and q[3] - q[1] > 1e-6]
-        out = nxt
-    return out
-
-
-# ---------------------------------------------------------------- ground
-# asphalt: ONE slab under the whole city (every carriageway and junction in one polygon: no seams); blocks sit on it as kerbed islands
-make_road_area((BX0, BY0, BX1, COAST), parent=ROOT)
-SQ_IN = (L.SQUARE[0] + 0.3, L.SQUARE[1] + 0.3, L.SQUARE[2] - 0.3, L.SQUARE[3] - 0.3)   # 0.30 m pale border = plot stone round the brick
-TOP = PAVE_Z - 0.002   # block / plot ground 2 mm under the flags: a place's own plot slab (top at PAVE_Z) never z-fights it
-for x0, y0, x1, y1, st in islands:
-    c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    f = [s is not None for s in st]
-    pw = [s[6] if s else 0.0 for s in st]
-    rc = [R_CORNER if f[k - 1] and f[k] else 0.0 for k in range(4)]   # corner k starts side k
-    for k in range(4):   # one kerb per street side, with the arc of its starting corner; N and W kerbs face away: wide gutter
-        if not f[k]:
-            continue
-        t = (Vector(c[(k + 1) % 4]) - Vector(c[k])).normalized()
-        cen = Vector(c[k]) + Vector((t.x - t.y, t.y + t.x)) * rc[k]
-        path = (arc(cen, rc[k], 180 + 90 * k, 270 + 90 * k) if rc[k] else [c[k]]) + [tuple(Vector(c[(k + 1) % 4]) - t * rc[(k + 1) % 4])]
-        make_kerb(path, side=1, parent=ROOT, gutter=GUTTER_W if k in (0, 1) else KERB_H - 0.03 + GUTTER_W)
-    # shortcut: no kerb grime on the flags (kerbs= subdivides every flag: ~14 M tris city-wide, over the free GPU memory)
-    if f[0]:
-        make_pavement(rounded([c[0], c[1], (x1, y0 + pw[0]), (x0, y0 + pw[0])], {0: rc[0], 1: rc[1]}), 'slab', parent=ROOT)
-    if f[2]:
-        make_pavement(rounded([(x0, y1 - pw[2]), (x1, y1 - pw[2]), c[2], c[3]], {2: rc[2], 3: rc[3]}), 'slab', parent=ROOT)
-    if f[1]:
-        make_pavement((x1 - pw[1], y0 + pw[0], x1, y1 - pw[2]), 'slab', parent=ROOT)
-    if f[3]:
-        make_pavement((x0, y0 + pw[0], x0 + pw[3], y1 - pw[2]), 'slab', parent=ROOT)
-    inner = (x0 + pw[3], y0 + pw[0], x1 - pw[1], y1 - pw[2])
-    for q in rect_minus(inner, [L.PARK, SQ_IN]):
-        prism('block_ground', [(q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3])], 0.0, TOP, M_PLOT)
-
+# >>> ground: everything in build_ground() is cached in city_blends/ground.blend (key = sha1 of this block + ground.py,
+# layout_plan.py, trees.py). Change any of them and the next run rebuilds (~20 min); --rebuild-ground forces it.
 # zebra crossings wherever ROUTE crosses a carriageway: (x, y, road heading, carriageway width)
 cross = []
 for a, b in zip(L.ROUTE, L.ROUTE[1:]):
@@ -180,62 +118,165 @@ for a, b in zip(L.ROUTE, L.ROUTE[1:]):
             cross.append((a[0], s[2], 0, s[5]))
         if s[1] == 'y' and a[1] == b[1] and min(a[0], b[0]) < s[2] < max(a[0], b[0]) and lo < a[1] < hi:
             cross.append((s[2], a[1], 90, s[5]))
-for x, y, h, w in cross:
-    make_crossing((x, y), h, w, parent=ROOT)
-# Main Street centre dashes, broken at every junction mouth and at its crossing
-stops = sorted([(s[2] - s[5] / 2 - R_CORNER - 1.0, s[2] + s[5] / 2 + R_CORNER + 1.0) for s in YS
-                if ys_span(s)[0] < MAIN[2] and ys_span(s)[1] >= MAIN_S - 1e-6]
-               + [(x - 2.0, x + 2.0) for x, y, h, w in cross if h == 0 and y == MAIN[2]])
-t0, n_dash = BX0, 0
-for a0, a1 in stops + [(BX1, BX1)]:
-    ln = a0 - t0
-    if ln >= 8:   # ground_r4: no dashes on arms under 8 m
-        k = int((ln + GAP) // (DASH + GAP))
-        make_lane_line([(t0, MAIN[2]), (a0, MAIN[2])], MARK_K * MAIN[5], DASH, GAP, (ln - k * DASH - (k - 1) * GAP) / 2, parent=ROOT)
-        n_dash += k
-    t0 = max(t0, a1)
+TOP = PAVE_Z - 0.002   # block / plot ground 2 mm under the flags: a place's own plot slab (top at PAVE_Z) never z-fights it
 
-# Studio Square (brick, pale border) and Square Gardens (grass, pale edging)
-make_pavement(SQ_IN, 'herringbone', parent=ROOT)
-lawn = rounded([(L.PARK[0], L.PARK[1]), (L.PARK[2], L.PARK[1]), (L.PARK[2], L.PARK[3]), (L.PARK[0], L.PARK[3])], 0.35)
-make_grass(lawn, parent=ROOT)
-make_kerb(lawn, height=PAVE_Z - ROAD_T + 0.045, width=0.12, side=1, closed=True, name='gk_edging', parent=ROOT, gutter=0)
 
-# coast: promenade (slab), sea-wall edging, beach sloping under the sea, sea, pier stub (lighthouse = step 7)
-make_pavement((BX0, COAST, BX1, L.BEACH_Y), 'slab', parent=ROOT)
-make_kerb([(BX1, L.BEACH_Y), (BX0, L.BEACH_Y)], height=PAVE_Z - ROAD_T + 0.03, width=0.3, side=1, name='sea_wall', parent=ROOT, gutter=0)
-bm = bmesh.new()
-pts = [(BX0 - 30, L.BEACH_Y, 0.03), (BX1 + 30, L.BEACH_Y, 0.03), (BX1 + 30, L.SEA_Y + 2, -0.12), (BX0 - 30, L.SEA_Y + 2, -0.12)]
-v = [bm.verts.new(p) for p in pts] + [bm.verts.new((p[0], p[1], -0.4)) for p in pts]
-bm.faces.new(v[:4]); bm.faces.new(v[4:][::-1])
-for i in range(4):
-    j = (i + 1) % 4
-    bm.faces.new((v[i + 4], v[j + 4], v[j], v[i]))
-G._finish('beach', bm, M_SAND, ROOT)
-prism('sea', [(-600, L.SEA_Y - 0.5), (600, L.SEA_Y - 0.5), (600, 700), (-600, 700)], -0.6, -0.03, M_SEA)
-px0, py0, px1, py1 = L.PIER
-prism('pier_deck', [(px0, py0 - 0.5), (px1, py0 - 0.5), (px1, py1), (px0, py1)], 0.16, 0.30, M_WOOD)
-for y in range(int(py0) + 2, int(py1) + 1, 3):
-    for x in (px0 + 0.25, px1 - 0.25):
-        prism('pier_post', [(x - 0.14, y - 0.14), (x + 0.14, y - 0.14), (x + 0.14, y + 0.14), (x - 0.14, y + 0.14)], -0.6, 0.16, M_WOOD)
+def build_ground():
+    """The whole street ground under ROOT; returns (Main Street dashes, placeholder boxes)."""
+    G.FIBRES = 1500   # shortcut: kit grass is 6000 fibres/m2 (audit plate); 1500 keeps the 505 m2 park in GPU memory. Raise for park close-ups.
+    # ---------------------------------------------------------------- materials not in the kit
+    def plain(name, hexc, rough=0.8, **kw):
+        return mat(name, lin(hexc), rough, **kw)
 
-# PLACEHOLDER massing: low grey-cream boxes on free lots, ONLY to judge the test framing. NOT the layout (filler-house kit = step 5).
-rnd = random.Random(4)
-taken = [(c[0] - L.PLOT / 2 - 2, c[1] - L.PLOT / 2 - 2, c[0] + L.PLOT / 2 + 2, c[1] + L.PLOT / 2 + 2) for n, c, f, k, s in L.PLACES]
-taken += [(L.SQUARE[0] - 1, L.SQUARE[1], L.SQUARE[2] + 1, L.SQUARE[3] + 12), L.PARK, (-8, -62, 8, -44)]
-inners = [(x0 + (s[3][6] if s[3] else 0) + 1, y0 + (s[0][6] if s[0] else 0) + 1, x1 - (s[1][6] if s[1] else 0) - 1,
-           y1 - (s[2][6] if s[2] else 0) - 1) for x0, y0, x1, y1, s in islands]
-n_mass = 0
-for gx in range(int(BX0), int(BX1), 13):
-    for gy in range(int(BY0), int(COAST), 13):
-        x, y, w, h, z = gx + rnd.uniform(-2, 2), gy + rnd.uniform(-2, 2), rnd.uniform(2.6, 4.2), rnd.uniform(2.4, 3.6), rnd.uniform(3.0, 4.5)
-        b = (x - w, y - h, x + w, y + h)
-        if not any(q[0] <= b[0] and q[1] <= b[1] and b[2] <= q[2] and b[3] <= q[3] for q in inners):
-            continue
-        if any(t[0] < b[2] and b[0] < t[2] and t[1] < b[3] and b[1] < t[3] for t in taken):
-            continue
-        prism('PLACEHOLDER_mass', [(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 0.0, z, M_MASS)
-        taken.append(b); n_mass += 1
+
+    M_PLOT = mat('plot_street', rand=shades('#C1C1C0', 0.03), rough=0.8, bump=0.4, bscale=140, drift=0.06, dscale=9, fine=0.12,
+                 pores=0.3, pscale=40, bevel=0.004)   # citymode.py plot recipe: renders the shared street colour (228,215,203)
+    M_SAND = plain('sand', '#CFC6AC', 0.9, bump=0.6, bscale=200, drift=0.05, dscale=6, fine=0.1, fscale=60)
+    M_SEA = plain('sea', '#7FA9B4', 0.32, bump=0.15, bscale=12, drift=0.04, dscale=20)
+    M_WOOD = plain('pier_wood', '#8A7058', 0.8, bump=0.4, bscale=120)
+    M_MASS = plain('PLACEHOLDER_massing', '#B9B3A9', 0.85)   # test-framing stand-ins only: NOT the layout, replaced in step 5
+    # Ground fix 1 (ground_r4 audit): square brick (182,160,137) = 0.87 of the slab, was (191,172,149): kit hex scaled per channel
+    G._MATS['brick'] = mat('gk_brick_square', rand=shades('#797771', 0.02), rough=0.8, bump=0.4, bscale=140, drift=0.06, dscale=9,
+                           fine=0.12, pores=0.3, pscale=40, bevel=0.0015, island=True)
+
+
+    def prism(name, poly, z0, z1, m):
+        bm = bmesh.new()
+        G._prism(bm, poly, z0, z1)
+        return G._finish(name, bm, m, ROOT)
+
+
+    def rect_minus(r, holes):
+        """Axis rects: r minus each hole, as up to 4 rects per hole."""
+        out = [r]
+        for h in holes:
+            nxt = []
+            for a in out:
+                x0, y0, x1, y1 = max(a[0], h[0]), max(a[1], h[1]), min(a[2], h[2]), min(a[3], h[3])
+                if x0 >= x1 or y0 >= y1:
+                    nxt.append(a); continue
+                nxt += [q for q in ((a[0], a[1], a[2], y0), (a[0], y1, a[2], a[3]), (a[0], y0, x0, y1), (x1, y0, a[2], y1))
+                        if q[2] - q[0] > 1e-6 and q[3] - q[1] > 1e-6]
+            out = nxt
+        return out
+
+
+    # ---------------------------------------------------------------- ground
+    # asphalt: ONE slab under the whole city (every carriageway and junction in one polygon: no seams); blocks sit on it as kerbed islands
+    make_road_area((BX0, BY0, BX1, COAST), parent=ROOT)
+    SQ_IN = (L.SQUARE[0] + 0.3, L.SQUARE[1] + 0.3, L.SQUARE[2] - 0.3, L.SQUARE[3] - 0.3)   # 0.30 m pale border = plot stone round the brick
+    for x0, y0, x1, y1, st in islands:
+        c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        f = [s is not None for s in st]
+        pw = [s[6] if s else 0.0 for s in st]
+        rc = [R_CORNER if f[k - 1] and f[k] else 0.0 for k in range(4)]   # corner k starts side k
+        for k in range(4):   # one kerb per street side, with the arc of its starting corner; N and W kerbs face away: wide gutter
+            if not f[k]:
+                continue
+            t = (Vector(c[(k + 1) % 4]) - Vector(c[k])).normalized()
+            cen = Vector(c[k]) + Vector((t.x - t.y, t.y + t.x)) * rc[k]
+            path = (arc(cen, rc[k], 180 + 90 * k, 270 + 90 * k) if rc[k] else [c[k]]) + [tuple(Vector(c[(k + 1) % 4]) - t * rc[(k + 1) % 4])]
+            make_kerb(path, side=1, parent=ROOT, gutter=GUTTER_W if k in (0, 1) else KERB_H - 0.03 + GUTTER_W)
+        # shortcut: no kerb grime on the flags (kerbs= subdivides every flag: ~14 M tris city-wide, over the free GPU memory)
+        if f[0]:
+            make_pavement(rounded([c[0], c[1], (x1, y0 + pw[0]), (x0, y0 + pw[0])], {0: rc[0], 1: rc[1]}), 'slab', parent=ROOT)
+        if f[2]:
+            make_pavement(rounded([(x0, y1 - pw[2]), (x1, y1 - pw[2]), c[2], c[3]], {2: rc[2], 3: rc[3]}), 'slab', parent=ROOT)
+        if f[1]:
+            make_pavement((x1 - pw[1], y0 + pw[0], x1, y1 - pw[2]), 'slab', parent=ROOT)
+        if f[3]:
+            make_pavement((x0, y0 + pw[0], x0 + pw[3], y1 - pw[2]), 'slab', parent=ROOT)
+        inner = (x0 + pw[3], y0 + pw[0], x1 - pw[1], y1 - pw[2])
+        for q in rect_minus(inner, [L.PARK, SQ_IN]):
+            prism('block_ground', [(q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3])], 0.0, TOP, M_PLOT)
+
+    for x, y, h, w in cross:
+        make_crossing((x, y), h, w, parent=ROOT)
+    # Main Street centre dashes, broken at every junction mouth and at its crossing
+    stops = sorted([(s[2] - s[5] / 2 - R_CORNER - 1.0, s[2] + s[5] / 2 + R_CORNER + 1.0) for s in YS
+                    if ys_span(s)[0] < MAIN[2] and ys_span(s)[1] >= MAIN_S - 1e-6]
+                   + [(x - 2.0, x + 2.0) for x, y, h, w in cross if h == 0 and y == MAIN[2]])
+    t0, n_dash = BX0, 0
+    for a0, a1 in stops + [(BX1, BX1)]:
+        ln = a0 - t0
+        if ln >= 8:   # ground_r4: no dashes on arms under 8 m
+            k = int((ln + GAP) // (DASH + GAP))
+            make_lane_line([(t0, MAIN[2]), (a0, MAIN[2])], MARK_K * MAIN[5], DASH, GAP, (ln - k * DASH - (k - 1) * GAP) / 2, parent=ROOT)
+            n_dash += k
+        t0 = max(t0, a1)
+
+    # Studio Square (brick, pale border) and Square Gardens (grass, pale edging)
+    make_pavement(SQ_IN, 'herringbone', parent=ROOT)
+    lawn = rounded([(L.PARK[0], L.PARK[1]), (L.PARK[2], L.PARK[1]), (L.PARK[2], L.PARK[3]), (L.PARK[0], L.PARK[3])], 0.35)
+    make_grass(lawn, parent=ROOT)
+    make_kerb(lawn, height=PAVE_Z - ROAD_T + 0.045, width=0.12, side=1, closed=True, name='gk_edging', parent=ROOT, gutter=0)
+
+    # coast: promenade (slab), sea-wall edging, beach sloping under the sea, sea, pier stub (lighthouse = step 7)
+    make_pavement((BX0, COAST, BX1, L.BEACH_Y), 'slab', parent=ROOT)
+    make_kerb([(BX1, L.BEACH_Y), (BX0, L.BEACH_Y)], height=PAVE_Z - ROAD_T + 0.03, width=0.3, side=1, name='sea_wall', parent=ROOT, gutter=0)
+    bm = bmesh.new()
+    pts = [(BX0 - 30, L.BEACH_Y, 0.03), (BX1 + 30, L.BEACH_Y, 0.03), (BX1 + 30, L.SEA_Y + 2, -0.12), (BX0 - 30, L.SEA_Y + 2, -0.12)]
+    v = [bm.verts.new(p) for p in pts] + [bm.verts.new((p[0], p[1], -0.4)) for p in pts]
+    bm.faces.new(v[:4]); bm.faces.new(v[4:][::-1])
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((v[i + 4], v[j + 4], v[j], v[i]))
+    G._finish('beach', bm, M_SAND, ROOT)
+    prism('sea', [(-600, L.SEA_Y - 0.5), (600, L.SEA_Y - 0.5), (600, 700), (-600, 700)], -0.6, -0.03, M_SEA)
+    px0, py0, px1, py1 = L.PIER
+    prism('pier_deck', [(px0, py0 - 0.5), (px1, py0 - 0.5), (px1, py1), (px0, py1)], 0.16, 0.30, M_WOOD)
+    for y in range(int(py0) + 2, int(py1) + 1, 3):
+        for x in (px0 + 0.25, px1 - 0.25):
+            prism('pier_post', [(x - 0.14, y - 0.14), (x + 0.14, y - 0.14), (x + 0.14, y + 0.14), (x - 0.14, y + 0.14)], -0.6, 0.16, M_WOOD)
+
+    # PLACEHOLDER massing: low grey-cream boxes on free lots, ONLY to judge the test framing. NOT the layout (filler-house kit = step 5).
+    rnd = random.Random(4)
+    taken = [(c[0] - L.PLOT / 2 - 2, c[1] - L.PLOT / 2 - 2, c[0] + L.PLOT / 2 + 2, c[1] + L.PLOT / 2 + 2) for n, c, f, k, s in L.PLACES]
+    taken += [(L.SQUARE[0] - 1, L.SQUARE[1], L.SQUARE[2] + 1, L.SQUARE[3] + 12), L.PARK, (-8, -62, 8, -44)]
+    inners = [(x0 + (s[3][6] if s[3] else 0) + 1, y0 + (s[0][6] if s[0] else 0) + 1, x1 - (s[1][6] if s[1] else 0) - 1,
+               y1 - (s[2][6] if s[2] else 0) - 1) for x0, y0, x1, y1, s in islands]
+    n_mass = 0
+    for gx in range(int(BX0), int(BX1), 13):
+        for gy in range(int(BY0), int(COAST), 13):
+            x, y, w, h, z = gx + rnd.uniform(-2, 2), gy + rnd.uniform(-2, 2), rnd.uniform(2.6, 4.2), rnd.uniform(2.4, 3.6), rnd.uniform(3.0, 4.5)
+            b = (x - w, y - h, x + w, y + h)
+            if not any(q[0] <= b[0] and q[1] <= b[1] and b[2] <= q[2] and b[3] <= q[3] for q in inners):
+                continue
+            if any(t[0] < b[2] and b[0] < t[2] and t[1] < b[3] and b[1] < t[3] for t in taken):
+                continue
+            prism('PLACEHOLDER_mass', [(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 0.0, z, M_MASS)
+            taken.append(b); n_mass += 1
+    return n_dash, n_mass
+# <<< ground
+import hashlib, json
+GROUND_BLEND = os.path.join(HERE, 'city_blends', 'ground.blend')
+_src = open(os.path.abspath(__file__), encoding='utf-8').read()
+_h = hashlib.sha1(_src[_src.index('# >>> ground'):_src.index('# <<< ground')].encode())
+for _f in ('elements/ground.py', 'layout_plan.py', 'elements/trees.py'):
+    _h.update(open(os.path.join(HERE, _f), 'rb').read())
+GHASH = _h.hexdigest()
+_meta = json.load(open(GROUND_BLEND + '.json')) if os.path.exists(GROUND_BLEND + '.json') else {}
+if os.path.exists(GROUND_BLEND) and _meta.get('hash') == GHASH and not REBUILD:
+    with bpy.data.libraries.load(GROUND_BLEND, link=False) as (src, dst):
+        dst.collections = ['city_ground']
+    sc.collection.children.link(dst.collections[0])
+    ROOT = dst.collections[0].objects['city']
+    n_dash, n_mass = _meta['n_dash'], _meta['n_mass']
+    print('CITY ground from cache', GROUND_BLEND, GHASH[:10])
+else:
+    ROOT = bpy.data.objects.new('city', None)
+    sc.collection.objects.link(ROOT)
+    ROOT.scale = (MU,) * 3
+    n_dash, n_mass = build_ground()
+    gcol = bpy.data.collections.new('city_ground')
+    sc.collection.children.link(gcol)
+    for o in [ROOT] + list(ROOT.children_recursive):
+        gcol.objects.link(o)
+        sc.collection.objects.unlink(o)
+    bpy.data.libraries.write(GROUND_BLEND, {gcol}, compress=False)
+    json.dump({'hash': GHASH, 'n_dash': n_dash, 'n_mass': n_mass}, open(GROUND_BLEND + '.json', 'w'))
+    print('CITY ground built and cached', GROUND_BLEND, GHASH[:10])
+
 
 # ---------------------------------------------------------------- one city sun + sky (diorama_work.py values; door/deck spills stay in the places)
 WORLD, SUN, FILL = 0.13, 7.3, 1.3
@@ -269,12 +310,14 @@ sun('FILL', (1.5, -1.5, 7.5), FILL * 1.045, (1.0, 0.89, 0.75), R(60))
 BLEND = {'My Studio': 'my_studio', 'Starbucks': 'starbucks', 'Nike': 'nike', 'My Work': 'my_work', "McDonald's": 'mcdonalds',
          'Travel': 'travel', 'Say Hello': 'say_hello'}
 placed = []
-if PLACES_ON:
+if PLACES_ON is not None:
     from pin import link_pins
     for n, (cx, cy), f, kind, s in L.PLACES:
         if n not in BLEND:
             continue
         key = BLEND[n]
+        if PLACES_ON and key not in PLACES_ON:
+            continue
         # appended, not instanced: the pins must be real scene objects for link_pins' light linking; datablock name clashes
         # between places only get .001 suffixes (the scripts' by-name look-ups ran when the blends were built)
         with bpy.data.libraries.load(os.path.join(HERE, 'city_blends', key + '.blend'), link=False) as (src, dst):
@@ -286,6 +329,48 @@ if PLACES_ON:
         root.location = (cx * MU, cy * MU, PAVE_Z * MU)   # no rotation: every place was lit facing -Y
         placed.append(key)
     link_pins(sc)   # after the sun: pins take no sun and cast no shadow
+
+# ---------------------------------------------------------------- city-side tint pass (the parked audit scripts stay untouched)
+# key -> {material base name: (hue, saturation, value) of a Hue/Sat node put after the colour that feeds Base Color};
+# '#light <name>': (energy x, colour) for the place's own lights. Values found by measuring city_s2_studio.png (QUEUE open list).
+TINT = {'my_studio': {'blossom_studio': (0.515, 0.70, 1.20),     # blossom mid (201,153,146) -> ~(225,190,180)
+                      'gk_blade': (0.5, 0.97, 1.05), 'gk_soil': (0.5, 0.97, 1.05),   # lawn shade (83,96,48) -> (112,126,70)
+                      '#light lantern_pool': (0.78, (1.0, 0.64, 0.08))}}   # pool: warm, +8 L over the surround
+
+
+def tint(m, hue, sat, val):
+    N, Lk = m.node_tree.nodes, m.node_tree.links
+    b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+    hs = N.new('ShaderNodeHueSaturation')
+    hs.inputs['Hue'].default_value, hs.inputs['Saturation'].default_value, hs.inputs['Value'].default_value = hue, sat, val
+    bc = b.inputs['Base Color']
+    if bc.links:
+        src = bc.links[0].from_socket
+        for to in [l.to_socket for l in Lk if l.from_socket == src]:   # base colour and the translucent mix alike
+            Lk.new(hs.outputs['Color'], to)
+        Lk.new(src, hs.inputs['Color'])
+    else:
+        hs.inputs['Color'].default_value = bc.default_value
+        Lk.new(hs.outputs['Color'], bc)
+
+
+tinted = []
+for key in placed:
+    col = bpy.data.collections[key]
+    mats = {m for o in col.all_objects if o.type == 'MESH' for m in o.data.materials if m}   # this place's own copies only
+    for name, t in TINT.get(key, {}).items():
+        if name.startswith('#light '):
+            lo = next(o for o in col.all_objects if o.type == 'LIGHT' and o.name.split('.')[0] == name[7:])
+            lo.data.energy *= t[0]
+            lo.data.color = t[1]
+            tinted.append(name[7:])
+            continue
+        hit = [m for m in mats if m.name.split('.')[0] == name]
+        assert hit, (key, name)
+        for m in hit:
+            tint(m, *t)
+        tinted.append(name)
+print('CITY tints', tinted)
 
 # ---------------------------------------------------------------- cameras (ortho, az -45, el 35: the audit angles)
 EL, AZ = R(35), R(-45)
@@ -331,6 +416,159 @@ from bpy_extras.object_utils import world_to_camera_view
 PROBES = {'road': (-20, 1.9), 'road_ML': (-20, -41.2), 'pave_main': (-20, 5.0), 'pave_ML': (-20, -36.0), 'grass': (27, 23),
           'plot_ground': (-58, 11.7), 'brick': (-6, 14), 'promenade': (-30, 68), 'beach': (-30, 73.5), 'sea': (-30, 110),
           'sq_border': (-14.85, 15), 'studio_plot': (3.5, 27)}
+
+
+def to_px(cam, p, W, H):
+    q = world_to_camera_view(sc, cam, p)
+    return q.x * W, (1 - q.y) * H
+
+
+def seen(dg, fwd, p, ok):
+    """True when the camera ray through world point p first hits an object whose name passes ok() (ortho: rays are parallel)."""
+    hit, loc, nrm, i, ob, mx = sc.ray_cast(dg, p - fwd * 60, fwd)
+    return hit and ok(ob.name) and (loc - p).length < 0.03
+
+
+def place_probes(key, cam, W, H, dg, fwd):
+    """Pixel spots per material of a loaded place, for measuring the city render with PIL (each spot visible from the camera)."""
+    col = bpy.data.collections[key]
+    obs = {o.name: o for o in col.all_objects}
+    base = lambda n: n.split('.')[0]
+    sun_d = -(bpy.data.objects['SUN'].matrix_world.to_quaternion() @ Vector((0, 0, -1)))
+    rnd, out = random.Random(7), {}
+    def surf(name, n):   # face centres facing the camera
+        pts = []
+        for o in [o for o in col.all_objects if o.type == 'MESH' and base(o.name) == name]:
+            me = o.evaluated_get(dg).to_mesh()
+            fs = [(o.matrix_world @ f.center, (o.matrix_world.to_3x3() @ f.normal).normalized()) for f in me.polygons]
+            o.evaluated_get(dg).to_mesh_clear()
+            pts += [c for c, nn in fs if nn.dot(-fwd) > 0.3]
+        rnd.shuffle(pts)
+        return [c for c in pts[:n * 3] if seen(dg, fwd, c, lambda h: h in obs and base(h) == name)][:n]
+    out['blossom'] = [to_px(cam, c, W, H) for c in surf('tree_blossom', 400)]
+    out['lamp'] = [to_px(cam, c, W, H) for c in surf('lantern_glow', 60)]
+    gb = next(o for o in col.all_objects if base(o.name) == 'gk_grassbase')
+    bb = [gb.matrix_world @ Vector(c) for c in gb.bound_box]
+    x0, x1, y0, y1, zt = min(v.x for v in bb), max(v.x for v in bb), min(v.y for v in bb), max(v.y for v in bb), max(v.z for v in bb)
+    lit, shade = [], []
+    for _ in range(1500):
+        p = Vector((rnd.uniform(x0, x1), rnd.uniform(y0, y1), zt + 0.5))
+        h = sc.ray_cast(dg, p, Vector((0, 0, -1)))
+        if not (h[0] and base(h[4].name) in ('gk_blade', 'gk_grassbase') and h[4].name in obs):
+            continue
+        if not seen(dg, fwd, h[1], lambda n: n in obs and base(n) in ('gk_blade', 'gk_grassbase')):
+            continue
+        (shade if sc.ray_cast(dg, h[1] + sun_d * 0.03, sun_d)[0] else lit).append(to_px(cam, h[1], W, H))
+    out['lawn_lit'], out['lawn_shade'] = lit, shade
+    lg = next(o for o in col.all_objects if base(o.name) == 'lantern_glow').matrix_world.translation
+    for k, r0, r1 in (('pool', 0.12, 0.30), ('pool_surround', 0.55, 0.85)):   # metres from the lantern centre
+        pts = []
+        for _ in range(500):
+            a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1) * MU
+            h = sc.ray_cast(dg, Vector((lg.x + r * math.cos(a), lg.y + r * math.sin(a), lg.z + 0.5)), Vector((0, 0, -1)))
+            if h[0] and h[4].name in obs and base(h[4].name) in ('bed', 'plot', 'paver', 'slab', 'boulder') and seen(dg, fwd, h[1], lambda n: n == h[4].name):
+                pts.append(to_px(cam, h[1], W, H))
+        out[k] = pts
+    # plot seam: spot pairs 0.25 m inside / outside each plot side where both ends show plot / city ground
+    plot = next(o for o in col.all_objects if base(o.name) == 'plot')
+    pb = [plot.matrix_world @ Vector(c) for c in plot.bound_box]
+    px0, px1, py0, py1, pz = min(v.x for v in pb), max(v.x for v in pb), min(v.y for v in pb), max(v.y for v in pb), max(v.z for v in pb)
+    gnames = {o.name for o in ROOT.children_recursive}
+    seam = []
+    for side, (a0, a1, nrm) in {'S': ((px0, py0), (px1, py0), (0, -1)), 'E': ((px1, py0), (px1, py1), (1, 0)),
+                                'N': ((px0, py1), (px1, py1), (0, 1)), 'W': ((px0, py0), (px0, py1), (-1, 0))}.items():
+        for t in [i / 60 for i in range(2, 59)]:
+            e = Vector((a0[0] + (a1[0] - a0[0]) * t, a0[1] + (a1[1] - a0[1]) * t, pz))
+            pi_, po = e - Vector((*nrm, 0)) * 0.25 * MU, e + Vector((*nrm, 0)) * 0.25 * MU
+            ho = sc.ray_cast(dg, po + Vector((0, 0, 0.5)), Vector((0, 0, -1)))
+            if not ho[0] or ho[4].name not in gnames:
+                continue
+            hi = sc.ray_cast(dg, pi_ + Vector((0, 0, 0.5)), Vector((0, 0, -1)))   # inside: the plot or the place's own paving on it
+            if not hi[0] or hi[4].name not in obs or hi[1].z - pz > 0.1 * MU:
+                continue
+            if seen(dg, fwd, hi[1], lambda n: n == hi[4].name) and seen(dg, fwd, ho[1], lambda n: n == ho[4].name):
+                seam.append((side, base(hi[4].name) + '|' + base(ho[4].name), to_px(cam, hi[1], W, H), to_px(cam, ho[1], W, H)))
+    out['seam'] = seam
+    # nothing floats: the plot and every place object bottom vs the city plot ground under it
+    gaps = []
+    for o in col.all_objects:   # ray down from each object's bottom centre to whatever is under it
+        if o.type != 'MESH' or o.get('pin_part') or o.hide_render or base(o.name) in ('signpill',):
+            continue
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        c = sum(bb, Vector()) / 8
+        z0 = min(v.z for v in bb)
+        h = sc.ray_cast(dg, Vector((c.x, c.y, z0 - 1e-5)), Vector((0, 0, -1)))
+        g = (z0 - h[1].z) / MU if h[0] else 99
+        if g > 0.03:
+            gaps.append((o.name, round(g, 3)))
+    out['floating_over_3cm'] = sorted(gaps, key=lambda t: -t[1])[:15]
+    out['leftover_plate'] = [o.name for o in col.all_objects if base(o.name) in ('plate', 'plinth', 'floor', 'backdrop')]
+    out['plot_z_m'], out['block_top_m'] = pz / MU, TOP
+    out['root_matrix_pure_translation'] = all(abs(col.objects[key].matrix_world[i][j] - (i == j)) < 1e-9 for i in range(3) for j in range(3))
+    walls = [o for o in col.all_objects if base(o.name) in ('wallsW', 'wallsC', 'roofW', 'roofC', 'parapetW', 'cladboard')]
+    wp = [to_px(cam, o.matrix_world @ Vector(c), W, H) for o in walls for c in o.bound_box]
+    out['building_px_box'] = (min(p[0] for p in wp), min(p[1] for p in wp), max(p[0] for p in wp), max(p[1] for p in wp))
+    out['lantern_px'] = to_px(cam, lg, W, H)
+    return out
+
+
+PIN_MIN_PX, PIN_AIM_PX, PIN_CLEAR_OV = 28, 30, 12   # overview: pin height >= 28 px; tip >= 12 px over the roofline in its columns
+
+
+def pin_parts(root):
+    return [o for o in root.children_recursive if o.type == 'MESH' and not o.name.startswith('pin.halo')]
+
+
+def pin_box(cam, root, W, H, dg):
+    pp = [to_px(cam, o.matrix_world @ v.co, W, H) for o in pin_parts(root) for v in o.evaluated_get(dg).data.vertices]
+    return min(p[0] for p in pp), min(p[1] for p in pp), max(p[0] for p in pp), max(p[1] for p in pp)
+
+
+def roof_y(cam, root, W, H, dg, u0, u1):
+    """Top px row of non-pin place geometry in the pin's screen columns (place objects only: the ground is lower)."""
+    top = H
+    for key in placed:
+        for o in bpy.data.collections[key].all_objects:
+            if o.type != 'MESH' or o.get('pin_part') or o.hide_render:
+                continue
+            bb = [to_px(cam, o.matrix_world @ Vector(c), W, H) for c in o.bound_box]
+            if max(b[0] for b in bb) < u0 or min(b[0] for b in bb) > u1 or min(b[1] for b in bb) >= top:
+                continue
+            for v in o.evaluated_get(dg).data.vertices:
+                x, y = to_px(cam, o.matrix_world @ v.co, W, H)
+                if u0 <= x <= u1 and y < top:
+                    top = y
+    return top
+
+
+def overview_pins(cam, W, H):
+    """Scale each pin about its tip to read >= PIN_MIN_PX tall, then lift it to PIN_CLEAR_OV px over its roofline. Returns undo list."""
+    undo, rep = [], []
+    pz = to_px(cam, Vector((0, 0, 0)), W, H)[1] - to_px(cam, Vector((0, 0, 1)), W, H)[1]   # px per unit of height
+    for root in [o for o in sc.objects if o.get('halo') and 'theme' in o]:
+        anchor = bpy.data.objects[root['anchor_ob']]
+        undo.append((root, root.scale.copy(), root.location.copy(), anchor, anchor.scale.copy()))
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        b = pin_box(cam, root, W, H, dg)
+        k = max(1.0, PIN_AIM_PX / (b[3] - b[1]))
+        root.scale *= k
+        anchor.scale *= k
+        for _ in range(3):
+            bpy.context.view_layer.update()
+            dg = bpy.context.evaluated_depsgraph_get()
+            b = pin_box(cam, root, W, H, dg)
+            clear = roof_y(cam, root, W, H, dg, b[0], b[2]) - b[3]
+            if clear >= PIN_CLEAR_OV:
+                break
+            root.location.z += (PIN_CLEAR_OV + 1 - clear) / pz
+        rep.append({'pin': root.name, 'scale_x': round(k, 3), 'h_px': round(b[3] - b[1], 1), 'w_px': round(b[2] - b[0], 1),
+                    'clear_px': round(clear, 1), 'box': [round(v, 1) for v in b]})
+        assert b[3] - b[1] >= PIN_MIN_PX and clear >= PIN_CLEAR_OV, rep[-1]
+    print('CITY overview pins', rep)
+    return undo, rep
+
+
 outs, keys = OUT.split(','), CAM.split(',')
 assert len(outs) == len(keys), 'one out path per camera'
 for out, key in zip(outs, keys):
@@ -358,9 +596,17 @@ for out, key in zip(outs, keys):
         q = world_to_camera_view(sc, cam, Vector((x, y, PAVE_Z)) * MU)
         if 0 < q.x < 1 and 0 < q.y < 1:
             pp[k] = (round(q.x * W_), round((1 - q.y) * H_))
-    json.dump({'probes': pp, 'misses': miss, 'px_per_m': W_ / (cam.data.ortho_scale / MU)}, open(out + '.json', 'w'))
+    info = {'probes': pp, 'misses': miss, 'px_per_m': W_ / (cam.data.ortho_scale / MU), 'size': (W_, H_)}
+    if key in placed:
+        info['place'] = place_probes(key, cam, W_, H_, dg, fwd)
+    undo = []
+    if key == 'overview' and placed:
+        undo, info['pins'] = overview_pins(cam, W_, H_)
+    json.dump(info, open(out + '.json', 'w'))
     print('CITY camera %s %dx%d | border rays %d, misses %d %s' % (cam.name, W_, H_, n_ray, len(miss), miss[:8]))
     if SAMPLES > 0:
         sc.render.filepath = out
         bpy.ops.render.render(write_still=True)
         print('CITY rendered', out)
+    for root, rs, rl, anchor, as_ in undo:   # the overview pin scale is for that camera only
+        root.scale, root.location, anchor.scale = rs, rl, as_
