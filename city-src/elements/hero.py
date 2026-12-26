@@ -21,8 +21,10 @@ from people import TOWN_SCALE, clay, loft, ring, blob, P, pw, sstep, lin, axes, 
 R = math.radians
 # base colours (the high-key rig washes them out; rendered values are printed by the main render)
 SKIN, HAIR, OLIVE, TROUSER, CREAM, SHOE = '#B07A5C', '#1E1510', '#29342C', '#28332B', '#9AA59F', '#4C2D20'
-BEARD, FADE, BEIGE, BEIGE2, STRAP, STEEL, DIAL, BUTTON = '#5A443C', '#3E2A20', '#A8957A', '#6E5C44', '#4E2814', '#9A9A96', '#0C0C0E', '#17190E'
+BEARD, BEIGE, STRAP, STEEL, DIAL, BUTTON, ACCENT = '#5E4434', '#A8957A', '#4E2814', '#9A9A96', '#0C0C0E', '#17190E', '#E2A54C'
+SKIN_HAND = '#AB7252'     # hanging hand: renders as the face's lit (216,146,108) in the sun
 HEAD_YAW, TALLER = 20, 1.03
+CURL_ROWS, CURL_K, CURL_R, CURL_SM = ((42, 9, 150, 0), (58, 7, 130, 8), (73, 4, 100, 0)), 1.15, 0.011, 2   # (elevation, count, half spread, offset) deg
 A1, B1, C1, HN = 0.0745, 0.085, 0.0947, 2.6          # people.py's skull half axes (width, depth, height) for HS = 1
 
 
@@ -49,12 +51,14 @@ def solve(f, lo, hi):       # root of an increasing f
 
 
 # the client's measured face ratios (AUDIT.md, main character round 1), as fractions of brow-to-chin (BC) or head width (2 A1)
-EYE_Z = hs1(0, 5).z
-BROW_Z = (EYE_Z + 0.08 * C1) / 0.92                  # brows 0.08 BC above the eye centres
+EYE_Z, EYE_R, BROW_T = hs1(0, 5).z, 0.075 * A1, 0.05   # brows placed for 0.075 eyes; brows 0.05 BC thick
+EYE_DOT = 0.085 * A1    # drawn dot: sinks into the 3/4 face, renders 0.075 W (r3 0.075 rendered 0.056)
+EYE_UP, BROW_DN = 0.008, 0.003     # of BC: eyes up, brows down -> 0.04 BC of skin between them as rendered
+BROW_Z = (EYE_Z + EYE_R + (0.04 + BROW_T / 2) * C1) / (0.96 - BROW_T / 2)   # 0.04 BC of bare skin between eye top and brow
 BC = BROW_Z + C1
 HAIR_Z = BROW_Z + 0.87 * BC                          # hair top 0.87 BC above the brows
 HAIR_W = 1.10 * A1                                   # hair half width = 1.10 x the head's
-HCB = 0.20 * CHIN / (2 - 0.20 * (1 + HAIR_Z / C1))   # skull half height that makes the head (hair excluded) 0.20 of the figure
+HCB = 0.25 * CHIN / (1 + HAIR_Z / C1)               # skull half height that makes chin-to-hair-top 0.20 of the figure
 HS = HCB / C1
 HH = CHIN + HCB + HAIR_Z * HS                        # the hero's height in body units
 HR = 2 * HCB * pp.HAIR_TOP['short'] / (CHIN + 2 * HCB * pp.HAIR_TOP['short'])    # people.py's head field for this skull
@@ -75,22 +79,24 @@ def jrows(sweep):           # (z, rx, ry, half front gap left, right): open blaz
     return [(z, rx, ry, gl[i] if i < 4 else g, g) for i, (z, rx, ry, g) in enumerate(base)]
 
 
-def square_mat():           # pocket square: two beiges in rings
-    m = bpy.data.materials.get('hero_square')
+def beard_mat(hair):        # the hair material itself, plus only an alpha from 'dens' (feathered edge): one colour under any light
+    m = bpy.data.materials.get('hero_beard5')
     if m:
         return m
-    m = bpy.data.materials.new('hero_square')
-    m.use_nodes = True
+    m = hair.copy()
+    m.name = 'hero_beard5'
     N, L = m.node_tree.nodes, m.node_tree.links
     b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
-    b.inputs['Roughness'].default_value = 0.8
-    tex, mix = N.new('ShaderNodeTexWave'), N.new('ShaderNodeMixRGB')
-    tex.wave_type = 'RINGS'
-    tex.inputs['Scale'].default_value, tex.inputs['Distortion'].default_value = 150.0, 3.0
-    L.new(N.new('ShaderNodeTexCoord').outputs['Object'], tex.inputs['Vector'])
-    mix.inputs['Color1'].default_value, mix.inputs['Color2'].default_value = lin(BEIGE), lin(BEIGE2)
-    L.new(tex.outputs['Fac'], mix.inputs['Fac'])
-    L.new(mix.outputs['Color'], b.inputs['Base Color'])
+    hsv = next(n for n in N if n.type == 'HUE_SAT')     # hair's shader; one lighter base: the beard faces down, out of the sun
+    hsv.inputs['Color'].default_value, hsv.inputs['Saturation'].default_value = lin(BEARD), 0.8
+    out = next(n for n in N if n.type == 'OUTPUT_MATERIAL')
+    dens = N.new('ShaderNodeAttribute')
+    dens.attribute_name = 'dens'
+    mix = N.new('ShaderNodeMixShader')
+    L.new(dens.outputs['Fac'], mix.inputs['Fac'])
+    L.new(N.new('ShaderNodeBsdfTransparent').outputs['BSDF'], mix.inputs[1])
+    L.new(b.outputs['BSDF'], mix.inputs[2])
+    L.new(mix.outputs['Shader'], out.inputs['Surface'])
     return m
 
 
@@ -116,7 +122,7 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
 
     extra = {}
 
-    def add(name, bm, m, voxel=0.0, smooth=0, solid=0.0, local=False):
+    def add(name, bm, m, voxel=0.0, smooth=0, solid=0.0, local=False, subsurf=0):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         me = bpy.data.meshes.new('hero.' + name)
         bm.to_mesh(me)
@@ -131,6 +137,8 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
         if voxel:
             md = ob.modifiers.new('fuse', 'REMESH')
             md.mode, md.voxel_size, md.use_smooth_shade = 'VOXEL', voxel, True
+        if subsurf:
+            ob.modifiers.new('sub', 'SUBSURF').levels = subsurf
         if smooth:
             md = ob.modifiers.new('relax', 'SMOOTH')
             md.factor, md.iterations = 0.5, smooth
@@ -150,7 +158,6 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
     M_HAIR = clay('hair', HAIR, 0.7, bump=0.05, var=0.04, fine=160)
     M_SKIN = clay('skin', SKIN, 0.6, bump=0.04, var=0.03, sss=0.12, fine=500)
     M_CREAM = clay('collar', CREAM, var=0.02, **CLOTH)
-    M_BEARD = clay('beard2', BEARD, 0.85, bump=0.05, var=0.04, fine=160)
 
     # ---------------- head: people.py's skull, nose, neck and ears, upright (its 4 degree roll tilted mouth and brows)
     MH = Matrix.Translation(P(lean(0.95) + 0.004, 0, CHIN + HCB)) @ Matrix.Rotation(R(HEAD_YAW), 4, 'Z')
@@ -167,34 +174,47 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
         blob(bm, H(hs1(sg * 90, -5)), Vector((0.011, 0.012, 0.0133)) * HS, MH.to_3x3().to_4x4())
     add('ears', bm, M_SKIN)
 
-    def shell(name, m, kfn, seg=96, rg=72):     # raised mass on the head: the skull pushed out by kfn; under the skin where kfn < 0
+    def shell(name, m, kfn, seg=96, rg=72, attrs=()):   # raised mass on the head: the skull pushed out by kfn; under the skin where kfn < 0
         bm = bmesh.new()
+        lay = {a_: bm.verts.layers.float.new(a_) for a_ in attrs}     # kfn returns (k, {attr: value}) when attrs are named
         for v in bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rg, radius=1.0)['verts']:
             d = v.co.normalized()
-            v.co = H(hdir1(d, 1 + kfn(d, math.degrees(math.atan2(d.x, -d.y)), math.degrees(math.asin(max(-1.0, min(1.0, d.z)))))))
+            k_ = kfn(d, math.degrees(math.atan2(d.x, -d.y)), math.degrees(math.asin(max(-1.0, min(1.0, d.z)))))
+            if attrs:
+                k_, at = k_
+                for a_, x_ in at.items():
+                    v[lay[a_]] = x_
+            v.co = H(hdir1(d, 1 + k_))
         return add(name, bm, m)
 
     # ---------------- hair: a tight fade on the sides and nape, a scalp layer, and curl clusters of mixed size on top
     low = lambda a: pw([(0, 34), (35, 32), (55, 25), (75, 19), (110, 17), (150, 2), (180, -6)], a)       # lower edge of the curls
     fade_lo = lambda a: pw([(0, 99), (58, 99), (63, 18), (70, 10), (80, 2), (100, 2), (108, -22), (140, -32), (180, -34)], a)
-    shell('fade', clay('fade', FADE, 0.7, bump=0.05, var=0.04, fine=160), lambda d, ph, el: -0.03 + 0.042 * sstep(-1.5, 2.5, el - fade_lo(abs(ph))), 192, 128)
+    shell('fade', M_HAIR, lambda d, ph, el: -0.03 + 0.042 * sstep(-1.5, 2.5, el - fade_lo(abs(ph))), 192, 128)     # one hair colour
     shell('scalp', M_HAIR, lambda d, ph, el: -0.03 + 0.05 * sstep(-2.0, 2.0, el - low(abs(ph))), 192, 128)
-    rnd, bm, n = random.Random(11), bmesh.new(), 240
-    FRONT = Vector((0.0, -0.6, 0.8)).normalized()
-    for i in range(n):
-        z = 1 - 2 * (i + 0.5) / n
-        d = Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z))
-        aph, el = abs(math.degrees(math.atan2(d.x, -d.y))), math.degrees(math.asin(z))
-        if el < low(aph) + 3:
-            continue
-        top = sstep(low(aph), low(aph) + 40, el)
-        side = sstep(50, 75, aph) * sstep(55, 30, el)                   # the sides and back stay tight to the skull
-        rr = (rnd.uniform(0.024, 0.031) if rnd.random() < 0.3 else rnd.uniform(0.012, 0.019)) * (1 - 0.6 * side)
-        k = 1.0 + 0.03 * top + 0.06 * math.exp(-(math.degrees(d.angle(FRONT)) / 38) ** 2) + rnd.uniform(-0.01, 0.025)
-        blob(bm, hdir1(d, k), (rr * rnd.uniform(0.9, 1.15), rr * rnd.uniform(0.9, 1.15), rr * 0.85), Matrix.Rotation(rnd.uniform(0, 3.14), 4, 'Z'))
-    for ph, e1, r_ in ((-27, 30, 0.012), (-13, 24, 0.015), (1, 31, 0.011), (14, 22, 0.016), (28, 28, 0.012)):   # uneven curls on the forehead
-        loft(bm, [ring(hs1(ph - 3, 38, 1.09), r_ * 1.2), ring(hs1(ph, (38 + e1) / 2, 1.08), r_ * 1.1), ring(hs1(ph + 2, e1, 1.045), r_ * 0.8)], seg=10)
-    curls = add('curls', bm, M_HAIR, voxel=0.003 / HS, smooth=1, local=True)
+    bm = bmesh.new()
+    # 10 flattened S-lobes (3 overlapping discs each) on the top only; sides and back stay the thin shells above
+    for ph, el, turn, s_ in ((-60, 47, 10, 1.0), (-22, 52, -8, 1.05), (17, 51, 12, 1.0), (55, 47, -10, 1.0), (-84, 38, 70, 0.9), (84, 38, -70, 0.9),
+                             (-35, 74, 40, 1.1), (30, 76, -35, 1.1), (-135, 52, 60, 1.0), (135, 52, -60, 1.0)):
+        c0 = hs1(ph, el)
+        n = c0.normalized()
+        t0 = Vector((0, 0, 1)).cross(n)
+        t0 = (t0 if t0.length > 1e-4 else Vector((1, 0, 0))).normalized()
+        b0 = n.cross(t0)
+        t = t0 * math.cos(R(turn)) + b0 * math.sin(R(turn))
+        b = n.cross(t)
+        for a_, w_, r_ in ((-0.019, -0.004, 0.025), (0.003, 0.005, 0.023), (0.022, -0.002, 0.018)):
+            p = hdir1((c0 + (t * a_ + b * w_) * s_).normalized(), 1.07)
+            nn = p.normalized()
+            tt = (t - nn * t.dot(nn)).normalized()
+            blob(bm, p, (r_ * s_, r_ * 0.8 * s_, 0.014 * s_), axes(tt, nn.cross(tt), nn))
+    for el_, n_, ph0, off in CURL_ROWS:     # tight curl clumps over the lobes: the dark gaps between them read as curly
+        for i in range(n_):
+            p = hdir1(hs1(-ph0 + 2 * ph0 * i / (n_ - 1) + off, el_), CURL_K)
+            nn = p.normalized()
+            tt = Vector((0, 0, 1)).cross(nn).normalized()
+            blob(bm, p, (CURL_R, CURL_R, 0.8 * CURL_R), axes(tt, nn.cross(tt), nn))
+    curls = add('curls', bm, M_HAIR, voxel=0.003 / HS, smooth=CURL_SM, local=True)
     vs = curls.data.vertices     # fit the mass to the measured silhouette: half width HAIR_W, top at HAIR_Z (head units)
     sx, sz = HAIR_W / max(abs(v.co.x) for v in vs), (HAIR_Z - BROW_Z) / (max(v.co.z for v in vs) - BROW_Z)
     for v in vs:
@@ -204,35 +224,63 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
     wide = max(vs, key=lambda v: abs(v.co.x)).co.z
     curls.data.transform(MH @ Matrix.Scale(HS, 4))
     curls.parent = root
+    bm = bmesh.new()    # fringe: three rounded curls, bottoms 0.15 / 0.25 / 0.20 BC above the brows (lowest >= 0.12, mean 0.20)
+    FRINGE = ((-0.30, 0.15, 1), (0.03, 0.25, -1), (0.34, 0.20, 1))
+    for x0, f_, sg in FRINGE:
+        c_ = face1(x0 * A1, BROW_Z + f_ * BC + 0.010, 1.022)
+        nrm = c_.normalized()
+        tx = Vector((0, 0, 1)).cross(nrm).normalized()
+        up = nrm.cross(tx)
+        tl = math.radians(18 * sg)      # each lock leans a little, alternating
+        tx, up = tx * math.cos(tl) + up * math.sin(tl), up * math.cos(tl) - tx * math.sin(tl)
+        blob(bm, H(c_), Vector((0.015, 0.0045, 0.010)) * HS, MH.to_3x3().to_4x4() @ axes(tx, nrm, up))
+    add('fringe', bm, M_HAIR)
 
     # ---------------- beard, "Italian" lined: straight cheek line, narrow sideburns, edge under the jaw, thin moustache joined to the chin
-    def beard_k(d, ph, el):
-        a, p = abs(ph), hdir1(d)
-        top = -22.5 - 2.0 * (a / 17) ** 2 if a < 17 else pw([(17, -24.5), (72, -13.5), (90, -13.5)], a)     # moustache top, then the cheek line
-        jaw = ((0.012 - 0.042 * (-0.015 - p.z) / (C1 - 0.015)) - p.y) / 0.0015       # in front of the line ear lobe -> under the chin
-        window = min(13.5 - a, el + 47.0, -27.5 - el)                               # clean skin round the mouth...
-        window = min(window, -min(4.5 - a, -37.5 - el, el + 48.5))                  # ...except the soul patch
-        sd = min(top - el, jaw, 80 - a, -window)
-        sb = min(a - 68, 78 - a, 13 - el, el + 20)                                   # sideburn, thinning upwards into the fade
-        t = 0.022 + 0.02 * sstep(-45, -65, el) * sstep(40, 15, a)
-        if sb > sd:
-            sd, t = sb, 0.022 - 0.008 * sstep(-12, 10, el)
-        return -0.02 + sstep(0.0, 2.5, sd) * (0.02 + t)
+    VM = (BROW_Z - hs1(0, MOUTH_EL).z) / BC     # mouth level below the brows, of BC (about 0.60)
 
-    shell('beard', M_BEARD, beard_k, seg=192, rg=128)
+    A30 = solve(lambda p_: hs1(p_, MOUTH_EL).x / (2 * A1) - 0.30, 0, 90)      # where the cheek line leaves the front (0.30 W)
+
+    def smax(x, y, k=0.03):     # smooth union: fillets the sideburn / cheek-line corner
+        h_ = max(k - abs(x - y), 0.0) / k
+        return max(x, y) + h_ * h_ * k / 4
+
+    def beard_k(d, ph, el):     # regions as signed distances (+ inside) in W (face width) across and F (BC) down from the brows
+        a, p = abs(ph), hdir1(d)
+        if a > 92:
+            return -0.02, {'dens': 0.0}
+        u, v = abs(p.x) / (2 * A1), (BROW_Z - p.z) / BC
+        jaw = ((0.012 - 0.042 * (-0.015 - p.z) / (C1 - 0.015)) - p.y) / BC       # clean edge just under the jaw
+        # cheek line: smooth in angle on the side (0.62 F at 0.30 W up to 0.50 F at the sideburn), and on the front it holds 0.62 F
+        # to 0.16 W, then rises to the chin band 0.02 F under the soul patch (bare notches beside the soul patch)
+        line = pw([(A30, 0.62), (72, 0.50)], a) if a >= A30 else 0.62 + (VM + 0.10 - 0.62) * sstep(0.115, 0.095, u)
+        cheek = min(v - line, (pw([(-50, 60), (-15, 78)], el) - a) * 0.014)      # rear edge: a diagonal rising back into the sideburn
+        q = min(1.0, u / 0.25)
+        mb = VM - 0.02 + 0.075 * q ** 1.6                                            # moustache: one filled chevron 0.46 W, 0.08 F seen
+        mous = min(v - (mb - 0.11 + 0.03 * q), mb + 0.07 * sstep(0.55, 0.95, q) - v, 0.25 - u)   # tips droop into the cheek beard: no bare gap                  # (0.11 drawn: the feather eats 0.03), tips drooping into the cheek beard
+        soul = min(0.085 - u, v - (VM + 0.01), VM + 0.07 - v)                      # soul patch 0.15 W x 0.04 F seen (feather eats 0.015) right under the lip
+        sb = min(a - 71, 80 - a, 14 - el, el + 34) * 0.014                         # sideburn 0.06 W, from the cheek diagonal up under the side hair
+        sd = min(smax(smax(cheek, sb, 0.08), max(mous, soul)), jaw)     # wide fillet at the sideburn join: no spikes
+        t = 0.011 + 0.004 * sstep(0.80, 0.90, v)                                   # chin band a touch fuller; shell <= 0.01 W
+        if sb > cheek:
+            t = 0.011 - 0.007 * sstep(-14, 12, el)
+        k = -0.02 + sstep(-0.010, 0.0, sd) * 0.0215 + sstep(0.0, 0.03, sd) * t     # rises just above the skin before it shows
+        return k, {'dens': sstep(0.0, 0.022, sd)}                    # feathered edge: alpha ramps over 0.022
+
+    shell('beard', beard_mat(M_HAIR), beard_k, seg=256, rg=192, attrs=('dens',))
     bm = bmesh.new()    # closed soft smile, level, between moustache and soul patch
     loft(bm, [ring(H(hs1(MOUTH_PH * i / 6, MOUTH_EL - 0.8 + 2.4 * (i / 6) ** 2, 1.006)), (0.0027 - 0.0009 * (i / 6) ** 2) * HS) for i in range(-6, 7)], seg=8, sub=2)
     add('mouth', bm, clay('mouth', '#8A3F38', 0.7, bump=0, var=0))
     bm = bmesh.new()    # eyes: small dark dots, no whites
     for sg in (-1, 1):
-        p = face1(sg * 0.40 * A1, EYE_Z, 1.004)
+        p = face1(sg * 0.40 * A1, EYE_Z + EYE_UP * BC, 1.004)
         nrm = p.normalized()
         tx = Vector((0, 0, 1)).cross(nrm).normalized()
-        blob(bm, H(p), Vector((0.07 * A1, 0.03 * A1, 0.07 * A1)) * HS, MH.to_3x3().to_4x4() @ axes(tx, nrm, nrm.cross(tx)))
+        blob(bm, H(p), Vector((EYE_DOT, 0.035 * A1, EYE_DOT)) * HS, MH.to_3x3().to_4x4() @ axes(tx, nrm, nrm.cross(tx)))
     add('eyes', bm, clay('eye', '#0E0B0A', 0.35, bump=0, var=0))
     bm = bmesh.new()    # brows: flat, thick, low
     for sg in (-1, 1):
-        loft(bm, [ring(H(face1(sg * x * A1, BROW_Z, 1.012)), r_ * BC * HS) for x, r_ in ((0.15, 0.034), (0.26, 0.040), (0.40, 0.040), (0.51, 0.036), (0.59, 0.026))], seg=10)
+        loft(bm, [ring(H(face1(sg * x * A1, BROW_Z - BROW_DN * BC + (0.025 * BC if sg > 0 else 0), 1.012)), r_ * BC * HS) for x, r_ in ((0.15, 0.022), (0.26, 0.025), (0.40, 0.025), (0.51, 0.023), (0.59, 0.017))], seg=10)
     add('brows', bm, M_HAIR)
 
     # ---------------- arms: shoulder, elbow, wrist; hand frame (fingers, back of hand, curl)
@@ -242,11 +290,11 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
             E = S + P(0.0, sg, 0.10).normalized() * UA
             return S, E, E + P(0.04, sg * 0.12, 1).normalized() * FA, None, P(-1, 0, 0), 0.25
         if act == 'pocket':     # hand in the trouser pocket: fingers run down into the hip
-            E, W = pp.ik(S, tors(0.568, sg * 0.108, 0.050), UA, FA, P(-1, sg * 0.5, 0))
+            E, W = pp.ik(S, tors(0.548, sg * 0.100, 0.046), UA, FA, P(-1, sg * 0.5, 0))     # sunk to the knuckles
             return S, E, W, P(-0.25, -sg * 0.5, -1), P(0.3, sg, 0), 0.6
         f, l, u = OFF[act]
         E, W = pp.ik(S, S + P(f, sg * l, u).normalized() * math.sqrt(UA * UA + FA * FA + 2 * UA * FA * math.cos(R(20))), UA, FA, P(-1, 0, 0))
-        return S, E, W, None, P(0, sg, 0), 1.0
+        return S, E, W, None, P(1.0, sg * 0.6, 0), 1.5    # relaxed curl ~25 deg; back of the hand turned a little forward, out of its own shade
 
     def hand(bm, W, ydir, zdir, curl, flip):    # people.py's mitten with a 1.5x thicker palm and separated, round-tipped fingers
         k, y = pp.HAND_K, ydir.normalized()
@@ -254,17 +302,21 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
         x = y.cross(z) * (-1 if flip else 1)
         Tt = lambda px, py, pz: W + (x * px + y * py * pp.HAND_KY + z * pz) * k
         blob(bm, Tt(0, 0.040, 0), (0.034 * k, 0.046 * k * pp.HAND_KY, 0.024 * k), axes(x, y, z))
-        for fx_, ln, sp in ((-0.027, 0.93, -0.006), (-0.009, 1.0, -0.002), (0.009, 1.0, 0.002), (0.027, 0.95, 0.006)):
+        sk = 1.0 if curl == 0.6 else 0.15       # hanging / waving hand: fingers together, not splayed
+        for fx_, ln, sp in ((-0.027, 0.93, -0.006 * sk), (-0.009, 1.0, -0.002 * sk), (0.009, 1.0, 0.002 * sk), (0.027, 0.95, 0.006 * sk)):
             loft(bm, [ring(Tt(fx_, 0.05, 0), 0.0088 * k), ring(Tt(fx_ + sp * 0.6, 0.07 + 0.03 * ln, -0.007 * curl), 0.0088 * k),
                       ring(Tt(fx_ + sp, 0.07 + 0.05 * ln, -0.024 * curl), 0.0082 * k)], side=x, seg=12)
-        loft(bm, [ring(Tt(0.024, 0.016, -0.004), 0.0125 * k), ring(Tt(0.052, 0.040, -0.012), 0.0115 * k), ring(Tt(0.074, 0.066, -0.020), 0.010 * k)], side=z, seg=12)
+        th = ((0.024, 0.016, -0.004), (0.040, 0.044, -0.012), (0.046, 0.072, -0.020)) if curl == 0.6 else \
+             ((0.024, 0.016, -0.004), (0.052, 0.040, -0.012), (0.074, 0.066, -0.020))    # pocket hand: thumb lies down along the pocket edge
+        loft(bm, [ring(Tt(*th[0]), 0.0125 * k), ring(Tt(*th[1]), 0.0115 * k), ring(Tt(*th[2]), 0.010 * k)], side=z, seg=12)
 
     # ---------------- blazer: smooth open torso sheet and straight sleeves in one skin; square shoulders
     ROWS = jrows(pose == 'stand')
     rad = lambda z, i: pw([(r[0], r[i]) for r in ROWS], z)
     surf = lambda z, l, out=0.008: tors(z, l, rad(z, 2) * math.sqrt(max(0.06, 1 - (l / rad(z, 1)) ** 2)) + out)
     edge = lambda z, sg: rad(z, 1) * math.sin(R(rad(z, 3 if sg > 0 else 4)))        # the front edge's side offset
-    bt, bh, bc, bw, bf, bd = (bmesh.new() for _ in range(6))
+    bt, bc, bw, bf, bd = (bmesh.new() for _ in range(5))
+    bhs = {1: bmesh.new(), -1: bmesh.new()}
     loft(bt, [ring(tors(z, 0, 0.016 * sstep(0.52, 0.45, z)), rx, ry, yaw_at(z), -90 + gl, 270 - gr) for z, rx, ry, gl, gr in ROWS], seg=48, open_=True, sub=6)
     for sg, act in zip((1, -1), arms):
         S, E, W, ydir, zdir, curl = arm(sg, act)
@@ -273,6 +325,7 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
         loft(bt, [ring(S + Vector((-sg * 0.030, 0, -0.012)), 0.030), ring(S - Vector((0, 0, 0.004)), SLV), ring(S.lerp(E, 0.5), 0.040), ring(E, 0.038),
                   ring(E + d * 0.5, 0.036), ring(E + d * 0.84, 0.0345)], side=hinge, cap='flat')
         loft(bc, [ring(E + d * q, 0.0335) for q in (0.80, 0.87, 0.925)], cap='flat')         # 1 cm of shirt cuff below the sleeve
+        bh = bhs[sg]
         loft(bh, [ring(E + d * 0.85, 0.024), ring(W, 0.023), ring(W + d.normalized() * 0.02, 0.023)], side=hinge)
         hand(bh, W, ydir or d, zdir, curl, sg < 0)
         if sg > 0:  # watch on the left wrist: brown strap, steel case, black dial on the back-of-hand side
@@ -283,7 +336,8 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
             blob(bf, E + d * 0.972 + o * 0.028, (0.006, 0.019, 0.019), rot)
             blob(bd, E + d * 0.972 + o * 0.0305, (0.005, 0.015, 0.015), rot)
     top = add('top', bt, M_TOP, voxel=0.003, smooth=3, solid=0.006)
-    add('hands', bh, M_SKIN)
+    add('hand_l', bhs[1], M_SKIN)     # the face's own skin
+    add('hand_r', bhs[-1], M_SKIN if arms[1] != 'hang' else clay('skin_hand', SKIN_HAND, 0.6, bump=0.04, var=0.03, sss=0.12, fine=500))
     add('shirt_cuffs', bc, M_CREAM)
     add('watch_strap', bw, clay('strap', STRAP, 0.5, bump=0.08, var=0.03))
     add('watch_case', bf, clay('steel', STEEL, 0.3, bump=0, var=0))
@@ -291,21 +345,24 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
 
     bm = bmesh.new()    # peak lapels: widening to a tip that points up about 25 degrees, gorge, collar part
     for sg in (-1, 1):
-        g = [[bm.verts.new(surf(z + up * c / 4, sg * (edge(z, sg) - 0.006 + w * c / 4), 0.010)) for c in range(5)] for z, w, up in LAPEL]
+        g = [[bm.verts.new(surf(z + up * c / 8, sg * (edge(z, sg) - 0.006 + w * c / 8), 0.010)) for c in range(9)] for z, w, up in LAPEL]
         for ra, rb in zip(g, g[1:]):
-            for c in range(4):
+            for c in range(8):
                 bm.faces.new((ra[c], ra[c + 1], rb[c + 1], rb[c]))
-    add('lapels', bm, M_TOP, solid=0.008)
+    add('lapels', bm, M_TOP, solid=0.008, subsurf=2)     # one smooth bevelled slab; voxel remesh of the thin slab tore its edges
     bm = bmesh.new()    # two dark buttons on the right front
     for z in (0.585, 0.535):
         blob(bm, surf(z, -(edge(z, -1) + 0.016), 0.011), (0.009, 0.004, 0.009))
     add('jbuttons', bm, clay('button', BUTTON, 0.4, bump=0, var=0))
-    bm = bmesh.new()    # pocket square: a small puff
-    for l, z, r_ in ((0.122, 0.704, 0.011), (0.130, 0.709, 0.012), (0.138, 0.705, 0.010), (0.130, 0.701, 0.014)):
-        blob(bm, surf(z, l, 0.005), (r_, 0.006, r_ * 0.8))
-    add('pocket_square', bm, square_mat())
+    bm = bmesh.new()    # pocket square: a folded cloth panel, three soft points above the welt, its base tucked under the jacket
+    top_ = lambda t: pw([(0, 0.006), (0.18, 0.011), (0.33, 0.007), (0.52, 0.015), (0.70, 0.008), (0.84, 0.012), (1, 0.005)], t)   # points 0.7-1.5 cm up
+    g = [[bm.verts.new(surf(0.692 + (top_(c / 12) + 0.008) * r / 4, 0.131 - 0.017 + 0.034 * c / 12, 0.009 + 0.004 * r / 4)) for c in range(13)] for r in range(5)]
+    for ra, rb in zip(g, g[1:]):
+        for c in range(12):
+            bm.faces.new((ra[c], ra[c + 1], rb[c + 1], rb[c]))
+    add('pocket_square', bm, clay('square5', BEIGE, 0.8, bump=0, var=0.02), solid=0.003, subsurf=2)
     tee = lambda z, l, out: tors(z, l, pw([(r[0], r[2]) for r in pp.TEE], z) * math.sqrt(max(0.06, 1 - (l / pw([(r[0], r[1]) for r in pp.TEE], z)) ** 2)) + out)
-    VB = 0.824 - 0.08 * HH
+    VB = CHIN - 0.08 * HH     # skin seen from the chin to the V tip: 0.08 of the height
     bm = bmesh.new()    # skin in the open collar: a V 0.08 of the height deep, lying on the shirt
     g = [[bm.verts.new(tee(z, w * c / 2, 0.004)) for c in (-2, -1, 0, 1, 2)] for z, w in ((0.824, 0.034), (0.824 - (0.824 - VB) * 0.3, 0.026), (0.824 - (0.824 - VB) * 0.65, 0.014), (VB, 0.002))]
     for ra, rb in zip(g, g[1:]):
@@ -337,6 +394,14 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
                   ring(A + sh * 0.004, 0.0455)], cap='flat')
     add('trouser_ends', bm, M_LEG)
 
+    bm = bmesh.new()    # accent ground ring, 1.6 x the shoulder width across, flat on the ground
+    ro, ri = 0.256 * HH, 0.236 * HH
+    cs = [(math.cos(R(i * 3)), math.sin(R(i * 3))) for i in range(120)]
+    vo, vi = [bm.verts.new((ro * c, ro * s_, 0.002)) for c, s_ in cs], [bm.verts.new((ri * c, ri * s_, 0.002)) for c, s_ in cs]
+    for i in range(120):
+        bm.faces.new((vo[i], vo[i - 1], vi[i - 1], vi[i]))
+    add('ring', bm, clay('accent', ACCENT, 0.6, bump=0, var=0), solid=0.002)
+
     # ---------------- size and measures (body units; head ratios in head units)
     tv = [v.co for v in top.data.vertices]
     hz = max(v.co.z for v in curls.data.vertices)
@@ -344,10 +409,11 @@ def make_hero(origin=(0, 0, 0), heading_deg=0, scale=TOWN_SCALE, pose='stand'):
     sh_ = [c.x for c in tv if c.z > 0.74]
     root['taller'], root['head_ratio'], root['head_c'] = TALLER, 2 * HCB / hz, list(MH.translation)
     root['m'] = dict(hair_w=HAIR_W / A1, hair_up=(HAIR_Z - BROW_Z) / BC, hair_fit_x=sx, hair_fit_z=sz, widest_above_brow=(wide - BROW_Z) / BC,
-                     head=2 * HCB / hz, shoulders=(max(sh_) - min(sh_)) / hz, hem=min(c.z for c in tv) / hz, v_depth=(0.824 - VB) / hz,
+                     head=2 * HCB / hz, shoulders=(max(sh_) - min(sh_)) / hz, hem=min(c.z for c in tv) / hz, v_depth=(CHIN - VB) / hz,
                      lapel=LAPEL[6][1] / (max(sh_) - min(sh_)), lapel_deg=math.degrees(math.atan2(LAPEL[6][2], LAPEL[6][1])),
-                     chin_depth=(hs1(0, -47.0).z + C1) / BC, mouth_w=hs1(MOUTH_PH, MOUTH_EL).x / A1, eye_d=0.07, eye_gap=0.40,
-                     brow_eye=(BROW_Z - EYE_Z) / BC, brow_thick=0.080, height=hz)
+                     chin_depth=(hs1(0, -47.0).z + C1) / BC, mouth_w=hs1(MOUTH_PH, MOUTH_EL).x / A1, eye_d=EYE_R / A1, eye_gap=0.40,
+                     brow_eye=(BROW_Z - EYE_Z) / BC, brow_gap=(BROW_Z - EYE_Z - EYE_R) / BC - 0.025, brow_thick=2 * 0.025,
+                     fringe_low=min(f_ for _, f_, _ in FRINGE), fringe_mean=sum(f_ for _, f_, _ in FRINGE) / 3, mouth_v=VM, head_hair=HCB * (1 + HAIR_Z / C1) / hz, height=hz)
     root['parts'] = {'top': top.name, 'legs': root['parts']['legs'], 'hair': curls.name, 'skin': extra['head'].name, 'shoe': root['parts']['shoe']}
     root['hero_parts'] = {k: ob.name for k, ob in extra.items()}
     return root
@@ -564,7 +630,7 @@ if __name__ == '__main__':
 
         kids = {ob.name.split('.')[1]: ob for ob in h.children if ob.type == 'MESH'}
         for lab, part in (('skin', 'head'), ('shirt', 'tee'), ('collar', 'collar'), ('hair', 'curls'), ('fade', 'fade'), ('beard', 'beard'), ('jacket', 'top'),
-                          ('lapels', 'lapels'), ('trousers', 'legs'), ('shoe', 'shoeL_upper'), ('square', 'pocket_square'), ('strap', 'watch_strap')):
+                          ('lapels', 'lapels'), ('hand_l', 'hand_l'), ('hand_r', 'hand_r'), ('trousers', 'legs'), ('shoe', 'shoeL_upper'), ('square', 'pocket_square'), ('strap', 'watch_strap')):
             c = sample(kids[part], F['hero'][1])
             v = c.max(axis=1)
             print('MEASURE %-8s n%4d median %s | lit %s | shade %s' % (lab, len(c), np.median(c, axis=0).astype(int),
