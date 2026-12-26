@@ -383,3 +383,62 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - When the spacing rule pins a figure against a prop, move the figure to another free zone (done: walker to front right).
 - Nike trend: 68, 74, 78, 83, 85. Building trend: House 77, Starbucks 82.5, McDonald's 84.5, Nike 85.
 
+## Animals round 1 build
+- One bmesh op per sphere is quadratic (30 s per animal): collect ellipsoids as matrices and build the mesh with numpy (0.6 s).
+- Reference animals (user_12): cat skull/height 0.23 (0.29 with ears), column legs about 0.40 of height, closed-arc eyes, pink nose, thick tail; dog head/height 0.16, front legs 0.45, leg thickness 0.10 of height, disc eyes, dark blocky muzzle, drooping round ears.
+- A real-dog skeleton (long thin legs, tucked waist) reads as a cartoon hound, not a vinyl toy: chunky = thick column legs, barrel body, few masses.
+
+## From animals audit 1 (53%)
+- Toy animals: small lidded eyes (dog whites 0.10 of head, lid over the top third, brow ridge) or closed happy arcs (cat, 0.13 head wide); big disc eyes look startled.
+- Neck and chest are ONE cone; no tucked waist (waist/chest 0.85+); cat is a pear: neck 0.95 head width, ears 0.22 of head with round tips.
+- One solid saturated coat (rendered S 70+); pale only on bib, muzzle, tail tip; socks and patches read as stickers.
+- The reference enlarges animals beside people (dog sit 0.69 of adult, cat sit 0.47): real-life scale turns cats into 25 px blobs at town size.
+- My eye was half wrong again: the dog's legs and neck were already thicker than the reference's; the fault was the waist and stilt forelegs. Ask for ratios before prescribing.
+- Own-design rule: do not converge on the sheet's exact brown dog and white cat; keep our colouring distinct (tan-orange dog with bandana, ginger cat).
+
+## Animals round 2 build
+- A coat-colour lid over a small eye scowls in shadow: check lids on a head close-up under the line-up sun first; friendly = lid line arched UP, brows raised and apart.
+- Two animals briefed with near-equal coat targets (200,120,60 and 215,140,70) come out the same orange: my brief's fault. Species in one set need coats at least 40 apart in hue or 50 in value.
+- Orange coats in AgX shade lose blue to under 15 (S 92): raise the base's lowest channel (people rule: lowest channel 15% of highest or more).
+
+## From animals audit 2 (59%)
+- Friendliness = open round eyes close together (centres about 1.2 diameters apart), pupils half the white and looking up, short brows floating above with outer ends down, head raised; never lids slanting toward the nose, never forehead creases.
+- Standing dog: torso 0.55 of height long, chest depth 0.42, hips 0.36, back dipping 5% behind the withers, rounded rump; length/depth 1.5 (2.1 reads as a sausage).
+- Fox tells on a cat: pale projecting snout, pointed ears, pale tail tip, small head. Cat head 0.36 of height, flat coat-coloured muzzle.
+- Coat decision (mine): dog stays tan-orange (about 194,120,66); cat becomes slate blue-grey (104,124,160) with a pale bib: distinct from each other and from the sheet's brown dog and white cat.
+- After a rescale or rebuild re-measure the ratios that were already right (cat heads shrank, dog ears grew, torso lengthened unasked).
+
+## Animals round 3 build
+- Flank rows are the blob spheres' latitude rings: use finer spheres; smoothing does nothing.
+- Slate (104,124,160) renders as plain blue on a whole animal: a grey coat needs saturation under 25 with only a hint of blue.
+- Shortening a standing torso without re-posing the legs gives a hunched, lumpy back: re-seat shoulder and hip blobs after any torso change.
+
+## From animals audit 3 (62%)
+- A standing animal needs paw PAIRS under shoulder and hip with a clear belly gap (0.25 of body length wide, 0.2 of height tall); straight back, hip 0.02 below withers, croup rounding only in the last 0.08.
+- Toy grey is saturation 20 or less (mid about 122,130,146); more reads blue.
+- Dog eyes sit 0.35 of head height below the crown, 0.13 of head wide; an open mouth under a raised muzzle howls: closed mouth, corners up.
+- Bear tell on a cat: semicircle ears. Cat ears are small triangles (0.22) with rounded tips.
+- Auditor asked for emission on coats to lift shade: overruled as for people (no emission; shade goes to the town light test). Allowed: subsurface 0.2, base lowest channel 0.30 of highest or more, sheen halved.
+
+## Animals round 4 build
+- Thinning a seated neck without shortening it gives a meerkat: re-check the neck in the render.
+- Hitting every briefed ratio (leg 0.38, straight back, belly gap) still gave a slab on four posts: ratios from a SEATED reference dog do not define a standing one. A toy animal's standing pose needs tapered legs with a bend (elbow/hock), a chest deeper than the loin, and a neck that rises from the chest; look at the silhouette before trusting the numbers.
+- With no standing dog in the reference, the sitting dog is the safer town default.
+
+## From animals audit 4 (64%)
+- Seated-reference ratios do not transfer to a standing pose. Standing toy dog: belly gap 0.22 of height or less, chest depth 0.40, loin 0.30, body length 0.65, head 0.26, neck rising 45 degrees, legs 0.13 tapering to 0.09 with a 25 degree hock bend and a thigh bulge, legs staggered so all four read, tail curved.
+- A stare is small pupils, not small eyes: pupils 0.7 of the white.
+- Seated dog neck: 0.22 under the jaw flaring to 0.32 at the chest, collar touching the jaw.
+- A blue-ish grey on a warm ground reads blue even at saturation 16: toy grey for this town is near-neutral (mid 130,132,138, S 6 or less).
+- A bib is a flush patch from collar to forelegs, never a hanging oval.
+- Auditors contradict themselves across rounds on small features (cat ears: rounded, then pointed): keep the earlier measured rule (small upright triangles, softly rounded tips) unless a count on the reference says otherwise.
+
+## Animals round 5 build
+- A chest-front bandana on a standing dog is always shaded: put the point over the shoulder (and check other headings).
+- Check that briefed ratios add up before building (withers 0.28 + chest 0.40 + gap 0.22 = 0.90, not 1): my brief's fault.
+- Animals API: sys.path.insert(0, elements_dir); from animals import make_animal, TOWN_SCALE; make_animal('dog'|'cat', (x,y,0), heading_deg, TOWN_SCALE, pose='stand'|'sit'|'walk'); import test passes.
+
+## From animals audit 5 (final, 71%)
+- Standing quadrupeds: belly gap 0.22 or less and four readable legs first; check the MID tone of each figure sits in key light (turn seated animals about 35 degrees to the sun).
+- Animals trend 53, 59, 62, 64, 71. Script-built animals cap near 75; past 80 needs sculpted heads with eyelids, a rig for bent hocks, a flocked fur shader.
+

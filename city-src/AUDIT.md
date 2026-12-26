@@ -1744,3 +1744,249 @@ Close-up only:
 **Past 90%:** fixes 1-3 plus teal-shadow grade.
 
 Not checked: left-bay shoes.
+
+## Town animals (dog and cat), round 1 (26 Dec)
+
+**Closeness: 53%.** Tidy clay animals, but generic cartoon faces, pale coats, real-life scale.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|11/20|Dog waist tucked; cat lean, not pear.|
+|Face|8/20|Disc eyes; cat-sit scowls.|
+|Paws, legs, tail|6/10|Toes fine; seated dog on stilts.|
+|Coat, markings, accessories|7/15|Stuck-on patch, four socks, plain rings.|
+|Materials, finish|9/15|Matte right; flank banding, no grain.|
+|Pose, character|5/10|Stiff; no joy.|
+|Lighting, polish|7/10|Shade 0.6× lit.|
+
+**Measured (hand boxes, PIL row scans; ÷ own height without tail).**
+|Ratio|Ref dog|Dog stand/sit|Ref cat|Cat walk/sit|
+|---|---|---|---|---|
+|Head|0.19|0.20/0.19|0.36|0.34/0.35|
+|Leg length|0.38|0.40/0.47|–|0.35/–|
+|Leg thickness|0.07|0.11/0.08|0.13|0.15/0.10|
+|Neck width|0.15|0.18/0.19|0.36|–/0.23|
+|Neck length|0.25|short/0.19|0|short|
+|Ear÷head|0.6|0.6|0.22|0.35|
+|Eye÷head|0.09|0.18|0.13 arc|0.23/slit|
+|Tail thickness|0.04|0.06|0.15|0.11|
+Standing body 0.68 long; waist÷chest 0.69; reference torso widens 29→60→84 px, no tuck. Muzzle÷head: reference dog 0.5 dark; ours 0.45 pale.
+Coat lit: reference dog 174–211,73–107,32–58 (S72–81); ours 198,136,97 (S51), shade 122,67,29. Reference cat 241,226,213, shade÷lit 0.83; ours 156,150,150, shade 0.58.
+Pale against ground 234,220,208: cat paw 221,209,197, bib 202,189,179 (ΔV 5–12).
+Scale ÷ adult: reference dog-sit 0.69, cat-sit 0.47; ours 0.50, 0.26. Reference enlarges.
+Town size: dogs 45 px read; cats 24–27 px, grey blobs; faces, paws lost.
+
+**Answers.** (a) Half confirmed: waist and stilt forelegs, yes. Legs and neck already thicker than the reference dog, itself lanky; its chunk is neck-into-chest as one cone. (b) Cats no closer: lean bodies, tall ears, generic faces. (c) Reference dog: small lidded eyes under brows; cat: closed happy arcs. (d) Reference dog is solid, dark ears and muzzle; our patch and socks read as stickers. (e) Matte fine; missing flock grain. (f) Dog stand 5, dog sit 5, cat walk 4, cat sit 6.
+
+**OPEN MISTAKES**
+MUST:
+1. Eyes: dog whites 0.10 head, upper lid over top third, brow ridge. Cats: dark arcs 0.13 head width, ends down; delete slanted brows.
+2. Cat build: neck 0.95 head width, forelegs 0.13, ears 0.22 head with rounded tips, sitting body 0.55 wide, upright.
+3. Dog body: waist÷chest 0.85+; neck tapering into chest; seated forelegs 0.38.
+4. Coat: dog rendered 190,95,45; remove patch and socks; ears, muzzle 95,55,40. Cat paws in coat grey; pale only bib, muzzle, tail tip.
+Then:
+5. Scale: dog ×1.3, cat ×1.6.
+6. Accessories: dog bandana; cat flat collar 0.03 m with bell; saturated.
+7. Finish: smooth flank banding; fine grain bump; whiskers.
+8. Pose: dog head tilt 10°, open smile; cat-sit chin up.
+
+**Keep:** leg thickness, head ratios, toes, tail curves, pink ears, matte clay, dog ear colour.
+**Biggest lever:** faces (fix 1).
+**Lesson:** animals: small lidded or closed eyes, one-cone neck-to-chest, saturated solid coat, enlarged 1.3–1.6× beside people.
+
+Not checked: back views; standing reference dog (none); collars at town size (viewed only).
+
+## Town animals (dog and cat), round 2 (26 Dec)
+
+**Closeness: 59%** Dogs scowl; both animals one orange.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|12/20|Seated pears good; standing tube; cat heads shrank.|
+|Face|9/20|Cat arcs sweet; dogs scowl; cat snout.|
+|Paws, legs, tail|7/10|Seated forelegs, tails fixed.|
+|Coat, markings, accessories|9/15|Solid, bandana; same orange; fox tail tip.|
+|Materials, finish|9/15|Ribbing, no grain, no whiskers.|
+|Pose, character|6/10|Cat chin up; dogs stiff.|
+|Lighting, polish|7/10|Shade 0.56–0.70× lit.|
+
+**Measured (÷ own height).**
+|Ratio|Ref dog|Dog stand/sit|Ref cat|Cat walk/sit|
+|---|---|---|---|---|
+|Head|0.19|0.19/0.18|0.36|0.32/0.27|
+|Leg length|0.38|0.37/0.39|–|0.34/–|
+|Leg thickness|0.07|0.12/–|0.13|0.16/–|
+|Neck width|0.15|0.27/0.22|0.36|–/0.33|
+|Ear÷head|0.6|0.8|0.22|0.5, pointed|
+|Eye÷head|0.09|0.09|0.13|0.12–0.16|
+|Tail thickness|0.04|0.05|0.15|0.14|
+|Height÷adult|0.69|0.57/0.62|0.47|0.31/0.39|
+Standing torso 0.75 long (was 0.68), depth 81–95 px: length÷depth 2.1, waist÷chest 0.85, flat back.
+Coat lit: dog 194,120,66 and 169,99,44 (H25, S65–73); cat 216,138,80 (H25, S62). Pale parts clear the ground (ΔV 14–43, S30+).
+Town size: dogs 60–65 px, cats 33–41 px; species, bandana, collar read; eyes 1.2 px, lost.
+
+**Round 1 mistakes.** 1 eyes: partly, dog mood worse. 2 cat build: partly. 3 dog body: partly. 4 coat: partly. 5 scale: partly. 6 accessories: fixed. 7 finish: not. 8 pose: partly.
+**Regressions:** dog scowl; standing torso longer; cat heads smaller; dog ears longer.
+
+**Answers.** (a) Reference dog: round open whites, no lid, touching (centres 1 diameter apart); pupils half the white, looking up; short arched brows floating 0.7 diameter above, outer ends down; closed mouth; head raised 30°. Ours: lids 4× the white area, slanted 22–25° inward, forehead creases, eyes 4.4 diameters apart. (b) Dog chocolate 135,74,44 with tan 205,140,85 muzzle and brow dots; cat ginger 228,124,50. Value 93 apart. Alternative: dog stays, cat slate 104,124,160. (c) Yes. Length÷shoulder height 0.8 (now 1.05), length÷depth 1.5; back dips 5% behind withers, rump rounded. (d) Yes: pale projecting snout, pointed ears, pale tail tip, small head. (e) Faint: row ripple 0.8–1.0 against 0.5; visible at 3×. (f) Dog stand 4, dog sit 5, cat walk 6, cat sit 6.
+
+**OPEN MISTAKES**
+MUST:
+1. Dog eyes: delete lids and creases; whites round 0.10 head, 1.2 diameters apart; pupils 0.5 white, up; brows above, outer ends 15° down.
+2. Coats: dog 135,74,44; cat 228,124,50.
+3. Standing dog: torso 0.55 height, chest depth 0.42, hips 0.36.
+Then:
+4. Cats: head 0.36; flat coat-coloured muzzle 0.3 head; ears 0.22, round tips; tail rings, no pale tip.
+5. Dog ears 0.6 head.
+6. Scale: dog ×1.15, cat ×1.3.
+7. Finish: remove ribbing; grain; whiskers.
+
+**Keep:** seated pears, forelegs, tails, bandana, collar with tag, cat arcs, dark ears and muzzle, toes.
+**Biggest lever:** dog eyes (fix 1).
+**Lesson:** friendliness = open round eyes close together, brows lifted above, never lids slanting toward the nose.
+**Ceiling in three rounds:** 78%.
+
+Not checked: back views; grain.
+
+## Town animals (dog and cat), round 3 (26 Dec)
+
+**Closeness: 62%** Dog squats; cats blue.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|13/20|Cats right; dog hunched.|
+|Face|11/20|Scowl gone; dogs gasp.|
+|Paws, legs, tail|6/10|Paws in a row.|
+|Coat, markings, accessories|10/15|Distinct; cat blue.|
+|Materials, finish|10/15|Ribbing gone.|
+|Pose, character|6/10|Dog crouches.|
+|Lighting, polish|6/10|Shade 0.42–0.54× lit.|
+
+**Measured (÷ own height).**
+|Ratio|Ref dog|Dog stand/sit|Ref cat|Cat walk/sit|
+|---|---|---|---|---|
+|Head|0.19|0.19/0.18|0.36|0.36/0.36|
+|Leg length|0.38|0.26/0.35|–|0.30/–|
+|Leg thickness|0.07|0.12/–|0.13|0.16/–|
+|Neck width|0.15|0.25/0.23|0.36|–/0.40|
+|Ear÷head|0.6|0.80–0.88|0.22|0.33, semicircle|
+|Eye÷head|0.09|0.11|0.13|0.14|
+|Tail thickness|0.04|0.055|0.15|0.13/0.14|
+|Height÷adult|0.69|0.64/0.70|0.47|0.44/0.47|
+Dog coat lit 215,152,115 S46; mid 187,114,65; shade 90,42,9 S90. Reference: shade 163,73,39 = 0.77× lit, S72–76. Seated dog median 108,62,32: darker than standing.
+Cat mid 97,115,147 (H218, S33); shade 32,45,70 (S54). Reference greys S7–24.
+Seated bib 200,195,189 clears ground (ΔV 34); walking bib 132,130,127.
+Ripple 0.25–0.84 (reference 0.5).
+Town: dogs 67–74 px, cats 46–49 px; species, accessories read; eyes 1.5–3 px.
+
+**Round 2 mistakes.** 1 dog eyes: partly. 2 coats: partly. 3 standing dog: length fixed (0.54), shape worse. 4 cats: partly (ears). 5 dog ears: not. 6 scale: fixed. 7 finish: fixed.
+**Regressions:** open mouths; standing leg 0.37→0.26; shade ratio; red nose; walking bib.
+
+**Answers.** (a) Not angry, vacant: whites 0.16 head below the crown; open mouth under a raised muzzle howls. (b) Hip hump equals withers, croup drops 0.13 height in 0.10 run; hind paws reach 0.39 of body length forward, no belly gap. Target: straight back, hip 0.02 below withers, croup rounding in the last 0.08; paws in two pairs under shoulder and hip, gap 0.25 wide, 0.2 tall. (c) Fox gone; semicircle ears read bear. Whiskers twice too thick; nose too red; tail fine. (d) Mid 122,130,146 (H220, S16). (e) Self-fill: emission 0.12× base, or subsurface 0.2; base min channel ≥0.30 of max; halve sheen. (f) Dog stand 4, dog sit 5, cat walk 6, cat sit 7. (g) With fixes 1–3.
+
+**OPEN MISTAKES**
+MUST:
+1. Standing dog: back and paws as (b); legs 0.38; chest 0.42, loin 0.34.
+2. Dog face: mouth closed, corners up; eyes 0.13 head, 0.35 below crown, pupils 0.5 white.
+3. Cat coat: lit 150,156,168; mid 122,130,146; shade ≥88,94,106.
+Then:
+4. Dog shade ≥150,92,55 (0.72× lit, S≤70); lit 210,128,72; both dogs equal.
+5. Cat: triangular ears 0.22, round tips; nose 225,150,145; collar 240,120,100; whiskers two a side, 0.3 head, 200,205,215; bib 0.2 wide, 215,212,208 on both.
+6. Dog ears 0.6; neck 0.18.
+7. Leg thickness: dog 0.09, cat 0.13.
+
+**Keep:** seated pears, cat heads, arcs, w mouth, rings, bandana, heights, toes.
+**Biggest lever:** standing dog legs and back (fix 1).
+**Lesson:** a standing animal needs paw pairs under shoulder and hip with a clear belly gap; toy grey is S≤20, more reads blue.
+**Expected after two rounds:** 72%.
+
+## Town animals (dog and cat), round 4 (26 Dec)
+
+**Closeness: 64%** Cats close; standing dog a table.
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|12/20|Slab dog; thin seated neck.|
+|Face|13/20|Mouths closed; dogs stare.|
+|Paws, legs, tail|6/10|Pairs fixed; posts, pole tail.|
+|Coat, markings, accessories|11/15|Cat lit grey; egg bib.|
+|Materials, finish|11/15|Clean clay.|
+|Pose, character|6/10|Cats sweet; dog stiff.|
+|Lighting, polish|5/10|Dog shade 0.37× lit (worse).|
+
+**Measured (÷ own height).**
+|Ratio|Dog stand/sit|Cat walk/sit|
+|---|---|---|
+|Head|0.19/0.18|0.36/0.36|
+|Leg length|0.40/0.35|0.30/–|
+|Leg thickness|0.10/–|0.14/–|
+|Neck width|0.24/0.18|–/0.41|
+|Tail thickness|0.05|0.13/0.15|
+|Height÷adult|0.65/0.70|0.43/0.46|
+Standing dog: back flat 0.15, belly flat 0.53 (depth 0.39 chest = loin), head 0.13 above back, leg pairs merge into posts 0.20 wide.
+Dog lit 211,143,110; mid 182,107,67; shade 79,34,11. Seated dog median 103,56,34.
+Cat lit 157,164,179 S12 on BOTH; walking mid 126,133,150 S16; seated mid 68,92,126 S46, shade 44,58,79. Seated blue = shade side only; H220 still reads slate.
+Bibs: walking 209,199,191, 0.16×0.18 hanging oval; seated 214,211,209, 0.12×0.21.
+Town: dogs 74–79 px, cats 45–49 px; species and collars read; standing dog reads horse; its bandana 1,59,56 vanishes. Ripple not re-measured.
+
+**Answers.** (a) My round 3 ratios were wrong for standing: 0.38 was the SEATED reference dog's foreleg against seated height. Reference toys: big heads, short soft-bent limbs. Build: belly gap 0.22 height; chest depth 0.40, loin 0.30; body length 0.65; head 0.26, neck rising 45°, withers 0.28 below crown; legs 0.13 tapering to 0.09, paws 0.14; forelegs raked 5°, thigh bulge 0.18, hock bend 25°; legs staggered so four read; chest 0.06 ahead of forelegs; tail curved at 45°. Otherwise sitting dog only. (b) Friendlier. Whites 0.15 head, fine; pupils 0.4 of white stare. (c) Yes: 0.18 tube for 0.15 height. Target 0.22 under jaw flaring to 0.32, collar touching jaw. (d) Egg bib; corner ears (hamster); hue. (e) Dog stand 3, dog sit 6, cat walk 7, cat sit 7. (f) Dog stand no; dog sit with fixes 2–3; cat walk with fix 4; cat sit yes.
+
+**OPEN MISTAKES**
+MUST:
+1. Standing dog: rebuild as (a), or drop it.
+2. Dog eyes: pupils 0.7 of white, dark 30,20,15; brows lower, arched.
+3. Seated dog neck as (c); head 0.21.
+Then:
+4. Walking bib: flush patch collar to forelegs, 0.22×0.28; or delete.
+5. Cat base neutral: lit 162,164,170, mid 130,132,138 (S≤6).
+6. Cat ears upright, 0.25 head tall, 0.25 in from centre, pointed; seated animals turned 35° to key; standing bandana as seated 1,148,133.
+
+**Keep:** cats' faces, arcs, w mouth, rings, coral collars, seated pears, closed dog mouths, toes, heights.
+**Lesson:** seated-reference ratios do not transfer to standing; standing toys need short legs (gap ≤0.22), big head, tapered bent limbs.
+**Expected final:** 70% with fixes 1–4 (68% sitting dog only).
+
+## Town animals (dog and cat), round 5, final (26 Dec)
+
+**Closeness: 71%** (64 → 71).
+
+|Area|Score|Why|
+|---|---|---|
+|Proportions, silhouette|15/20|Big head; hind post.|
+|Face|14/20|Smile; googly eyes.|
+|Paws, legs, tail|7/10|Forelegs split; no hock.|
+|Coat, markings, accessories|12/15|Bandana reads; tie bib.|
+|Materials, finish|11/15|Cat cheeks faceted.|
+|Pose, character|7/10|Stiff stance.|
+|Lighting, polish|5/10|Dog shade 0.40× lit.|
+
+**Measured (÷ own height).**
+Standing dog: head 0.25, 0.27 above back (was 0.13); body length 0.59; depth 0.37 chest, 0.44 loin (no tuck); belly gap 0.30 (was 0.47); forelegs 0.10 + 0.11 separate, hind pair one post 0.16–0.22; tail 0.48 long, 0.07 thick, curved.
+Seated dog: neck 0.24 flaring to 0.31 (was 0.18); head 0.21.
+Cats: head 0.35/0.35; ears upright, tips 0.06 wide. Bibs: walking 0.23×0.25, 200,187,177; seated 0.12×0.21.
+Dog lit 211,143,111; mid 185,110,70; shade 85,40,16. Seated dog mid 104,57,36.
+Walking cat lit 161,162,168, mid 131,132,139 S5, shade 56,59,69. Seated cat lit 155,156,162, mid 72,90,113 S36 (confirmed), shade 47,56,69.
+Dog pupils 0.8 of white; 50,35,23 standing, washed 141,111,87 seated. Bandanas 0,115,105 / 0,127,115.
+Town: dogs 67/75 px, cats 46/50 px; all four read; eyes 2–3 px.
+Height ÷ adult: dogs 0.64/0.71, cats 0.44/0.48.
+
+**Round 4 mistakes.** 1 mostly fixed. 2 partly (white ring, high brows still stare). 3 fixed. 4 partly (still hangs). 5 fixed walking; seated partly. 6 ears, bandana fixed; turn not done.
+**Regressions.** Seated dog tongue is a pink bead under mid-jaw. Cat cheeks show facets at 3×.
+
+**Per pose (charm, town-ready).** Dog stand 6, with fixes 1–2. Dog sit 7, yes. Cat walk 7, yes. Cat sit 7, yes.
+
+**FINAL OPEN MISTAKES**
+Visible at town size (35 to 80 px):
+1. Standing dog: belly gap 0.22, body length 0.65, loin 0.30 against chest 0.40.
+2. Hind legs: two legs 0.11 each, staggered 0.08, hock bend 25°.
+3. Seated pair turned 35° to key: dog mid ≥150,88,56; cat mid 120,124,134 (S≤10).
+4. Seated bib 0.20×0.24 rounded, 214,211,209.
+Close-up only:
+5. Dog eyes 0.5 head width apart, lid over top 25%, white on one side only, pupil 30,20,15.
+6. Seated dog tongue at mouth front, or removed.
+7. Cat cheeks smoothed: under 8 RGB step between facets.
+8. Walking bib flush, 0.22×0.28, tag off it.
+
+**Keep:** dog heads, necks, tail; cat ears, faces, rings, collars; heights.
+**Lesson:** standing quadrupeds: belly gap ≤0.22 and four readable legs first; check MID tone sits in key light.
+**Reuse:** approved for the town at 35–80 px. Standing dog mid-distance until fixes 1–2.
+**Past 80%:** sculpted heads with eyelids; rig for bent hocks; flocked fur shader; town bounce light.
