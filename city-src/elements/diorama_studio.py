@@ -607,7 +607,8 @@ WALL_HEX = '#E9EEF9'                                 # r2: was #DCD0CB, rendered
 M_WALL = mat('plaster_studio', lin(WALL_HEX), 0.85, bump=0.05, bscale=170, drift=0.02, dscale=5, fine=0.02, fscale=170, rvar=0.06)   # r2: smooth (speckle sd < 2)
 M_WALLS = mat('plaster_studio_shade', _sh('#E8E6E3'), 0.85, bump=0.15, bscale=170, drift=0.025, dscale=5, fine=0.06, fscale=170, rvar=0.06)
 M_CAP = mat('parapet_cap', lin(WALL_HEX), 0.7, drift=0.02, dscale=6, bevel=0.004)
-PAVT_HEX, CORAL_HEX, PARA_HEX, BLOS_HEX, BLOSC_HEX = '#BCC1C9', '#A76861', '#D3D6DB', '#F6E4F2', '#F0DCDD'   # t1: #A85642 door (228,130,95) sat 58, parasol sat 64; blossom #EFA9BB (231,146,139)
+BLOS_R5, BLOSC_R5 = '#F6DCE6', '#EED8DE'   # r5 target mid (225,190,180), hue 5-10
+PAVT_HEX, CORAL_HEX, PARA_HEX, BLOS_HEX, BLOSC_HEX = '#BCC1C9', '#A76861', '#D3D6DB', BLOS_R5, BLOSC_R5   # r5: was '#F6E4F2', '#F0DCDD' (hue 356 lilac); t1: #A85642 door (228,130,95) sat 58, parasol sat 64; blossom #EFA9BB (231,146,139)
 M_PAVT = mat('terrace_paver', rand=shades(PAVT_HEX, 0.025), rough=0.8, bump=0.3, bscale=260, drift=0.04, dscale=5, fine=0.05, fscale=160, bevel=0.003)
 M_CORAL = mat('coral', lin(CORAL_HEX), 0.7, bevel=0.004)
 M_PARA = mat('parasol', lin(PARA_HEX), 0.9, bump=0.2, bscale=400, bevel=0.0, transl=0.1)
@@ -789,6 +790,8 @@ window(FRONT_W, 3.0, 3.45, ZF, ZF + DOORH)                # slim window beside t
 # r3: the back room window (window(SIDE_W, 4.35, 5.15, 0.9, 2.4)) showed only its black frame beside the bay: now a slim glowing pane
 WINU = (2.2, 3.7, 3.28, 3.88)                             # r4: 1.5 x 0.6 m (r3: 0.8 x 0.4 m read as a sticker)
 
+M_OAKS = mat('oak_frame_shade', lin('#C8A67C'), 0.55, bump=0.2, bscale=40, drift=0.1, dscale=7, wood=True, bevel=0.003)   # target (150,108,70) in shade
+
 
 def blind_window(side, u0, u1, z0, z1, new):
     """Glowing pale blind behind the glass (r3). new = also a shallow recess + frame + glass in the solid white wall."""
@@ -798,14 +801,13 @@ def blind_window(side, u0, u1, z0, z1, new):
         cut(wallsW, P(u, -0.004, z), S(w, 0.012, h))
         t = 0.007
         for s in (-1, 1):
-            box(P(u + s * (w / 2 - t / 2), -0.002, z), S(t, 0.012, h), M_FRAME)
-            box(P(u, -0.002, z + s * (h / 2 - t / 2)), S(w, 0.012, t), M_FRAME)
+            box(P(u + s * (w / 2 - t / 2), -0.002, z), S(t, 0.012, h), M_OAKS)   # r5: edge oak, was black (51,32,5)
+            box(P(u, -0.002, z + s * (h / 2 - t / 2)), S(w, 0.012, t), M_OAKS)
         box(P(u, -0.004, z), S(w, 0.002, h), M_GLASS, name='glass')
     box(P(u, -0.008 if new else -0.027, z), S(w - 0.004, 0.003, h - 0.004), M_BLIND, name='blind')
 
 
 blind_window(SIDE_W, 4.35, 5.15, 0.9, 2.4, True)         # r3: the back room pane rendered p1 black
-M_OAKS = mat('oak_frame_shade', lin('#C8A67C'), 0.55, bump=0.2, bscale=40, drift=0.1, dscale=7, wood=True, bevel=0.003)   # target (150,108,70) in shade
 WIN_COL, WIN_LO, WIN_HI = (1.0, 0.62, 0.20, 1), 0.78, 1.5   # t1: (1.0,0.62,0.26) 0.95-1.45 gave (228,202,172), 7 L top to bottom
 M_WING = emit_only('win_glow', WIN_COL, 1.0)        # glow gradient, darker at the sill
 _N, _L = M_WING.node_tree.nodes, M_WING.node_tree.links
@@ -1067,9 +1069,10 @@ for x0, x1, y0, y1 in (DK, DKL, DK2):
         w = mz(y1 - y0) / nb
         box((mx((x0 + x1) / 2), my(y0) + (i + 0.5) * w, G - 0.005), (mz(x1 - x0), w - 0.003, 0.008), M_DECK, name='deckboard')
 _pm = lambda v, o: v + o / MU                        # building metres -> plate metres (ground.py works in plate metres)
+GRASS_R5, SOIL_R5 = '#B0D0B0', '#A0BCA8'           # r5 target median (146,160,100), shade (112,126,70)
 import ground                                        # r2: lawn colour set through the kit's own constants (ground.py itself untouched)
-ground.GRASS_HEX, ground.SOIL_HEX = '#A0BFA0', '#7E988B'   # target lit (132,152,98); the kit default renders (90,100,74)
-BED0 = GX1 - 2.0                                     # r4: the right 2 m of the garden is a gravel planting bed
+ground.GRASS_HEX, ground.SOIL_HEX = GRASS_R5, SOIL_R5   # r5: was '#A0BFA0', '#7E988B' = median (120,134,72)   # target lit (132,152,98); the kit default renders (90,100,74)
+BED0 = GX1 - 3.5                                     # r5: 3.5 m along the front, no inner kerb (r4: 2 m) of the garden is a gravel planting bed
 _lawn = make_grass([(_pm(x, BX0), _pm(y, BY0)) for x, y in ((GX0, YF), (BED0, YF), (BED0, YB), (XS, YB), (XS, YA), (GX0, YA))], height=0.05, margin=0.03)
 LAWN_A, LAWN_BAND = 0.033, 0.56                       # r4: mown stripes along the front, value +/- LAWN_A, soft edges
 for _o in _lawn.children:
@@ -1094,7 +1097,8 @@ for _o in _lawn.children:
                 _m2.inputs[1].default_value = _v
             _q = _m2.outputs['Value']
         _L.new(_q, _hs.inputs['Value'])
-M_GRAV = mat('bed_gravel', lin('#9A9186'), 0.9, bump=1.0, bscale=300, fine=0.2, fscale=260, pores=0.4, pscale=120, bevel=0.0)
+GRAV_R5 = '#BCB9BC'                                  # r5 target (226,214,202); r4 '#9A9186' = (187,172,152)
+M_GRAV = mat('bed_gravel', lin(GRAV_R5), 0.9, bump=1.0, bscale=300, fine=0.2, fscale=260, pores=0.4, pscale=120, bevel=0.0)
 box((mx((BED0 + GX1) / 2), my((YF + YB) / 2), mz(0.03)), (mz(GX1 - BED0), mz(YB - YF), mz(0.06)), M_GRAV, name='bed')
 
 
@@ -1105,7 +1109,6 @@ def _kerb(x0, x1, y0, y1):
 for _k4 in ((GX0 - KW, GX1 + KW, YF - KW, YF), (GX0 - KW, GX0, YF, YA + KW), (GX0, XS + KW, YA, YA + KW), (XS, XS + KW, YB + KW, YA),
             (XS, GX1 + KW, YB, YB + KW), (GX1, GX1 + KW, YF, YB)):
     _kerb(*_k4)
-_kerb(BED0 - 0.025, BED0 + 0.025, YF, YB)           # r4: edging between lawn and bed
 SLABS = ((2.92, -3.15, 5), (2.82, -2.60, 2), (2.78, -2.05, 0), (2.82, -1.50, -2), (2.92, -0.95, -5))   # r4: x, y (m), turn (deg): 0.6 x 0.4 m, 0.15 m gaps
 M_SLAB = mat('path_slab', lin('#B2B3B2'), 0.8, bump=0.4, bscale=140, drift=0.05, dscale=9, fine=0.08, pores=0.3, pscale=40, bevel=0.003)   # target (226,218,206)
 for sx_, sy_, sr_ in SLABS:
@@ -1131,11 +1134,13 @@ for x_, y_, w_, d_, h_, z_ in PLANTERS:
 # trunk 0.2 m at the base forking at 1.2 m, leaning 8 degrees toward the plate's left corner. Base 0.95 m in from the front edge.
 TREE_M = (1.69, -2.83)
 TREE = (mx(TREE_M[0]), my(TREE_M[1]))                # scene units
-TRH, LEAN, LDIR, Z0T, SQ = 1.17, R(8), Vector((-0.944, -0.329, 0)), 0.03, 0.72
+TRH, LEAN, LDIR, Z0T, SQ = 1.27, R(8), Vector((-0.944, -0.329, 0)), 0.03, 0.72
 CRZ = 2.20                                           # crown centre (m)
 D1, D2 = Vector((0.7071, 0.7071, 0)), Vector((0.7071, -0.7071, 0))   # crown axes: along the screen, toward the camera
-BLOBS = ((0.0, 0.0, 0.52, 0.50), (0.68, 0.0, 0.05, 0.42), (0.36, 0.48, 0.20, 0.36), (-0.36, 0.48, -0.05, 0.40), (-0.74, 0.0, 0.10, 0.42),
-         (-0.36, -0.48, 0.22, 0.36), (0.36, -0.48, 0.0, 0.40), (-0.20, -0.05, -0.60, 0.45), (0.30, 0.10, -0.48, 0.40))   # along D1, D2, dz, radius (m)
+BLOBS = ((-0.40, 0.05, 0.66, 0.32), (0.40, -0.05, 0.62, 0.30),                                        # r5: 13 puffs at 0.7x, 0.15 m gaps
+         (-0.82, 0.0, 0.12, 0.30), (0.0, 0.10, 0.18, 0.34), (0.82, 0.0, 0.10, 0.30),
+         (-0.40, 0.55, 0.05, 0.27), (0.42, 0.55, 0.12, 0.27), (-0.42, -0.58, 0.10, 0.27), (0.42, -0.58, 0.02, 0.27),
+         (-0.50, 0.0, -0.46, 0.27), (0.50, 0.05, -0.50, 0.27), (0.0, -0.40, -0.76, 0.25), (0.95, -0.35, -0.40, 0.20))   # along D1, D2, dz, radius (m)
 BCORE = ico_mesh('blossom_core', M_BLOSC, 2)
 M_BUSH = mat('leaf_bush', rand=shades('#97B798', 0.08), rough=0.6, bevel=0.0, island=True, hue=0.012, transl=0.45)   # target (120,136,80)
 TREE_C = None
@@ -1146,20 +1151,20 @@ def blossom_tree(bx, by):
     rng = random.Random(5)
     B = Vector((bx, by, 0.0))
     up = lambda t: B + LDIR * mz(TRH * math.tan(LEAN) * t) + Vector((mz(0.03) * math.sin(t * 5.0), mz(0.025) * math.sin(t * 3.3 + 0.5), mz(Z0T + TRH * t)))
-    trunk = [(up(t), mz(0.072 - 0.012 * t + 0.028 * math.exp(-8 * t))) for t in (i / 9 for i in range(10))]
+    trunk = [(up(t), mz(0.095 - 0.03 * t + 0.005 * math.exp(-8 * t))) for t in (i / 9 for i in range(10))]   # r5: 0.2 m at the base
     F = trunk[-1][0]
     C = Vector((F.x, F.y, 0)) + LDIR * mz(0.04) + Vector((0, 0, mz(CRZ)))
     TREE_C = C
     sp, xf, ends = [trunk], [], []
     for k in range(3):                               # the three-way fork
         a_ = R(75 + 120 * k)
-        e = F + Vector((mz(0.45) * math.cos(a_), mz(0.45) * math.sin(a_), mz(0.55 + 0.06 * k)))
+        e = F + Vector((mz(0.5) * math.cos(a_), mz(0.5) * math.sin(a_), mz(0.5 + 0.06 * k)))
         ends.append(e)
-        sp.append([(F.lerp(e, t) + Vector((0, 0, mz(0.06) * math.sin(math.pi * t))), mz(0.056 - 0.022 * t)) for t in (0, 0.33, 0.66, 1)])
+        sp.append([(F.lerp(e, t) + Vector((0, 0, mz(0.06) * math.sin(math.pi * t))), mz(0.062 - 0.024 * t)) for t in (0, 0.33, 0.66, 1)])
     for da, db, dz, r in BLOBS:
         c = C + (D1 * da + D2 * db) * MU + Vector((0, 0, mz(dz)))
         e = min(ends, key=lambda v: (v - c).length)
-        sp.append([(e.lerp(c, t), mz(0.034 - 0.02 * t)) for t in (0, 0.5, 1)])
+        sp.append([(e.lerp(c, t), mz(0.04 - 0.024 * t)) for t in (0, 0.5, 1)])   # r5: branches show in the gaps
         inst(BCORE, c, scale=(mz(r * 0.6), mz(r * 0.6), mz(r * 0.6 * SQ)), name='tree_core')
         for _ in range(int(2200 * (r / 0.42) ** 2)):
             d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
@@ -1168,11 +1173,11 @@ def blossom_tree(bx, by):
     tube('tree_wood', sp, M_BARKS)
     merged('tree_blossom', PETAL[0], PETAL[1], xf, M_BLOS)
     fl = []                                          # a few fallen petals on the grass
-    for _ in range(55):
+    for _ in range(110):
         a_, d_ = rng.uniform(0, 6.283), 0.8 * rng.random() ** 0.5
         fx, fy = TREE_M[0] + 0.25 + d_ * math.cos(a_), TREE_M[1] + 0.25 + d_ * math.sin(a_)
         if GX0 + 0.06 < fx < XS - 0.06 and YF + 0.06 < fy < YA - 0.06:
-            fl.append(Matrix.Translation((mx(fx), my(fy), mz(0.115))) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, 'Z') @ Matrix.Scale(1.1, 4))
+            fl.append(Matrix.Translation((mx(fx), my(fy), mz(0.115))) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, 'Z') @ Matrix.Scale(mz(0.02) / 0.008, 4))   # r5: petals 0.04 m
     merged('fallen_petals', PETAL[0], PETAL[1], fl, M_BLOS)
     cm = ((C.x - BX0) / MU, (C.y - BY0) / MU)
     ex = lambda ax: [((cm[0] + (D1.x * b[0] + D2.x * b[1]), cm[1] + (D1.y * b[0] + D2.y * b[1]))[ax] + s_ * b[3] * 1.06) for b in BLOBS for s_ in (-1, 1)]
@@ -1186,8 +1191,8 @@ def blossom_tree(bx, by):
 
 blossom_tree(*TREE)
 # ---- r4 planting bed over the right 2 m (gravel): 3 grass tufts, 2 boulders, a cloud shrub at the end, a ground lantern
-TUFTS = ((6.98, -2.25, 0.50), (7.08, -3.15, 0.40), (7.55, -2.02, 0.35))      # x, y, height (m)
-BOULDERS = ((7.32, -2.72, 0.45, 1.3), (7.66, -3.06, 0.30, 4.1))              # x, y, width (m), seed
+TUFTS = ((6.98, -2.25, 0.50), (7.08, -3.15, 0.40), (7.55, -2.02, 0.35), (5.75, -2.95, 0.42), (6.30, -2.10, 0.36))   # r5: +2 in the new left part      # x, y, height (m)
+BOULDERS = ((7.32, -2.72, 0.45, 1.3), (7.66, -3.06, 0.30, 4.1), (6.08, -3.05, 0.32, 2.7))              # x, y, width (m), seed
 SHRUB, LANT = (8.10, -2.50), (8.32, -3.24)
 M_TUFT = mat('tuft', rand=shades('#A4C4A0', 0.08), rough=0.6, bevel=0.0, island=True, hue=0.012, transl=0.45)   # target (148,160,100)
 M_BOULD = mat('boulder', lin('#B0AEAC'), 0.85, bump=0.5, bscale=90, drift=0.08, dscale=12, fine=0.06, bevel=0.0)   # target (214,204,192)
@@ -1214,9 +1219,10 @@ _r = random.getstate()                               # the shrub must not shift 
 for _dx, _dy, _br, _dz in ((0, 0, 0.34, 0.10), (-0.30, 0.12, 0.26, 0.0), (0.30, -0.10, 0.27, 0.0), (0.05, 0.32, 0.24, 0.0), (-0.08, -0.30, 0.25, 0.02), (0.12, 0.05, 0.26, 0.36)):
     plant((mx(SHRUB[0] + _dx), my(SHRUB[1] + _dy), mz(0.06 + _dz)), mz(_br), int(2600 * (_br / 0.34) ** 2), m=M_BUSH)
 random.setstate(_r)
+LANT_W = 1.0
 _lz = lambda z0, z1: mz(0.06 + (z0 + z1) / 2)        # ground lantern, 0.35 m
 box((mx(LANT[0]), my(LANT[1]), _lz(0, 0.04)), (mz(0.20), mz(0.20), mz(0.04)), M_WOODO, name='lantern_base')
-box((mx(LANT[0]), my(LANT[1]), _lz(0.04, 0.26)), (mz(0.14), mz(0.14), mz(0.22)), M_LANT4, name='lantern_glow')
+box((mx(LANT[0]), my(LANT[1]), _lz(0.04, 0.26)), (mz(0.14), mz(0.14), mz(0.22)), M_LANT4, name='lantern_glow').visible_shadow = False   # r5: lets the pool light out
 for _sx in (-1, 1):
     for _sy in (-1, 1):
         box((mx(LANT[0] + _sx * 0.075), my(LANT[1] + _sy * 0.075), _lz(0.04, 0.26)), (mz(0.025), mz(0.025), mz(0.22)), M_WOODO, name='lantern_post')
@@ -1241,7 +1247,7 @@ tube('bike_frame', [[(_bk(*p), mz(0.019)) for p in q] for q in ((_BB, _ST, (0.54
      + [[(_bk(1.02, 0.96, -0.22), mz(0.015)), (_bk(1.02, 0.96, 0.20), mz(0.015))]], M_BIKE)
 box(_bk(0.52, 0.91), (mz(0.26), mz(0.12), mz(0.05)), M_TAN, rot=(-BKL, 0, 0), name='bike_saddle')
 # ONE person: adult 'A' (coffee in hand) walking along the front toward the door, in the sun; facing +X = three-quarter to the camera
-PERS = (-0.55, -0.2)
+PERS = (-0.36, -3.18)                                # r5: trunk - 1.7 m along the screen (D1), was (-0.55, -0.2) behind the crown
 _r = random.getstate()
 person = make_person('A', (mx(PERS[0]), my(PERS[1]), GND), 90, TOWN_SCALE)
 random.setstate(_r)
@@ -1276,6 +1282,11 @@ def light(kind, loc, energy, color, size, target=(0, 0, 0.4), k=0, spread=0):
     ob.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     sc.collection.objects.link(ob)
 
+_l = bpy.data.lights.new('lantern_pool', 'POINT')
+_l.energy, _l.color, _l.shadow_soft_size = LANT_W, (1.0, 0.55, 0.25), mz(0.04)
+_o = bpy.data.objects.new('lantern_pool', _l)
+_o.location = (mx(LANT[0]), my(LANT[1]), _lz(0.10, 0.10))
+sc.collection.objects.link(_o)   # r5: warm pool on the gravel, target (245,225,195) within 0.4 m
 SUN_AZ = R(-137)  # +X wall and deck in shade, front wall lit, and the sun clears the low front eave to reach the tree crown
 light('SUN', (12.35 * math.cos(SUN_AZ), 12.35 * math.sin(SUN_AZ), 9.65), SUN, (1.0, 0.80, 0.60), R(18), k=4300)  # big soft warm key
 # near-overhead neutral fill (a sun: no falloff, flat backdrop): lifts the floor shadow more than the shaded wall
@@ -1366,7 +1377,7 @@ px = {'skyl': _g(SKX - 0.4, SKX + 0.4, SKY - 0.4, SKY + 0.4, mz(RZ + 0.14)), 'wa
       'cladFp': _q(FRONT_C, 4.05, 4.4, 0.6, 2.4, 0.008), 'paver': _g(3.0, 5.4, 1.4, 2.8, mz(RZ + 0.035)), 'cap': _g(0.5, 3.5, 0.62, 0.78, mz(WH + 0.04)),
       'roofC': _g(4.3, 5.2, 0.6, 3.4, mz(CH - 0.1)),
       'deck': _g(1.6, 3.2, -0.5, -0.08, G), 'deck2': _g(5.2, 6.6, -1.5, -0.4, G), 'paving': _g(-1.2, 0.7, -1.6, -0.6, GND), 'pavingS': _g(7.7, 8.5, 1.0, 3.5, GND),
-      'lawn': _g(4.4, 6.4, -3.3, -2.0, mz(0.09)), 'lawnA': _g(5.6, 6.5, -3.36, -2.98, mz(0.09)), 'lawnB': _g(5.6, 6.5, -2.80, -2.42, mz(0.09)), 'lawnC': _g(5.6, 6.5, -2.24, -1.9, mz(0.09)),
+      'lawn': _g(3.5, 5.0, -3.3, -2.0, mz(0.09)), 'lawnA': _g(4.2, 5.1, -3.36, -2.98, mz(0.09)), 'lawnB': _g(4.2, 5.1, -2.80, -2.42, mz(0.09)), 'lawnC': _g(4.2, 5.1, -2.24, -1.9, mz(0.09)),
       'stone': _c((mx(SLABS[2][0]), my(SLABS[2][1]), mz(0.13)), 0.12), 'slab0': _c((mx(SLABS[0][0]), my(SLABS[0][1]), mz(0.13)), 0.12), 'bed': _g(6.9, 7.6, -3.4, -3.25, mz(0.06)),
       'boulder': _c((mx(BOULDERS[0][0]), my(BOULDERS[0][1]), mz(0.33)), 0.10), 'tuft': _c((mx(TUFTS[0][0]), my(TUFTS[0][1]), mz(0.3)), 0.10),
       'lantern': _c((mx(LANT[0]), my(LANT[1] - 0.071), mz(0.21)), 0.045),
@@ -1381,7 +1392,8 @@ px = {'skyl': _g(SKX - 0.4, SKX + 0.4, SKY - 0.4, SKY + 0.4, mz(RZ + 0.14)), 'wa
       'mon': [_px((mx(MNX + sx * MNW / 2), my(MNY - 0.02), G + mz(MNZ + sz * MNH / 2))) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
       'sign_ends': [_px((mx(SIGNX - _sw / 2), my(WY0), mz(_sc))), _px((mx(SIGNX + _sw / 2), my(WY0), mz(_sc))), _px((mx(WX0), my(WY0), mz(_sc))), _px((mx(CX0 - 0.03), my(WY0), mz(CH)))],
       'rail': _g(1.0, 5.0, WY0 + 0.088, WY0 + 0.112, mz(WH + 0.04 + BALH + 0.016)), 'bike': _px(tuple(_bk(0.8, 0.81))),
-      'ppm': RES / 3.5 * MU,
+      'ppm': RES / 3.5 * MU, 'lawnAll': [_px((mx(x), my(y), mz(0.09))) for x, y in ((GX0 + 0.1, YF + 0.1), (BED0 - 0.1, YF + 0.1), (BED0 - 0.1, YB - 0.1), (XS - 0.1, YB - 0.1), (XS - 0.1, YA - 0.1), (GX0 + 0.1, YA - 0.1))], 'pool': [_px((mx(LANT[0] + r_ * math.cos(R(a_))), my(LANT[1] + r_ * math.sin(R(a_))), mz(0.06))) for r_ in (0.2, 0.35) for a_ in range(60, 241, 30)],
+      'winBe': [_q(SIDE_W, 4.35, 4.38, 1.0, 2.3, 0.0), _q(SIDE_W, 5.12, 5.15, 1.0, 2.3, 0.0)],
       'doorleaf': _q(FRONT_W, DOORX - DOORW / 2, DOORX + DOORW / 2, ZF, ZF + DOORH, mz(0.03)),
       'doorcoral': _q(FRONT_W, DOORX + 0.24, DOORX + 0.31, ZF + 0.2, ZF + 1.9, mz(0.03)),
       'doorglass': _q(FRONT_W, DOORX - 0.24, DOORX + 0.16, ZF + 0.5, ZF + 1.8, mz(0.037)),
