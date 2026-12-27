@@ -65,10 +65,10 @@
     :is(.music-card-title, .testimonial-name, .work-experience-amount, .work-experience-role):not(.x) { font-size: 12px !important; line-height: 22px !important; font-weight: 500 !important; letter-spacing: -0.012em !important; } /* Name */
     :is(.project-card-summary, .testimonial-quote > p, .testimonial-label, .testimonial-role, .music-card-artist, .work-experience-year, .strategy-detail-copy):not(.x) { font-size: 13px !important; line-height: 22px !important; font-weight: 400 !important; letter-spacing: 0em !important; } /* Card text */
     :is(.all-projects .project-card-summary, .hero-current):not(.x) { font-size: 13px !important; line-height: 20px !important; font-weight: 400 !important; letter-spacing: 0em !important; } /* Plain text */
-    :is(.about-me-how-i-work, .all-projects-card-action, .all-projects-card-title, .cert-view):not(.x) { font-size: 10px !important; line-height: 16px !important; font-weight: 500 !important; letter-spacing: -0.02em !important; } /* Button */
-    :is(.how-i-work-tab):not(.x) { font-size: 10px !important; line-height: 16px !important; font-weight: 400 !important; letter-spacing: -0.02em !important; } /* Tab */
-    :is(.all-projects-filters .how-i-work-tab, .cert-chip, .hero-current-badge, .how-i-work-tag, .process-timing):not(.x) { font-size: 10px !important; line-height: 16px !important; font-weight: 500 !important; letter-spacing: 0em !important; } /* Badge */
-    :is(.cert-code, .cert-issuer, .music-card-time, .process-shift, .project-card-badge, .project-card .shipped-badge-label, .work-experience-unit):not(.x) { font-size: 10px !important; line-height: 16px !important; font-weight: 400 !important; letter-spacing: 0em !important; } /* Small label */
+    :is(.about-me-how-i-work, .all-projects-card-action, .all-projects-card-title, .cert-view):not(.x) { font-size: 11px !important; line-height: 16px !important; font-weight: 500 !important; letter-spacing: -0.02em !important; } /* Button */
+    :is(.how-i-work-tab):not(.x) { font-size: 11px !important; line-height: 16px !important; font-weight: 400 !important; letter-spacing: -0.02em !important; } /* Tab */
+    :is(.all-projects-filters .how-i-work-tab, .cert-chip, .hero-current-badge, .how-i-work-tag, .process-timing):not(.x) { font-size: 11px !important; line-height: 16px !important; font-weight: 500 !important; letter-spacing: 0em !important; } /* Badge */
+    :is(.cert-code, .cert-issuer, .music-card-time, .process-shift, .project-card-badge, .project-card .shipped-badge-label, .work-experience-unit):not(.x) { font-size: 11px !important; line-height: 16px !important; font-weight: 400 !important; letter-spacing: 0em !important; } /* Small label */
     :is(.how-i-work-item-body, .process-card-body, .process-card-list > li, .cert-benefit-body):not(.x) { font-size: 11px !important; line-height: 16px !important; font-weight: 400 !important; letter-spacing: 0em !important; } /* Card text, sheets */
     /* cards: 14px corners, 16px padding */
     :is(.about-me-surface, .project-card:not(.is-showcase) > .project-card-surface, .work-experience-surface, .music-card-surface, .testimonial-surface), .design-strategy .project-card-surface { border-radius: 14px !important; padding: 16px !important; }
@@ -105,6 +105,8 @@
     .how-i-work .how-i-work-panel { gap: 20px !important; }
     .how-i-work .how-i-work-intro { gap: 4px !important; }
     .how-i-work .how-i-work-item { padding: 16px !important; }
+    .how-i-work .process-card { gap: 8px !important; }
+    .how-i-work .process-card-text { gap: 4px !important; }
     .how-i-work .how-i-work-panel:not(.is-best-where) > .how-i-work-list { gap: 8px !important; }
     :is(.about-me-how-i-work, .cert-view, .how-i-work-tab)::after { content: '' !important; position: absolute !important; inset: -9px 0 !important; } /* 44px to tap, 26px to look at */
   }
