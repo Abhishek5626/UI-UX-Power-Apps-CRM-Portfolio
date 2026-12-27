@@ -38,7 +38,7 @@ if '--places' in argv:
     nxt = argv[i + 1].split(',') if i + 1 < len(argv) else []
     PLACES_ON = nxt if nxt and set(nxt) <= set(KEYS) else []
     del argv[i:i + 1 + bool(PLACES_ON)]
-argv = [a for a in argv if a not in ('--rebuild-ground', '--no-tint')]
+argv = [a for a in argv if a not in ('--rebuild-ground', '--no-tint', '--no-street')]
 assert argv and os.path.isabs(argv[0]), 'usage: -- <abs out.png> <samples> [camera] [--places] [--pct N] [--size WxH]'
 OUT, SAMPLES = argv[0], int(argv[1]) if len(argv) > 1 else 48
 CAM = argv[2] if len(argv) > 2 else 'overview'
@@ -294,6 +294,14 @@ else:
     json.dump({'hash': GHASH, 'n_dash': n_dash, 'n_mass': n_mass}, open(GROUND_BLEND + '.json', 'w'))
     print('CITY ground built and cached', GROUND_BLEND, GHASH[:10])
 
+# s6 street pass (elements/street_mats.py): asphalt grain/patches/seams/tracks, per-flag tone + joints + grime, kerb edge, on city
+# copies of the cached kit materials (ground.py and the cache stay as they are). --no-street = the s5 kit look.
+if '--no-street' not in sys.argv:
+    import street_mats as SM
+    SB = (BX0, BY0, BX1, L.BEACH_Y + 2)
+    _sm = SM.street_map(islands, SB, cross, R_CORNER, os.path.join(HERE, 'city_blends', 'street_map.npy'))
+    print('CITY street pass', SM.apply([ROOT] + list(ROOT.children_recursive), MU, SB, _sm))
+
 
 # ---------------------------------------------------------------- one city sun + sky (diorama_work.py values; door/deck spills stay in the places)
 WORLD, SUN, FILL = 0.13, 7.3, 1.3
@@ -539,6 +547,7 @@ for n, (cx, cy), f, kind, s in L.PLACES:   # LAYOUT: 22 m, target plot centre + 
     key = BLEND.get(n) or n.lower().replace("'", '').replace(' ', '_')
     cams[key] = (camera('cam_' + key, (cx, cy, 2.0), 22), (1600, 1200))
 cams['arrival'] = (camera('cam_arrival', (*L.ARRIVAL, 2.0), 22), (1600, 1200))
+cams['street'] = (camera('cam_street', (2.5, -1.5, 0), 16), (1200, 900))   # s6: Main Street / Centre Avenue corner + zebra south of My Studio
 
 # ---------------------------------------------------------------- self-check
 bpy.context.view_layer.update()
@@ -865,6 +874,8 @@ def overview_pins(cam, W, H):
 outs, keys = OUT.split(','), CAM.split(',')
 assert len(outs) == len(keys), 'one out path per camera'
 for out, key in zip(outs, keys):
+    key, _, smp = key.partition(':')   # camera:64 = that camera at 64 samples
+    sc.cycles.samples = int(smp) if smp else max(SAMPLES, 1)
     key, _, pct = key.partition('@')   # camera@75 = render that camera at 75 %
     key = key[4:] if key.startswith('cam_') else key
     assert key in cams, ('unknown camera', key, sorted(cams))
