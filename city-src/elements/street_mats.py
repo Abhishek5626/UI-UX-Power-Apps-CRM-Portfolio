@@ -125,7 +125,7 @@ class _NT:
 
 
 # amplitudes are linear value multipliers (display change is about half); tuned on city_s6 (see QUEUE.md)
-A = dict(drift=0.05, drift2=0.03, speck=0.26, speck2=0.06, patch=0.08, crack=0.25, track=0.06, worn=0.06, shadow=0.32, gain_road=1.05,
+A = dict(drift=0.05, drift2=0.03, speck=0.13, speck2=0.23, patch=0.08, crack=0.25, track=0.06, worn=0.06, shadow=0.32, gain_road=1.05,
          flag=0.17, fspeck=0.11, joint=0.46, grime_k=0.10, grime_b=0.08, gain_flag=1.09, kerb_face=0.88, kerb_edge=1.10, kerb_top=0.95)
 
 
@@ -133,8 +133,9 @@ def asphalt(nt):
     a = A
     nt.mul(nt.mr(nt.noise(0.22, 3), 0.3, 0.7, 1 - a['drift'], 1 + a['drift']))       # 2-6 m tone drift
     nt.mul(nt.mr(nt.noise(0.07, 2), 0.3, 0.7, 1 - a['drift2'], 1 + a['drift2']))     # 10-15 m
-    nt.mul(nt.mr(nt.vor(9.0), 0, 1, 1 - a['speck'], 1 + a['speck']))                 # aggregate ~0.11 m = 1.5 px at 14 px/m
-    nt.mul(nt.mr(nt.vor(4.5), 0, 1, 1 - a['speck2'], 1 + a['speck2']))
+    # s7: aggregate ~4 cm cells (3 px at the 75 px/m street close-up; s6's 0.11 m cells at x0.26 read as camouflage blotches)
+    nt.mul(nt.mr(nt.vor(26.0), 0, 1, 1 - a['speck'], 1 + a['speck']))
+    nt.mul(nt.mr(nt.noise(3.5, 3), 0.3, 0.7, 1 - a['speck2'], 1 + a['speck2']))     # soft 0.1-0.3 m mottle: overview grain, no cell edges
     # repair patches: ~8 % of a 3.4 x 2.3 m world grid, inset rectangles, slightly darker
     cx, cy = nt.math('FLOOR', nt.math('DIVIDE', nt.x, 3.4)), nt.math('FLOOR', nt.math('DIVIDE', nt.y, 2.3))
     wn = nt.N.new('ShaderNodeTexWhiteNoise')

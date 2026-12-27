@@ -6,7 +6,8 @@
 #   samples 0 = build + checks only, no render.  --places adds the 7 city_blends/<place>.blend at their plots (step 3 on).
 # Plan units are metres; the whole city hangs under one root empty scaled MU, so scene units = metres * MU (as the places).
 import bpy, sys, os, math, types, random, bmesh
-from mathutils import Vector
+from mathutils import Vector, Matrix
+sys.stdout.reconfigure(line_buffering=True)   # s7: progress lines reach the log as they happen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'elements'))
@@ -38,7 +39,7 @@ if '--places' in argv:
     nxt = argv[i + 1].split(',') if i + 1 < len(argv) else []
     PLACES_ON = nxt if nxt and set(nxt) <= set(KEYS) else []
     del argv[i:i + 1 + bool(PLACES_ON)]
-argv = [a for a in argv if a not in ('--rebuild-ground', '--no-tint', '--no-street')]
+argv = [a for a in argv if a not in ('--rebuild-ground', '--no-tint', '--no-street', '--no-fill')]
 assert argv and os.path.isabs(argv[0]), 'usage: -- <abs out.png> <samples> [camera] [--places] [--pct N] [--size WxH]'
 OUT, SAMPLES = argv[0], int(argv[1]) if len(argv) > 1 else 48
 CAM = argv[2] if len(argv) > 2 else 'overview'
@@ -265,7 +266,8 @@ def build_ground():
 
     return n_dash, n_mass
 # <<< ground
-import hashlib, json
+import hashlib, json, time
+print('CITY start ground', time.strftime('%H:%M:%S'))
 GROUND_BLEND = os.path.join(HERE, 'city_blends', 'ground.blend')
 _src = open(os.path.abspath(__file__), encoding='utf-8').read()
 _h = hashlib.sha1(_src[_src.index('# >>> ground'):_src.index('# <<< ground')].encode())
@@ -279,7 +281,7 @@ if os.path.exists(GROUND_BLEND) and _meta.get('hash') == GHASH and not REBUILD:
     sc.collection.children.link(dst.collections[0])
     ROOT = dst.collections[0].objects['city']
     n_dash, n_mass = _meta['n_dash'], _meta['n_mass']
-    print('CITY ground from cache', GROUND_BLEND, GHASH[:10])
+    print('CITY ground from cache', GROUND_BLEND, GHASH[:10], time.strftime('%H:%M:%S'))
 else:
     ROOT = bpy.data.objects.new('city', None)
     sc.collection.objects.link(ROOT)
@@ -377,6 +379,13 @@ BAND_RGB = (10, 64, 72)
 NIKE_T = {'#col roof_rim': (82, 89, 100), 'charcoal_shade': (0.5, 1.0, 1.4), 'shoebox_dark': (0.5, 1.0, 2.3), 'roof_dark': (0.5, 1.0, 1.7)}
 WORK_FASCIA = (122, 127, 138)
 WORK_T = {'#light lamp_wash': (0.6, (1.0, 0.62, 0.36))}
+HELLO_POOL = (0.6, (1.0, 0.56, 0.20))   # s7 t1 (1.0, (1, .64, .27)): pool L 243 sat .10, +25 over the paving   # energy x, colour (r5 44 W (1, .77, .42) read sat .13)
+# s7 prop moves, city metres in the place's own frame (roots are pure translations): (name prefixes, near (x, y, r) or None, dx, dy)
+MOVES = {'travel': [(('sglobe',), None, 0.0, -0.30),                         # globe off the side shutter, toward the front lip
+                    (('finger_',), None, 0.42, -1.78),                      # fingerpost beside the globe (screen right)
+                    (('bench_', 'suitcase', 'strap', 'handle'), (2.94, -3.27, 0.9), 0.39, 1.38)],   # s7 t2 (0.72, 1.71) read 16 px; bench: one plaza corner by the globe
+         'mcdonalds': []}
+CANOPY_K = 1.0   # s7: 0.85 lost the canopy in the render (ribs only): off until checked; McD parasol canopy radius x (QUEUE 5: a sitter hidden by the parasol)
 # ---------------------------------------------------------------- city-side tint pass (the parked audit scripts stay untouched)
 # key -> {material base name: (hue, saturation, value) of a Hue/Sat node put after the colour that feeds Base Color};
 # '#light <name>': (energy x, colour) for the place's own lights. Values found by measuring city_s2_studio.png (QUEUE open list).
@@ -395,7 +404,11 @@ TINT = {'my_studio': {'blossom_studio': (0.515, 0.70, 1.20),     # blossom mid (
         # s4 Nike (AUDIT r5 list): rim top -> (128,117,106); blacks: building p1 13 -> >=20, skirting L23 -> 30
         'nike': NIKE_T,
         # s4 My Work (QUEUE open list): navy sign/fascia mount -> (70,68,64); lamp wash on the brick L <= 205
-        'my_work': WORK_T}
+        'my_work': WORK_T,
+        # s7 (QUEUE open lists): Travel window glow +25 %; Say Hello lamp pool warmer (r5 sat .13); McDonald's roof plants lighter
+        'travel': {'#emitx win_glow_travel': 1.25},
+        'say_hello': {'#light lamp_pool': (HELLO_POOL[0], HELLO_POOL[1])},
+        'mcdonalds': {'roof_leaf': (0.5, 1.0, 1.45)}}
 
 
 def tint(m, hue, sat, val):
@@ -489,8 +502,40 @@ def work_fascia(col, rgb):
     print('CITY my_work fascia faces', n)
 
 
+def move_props(col, key):
+    root = col.objects[key]
+    bpy.context.view_layer.update()
+    n = 0
+    for pre, near, dx, dy in MOVES.get(key, []):
+        for o in [o for o in col.all_objects if o.parent is root and o.name.split('.')[0].startswith(pre)]:
+            if near:
+                vs = o.data.vertices if o.type == 'MESH' else []   # matrices + bound_box are stale before a depsgraph update
+                c = (root.matrix_world.inverted() @ o.matrix_world @ (sum((v.co for v in vs), Vector()) / max(1, len(vs)))) / MU
+                if math.hypot(c.x - near[0], c.y - near[1]) > near[2]:
+                    continue
+            o.location += Vector((dx * MU, dy * MU, 0))
+            n += 1
+    return n
+
+
+def shrink_canopy(col, k):
+    pole = next(o for o in col.all_objects if o.name.split('.')[0] == 'parasol_pole')
+    ax = pole.matrix_world.translation
+    n = 0
+    for o in [o for o in col.all_objects if o.name.split('.')[0] in ('parasol', 'parasol_ribs')]:
+        mw = o.matrix_world.copy()
+        S = Matrix.Translation(ax) @ Matrix.Diagonal((k, k, 1, 1)) @ Matrix.Translation(-ax)
+        o.matrix_world = S @ mw
+        n += 1
+    return n
+
+
 tinted = []
 for key in placed:
+    if not NO_TINT and key in MOVES:
+        print('CITY s7 moved', key, move_props(bpy.data.collections[key], key))
+    if not NO_TINT and key == 'mcdonalds' and CANOPY_K != 1.0:
+        print('CITY s7 parasol canopy x%.2f' % CANOPY_K, shrink_canopy(bpy.data.collections[key], CANOPY_K))
     if key == 'my_work' and not NO_TINT:
         move_work_tree(bpy.data.collections[key])
         work_fascia(bpy.data.collections[key], WORK_FASCIA)
@@ -502,6 +547,16 @@ for key in placed:
                 b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
                 b.inputs['Emission Color'].default_value = (*t[0], 1)
                 b.inputs['Emission Strength'].default_value = t[1]
+                tinted.append(name)
+            assert name in tinted, (key, name)
+            continue
+        if name.startswith('#emitx '):   # emission strength x (emission-only glows and Principled emission alike)
+            for m in [m for m in mats if m.name.split('.')[0] == name[7:]]:
+                for nd in m.node_tree.nodes:
+                    if nd.type == 'EMISSION':
+                        nd.inputs['Strength'].default_value *= t
+                    elif nd.type == 'BSDF_PRINCIPLED':
+                        nd.inputs['Emission Strength'].default_value *= t
                 tinted.append(name)
             assert name in tinted, (key, name)
             continue
@@ -523,7 +578,7 @@ for key in placed:
         for m in hit:
             tint(m, *t)
         tinted.append(name)
-print('CITY tints', tinted)
+print('CITY tints', tinted, time.strftime('%H:%M:%S'))
 
 # ---------------------------------------------------------------- cameras (ortho, az -45, el 35: the audit angles)
 EL, AZ = R(35), R(-45)
@@ -600,6 +655,14 @@ for o in ROOT.children_recursive:
         _fl.append((o.name, round(g, 3)))
 print('CITY block objects checked %d, floating > 3 cm: %d %s' % (_nf, len(_fl), _fl[:6]))
 assert not _fl, _fl[:6]
+# s8: every PLACEHOLDER_ box -> a filler house on its pad, then street life (elements/city_fill.py). Runs after the cache load and
+# the ground checks above, so the cached ground block and its hash stay as they are. --no-fill = the s7 look.
+FILL_PTS = []
+if '--no-fill' not in sys.argv:
+    import city_fill
+    FILL = city_fill.run(sc, ROOT, MU, islands, cross, placed, os.path.join(HERE, 'city_blends'))
+    FILL_PTS = json.load(open(os.path.join(HERE, 'city_blends', 'fill_points.json')))['filler_south_points_world']
+cams['life'] = (camera('cam_life', (*(FILL['view'] if FILL_PTS else (62, 2)), 1.5), 20), (1200, 900))   # s8: Main Street east: filler houses, trees, lamps, people
 print('CITY islands %d | crossings %s | Main dashes %d | placeholder boxes %d | ground min z %.4f m | plot top %.4f m (flags %.4f) | places %s' % (
     len(islands), [(round(x, 1), round(y, 1)) for x, y, h, w in cross], n_dash, n_mass, zmin, ztop, PAVE_Z, placed))
 _pc = {BLEND[n]: c for n, c, f, k, s_ in L.PLACES if n in BLEND and BLEND[n] in placed}
@@ -624,6 +687,16 @@ def seen(dg, fwd, p, ok):
     """True when the camera ray through world point p first hits an object whose name passes ok() (ortho: rays are parallel)."""
     hit, loc, nrm, i, ob, mx = sc.ray_cast(dg, p - fwd * 60, fwd)
     return hit and ok(ob.name) and (loc - p).length < 0.03
+
+
+_KERB = []
+
+
+def kerb_obs():
+    if not _KERB:
+        _KERB.append({o.name for o in ROOT.children_recursive if o.type == 'MESH' and o.data.materials and
+                      all(m and 'gk_kerb' in m.name for m in o.data.materials)})
+    return _KERB[0]
 
 
 def place_probes(key, cam, W, H, dg, fwd):
@@ -665,6 +738,16 @@ def place_probes(key, cam, W, H, dg, fwd):
                 a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1) * MU
                 h = sc.ray_cast(dg, Vector((lg.x + r * math.cos(a), lg.y + r * math.sin(a), lg.z + 0.5)), Vector((0, 0, -1)))
                 if h[0] and h[4].name in obs and base(h[4].name) in ('bed', 'plot', 'paver', 'slab', 'boulder') and seen(dg, fwd, h[1], lambda n: n == h[4].name):
+                    pts.append(to_px(cam, h[1], W, H))
+            out[k] = pts
+    if key == 'say_hello':   # s7: the lamp pool on the brick paving vs the paving 1.3-1.7 m out (QUEUE: >= +8 L, sat .18-.22 at L 228-234)
+        lg = next(o for o in col.all_objects if o.type == 'LIGHT' and base(o.name) == 'lamp_pool').matrix_world.translation
+        for k, r0, r1 in (('pool', 0.15, 0.45), ('pool_surround', 1.3, 1.7)):
+            pts = []
+            for _ in range(600):
+                a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1) * MU
+                h = sc.ray_cast(dg, Vector((lg.x + r * math.cos(a), lg.y + r * math.sin(a), (PAVE_Z + 0.25) * MU)), Vector((0, 0, -1)))
+                if h[0] and base(h[4].name) in ('brick', 'joints', 'plot', 'gk_flag') and seen(dg, fwd, h[1], lambda n: n == h[4].name):
                     pts.append(to_px(cam, h[1], W, H))
             out[k] = pts
     for name in PROBE_MATS.get(key, ()):   # visible faces of one material, split sun-lit / shade (normal + shadow ray)
@@ -725,11 +808,41 @@ def place_probes(key, cam, W, H, dg, fwd):
                 seam.append((side, base(hi[4].name) + '|' + base(ho[4].name), to_px(cam, hi[1], W, H), to_px(cam, he[1], W, H),
                              to_px(cam, ho[1], W, H)))
     out['seam3'], out['edging_ring'] = seam, ring
-    if key in ('nike', 'my_work', 'starbucks'):   # s4: every 4th px -> (x, y, object, material) of the first hit on this place
+    if key in ('mcdonalds', 'travel', 'say_hello'):   # s7: visible surface points per object group (a px ray grid took ~1 h per place)
+        pts, gp = {}, {'travel': ('sglobe', 'shutter', 'finger_', 'bench_'), 'say_hello': ('tree_ring', 'tree_soil'), 'mcdonalds': ()}[key]
+        flat = ('pin', 'plot', 'brick', 'joints', 'seam', 'paver', 'slab', 'tile', 'gk_', 'signpill')
+        for o in [o for o in col.all_objects if o.type == 'MESH' and not o.hide_render and not o.get('pin_part')]:
+            b_ = base(o.name)
+            grp = next((p_ for p_ in gp if b_.startswith(p_)), None)
+            if grp is None and b_.startswith(flat):
+                continue
+            me = o.evaluated_get(dg).data
+            vs = [o.matrix_world @ v.co for v in me.vertices]
+            step = max(1, len(vs) // (150 if grp else 8))   # scene.ray_cast costs ~10 ms here: keep a few thousand rays per place
+            for c in vs[::step]:
+                if seen(dg, fwd, c, lambda h: h == o.name):
+                    pts.setdefault(grp or 'props', []).append(to_px(cam, c, W, H))
+        g_m = [m for m in bpy.data.materials if m.name.startswith('win_glow_travel')] if key == 'travel' else []
+        for o in [o for o in col.all_objects if o.type == 'MESH' and any(m in g_m for m in o.data.materials)]:
+            for f in list(o.data.polygons)[::max(1, len(o.data.polygons) // 60)]:
+                c = o.matrix_world @ f.center
+                if seen(dg, fwd, c, lambda h: h == o.name):
+                    pts.setdefault('glow', []).append(to_px(cam, c, W, H))
+        pc = col.objects[key].matrix_world.translation
+        for o in [o for o in ROOT.children_recursive if o.name in kerb_obs()]:   # kerb vertices within 14 m of the plot centre
+            mw = o.matrix_world
+            for v in o.data.vertices:
+                c = mw @ v.co
+                q = world_to_camera_view(sc, cam, c)
+                if (c - pc).length < 14 * MU and 0 < q.x < 1 and 0 < q.y < 1:
+                    pts.setdefault('kerb', []).append(to_px(cam, c, W, H))
+        out['pts'] = pts
+        print('CITY s7 probe pts', key, {k: len(v) for k, v in pts.items()}, time.strftime('%H:%M:%S'))
+    if key in ('nike', 'my_work', 'starbucks'):   # s4: every 4th px -> (x, y, object, material) of the first hit
         fr = [cam.matrix_world @ p for p in cam.data.view_frame(scene=sc)]
-        g = []
-        for j in range(2, H, 4):
-            for i in range(2, W, 4):
+        g, stp, MI_CACHE = [], 4, {}
+        for j in range(1, H, stp):
+            for i in range(1, W, stp):
                 u, v = i / W, j / H
                 q = fr[3].lerp(fr[0], u).lerp(fr[2].lerp(fr[1], u), v) - fwd * 60
                 for _ in range(6):   # skip hidden boolean cutters (ray_cast still hits them)
@@ -739,7 +852,14 @@ def place_probes(key, cam, W, H, dg, fwd):
                     q = loc + fwd * 1e-4
                 if hit and ob.name in obs:
                     ms = ob.material_slots
-                    mi = ob.evaluated_get(dg).data.polygons[fi].material_index if ob.type == 'MESH' else 0
+                    if ob.name not in MI_CACHE:   # s7: evaluated mesh once per object (per ray it took ~1 h per place at 2 px)
+                        me_ = ob.evaluated_get(dg).data if ob.type == 'MESH' else None
+                        a_ = [0] * len(me_.polygons) if me_ else []
+                        if me_:
+                            me_.polygons.foreach_get('material_index', a_)
+                        MI_CACHE[ob.name] = a_
+                    a_ = MI_CACHE[ob.name]
+                    mi = a_[fi] if fi < len(a_) else 0
                     g.append((i, j, base(ob.name), base(ms[mi].material.name) if mi < len(ms) and ms[mi].material else ''))
         out['grid'] = g
     if key == 'my_work':   # s4: tree cover of the side door + window (camera rays from a grid on each side glass)
@@ -901,6 +1021,7 @@ for out, key in zip(outs, keys):
         if 0 < q.x < 1 and 0 < q.y < 1:
             pp[k] = (round(q.x * W_), round((1 - q.y) * H_))
     info = {'probes': pp, 'misses': miss, 'px_per_m': W_ / (cam.data.ortho_scale / MU), 'size': (W_, H_)}
+    info['fillers'] = [to_px(cam, Vector(q), W_, H_) for q in FILL_PTS]   # s8: filler south-wall points (brightness check)
     if key in placed:
         info['place'] = place_probes(key, cam, W_, H_, dg, fwd)
     undo = []
