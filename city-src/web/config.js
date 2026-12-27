@@ -1,7 +1,7 @@
 // The one config for the city page. Swap the render, links and copy here; nothing else hard-codes them.
 window.CITY_CONFIG = {
   // Newest overview render (s7 build, 7 coral pins). To swap: drop the new 2400x1350 render in img/ and change src.
-  image: { src: 'img/overview.webp', w: 2400, h: 1350 },
+  image: { src: 'img/overview.webp?v=2', w: 2400, h: 1350 },
   // city.py cams['overview']: ortho, az -45, el 35, ortho width 168 m, target (-27, 47, 0) -> 14.2857 px/m at 2400 px
   camera: { target: [-27, 47, 0], orthoWidth: 168, elevation: 35 },
   pinZ: 10.7,                 // pin centre height (m) above the plot, measured from the render's pin boxes
