@@ -55,9 +55,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- world sprites (hero, dog, birds): scale with the map ---------- */
 .sprite { position: absolute; left: 0; top: 0; pointer-events: none; }
-.hero { width: 40px; height: 56px; margin: -54px 0 0 -20px; }
+.hero { width: 64px; height: 64px; margin: -54px 0 0 -32px; }   /* square 128px sprite frames */
 .hero__img { width: 100%; height: 100%; background-repeat: no-repeat; background-size: 100% 100%; }
-.hero__shadow { position: absolute; left: 6px; right: 6px; bottom: 0; height: 7px; border-radius: 50%; background: rgba(40, 30, 20, .28); }
+.hero__shadow { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 7px; border-radius: 50%; background: rgba(40, 30, 20, .28); }
 .hero svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .dog { width: 34px; height: 26px; margin: -24px 0 0 -17px; pointer-events: auto; border: 0; background: none; padding: 0; border-radius: 8px; }
 .dog svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -184,3 +184,13 @@ body.sheet-open .joystick, body.sheet-open .ride-btn { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation: none !important; }
 }
+
+/* street life (life.js): 2-frame step, turning wheels */
+.lf svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lf__leg { transform-box: fill-box; transform-origin: 50% 0; animation: lf-step .5s steps(2, jump-none) infinite alternate; }
+.lf__leg--b { animation-direction: alternate-reverse; }
+.lf__wheel { transform-box: fill-box; transform-origin: 50% 50%; animation: lf-spin .35s linear infinite; }
+@keyframes lf-step { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes lf-spin { to { transform: rotate(360deg); } }
+.lf-still .lf__leg, .lf-still .lf__wheel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .lf__leg, .lf__wheel { animation: none; } }
