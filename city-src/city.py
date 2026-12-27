@@ -119,6 +119,7 @@ for a, b in zip(L.ROUTE, L.ROUTE[1:]):
             cross.append((a[0], s[2], 0, s[5]))
         if s[1] == 'y' and a[1] == b[1] and min(a[0], b[0]) < s[2] < max(a[0], b[0]) and lo < a[1] < hi:
             cross.append((s[2], a[1], 90, s[5]))
+PLOT_HM = 1.1 / MU     # citymode PLOT_HALF (2.2 units square) in metres
 TOP = PAVE_Z - 0.002   # block / plot ground 2 mm under the flags: a place's own plot slab (top at PAVE_Z) never z-fights it
 
 
@@ -162,10 +163,28 @@ def build_ground():
         return out
 
 
+    # PLACEHOLDER massing: low grey-cream boxes on free lots, ONLY to judge the test framing. NOT the layout (filler-house kit = step 5).
+    rnd = random.Random(4)
+    taken = [(c[0] - L.PLOT / 2 - 2, c[1] - L.PLOT / 2 - 2, c[0] + L.PLOT / 2 + 2, c[1] + L.PLOT / 2 + 2) for n, c, f, k, s in L.PLACES]
+    taken += [(L.SQUARE[0] - 1, L.SQUARE[1], L.SQUARE[2] + 1, L.SQUARE[3] + 12), L.PARK, (-8, -62, 8, -44)]
+    inners = [(x0 + (s[3][6] if s[3] else 0) + 1, y0 + (s[0][6] if s[0] else 0) + 1, x1 - (s[1][6] if s[1] else 0) - 1,
+               y1 - (s[2][6] if s[2] else 0) - 1) for x0, y0, x1, y1, s in islands]
+    n_mass, boxes = 0, []
+    for gx in range(int(BX0), int(BX1), 13):
+        for gy in range(int(BY0), int(COAST), 13):
+            x, y, w, h, z = gx + rnd.uniform(-2, 2), gy + rnd.uniform(-2, 2), rnd.uniform(2.6, 4.2), rnd.uniform(2.4, 3.6), rnd.uniform(3.0, 4.5)
+            b = (x - w, y - h, x + w, y + h)
+            if not any(q[0] <= b[0] and q[1] <= b[1] and b[2] <= q[2] and b[3] <= q[3] for q in inners):
+                continue
+            if any(t[0] < b[2] and b[0] < t[2] and t[1] < b[3] and b[1] < t[3] for t in taken):
+                continue
+            prism('PLACEHOLDER_mass', [(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 0.0, z, M_MASS)
+            taken.append(b); boxes.append(b); n_mass += 1
     # ---------------------------------------------------------------- ground
     # asphalt: ONE slab under the whole city (every carriageway and junction in one polygon: no seams); blocks sit on it as kerbed islands
     make_road_area((BX0, BY0, BX1, COAST), parent=ROOT)
     SQ_IN = (L.SQUARE[0] + 0.3, L.SQUARE[1] + 0.3, L.SQUARE[2] - 0.3, L.SQUARE[3] - 0.3)   # 0.30 m pale border = plot stone round the brick
+    interiors = []
     for x0, y0, x1, y1, st in islands:
         c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
         f = [s is not None for s in st]
@@ -188,9 +207,23 @@ def build_ground():
         if f[3]:
             make_pavement((x0, y0 + pw[0], x0 + pw[3], y1 - pw[2]), 'slab', parent=ROOT)
         inner = (x0 + pw[3], y0 + pw[0], x1 - pw[1], y1 - pw[2])
-        for q in rect_minus(inner, [L.PARK, SQ_IN]):
-            prism('block_ground', [(q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3])], 0.0, TOP, M_PLOT)
+        interiors.extend(rect_minus(inner, [L.PARK, SQ_IN]))
 
+    # step 5: real ground inside every block (elements/blocks.py): lawns, gardens, courts, gravel, trees; the plain plot slab
+    # (M_PLOT, top TOP) stays only under each place plot, so a place still sits on it with the 2 mm step
+    from blocks import fill_block
+    pc = [c for n, c, f, k, s in L.PLACES]
+    inside = lambda p, q: q[0] <= p[0] < q[2] and q[1] <= p[1] < q[3]
+    trees, tot = [], {}
+    for k, q in enumerate(interiors):
+        mine = [c for c in pc if inside(c, q)]
+        for cx, cy in mine:
+            r = (max(q[0], cx - PLOT_HM), max(q[1], cy - PLOT_HM), min(q[2], cx + PLOT_HM), min(q[3], cy + PLOT_HM))
+            prism('block_ground', [(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])], 0.0, TOP, M_PLOT)
+        bx = [b for b in boxes if inside(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), q)]
+        for kk, v in fill_block(q, mine, bx, pc, 101 + 7 * k, ROOT, rect_minus, PLOT_HM, trees).items():
+            tot[kk] = tot.get(kk, 0) + v
+    print('CITY block interiors', len(interiors), tot)
     for x, y, h, w in cross:
         make_crossing((x, y), h, w, parent=ROOT)
     # Main Street centre dashes, broken at every junction mouth and at its crossing
@@ -230,30 +263,13 @@ def build_ground():
         for x in (px0 + 0.25, px1 - 0.25):
             prism('pier_post', [(x - 0.14, y - 0.14), (x + 0.14, y - 0.14), (x + 0.14, y + 0.14), (x - 0.14, y + 0.14)], -0.6, 0.16, M_WOOD)
 
-    # PLACEHOLDER massing: low grey-cream boxes on free lots, ONLY to judge the test framing. NOT the layout (filler-house kit = step 5).
-    rnd = random.Random(4)
-    taken = [(c[0] - L.PLOT / 2 - 2, c[1] - L.PLOT / 2 - 2, c[0] + L.PLOT / 2 + 2, c[1] + L.PLOT / 2 + 2) for n, c, f, k, s in L.PLACES]
-    taken += [(L.SQUARE[0] - 1, L.SQUARE[1], L.SQUARE[2] + 1, L.SQUARE[3] + 12), L.PARK, (-8, -62, 8, -44)]
-    inners = [(x0 + (s[3][6] if s[3] else 0) + 1, y0 + (s[0][6] if s[0] else 0) + 1, x1 - (s[1][6] if s[1] else 0) - 1,
-               y1 - (s[2][6] if s[2] else 0) - 1) for x0, y0, x1, y1, s in islands]
-    n_mass = 0
-    for gx in range(int(BX0), int(BX1), 13):
-        for gy in range(int(BY0), int(COAST), 13):
-            x, y, w, h, z = gx + rnd.uniform(-2, 2), gy + rnd.uniform(-2, 2), rnd.uniform(2.6, 4.2), rnd.uniform(2.4, 3.6), rnd.uniform(3.0, 4.5)
-            b = (x - w, y - h, x + w, y + h)
-            if not any(q[0] <= b[0] and q[1] <= b[1] and b[2] <= q[2] and b[3] <= q[3] for q in inners):
-                continue
-            if any(t[0] < b[2] and b[0] < t[2] and t[1] < b[3] and b[1] < t[3] for t in taken):
-                continue
-            prism('PLACEHOLDER_mass', [(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], 0.0, z, M_MASS)
-            taken.append(b); n_mass += 1
     return n_dash, n_mass
 # <<< ground
 import hashlib, json
 GROUND_BLEND = os.path.join(HERE, 'city_blends', 'ground.blend')
 _src = open(os.path.abspath(__file__), encoding='utf-8').read()
 _h = hashlib.sha1(_src[_src.index('# >>> ground'):_src.index('# <<< ground')].encode())
-for _f in ('elements/ground.py', 'layout_plan.py', 'elements/trees.py'):
+for _f in ('elements/ground.py', 'layout_plan.py', 'elements/trees.py', 'elements/blocks.py'):
     _h.update(open(os.path.join(HERE, _f), 'rb').read())
 GHASH = _h.hexdigest()
 _meta = json.load(open(GROUND_BLEND + '.json')) if os.path.exists(GROUND_BLEND + '.json') else {}
@@ -526,7 +542,7 @@ cams['arrival'] = (camera('cam_arrival', (*L.ARRIVAL, 2.0), 22), (1600, 1200))
 
 # ---------------------------------------------------------------- self-check
 bpy.context.view_layer.update()
-gnd = [o for o in ROOT.children_recursive if o.type == 'MESH' and not o.name.startswith(('sea', 'beach', 'pier'))]
+gnd = [o for o in ROOT.children_recursive if o.type == 'MESH' and not o.name.startswith(('sea', 'beach', 'pier', 'blk_shrub', 'tree_'))]   # shrubs sit sunk in the beds
 zmin = min((o.matrix_world @ Vector(c)).z for o in gnd for c in o.bound_box) / MU
 lows = sorted({o.name.split('.')[0] for o in gnd if min((o.matrix_world @ Vector(c)).z for c in o.bound_box) / MU > 0.2})
 ztop = max((o.matrix_world @ Vector(c)).z for o in gnd if o.name.startswith('block_ground') for c in o.bound_box) / MU
@@ -534,6 +550,47 @@ assert abs(zmin) < 1e-4, zmin
 assert not lows, ('ground pieces starting above 0.2 m', lows)
 assert abs(ztop - TOP) < 1e-4, ztop
 assert len(cross) == 4, cross
+# step 5: settle every block tree on what is really under its trunk (a few landed on a bed edge / gravel 3-5 cm lower): trunk
+# + leaves move together, foot 1 cm into the ground. shortcut: done after the cache load, move into blocks.py at the next rebuild.
+_dg = bpy.context.evaluated_depsgraph_get()
+_tr = [o for o in ROOT.children_recursive if o.name.split('.')[0] in ('tree_branch', 'tree_leaves')]
+_settled = 0
+for o in [o for o in _tr if o.name.split('.')[0] == 'tree_branch']:
+    p = o.matrix_world.translation.copy()
+    q = p + Vector((0, 0, 0.5 * MU))
+    for _ in range(12):
+        h = sc.ray_cast(_dg, q, Vector((0, 0, -1)))
+        if not h[0] or h[4].name.split('.')[0] not in ('tree_branch', 'tree_leaves'):
+            break
+        q = h[1] - Vector((0, 0, 1e-5))
+    if h[0] and abs(p.z - h[1].z) > 0.005 * MU:
+        dz = (h[1].z - p.z) / MU - 0.01
+        for t in [t for t in _tr if (t.location - o.location).length < 1e-4]:
+            t.location.z += dz
+        _settled += 1
+print('CITY block trees settled', _settled)
+bpy.context.view_layer.update()
+# step 5: nothing in the block interiors floats (trunk feet, shrubs, hedges, placeholder boxes vs the ground under them)
+_dg = bpy.context.evaluated_depsgraph_get()
+_fl, _nf = [], 0
+for o in ROOT.children_recursive:
+    if o.name.split('.')[0] not in ('tree_branch', 'blk_shrub', 'blk_hedge', 'PLACEHOLDER_mass', 'blk_step'):
+        continue
+    bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    p = (sum(bb, Vector()) / 8) if o.type == 'MESH' else o.matrix_world.translation.copy()
+    z0 = min(v.z for v in bb) if o.type == 'MESH' else p.z
+    q = Vector((p.x, p.y, z0 + 0.5 * MU))
+    for _ in range(8):   # first hit under the object that is not the object itself
+        h = sc.ray_cast(_dg, q, Vector((0, 0, -1)))
+        if not h[0] or h[4] != o:
+            break
+        q = h[1] - Vector((0, 0, 1e-5))
+    _nf += 1
+    g = (z0 - h[1].z) / MU if h[0] else 99
+    if g > 0.03:
+        _fl.append((o.name, round(g, 3)))
+print('CITY block objects checked %d, floating > 3 cm: %d %s' % (_nf, len(_fl), _fl[:6]))
+assert not _fl, _fl[:6]
 print('CITY islands %d | crossings %s | Main dashes %d | placeholder boxes %d | ground min z %.4f m | plot top %.4f m (flags %.4f) | places %s' % (
     len(islands), [(round(x, 1), round(y, 1)) for x, y, h, w in cross], n_dash, n_mass, zmin, ztop, PAVE_Z, placed))
 _pc = {BLEND[n]: c for n, c, f, k, s_ in L.PLACES if n in BLEND and BLEND[n] in placed}
@@ -836,6 +893,21 @@ for out, key in zip(outs, keys):
     if key in placed:
         info['place'] = place_probes(key, cam, W_, H_, dg, fwd)
     undo = []
+    if key == 'overview':   # step 5 measure: 5 sample block interiors (central half, no place plot, no park/square) + the land outline
+        smp = []
+        for x0, y0, x1, y1, st in islands:
+            pw = [t[6] if t else 0.0 for t in st]
+            a0, b0, a1, b1 = x0 + pw[3], y0 + pw[0], x1 - pw[1], y1 - pw[2]
+            r = (a0 + (a1 - a0) / 4, b0 + (b1 - b0) / 4, a1 - (a1 - a0) / 4, b1 - (b1 - b0) / 4)
+            if any(r[0] - 6 < c[0] < r[2] + 6 and r[1] - 6 < c[1] < r[3] + 6 for n, c, f, k_, s_ in L.PLACES):
+                continue
+            if any(r[0] < z[2] and z[0] < r[2] and r[1] < z[3] and z[1] < r[3] for z in (L.PARK, L.SQUARE)):
+                continue
+            poly = [to_px(cam, Vector((x, y, PAVE_Z)) * MU, W_, H_) for x, y in ((r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3]))]
+            if all(0 <= u < W_ and 0 <= v < H_ for u, v in poly):
+                smp.append(((r[2] - r[0]) * (r[3] - r[1]), [round(x0), round(y0)], poly))
+        info['blocks'] = [(c, pl) for a, c, pl in sorted(smp, key=lambda t: -t[0])[:5]]
+        info['land'] = [to_px(cam, Vector((x, y, 0)) * MU, W_, H_) for x, y in ((BX0, BY0), (BX1, BY0), (BX1, COAST), (BX0, COAST))]
     if key == 'overview' and placed:
         undo, info['pins'] = overview_pins(cam, W_, H_)
     json.dump(info, open(out + '.json', 'w'))

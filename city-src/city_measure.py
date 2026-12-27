@@ -21,10 +21,49 @@ def desc(a):
 
 
 luma = lambda a: 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
-for f in sys.argv[1:]:
+POLY = None   # --poly <overview json>: take block / land polygons from another render of the same camera (older renders lack them)
+if __name__ == '__main__' and '--poly' in sys.argv:
+    i = sys.argv.index('--poly'); POLY = json.load(open(sys.argv[i + 1])); del sys.argv[i:i + 2]
+
+
+def tile_std(Lm, mask, t):
+    """Luma std of every t x t tile fully inside mask (local texture at a fixed fraction of the frame width)."""
+    out = []
+    for y in range(0, Lm.shape[0] - t + 1, t):
+        for x in range(0, Lm.shape[1] - t + 1, t):
+            if mask[y:y + t, x:x + t].all():
+                out.append(Lm[y:y + t, x:x + t].std())
+    return np.array(out)
+
+
+def poly_mask(shape, poly):
+    from PIL import ImageDraw
+    m = Image.new('L', (shape[1], shape[0]), 0)
+    ImageDraw.Draw(m).polygon([tuple(p) for p in poly], fill=1)
+    return np.asarray(m).astype(bool)
+
+
+def ground_texture(img, d):
+    src = d if 'blocks' in d else POLY
+    if not src or 'blocks' not in src:
+        return
+    k = img.shape[1] / src['size'][0]
+    Lm, t = luma(img), max(8, round(img.shape[1] / 133))   # 12 px tiles at 1600 wide
+    for c, pl in src['blocks']:
+        ts = tile_std(Lm, poly_mask(img.shape, [(u * k, v * k) for u, v in pl]), t)
+        print('  block %-12s tiles %3d | tile luma std median %.1f p25 %.1f p75 %.1f | flat (<3) %.0f%%' % (
+            c, len(ts), np.median(ts), np.percentile(ts, 25), np.percentile(ts, 75), 100 * (ts < 3).mean()))
+    ts = tile_std(Lm, np.ones(img.shape[:2], bool), t)
+    tl = tile_std(Lm, poly_mask(img.shape, [(u * k, v * k) for u, v in src['land']]), t)
+    print('  flat tiles (std < 3): whole frame %.0f%% | land only %.0f%% (n=%d) | land tile std median %.1f' % (
+        100 * (ts < 3).mean(), 100 * (tl < 3).mean(), len(tl), np.median(tl)))
+
+
+for f in (sys.argv[1:] if __name__ == '__main__' else []):
     img = np.asarray(Image.open(f).convert('RGB')).astype(float)
     d = json.load(open(f + '.json'))
     print('==', f, img.shape[1], 'x', img.shape[0], '| px/m %.1f | border misses %d' % (d['px_per_m'], len(d['misses'])))
+    ground_texture(img, d)
     P = d.get('place')
     if P:
         if 'blossom' in P:
