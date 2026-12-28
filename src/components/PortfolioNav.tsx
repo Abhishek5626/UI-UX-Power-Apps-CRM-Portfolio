@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { CITY_URL, STUDIO_URL } from './ViewLinks.tsx'
 import type { CSSProperties } from 'react'
 import type { ReactNode } from 'react'
 import { howIWorkContent } from './howIWorkContent.ts'
@@ -66,6 +67,11 @@ export function PortfolioNav({ phone = false, onHowIWork, onAllProjects }: Portf
     { id: 'how-i-work', label: howIWorkContent.title, icon: icon('M2.5 4h11M2.5 8h7M2.5 12h4'), open: onHowIWork },
     { id: 'all-projects', label: 'All Projects', icon: icon('M2 5.5h12v7.5H2zM4 3h8'), open: onAllProjects },
   ]
+  // Phones only (desktop has the ViewLinks buttons by the visitor counter); dev only while the city is private.
+  if (import.meta.env.DEV && matchMedia('(max-width: 760px)').matches) items.push(
+    { id: 'city', label: '3D view city', icon: icon('M2.5 13.5h11M4 13.5V7l4-3 4 3v6.5M6.5 13.5v-3h3v3'), href: CITY_URL },
+    { id: 'agency', label: 'Simple one-man design agency page', icon: icon('M2.5 5h11v8.5h-11zM6 5V3h4v2'), href: STUDIO_URL },
+  )
 
   return (
     <div className={open ? 'portfolio-nav is-open' : 'portfolio-nav'}>

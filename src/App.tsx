@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { HomePage } from './pages/HomePage.tsx'
 import { PerfPanel } from './components/PerfPanel.tsx'
 import { ThemeProvider } from './theme.tsx'
+import { ViewToggle } from './components/ViewLinks.tsx'
 
 const showPerfPanel = new URLSearchParams(location.search).has('perf')
 // Own chunk: the reference page adds nothing to the portfolio's first load.
@@ -21,7 +22,7 @@ export default function App() {
   }, [])
   return (
     <ThemeProvider>
-      {studio ? <Suspense fallback={null}><StudioPage /></Suspense> : ds ? <Suspense fallback={null}><DesignSystemPage /></Suspense> : <HomePage />}
+      {studio ? <Suspense fallback={null}><StudioPage /><ViewToggle /></Suspense> : ds ? <Suspense fallback={null}><DesignSystemPage /></Suspense> : <HomePage />}
       {showPerfPanel ? <PerfPanel /> : null}
     </ThemeProvider>
   )

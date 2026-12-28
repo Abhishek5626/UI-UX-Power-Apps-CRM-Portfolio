@@ -22,6 +22,7 @@ import { WorkExperienceCard } from '../components/WorkExperienceCard.tsx'
 import { AskDock, askStudies, type AskStudy } from '../components/AskDock.tsx'
 import { PortfolioNav } from '../components/PortfolioNav.tsx'
 import { VisitorCounter } from '../components/VisitorCounter.tsx'
+import { ViewLinks } from '../components/ViewLinks.tsx'
 import { ProgressiveBlur } from '../components/ProgressiveBlur.tsx'
 import { howIWorkContent } from '../components/howIWorkContent.ts'
 import { DrawerTools, ProjectDrawer, useSheetKeys } from '../components/ProjectDrawer.tsx'
@@ -2520,6 +2521,7 @@ export function LandingPage() {
       {!drawerPresent ? <ProgressiveBlur mode="fixed" /> : null}
       {!drawerPresent && !sheetOpen ? <CornerThemeToggle /> : null}
       {!drawerPresent && !sheetOpen ? <VisitorCounter /> : null}
+      {!drawerPresent && !sheetOpen ? <ViewLinks /> : null}
       {/* Kept mounted once shown (hidden after): unmounting their WebGL canvases froze the page for ~1 s. */}
       {gate !== 'none' ? (
         <Suspense fallback={null}>
