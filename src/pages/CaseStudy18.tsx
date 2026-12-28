@@ -101,7 +101,7 @@ const TRUST = [
   { icon: 'grid', title: 'Keyboard first', text: 'Reviewers clear many runs a day. A approves, E edits, J and K move through the queue, 1 to 3 set the verdict and holding X rejects, so the hands never leave the keyboard.', alt: 'Keys in the review queue', file: '' },
 ]
 const KEYS: [string, string][] = [['A', 'approves'], ['E', 'edits'], ['J K', 'move through the queue'], ['1–3', 'set the verdict'], ['hold X', 'rejects']]
-const ON_PHONE = 'The sidebar becomes a top bar, panels stack, and the review actions stay pinned at the bottom of the screen within thumb reach.'
+const ON_PHONE = 'The sidebar becomes a side menu behind a menu button, panels stack, and the review actions stay pinned at the bottom of the screen within thumb reach.'
 const ALERTS_ALT = 'Alerts page: two alerts firing, a 30-day chart of failed runs with three red spikes, and the alerts table'
 
 const sections: Section[] = [
