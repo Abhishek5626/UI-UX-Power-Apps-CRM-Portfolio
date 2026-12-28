@@ -218,9 +218,63 @@ def _slate(mat):
         nt.links.remove(b.inputs['Roughness'].links[0])
 
 
+def _sea(mat):
+    """28 Dec: stylised sea like the user's refs: deeper teal-blue, soft wind waves, sun glints (was one flat colour)."""
+    nt = mat.node_tree; N, Lk = nt.nodes, nt.links
+    b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None:
+        return
+    for inp in ('Base Color', 'Roughness', 'Normal'):
+        while b.inputs[inp].links:
+            Lk.remove(b.inputs[inp].links[0])
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (0.35, 1.0, 1.0)          # waves stretched along the shore
+    Lk.new(tc.outputs['Object'], mp.inputs['Vector'])
+    big = N.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = 0.08; big.inputs['Detail'].default_value = 2
+    Lk.new(mp.outputs['Vector'], big.inputs['Vector'])
+    ramp = N.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (0.05, 0.24, 0.36, 1); ramp.color_ramp.elements[1].color = (0.11, 0.38, 0.48, 1)
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.35, 0.65
+    Lk.new(big.outputs['Fac'], ramp.inputs['Fac']); Lk.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    wav = N.new('ShaderNodeTexWave'); wav.wave_type = 'BANDS'; wav.bands_direction = 'Y'
+    wav.inputs['Scale'].default_value = 0.22; wav.inputs['Distortion'].default_value = 4.0; wav.inputs['Detail'].default_value = 3
+    Lk.new(mp.outputs['Vector'], wav.inputs['Vector'])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.10; bump.inputs['Distance'].default_value = 0.05
+    Lk.new(wav.outputs['Fac'], bump.inputs['Height']); Lk.new(bump.outputs['Normal'], b.inputs['Normal'])
+    b.inputs['Roughness'].default_value = 0.30                    # soft glints, less sky mirror on the wave crests
+
+
+SAND_LO = (0.4793, 0.2232, 0.0953, 1.0)
+SAND_HI = (0.7682, 0.4342, 0.2462, 1.0)
+
+
+def _sand(mat):
+    """28 Dec: beach sand like ref/user_19_sand_ref.png: warm orange-tan, soft hand-sculpted lumps + fine grain (was flat)."""
+    nt = mat.node_tree; N, Lk = nt.nodes, nt.links
+    b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None:
+        return
+    for inp in ('Base Color', 'Roughness', 'Normal'):
+        while b.inputs[inp].links:
+            Lk.remove(b.inputs[inp].links[0])
+    tc = N.new('ShaderNodeTexCoord')
+    vor = N.new('ShaderNodeTexVoronoi'); vor.feature = 'SMOOTH_F1'; vor.inputs['Scale'].default_value = 0.9
+    Lk.new(tc.outputs['Object'], vor.inputs['Vector'])
+    fine = N.new('ShaderNodeTexNoise'); fine.inputs['Scale'].default_value = 40.0; fine.inputs['Detail'].default_value = 6
+    Lk.new(tc.outputs['Object'], fine.inputs['Vector'])
+    h = N.new('ShaderNodeMath'); h.operation = 'MULTIPLY_ADD'
+    Lk.new(fine.outputs['Fac'], h.inputs[0]); h.inputs[1].default_value = 0.15; Lk.new(vor.outputs['Distance'], h.inputs[2])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.45; bump.inputs['Distance'].default_value = 0.08
+    Lk.new(h.outputs['Value'], bump.inputs['Height']); Lk.new(bump.outputs['Normal'], b.inputs['Normal'])
+    ramp = N.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = SAND_LO; ramp.color_ramp.elements[1].color = SAND_HI
+    Lk.new(vor.outputs['Distance'], ramp.inputs['Fac']); Lk.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.85
+
+
 def apply(objs, mu, bounds, im):
     """Swap every ground object's kit asphalt / flag / kerb material for a city copy with the street pass. Returns counts."""
-    kinds = {'gk_asphalt': asphalt, 'gk_flag': flags, 'gk_kerb': kerb}
+    kinds = {'gk_asphalt': asphalt, 'gk_flag': flags, 'gk_kerb': kerb, 'sea': None, 'sand': None}
     made, n = {}, {}
     for o in objs:
         if o.type != 'MESH':
@@ -232,6 +286,10 @@ def apply(objs, mu, bounds, im):
             if m.name not in made:
                 c = m.copy()
                 c.name = 'city_' + k
+                if k == 'sand':
+                    _sand(c); made[m.name] = c; o.data.materials[i] = c; continue
+                if k == 'sea':
+                    _sea(c); made[m.name] = c; o.data.materials[i] = c; continue
                 nt = _NT(c, mu, bounds, im)
                 kinds[k](nt)
                 if k == 'gk_asphalt':
