@@ -68,3 +68,9 @@ PRIVATE until the whole city is finished. No deploy, no tunnel, no link.
 | M4 | hero: tap, WASD, joystick, collision | walkable() checks at footprints, sea and pier |
 | M5 | walkers, vehicles, sea, trees, birds, dog | fps before/after |
 | M6 | real hero + dog rigs, place loops, AO bake, LOD | fps on a mid phone, MB |
+
+## Measured, 28 Dec (rt_export full = through city.py's build, filler houses + street life included)
+- Assets: 8.6 MB Draco total. Ground 5.7 MB and 1.04 M tris (661k solid + 380k leaf clumps). Places 0.34–0.62 MB each, 80–127k tris. The full export takes ~60 min on the CPU (city.py build ~10 min, then ground processing 22 min).
+- Load: 1.15 s on localhost (ground visible at 0.58 s).
+- Draws and tris rendered, shadow pass included: street view 112 draws / 1.6 M tris, overview 222 draws / 2.4 M tris.
+- Speed: overview 4.3 ms per forced frame on this PC. Earlier, with the pane shown: 142 fps (old 2.8 M-tri ground). Not measured yet on a phone.
