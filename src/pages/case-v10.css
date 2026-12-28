@@ -1637,3 +1637,32 @@ html:not([data-theme="dark"]) .project-drawer .vx {
     .project-drawer .cs-content .a-btn:where(:not(:is(.viz, .a-frame, .a-phone, .a-win, .a-panel.vt, .a-shot, .live, .ck-parts, .fit, .cl-desk, .kl) *))::after { content: ''; position: absolute; inset: -4px 0; } /* 44px to tap, 36px to look at */
   }
 }
+
+/* ---- Wealth platform (case-study-26): indigo accent from the prototype's --color-primary ---- */
+.vx[data-p=wealth] { --ac: #4B40C4; --ac-soft: #F1F0FD; --ac-ink: #3D33A3; }
+.vx[data-p=wealth] button { text-align: left; }
+.vx[data-p=wealth] .x15 .tr.th > .a-row { visibility: hidden; } /* the first column holds plain names; the Figma variables share the CSS names */
+/* desk decisions are whole desktop screens, so the figure takes its own height (as Upskill) */
+.vx[data-p=wealth] .x07 .fit, .vx[data-p=wealth] .x07 .fit .a-frame { height: auto; }
+.vx[data-p=wealth] .x07 .fit img { height: auto; width: 100%; }
+/* two targets, so two columns */
+@media (min-width: 761px) { .vx-results[data-p=wealth] .r05 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* hero: the desk and the phone side by side, both at the same height */
+.v10-open .shot > .lt-hero.wl-hero img:first-child { flex: 0 1 auto; min-width: 0; max-width: 72%; height: auto; max-height: 100%; }
+/* phone decisions (as Veer): notes beside the phone on wide screens, stacked under it on phones */
+.vx[data-p=wealth] .x04 { padding: 0; align-items: start; gap: 16px; }
+.vx[data-p=wealth] .x04 .ph { place-items: start center; }
+.vx[data-p=wealth] .x04 .nc { flex: none; gap: 12px; }
+.vx[data-p=wealth] .x04 .nc.on { box-shadow: 0 0 0 1.5px var(--ac), var(--shadow); }
+.vx[data-p=wealth] .x04 .nc .a-stack { gap: 12px; }
+@media (max-width: 1199px) { .vx[data-p=wealth] .x14 .pn { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 760px) {
+  .cs-block-body .vx[data-p=wealth] .x14:not(.short) .ph { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-block-body .vx[data-p=wealth] .x04 { grid-template-columns: minmax(0, 1fr); }
+  .cs-block-body .vx[data-p=wealth] .x04 .a-phone { width: min(100%, 240px); }
+  .cs-block-body .vx[data-p=wealth] .x14 .sh.nx { display: none; }
+  .cs-block-body .vx[data-p=wealth] .x14 { overflow-x: visible; }
+  .cs-block-body .vx[data-p=wealth] .x14 .rt { grid-template-columns: repeat(5, 68px); overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
+  .cs-block-body .vx[data-p=wealth] .x14 .rt::before { display: none; }
+}
+

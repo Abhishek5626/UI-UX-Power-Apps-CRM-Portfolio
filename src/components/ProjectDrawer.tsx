@@ -18,6 +18,7 @@ const liveLinks: Partial<Record<ProjectId, string>> = {
   'case-study-21': 'https://lilt-coach.vercel.app',
   'case-study-22': 'https://veer-ev.vercel.app',
   'case-study-23': 'https://upskill-learning-delta.vercel.app',
+  'case-study-26': '/wealth-prototype/app.html',
 }
 
 const sheetMs = 720
@@ -93,6 +94,9 @@ const studies = {
   ),
   'case-study-23': lazy(() =>
     import('../pages/CaseStudy23.tsx').then((m) => ({ default: m.CaseStudy23 })),
+  ),
+  'case-study-26': lazy(() =>
+    import('../pages/CaseStudy26.tsx').then((m) => ({ default: m.CaseStudy26 })),
   ),
 } as const
 
