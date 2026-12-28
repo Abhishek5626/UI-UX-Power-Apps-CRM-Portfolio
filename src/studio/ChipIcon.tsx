@@ -16,6 +16,6 @@ const ICONS = {
 
 export function ChipIcon({ k }: { k: keyof typeof ICONS }) {
   const ref = useRef<SVGSVGElement>(null)
-  useEffect(() => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ref.current!.classList.add('is-in'); io.disconnect() } }, { threshold: 1 }); io.observe(ref.current!); return () => io.disconnect() }, [])
+  useEffect(() => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ref.current!.classList.add('is-in'); io.disconnect() } }, { threshold: 0.5 }); io.observe(ref.current!); return () => io.disconnect() }, [])
   return <svg ref={ref} className={`ci ci-${k}`} width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[k]}</svg>
 }

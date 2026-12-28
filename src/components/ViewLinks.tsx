@@ -32,6 +32,8 @@ export function ViewLinks() {
 
 /** City | Classic switch on the agency page (the city page has its own copy in city-src/rt). */
 export function ViewToggle() {
+  // The agency page puts its nav button at the top so this switch can take the bottom (user, 28 Dec): view-links.css.
+  useEffect(() => { document.documentElement.dataset.view = 'classic'; return () => { delete document.documentElement.dataset.view } }, [])
   if (!import.meta.env.DEV) return null
   return (
     <nav className="view-toggle glass-control" aria-label="Switch view">

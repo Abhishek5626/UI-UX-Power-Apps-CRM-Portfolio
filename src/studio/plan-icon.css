@@ -1,0 +1,10 @@
+/* Plan marks (PlanIcon in PricingStudio.tsx): no tile behind them. */
+.plan-ic { flex: none; display: block; color: var(--ds-accent, #5b3fd6); }
+.plan-ic.is-fire { filter: drop-shadow(0 3px 6px rgba(232, 89, 12, .28)); }
+.plan-ic .pf-out, .plan-ic .pf-in { transform-box: fill-box; transform-origin: 50% 100%; }
+/* A slow, uneven flicker, only while the card is on screen. */
+.plan-ic.is-live .pf-out { animation: pf-out 1.9s ease-in-out infinite; }
+.plan-ic.is-live .pf-in { animation: pf-in 1.3s ease-in-out infinite; }
+@keyframes pf-out { 0%, 100% { transform: scale(1, 1) skewX(0); } 30% { transform: scale(.97, 1.04) skewX(-2deg); } 60% { transform: scale(1.02, .97) skewX(1.5deg); } }
+@keyframes pf-in { 0%, 100% { transform: scale(1, 1); opacity: 1; } 40% { transform: scale(.9, 1.12); opacity: .9; } 70% { transform: scale(1.06, .94); } }
+@media (prefers-reduced-motion: reduce) { .plan-ic.is-live :is(.pf-out, .pf-in) { animation: none; } }
