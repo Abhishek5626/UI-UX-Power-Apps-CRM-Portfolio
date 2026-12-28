@@ -3,7 +3,7 @@ import { Ico, Vx, Win, onKey, type Img } from './parts.tsx'
 
 /** Screens showcase. screens-02: numbered flow + one recording. screens-03: phone + moments + filmstrip. */
 
-export type Step = { icon: string; title: string; text: string; video?: { src: string; label: string }; image?: Img; caption?: string }
+export type Step = { icon: string; title: string; text: string; video?: { src: string; label: string }; image?: Img; caption?: string; phone?: boolean }
 
 export function ScreensV02({ icon, title, small, win, steps, cta, p }: {
   icon: string; title: string; small: string; win: string; steps: Step[]; cta?: { href: string; text: string }; p?: string
@@ -42,9 +42,17 @@ export function ScreensV02({ icon, title, small, win, steps, cta, p }: {
             ) : null}
           </div>
           <div className="a-glass x02-main">
+            {s.phone && s.image ? (
+              <div className="x02-ph">
+                <div className="a-phone">
+                  <img key={s.image.src} src={s.image.src} alt={s.image.alt} loading="lazy" />
+                </div>
+              </div>
+            ) : (
             <Win label={win}>
-              {s.video ? <video key={s.video.src} src={s.video.src} muted loop playsInline autoPlay aria-label={s.video.label} /> : s.image ? <img key={s.image.src} src={s.image.src} alt={s.image.alt} loading="lazy" /> : null}
-            </Win>
+                {s.video ? <video key={s.video.src} src={s.video.src} muted loop playsInline autoPlay aria-label={s.video.label} /> : s.image ? <img key={s.image.src} src={s.image.src} alt={s.image.alt} loading="lazy" /> : null}
+              </Win>
+            )}
             <div className="x02-foot">
               <div className="x02-cap">
                 <span className="a-chip sm n">

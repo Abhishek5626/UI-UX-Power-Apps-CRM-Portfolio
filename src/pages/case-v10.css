@@ -554,7 +554,7 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .v10-b:has(.v10-bh) .cs-block-body :is(.vx-limits .x05 > .hd) { display: none; } /* the block head carries the words */
 .vx[data-p=veer] button { text-align: left; }
 /* four cards in a row (glance, targets) */
-[data-p=veer]:is(.vx-problem, .vx-results) :is(.x13, .r12) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-p=veer]:is(.vx-problem, .vx-results) :is(.x13, .r12), [data-p=wealth].vx-problem .x13 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .vx-results .r12 .a-card { gap: 8px; }
 /* profile-13: each difference as a label, then the car and the scooter line under it */
 .vx-profile .x13 { align-items: stretch; }
@@ -584,12 +584,12 @@ html[data-theme="dark"] .v10-page li:not(.is-current) > .cs-toc-row { color: var
 .vx-system .live .ck-nav b { color: var(--text-primary); }
 .vx-system .live .ck-avatar { color: var(--surface-page); }
 @media (max-width: 1199px) {
-  [data-p=veer]:is(.vx-problem, .vx-results) :is(.x13, .r12, .x15) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-p=veer]:is(.vx-problem, .vx-results) :is(.x13, .r12, .x15), [data-p=wealth].vx-problem .x13 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vx-profile .x13 { grid-template-columns: minmax(0, 1fr) 200px 200px; }
   .vx[data-p=veer] .x14 .pn { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 @media (max-width: 760px) {
-  .cs-block-body [data-p=veer]:is(.vx-problem, .vx-results) :is(.x13, .r12, .x15) { grid-template-columns: minmax(0, 1fr) !important; }
+  .cs-block-body [data-p=veer]:is(.vx-problem, .vx-results) :is(.x13, .r12, .x15), .cs-block-body [data-p=wealth].vx-problem .x13 { grid-template-columns: minmax(0, 1fr) !important; }
   .cs-block-body .vx-profile .x13 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-block-body .vx-profile .x13 > .a-card { grid-column: 1 / -1; }
   .cs-block-body .vx[data-p=veer] .x14 .ph { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1648,7 +1648,16 @@ html:not([data-theme="dark"]) .project-drawer .vx {
 /* two targets, so two columns */
 @media (min-width: 761px) { .vx-results[data-p=wealth] .r05 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* hero: the desk and the phone side by side, both at the same height */
-.v10-open .shot > .lt-hero.wl-hero img:first-child { flex: 0 1 auto; min-width: 0; max-width: 72%; height: auto; max-height: 100%; }
+/* hero: desk and phone at one height, sized from the hero's width (desk 1.6 + phone .462 of the height, 24px gap, 24px padding each side) */
+.v10-open .shot > .lt-hero.wl-hero { container-type: size; }
+.v10-open .shot > .lt-hero.wl-hero img { display: block; flex: none; width: auto; height: min(100cqh - 48px, (100cqw - 72px) / 2.062); max-width: none; }
+/* phones: the desk fills the frame and the phone overlaps its right edge, both whole */
+@media (max-width: 760px) {
+  .v10-open .shot > .lt-hero.wl-hero { display: block; position: relative; padding: 0; }
+  .v10-open .shot > .lt-hero.wl-hero img { position: absolute; border-radius: 12px; }
+  .v10-open .shot > .lt-hero.wl-hero img:first-child { left: 12px; top: 12px; height: auto; width: min(100cqw - 24px, (100cqh - 24px) * 1.6); }
+  .v10-open .shot > .lt-hero.wl-hero img:last-child { right: 12px; bottom: 12px; height: calc(80cqh - 24px); box-shadow: 0 0 0 1px var(--line), 0 16px 32px -12px rgb(16 24 40 / 35%); }
+}
 /* phone decisions (as Veer): notes beside the phone on wide screens, stacked under it on phones */
 .vx[data-p=wealth] .x04 { padding: 0; align-items: start; gap: 16px; }
 .vx[data-p=wealth] .x04 .ph { place-items: start center; }
@@ -1660,9 +1669,29 @@ html:not([data-theme="dark"]) .project-drawer .vx {
   .cs-block-body .vx[data-p=wealth] .x14:not(.short) .ph { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-block-body .vx[data-p=wealth] .x04 { grid-template-columns: minmax(0, 1fr); }
   .cs-block-body .vx[data-p=wealth] .x04 .a-phone { width: min(100%, 240px); }
-  .cs-block-body .vx[data-p=wealth] .x14 .sh.nx { display: none; }
   .cs-block-body .vx[data-p=wealth] .x14 { overflow-x: visible; }
   .cs-block-body .vx[data-p=wealth] .x14 .rt { grid-template-columns: repeat(5, 68px); overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
   .cs-block-body .vx[data-p=wealth] .x14 .rt::before { display: none; }
 }
 
+
+/* 29 Dec audit: Anil's phone and Kavya's desk side by side at one height, whole screens (no shrunk phone on a canvas) */
+.vx[data-p=wealth] .x09 .a-frame.media { aspect-ratio: auto; height: 320px; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+.vx[data-p=wealth] .x09 .a-frame.media img { aspect-ratio: auto; width: auto; height: auto; max-width: 100% !important; max-height: 288px; width: auto !important; border-radius: 16px; object-fit: contain; box-shadow: 0 0 0 1px var(--line); }
+/* One proposal: phone steps in a phone frame, desk steps in the window; one height so the list does not jump */
+.vx[data-p=wealth] .x02-main { display: flex; flex-direction: column; justify-content: space-between; min-height: 680px; box-sizing: border-box; }
+.vx[data-p=wealth] .x02-main > .a-win { margin: auto 0; }
+.vx[data-p=wealth] .x02-ph { flex: 1; display: grid; place-items: center; padding: 8px 0; }
+.vx[data-p=wealth] .x02-ph .a-phone { width: 204px; }
+/* Demo: four phones at one size (as Lilt) */
+.vx[data-p=wealth] .x11 .th img { max-height: 400px; width: auto; max-width: 100%; margin: 0 auto; }
+@media (max-width: 760px) {
+  .vx[data-p=wealth] .x09 .a-frame.media { height: 280px; }
+  :root body .project-drawer .cs-content .vx[data-p=wealth].vx-profile .x09 .a-card:not(.zz) > .a-frame.media img, .cs-block-body .vx[data-p=wealth] .x09 .a-frame.media img { width: auto !important; height: auto !important; max-width: 100% !important; max-height: 248px !important; aspect-ratio: auto !important; }
+  .vx[data-p=wealth] .x02-ph .a-phone { width: 180px; }
+  .cs-block-body .vx[data-p=wealth] .x02-main { min-height: 568px; }
+  /* demo: two phones a row instead of four stacked */
+  .cs-block-body .vx[data-p=wealth] .x11 .rw { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 12px; }
+  .cs-block-body .vx[data-p=wealth] .x11 .cl, .cs-block-body .vx[data-p=wealth] .x11 .cl:first-child { padding: 16px 0 !important; border-top: 0; }
+  .cs-block-body .vx[data-p=wealth] .x11 .th img { max-height: 320px; }
+}

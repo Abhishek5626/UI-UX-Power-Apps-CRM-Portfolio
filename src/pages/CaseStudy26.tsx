@@ -1,13 +1,13 @@
 /*
  * Variant map: round-10 kept variants (taste/rounds/round-10), as components in src/components/variants/.
  * Built on Upskill's (CS23) shell; the phone parts borrow Veer's (CS22) phone variants, because this case has both sides.
- *   At a glance  · At a glance                        -> results-08     ResultsV08
+ *   At a glance  · At a glance                        -> problem-13     ProblemV13 (one card per number, as Veer)
  *   The problem  · Managed, or managed and shown      -> problem-05     ProblemV05
  *                · Anil and Kavya (one block)          -> profile-09     ProfileV09
  *                · What the design had to work with    -> text only
  *   One proposal · From Kavya's desk to Anil's yes     -> screens-02     ScreensV02
  *   Decisions    · Anil's side                         -> decisions-04   DecisionsV04 (phone, part ringed)
- *                · Kavya's side                        -> decisions-07   DecisionsV07 (whole desk screens)
+ *                · Kavya's side                        -> decisions-04   DecisionsV04 wide (one card per decision, part ringed)
  *   Every screen · Customer app / Agent desk           -> timeline-14    TimelineV14 (phone version, then desktop version)
  *   The look     · Foundations                         -> system-15      SystemV15
  *   Outcome      · Targets                             -> results-05     ResultsV05
@@ -17,11 +17,11 @@
  */
 import type { CSSProperties } from 'react'
 import { ConceptStudy, type Section } from './ConceptStudy.tsx'
-import { ResultsV05, ResultsV08, R05 } from '../components/variants/Results.tsx'
-import { ProblemV05 } from '../components/variants/Problem.tsx'
+import { ResultsV05, R05 } from '../components/variants/Results.tsx'
+import { ProblemV05, ProblemV13 } from '../components/variants/Problem.tsx'
 import { ProfileV09 } from '../components/variants/Profile.tsx'
 import { ScreensV02 } from '../components/variants/Screens.tsx'
-import { DecisionsV04, DecisionsV07 } from '../components/variants/Decisions.tsx'
+import { DecisionsV04 } from '../components/variants/Decisions.tsx'
 import { Marked } from '../components/variants/parts.tsx'
 import { TimelineV11, TimelineV14 } from '../components/variants/Timeline.tsx'
 import { SystemV15, Viz } from '../components/variants/System.tsx'
@@ -76,7 +76,7 @@ const ANIL = [
 ]
 const PHONE_SCREEN: Record<string, string> = { home: 'Home', 'home-proposal': 'Home', review: 'Proposal', 'review-approve': 'Proposal', goals: 'Goals' }
 
-// Kavya's side: whole desk screens, the part ringed (DecisionsV07).
+// Kavya's side: whole desk screens, the part ringed, one card per decision (DecisionsV04 wide).
 const KAVYA = [
   { shot: 'desk-home', ring: 'progress', icon: 'flag', title: 'The season’s work as one bar', from: 'Mailchimp',
     text: 'Year-end reviews are 60% done, with 19 clients to go before 31 March, at the top of her home where she starts the day.' },
@@ -138,7 +138,7 @@ const sections: Section[] = [
       ) },
       { title: '', text: '', ratios: AUTO, figure: (
         <ProfileV09 p={P} people={[
-          { icon: 'user', title: 'Anil, the customer', label: 'Car buyer, 57', image: wide('home'),
+          { icon: 'user', title: 'Anil, the customer', label: 'Car buyer, 57', image: shot('home'),
             text: 'Anil plans to retire in 2029 and reads his account on his phone. He wants to know his money is safe and growing, and to approve each change without reading jargon.' },
           { icon: 'users', title: 'Kavya, his agent', label: 'Manages 48 clients', image: shot('desk-home'),
             text: 'Kavya looks after a book of clients from her desk. She needs to see who has drifted from their plan, prepare a proposal fast and know who still has to answer.' },
@@ -157,10 +157,10 @@ const sections: Section[] = [
         cta={{ href: PROTOTYPE, text: 'Try the live prototype' }} steps={[
           { icon: 'users', title: 'Kavya opens Anil', text: 'Anil has drifted 5% from his plan. His panel opens beside the list, with his managed account and New proposal.', caption: 'Agent desk · Clients', image: shot('desk-clients') },
           { icon: 'edit', title: 'She builds the switch', text: '₹3,00,000 from Flexi Cap Fund to Corporate Bond Fund. The mix after and the costs add up as she types.', caption: 'Agent desk · New proposal', image: shot('desk-proposal') },
-          { icon: 'bell', title: 'It waits on Anil’s home', text: 'Kavya Rao proposes, waiting for you, with one line on why: you retire in 2029.', caption: 'Customer app · Home', image: wide('home-proposal') },
-          { icon: 'pie', title: 'He reads what changes', text: 'The mix now and after, and each part’s move, equity funds 38% to 33%.', caption: 'Customer app · Proposal', image: wide('review') },
-          { icon: 'check', title: 'He approves, or asks', text: 'Total moved ₹3,00,000, then Approve, with Ask Kavya a question right under it.', caption: 'Customer app · Proposal', image: wide('review-approve') },
-          { icon: 'target', title: 'His goal stays in view', text: 'Retiring at 60 is almost on track, and a top-up shows how to close the gap.', caption: 'Customer app · Goals', image: wide('goals') },
+          { icon: 'bell', title: 'It waits on Anil’s home', text: 'Kavya Rao proposes, waiting for you, with one line on why: you retire in 2029.', caption: 'Customer app · Home', image: shot('home-proposal'), phone: true },
+          { icon: 'pie', title: 'He reads what changes', text: 'The mix now and after, and each part’s move, equity funds 38% to 33%.', caption: 'Customer app · Proposal', image: shot('review'), phone: true },
+          { icon: 'check', title: 'He approves, or asks', text: 'Total moved ₹3,00,000, then Approve, with Ask Kavya a question right under it.', caption: 'Customer app · Proposal', image: shot('review-approve'), phone: true },
+          { icon: 'target', title: 'His goal stays in view', text: 'Retiring at 60 is almost on track, and a top-up shows how to close the gap.', caption: 'Customer app · Goals', image: shot('goals'), phone: true },
         ]} />
     ) }],
   },
@@ -175,8 +175,9 @@ const sections: Section[] = [
           image: img(d.shot, `${d.title}, ringed on the screen. ${ALT[d.shot]}`), box: BOXES[d.shot]?.[d.ring] }))} />
       ) },
       { title: 'Kavya’s side', icon: 'laptop', text: 'Dense, sorted by what needs action, and every client one click away without leaving the list.', ratios: AUTO, figure: (
-        <DecisionsV07 p={P} title="Six decisions" notes={KAVYA.map((d) => ({ icon: d.icon, title: d.title, text: d.text, screen: d.shot === 'desk-home' ? 'Home' : d.shot === 'desk-clients' ? 'Clients' : 'New proposal', sourceLabel: 'Reference', source: d.from,
-          figure: <div className="a-frame glass"><Marked image={img(d.shot, `${d.title}, ringed on the screen. ${ALT[d.shot]}`)} box={BOXES[d.shot]?.[d.ring]} /></div> }))} />
+        <DecisionsV04 p={P} notes={KAVYA.map((d) => ({ icon: d.icon, title: d.title, text: d.text, from: `From ${d.from}`,
+          win: `Wealth desk · ${d.shot === 'desk-home' ? 'Home' : d.shot === 'desk-clients' ? 'Clients' : 'New proposal'}`,
+          image: img(d.shot, `${d.title}, ringed on the screen. ${ALT[d.shot]}`), box: BOXES[d.shot]?.[d.ring] }))} />
       ) },
     ],
   },
@@ -228,19 +229,19 @@ export function CaseStudy26() {
       hero={
         <div className="lt-hero wl-hero">
           <img src={`${BASE}/desk-home.webp`} width={1440} height={900} alt={ALT['desk-home']} />
-          <img src={`${BASE}/home-proposal.webp`} width={780} height={1688} alt={ALT['home-proposal']} />
+          <img src={`${BASE}/home.webp`} width={780} height={1688} alt={ALT['home']} />
         </div>
       }
       role="Product designer at KPMG on a client project for an Indian car maker, under NDA, with the visuals rebuilt for this portfolio: references, flows, both modes of the UI, the component kit in Figma and the coded prototype with a guided tour. Names and amounts are demo data."
-      v10={{ p: P, heroLabel: 'Wealth platform · agent desk and customer app',
+      v10={{ p: P, heroLabel: 'Wealth platform',
         tools: [{ logo: 'figma', label: 'Figma' }, { label: 'Mobbin' }, { logo: 'claude', label: 'Claude Code' }],
         icons: { glance: 'chart', targets: 'target', demo: 'play', compromises: 'alert', next: 'test' } }}
       glance={{ summary: 'The scope of the prototype.', bento: (
-        <ResultsV08 p={P} rows={[
-          { icon: 'layers', label: 'Modes from one kit', note: 'A customer app and an agent desk', value: '2' },
-          { icon: 'window', label: 'Screens', note: 'Four on the phone, three on the desk', value: '7' },
-          { icon: 'check', label: 'Taps to approve', note: 'From the home: Review, then Approve', value: '2' },
-          { icon: 'compass', label: 'Guided tour', note: 'Nine stops on the phone, eight on the desk', value: '17', small: 'steps' },
+        <ProblemV13 p={P} cards={[
+          { icon: 'layers', label: 'Modes', value: '2', unit: 'from one kit', on: 2, foot: 'A customer app and an agent desk' },
+          { icon: 'window', label: 'Screens', value: '7', unit: 'in two modes', on: 7, foot: 'Four on the phone, three on the desk' },
+          { icon: 'check', label: 'Taps to approve', value: '2', unit: 'from the home', on: 2, foot: 'Review, then Approve' },
+          { icon: 'route', label: 'Guided tour', value: '17', unit: 'steps', on: 17, foot: 'Nine on the phone, eight on the desk' },
         ]} />
       ) }}
       chapters={chapters}
@@ -268,7 +269,7 @@ export function CaseStudy26() {
             <LimitsV01 p={P} icon="alert" title="Read with care" small="The client stays private under NDA, so the content is demo content." meterLabel="Stand-ins" rows={[
               { icon: 'users', title: 'Demo people and money', text: 'Anil, Kavya, the 48 clients, the funds and every amount are demo data.', pill: { icon: 'edit', text: 'NDA', tone: 'muted' } },
               { icon: 'link', title: 'Two sides, not connected', text: 'Approving on the phone does not update Kavya’s desk; each side is its own page.', pill: { icon: 'loop', text: 'Simulated', tone: 'warn' } },
-              { icon: 'chart', title: 'A fixed projection', text: 'The goals slider uses a fixed 8% a year return, not a real model.', pill: { icon: 'loop', text: 'Simulated', tone: 'warn' } },
+              { icon: 'chart', title: 'A fixed projection', text: 'The goals slider uses a fixed 8% a year return, not a real model.', pill: { icon: 'loop', text: 'Simplified', tone: 'warn' } },
               { icon: 'sliders', title: 'Left out', text: 'Documents, statements, sign-up and payments are not part of this prototype.', pill: { icon: 'minus', text: 'Not built', tone: 'ac' } },
             ]} />
           ),
