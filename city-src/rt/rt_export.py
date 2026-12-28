@@ -22,7 +22,7 @@ PAVE_Z = 0.04 + 0.12 - 0.015              # ground.py PAVE_Z (KERB_H 0.12) in me
 TILE = 40.0
 BUDGET = {'ground': 650_000, 'place': 95_000}   # solid tris per exported group   # tris per exported group (phone-first: ~1.6 M for the whole city)
 MAX_TRIS = 2500                           # per source object after evaluation (a person, a car, a shopfront)
-OUT = os.path.join(HERE, 'assets')
+OUT = os.environ.get('RT_OUT') or os.path.join(HERE, 'assets')   # RT_OUT=rt/assets/src keeps rt_bake.py's source apart
 BLEND = {'My Studio': 'my_studio', 'Starbucks': 'starbucks', 'Nike': 'nike', 'My Work': 'my_work', "McDonald's": 'mcdonalds',
          'Travel': 'travel', 'Say Hello': 'say_hello'}
 POS = {BLEND[n]: c for n, c, f, k, s in L.PLACES if n in BLEND}
@@ -235,6 +235,13 @@ def thin(me, deg):
     bm.to_mesh(me); bm.free()
 
 
+def drop_unseen(me):
+    """Faces the 28-70 deg camera never sees on paving: bottoms, and sides under 7 cm (rt_bake.py thin() uses the same rule)."""
+    bm = bmesh.new(); bm.from_mesh(me)
+    kill = [f for f in bm.faces if f.normal.z < -0.9 or (abs(f.normal.z) < 0.3 and max(v.co.z for v in f.verts) - min(v.co.z for v in f.verts) < 0.07)]
+    bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(me); bm.free()
+
+
 def tris(me):
     me.calc_loop_triangles(); return len(me.loop_triangles)
 
@@ -260,11 +267,12 @@ def build(key, objs, col_name):
             bpy.data.meshes.remove(me); continue
         n_in += 1
         base = o.name.split('.')[0].rstrip('0123456789_')
-        if base in THIN:
-            thin(me, THIN[base])
+        flat = base in THIN
+        if flat:   # paving kit: dissolve + drop unseen bottoms/sides, never collapse-decimate (that tilted flags into sawtooth)
+            thin(me, THIN[base]); drop_unseen(me)
         if k == 'leaf':
             old = me; me = leaf_blob(old, 0.7 if tris(old) > 3000 else 0.35); bpy.data.meshes.remove(old)
-        elif k != 'pin':
+        elif k != 'pin' and not flat:
             me = decimate(me, MAX_TRIS)
         pick = (zlib.crc32(o.name.encode()) % 1000) / 1000
         mats = [s.material for s in o.material_slots]
@@ -278,29 +286,29 @@ def build(key, objs, col_name):
         nb = tris(me); bases[base] = bases.get(base, 0) + nb
         for look, polys in looks.items():
             part = me if len(looks) == 1 else split_by(me, polys)
-            buckets.setdefault((look, tile), []).append(part)
+            buckets.setdefault((look, tile, flat and look == 'solid'), []).append(part)
         if len(looks) > 1:
             bpy.data.meshes.remove(me)
     col = bpy.data.collections.new(col_name)
     bpy.context.scene.collection.children.link(col)
     stats = {}
-    for (look, tile), parts in buckets.items():
+    for (look, tile, flat), parts in buckets.items():
         obs = []
         for p in parts:
             ob = bpy.data.objects.new('x', p); col.objects.link(ob); obs.append(ob)
         with bpy.context.temp_override(active_object=obs[0], selected_editable_objects=obs, selected_objects=obs, object=obs[0]):
             bpy.ops.object.join()
         j = obs[0]
-        j.name = '%s|%s|%d_%d' % (key, look, tile[0], tile[1])
+        j.name = '%s|%s|%d_%d%s' % (key, look, tile[0], tile[1], '|flat' if flat else '')
         mt = bpy.data.materials.get('rt_' + look) or bpy.data.materials.new('rt_' + look)
         j.data.materials.clear(); j.data.materials.append(mt)
     joined = list(col.objects)
-    total = sum(tris(o.data) for o in joined if '|solid|' in o.name)   # leaves are already clumps; glow/glass/pins stay
+    total = sum(tris(o.data) for o in joined if '|solid|' in o.name and not o.name.endswith('|flat'))   # leaves are already clumps; glow/glass/pins stay
     budget = BUDGET.get(key, BUDGET['place'])
     if total > budget:   # the whole group over budget: collapse every joined mesh by the same ratio (pins keep their shape)
         k = budget / total
         for j in joined:
-            if '|solid|' in j.name:
+            if '|solid|' in j.name and not j.name.endswith('|flat'):
                 if tris(j.data) > 400:
                     mt, old = j.data.materials[0], j.data
                     j.data = decimate(old.copy(), int(tris(old) * k))

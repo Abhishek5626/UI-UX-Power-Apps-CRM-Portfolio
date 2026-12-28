@@ -90,8 +90,9 @@ function sea(m) {
       vW = (modelMatrix * vec4(position, 1.0)).xyz;`);
     s.fragmentShader = 'uniform float uTime;\nvarying vec3 vW;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `
       float w = sin(vW.x * 0.42 + uTime * 0.9) * sin(vW.z * 0.31 - uTime * 0.7) + 0.5 * sin((vW.x + vW.z) * 1.3 + uTime * 1.7);
-      gl_FragColor.rgb *= 0.96 + 0.06 * w;
-      gl_FragColor.rgb += vec3(0.05, 0.05, 0.04) * smoothstep(1.1, 1.45, w);
+      float near = 1.0 - smoothstep(25.0, 70.0, length(vViewPosition));   // shimmer close by only: far off it banded into streaks
+      gl_FragColor.rgb *= 1.0 + near * 0.06 * (w - 0.5);
+      gl_FragColor.rgb += vec3(0.05, 0.05, 0.04) * smoothstep(1.1, 1.45, w) * near;
       #include <dithering_fragment>`);
   };
   return m;
@@ -101,23 +102,26 @@ const MAT = {
   leaf: sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }), RM.matches ? 0 : 0.012),
   glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true }),
   glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }),
-  water: sea(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0 })),
+  water: sea(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0 })),
   pin: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, emissive: new THREE.Color('#3a1810') }),
 };
 
 // ---------------------------------------------------------------- load (ground first, then the places nearest the start)
 const draco = new DRACOLoader().setDecoderPath('/node_modules/three/examples/jsm/libs/draco/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
-const KEYS = ['ground', 'my_studio', 'nike', 'starbucks', 'my_work', 'mcdonalds', 'travel', 'say_hello'];
+const ADIR = /[?&]src\b/.test(location.search) ? 'assets/src/' : 'assets/';   // ?src = rt_export.py output before rt_bake.py (A/B)
+const KEYS = ['ground', 'my_studio', 'nike', 'starbucks', 'my_work', 'mcdonalds', 'travel', 'say_hello', ...(ADIR === 'assets/' ? ['ground_far'] : [])];   // ground_far: rt_bake.py tiles past 95 m from the start
 const pins = {};       // place id -> { mesh, base }
 const pickables = [];  // ground + places, for tap-to-walk
+const props = [], PROP_FAR = PHONE ? 75 : 130;   // small loose parts (rt_bake.py): hidden past this camera distance
 const stats = { bytes: 0, loadMs: 0, loaded: 0, failed: [] };
 function adopt(key, gltf) {
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
     const look = (o.name.split('|')[1] || o.material.name.replace('rt_', '')).replace(/^pin_.*/, 'pin');
     o.material = MAT[look] || MAT.solid;
-    o.castShadow = look === 'solid' || look === 'leaf' || look === 'pin';
+    o.castShadow = look === 'solid' || look === 'leaf' || look === 'pin' || (look === 'prop' && !PHONE);
+    if (look === 'prop') { o.geometry.computeBoundingSphere(); props.push(o); }
     o.receiveShadow = look !== 'glow' && look !== 'pin';
     o.matrixAutoUpdate = false; o.updateMatrix();
     if (look === 'pin') {
@@ -130,7 +134,7 @@ function adopt(key, gltf) {
 }
 async function loadAll() {
   for (const key of KEYS) {
-    const url = `assets/${key}.glb`;
+    const url = `${ADIR}${key}.glb`;
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error(res.status);
@@ -159,28 +163,34 @@ function walkable(x, y) {
   return true;
 }
 
-// ---------------------------------------------------------------- hero (placeholder capsule: olive jacket, cream shirt; rig comes later)
-const hero = { x: C.heroStart[0], y: C.heroStart[1], target: null, riding: false, forceRide: false, moving: false, phase: 0, yaw: 0 };
-const heroG = new THREE.Group();
-{
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.85, 4, 12), new THREE.MeshStandardMaterial({ color: '#4f5a3a', roughness: 0.8 }));
-  body.position.y = 0.72; body.castShadow = true;
-  const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 0.05), new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.8 }));
-  shirt.position.set(0, 1.05, 0.26);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), new THREE.MeshStandardMaterial({ color: '#a8734f', roughness: 0.7 }));
-  head.position.y = 1.5; head.castShadow = true;
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 10, 0, Math.PI * 2, 0, 1.3), new THREE.MeshStandardMaterial({ color: '#211a16', roughness: 0.9 }));
-  hair.position.y = 1.54;
-  const scoot = new THREE.Group();
-  const sm = new THREE.MeshStandardMaterial({ color: '#8fa58b', roughness: 0.5 }), dk = new THREE.MeshStandardMaterial({ color: '#2c2825', roughness: 0.8 });
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 1.2), sm); deck.position.y = 0.3;
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.8, 0.08), sm); stem.position.set(0, 0.7, 0.55);
-  [-0.5, 0.5].forEach(z => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 14), dk); w.rotation.z = Math.PI / 2; w.position.set(0, 0.2, z); scoot.add(w); });
-  scoot.add(deck, stem); scoot.visible = false; scoot.traverse(o => { o.castShadow = true; });
-  heroG.add(body, shirt, head, hair, scoot);
-  heroG.userData = { body, scoot };
+// ---------------------------------------------------------------- hero, scooter, dog: rigged glTF from rt/rig_export.py
+// Clips: hero walk/idle/ride, dog walk/idle/wag. Walk clips are in place: timeScale = ground speed / the rig's no-slide speed
+// (rig_report.json walk.v_mps), so planted feet stay planted. Walking is 2x the hero's natural pace (a brisk game walk).
+const RIG_V = { hero: 1.1494, dog: 1.199 }, WALK_V = 2.3, DOG_MAX = 3.0;
+const hero = { x: C.heroStart[0], y: C.heroStart[1], target: null, riding: false, forceRide: false, moving: false, phase: 0, yaw: 0, v: 0 };
+const heroG = new THREE.Group(), scootG = new THREE.Group(), dog = new THREE.Group();
+scootG.visible = false; heroG.add(scootG); heroG.userData = { scoot: scootG };
+scene.add(heroG, dog);
+const rig = {};   // name -> { mixer, act: { clip: action }, cur }
+function play(r, name, scale = 1, fade = 0.22) {
+  if (!r || !r.act[name]) return;
+  r.act[name].timeScale = scale;
+  if (r.cur === name) return;
+  r.act[name].reset().fadeIn(fade).play();
+  if (r.cur) r.act[r.cur].fadeOut(fade);
+  r.cur = name;
 }
-scene.add(heroG);
+async function loadRig(name, group) {
+  const g = await loader.loadAsync(`assets/${name}.glb`);
+  g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  group.add(g.scene);
+  if (g.animations.length) {
+    const m = new THREE.AnimationMixer(g.scene);
+    rig[name] = { mixer: m, act: Object.fromEntries(g.animations.map(c => [c.name, m.clipAction(c)])), cur: null };
+    play(rig[name], 'idle', RM.matches ? 0 : 1, 0);
+  }
+}
+const rigsReady = Promise.all([loadRig('hero', heroG), loadRig('scooter', scootG), loadRig('dog', dog)]).catch(e => console.warn('city rig', e.message));
 
 // ---------------------------------------------------------------- toast, sound
 let toastT = 0;
@@ -391,7 +401,7 @@ function interact() { if (!near) return; vib(10); near.act(); }
 function findNear() {
   let best = null, bd = 1e9;
   PLACES.forEach(p => { const d = dist(hero, K.door(p)); if (d < 6.5 && d < bd) { bd = d; best = { label: `Open ${p.name}`, act: () => openPlace(p.id) }; } });
-  const dd = dist(hero, C.dog.xy);
+  const dd = dist(hero, [dogS.x, dogS.y]);
   if (dd < 4.5 && dd < bd) best = { label: 'Pet the dog', act: () => dogPet() };
   return best;
 }
@@ -401,20 +411,11 @@ function bubble(text, gx, gy, z) {
   const f = { b, at: T(gx, gy, z) }; bubbles.push(f);
   setTimeout(() => { b.style.opacity = '0'; setTimeout(() => { b.remove(); bubbles.splice(bubbles.indexOf(f), 1); }, 300); }, 1600);
 }
-// dog: placeholder low shape at C.dog.xy; tail wag tied to petting (state), not looping
-const dog = new THREE.Group();
-{
-  const fur = new THREE.MeshStandardMaterial({ color: '#c99561', roughness: 0.9 });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.45, 4, 10), fur); body.rotation.x = Math.PI / 2; body.position.y = 0.42;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), fur); head.position.set(0, 0.6, -0.38);
-  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.32, 6), fur); tail.position.set(0, 0.58, 0.35); tail.rotation.x = -0.7;
-  [[-0.1, -0.2], [0.1, -0.2], [-0.1, 0.2], [0.1, 0.2]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.32, 6), fur); l.position.set(x, 0.16, z); dog.add(l); });
-  dog.add(body, head, tail); dog.traverse(o => { o.castShadow = true; }); dog.userData.tail = tail;
-  dog.position.copy(T(C.dog.xy[0], C.dog.xy[1], PAVE)); dog.rotation.y = 0.8;
-}
-scene.add(dog);
+// dog: waits at C.dog.xy; trots along when the hero comes near (state-tied), wags only while petted
+const dogS = { x: C.dog.xy[0], y: C.dog.xy[1], yaw: 0.8, v: 0 };
+dog.position.copy(T(dogS.x, dogS.y, PAVE)); dog.rotation.y = dogS.yaw;
 let wagUntil = 0;
-function dogPet() { A.play('whine', { gap: 0.8 }); bubble('Happy tail', C.dog.xy[0], C.dog.xy[1], 1.4); wagUntil = performance.now() + 1600; task('dog'); }
+function dogPet() { A.play('whine', { gap: 0.8 }); bubble('Happy tail', dogS.x, dogS.y, 1.4); wagUntil = performance.now() + 1600; task('dog'); }
 const birdMat = { koel: '#2f3a44', crow: '#3a3633', myna: '#6b4a35' };
 const birds = C.birds.map(b => {
   const g = new THREE.Group();
@@ -494,7 +495,7 @@ function frame(now) {
   // hero movement: keys / stick move relative to the camera; or toward a tapped target
   let ix = joy.x, iy = joy.y;
   keys.forEach(c => { ix += KEYMAP[c][0]; iy += KEYMAP[c][1]; });
-  const im = Math.min(1, Math.hypot(ix, iy)), speed = hero.riding ? C.rideSpeed : C.walkSpeed;
+  const im = Math.min(1, Math.hypot(ix, iy)), speed = hero.riding ? C.rideSpeed : WALK_V;
   let mx = 0, my = 0, moving = false;
   if (im > 0.12) {
     camera.getWorldDirection(v3); const fx = v3.x, fy = -v3.z, fl = Math.hypot(fx, fy) || 1;   // camera forward on the ground
@@ -520,7 +521,9 @@ function frame(now) {
   if (moving) hero.phase += dt * (hero.riding ? 1.2 : 1.9);
   A.humSet(moving && hero.riding ? (im > 0.12 ? im : 1) : 0);
   const prevHero = heroG.position.clone();
-  heroG.position.copy(T(hero.x, hero.y, PAVE + (moving && !hero.riding && !RM.matches ? Math.abs(Math.sin(hero.phase * Math.PI * 2)) * 0.05 : 0)));
+  hero.v += ((dt ? Math.hypot(heroG.position.x - T(hero.x, hero.y).x, heroG.position.z - T(hero.x, hero.y).z) / dt : 0) - hero.v) * Math.min(1, dt * 12);
+  heroG.position.copy(T(hero.x, hero.y, PAVE));
+  if (hero.riding) play(rig.hero, 'ride'); else if (moving && hero.v > 0.15) play(rig.hero, 'walk', hero.v / RIG_V.hero); else play(rig.hero, 'idle', RM.matches ? 0 : 1);
   const dy = hero.yaw - heroG.rotation.y;   // turn the shortest way
   heroG.rotation.y += Math.atan2(Math.sin(dy), Math.cos(dy)) * Math.min(1, dt * 10);
 
@@ -536,12 +539,29 @@ function frame(now) {
   controls.update();
   // shadow box follows the view target
   sun.target.position.copy(controls.target); sun.position.copy(controls.target).addScaledVector(SUN_DIR, 150);
+  for (const o of props) o.visible = o.geometry.boundingSphere.center.distanceTo(camera.position) - o.geometry.boundingSphere.radius < PROP_FAR;
 
   // pins: lift a little while hovered (state-tied, no idle loop)
   for (const id in pins) { const p = pins[id], up = hoverPin === id ? 0.35 : 0; p.mesh.position.y += (p.base + up - p.mesh.position.y) * Math.min(1, dt * 8); }
 
   // dog tail wag only while petted
-  dog.userData.tail.rotation.z = now < wagUntil && !RM.matches ? Math.sin(now / 60) * 0.6 : 0;
+  {
+    const home = C.dog.xy, near9 = dist(hero, home) < 10 && !hero.riding;
+    const sy = Math.sin(hero.yaw), cy = Math.cos(hero.yaw);   // hero forward (sy, -cy), right (-cy, -sy): the dog keeps behind-right
+    const off = near9 ? [hero.x - sy * 1.3 - cy * 0.9, hero.y + cy * 1.3 - sy * 0.9] : home;
+    const dx = off[0] - dogS.x, dy = off[1] - dogS.y, d = Math.hypot(dx, dy);
+    const want = d > 0.5 ? Math.min(DOG_MAX, d * 1.6) : 0;
+    dogS.v += (want - dogS.v) * Math.min(1, dt * 6);
+    if (dogS.v > 0.05 && d > 0.05) {
+      const s = Math.min(d, dogS.v * dt), nx = dogS.x + dx / d * s, ny = dogS.y + dy / d * s;
+      if (walkable(nx, ny)) { dogS.x = nx; dogS.y = ny; dogS.yaw = Math.atan2(dx, -dy); } else dogS.v = 0;
+    }
+    dog.position.copy(T(dogS.x, dogS.y, PAVE));
+    const dr = dogS.yaw - dog.rotation.y; dog.rotation.y += Math.atan2(Math.sin(dr), Math.cos(dr)) * Math.min(1, dt * 8);
+    if (dogS.v > 0.12) play(rig.dog, 'walk', dogS.v / RIG_V.dog);
+    else play(rig.dog, now < wagUntil ? 'wag' : 'idle', RM.matches && now >= wagUntil ? 0 : 1);
+    for (const k in rig) rig[k].mixer.update(dt);
+  }
 
   // birds
   birds.forEach(b => {
@@ -600,7 +620,7 @@ addEventListener('resize', resize); resize();
 renderPassport(); setSound(false);
 setView(T(hero.x, hero.y, 1), 40);
 if (/[?&]stats/.test(location.search)) $('stats').classList.add('is-on');
-window.__rt = { classicUrl, content: () => CONTENT, stats, renderer, scene, camera, controls, hero, st, openPlace, closePanel, goTo, walkable, pins, glide, T };
+window.__rt = { rig, rigsReady, dogS, props, heroG, dog, scootG, classicUrl, content: () => CONTENT, stats, renderer, scene, camera, controls, hero, st, openPlace, closePanel, goTo, walkable, pins, glide, T };
 Object.assign(stats, { fps: 0 });
 Promise.all([loadAll(), contentReady]).then(() => {
   const deep = location.hash.slice(1);
