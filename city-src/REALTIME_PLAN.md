@@ -1,0 +1,70 @@
+# Option B: the real-time 3D city (plan, 28 Dec)
+
+PRIVATE until the whole city is finished. No deploy, no tunnel, no link.
+
+## Stack
+- three.js 0.187 from portfolio-studio/node_modules (GLTFLoader + DRACOLoader + OrbitControls), plain ES modules + import map. No bundler, no installs.
+- Served by `python -m http.server 5282` from portfolio-studio/ (launch.json "city-rt"), page at `/city-src/rt/`.
+- HUD markup, `web/styles.css`, `web/config.js` (places, pins, links, tasks), `web/core.js` (store, progress, door), `web/audio.js` (10 synthesised Indian sounds) are reused as they are. `rt/main.js` holds the 3D app with option A's HUD logic.
+
+## Asset pipeline (`rt/rt_export.py`, Blender 5.3, CPU only)
+- Input: `city_blends/ground.blend` (collection city_ground) + the 7 place blends, put at their layout_plan plots the same way city.py does.
+- Each object is evaluated (modifiers, booleans, curves to mesh) and moved to world metres.
+- Material colour is estimated from the node tree (ramps pick a colour per object, mixes and hue/sat nodes followed) and written as a per-corner colour. Walls get a cheap contact-AO fade over their bottom 0.8 m.
+- Thinning: grass blades are dropped (lawn colour carries them), flags/kerbs/edging/brick are planar-dissolved at 3°, every object is collapse-decimated to at most 2.5k tris (people at walking size arrive at 400k), and tree leaves become soft icosphere clumps (0.7 m cells).
+- Joined per (look, 40 m tile). The looks are solid / leaf / glow / glass / water / pin_<place>, so the page draws about 100 meshes, not 6000. Draco (pos 14 bit, normal 8, colour 8), no UVs or textures.
+- Later: a CPU AO bake to vertex colours per place, LOD (tiles past 120 m get a 25 % decimate copy), the city.py tint/override pass and city_fill houses exported via a `--full` run of city.py.
+
+## Budgets (phone first)
+- Under ~25 MB first load (ground first, then places nearest the start). Target 60 fps desktop, 30+ fps mid phone.
+- Under 300 draw calls, under 1.5 M tris in view on desktop, under 0.8 M on phones (phones: pixel ratio 1.5, 1024 shadow map).
+
+## Scene
+- Light: city.py rig. Sun at az -137, el 38, warm (1, .80, .60), plus a hemisphere fill, AgX tone mapping, warm fog past 260 m.
+- The shadow box (120 m) follows the view target.
+- Camera: perspective fov 28, starts at the overview angle (from the south-east, el 35). Orbit is drag to turn and pinch/scroll to zoom, with elevation clamped to 28–70°. The camera follows the hero, and "See the whole city" / "Back to me" glide to their views.
+
+## Moving things
+- Walkers on pavements and an auto-rickshaw plus scooters on the roads (option A paths).
+- Sea shimmer in the water shader, tree sway in the leaf vertex shader.
+- Birds take off when the hero comes near. The dog wags only while petted.
+- Pins lift on hover. Motion is tied to state: no idle pulse loops.
+- Later: place loops (Starbucks door, painter brush, man posting a letter, McD balloon), lamps at dusk.
+
+## Hero
+- Placeholder capsule (olive jacket, cream shirt, dark hair) plus a simple scooter.
+- Later: export elements/hero.py at low poly with a walk/ride rig (Blender armature -> glTF animation) and the dog from animals.py.
+
+## Interactions
+- Pins open the case-study panel, with Prev/Next and a #hash deep link. The welcome card shows on the first visit; the passport has stamps and tasks; the proximity pill uses E.
+- Moving: tap-to-walk (raycast on the ground; sea and buildings answer with a toast), WASD relative to the camera, the mobile joystick, and R or the Ride button for the scooter (trips over 40 m ride on their own).
+- Sounds: option A's.
+- Collision: city bounds, sea line, pier, and the place footprints (layout_plan sizes + 0.35 m).
+
+## HUD
+- First-pass option A components, unchanged, ready for the Figma round-trip (QUEUE: HUD design round-trip).
+
+## Two views of one agency site (user, 28 Dec ~7 p.m., clarified ~7:30 p.m.)
+- The main portfolio stays separate as the entry point. It will link to ONE site (an Easter egg or similar, still to be decided). That site has two views of the same content, and both serve the same purpose: services, pricing, process, work, contact.
+  - The one-man design agency view (the studio page, "Classic").
+  - The 3D city view ("City"). The city is not a page inside the portfolio; it is the agency site's second view.
+- The City | Classic toggle lives on that site, switches between the two views and keeps the visitor's position.
+- **Content source:** `portfolio-studio/src/content/site-content.json`. Its sections are services, process, plans, work, about, contact and loves. Each section has a `classic` CSS selector: the matching section on the live studio page (v27: `#sf-h`, `#hw-h`, `#pr-h`, `.st-workwrap`, `#about`, `#contact`). A `places` map gives each city place its sections.
+  - Text is copied read-only from src/studio (SERVICES, PROCESS, PLANS, AboutStudio LINES, ContactStudio, StudioPage offer). Prices are still the studio page's placeholders.
+- **City cards (rt/):** a place's panel shows its sections from that file, with option A's panel as the sliding card. My Studio = services + plans + process, My Work = work (case-study links), Say Hello = contact + booking, Travel = about, Starbucks / Nike / McDonald's = places I love. These are first-pass HUD for the Figma round-trip.
+- **Toggle:** a persistent "City | Classic" control (top centre, in rt/).
+  - Classic opens the studio page at `#/studio?at=<selector of the open card>`.
+  - Classic to City opens `/city#<place-id>`. The deep link already opens that card and glides to it.
+- **Still open:**
+  - Which view a visitor lands on depends on the portfolio's link into the site (recommended: Classic with an "Explore the city" invite). That is the user's call.
+  - The studio page still has its own copies of the text. It does not read site-content.json, does not scroll to `?at=`, and has no "City" toggle. Those changes belong to the session that owns src/studio.
+
+## Milestones and how each one is measured
+| M | What | Measure |
+|---|------|---------|
+| M1 | rt_export.py: ground + my_studio, then all 7 | per-asset MB, tris, meshes (rt/assets/manifest.json) |
+| M2 | scene loads, render-like light, orbit | load ms, draws, tris, fps (in-page counter, ` key or ?stats) |
+| M3 | pins, panel, welcome, passport | flow check in the browser via window.__rt |
+| M4 | hero: tap, WASD, joystick, collision | walkable() checks at footprints, sea and pier |
+| M5 | walkers, vehicles, sea, trees, birds, dog | fps before/after |
+| M6 | real hero + dog rigs, place loops, AO bake, LOD | fps on a mid phone, MB |
