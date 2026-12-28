@@ -125,7 +125,8 @@ class _NT:
 
 
 # amplitudes are linear value multipliers (display change is about half); tuned on city_s6 (see QUEUE.md)
-A = dict(drift=0.05, drift2=0.03, speck=0.13, speck2=0.23, patch=0.08, crack=0.25, track=0.06, worn=0.06, shadow=0.32, gain_road=1.05,
+# 28 Dec: user ref ref/user_18_road_ref.webp = clean smooth slate asphalt, no grain/patches/cracks (old values in street_mats_s7.py)
+A = dict(drift=0.02, drift2=0.01, speck=0.015, speck2=0.02, patch=0.0, crack=0.0, track=0.015, worn=0.02, shadow=0.32, gain_road=1.05,
          flag=0.17, fspeck=0.11, joint=0.46, grime_k=0.10, grime_b=0.08, gain_flag=1.09, kerb_face=0.88, kerb_edge=1.10, kerb_top=0.95)
 
 
@@ -195,6 +196,28 @@ def kerb(nt):
     nt.done(1.0)
 
 
+ROAD_TINT = (0.62, 0.78, 1.0, 1.0)   # multiply on the grey kit asphalt -> cool slate blue-grey like user_18
+ROAD_ROUGH = 0.42                    # soft satin sheen
+
+
+def _slate(mat):
+    nt = mat.node_tree; b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None:
+        return
+    bc = b.inputs['Base Color']
+    if bc.links:
+        src = bc.links[0].from_socket
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+        mx.inputs['Factor'].default_value = 1.0
+        nt.links.new(src, mx.inputs[6]); mx.inputs[7].default_value = ROAD_TINT
+        nt.links.new(mx.outputs[2], bc)
+    else:
+        bc.default_value = tuple(a * t for a, t in zip(bc.default_value, ROAD_TINT))
+    b.inputs['Roughness'].default_value = ROAD_ROUGH
+    if b.inputs['Roughness'].links:
+        nt.links.remove(b.inputs['Roughness'].links[0])
+
+
 def apply(objs, mu, bounds, im):
     """Swap every ground object's kit asphalt / flag / kerb material for a city copy with the street pass. Returns counts."""
     kinds = {'gk_asphalt': asphalt, 'gk_flag': flags, 'gk_kerb': kerb}
@@ -211,6 +234,8 @@ def apply(objs, mu, bounds, im):
                 c.name = 'city_' + k
                 nt = _NT(c, mu, bounds, im)
                 kinds[k](nt)
+                if k == 'gk_asphalt':
+                    _slate(c)
                 made[m.name] = c
             o.data.materials[i] = made[m.name]
             n[k] = n.get(k, 0) + 1
