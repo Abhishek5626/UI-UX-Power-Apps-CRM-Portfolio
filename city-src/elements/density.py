@@ -228,16 +228,35 @@ def cricket(mu):
 
 
 def roundtree(mu, seed):
-    """Round lush crown (user_18 density look, our own shape): trunk + 6-8 overlapping leafy balls in the city shrub green."""
+    """Round lush crown (user_18 density look, our own shape), built from the street trees' own kit (trees.py: leaf cards, tree_leaf +
+    tree_trunk recipes): short trunk, 5 limbs, 13-15 dense leaf clumps on a rounded shell, leaves facing out. Same leaf as make_tree."""
+    import trees as T
     rng = random.Random(seed)
-    b = _B(mu); bark = bpy.data.materials.get('blk_bark') or _m('bark', '#5E4A3A', 0.8, 0.0)
-    leaf = bpy.data.materials.get('blk_shrub') or _m('leaf', '#4F8058', 0.75, 0.0)
-    b.cyl(bark, (0, 0, 0), 0.13, 2.6, r2=0.08)
-    for i in range(rng.randint(6, 8)):
-        a, rr = i * 2.4 + rng.uniform(-0.3, 0.3), rng.uniform(0.3, 0.75)
-        b.ball(leaf, (rr * math.cos(a), rr * math.sin(a), 3.0 + rng.uniform(-0.25, 0.55)), rng.uniform(0.75, 1.05), sub=2, squash=0.85)
-    b.ball(leaf, (0, 0, 3.55), 0.9, sub=2, squash=0.85)
-    b.finish('rtree%d' % seed, smooth=(leaf.name,))
+    mt, ml = T._mats()
+    mz = lambda v: v * mu
+    fork, C = Vector((0, 0, mz(1.9))), Vector((0, 0, mz(3.25)))
+    RX, RZ = 1.3 + 0.1 * (seed % 2), 1.05
+    st = [[(Vector(), mz(0.11)), (Vector((0, 0, mz(1.0))), mz(0.09)), (fork, mz(0.075))]]
+    nc = rng.randint(13, 15)
+    cl = []
+    for i in range(nc):   # golden-spiral points on the upper 85% of an ellipsoid shell
+        zf = 1 - 1.85 * (i + 0.5) / nc
+        a = i * 2.39996 + rng.uniform(-0.2, 0.2)
+        rf = math.sqrt(max(0.0, 1 - zf * zf))
+        cl.append(C + Vector((RX * rf * math.cos(a), RX * rf * math.sin(a), RZ * zf)) * mu * 0.8)
+    for c in cl[::3]:
+        st.append([(fork, mz(0.05)), (fork.lerp(c, 0.6), mz(0.032)), (c, mz(0.014))])
+    br = T.tube('tree_branch', st, mt)
+    xf = []
+    for c in cl + [C + Vector((0, 0, mz(0.3)))]:
+        rr = mz(rng.uniform(0.42, 0.56))
+        for _ in range(rng.randint(650, 750)):   # r4b: tight clumps (0.55 sigma) = a full round crown, no stray leaves
+            q = c + Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 0.8))) * rr * 0.55
+            d = (q - C).normalized() if (q - C).length > 1e-6 else Vector((0, 0, 1))
+            xf.append(Matrix.Translation(q) @ d.to_track_quat('Y', 'Z').to_matrix().to_4x4() @ Matrix.Rotation(rng.uniform(0, 6.28), 4, 'Y')
+                      @ Matrix.Scale(rng.uniform(1.0, 1.4), 4))
+    T.merged('tree_leaves', T.LEAF[0], T.LEAF[1], xf, ml)
+    return br
 
 
 def boat(mu, seed):
@@ -267,10 +286,92 @@ def park_pad(mu, w, d):
     b.finish('park')
 
 
+HOARD = [('#8FA58B', '#E4DED2'), ('#C9B79A', '#4E7E7A'), ('#A9B8C2', '#B9654E'), ('#D9CBB0', '#5E7A5A')]   # panel, band: city palette
+
+
+def standin(mu, seed):
+    """Stand-in for a place still to be designed (10.4 m plot, front = -Y): a low site hoarding at the back (no text, no scaffold)
+    round a sand heap, a brick stack and planks; a garden plaza in front: striped lawn panel with stone edging, two shrub planters.
+    Trees, benches and people are instanced by run(). Origin = plot centre on the plot top."""
+    rng = random.Random(seed)
+    b = _B(mu)
+    pan, band = (_m('hd_%d' % seed, HOARD[seed % 4][0], 0.75, 0.004), _m('hb_%d' % seed, HOARD[seed % 4][1], 0.7, 0.004))
+    post, edge = _m('hd_post', '#5A5C5E', 0.5), _m('edge', '#C9C2B6', 0.7, 0.01)
+    la, lb = (bpy.data.materials.get('blk_lawnA') or _m('lawn', '#4A6847', 0.85, 0.0)), (bpy.data.materials.get('blk_lawnB') or _m('lawnB', '#56744F', 0.85, 0.0))
+    shrub = bpy.data.materials.get('blk_shrub') or _m('leaf', '#4F8058', 0.75, 0.0)
+    soil = _m('pl_soil', '#4A433D', 0.95, 0.0)
+    x0, x1, y0, y1, H = -3.7, 3.7, 0.7, 4.6, 1.7
+    for (ax, ay), (bx, by) in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+        lo_x, hi_x, lo_y, hi_y = min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
+        t = 0.03
+        b.box(pan, lo_x - t, lo_y - t, 0.0, hi_x + t, hi_y + t, H)
+        b.box(band, lo_x - t - 0.005, lo_y - t - 0.005, 1.05, hi_x + t + 0.005, hi_y + t + 0.005, 1.3)   # painted band, no lettering
+        n = max(1, int(round(math.hypot(bx - ax, by - ay) / 1.85)))
+        for i in range(n + 1):   # posts + panel joints
+            px, py = ax + (bx - ax) * i / n, ay + (by - ay) * i / n
+            b.box(post, px - 0.05, py - 0.05, 0.0, px + 0.05, py + 0.05, H + 0.08)
+    sx = 1.4 if seed % 2 else -1.4
+    b.ball(_m('sandheap', '#C9A27A', 0.95, 0.0, bump=0.6, bscale=90), (sx, 2.7, 0.0), 1.1, sub=3, squash=0.42)
+    br = _m('bricks', '#9C5A44', 0.85, 0.004)
+    for k in range(3):
+        b.box(br, -sx - 0.7, 2.0 + k * 0.05, k * 0.22, -sx + 0.5 - k * 0.1, 2.9 - k * 0.05, (k + 1) * 0.22)
+    wood = _m('wood', '#7A5E45', 0.7, wood=True)
+    for k in range(3):
+        b.box(wood, -0.9 + k * 0.32, 3.4, 0.0 + k * 0.05, -0.65 + k * 0.32, 4.3, 0.05 + k * 0.05)
+    # striped lawn panel with stone edging (stripes as on the block lawns)
+    lx0, lx1, ly0, ly1 = -2.3, 2.3, -3.7, -1.2
+    b.box(edge, lx0 - 0.15, ly0 - 0.15, 0.0, lx1 + 0.15, ly1 + 0.15, 0.09)
+    for i in range(4):
+        a0, a1 = lx0 + (lx1 - lx0) * i / 4, lx0 + (lx1 - lx0) * (i + 1) / 4
+        b.box(la if i % 2 else lb, a0, ly0, 0.0, a1, ly1, 0.1)
+    for px in (-3.9, 3.9):   # shrub planters either side
+        b.box(edge, px - 0.6, -1.0, 0.0, px + 0.6, 0.0, 0.45); b.box(soil, px - 0.5, -0.9, 0.0, px + 0.5, -0.1, 0.47)
+        for k in range(3):
+            b.ball(shrub, (px - 0.3 + k * 0.3, -0.5 + rng.uniform(-0.1, 0.1), 0.62), rng.uniform(0.24, 0.32), sub=2, squash=0.8)
+    for px in (-3.85, 3.85):   # round tree planters at the front corners (trees instanced on top, z 0.45)
+        b.cyl(edge, (px, -3.95, 0.0), 0.75, 0.42, seg=24); b.cyl(soil, (px, -3.95, 0.0), 0.65, 0.45, seg=24)
+    b.finish('standin%d' % seed, smooth=(shrub.name,))
+
+
+def standin_planter(mu):
+    """Round stone tree planter 0.75 m, soil top at +0.45 m over the paving (tree instanced on top)."""
+    b = _B(mu)
+    b.cyl(_m('edge', '#C9C2B6', 0.7, 0.01), (0, 0, PAVE_Z), 0.75, 0.42, seg=24); b.cyl(_m('pl_soil', '#4A433D', 0.95, 0.0), (0, 0, PAVE_Z), 0.65, 0.45, seg=24)
+    b.finish('tplanter')
+
+
+def stripes(mu, w, d):
+    """Mown stripes over a lawn rect (blocks.py lawn rule: bands across the short side), local origin = rect centre."""
+    b = _B(mu)
+    la, lb = (bpy.data.materials.get('blk_lawnA') or _m('lawn', '#4A6847', 0.85, 0.0)), (bpy.data.materials.get('blk_lawnB') or _m('lawnB', '#56744F', 0.85, 0.0))
+    along_x = w >= d
+    span = d if along_x else w
+    k = max(1, round(span / 1.6))
+    for i in range(k):
+        a, c = -span / 2 + span * i / k, -span / 2 + span * (i + 1) / k
+        if along_x:
+            b.box(la if i % 2 else lb, -w / 2, a, 0.0, w / 2, c, 0.06)
+        else:
+            b.box(la if i % 2 else lb, a, -d / 2, 0.0, c, d / 2, 0.06)
+    b.finish('stripes')
+
+
+def pitch(mu, ln):
+    """Kids' cricket pitch on a lawn: worn dusty strip along +Y, white creases, stumps both ends."""
+    b = _B(mu); dust, wood, chalk = _m('pitch', '#B79E7A', 0.95, 0.0, bump=0.5, bscale=120), _m('stump', '#D9CBB0', 0.6, 0.0), _m('crease', '#EDE8DF', 0.6, 0.0)
+    b.box(dust, -1.3, -ln / 2, -0.01, 1.3, ln / 2, 0.012)
+    for sy in (-1, 1):
+        y = sy * (ln / 2 - 1.2)
+        b.box(chalk, -1.2, y - 0.03, 0.0, 1.2, y + 0.03, 0.014)
+        for dx in (-0.11, 0.0, 0.11):
+            b.cyl(wood, (dx, y, 0.0), 0.02, 0.7, seg=8)
+    b.finish('pitch')
+
+
 # ---------------------------------------------------------------- placement
 def run(sc, root, mu, inners, boxes, life, ground_z, cross, seed=28):
     rng = random.Random(seed)
-    n = dict(market_stall=0, cricket=0, park=0, chai=0, cart=0, person=0, car=0, scooter=0, cycle=0, signal=0, round_tree=0, boat=0)
+    n = dict(market_stall=0, cricket=0, park=0, standin=0, chai=0, cart=0, person=0, car=0, scooter=0, cycle=0, signal=0, round_tree=0, boat=0)
     placed = []   # (kind, x, y, r) of this pass
     have = sum(1 for k, *_ in life if k == 'person') + 3   # + the 3 bench sitters streetlife does not list
     allp = lambda: life + placed
@@ -453,7 +554,7 @@ def run(sc, root, mu, inners, boxes, life, ground_z, cross, seed=28):
     # ---- 2 pavement groups (2-3 people talking, pairs walking) until ~90 people city-wide
     streets = [s for s in L.STREETS]
     tries = 0
-    while have + n['person'] < 90 and tries < 400:
+    while have + n['person'] < 76 and tries < 400:   # r4: 76 here, the stand-ins, Square Gardens and Studio Square bring it to ~100
         tries += 1
         nm, ax, at, a0, a1, cw, pw = rng.choice(streets)
         sd = rng.choice((-1, 1))
@@ -480,7 +581,7 @@ def run(sc, root, mu, inners, boxes, life, ground_z, cross, seed=28):
         u = max(a0, -150) + rng.uniform(4, 12)
         while u < min(a1, 110) - 4:
             sd = rng.choice((-1, 1))
-            kind = rng.choices(('car', 'scooters', 'cycle', 'gap'), (0.2, 0.15, 0.06, 0.59))[0]
+            kind = rng.choices(('car', 'scooters', 'cycle', 'gap'), (0.3, 0.12, 0.1, 0.48))[0]   # r4: more cars + cycles
             ln = {'car': 4.0, 'scooters': 3.2, 'cycle': 1.4, 'gap': 10.0}[kind]
             off = {'car': 0.95, 'scooters': 0.55, 'cycle': 0.4, 'gap': 0}[kind]
             v = at + sd * (cw / 2 - off)
@@ -532,6 +633,96 @@ def run(sc, root, mu, inners, boxes, life, ground_z, cross, seed=28):
         inst('pit', lambda: SL._pit(mu), p[0], p[1], z=0.0)
         placed.append(('tree', p[0], p[1], 1.2)); n['round_tree'] += 1
     blank_open2 = sum(int(g.sum()) for q, g in grids)
+    # ---- 7 (r4) stand-ins on the 4 queued place plots: designed later with the user, so no building, only a tidy lived-in plaza.
+    # Pins stay as they are (queued plots have none in the render); trees only at the plot's front corners and never over another place.
+    def hides_other(x, y, tall, own):
+        keep = L.PLACES
+        L.PLACES = [p for p in keep if p[0] != own]
+        try:
+            return SL.hides_place(x, y, tall)
+        finally:
+            L.PLACES = keep
+
+    for k, (nm, (cx, cy), f, kind, s_) in enumerate([p for p in L.PLACES if p[3] == 'queued']):
+        z = ground_z(cx, cy - 2.0)[0]
+        z = PAVE_Z if z is None else z
+        inst('standin%d' % k, lambda s=k: standin(mu, s), cx, cy, z=z)
+        placed.append(('standin', cx, cy, 5.2)); n['standin'] += 1
+        for px in (-3.85, 3.85):
+            if not hides_other(cx + px, cy - 3.95, 5.0, nm):
+                t = rng.randint(0, 2)
+                inst('rtree%d' % t, lambda t=t: roundtree(mu, t), cx + px, cy - 3.95, rng.uniform(0, 360), z=z + 0.45)
+                n['round_tree'] += 1
+        for bx in (-1.2, 1.2):
+            inst('bench', lambda: SL._bench(mu), cx + bx, cy - 0.45, 0, z=z)   # benches face the lawn (south, heading 0), backs to the hoarding
+        person(cx - 1.2 + 0.25, cy - 0.45 - 0.12, 0, look='F', z=z)
+        person(cx + 2.9, cy - 4.6, rng.uniform(60, 120), z=z); person(cx + 2.3, cy - 4.8, rng.uniform(250, 290), z=z)
+        if k % 2 == 0:
+            person(cx - 0.4, cy - 4.7, rng.uniform(150, 210), kid=True, z=z)
+    # ---- 8 (r4) Square Gardens (L.PARK): the plain flocked lawn gets the block-lawn mown stripes + a kids' cricket pitch, edge trees
+    px0, py0, px1, py1 = L.PARK
+    hid = 0
+    for o in sc.objects:   # the flocked grass of the park (ground.make_grass) sits under the stripes: hide it so fibres don't poke through
+        if o.type == 'MESH' and o.name.startswith('gk_blade'):
+            bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+            if px0 - 0.5 <= min(v.x for v in bb) / mu and max(v.x for v in bb) / mu <= px1 + 0.5 and py0 - 0.5 <= min(v.y for v in bb) / mu and max(v.y for v in bb) / mu <= py1 + 0.5:
+                o.hide_render = True; hid += 1
+    gx, gy, gw, gd = (px0 + px1) / 2, (py0 + py1) / 2, px1 - px0 - 0.3, py1 - py0 - 0.3
+    zg = ground_z(gx, gy)[0] or PAVE_Z
+    inst('stripes_park', lambda: stripes(mu, gw, gd), gx, gy, z=G.GRASS_Z if hid else zg)
+    inst('pitch', lambda: pitch(mu, 16.0), gx, gy, z=(G.GRASS_Z if hid else zg) + 0.06)
+    zt = (G.GRASS_Z if hid else zg) + 0.06
+    for px, py, hd in ((gx, gy - 6.4, 0), (gx + 0.3, gy + 7.6, 180), (gx, gy + 8.4, 180), (gx - 3.5, gy + 1.0, 90), (gx + 4.0, gy - 2.5, 270), (gx + 2.5, gy + 4.0, 230)):
+        person(px, py, hd, kid=True, z=zt)
+    for side in (px0 + 1.0, px1 - 1.0):   # trees along both long edges, benches at the south end
+        y = py0 + 2.5
+        while y < py1 - 2:
+            if not SL.hides_place(side, y, 5.0) and free(side, y, 1.2):
+                t = rng.randint(0, 2)
+                inst('rtree%d' % t, lambda t=t: roundtree(mu, t), side, y, rng.uniform(0, 360), z=zt)
+                placed.append(('tree', side, y, 1.2)); n['round_tree'] += 1
+            y += 6.5
+    for bx in (gx - 3.0, gx + 3.0):
+        inst('bench', lambda: SL._bench(mu), bx, py0 + 1.0, 180, z=zt)
+    person(gx - 3.0 - 0.25, py0 + 1.0 + 0.12, 180, look='F', z=zt)   # heading 180: faces the pitch (north)
+    # ---- 9 (r4) Studio Square edges: corner tree planters, a chai stall and a cart with people; the middle (hero start, door path) stays open
+    sq0, sqy0, sq1, sqy1 = L.SQUARE
+    for x, y in ((sq0 + 2.0, sqy0 + 2.0), (sq1 - 2.0, sqy0 + 2.0), (sq0 + 2.0, sqy1 - 2.5), (sq1 - 2.0, sqy1 - 2.5), (sq0 + 2.0, (sqy0 + sqy1) / 2), (sq1 - 2.0, (sqy0 + sqy1) / 2)):
+        if not SL.hides_place(x, y, 5.0) and free(x, y, 1.3) and door_clear(x, y, 5.0):
+            t = rng.randint(0, 2)
+            inst('tplanter', lambda: standin_planter(mu), x, y, z=0.0)
+            inst('rtree%d' % t, lambda t=t: roundtree(mu, t), x, y, rng.uniform(0, 360), z=PAVE_Z + 0.45)
+            placed.append(('tree', x, y, 1.2)); n['round_tree'] += 1
+    for kind, x, y in (('chai', sq0 + 6.0, sqy0 + 3.0), ('cart', sq1 - 6.5, sqy0 + 2.6), ('cart', sq0 + 6.0, sqy1 - 4.0)):
+        if not (free(x, y, 1.8) and door_clear(x, y, 5.0) and math.hypot(x - SL.HERO[0], y - SL.HERO[1]) > 4):
+            continue
+        if kind == 'chai':
+            inst('chai', lambda: chai(mu), x, y); n['chai'] += 1
+            person(x + 0.3, y + 0.9, 0); ring(x, y - 0.2, 1.9, 3)
+        else:
+            s = n['cart'] % 3
+            inst('cart%d' % s, lambda s=s: cart(mu, s), x, y, rng.uniform(-10, 10)); n['cart'] += 1
+            person(x + 1.0, y + 0.8, rng.uniform(-40, 20)); person(x - 0.2, y - 1.05, rng.uniform(150, 210))
+        placed.append((kind, x, y, 1.5))
+    # leftover open courts (for the log): biggest 4-connected blank areas still in the grids
+    left = []
+    for q, g in grids:
+        seen = np.zeros_like(g)
+        for j0, i0 in zip(*np.nonzero(g)):
+            if seen[j0, i0]:
+                continue
+            stack, cells = [(j0, i0)], []
+            seen[j0, i0] = True
+            while stack:
+                j, i = stack.pop(); cells.append((j, i))
+                for a, c in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+                    if 0 <= a < g.shape[0] and 0 <= c < g.shape[1] and g[a, c] and not seen[a, c]:
+                        seen[a, c] = True; stack.append((a, c))
+            if len(cells) * CELL * CELL >= 20:
+                J, I = np.array(cells).T
+                left.append((round(len(cells) * CELL * CELL), round(q[0] + I.mean() * CELL), round(q[1] + J.mean() * CELL),
+                             round((I.max() - I.min() + 1) * CELL), round((J.max() - J.min() + 1) * CELL)))
+    print('CITY density leftover courts (m2, x, y, w, d)', sorted(left, reverse=True)[:10], 'park grass hidden', hid)
     # ---- 6 boats on the sea (sea top z -0.03 m; hull keel at -0.3 sits in the water)
     for k, (bx, by, hd) in enumerate(((-52, 92, 15), (-14, 108, -160), (22, 95, 200))):
         inst('boat%d' % k, lambda s=k: boat(mu, s), bx, by, hd, z=-0.03)
