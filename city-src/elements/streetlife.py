@@ -25,6 +25,35 @@ KERB_TREE, KERB_LAMP, KERB_MIN = 1.3, 1.0, 1.0     # metres from the kerb face (
 HERO = (4, 14)                                       # web/config.js heroStart: kept clear
 DOG = dict(coat='#8E6C4C', muzzle='#5C4130', ear='#6A4B34', brow='#5E4430', collar='#8E6C4C')   # fawn pariah, no collar
 _TPL = {}
+ISLANDS = None   # city_fill sets city.py's kerbed islands (x0, y0, x1, y1, ..): exact kerb lines for kerb_dist
+
+
+def hides_place(x, y, tall):   # blocks.py ok_tree rule: no crown in front of a place or its pin on screen (camera az -45)
+    s, sn = math.sqrt(2), math.sin(math.radians(35))
+    for nm, (px, py), f, k, s_ in L.PLACES:
+        du = ((x + y) - (px + py)) / s
+        dt, dp = (x - y) / s, (px - py) / s
+        vt, vp = (y - x) / s * sn, (py - px) / s * sn
+        if abs(du) < 8.5 and dt > dp - 6 and vt < vp + 13 and vt + tall > vp - 4.5:
+            return True
+    return False
+
+
+def kerb_dist(x, y, r=1.0):
+    """Metres from (x, y) to the kerb line: + on a kerbed island (pavement side), - on a carriageway (junctions included),
+    99 off the street grid (promenade, beach). r = city.py R_CORNER."""
+    if ISLANDS:
+        best = -1e3
+        for x0, y0, x1, y1, *_ in ISLANDS:
+            qx, qy = abs(x - (x0 + x1) / 2) - ((x1 - x0) / 2 - r), abs(y - (y0 + y1) / 2) - ((y1 - y0) / 2 - r)
+            best = max(best, -(math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - r))
+        if best > 0:
+            return best
+    for nm, ax, at, a0, a1, cw, pw in L.STREETS:   # streets that end at another street run on through its pavement gap (+7 m)
+        u, v = (x, y) if ax == 'x' else (y, x)
+        if a0 - 7 < u < a1 + 7 and abs(v - at) < cw / 2:
+            return -(cw / 2 - abs(v - at))
+    return 99.0
 
 
 def _template(key, build):
@@ -117,16 +146,6 @@ def add_street_life(root, mu, cross, inners, boxes, block_trees, ground_z=None, 
     def near_plot(x, y, m):
         return any(abs(x - c[0]) < H + m and abs(y - c[1]) < H + m for c, nm in plots)
 
-    def hides_place(x, y, tall):   # blocks.py ok_tree rule: no crown in front of a place or its pin on screen (camera az -45)
-        s, sn = math.sqrt(2), math.sin(math.radians(35))
-        for (px, py), nm in plots:
-            du = ((x + y) - (px + py)) / s
-            dt, dp = (x - y) / s, (px - py) / s
-            vt, vp = (y - x) / s * sn, (py - px) / s * sn
-            if abs(du) < 8.5 and dt > dp - 6 and vt < vp + 13 and vt + tall > vp - 4.5:
-                return True
-        return False
-
     def door_clear(x, y, m):   # place doors sit mid-front of each plot
         return all(math.hypot(x - c[0], y - (c[1] - H)) >= m for c, nm in plots)
 
@@ -137,7 +156,7 @@ def add_street_life(root, mu, cross, inners, boxes, block_trees, ground_z=None, 
 
     def side_street_clear(x, at_y, m):   # stay off junction mouths (N-S streets crossing this E-W street)
         for nm, ax, at, a0, a1, cw, pw in L.STREETS:
-            if ax == 'y' and a0 - 1 <= at_y <= a1 + 1 and abs(x - at) < cw / 2 + pw + m:
+            if ax == 'y' and a0 - 7 <= at_y <= a1 + 7 and abs(x - at) < cw / 2 + pw + m:   # +7: streets that END here (Centre Ave at Main St)
                 return False
         return True
 
@@ -147,7 +166,7 @@ def add_street_life(root, mu, cross, inners, boxes, block_trees, ground_z=None, 
             z = (ground_z(x, y)[0] if ground_z else None) or PAVE_Z
         return Vector((x * mu, y * mu, z * mu))
     # ---- street trees in pits
-    for nm, side_set in (('Main Street', (-1, 1)), ('Harbour Road', (-1, 1))):
+    for nm, side_set in (('Main Street', (-1, 1)), ('Harbour Road', (-1, 1)), ('Market Lane', (-1, 1))):
         _, ax, at, a0, a1, cw, pw = streets[nm]
         for sd in side_set:
             y = at + sd * (cw / 2 + KERB_TREE)
@@ -155,7 +174,8 @@ def add_street_life(root, mu, cross, inners, boxes, block_trees, ground_z=None, 
             while x < a1 - 6:
                 ok = (side_street_clear(x, at, 2.5) and cross_clear(x, y, 5.0) and door_clear(x, y, 5.5) and not near_plot(x, y, 1.0)
                       and not hides_place(x, y, 5.0) and not (sd > 0 and nm == 'Main Street' and L.SQUARE[0] - 1 < x < L.SQUARE[2] + 1)
-                      and math.hypot(x - HERO[0], y - HERO[1]) > 6 and free(x, y, 1.2) and on_ground(x, y))
+                      and math.hypot(x - HERO[0], y - HERO[1]) > 6 and free(x, y, 1.2) and on_ground(x, y)
+                      and kerb_dist(x, y) >= 0.95)   # pit (0.61 half) + kerb body (0.24) on pavement only
                 if ok:
                     tree_inst('tree%d' % rng.choice((3, 7, 11, 19)), root, (x, y, PAVE_Z - 0.01), rng.uniform(0.85, 1.05), rng.uniform(0, 6.28))
                     _inst('pit', lambda: _pit(mu), W(x, y, 0.0))

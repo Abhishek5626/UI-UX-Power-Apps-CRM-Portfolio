@@ -5,6 +5,7 @@
 # zebra crossing (B). Every effect is a value multiplier on the kit's own Hue/Sat node, as ground._tone does.
 import bpy
 import numpy as np
+import layout_plan as L
 
 RES = 0.1   # street map metres per pixel
 
@@ -218,7 +219,25 @@ def _slate(mat):
         nt.links.remove(b.inputs['Roughness'].links[0])
 
 
-def _sea(mat):
+SHORE_Y = L.SEA_Y - 0.5                     # the sea prism's shore edge (city.py ground): the visible waterline
+FOAM = (0.80, 0.84, 0.83, 1.0)
+
+
+def _ym(N, Lk, mu):   # world y in metres
+    g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); dv = N.new('ShaderNodeMath'); dv.operation = 'DIVIDE'
+    Lk.new(g.outputs['Position'], sp.inputs['Vector']); Lk.new(sp.outputs['Y'], dv.inputs[0]); dv.inputs[1].default_value = mu
+    return dv.outputs[0], g
+
+
+def _mr(N, Lk, src, f0, f1, t0, t1):
+    n = N.new('ShaderNodeMapRange'); n.clamp = True; n.interpolation_type = 'SMOOTHSTEP'
+    for k, x in (('From Min', f0), ('From Max', f1), ('To Min', t0), ('To Max', t1)):
+        n.inputs[k].default_value = x
+    Lk.new(src, n.inputs['Value'])
+    return n.outputs['Result']
+
+
+def _sea(mat, mu):
     """28 Dec: stylised sea like the user's refs: deeper teal-blue, soft wind waves, sun glints (was one flat colour)."""
     nt = mat.node_tree; N, Lk = nt.nodes, nt.links
     b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
@@ -228,27 +247,47 @@ def _sea(mat):
         while b.inputs[inp].links:
             Lk.remove(b.inputs[inp].links[0])
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping')
-    mp.inputs['Scale'].default_value = (0.35, 1.0, 1.0)          # waves stretched along the shore
+    mp.inputs['Scale'].default_value = (0.7, 1.0, 1.0)           # waves a little longer along the shore (0.35 read as streaks)
     Lk.new(tc.outputs['Object'], mp.inputs['Vector'])
     big = N.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = 0.08; big.inputs['Detail'].default_value = 2
     Lk.new(mp.outputs['Vector'], big.inputs['Vector'])
     ramp = N.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].color = (0.05, 0.24, 0.36, 1); ramp.color_ramp.elements[1].color = (0.11, 0.38, 0.48, 1)
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.35, 0.65
-    Lk.new(big.outputs['Fac'], ramp.inputs['Fac']); Lk.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    Lk.new(big.outputs['Fac'], ramp.inputs['Fac'])
+    # 28 Dec: foam line at the shore (ragged outer edge) + a faint broken second line ~2.2 m out
+    y, g = _ym(N, Lk, mu)
+    d = N.new('ShaderNodeMath'); d.operation = 'SUBTRACT'; Lk.new(y, d.inputs[0]); d.inputs[1].default_value = SHORE_Y
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.6 / mu; nz.inputs['Detail'].default_value = 3
+    Lk.new(g.outputs['Position'], nz.inputs['Vector'])
+    jit = N.new('ShaderNodeMath'); jit.operation = 'MULTIPLY_ADD'; Lk.new(nz.outputs['Fac'], jit.inputs[0]); jit.inputs[1].default_value = 0.6
+    Lk.new(d.outputs[0], jit.inputs[2])
+    f1 = _mr(N, Lk, jit.outputs[0], 0.7, 1.3, 1.0, 0.0)   # ~1 m foam band (r1: 0.5 m read as a hairline)
+    ab = N.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'
+    s2 = N.new('ShaderNodeMath'); s2.operation = 'SUBTRACT'; Lk.new(jit.outputs[0], s2.inputs[0]); s2.inputs[1].default_value = 2.5
+    Lk.new(s2.outputs[0], ab.inputs[0])
+    f2a = _mr(N, Lk, ab.outputs[0], 0.06, 0.18, 0.55, 0.0)
+    f2b = _mr(N, Lk, nz.outputs['Fac'], 0.42, 0.55, 0.0, 1.0)
+    f2 = N.new('ShaderNodeMath'); f2.operation = 'MULTIPLY'; Lk.new(f2a, f2.inputs[0]); Lk.new(f2b, f2.inputs[1])
+    fm = N.new('ShaderNodeMath'); fm.operation = 'MAXIMUM'; Lk.new(f1, fm.inputs[0]); Lk.new(f2.outputs[0], fm.inputs[1])
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+    Lk.new(fm.outputs[0], mx.inputs['Factor']); Lk.new(ramp.outputs['Color'], mx.inputs[6]); mx.inputs[7].default_value = FOAM
+    Lk.new(mx.outputs[2], b.inputs['Base Color'])
+    rg = N.new('ShaderNodeMapRange'); rg.inputs['To Min'].default_value, rg.inputs['To Max'].default_value = 0.30, 0.8
+    Lk.new(fm.outputs[0], rg.inputs['Value']); Lk.new(rg.outputs['Result'], b.inputs['Roughness'])
     wav = N.new('ShaderNodeTexWave'); wav.wave_type = 'BANDS'; wav.bands_direction = 'Y'
-    wav.inputs['Scale'].default_value = 0.22; wav.inputs['Distortion'].default_value = 4.0; wav.inputs['Detail'].default_value = 3
+    wav.inputs['Scale'].default_value = 0.22; wav.inputs['Distortion'].default_value = 1.5; wav.inputs['Detail'].default_value = 2
     Lk.new(mp.outputs['Vector'], wav.inputs['Vector'])
-    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.10; bump.inputs['Distance'].default_value = 0.05
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.05; bump.inputs['Distance'].default_value = 0.05
     Lk.new(wav.outputs['Fac'], bump.inputs['Height']); Lk.new(bump.outputs['Normal'], b.inputs['Normal'])
-    b.inputs['Roughness'].default_value = 0.30                    # soft glints, less sky mirror on the wave crests
 
 
-SAND_LO = (0.4793, 0.2232, 0.0953, 1.0)
-SAND_HI = (0.7682, 0.4342, 0.2462, 1.0)
+# 28 Dec: rendered (241,195,167) read salmon vs ref median (198,145,103); x (0.88, 0.72, 0.42) per channel toward orange-tan
+SAND_LO = (0.3627, 0.1527, 0.0360, 1.0)   # r2: (241,175,133) a touch hot -> x (0.86, 0.95, 0.9)
+SAND_HI = (0.5814, 0.2970, 0.0931, 1.0)
 
 
-def _sand(mat):
+def _sand(mat, mu):
     """28 Dec: beach sand like ref/user_19_sand_ref.png: warm orange-tan, soft hand-sculpted lumps + fine grain (was flat)."""
     nt = mat.node_tree; N, Lk = nt.nodes, nt.links
     b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
@@ -268,13 +307,31 @@ def _sand(mat):
     Lk.new(h.outputs['Value'], bump.inputs['Height']); Lk.new(bump.outputs['Normal'], b.inputs['Normal'])
     ramp = N.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].color = SAND_LO; ramp.color_ramp.elements[1].color = SAND_HI
-    Lk.new(vor.outputs['Distance'], ramp.inputs['Fac']); Lk.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    Lk.new(vor.outputs['Distance'], ramp.inputs['Fac'])
+    y, g = _ym(N, Lk, mu)
+    wet = N.new('ShaderNodeMix'); wet.data_type = 'RGBA'; wet.blend_type = 'MULTIPLY'   # darker wet band the last metre before the water
+    Lk.new(_mr(N, Lk, y, SHORE_Y - 1.3, SHORE_Y - 0.2, 0.0, 1.0), wet.inputs['Factor'])
+    Lk.new(ramp.outputs['Color'], wet.inputs[6]); wet.inputs[7].default_value = (0.72, 0.70, 0.68, 1.0)
+    Lk.new(wet.outputs[2], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = 0.85
+
+
+PAINT = (0.86, 0.87, 0.88, 1.0)   # 28 Dec: crisp bright white lane dashes + zebras like user_18 (kit paint #A8B1B4 read cream)
+
+
+def _paint(mat):
+    b = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None:
+        return
+    while b.inputs['Base Color'].links:
+        mat.node_tree.links.remove(b.inputs['Base Color'].links[0])
+    b.inputs['Base Color'].default_value = PAINT
+    b.inputs['Roughness'].default_value = 0.5
 
 
 def apply(objs, mu, bounds, im):
     """Swap every ground object's kit asphalt / flag / kerb material for a city copy with the street pass. Returns counts."""
-    kinds = {'gk_asphalt': asphalt, 'gk_flag': flags, 'gk_kerb': kerb, 'sea': None, 'sand': None}
+    kinds = {'gk_asphalt': asphalt, 'gk_flag': flags, 'gk_kerb': kerb, 'sea': None, 'sand': None, 'gk_paint': None}
     made, n = {}, {}
     for o in objs:
         if o.type != 'MESH':
@@ -286,10 +343,12 @@ def apply(objs, mu, bounds, im):
             if m.name not in made:
                 c = m.copy()
                 c.name = 'city_' + k
+                if k == 'gk_paint':
+                    _paint(c); made[m.name] = c; o.data.materials[i] = c; continue
                 if k == 'sand':
-                    _sand(c); made[m.name] = c; o.data.materials[i] = c; continue
+                    _sand(c, mu); made[m.name] = c; o.data.materials[i] = c; continue
                 if k == 'sea':
-                    _sea(c); made[m.name] = c; o.data.materials[i] = c; continue
+                    _sea(c, mu); made[m.name] = c; o.data.materials[i] = c; continue
                 nt = _NT(c, mu, bounds, im)
                 kinds[k](nt)
                 if k == 'gk_asphalt':
