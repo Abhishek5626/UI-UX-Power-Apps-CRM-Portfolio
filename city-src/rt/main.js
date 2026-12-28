@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const C = window.CITY_CONFIG, K = window.CityCore, A = window.CityAudio;
 const $ = id => document.getElementById(id);
@@ -36,12 +37,20 @@ const P = {
 const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 
-// ---------------------------------------------------------------- renderer, scene, light (city.py rig: sun az -137, el 38, warm; AgX)
+// ---------------------------------------------------------------- renderer, scene, light = city.py's Cycles rig in the same units
+// Checked in Blender 5.3 (rt/cal notes in REALTIME_PLAN r3): a Blender sun of strength S lights white diffuse to S/pi, as a three
+// DirectionalLight of intensity S does; a Blender world of radiance L gives white diffuse L, i.e. three hemisphere irradiance pi*L.
+// AgX "Very High Contrast" = three's AgX + log-space contrast 1.6 about 0.7, +0.36 EV, saturation 0.9 (fit to Blender: 3.6/255 mean error).
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+  'color = ( color - AgxMinEv ) / ( AgxMaxEv - AgxMinEv );',
+  `color = ( color - AgxMinEv ) / ( AgxMaxEv - AgxMinEv );
+	color = ( color + 0.3561 / ( AgxMaxEv - AgxMinEv ) - 0.7 ) * 1.6 + 0.7;
+	color = mix( vec3( dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ) ), color, 0.9 );`);
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !PHONE || devicePixelRatio < 2, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 2));
 renderer.toneMapping = THREE.AgXToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 2 ** -0.12;   // city.py exposure -0.12
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
@@ -49,14 +58,23 @@ scene.background = new THREE.Color('#e9ddd0');
 scene.fog = new THREE.Fog('#e9ddd0', 260, 520);
 const camera = new THREE.PerspectiveCamera(28, innerWidth / innerHeight, 1, 900);
 const SUN_DIR = new THREE.Vector3(-9.03, 9.65, 8.42).normalize();   // Blender (-9.03, -8.42, 9.65) -> Y-up
-const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.80, 0.60), 3.1);
+const SUN_E = 7.3, SUN_C = new THREE.Color(1.343, 0.938, 0.606);   // city.py SUN 7.3 at 4300 K (Blender's linear colour for 4300 K)
+const sun = new THREE.DirectionalLight(SUN_C, SUN_E);
 sun.castShadow = true;
 const SH = PHONE ? 1024 : 2048, SR = 60;   // shadow box follows the view: 120 m square
 sun.shadow.mapSize.set(SH, SH);
 Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 400 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
-scene.add(new THREE.HemisphereLight(new THREE.Color('#dfe8f2'), new THREE.Color('#b9a48e'), 1.15));
+const FILL_C = new THREE.Color(1, 0.89, 0.75), FILL_E = 1.3 * 1.045;   // city.py FILL sun, 60 deg wide: no shadow
+const fill = new THREE.DirectionalLight(FILL_C, FILL_E);
+fill.position.set(1.5, 7.1, 1.5); scene.add(fill);   // Blender (1.5, -1.5, 7.5) aimed at (0, 0, 0.4)
+// sky: world #D8DADF x 0.13 (linear 0.0893, 0.0911, 0.0959) as irradiance pi*L. Ground: one bounce off the lit ground,
+// GROUND_RHO = area-weighted mean linear albedo of the up-facing ground (measured in the page), E = sun (80% lit) + fill + sky.
+const SKY = new THREE.Color(0.0893, 0.0911, 0.0959).multiplyScalar(Math.PI), GROUND_RHO = new THREE.Color(0.50, 0.42, 0.34);
+const eGround = SUN_C.clone().multiplyScalar(SUN_E * Math.sin(THREE.MathUtils.degToRad(38)) * 0.8).add(FILL_C.clone().multiplyScalar(FILL_E * 0.958)).add(SKY);
+const hemi = new THREE.HemisphereLight(SKY, eGround.multiply(GROUND_RHO), 1);
+scene.add(hemi);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
@@ -83,28 +101,138 @@ function sway(m, amp) {   // tree canopies: slow sway by world position (no loop
   };
   return m;
 }
+const NOISE = `
+  float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+`;
+const WORLD_V = s => { s.vertexShader = 'varying vec3 vW;\nvarying vec3 vWN;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vW = (modelMatrix * vec4(position, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);`); };
+// sea = street_mats._sea ported: teal noise ramp (0.05,0.24,0.36)->(0.11,0.38,0.48) over ~60 m, ~1 m ragged foam band at the
+// waterline (SHORE_Y 75.5 m north) + a broken second line 2.5 m out, wind-wave normals (Cycles: wave bands + bump), moving slowly
 function sea(m) {
   m.onBeforeCompile = s => {
-    s.uniforms.uTime = uTime;
-    s.vertexShader = 'uniform float uTime;\nvarying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vW = (modelMatrix * vec4(position, 1.0)).xyz;`);
-    s.fragmentShader = 'uniform float uTime;\nvarying vec3 vW;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `
-      float w = sin(vW.x * 0.42 + uTime * 0.9) * sin(vW.z * 0.31 - uTime * 0.7) + 0.5 * sin((vW.x + vW.z) * 1.3 + uTime * 1.7);
-      float near = 1.0 - smoothstep(25.0, 70.0, length(vViewPosition));   // shimmer close by only: far off it banded into streaks
-      gl_FragColor.rgb *= 1.0 + near * 0.06 * (w - 0.5);
-      gl_FragColor.rgb += vec3(0.05, 0.05, 0.04) * smoothstep(1.1, 1.45, w) * near;
-      #include <dithering_fragment>`);
+    s.uniforms.uTime = uTime; WORLD_V(s);
+    s.fragmentShader = 'uniform float uTime;\nvarying vec3 vW;\nvarying vec3 vWN;\n' + NOISE + s.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      vec2 sp = vec2(vW.x, -vW.z);   // city metres (x east, y north)
+      float big = vn(sp * vec2(0.012, 0.017) + 3.1) * 0.65 + vn(sp * 0.05) * 0.35;
+      vec3 seaC = mix(vec3(0.05, 0.24, 0.36), vec3(0.11, 0.38, 0.48), smoothstep(0.35, 0.65, big));
+      float nz = vn(sp * 1.6 * 4.73 + uTime * 0.15) * 0.6 + vn(sp * 3.1) * 0.4;   // street_mats noise 1.6/mu per metre
+      float jit = (sp.y - 75.5) + nz * 0.6;
+      float foam = max(1.0 - smoothstep(0.7, 1.3, jit), (1.0 - smoothstep(0.06, 0.18, abs(jit - 2.5))) * 0.55 * smoothstep(0.42, 0.55, nz));
+      diffuseColor.rgb = mix(seaC, vec3(0.80, 0.84, 0.83), foam) * vec3(0.62, 0.72, 0.73);   // r3 measured residual vs the stills (sun glint on the 0.45 roughness)`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        vec2 q = vec2(vW.x, -vW.z);
+        float ph = q.y * 1.9 + vn(q * 0.3) * 4.0 - uTime * 0.8;   // wave bands along the shore, distorted
+        vec2 gr = vec2(0.25 * cos(q.x * 0.9 + q.y * 0.4 + uTime * 0.6), cos(ph) * 1.0 + 0.35 * cos(q.y * 4.3 - q.x * 1.1 + uTime * 1.3));
+        float fade = 1.0 - smoothstep(60.0, 180.0, length(vViewPosition));
+        normal = normalize(normal + (viewMatrix * vec4(gr.x, 0.0, -gr.y, 0.0)).xyz * 0.07 * fade);
+      }`);
+  };
+  return m;
+}
+// paving flags = street_mats.flags ported (the bake flattens the kit's flag tops): ground.FLAG 0.45 x 0.30 m half-bond,
+// per-flag tone +-17 %, 0.6-2 cm darker joints (x 0.54), on level surfaces at paving height (baked flag tops sit 0.10-0.12 m) that are not lawn green.
+// Joints fade to their mean darkening where a flag gets under ~8 px (no shimmer at the overview).
+function pave(m) {
+  m.onBeforeCompile = s => {
+    WORLD_V(s);
+    s.fragmentShader = 'varying vec3 vW;\nvarying vec3 vWN;\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if (vWN.y > 0.9 && vW.y > 0.08 && vW.y < 0.2 && !(diffuseColor.g > diffuseColor.r * 1.08 && diffuseColor.g > diffuseColor.b * 1.08)) {
+        vec2 p = vec2(vW.x, -vW.z);
+        float v = p.y / 0.30, row = floor(v), u = p.x / 0.45 - mod(row, 2.0) * 0.5;
+        vec2 cell = vec2(floor(u), row);
+        float dj = min((0.5 - abs(fract(u) - 0.5)) * 0.45, (0.5 - abs(fract(v) - 0.5)) * 0.30);
+        float fw = fwidth(p.x) + fwidth(p.y);
+        float joint = 1.0 - smoothstep(0.006, 0.02 + fw, dj);
+        joint = mix(joint, 0.08, smoothstep(0.02, 0.06, fw));
+        float tone = 1.0 + (h21(cell) * 2.0 - 1.0) * 0.17 * (1.0 - smoothstep(0.03, 0.08, fw) * 0.6);
+        diffuseColor.rgb *= tone * (1.0 - 0.46 * joint);
+      }`);
   };
   return m;
 }
 const MAT = {
-  solid: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0 }),
+  solid: pave(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0 })),
   leaf: sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }), RM.matches ? 0 : 0.012),
+  leafCore: sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, color: new THREE.Color(0.45, 0.45, 0.45) }), RM.matches ? 0 : 0.012),   // inner crown shade under the cards
   glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true }),
   glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }),
-  water: sea(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0 })),
+  water: sea(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0 })),
   pin: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, emissive: new THREE.Color('#3a1810') }),
 };
+
+// ---------------------------------------------------------------- leafy crowns: alpha-tested leaf cards over the canopy clumps
+// The export's clumps (icospheres over binned leaf vertices) read as cubes; they stay as the shaded core and shadow caster,
+// and a few leaf cards per m2 sit on them, facing out (card normal = clump normal, so the crown shades as one round mass).
+function leafTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'); let s = 11;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) {   // overlapping leaves, each with its own grey (shade inside the card)
+    const px = 14 + rnd() * 100, py = 14 + rnd() * 100, a = rnd() * Math.PI, l = 13 + rnd() * 11, g = 150 + rnd() * 105 | 0;
+    x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = `rgb(${g},${g},${g})`;
+    x.beginPath(); x.ellipse(0, 0, l, l * 0.42, 0, 0, Math.PI * 2); x.fill(); x.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const LEAF_TEX = leafTexture();
+const CORE_SHADOW = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });   // drawn only into the shadow map
+const cardMat = (() => {
+  const m = new THREE.MeshStandardMaterial({ map: LEAF_TEX, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85, metalness: 0 });
+  if (!RM.matches) m.onBeforeCompile = s => {   // same wind as the clumps, by the card's world position
+    s.uniforms.uTime = uTime;
+    s.vertexShader = 'uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec3 ip = instanceMatrix[3].xyz; float ph = ip.x * 0.35 + ip.z * 0.27, hh = max(ip.y - 1.5, 0.0);
+      transformed.x += sin(uTime * 1.1 + ph) * 0.012 * hh; transformed.z += cos(uTime * 0.9 + ph * 1.3) * 0.0084 * hh;`);
+  };
+  return m;
+})();
+const CARD = (() => {   // two crossed quads, 1 m, normals all +z (outward after the instance turn)
+  const g = new THREE.BufferGeometry(), P = [], N = [], U = [], I = [];
+  [[1, 0], [0.5, 0.866]].forEach(([cx, cz], k) => {
+    const b = k * 4; P.push(-0.5 * cx, -0.5, -0.5 * cz * 0.6, 0.5 * cx, -0.5, 0.5 * cz * 0.6, 0.5 * cx, 0.5, 0.5 * cz * 0.6, -0.5 * cx, 0.5, -0.5 * cz * 0.6);
+    for (let i = 0; i < 4; i++) N.push(0, 0, 1);
+    U.push(0, 0, 1, 0, 1, 1, 0, 1); I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+})();
+const LEAF_DENS = PHONE ? 1.6 : 4.5, LEAF_CAP = PHONE ? 90000 : 200000;   // cards per m2 of clump surface (22k m2 city-wide); cap leaves room for the instanced trees
+let leafCount = 0;
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = new THREE.Vector3(), _z = new THREE.Vector3(0, 0, 1);
+function cardsFrom(pts, sc = 1) {   // pts: [{p: Vector3 (world, three), n: Vector3, c: Color}]
+  const n = Math.min(pts.length, LEAF_CAP - leafCount); if (n <= 0) return null;
+  const im = new THREE.InstancedMesh(CARD, cardMat, n);
+  for (let i = 0; i < n; i++) {
+    const { p, n: nn, c } = pts[i];
+    _q.setFromUnitVectors(_z, nn); _q2.setFromAxisAngle(_z, Math.random() * 6.283); _q.multiply(_q2);
+    const k = (0.55 + Math.random() * 0.35) * sc; _s.set(k, k, k);
+    _m.compose(p.clone().addScaledVector(nn, 0.06), _q, _s); im.setMatrixAt(i, _m);
+    im.setColorAt(i, c.clone().multiplyScalar(0.85 + Math.random() * 0.3));
+  }
+  leafCount += n; im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere();
+  return im;
+}
+function leafCards(mesh) {   // area-weighted points on a clump mesh
+  const g = mesh.geometry, pos = g.attributes.position, col = g.attributes.color, idx = g.index;
+  const nt = (idx ? idx.count : pos.count) / 3, acc = new Float32Array(nt), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const vi = (t, k) => idx ? idx.getX(t * 3 + k) : t * 3 + k;
+  let s = 0;
+  for (let t = 0; t < nt; t++) { a.fromBufferAttribute(pos, vi(t, 0)); b.fromBufferAttribute(pos, vi(t, 1)); c.fromBufferAttribute(pos, vi(t, 2)); s += b.sub(a).cross(c.sub(a)).length() / 2; acc[t] = s; }
+  const N = Math.round(s * LEAF_DENS), pts = [], mw = mesh.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(mw);
+  for (let i = 0; i < N; i++) {
+    const u = Math.random() * s; let lo = 0, hi = nt - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (acc[m] < u) lo = m + 1; else hi = m; }
+    const i0 = vi(lo, 0); a.fromBufferAttribute(pos, i0); b.fromBufferAttribute(pos, vi(lo, 1)); c.fromBufferAttribute(pos, vi(lo, 2));
+    let r1 = Math.random(), r2 = Math.random(); if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+    const p = a.clone().addScaledVector(b.clone().sub(a), r1).addScaledVector(c.clone().sub(a), r2).applyMatrix4(mw);
+    const n = b.clone().sub(a).cross(c.clone().sub(a)).applyMatrix3(nm).normalize();
+    pts.push({ p, n, c: col ? new THREE.Color().fromBufferAttribute(col, i0) : new THREE.Color(0.2, 0.35, 0.12) });
+  }
+  return cardsFrom(pts);
+}
 
 // ---------------------------------------------------------------- load (ground first, then the places nearest the start)
 const draco = new DRACOLoader().setDecoderPath('/node_modules/three/examples/jsm/libs/draco/');
@@ -113,6 +241,7 @@ const ADIR = /[?&]src\b/.test(location.search) ? 'assets/src/' : 'assets/';   //
 const KEYS = ['ground', 'my_studio', 'nike', 'starbucks', 'my_work', 'mcdonalds', 'travel', 'say_hello', ...(ADIR === 'assets/' ? ['ground_far'] : [])];   // ground_far: rt_bake.py tiles past 95 m from the start
 const pins = {};       // place id -> { mesh, base }
 const pickables = [];  // ground + places, for tap-to-walk
+const leafs = [];
 const props = [], PROP_FAR = PHONE ? 75 : 130;   // small loose parts (rt_bake.py): hidden past this camera distance
 const stats = { bytes: 0, loadMs: 0, loaded: 0, failed: [] };
 function adopt(key, gltf) {
@@ -129,8 +258,11 @@ function adopt(key, gltf) {
       o.matrixAutoUpdate = true; o.userData.place = id;
       pins[id] = { mesh: o, base: o.position.y };
     } else pickables.push(o);
+    if (look === 'leaf') leafs.push(o);
   });
   scene.add(gltf.scene);
+  gltf.scene.updateMatrixWorld(true);
+  for (const o of leafs.splice(0)) { const im = leafCards(o); if (im) scene.add(im); o.material = MAT.leafCore; }
 }
 async function loadAll() {
   for (const key of KEYS) {
@@ -145,8 +277,59 @@ async function loadAll() {
       if (key === 'ground') { $('loading').hidden = true; stats.groundMs = Math.round(performance.now() - t0); }
     } catch (e) { stats.failed.push(key); console.warn('city asset', key, e.message); }
   }
+  await loadInstances();
   stats.loadMs = Math.round(performance.now() - t0);
   if (!stats.loaded) $('loading').textContent = "The city didn't load. Try a refresh.";
+}
+
+// ---------------------------------------------------------------- the city's collection instances (rt_instances.py): people, lamps, benches, pits,
+// parked cars/scooters/cycles, signals, stalls, carts, boats, instanced trees. One InstancedMesh per template + look.
+const C2T = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1), T2C = C2T.clone().invert();   // city Z-up -> three Y-up
+async function loadInstances() {
+  try {
+    const [res, js] = await Promise.all([fetch(`assets/instances.glb`), fetch(`assets/instances.json`).then(r => r.ok ? r.json() : null)]);
+    if (!res.ok || !js) return;
+    const buf = await res.arrayBuffer(); stats.bytes += buf.byteLength;
+    const g = await loader.parseAsync(buf, '');
+    const M = {};
+    for (const [k, t] of Object.entries(js)) M[k] = t.m.map(a => C2T.clone().multiply(new THREE.Matrix4().fromArray(a)).multiply(T2C));
+    const meshes = []; g.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+    const singles = {};   // one-off instancers (geometry-node trees, branches): merged per look into plain meshes, not 1-instance draws
+    for (const o of meshes) {
+      const [, look, key] = o.name.split('|'); const ms = M[key]; if (!ms) continue;
+      if (ms.length === 1) { const gg = o.geometry.clone().applyMatrix4(ms[0]); for (const k of Object.keys(gg.attributes)) if (!['position', 'normal', 'color'].includes(k)) gg.deleteAttribute(k); if (!gg.attributes.color) gg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(gg.attributes.position.count * 3).fill(0.6), 3));
+        if (!gg.index) gg.setIndex([...Array(gg.attributes.position.count).keys()]);
+        for (const k of ['color', 'normal']) if (gg.attributes[k] && gg.attributes[k].normalized) { const a = gg.attributes[k], f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) f[i * a.itemSize + j] = a.getComponent(i, j); gg.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize)); }
+        if (gg.attributes.color.itemSize === 4) { const a = gg.attributes.color, f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } gg.setAttribute('color', new THREE.BufferAttribute(f, 3)); }
+        (singles[look] = singles[look] || []).push(gg); continue; }
+      const im = new THREE.InstancedMesh(o.geometry, look === 'leaf' ? CORE_SHADOW : (MAT[look] || MAT.solid), ms.length);   // instanced crowns: the clump core only casts the shadow, cards are the look
+      ms.forEach((m, i) => im.setMatrixAt(i, m));
+      im.name = 'inst:' + key; im.castShadow = !PHONE && (look === 'solid' || look === 'leaf'); im.receiveShadow = look !== 'glow';
+      im.computeBoundingSphere(); scene.add(im); stats.inst = (stats.inst || 0) + ms.length;
+    }
+    for (const [look, gs] of Object.entries(singles)) {
+      const geo = mergeGeometries(gs, false); if (!geo) continue;
+      const m = new THREE.Mesh(geo, look === 'leaf' ? MAT.leafCore : (MAT[look] || MAT.solid));
+      m.name = 'inst:singles:' + look; m.castShadow = look === 'solid' || look === 'leaf'; m.receiveShadow = look !== 'glow';
+      m.matrixAutoUpdate = false; scene.add(m);
+    }
+    const keep = Math.min(1, LEAF_DENS / 2.5), pts = [], p = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();   // export: 5 points per m2
+    for (const [k, t] of Object.entries(js)) {
+      if (!t.leaf.length) continue;
+      const cen = t.leaf.reduce((a, q) => a.add(new THREE.Vector3(q[0], q[2], -q[1])), new THREE.Vector3()).divideScalar(t.leaf.length);
+      for (const m of M[k]) {
+      nm.getNormalMatrix(m);
+      for (const q of t.leaf) {
+        if (Math.random() > keep) continue;
+        p.set(q[0], q[2], -q[1]); n.copy(p).sub(cen).normalize().applyMatrix3(nm).normalize();   // outward from the crown centre: one round mass
+        p.applyMatrix4(m);
+        for (let r = 0; r < (PHONE ? 2 : 3); r++)   // export points are sparse (<= 420 per crown): jittered cards per point
+          pts.push({ p: p.clone().add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(r * 0.45)), n: n.clone(), c: new THREE.Color(q[6], q[7], q[8]) });
+      }
+      }
+    }
+    const im = cardsFrom(pts, 1.35); if (im) scene.add(im);
+  } catch (e) { stats.failed.push('instances'); console.warn('city instances', e.message); }
 }
 
 // ---------------------------------------------------------------- walkable: city land, the pier, and not inside a building
@@ -165,8 +348,9 @@ function walkable(x, y) {
 
 // ---------------------------------------------------------------- hero, scooter, dog: rigged glTF from rt/rig_export.py
 // Clips: hero walk/idle/ride, dog walk/idle/wag. Walk clips are in place: timeScale = ground speed / the rig's no-slide speed
-// (rig_report.json walk.v_mps), so planted feet stay planted. Walking is 2x the hero's natural pace (a brisk game walk).
-const RIG_V = { hero: 1.1494, dog: 1.199 }, WALK_V = 2.3, DOG_MAX = 3.0;
+// (rig_report.json walk.v_mps = stride / cycle), so planted feet stay planted. Natural walking pace 1.4 m/s (timeScale 1.22, ~114 steps/min);
+// long tap-to-walk trips (> C.rideAfter) go by scooter instead of a faster walk.
+const RIG_V = { hero: 1.1494, dog: 1.199 }, WALK_V = 1.4, DOG_MAX = 3.0;
 const hero = { x: C.heroStart[0], y: C.heroStart[1], target: null, riding: false, forceRide: false, moving: false, phase: 0, yaw: 0, v: 0 };
 const heroG = new THREE.Group(), scootG = new THREE.Group(), dog = new THREE.Group();
 scootG.visible = false; heroG.add(scootG); heroG.userData = { scoot: scootG };
@@ -180,9 +364,24 @@ function play(r, name, scale = 1, fade = 0.22) {
   if (r.cur) r.act[r.cur].fadeOut(fade);
   r.cur = name;
 }
+// Rigs have no baked AO; the warm ground bounce (hemisphere) would light their undersides flat. Cycles' occlusion under the
+// dog's chest and belly reads as a crease where the belly tucks up: darken down-facing vertices above the paws to match.
+function underShade(geo, k, minY) {
+  const n = geo.attributes.normal, p = geo.attributes.position, c = geo.attributes.color; if (!c || !n) return;
+  for (let i = 0; i < c.count; i++) {
+    if (p.getY(i) < minY) continue;
+    const f = 1 - (1 - k) * THREE.MathUtils.smoothstep(-n.getY(i), 0.15, 0.75);
+    c.setXYZ(i, c.getX(i) * f, c.getY(i) * f, c.getZ(i) * f);
+  }
+  c.needsUpdate = true;
+}
 async function loadRig(name, group) {
   const g = await loader.loadAsync(`assets/${name}.glb`);
-  g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  g.scene.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    if (name === 'dog') underShade(o.geometry, 0.62, 0.12);
+  });
   group.add(g.scene);
   if (g.animations.length) {
     const m = new THREE.AnimationMixer(g.scene);

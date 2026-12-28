@@ -66,7 +66,23 @@ def colour(sock, pick, depth=0):
         fac = n.inputs[0]
         f = 0.5 if fac.is_linked else float(fac.default_value if not hasattr(fac.default_value, '__len__') else 0.5)
         if len(cols) >= 2:
-            return _mix(colour(cols[0], pick, depth + 1), colour(cols[1], pick, depth + 1), f)
+            a, b = colour(cols[0], pick, depth + 1), colour(cols[1], pick, depth + 1)
+            bt = getattr(n, 'blend_type', 'MIX')   # r3: a MULTIPLY tint (street_mats ROAD_TINT) was read as the tint itself -> road ~8x too bright
+            if cols[1].is_linked:   # measured r3: blending by a linked (texture/ramp) operand darkened walls 2x and lit lawns 1.6x vs Cycles; keep the plain mix there
+                bt = 'MIX'
+            if bt == 'MULTIPLY':
+                b = tuple(x * y for x, y in zip(a, b))
+            elif bt == 'ADD':
+                b = tuple(x + y for x, y in zip(a, b))
+            elif bt == 'SUBTRACT':
+                b = tuple(max(0.0, x - y) for x, y in zip(a, b))
+            elif bt == 'DARKEN':
+                b = tuple(min(x, y) for x, y in zip(a, b))
+            elif bt == 'LIGHTEN':
+                b = tuple(max(x, y) for x, y in zip(a, b))
+            elif bt == 'SCREEN':
+                b = tuple(1 - (1 - x) * (1 - y) for x, y in zip(a, b))
+            return _mix(a, b, f)
     if t == 'TEX_IMAGE' and n.image and n.image.pixels:
         px = n.image.pixels[:]
         k = max(1, len(px) // 4 // 4096)

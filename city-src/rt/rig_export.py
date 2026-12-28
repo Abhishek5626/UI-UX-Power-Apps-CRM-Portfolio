@@ -555,7 +555,7 @@ def dog_points(root):
     return J
 
 
-DOG_BUDGET = dict(body=2550, paws=560, ears=560, tail=420, muzzle=480, bandana=240, collar=200, eye_white=110, eye_pupil=110,
+DOG_BUDGET = dict(body=4200, paws=560, ears=560, tail=420, muzzle=480, bandana=240, collar=200, eye_white=110, eye_pupil=110,
                   eye_glint=60, nose=130, tongue=60, mouth=90, brows=90)
 LEGS_D = [p + '_' + s_ for p in ('front_upper', 'front_lower', 'hind_upper', 'hind_lower') for s_ in 'LR']
 
@@ -702,7 +702,7 @@ def build_dog():
                   ('hind_upper_' + s_, 'hips', J['hs' + s_], J['hk' + s_], fw), ('hind_lower_' + s_, 'hind_upper_' + s_, J['hk' + s_], J['hp' + s_], fw)]
     rig = Rig('dog_rig', bones)
     rig.ob['size'] = root.scale.x
-    mesh, info = build_mesh('dog', parts, lambda k: DOG_BUDGET.get(k, 100), rig.segs(), dog_allow, 6000)
+    mesh, info = build_mesh('dog', parts, lambda k: DOG_BUDGET.get(k, 100), rig.segs(), dog_allow, 7600)   # r3: body 2550 -> 4200 tris keeps the belly tuck-up line
     rig.skin(mesh)
     for o in list(root.children_recursive) + [root]:
         bpy.data.objects.remove(o)
