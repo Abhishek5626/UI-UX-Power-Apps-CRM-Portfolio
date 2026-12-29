@@ -29,7 +29,8 @@ for (const k of ['walk', 'footAccel', 'footBrake', 'footMaxAccel', 'pivotBrake',
 // walk 1.2 not the built-for 1.4: his cadence is 4.5 steps/s at 1.40 body-heights/s, our clip strides 0.38 bh vs his 0.31, so legs run 1.17x (~14% foot slip) to hit 4.1 steps/s
 const CLIP_V: Record<string, number> = { walk: 1.4 * HS, run: 2.8 * HS };   // clip speeds from chars/verify.mjs: timeScale = speed / clip speed
 const KEYMAP: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-const len = (x: number, y: number) => Math.hypot(x, y);
+const len = (x: number, y: number) => Math.hypot(x, y), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), CL = THREE.MathUtils.clamp;
+const MOUNT = 0.22, DISMOUNT = 0.52;   // his WH(): board pops in over 220 ms, flies off over 520 ms
 const onBridge = (x: number, y: number) => {
   for (const p of WORLD.paths.slice(0, WORLD.nBridges)) for (let k = 0; k + 1 < p.pts.length; k++) {
     const a = p.pts[k], b = p.pts[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L));
@@ -55,15 +56,24 @@ export function Hero() {
   const acts = useMemo(() => {
     const o: Record<string, THREE.AnimationAction> = {};
     for (const clip of g.animations) { const a = mixer.clipAction(clip); a.play(); a.setEffectiveWeight(clip.name === 'idle' ? 1 : 0); o[clip.name] = a; }
-    for (const k of ['jump', 'pet', 'wave']) if (o[k]) { o[k].setLoop(THREE.LoopOnce, 1); o[k].clampWhenFinished = true; o[k].stop(); }
+    for (const k of ['jump_up', 'pet', 'wave', 'land']) if (o[k]) { o[k].setLoop(THREE.LoopOnce, 1); o[k].clampWhenFinished = true; o[k].stop(); }
     return o;
   }, [g, mixer]);
   const ENT = useMemo(() => Object.entries(acts), [acts]), TGT = useRef<Record<string, number>>({});
-  const wgt = useRef<Record<string, number>>({ idle: 1 }), one = useRef({ name: '', t: 0 }), m = useRef({ push: 0, stepD: 0, foot: 0, t: 0, stuck: 0, replanned: false });
+  const wgt = useRef<Record<string, number>>({ idle: 1 }), one = useRef({ name: '', t: 0 }), m = useRef({ push: 0, stepD: 0, foot: 0, t: 0, stuck: 0, replanned: false, was: false, mT: 1, dT: 1, ly: 0, lf: 0, pitch: 0, roll: 0, sq: 0, sqV: 0, wr: 0.1 });
+  const wheels = useMemo(() => ['wheel_F', 'wheel_R'].map(n => sc.scene.getObjectByName(n)).filter(Boolean) as THREE.Object3D[], [sc]), poof = useRef<THREE.InstancedMesh>(null!);
+  useEffect(() => { sc.scene.updateMatrixWorld(true); if (wheels[0]) { const b = new THREE.Box3().setFromObject(wheels[0]); m.current.wr = Math.max(0.02, (b.max.y - b.min.y) / 2); } }, [sc, wheels]);
   useEffect(() => { for (const s of [g.scene, sc.scene]) s.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); }, [g, sc]);
   const cam = useThree(s => s.camera);
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 0.1), h = G.hero, ui = useUI.getState(), riding = ui.ride || G.shift, mm = m.current; mm.t += dt;
+    // --- mount / dismount (his NO / PO): roll straight off at >= 2.2 m/s, step off keeping 0.55 of the board speed
+    if (riding !== mm.was) {
+      mm.was = riding; const sp = len(h.vx, h.vy);
+      if (riding) { if (sp > 0.3 * BODY) h.yaw = Math.atan2(h.vx, h.vy); const b = Math.max(sp, 2.2 * BODY); h.vx = Math.sin(h.yaw) * b; h.vy = Math.cos(h.yaw) * b; mm.push = 0; mm.mT = 0; mm.dT = DISMOUNT; acts.jump_up?.reset().play(); SND.land(3); }
+      else { h.vx = Math.sin(h.yaw) * sp * 0.55; h.vy = Math.cos(h.yaw) * sp * 0.55; mm.dT = 0; mm.mT = MOUNT; }
+    }
+    mm.mT += dt; mm.dT += dt;
     // --- input: keys / joystick (camera relative) or the tap path
     IN[0] = IN[1] = 0; G.keys.forEach(addKey); let ix = IN[0], iy = IN[1];
     const joy = ui.joy; if (joy.mag > 0.02) { ix += joy.x; iy += joy.y; }
@@ -90,20 +100,24 @@ export function Hero() {
     if (riding) {
       // our scooter = their board: accel 1.8 + a 2 m/s push every 0.7 s up to 7.2, friction 0.9, brake 7; turns slower at speed
       const sp = len(h.vx, h.vy), want = mag * cap * P.board;
+      // steering toward the input at lerp(5, 2.1, speed/top) rad/s, x0.35 in the air; more than 2 rad off = brake, not a U-turn
+      // shortcut: below 0.5 body/s it turns instead of braking (else a stopped board pushed backwards never turns); his exact low-speed rule unread
+      const d = mag > 0.02 ? wrap(Math.atan2(dirx, diry) - h.yaw) : 0, rev = Math.abs(d) > 2 && sp > 0.5 * BODY;
       let ns = sp;
-      if (want > sp + 0.05) { ns += P.boardAccel * dt; mm.push -= dt; if (mm.push <= 0 && h.grounded) { ns += P.boardPush; mm.push = P.pushEvery; } }
+      if (rev) ns -= P.boardBrake * dt;
+      else if (want > sp + 0.05) { ns += P.boardAccel * dt; mm.push -= dt; if (mm.push <= 0 && h.grounded) { ns += P.boardPush; mm.push = P.pushEvery; } }
       else if (mag < 0.02) { ns -= P.boardFriction * dt; mm.push = 0; } else ns -= P.boardBrake * dt;
-      ns = THREE.MathUtils.clamp(Math.min(ns, Math.max(want, sp - P.boardBrake * dt)), 0, P.board);
-      if (mag > 0.02) { const want = Math.atan2(dirx, diry), tr = THREE.MathUtils.lerp(P.boardTurnSlow, P.boardTurnFast, sp / P.board); let d = Math.atan2(Math.sin(want - h.yaw), Math.cos(want - h.yaw)); h.yaw += THREE.MathUtils.clamp(d, -tr * dt, tr * dt); }
+      ns = CL(rev || mag < 0.02 ? ns : Math.min(ns, Math.max(want, sp - P.boardBrake * dt)), 0, P.board);
+      if (mag > 0.02 && !rev) { const tr = THREE.MathUtils.lerp(P.boardTurnSlow, P.boardTurnFast, sp / P.board) * (h.grounded ? 1 : 0.35); h.yaw += CL(d, -tr * dt, tr * dt); }
       h.vx = Math.sin(h.yaw) * ns; h.vy = Math.cos(h.yaw) * ns;
     } else {
       const tx = dirx * mag * cap * P.walk, ty = diry * mag * cap * P.walk, dx = tx - h.vx, dy = ty - h.vy, dl = len(dx, dy);
-      let rate = !h.grounded ? P.airAccel : (tx * h.vx + ty * h.vy < 0 ? P.pivotBrake : len(tx, ty) >= len(h.vx, h.vy) ? P.footAccel : P.footBrake);
+      const sp = len(h.vx, h.vy), pivot = h.grounded && mag > 0.02 && sp > 1.2 * BODY && (dirx * h.vx + diry * h.vy) / sp < -0.5;   // sharp reversal: stop fast, no sliding U-turn
+      let rate = !h.grounded ? P.airAccel : pivot ? P.pivotBrake : (tx * h.vx + ty * h.vy >= 0 && len(tx, ty) >= sp ? P.footAccel : P.footBrake);
       rate = Math.min(rate, h.grounded ? P.footMaxAccel : P.airMaxAccel);
       if (dl > 1e-5) { const s = Math.min(dl, rate * dt) / dl; h.vx += dx * s; h.vy += dy * s; }
-      const sp = len(h.vx, h.vy);
-      // yaw follows velocity above 0.3 m/s (no jitter at rest); on a tap path it also turns toward the waypoint from rest
-      if (sp > 0.3 * BODY || (G.path && mag > 0)) { const want = sp > 0.3 * BODY ? Math.atan2(h.vx, h.vy) : Math.atan2(dirx, diry); h.yaw += Math.atan2(Math.sin(want - h.yaw), Math.cos(want - h.yaw)) * Math.min(1, dt * P.turn); }   // yaw only above 0.3 m/s
+      // body faces the INPUT (not the velocity): yaw += clamp(diff * min(1, dt*30), +-15 rad/s * dt)
+      if (mag > 0.02) h.yaw += CL(wrap(Math.atan2(dirx, diry) - h.yaw) * Math.min(1, dt * 30), -P.turn * dt, P.turn * dt);
     }
     // --- move: no floor (the sea) blocks that axis; Rapier slides along walls
     let dx = h.vx * dt, dy = h.vy * dt;
@@ -123,18 +137,26 @@ export function Hero() {
     h.buf = Math.max(0, h.buf - dt); h.air += dt;
     if (h.grounded) h.air = 0;
     if (h.buf > 0 && (h.grounded || h.air < P.coyote)) {
-      h.vz = Math.sqrt(2 * P.gravity * (riding ? P.ollie : P.jumpHeight)); h.grounded = false; h.air = P.coyote; h.buf = 0; mm.push = 0;
-      if (!riding) one.current = { name: 'jump', t: 0 };
+      h.vz = Math.sqrt(2 * P.gravity * (riding ? P.ollie : P.jumpHeight)); h.grounded = false; h.air = P.coyote; h.buf = 0; mm.push = 0; mm.sqV -= 1.6;
+      if (!riding) one.current = { name: 'jump_up', t: 0 };
     }
     if (!h.grounded) {
       if (h.vz > 0 && !h.jumpHeld && h.air > P.minJumpTime + P.coyote) h.vz *= P.jumpCut ** (dt * 60);   // released early: short hop
       h.vz -= (h.vz > 0 ? P.gravity : P.fallGravity) * dt; h.vz = Math.max(h.vz, -P.maxFall); h.z += h.vz * dt;
-      if (h.z <= floor) { SND.land(-h.vz); h.z = floor; h.vz = 0; h.grounded = true; }
+      if (h.z <= floor) { SND.land(-h.vz); mm.sqV += Math.min(-h.vz / BODY, 12) * 0.22; h.z = floor; h.vz = 0; h.grounded = true; }
     } else if (floor < h.z - 0.35) { h.grounded = false; h.air = 0; }      // walked off a step higher than the snap
     else h.z = damp(h.z, floor, 30, dt);                                   // snap to ground (ramps, bridge arches)
     if (h.grounded) G.groundZ = h.z;
     NEXT.x = h.x; NEXT.y = h.z; NEXT.z = -h.y; body.current?.setNextKinematicTranslation(NEXT);
-    vis.current.position.set(h.x, h.z, -h.y); vis.current.rotation.y = h.yaw;   // drawn from this frame's state, not the interpolated physics body (no step lag vs the camera)
+    vis.current.position.set(h.x, h.z, -h.y);   // drawn from this frame's state, not the interpolated physics body (no step lag vs the camera)
+    // --- procedural pose on the clips (his PH()): lean with acceleration + speed, bank into turns, squash spring on jump / land. His units = ours / BODY
+    const id = 1 / Math.max(dt, 1e-4), yr = wrap(h.yaw - mm.ly) * id, fw = h.vx * Math.sin(h.yaw) + h.vy * Math.cos(h.yaw), af = (fw - mm.lf) * id, sB = h.speed / BODY; mm.ly = h.yaw; mm.lf = fw;
+    mm.pitch = damp(mm.pitch, CL(af / BODY * 0.022 + sB * 0.012, -0.22, 0.28), 8, dt);
+    mm.roll = damp(mm.roll, CL(yr * sB * (riding ? 0.05 : 0.025), -0.35, 0.35), 8, dt);   // + = head to his right; our yaw grows clockwise
+    mm.sqV += (-260 * mm.sq - 16 * mm.sqV) * dt; mm.sq = CL(mm.sq + mm.sqV * dt, -0.18, 0.28);
+    // model faces local +Z and game y = -three z, so the three-space yaw is PI - yaw (plain yaw mirrored every N/S move)
+    vis.current.rotation.set(0, Math.PI - h.yaw, mm.roll, 'YXZ'); heroG.current.rotation.x = mm.pitch;
+    heroG.current.scale.set(1 + mm.sq * 0.5, 1 - mm.sq, 1 + mm.sq * 0.5);
     // --- footsteps every 0.42 m (grounded, > 0.4 m/s), stone vs wood, alternate feet; scooter roll loop
     if (h.grounded && !riding && h.speed > 0.4 * BODY) { mm.stepD += h.speed * dt; if (mm.stepD >= P.stepEvery) { mm.stepD -= P.stepEvery; mm.foot ^= 1; SND.step(onBridge(h.x, h.y) ? 'wood' : 'stone', h.speed, mm.foot); } }
     else mm.stepD = 0;
@@ -143,18 +165,31 @@ export function Hero() {
     if (G.oneShot) { one.current = { name: G.oneShot, t: 0 }; G.oneShot = ''; }
     const os = one.current, osA = acts[os.name];
     if (osA && os.t === 0) osA.reset().play();
-    if (osA) { os.t += dt; if (os.t > osA.getClip().duration * (os.name === 'jump' ? 0.85 : 1) || (os.name !== 'jump' && h.speed > 0.6 * BODY)) one.current = { name: '', t: 0 }; }
+    if (osA) { os.t += dt; if (os.t > osA.getClip().duration * (os.name === 'jump_up' ? 0.85 : 1) || (os.name !== 'jump_up' && h.speed > 0.6 * BODY)) one.current = { name: '', t: 0 }; }
     const tgt = TGT.current, gs = h.speed; for (const n in tgt) tgt[n] = 0;
-    if (riding) tgt.ride = 1;
+    if (riding && mm.mT < MOUNT) tgt.jump_up = 1;   // the hop onto the deck
+    else if (riding) { tgt.ride = 1; const l = CL(mm.roll / 0.35, -1, 1); tgt.ride_lean_R = Math.max(0, l); tgt.ride_lean_L = Math.max(0, -l); tgt.ride = 1 - Math.abs(l); }
     else if (osA && one.current.name) tgt[os.name] = 1;
-    else if (!h.grounded) tgt.jump = 1;
+    else if (!h.grounded) tgt.fall = 1;
     else { const k = THREE.MathUtils.clamp(gs / (0.5 * BODY), 0, 1); tgt.idle = 1 - k; tgt.walk = k; }
     for (const [n, a] of ENT) {
-      const w = damp(wgt.current[n] ?? 0, tgt[n] ?? 0, 10, dt); wgt.current[n] = w; a.setEffectiveWeight(w);
+      const w = damp(wgt.current[n] ?? 0, tgt[n] ?? 0, n.startsWith('ride') ? 14 : n === 'fall' || n === 'jump_up' ? 12 : 10, dt);   // his blends: board 14, air 12, rest 10 wgt.current[n] = w; a.setEffectiveWeight(w);
       if (n === 'walk' || n === 'run') a.timeScale = Math.max(0.3, gs / CLIP_V[n]);
     }
     mixer.update(dt);
-    scoot.current.visible = riding; heroG.current.position.y = riding ? SEAT : 0;
+    // --- scooter (his WH()): pops in under the feet, ease-out cubic; on dismount stays put, arcs up, flips, shrinks, then a dust poof
+    const sg = scoot.current, me = 1 - (1 - CL(mm.mT / MOUNT, 0, 1)) ** 3, f = CL(mm.dT / DISMOUNT, 0, 1);
+    if (riding) {
+      sg.position.copy(vis.current.position); sg.position.y += (1 - me) * 0.5 * BODY; sg.rotation.set(0, Math.PI - h.yaw, mm.roll + (1 - me) * Math.PI, 'YXZ'); sg.scale.setScalar(0.6 + 0.4 * me);
+      for (const w of wheels) w.rotation.x += len(h.vx, h.vy) / mm.wr * dt;
+    } else if (f < 1) {
+      sg.position.y = vis.current.position.y + Math.sin(Math.PI * Math.min(f * 1.3, 1)) * 0.55 * BODY; sg.rotation.z = mm.roll + f * Math.PI * 2;
+      const k = CL((f - 0.6) / 0.4, 0, 1); sg.scale.setScalar(1 - k * k * (3 - 2 * k));
+      if (mm.dT + dt >= DISMOUNT) { mm.dT = DISMOUNT; puff(sg.position.x, vis.current.position.y, sg.position.z); }
+    }
+    sg.visible = riding || f < 1;
+    heroG.current.position.y = riding ? SEAT * me + Math.sin(Math.PI * me) * 0.2 * BODY : 0;
+    stepPuffs(poof.current, dt);
     if (MOTION.length < 4000 && (W.__rt?.logMotion)) MOTION.push([+performance.now().toFixed(0), +h.speed.toFixed(3), riding ? 1 : 0, +h.z.toFixed(3)]);
   });
   return <><RigidBody ref={body} type="kinematicPosition" colliders={false} position={T(G.hero.x, G.hero.y, G.hero.z)}>
@@ -162,8 +197,24 @@ export function Hero() {
   </RigidBody>
     <group ref={vis} position={T(G.hero.x, G.hero.y, G.hero.z)}>
       <group ref={heroG}><primitive object={g.scene} scale={HS} /></group>
-      <group ref={scoot} visible={false}><primitive object={sc.scene} scale={HS} /></group>
-    </group></>;
+    </group>
+    <group ref={scoot} visible={false}><primitive object={sc.scene} scale={HS} /></group>
+    <instancedMesh ref={poof} args={[undefined, undefined, PUFFS.length]} frustumCulled={false}><icosahedronGeometry args={[0.22 * BODY, 1]} /><meshStandardMaterial color="#efe7da" roughness={1} /></instancedMesh></>;
+}
+// dust poof: 6 puffs per poof, one instanced mesh of 48; scale grows then shrinks to 0 (no alpha, no sorting)
+const PUFFS = Array.from({ length: 48 }, () => ({ x: 0, y: 0, z: 0, vx: 0, vz: 0, t: 1 })), PUFF_LIFE = 0.5, PM = new THREE.Matrix4(), PQ = new THREE.Quaternion(), PV = new THREE.Vector3(), PS = new THREE.Vector3();
+let puffI = 0;
+function puff(x: number, y: number, z: number) {
+  for (let k = 0; k < 6; k++) { const p = PUFFS[puffI++ % PUFFS.length], a = k * Math.PI / 3 + Math.random() * 0.5; Object.assign(p, { x, y: y + 0.15 * BODY, z, vx: Math.sin(a) * 1.1 * BODY, vz: Math.cos(a) * 1.1 * BODY, t: 0 }); }
+}
+function stepPuffs(im: THREE.InstancedMesh, dt: number) {
+  if (!im) return;
+  PUFFS.forEach((p, i) => {
+    p.t += dt; const u = Math.min(p.t / PUFF_LIFE, 1), s = u < 1 ? Math.sin(Math.PI * Math.sqrt(u)) * (0.6 + 0.6 * u) : 0, drag = Math.exp(-5 * dt);
+    p.vx *= drag; p.vz *= drag; p.x += p.vx * dt; p.z += p.vz * dt; p.y += 0.35 * BODY * dt * (1 - u);
+    im.setMatrixAt(i, PM.compose(PV.set(p.x, p.y, p.z), PQ, PS.setScalar(s)));
+  });
+  im.instanceMatrix.needsUpdate = true;
 }
 const W = window as any;
 
