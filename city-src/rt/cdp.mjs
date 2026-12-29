@@ -60,4 +60,9 @@ if (cmd === 'shot') {
   writeFileSync(a1, Buffer.from(r.result.data, 'base64')); console.log('saved', a1);
   p.ws.close(); process.exit(0);
 }
+if (cmd === 'ortho') {   // node rt/cdp.mjs ortho overview|street out.jpg
+  const p = await page(); await prep(p, null, null);
+  const r = await p.send('Runtime.evaluate', { expression: `(async () => { if (!window.M) window.M = await import('/city-src/rt/measure.js?' + Date.now()); return M.orthoShot('${a1}'); })()`, awaitPromise: true, returnByValue: true });
+  writeFileSync(a2, Buffer.from(r.result.result.value.split(',')[1], 'base64')); console.log('saved', a2); p.ws.close(); process.exit(0);
+}
 if (cmd === 'stop') { try { const p = await page(); await p.send('Browser.close'); } catch (e) { /* not running */ } console.log('stopped'); process.exit(0); }

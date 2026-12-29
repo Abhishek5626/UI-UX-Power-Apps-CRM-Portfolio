@@ -53,7 +53,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 2));
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 2 ** -0.12;   // city.py exposure -0.12
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = { pcf: THREE.PCFShadowMap, soft: THREE.PCFSoftShadowMap, vsm: THREE.VSMShadowMap }[(location.search.match(/[?&]sh=(\w+)/) || [])[1]] ?? THREE.PCFShadowMap;   // r4: soft shadows like Cycles' 18 deg sun disc (penumbra ~0.3 x caster height); PCF read as hard black blobs
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#e9ddd0');
 scene.fog = new THREE.Fog('#e9ddd0', 260, 520);
@@ -65,7 +65,8 @@ sun.castShadow = true;
 const SH = PHONE ? 1024 : 2048, SR = 60;   // shadow box follows the view: 120 m square
 sun.shadow.mapSize.set(SH, SH);
 Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 400 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+sun.shadow.radius = PHONE ? 5 : 10; sun.shadow.blurSamples = PHONE ? 8 : 16;   // ~1.2 m blur at 5.9 cm (desktop) / 11.7 cm (phone) texels
 scene.add(sun, sun.target);
 const FILL_C = new THREE.Color(1, 0.89, 0.75), FILL_E = 1.3 * 1.045;   // city.py FILL sun, 60 deg wide: no shadow
 const fill = new THREE.DirectionalLight(FILL_C, FILL_E);
@@ -273,7 +274,7 @@ function cardsFrom(pts, sc = 1) {   // pts: [{p: Vector3 (world, three), n: Vect
     _m.compose(p.clone().addScaledVector(nn, 0.06), _q, _s); im.setMatrixAt(i, _m);
     im.setColorAt(i, c.clone().multiplyScalar(0.85 + Math.random() * 0.3));
   }
-  leafCount += n; im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere();
+  leafCount += n; im.castShadow = !PHONE; im.receiveShadow = true; im.computeBoundingSphere();   // desktop: dappled card shadows (alpha-tested), the core stops casting
   return im;
 }
 function leafCards(mesh) {   // area-weighted points on a clump mesh
@@ -309,7 +310,7 @@ function adopt(key, gltf) {
     if (!o.isMesh) return;
     const look = (o.name.split('|')[1] || o.material.name.replace('rt_', '')).replace(/^pin_.*/, 'pin');
     o.material = MAT[look] || MAT.solid;
-    o.castShadow = look === 'solid' || look === 'leaf' || look === 'pin' || (look === 'prop' && !PHONE);
+    o.castShadow = look === 'solid' || (look === 'leaf' && PHONE) || look === 'pin' || (look === 'prop' && !PHONE);   // desktop: leaf cards cast the crown shadow
     if (look === 'prop') { o.geometry.computeBoundingSphere(); props.push(o); }
     o.receiveShadow = look !== 'glow' && look !== 'pin';
     o.matrixAutoUpdate = false; o.updateMatrix();
@@ -388,13 +389,13 @@ async function loadInstances() {
         (singles[look] = singles[look] || []).push(gg); continue; }
       const im = new THREE.InstancedMesh(o.geometry, look === 'leaf' ? CORE_SHADOW : (MAT[look] || MAT.solid), ms.length);   // instanced crowns: the clump core only casts the shadow, cards are the look
       ms.forEach((m, i) => im.setMatrixAt(i, m));
-      im.name = 'inst:' + key; im.castShadow = !PHONE && (look === 'solid' || look === 'leaf'); im.receiveShadow = look !== 'glow';
+      im.name = 'inst:' + key; im.castShadow = !PHONE && look === 'solid'; im.receiveShadow = look !== 'glow';
       im.computeBoundingSphere(); scene.add(im); stats.inst = (stats.inst || 0) + ms.length;
     }
     for (const [look, gs] of Object.entries(singles)) {
       const geo = mergeGeometries(gs, false); if (!geo) continue;
       const m = new THREE.Mesh(geo, look === 'leaf' ? MAT.leafCore : (MAT[look] || MAT.solid));
-      m.name = 'inst:singles:' + look; m.castShadow = look === 'solid' || look === 'leaf'; m.receiveShadow = look !== 'glow';
+      m.name = 'inst:singles:' + look; m.castShadow = look === 'solid' || (look === 'leaf' && PHONE); m.receiveShadow = look !== 'glow';
       m.matrixAutoUpdate = false; scene.add(m);
     }
     const keep = Math.min(1, LEAF_DENS / 2.5), pts = [], p = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();   // export: 5 points per m2

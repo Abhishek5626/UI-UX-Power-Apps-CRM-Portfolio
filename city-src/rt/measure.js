@@ -162,3 +162,18 @@ export function stat(x0, y0, w, h, hi = 150) {
   for (let i = 0; i < d.length; i += 4) { const L = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; s += L; if (L > hi) k++; for (let j = 0; j < 3; j++) m[j] += d[i + j] / n; }
   return { rgb: m.map(Math.round), L: +(s / n).toFixed(1), hiPct: +(100 * k / n).toFixed(2) };
 }
+
+// Dev: the page rendered from a still's camera (same size, no fog), as a JPEG data URL (cdp.mjs ortho saves it for A/B with the still)
+export async function orthoShot(name = 'overview') {
+  const c = CAMS[name], { renderer, scene } = window.__rt, { cam, tgt } = orthoCam(c);
+  const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), fog = scene.fog;
+  renderer.setPixelRatio(1); renderer.setSize(c.W, c.H, false); scene.fog = null;
+  let sun; scene.traverse(l => { if (l.isDirectionalLight && l.castShadow) sun = l; });
+  const sd = sun.position.clone().sub(sun.target.position), st0 = sun.target.position.clone();
+  sun.target.position.copy(tgt); sun.position.copy(tgt).add(sd); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
+  renderer.render(scene, cam);
+  const url = renderer.domElement.toDataURL('image/jpeg', 0.85);
+  sun.target.position.copy(st0); sun.position.copy(st0).add(sd);
+  renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); scene.fog = fog;
+  return url;
+}
