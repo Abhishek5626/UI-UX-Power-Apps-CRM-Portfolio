@@ -7,7 +7,7 @@
 # 3 life: camera nudged (screen shift / width) so no person or vehicle straddles the frame edge.
 import math, random
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 import numpy as np
 import ground as G
 from ground import lin, PAVE_Z
@@ -19,16 +19,16 @@ DOOR = (-2.6, 2.6)            # door path x band (studio door at x 0) kept open 
 HERO_R = 4.5                  # hero start (SL.HERO) kept open
 
 
-def _paving_mat(mu):
+def _paving_mat(mu, rect=None, rings=True, name='r5_square_stone'):
     """Large-format stone on world metres: brick texture slabs + border band + rings + wear + grime."""
-    m = bpy.data.materials.new('r5_square_stone')
+    m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     N, Ln = nt.nodes, nt.links
     b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
     b.inputs['Roughness'].default_value = 0.72
-    x0, y0, x1, y1 = L.SQUARE
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    x0, y0, x1, y1 = rect or L.SQUARE
+    cx, cy = ((x0 + x1) / 2, (y0 + y1) / 2) if rings else (1e4, 1e4)   # rings=False: medallion far off
 
     def node(t, **kw):
         n = N.new(t)
@@ -261,7 +261,11 @@ def run(sc, root, mu, cams, cross, seed=55):
         view_n[key] = (n['person'] - np0, n['car'] - nc0)
     # ---- 3 life camera: smallest nudge so no person / vehicle straddles the frame edge
     nudge['life'] = _unclip(sc, mu, cams, 'life')
-    st = dict(n, square_people=sq_people, views=view_n, nudge=nudge)
+    # ---- r6: street casters that no nudge can frame move down their pavement; cut-off vehicles leave the street frame
+    r6 = dict(moved_trees=_move_casters(sc, mu, cams, 'street'), cut_vehicles=_drop_cut(sc, mu, cams, 'street'))
+    r6['east_plaza'] = _east_plaza(sc, mu, ground_z, inst, person, free, n)
+    r6['people'] = _thin_people(sc, mu, cams)
+    st = dict(n, square_people=sq_people, views=view_n, nudge=nudge, r6=r6)
     print('CITY r5 fixes', st)
     return st
 
@@ -341,3 +345,122 @@ def _unclip(sc, mu, cams, key, must_in=()):
     cam.location = cam.location + Vector((right * du + up * dv)[:]) * mu
     cam.data.ortho_scale = ow * mu
     return dict(before=len(before), casters=len(must_in), casters_off_before=out0, after_cost=c, shift_m=(float(du), float(dv)), width_m=round(float(ow), 2))
+
+
+# ---------------------------------------------------------------- r6 (29 Dec lead review of r5)
+def _frame(cams, key, mu):
+    cam, (W, H) = cams[key]
+    q = cam.matrix_world.to_quaternion()
+    return (np.array(cam.matrix_world.translation[:]), np.array((q @ Vector((1, 0, 0)))[:]), np.array((q @ Vector((0, 1, 0)))[:]),
+            cam.data.ortho_scale / 2, cam.data.ortho_scale / 2 * H / W)
+
+
+def _in(fr, pts):
+    c, r, u, hw, hh = fr
+    p = np.array(pts) - c
+    return (np.abs(p @ r) <= hw) & (np.abs(p @ u) <= hh)
+
+
+def _move_casters(sc, mu, cams, key):
+    """Off-frame casters of road shadow in this view: move the whole tree (every object sharing its xy: trunk, leaves, pit) south
+    along its pavement in 1.5 m steps until its shadow leaves the frame (shadow hits checked again after each move)."""
+    bpy.context.view_layer.update()
+    fr = _frame(cams, key, mu)
+    moved = []
+    for b in _casters(sc, mu, cams, key):
+        if _in(fr, b).all():
+            continue
+        bx, by = np.array(b)[:, 0].mean() / mu, np.array(b)[:, 1].mean() / mu
+        grp = [o for o in sc.objects if math.hypot(o.matrix_world.translation.x / mu - bx, o.matrix_world.translation.y / mu - by) < 1.6
+               and (o.name.startswith(('tree_', 'SL_pit', 'DN_pit', 'DN_rtree', 'SL_tree')))]
+        grp = [o for o in grp if o.parent not in grp]   # children ride with their parent
+        if not grp:
+            continue
+        for step in range(1, 7):
+            for o in grp:
+                o.matrix_world = Matrix.Translation((0, -1.5 * mu, 0)) @ o.matrix_world
+            bpy.context.view_layer.update()
+            if not any(abs(np.array(c)[:, 0].mean() / mu - bx) < 2 for c in _casters(sc, mu, cams, key) if not _in(fr, c).all()):
+                break
+        moved.append((round(bx, 1), round(by, 1), -1.5 * step, len(grp)))
+    return moved
+
+
+def _drop_cut(sc, mu, cams, key):
+    bpy.context.view_layer.update()
+    fr = _frame(cams, key, mu)
+    names, boxes = _boxes(sc, mu, None)
+    gone = []
+    for nm, b in zip(names, boxes):
+        k = nm.split('_', 1)[-1]
+        ins = _in(fr, b)
+        if k.startswith(('car', 'sc#', 'cycle')) and ins.any() and not ins.all():
+            bpy.data.objects.remove(sc.objects[nm]); gone.append(nm)
+    return gone
+
+
+def _east_plaza(sc, mu, ground_z, inst, person, free, n):
+    """The plain light ground east of My Studio: stone paving overlay on every 0.5 m cell whose top hit is that plain ground,
+    with the square's shader (own border, no medallion), two planters, a bench and three people."""
+    import bmesh
+    dg = bpy.context.evaluated_depsgraph_get()
+    sx, sy = [c for nm, c, f, k, s_ in L.PLACES if nm == 'My Studio'][0]
+    H = L.PLOT / 2
+    probe = sc.ray_cast(dg, Vector((sx + H + 4.0, sy, 3)) * mu, Vector((0, 0, -1)))
+    if not probe[0]:
+        return 'no ground'
+    ref, zref = probe[4].name, probe[1].z
+    cells = []
+    for i in range(int((sx + H + 0.3) * 2), int((sx + H + 14) * 2)):
+        for j in range(int((sy - H - 6) * 2), int((sy + H + 8) * 2)):
+            x, y = (i + 0.5) / 2, (j + 0.5) / 2
+            h = sc.ray_cast(dg, Vector((x, y, 3)) * mu, Vector((0, 0, -1)))
+            if h[0] and h[4].name == ref and abs(h[1].z - zref) < 0.004 * mu:
+                cells.append((x, y))
+    if len(cells) < 20:
+        return ('few cells', ref, len(cells))
+    xs, ys = [c[0] for c in cells], [c[1] for c in cells]
+    rect = (min(xs) - 0.25, min(ys) - 0.25, max(xs) + 0.25, max(ys) + 0.25)
+    bm = bmesh.new()
+    z = zref + 0.002 * mu
+    for x, y in cells:
+        v = [bm.verts.new(((x + dx) * mu, (y + dy) * mu, z)) for dx, dy in ((-.25, -.25), (.25, -.25), (.25, .25), (-.25, .25))]
+        bm.faces.new(v)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5 * mu)
+    me = bpy.data.meshes.new('r6_east_plaza'); bm.to_mesh(me); bm.free()
+    me.materials.append(_paving_mat(mu, rect, rings=False, name='r6_east_stone'))
+    sc.collection.objects.link(bpy.data.objects.new('r6_east_plaza', me))
+    cx, cy = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+    k0 = n['person']
+    for x, y, what, hd in ((rect[2] - 1.2, cy - 2.0, 'planter', 0), (rect[2] - 1.2, cy + 2.0, 'planter', 0), (rect[2] - 1.3, cy, 'bench', 270)):
+        if rect[0] < x < rect[2] and free(x, y, 1.2):
+            if what == 'planter':
+                inst('sq_planter', lambda: _planter(mu), x, y, 90, z=zref / mu - PAVE_Z); n['planter'] += 1
+            else:
+                inst('bench', lambda: SL._bench(mu), x, y, hd, z=zref / mu); n['bench'] += 1
+    for x, y, hd in ((cx - 1.0, cy + 1.5, 200), (cx - 0.4, cy + 1.6, 160), (cx + 0.5, rect[1] + 1.5, 30)):
+        if free(x, y, 0.8):
+            person(x, y, hd, z=zref / mu)
+    return dict(ref=ref, cells=len(cells), rect=[round(v, 1) for v in rect], people=n['person'] - k0)
+
+
+def _thin_people(sc, mu, cams, target=98):
+    """City total -> target: remove the most crowded people (most others within 6 m) that no close-up camera sees.
+    R5_ people (square, street, arrival) and bench sitters stay."""
+    bpy.context.view_layer.update()
+    ppl = [o for o in sc.objects if o.instance_type == 'COLLECTION' and o.name.split('_', 1)[-1].startswith('p_')]
+    total0 = len(ppl)
+    frs = [_frame(cams, k, mu) for k in cams if k != 'overview']
+    loc = lambda o: [o.matrix_world.translation[:]]
+    cand = [o for o in ppl if not o.name.startswith('R5_') and not o.name.split('_', 1)[-1].startswith('p_F')
+            and not any(_in(f, loc(o)).any() for f in frs)]
+    gone = 0
+    while len(ppl) - gone > target and cand:
+        xy = np.array([o.matrix_world.translation[:2] for o in cand]) / mu
+        allxy = np.array([o.matrix_world.translation[:2] for o in ppl if o.name in sc.objects]) / mu
+        dens = [(np.hypot(*(allxy - p).T) < 6).sum() for p in xy]
+        i = int(np.argmax(dens))
+        o = cand.pop(i)
+        ppl = [q for q in ppl if q != o]
+        bpy.data.objects.remove(o)
+    return dict(before=total0, after=len(ppl), removed=total0 - len(ppl))
