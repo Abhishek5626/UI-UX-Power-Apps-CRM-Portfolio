@@ -231,7 +231,7 @@ export function Dog() {
     const want = G.dogPet > 0 ? 'happy' : len(G.hero.x - D[0], G.hero.y - D[1]) < 4 ? 'wag' : 'idle';
     for (const [n, a] of ent) { const v = damp(w.current[n] ?? (n === 'idle' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; a.setEffectiveWeight(v); }
     mixer.update(dt);
-    if (len(G.hero.x - D[0], G.hero.y - D[1]) < 6) { const yaw = Math.atan2(G.hero.x - D[0], D[1] - G.hero.y);   // game y = -three z: same mirror fix as the hero (was atan2(dx, dy)) ref.current.rotation.y += Math.atan2(Math.sin(yaw - ref.current.rotation.y), Math.cos(yaw - ref.current.rotation.y)) * Math.min(1, dt * 3); }
+    if (len(G.hero.x - D[0], G.hero.y - D[1]) < 6) { const yaw = Math.atan2(G.hero.x - D[0], D[1] - G.hero.y); /* game y = -three z: same mirror fix as the hero */ ref.current.rotation.y += Math.atan2(Math.sin(yaw - ref.current.rotation.y), Math.cos(yaw - ref.current.rotation.y)) * Math.min(1, dt * 3); }
   });
   return <group ref={ref} position={T(D[0], D[1], floorAt(D[0], D[1]) ?? WORLD.islands[0].top)}><primitive object={g.scene} scale={ANIMAL_S} /></group>;
 }
