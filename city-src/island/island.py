@@ -6,6 +6,8 @@
 # Out: island/assets/isl_<id>_raw.glb per island (+ island_raw.glb = all four, for the stage-1 page) + island.json (schema: island/ASSETS.md).
 import bpy, bmesh, os, math, json, random, time
 import numpy as np
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kitlib as K   # CC0 kit pieces (Kenney / KayKit), see assets/KITS_CREDITS.md
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -160,11 +162,11 @@ def seg_dist(p, a, b):
 
 # ---------------------------------------------------------------- palette (flat matte colours; *glow* names = GlowMaterial at export)
 STONE = mat('stone', '#D2BE9C'); STONE2 = mat('stone_dk', '#B39C7C'); KERB = mat('kerb', '#DDC9A8'); CAP = mat('cap', '#E8D9BF')
-JOINT = mat('joint', '#AE9878')   # paving joints: the core shows through 4 cm gaps between tiles
-PAVE = [mat('pave1', '#E6D5B6'), mat('pave2', '#DDCAA8'), mat('pave3', '#EBDDC2')]; PATHM = mat('path', '#CDB894')
-G1, G2, EDGE = mat('lawn1', '#5E9A38'), mat('lawn2', '#6DA944'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#3C7A34')
-TUFT = [mat('tuft1', '#5A9836'), mat('tuft2', '#8DBA4E')]
-LEAF = [mat('leaf_g1', '#4C8F34'), mat('leaf_g2', '#78AE3E'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#3C7A34')]
+JOINT = mat('joint', '#B9A385')   # paving joints: the core shows through 4 cm gaps between tiles
+PAVE = [mat('pave1', '#EADDC7'), mat('pave2', '#E3D4BC'), mat('pave3', '#EFE4D1')]; PATHM = mat('path', '#CDB894')
+G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#5E7D3E')
+TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
+LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
 NEEM = mat('leaf_neem', '#7FAE4A'); BARK = mat('bark', '#6B4A33')
 POST = mat('post', '#2F3B3A'); GLOW = mat('lamp_glow', '#FFD9A0', emit=6.0); WIN = mat('win_glow', '#FFCF8A', emit=1.5)
 WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#B8643C'); MARI = mat('marigold', '#F29A1E')
@@ -569,6 +571,47 @@ def studio_hall(x, y, z):
     log('studio hall %.1f x %.1f, %.1f m tall above its terrace (%.1f above paving)' % (EW, ED, h, zr + 0.8 - TOP))
 
 
+def studio_hall_kit(x, y, z):
+    """My Studio hero from Kenney Fantasy Town Kit pieces (CC0) recoloured like a palace hall: ochre panelled walls with red posts,
+    red veranda pillars, a slate skirt roof + a three-step slate hip roof, on our stone plinth (same marks/collider contract as studio_hall)."""
+    t, n, m = 1.5, 8, 4                       # 12 x 6 m hall on the 1 m kit grid scaled 1.5x
+    W, D = n * t, m * t
+    WALL = {K.WOOD: '#D7A637', K.WOOD_DK: '#A8352B', K.STONE_K: '#CDBFA6'}
+    ROOFC = {K.TEAL: '#74777C', K.RED: '#74777C', K.WOOD: '#5F5650', K.WOOD_DK: '#4A423D', K.STONE_K: '#8E9196'}
+    add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), CAP, bevel=0.08),
+        box('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), STONE2, bevel=0.03))
+    for i in range(2):
+        add(box('hstep', (x, y - 0.4 - (D + 3.4) / 2 - 0.3 * (2 - i), z + 0.125 * (i + 1)), (3.6 + 0.4 * (2 - i), 0.32, 0.25 * (i + 1)), STONE if i else CAP, bevel=0.03))
+    zb = z + 0.5; H1 = 4.2
+    front = lambda i, j, a: K.FT + ('wall-wood-door.glb' if (j == 0 and i in (3, 4)) else 'wall-wood-window-glass.glb' if (i + j) % 2 == 0 or j == 0 else 'wall-wood.glb')
+    add(*K.ring(K.FT + 'wall-wood.glb', None, x, y, n, m, zb, t, sz=H1, recol=WALL, edge_out=0.0, pick=front))
+    for i in range(n + 1):                    # red veranda pillars under the skirt, front + back rows, and the side rows
+        for yy in (y - D / 2 - t * 0.55, y + D / 2 + t * 0.55):
+            add(K.place(K.FT + 'pillar-wood.glb', x - W / 2 + i * t, yy, zb, 0, 2.6, H1, WALL))
+    for j in range(1, m):
+        for xx in (x - W / 2 - t * 0.55, x + W / 2 + t * 0.55):
+            add(K.place(K.FT + 'pillar-wood.glb', xx, y - D / 2 + j * t, zb, 0, 2.6, H1, WALL))
+    zs = zb + H1
+    add(box('beam', (x, y, zs - 0.15), (W + 2 * t, D + 2 * t, 0.3), TIMBER, bevel=0.04))
+    add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n + 2, m + 2, zs, t, recol=ROOFC))
+    zu = zs + 0.6; H2 = 2.0                   # clerestory storey with lattice windows above the skirt
+    add(*K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n, m, zu, t, sz=H2, recol=WALL, edge_out=0.0))
+    ze = zu + H2
+    add(box('beam2', (x, y, ze - 0.12), (W + 0.6, D + 0.6, 0.24), PILLAR, bevel=0.03))
+    rise = 1.14 * t
+    for k, (nn, mm) in enumerate(((n + 2, m + 2), (n, m), (n - 2, m - 2))):
+        add(*K.ring(K.FT + 'roof-high.glb', K.FT + 'roof-high-corner.glb', x, y, nn, mm, ze + k * rise, t, recol=ROOFC))
+    zr = ze + 3 * rise
+    add(box('ridge', (x, y, zr + 0.15), ((n - 2) * t + 0.4, 0.7, 0.4), RIDGE, bevel=0.06))
+    for s_ in (-1, 1):
+        add(box('ridge_end', (x + s_ * ((n - 2) * t / 2 + 0.3), y, zr + 0.45), (0.8, 0.6, 0.5), RIDGE, tilt=s_ * 0.5, bevel=0.06))
+    add(box('sign', (x, y - D / 2 - 0.12, zs - 0.75), (3.6, 0.12, 0.7), BOARD[0], bevel=0.04), box('signbar', (x, y - D / 2 - 0.2, zs - 0.75), (2.8, 0.06, 0.16), CAP, bevel=0.0))
+    EW, ED = W + 2 * t + 0.2, D + 2 * t + 0.2; h = zr + 0.7 - z
+    spot(x, y, max(EW, ED) / 2 * 0.9); collide((x, y, z + 0.5 + H1 / 2), (W + 2 * t, D + 2 * t, H1 + 1.0))
+    S['marks']['my_studio'] = [x, y, EW, ED, round(h, 2), z]
+    log('studio hall (kit) %.1f x %.1f, %.1f m tall above its terrace' % (EW, ED, h))
+
+
 def globe_landmark(x, y):
     """Travel: a big globe on a stepped stone plinth, brass meridian ring, chunky continents."""
     add(box('gp1', (x, y, TOP + 0.3), (6.2, 6.2, 0.6), STONE, bevel=0.1), box('gp1c', (x, y, TOP + 0.64), (6.4, 6.4, 0.1), CAP, bevel=0.04),
@@ -766,11 +809,11 @@ def place(key, x, y, ext, cap, zs, z=TOP):
 
 # ---------------------------------------------------------------- island shell: paving (holes cut), stone courses, kerb (gaps at bridges/piers), path strips
 def shell(iid):
-    bm = bmesh.new(); T_, G_ = 1.2, 0.045   # 1.2 m tiles with 4.5 cm joints: the darker core shows through, like the reference's cut paving
+    bm = bmesh.new(); T_, G_ = 1.8, 0.05   # 1.2 m tiles with 4.5 cm joints: the darker core shows through, like the reference's cut paving
     hole = lambda cx_, cy_: any(a - 0.05 < cx_ < b + 0.05 and e - 0.05 < cy_ < f + 0.05 for a, e, b, f in S['holes'])
     for ix in range(int(2 * HX / T_) + 1):
         for iy in range(int(2 * HY / T_) + 1):
-            x0_, y0_ = -HX + ix * T_ + (0.6 if iy % 2 else 0.0) - 0.6, -HY + iy * T_   # running bond: alternate rows offset half a tile
+            x0_, y0_ = -HX + ix * T_ + (0.9 if iy % 2 else 0.0) - 0.9, -HY + iy * T_   # running bond: alternate rows offset half a tile
             cs = [(x0_ + G_, y0_ + G_), (x0_ + T_ - G_, y0_ + G_), (x0_ + T_ - G_, y0_ + T_ - G_), (x0_ + G_, y0_ + T_ - G_)]
             cs = [(max(-HX + 0.5, min(HX - 0.5, a)), max(-HY + 0.5, min(HY - 0.5, b))) for a, b in cs]
             mx, my = sum(a for a, _ in cs) / 4, sum(b for _, b in cs) / 4
@@ -851,7 +894,7 @@ def fill(iid):
 def build_studio():
     S['paths'] = [[(-3, -3.6), (-3, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-3, -5.0), (-8.5, -5.0), (-8.5, -HY + 0.5)]]
     zt = terrace(-11.0, -1.4, 5.0, 9.3, 1.1, step_x=-3.0, step_w=3.6)
-    studio_hall(-3.0, 4.9, zt)
+    studio_hall_kit(-3.0, 4.9, zt)
     for x in (-10.1, 4.1):
         potted(x, -0.4, z=zt, s=1.2)
     planter(-7.6, -0.5, z=zt); planter(1.6, -0.5, z=zt)
@@ -945,7 +988,7 @@ def tris(o):
 def write_albedo(o):
     me = o.data; n = len(me.loops)
     out = np.ones((n, 4), np.float32)
-    src = me.color_attributes[0] if (o.name.startswith('place_') and len(me.color_attributes)) else None
+    src = me.color_attributes[0] if ((o.name.startswith('place_') or o.get('kit')) and len(me.color_attributes)) else None
     if src is not None:
         buf = np.empty(len(src.data) * 4, np.float32); src.data.foreach_get('color', buf); buf = buf.reshape(-1, 4)
         if src.domain == 'POINT':
@@ -971,9 +1014,10 @@ for iid, name, cx, cy in ISLANDS:
     S = new_state()
     before = set(bpy.data.objects)
     BUILD[iid]()
-    more_trees(9)
+    if iid != 'studio':   # the studio square stays open paving like the reference plaza; props sit at the edges
+        more_trees(9)
     kerb_band()
-    fill_empty = fill(iid)
+    fill_empty = fill(iid) if iid != 'studio' else 0
     shell(iid)
     new = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
     for o in new:
@@ -1080,7 +1124,7 @@ for o in VC:
     me = o.data
     alb = np.empty(len(me.loops) * 4, np.float32); me.color_attributes['alb'].data.foreach_get('color', alb); alb = alb.reshape(-1, 4)
     ao = np.empty(len(me.loops) * 4, np.float32); me.color_attributes['ao'].data.foreach_get('color', ao); ao = ao.reshape(-1, 4)[:, :1]
-    col = alb.copy(); col[:, :3] *= 0.25 + 0.75 * ao   # crevices tinted, not black
+    col = alb.copy(); col[:, :3] *= 0.4 + 0.6 * ao   # crevices tinted, not black
     me.color_attributes.remove(me.color_attributes['alb'])
     a = me.color_attributes['ao']; a.data.foreach_set('color', col.ravel()); a.name = 'Color'
     me.color_attributes.active_color = me.color_attributes['Color']
