@@ -730,18 +730,34 @@ dog.position.copy(T(dogS.x, dogS.y, PAVE)); dog.rotation.y = dogS.yaw;
 let wagUntil = 0;
 function dogPet() { A.play('whine', { gap: 0.8 }); bubble('Happy tail', dogS.x, dogS.y, 1.4); wagUntil = performance.now() + 1600; task('dog'); }
 const birdMat = { koel: '#2f3a44', crow: '#3a3633', myna: '#6b4a35' };
-const birds = C.birds.map(b => {
-  const g = new THREE.Group();
-  const m = new THREE.MeshStandardMaterial({ color: birdMat[b.kind], roughness: 0.8 });
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), m); body.scale.set(1.6, 0.9, 0.9);
-  const wl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.02, 0.12), m), wr = wl.clone();
-  wl.position.set(0, 0.05, 0.1); wr.position.set(0, 0.05, -0.1);
-  g.add(body, wl, wr);
-  const home = T(b.xy[0], b.xy[1], PAVE + 0.1);
-  g.position.copy(home); g.rotation.y = Math.random() * 6;
-  scene.add(g);
-  return { ...b, g, wl, wr, home, away: 0, vel: new THREE.Vector3(), cool: 0 };
+// birds: 2 draws for the flock (body + head + tail merged; wings as instances hinged at the shoulder), local +x = beak
+const BIRD_BODY = mergeGeometries([new THREE.SphereGeometry(0.12, 10, 7).scale(1.5, 0.85, 0.85),
+  new THREE.SphereGeometry(0.075, 8, 6).translate(0.17, 0.07, 0), new THREE.ConeGeometry(0.025, 0.07, 6).rotateZ(-Math.PI / 2).translate(0.27, 0.06, 0),
+  new THREE.BoxGeometry(0.16, 0.02, 0.09).translate(-0.24, 0.02, 0)].map(g => g.toNonIndexed()));
+const BIRD_WING = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.07, 0, 0), new THREE.Vector3(-0.09, 0, 0), new THREE.Vector3(-0.05, 0, 0.24),
+  new THREE.Vector3(0.07, 0, 0), new THREE.Vector3(-0.05, 0, 0.24), new THREE.Vector3(0.02, 0, 0.2)]);
+BIRD_WING.computeVertexNormals();
+const birdM = new THREE.MeshStandardMaterial({ roughness: 0.8 }), wingM = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide });
+const birdIM = new THREE.InstancedMesh(BIRD_BODY, birdM, C.birds.length), wingIM = new THREE.InstancedMesh(BIRD_WING, wingM, C.birds.length * 2);
+birdIM.castShadow = wingIM.castShadow = true; birdIM.frustumCulled = wingIM.frustumCulled = false;   // they fly far from their home bounds
+scene.add(birdIM, wingIM);
+const _bm = new THREE.Matrix4(), _bw = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bs = new THREE.Vector3(1, 1, 1), _bx = new THREE.Vector3(1, 0, 0), _by = new THREE.Vector3(0, 1, 0);
+const birds = C.birds.map((b, i) => {
+  const home = T(b.xy[0], b.xy[1], PAVE + 0.12), c = new THREE.Color(birdMat[b.kind]);
+  birdIM.setColorAt(i, c); wingIM.setColorAt(i * 2, c); wingIM.setColorAt(i * 2 + 1, c);
+  const g = { position: home.clone(), rotation: { y: Math.random() * 6 } };   // plain state; drawn by birdPose()
+  return { ...b, i, g, flap: 0, home, away: 0, vel: new THREE.Vector3(), cool: 0 };
 });
+function birdPose(b) {
+  _bq.setFromAxisAngle(_by, b.g.rotation.y); _bm.compose(b.g.position, _bq, _bs); birdIM.setMatrixAt(b.i, _bm);
+  for (const sd of [1, -1]) {
+    _bw.makeRotationX(sd * b.flap).premultiply(new THREE.Matrix4().makeTranslation(0, 0.07, sd * 0.05));
+    if (sd < 0) _bw.multiply(new THREE.Matrix4().makeScale(1, 1, -1));
+    wingIM.setMatrixAt(b.i * 2 + (sd < 0), _bw.premultiply(_bm));
+  }
+  birdIM.instanceMatrix.needsUpdate = wingIM.instanceMatrix.needsUpdate = true;
+}
+birds.forEach(b => { b.flap = -0.15; birdPose(b); });   // folded wings at rest
 let lastFlap = 0;
 function startle(b, now) {
   b.away = now; const out = T(b.xy[0] - hero.x, b.xy[1] - hero.y, 0).setY(0).normalize();
@@ -922,8 +938,8 @@ function frame(now) {
   birds.forEach(b => {
     if (!b.away) { if (moving && now > b.cool && dist(hero, b.xy) < 7) startle(b, now); return; }
     const t = (now - b.away) / 1000;
-    if (t < 9) { b.g.position.addScaledVector(b.vel, dt); const f = Math.sin(now / 45) * 0.9; b.wl.rotation.x = f; b.wr.rotation.x = -f; }
-    else if (t > 24) { b.g.position.copy(b.home); b.wl.rotation.x = b.wr.rotation.x = 0; b.away = 0; b.cool = now + 4000; }
+    if (t < 9) { b.g.position.addScaledVector(b.vel, dt); b.flap = Math.sin(now / 45 + b.i) * 0.9; birdPose(b); }   // wings beat only while flying away
+    else if (t > 24) { b.g.position.copy(b.home); b.flap = -0.15; b.away = 0; b.cool = now + 4000; birdPose(b); }
   });
 
   // street life
