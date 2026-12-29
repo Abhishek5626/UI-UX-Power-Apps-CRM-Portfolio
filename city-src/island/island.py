@@ -105,6 +105,12 @@ def cyl(name, c, r, h, m, n=10, r2=None):
     return obj_from_bm(name, bm, m)
 
 
+def disc(name, c, r, m, n=24, wd=0.04):   # flat round plate facing -y (sign marks)
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r, radius2=r, depth=wd)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ Matrix.Rotation(math.pi / 2, 4, 'X'), verts=bm.verts)
+    return obj_from_bm(name, bm, m)
+
+
 def wheel(c, r, wd, rz, m):
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=r, radius2=r, depth=wd)
     bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X'), verts=bm.verts)
@@ -167,7 +173,7 @@ PAVE = [mat('pave1', '#EADDC7'), mat('pave2', '#E3D4BC'), mat('pave3', '#EFE4D1'
 G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#5E7D3E')
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
 LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
-NEEM = mat('leaf_neem', '#7FAE4A'); BARK = mat('bark', '#6B4A33')
+NEEM = mat('leaf_neem', '#7FAE4A'); PINE = mat('leaf_pine', '#41693A'); BARK = mat('bark', '#6B4A33')
 POST = mat('post', '#2F3B3A'); GLOW = mat('lamp_glow', '#FFD9A0', emit=6.0); WIN = mat('win_glow', '#FFCF8A', emit=1.5)
 WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#7A4A32'); POT2 = mat('pot_neck', '#5E3826'); MARI = mat('marigold', '#F29A1E')
 MARI2 = mat('marigold2', '#F6C531'); AWN = mat('awning', '#C8473A'); AWN2 = mat('awning2', '#F4EBDD'); TEAL = mat('teal', '#2F7F7A')
@@ -354,6 +360,18 @@ def tree(x, y, s=1.0, leaf=None, z=TOP):
         zz = 2.8 if i == 0 else (rnd.uniform(3.3, 3.6) if i > 3 else rnd.uniform(2.3, 3.0))
         S['trees'].append(ball('crown', (x + d * math.cos(a), y + d * math.sin(a), z + zz * s), r, leaf, sub=2, sq=0.92))
     spot(x, y, 1.2 * s); collide((x, y, z + 1.0 * s), (0.5 * s, 0.5 * s, 2.0 * s))
+
+
+def pine(x, y, s=1.0, z=TOP):   # r10: Korean-style pine like the ref: dark trunk, short leaning limbs, flat stacked pads
+    S['trees'].append(cyl('trunk', (x, y, z), 0.2 * s, 2.6 * s, BARK, n=8, r2=0.12 * s))
+    pads = [(x, y, z + 2.9 * s, 1.15 * s)]
+    for k, (h, L, e) in enumerate(((1.5, 1.3, 0.45), (2.1, 1.1, 0.55))):
+        a = rnd.uniform(0, 6.28) if k == 0 else a + rnd.uniform(2.4, 3.6); ex, ey = L * math.cos(e) * math.cos(a), L * math.cos(e) * math.sin(a)
+        S['trees'].append(box('limb', (x + ex / 2 * s, y + ey / 2 * s, z + (h + L * math.sin(e) / 2) * s), (L * s, 0.16 * s, 0.16 * s), BARK, rz=a, tilt=-e, bevel=0.0))
+        pads.append((x + ex * s, y + ey * s, z + (h + L * math.sin(e) + 0.15) * s, (0.85 - 0.1 * k) * s))
+    for px, py, pz, r in pads:
+        S['trees'].append(ball('crown', (px, py, pz), r, PINE, sub=2, sq=0.38))
+    spot(x, y, 1.0 * s); collide((x, y, z + 1.0 * s), (0.5 * s, 0.5 * s, 2.0 * s))
 
 
 def banyan(x, y, s=1.0):   # wide flat crown, thick trunk, hanging aerial roots
@@ -595,7 +613,22 @@ def side_lift(o, k=1.4):
     lift_alb(buf, k, idx); a.data.foreach_set('color', buf.ravel())
 
 
-def studio_hall_kit(x, y, z):
+def studio_hall_kit(x, y, z, k=0.78):
+    """r10: build the hall, then scale it k x about its base centre (at matched hero size ours was ~25% too big vs his palace). Meshes are world-space."""
+    n0, c0, s0 = len(S['parts']), len(S['col']), len(S['spots'])
+    _studio_hall_kit(x, y, z)
+    M = Matrix.Translation((x, y, z)) @ Matrix.Diagonal((k, k, k, 1)) @ Matrix.Translation((-x, -y, -z)); seen = set()
+    for o in S['parts'][n0:]:
+        if o.data.as_pointer() not in seen:   # shared mesh data must be scaled once
+            seen.add(o.data.as_pointer()); o.data.transform(M)
+    for c in S['col'][c0:]:
+        c[0], c[1], c[2] = x + (c[0] - x) * k, y + (c[1] - y) * k, z + (c[2] - z) * k; c[3] *= k; c[4] *= k; c[5] *= k
+    S['spots'][s0:] = [(x + (a - x) * k, y + (b - y) * k, r * k) for a, b, r in S['spots'][s0:]]
+    m_ = S['marks']['my_studio']; m_[2], m_[3], m_[4] = round(m_[2] * k, 2), round(m_[3] * k, 2), round(m_[4] * k, 2)
+    log('studio hall scaled %.2f -> %.1f x %.1f, %.1f m' % (k, m_[2], m_[3], m_[4]))
+
+
+def _studio_hall_kit(x, y, z):
     """My Studio hero from Kenney Fantasy Town Kit pieces (CC0) recoloured like the reference palace: ochre panelled walls with red posts,
     red veranda pillars, TWO low slate tiers (a skirt roof + a hip roof with a long ridge) with a visible ochre lattice band between them.
     Round 2: about half its island (12 x 9 m over the eaves), ~9 m tall above its terrace (was 13.4 m, three stacked pyramid steps)."""
@@ -603,8 +636,8 @@ def studio_hall_kit(x, y, z):
     W, D = n * t, m * t
     WALL = {K.WOOD: '#EAB83E', K.WOOD_DK: '#B88A36', K.STONE_K: '#CDBFA6'}   # r4: ochre lattice dominant, brown frames (ref palace)
     PILL = {K.WOOD: '#8E2F26', K.WOOD_DK: '#6A241D', K.STONE_K: '#CDBFA6'}
-    ROOFC = {K.TEAL: '#6E7278', K.RED: '#6E7278', K.WOOD: '#6B635C', K.WOOD_DK: '#544B45', K.STONE_K: '#9A9DA2'}
-    ROOFC2 = {K.TEAL: '#868A90', K.RED: '#868A90', K.WOOD: '#7D756E', K.WOOD_DK: '#655C55', K.STONE_K: '#B0B3B7'}   # r3: upper tier lighter, like the ref palace; r9 both tiers darker slate (phone r8 upper read 126 vs ref ~78)
+    ROOFC = {K.TEAL: '#5E6268', K.RED: '#5E6268', K.WOOD: '#6B635C', K.WOOD_DK: '#544B45', K.STONE_K: '#9A9DA2'}
+    ROOFC2 = {K.TEAL: '#73777D', K.RED: '#73777D', K.WOOD: '#7D756E', K.WOOD_DK: '#655C55', K.STONE_K: '#B0B3B7'}   # r3: upper tier lighter, like the ref palace; r9 both tiers darker slate (phone r8 upper read 126 vs ref ~78); r10 one more step (r9 read 101)
     add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), CAP, bevel=0.05),
         box('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), STONE2, bevel=0.02))
     for i in range(2):
@@ -680,8 +713,14 @@ def kit_shop(key, rel, x, y, w_, sign, bar, recol=None, z=TOP):
     o = K.place(rel, x - (lo[0] + hi[0]) / 2 * s, y - (lo[1] + hi[1]) / 2 * s, z - lo[2] * s, 0.0, s, recol=recol); side_lift(o); add(o)
     W, D, H = (hi[0] - lo[0]) * s, (hi[1] - lo[1]) * s, (hi[2] - lo[2]) * s
     f = y - D / 2
-    add(box('sign', (x, f - 0.14, z + min(3.2, H * 0.62)), (W * 0.62, 0.16, 0.62), sign, bevel=0.04),
-        box('signbar', (x, f - 0.24, z + min(3.2, H * 0.62)), (W * 0.42, 0.06, 0.16), bar, bevel=0.0))
+    zs = z + min(3.2, H * 0.62); add(box('sign', (x, f - 0.14, zs), (W * 0.62, 0.16, 0.62), sign, bevel=0.04))
+    if key == 'starbucks':   # r10: flat brand marks on the face (ours, simplified): white ring + green disc
+        add(disc('smark', (x, f - 0.25, zs), 0.27, WHITE_P), disc('smark', (x, f - 0.29, zs), 0.2, sign))
+    elif key == 'nike':   # white swoosh: short down-stroke into a long rising tail
+        add(box('swoosh', (x - 0.42, f - 0.26, zs - 0.02), (0.36, 0.06, 0.1), WHITE_P, tilt=0.7, bevel=0.0),
+            box('swoosh', (x + 0.12, f - 0.26, zs - 0.03), (0.95, 0.06, 0.09), WHITE_P, tilt=-0.38, bevel=0.0))
+    else:
+        add(box('signbar', (x, f - 0.24, zs), (W * 0.42, 0.06, 0.16), bar, bevel=0.0))
     spot(x, y, max(W, D) / 2 * 0.95); collide((x, y, z + H / 2), (W * 0.95, D * 0.95, H))
     S['marks'][key] = [x, y, round(W, 2), round(D, 2), round(H, 2), z]
     log('kit shop', key, rel.split('/')[-1], '%.1f x %.1f x %.1f' % (W, D, H))
@@ -983,7 +1022,7 @@ def build_studio():
     tree(10.8, -1.6, 1.2, LEAF[2]); kit_tree(4.6, 0.6, '#EE9FBA', 'tree_oak.glb', 3.4)
     for mx, my in ((-8.0, -8.0), (2.2, -7.8), (6.6, -2.6)):   # r3: clay jars at the plaza edges
         matkas(mx, my)
-    tree(2.9, 8.2, 1.9, LEAF[2]); kit_tree(-11.6, 3.0, '#4E7A3C', 'tree_plateau.glb', 4.6)   # r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
+    tree(2.9, 8.2, 1.9, LEAF[2]); pine(-11.6, 3.0, 1.1); pine(-9.8, 8.6, 1.0, z=zt); pine(6.4, 8.6, 1.05)   # r10: flat-pad pines (tree_plateau read as a plain kit tree); r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
     planter(-7.0, -1.4); planter(-2.0, -1.4); bench(0.6, -2.4, 0.0)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
@@ -994,7 +1033,7 @@ def build_work():
     S['paths'] = [[(-HX, WEST_Y), (-9.0, WEST_Y), (-9.0, -1.0), (8.5, -1.0), (10.6, EAST_Y), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
                   [(-9.0, -1.0), (-9.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
     zt = terrace(-2.0, 0.6, 8.6, 9.2, 0.45, step_x=3.3, step_w=3.0)
-    kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 9.0, BOARD[0], CAP, z=zt)   # r3: bold kit hero
+    kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 7.0, BOARD[0], CAP, z=zt)   # r10: 9.0 -> 7.0 m (0.78x, hero buildings ~25% too big vs the hero); r3: bold kit hero
     kit_shop('how_i_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-k.glb', -7.4, 5.8, 6.4, BOARD[1], CAP)
     potted(-10.4, 3.4, s=1.1); crates(-4.0, 3.4)
     pond(2.0, -6.0, 7.0, 3.4)
