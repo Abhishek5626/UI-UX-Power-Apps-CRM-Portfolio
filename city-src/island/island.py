@@ -162,7 +162,7 @@ def seg_dist(p, a, b):
 
 # ---------------------------------------------------------------- palette (flat matte colours; *glow* names = GlowMaterial at export)
 STONE = mat('stone', '#D2BE9C'); STONE2 = mat('stone_dk', '#B39C7C'); KERB = mat('kerb', '#DDC9A8'); CAP = mat('cap', '#E8D9BF')
-JOINT = mat('joint', '#B9A385')   # paving joints: the core shows through 4 cm gaps between tiles
+JOINT = mat('joint', '#D3C2A4')   # paving joints (core shows through the gaps); r7 lighter, was #B9A385
 PAVE = [mat('pave1', '#EADDC7'), mat('pave2', '#E3D4BC'), mat('pave3', '#EFE4D1')]; PATHM = mat('path', '#CDB894')
 G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#5E7D3E')
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
@@ -569,7 +569,7 @@ def studio_hall(x, y, z):
     log('studio hall %.1f x %.1f, %.1f m tall above its terrace (%.1f above paving)' % (EW, ED, h, zr + 0.8 - TOP))
 
 
-def front_lift(objs, yf, k=1.3):
+def front_lift(objs, yf, k=1.5):
     """r6: the hall's south (camera) face reads bright yellow like the ref palace: lift its albedo k x and tag it (alb alpha 0.5) for a softer AO in the bake."""
     objs = list(objs)
     for o in objs:
@@ -577,8 +577,22 @@ def front_lift(objs, yf, k=1.3):
         if co[1::3].mean() > yf + 0.6:
             continue
         a = o.data.color_attributes['alb']; buf = np.empty(len(o.data.loops) * 4, np.float32); a.data.foreach_get('color', buf); buf = buf.reshape(-1, 4)
-        buf[:, :3] = np.clip(buf[:, :3] * k, 0, 1); buf[:, 3] = 0.5; a.data.foreach_set('color', buf.ravel())
+        lift_alb(buf, k); a.data.foreach_set('color', buf.ravel())
     return objs
+
+
+def lift_alb(buf, k, sel=slice(None)):
+    """r7: lift albedo k x keeping the hue (scale down if a channel would clip; plain clip turned the yellow lattice lemon-grey), tag alpha 0.5 = soft AO."""
+    c = buf[sel, :3] * k; c /= np.maximum(1.0, c.max(1, keepdims=True)); buf[sel, :3] = c; buf[sel, 3] = 0.5
+
+
+def side_lift(o, k=1.4):
+    """r7: brand shops' east/west walls sit in shade and out-read the sign face: lift faces whose normal is mostly +-x."""
+    me = o.data; n = np.empty(len(me.polygons) * 3, np.float32); me.polygons.foreach_get('normal', n)
+    ls = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_start', ls); lt = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_total', lt)
+    side = np.abs(n[0::3]) > 0.7; idx = np.concatenate([np.arange(a_, a_ + b_) for a_, b_, f_ in zip(ls, lt, side) if f_] or [np.zeros(0, int)])
+    a = me.color_attributes['alb']; buf = np.empty(len(me.loops) * 4, np.float32); a.data.foreach_get('color', buf); buf = buf.reshape(-1, 4)
+    lift_alb(buf, k, idx); a.data.foreach_set('color', buf.ravel())
 
 
 def studio_hall_kit(x, y, z):
@@ -625,9 +639,9 @@ def studio_hall_kit(x, y, z):
     log('studio hall (kit) %.1f x %.1f, %.1f m tall above its terrace' % (EW, ED, h))
 
 
-def stone_lantern(x, y, k=1.3):
+def stone_lantern(x, y, k=0.85):
     """Plaza stone lantern (r3, chunky like the ref): wide square base, short round shaft, platform, fire box with glowing windows,
-    a wide hipped cap roof and a finial. ~2.3 m tall, 1.15 m across the roof; r6: k = 1.3x so it reads at the default zoom."""
+    a wide hipped cap roof and a finial. ~2.3 m tall at k=1; r7: k=0.85 (1.9 m) = ~0.75 hero (2.45 m), the ref lanterns are ~0.7 hero."""
     LR = mat('lantern_roof', '#A9A196')
     add(box('slb', (x, y, TOP + 0.09 * k), (1.0 * k, 1.0 * k, 0.18 * k), STONE2, bevel=0.04), box('slb2', (x, y, TOP + 0.25 * k), (0.78 * k, 0.78 * k, 0.14 * k), CAP, bevel=0.04),
         cyl('slshaft', (x, y, TOP + 0.32 * k), 0.21 * k, 0.7 * k, CAP, 10), box('slplat', (x, y, TOP + 1.09 * k), (0.8 * k, 0.8 * k, 0.14 * k), STONE, bevel=0.04),
@@ -663,7 +677,7 @@ def kit_tree(x, y, leaf, rel='tree_default.glb', s=3.0, z=TOP):
 def kit_shop(key, rel, x, y, w_, sign, bar, recol=None, z=TOP):
     """Brand shop from a Kenney City Kit Commercial building (CC0), scaled to w_ m wide, front to the south, with our own fascia sign."""
     me = K.load(rel); lo, hi = me['lo'], me['hi']; s = w_ / max(hi[0] - lo[0], hi[1] - lo[1])
-    o = K.place(rel, x - (lo[0] + hi[0]) / 2 * s, y - (lo[1] + hi[1]) / 2 * s, z - lo[2] * s, 0.0, s, recol=recol); add(o)
+    o = K.place(rel, x - (lo[0] + hi[0]) / 2 * s, y - (lo[1] + hi[1]) / 2 * s, z - lo[2] * s, 0.0, s, recol=recol); side_lift(o); add(o)
     W, D, H = (hi[0] - lo[0]) * s, (hi[1] - lo[1]) * s, (hi[2] - lo[2]) * s
     f = y - D / 2
     add(box('sign', (x, f - 0.14, z + min(3.2, H * 0.62)), (W * 0.62, 0.16, 0.62), sign, bevel=0.04),
@@ -870,11 +884,11 @@ def place(key, x, y, ext, cap, zs, z=TOP, rz=0.0):
 
 # ---------------------------------------------------------------- island shell: paving (holes cut), stone courses, kerb (gaps at bridges/piers), path strips
 def shell(iid):
-    bm = bmesh.new(); T_, G_ = 1.8, 0.05   # 1.2 m tiles with 4.5 cm joints: the darker core shows through, like the reference's cut paving
+    bm = bmesh.new(); T_, G_ = 1.4, 0.03   # r7: ref-size square slabs on a straight grid, thin joints (was 1.8 m running bond, 5 cm)
     hole = lambda cx_, cy_: any(a - 0.05 < cx_ < b + 0.05 and e - 0.05 < cy_ < f + 0.05 for a, e, b, f in S['holes'])
     for ix in range(int(2 * HX / T_) + 1):
         for iy in range(int(2 * HY / T_) + 1):
-            x0_, y0_ = -HX + ix * T_ + (0.9 if iy % 2 else 0.0) - 0.9, -HY + iy * T_   # running bond: alternate rows offset half a tile
+            x0_, y0_ = -HX + ix * T_ - T_ / 2, -HY + iy * T_   # r7: straight grid like the ref (was running bond)
             cs = [(x0_ + G_, y0_ + G_), (x0_ + T_ - G_, y0_ + G_), (x0_ + T_ - G_, y0_ + T_ - G_), (x0_ + G_, y0_ + T_ - G_)]
             cs = [(max(-HX + 0.5, min(HX - 0.5, a)), max(-HY + 0.5, min(HY - 0.5, b))) for a, b in cs]
             mx, my = sum(a for a, _ in cs) / 4, sum(b for _, b in cs) / 4

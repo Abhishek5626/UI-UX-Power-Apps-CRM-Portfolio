@@ -1,12 +1,9 @@
-# Kit r6 hand-off (29 Dec ~22:20)
-Done + baked + shot (116.4k tris: studio 28.8k / work 28.3k / travel 37.4k / brands 21.9k; shipped isl_*.glb 2.08 MB, island.glb 2.07 MB; no Traceback):
-- trees: more_trees work 3 / travel 2 (was 9 each); work lawn trees 1, dropped kit tree (-4.2,1.6); travel lawn trees 2, dropped kit trees (10.9,8.5) + (1.0,8.6)
-- green kit tree moved to (-11.6, 3.0) west of the hall (was -11.0, 8.4, hidden) - now visible upper-left of the hall
-- hall front lattice: front_lift() lifts albedo 1.3x on the south wall ring + upper band, tags alb alpha 0.5; bake uses AO 0.75+0.25*ao on tagged faces (lights untouched)
-- stone_lantern(k=1.3): all sizes/heights + collider x1.3
-- place(..., rz=) added; Say Hello rz=0.6 rad, door now turned toward the camera
-Pairs: final/parity/look_kit_{d,m}_r6*.jpg (welcome, look, isl0..3); sheets final/parity/sheet_kit_d_r6.jpg (5 ours + ref look), sheet_kit_m_r6.jpg (welcome, isl0, isl2, ref phone welcome).
-Seen in the desktop sheet: work + travel clearly calmer; green tree visible; Say Hello sign/door face the camera; Starbucks + Nike sign faces on the visible south side (looked at isl3 full size in r5 and r6 sheet: signs show, darker sides dominate).
-Gaps: hall main front still reads brown-ish in shade vs ref bright yellow (upper band better) -> try k 1.5 or recolour WALL frames #B88A36 lighter on the front only; lanterns still small next to the ref; welcome camera closer than ref; phone sheet built but NOT looked at.
-NOT done: colliders of moved tree / bigger lanterns / jars NOT walked in the page; PARITY Look rows updated by text only (no new match); 4 MB total with chars not re-measured.
-Next: look at sheet_kit_m_r6.jpg once, walk colliders (hero into the green tree at studio (-11.6,3), a lantern, a jar group), then front k 1.5 + re-bake r7.
+# Kit r7 hand-off (29 Dec ~22:40)
+Done + baked (119.1k tris: studio 29.5k / work 28.9k / travel 38.1k / brands 22.6k; island.glb 2.10 MB; no Traceback) + shot (shoot.sh r7):
+- hall front: new lift_alb() keeps hue when lifting (plain clip turned the lattice lemon-grey); front_lift k 1.5. Live crop: ours front median (129,81,15) vs ref palace (145,97,0); r6 was ~(100,70,9). Reads golden yellow in sheet_kit_m_r7.jpg. Still ~10% darker than ref.
+- lanterns: stone_lantern k 1.3 -> 0.85. Ref lantern = ~0.68 hero height; r6 ours was ~1.15 hero (too big relative to the 2.45 m hero), r7 ~0.7 by eye in d_r7 look.
+- Starbucks/Nike: side_lift() lifts albedo 1.4x on faces with |nx|>0.7 (side walls) in kit_shop. NOT SEEN: d_r7 isl3 shot missing, m_r7 isl3 framed a bridge (camera code being changed by another helper).
+- paving: 1.4 m slabs (was 1.8), straight grid (was running bond), joints 3 cm (was 5) and #D3C2A4 (was #B9A385). Ref joint/slab luminance ~0.72; r6 ours 0.47. r7 joints NOT measured (my crop hit water).
+- colliders walked live (__rt.G.path straight at the collider centre, 5 s): tree (-11.6,3), lantern (-0.6,-4.4), jars (2.2,-7.8) all BLOCKED, hero never inside a box (closest 0.6 m past the box edge). Two south starts did not move at all (start likely off-floor); not re-tried. Script: scratchpad walk.js (copy in this note: teleport, set G.path to the centre, read G.hero).
+Sheet: final/parity/sheet_kit_m_r7.jpg (d look, ref hero_close2, m welcome, m isl3, ref phone welcome).
+Next: shoot the brands island framed on Starbucks/Nike once the camera helper lands; measure joint colour in a plaza crop; if the hall is still darker, soften AO more (0.85+0.15*ao) rather than a bigger k.

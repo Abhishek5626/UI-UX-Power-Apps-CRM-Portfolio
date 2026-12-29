@@ -143,3 +143,5 @@ The long 27-28 Dec session hands over to you (it was at 58% context). Priority o
 - 29 Dec ~22:10 CHARS3 helper 4: collar slope 0.15 shared with bisect + R 0.075 (still ragged), procedural sneakers in chars2.py, run slide cause = 60 Hz key slerp (120 Hz try made it 0.46: revert); dog walk step=3 broke lock (reverted). Not committed. State island/chars/HANDOFF_chars3.md Helper 4.
 - 29 Dec night helper 3: first-key freeze not reproducible (not unlock; native); BODY=HS*1.15 gliding fix in Hero.tsx uncommitted + unverified; see island/HANDOFF_page.md
 - 29 Dec 22:20 island kit r6: trees halved on work/travel, green tree west, hall front lifted, lanterns 1.3x, Say Hello turned; next walk colliders + brighter front (HANDOFF_kit3.md)
+- 29 Dec 22:20 chars3 Helper 5: run revert committed 72e801a; collar + 0.82 walk stride in chars2.py uncommitted (walk slide 0.216 FAIL); next = island/chars/HANDOFF_chars3.md Helper 5
+- 29 Dec 22:40 kit r7: hall hue-kept lift 1.5, lanterns k0.85, brand side lift, 1.4 m straight paving, colliders walked; brands + joints not yet checked (island/HANDOFF_kit3.md)
