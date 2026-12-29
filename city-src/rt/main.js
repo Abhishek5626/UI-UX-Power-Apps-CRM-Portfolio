@@ -299,13 +299,16 @@ function leafCards(mesh) {   // area-weighted points on a clump mesh
 const draco = new DRACOLoader().setDecoderPath('/node_modules/three/examples/jsm/libs/draco/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
 const ADIR = /[?&]src\b/.test(location.search) ? 'assets/src/' : 'assets/';   // ?src = rt_export.py output before rt_bake.py (A/B)
-const KEYS = ['ground', 'my_studio', 'nike', 'starbucks', 'my_work', 'mcdonalds', 'travel', 'say_hello', ...(ADIR === 'assets/' ? ['ground_far'] : [])];   // ground_far: rt_bake.py tiles past 95 m from the start
+const KEYS = ['ground', 'my_studio', 'nike', 'starbucks', 'my_work', 'mcdonalds', 'travel', 'say_hello', ...(ADIR === 'assets/' ? ['ground_far'] : [])];
+const NEW_PLACES = ['home', 'how_i_work', 'arcade', 'mimis_poha'];   // places r1: loaded when rt_export/rt_bake wrote them (manifest.json)   // ground_far: rt_bake.py tiles past 95 m from the start
 const pins = {};       // place id -> { mesh, base }
 const pickables = [];  // ground + places, for tap-to-walk
 const leafs = [];
 const props = [], PROP_FAR = PHONE ? 75 : 130;   // small loose parts (rt_bake.py): hidden past this camera distance
 const stats = { bytes: 0, loadMs: 0, loaded: 0, failed: [] };
+const placeIds = new Set();
 function adopt(key, gltf) {
+  placeIds.add(key.replace(/_/g, '-'));
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
     const look = (o.name.split('|')[1] || o.material.name.replace('rt_', '')).replace(/^pin_.*/, 'pin');
@@ -349,6 +352,9 @@ function mergeCells(key, root) {
   for (let i = leafs.length - 1; i > 0; i--) if (leafs.indexOf(leafs[i]) < i) leafs.splice(i, 1);   // merged leaf tiles appear once
 }
 async function loadAll() {
+  await Promise.all(NEW_PLACES.map(async k => {   // the dev server answers a missing file with the app page (200, text/html): check the type
+    try { const r = await fetch(`${ADIR}${k}.glb`, { method: 'HEAD' }); if (r.ok && !/html/.test(r.headers.get('content-type') || '')) KEYS.push(k); } catch (e) { /* not exported yet */ }
+  }));
   for (const key of KEYS) {
     const url = `${ADIR}${key}.glb`;
     try {
@@ -469,14 +475,14 @@ function duskStep(now) {   // state-tied: moves only while a change is under way
 applyDusk(dusk.v);
 
 // ---------------------------------------------------------------- walkable: city land, the pier, and not inside a building
-const FOOT = { 'starbucks': [7.6, 5.2], 'my-studio': [7.0, 5.5], 'nike': [6.1, 5.9], 'my-work': [6.0, 4.4], 'mcdonalds': [7.6, 5.4], 'travel': [6.0, 4.4], 'say-hello': [6.0, 4.6] };   // layout_plan PLACES footprints
+const FOOT = { 'starbucks': [7.6, 5.2], 'my-studio': [7.0, 5.5], 'nike': [6.1, 5.9], 'my-work': [6.0, 4.4], 'mcdonalds': [7.6, 5.4], 'travel': [6.0, 4.4], 'say-hello': [6.0, 4.6], 'home': [6.0, 5.0], 'how-i-work': [6.5, 5.0], 'arcade': [7.0, 5.0], 'mimis-poha': [4.0, 3.0] };   // layout_plan PLACES footprints
 function walkable(x, y) {
   if (x < -165 || x > 115 || y < -95) return false;
   const [a, b, c, d] = C.pier;
   if (x >= a && x <= c && y >= b && y <= d) return true;
   if (y > C.seaY) return false;
   for (const p of C.places) {
-    const f = FOOT[p.id]; if (!f) continue;
+    const f = FOOT[p.id]; if (!f || !placeIds.has(p.id)) continue;   // only buildings that are in the page
     if (Math.abs(x - p.xy[0]) < f[0] / 2 + 0.35 && Math.abs(y - p.xy[1]) < f[1] / 2 + 0.35) return false;
   }
   return true;

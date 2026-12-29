@@ -631,6 +631,80 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - Lawn must not be the darkest large area: median (146,160,100), shade (112,126,70).
 
 
+- (Studio r5) Give every colour target as ONE RGB with the hue that RGB actually has; measure hue from the median colour, never as the median of per-pixel hues (wraps at 0, gave 356 vs 11 for the same render).
+- (Studio r5) Round puff crowns cap a tree at ~83%: for the user_10 open canopy, build the crown as an open branch structure with irregular clusters, not spheres.
+
+- (Hero r3) "Sharply lined" beard = crisp cheek-line SHAPE, not a hard dark outline: check beard interior colour vs hair (beard was 21,15,11 vs hair 39,28,23) and feather the edge (luminance step <=40).
+- (Hero r3) Builders must report measured numbers from the render, not the script parameters (claimed eyes 0.075 W measured 0.056; claimed beard 56,35,23 was not the body colour).
+
+- (Hero r4) A beard can match the hair in shade and still read ginger when lit: compare LIT areas and saturation, and give beard and hair ONE material.
+
+- (Hero r5) "8-10 flattened S-lobes" turned curls into smooth waves: spec curly hair as many small tight curls with dark gaps, and measure hair texture (local contrast) + outline bumps vs the previous round before showing.
+
+- (Travel r1) Before showing, measure every marker clearance in px at 1200: sign >=22 px above any awning, pin tip >=50 px above the ridge, no grey halo on the roof. Each place needs ONE big theme shape that reads at 300 px.
+
+- (Travel r2) The theme shape and the pin never share the roofline (two same-size rounds compete). Name the exact edge in every clearance target (scallop vs awning top). Keep >=80 px top margin, top/bottom within 20 px.
+
+- (Travel r3) A theme shape moved from roof to ground needs a size target at 300 px (>=28 px) and a spot in open paving, never a corner. Auditors measure clearances column by column against the named edge; builder clearance numbers have been off twice.
+
+- (Travel r4) After moving/turning any prop, check its outline against the building corner lines and which side faces the camera. All plots share ONE neutral ground colour (~224,210,197 / studio 226,214,202) so they read as one street. Every audit must name and compare against the user refs (Travel r1-r4 cited none).
+
+- (Travel r5) A prop moved to clear one edge landed on the next (shutter) and drifted from its group: after any move, check it against everything behind it and re-measure distances inside the group.
+
+- (My Work r1) Shading a saturated material makes the shade face MORE saturated (0.45 lit -> 0.63 shade): give the shade face its own RGB target, and give walls and roof different hues or a clear lightness step. Ask builders for glow ratios against the wall the glass sits in.
+
+- (My Work r2) Give every material a BAND (min and max saturation, lightness, texture at 300 px), not only a ceiling: brick over-corrected into pink plaster (texture 5.7 -> 1.1). Check a new colour does not copy a neighbour (zinc came out teal like Travel).
+
+- (My Work r3) Check a target can physically exist before writing it (1.15x of L 225 paving needs L 259). On bright surfaces ask for warmth (hue/saturation), or put the glow on a darker surface.
+
+- (My Work r4) Give prop positions as px offsets from a named edge ("at the corner" lands ON the corner line). After turning a figure, re-check what it now covers. Colour claims must use a mask of that material only (roof "hue 73" did not reproduce: panels measure 208).
+
+- (My Work r5) A prop enlarged to read at 300 px needs a cover limit for every opening behind it (door/window leaf cover <=10%). A figure moved off one shape needs >=8 px clearance from the next; touching outlines read as overlap.
+
+- (Say Hello r1) A stepped roof reads as a lid at 300 px: a tile roof needs one continuous curve with rows as texture. A theme shape needs a size CAP (<=1.3x a person) as well as a minimum. Every plot gets a tree + a lantern so no plot reads bare.
+
+- (Say Hello r2) A ring-tiled dome needs ONE tile tone or it reads as a bullseye. Placement targets need coordinates in open paving; distances need a named pair of edges (trunk base to seat edge). Before ruling a target impossible, try a colour that hits both (e.g. 252,212,138 = sat 0.45 at L 215).
+
+- (Say Hello r3) A light pool needs a PEAK saturation cap and must never be redder than its lamp (median alone passed while the ring burned at sat 0.60). A tree spec needs trunk width at a named height, a leaf fill ratio and zero stray leaves. Reuse the My Work r5 tree (passed at 0.6-0.7 cover) instead of re-inventing trees per building.
+
+- (Say Hello r4) Every fix spec needs a LOWER limit too: a light pool must be brighter than the paving around it by a set amount (r4 pool was 9 L darker). Before keeping a colour target, check at least one pixel in the frame meets it (AgX caps L>=210 + sat>=0.45).
+
+- (Say Hello r5) A bright light pool cannot also be warm under AgX: write pool targets as "+N L over the surround at sat X" with L capped near 234, and grade them on the real shared ground, not the audit plate.
+
+- (City s3) Hue/Sat nodes cannot move a hue far (olive -> green stuck at 92 vs 155): for large hue fixes use a colour override on that material, not a tint.
+
+- (City s4) A layout that passes spacing rules can still read empty: check the overview for share of frame covered by real places + street life vs blank blocks before adding more places.
+
+- (City s5) Block interiors are most of the overview: a flat fill under them reads as "not rendered" (std 1.6). Give every surface in frame real material before judging a layout.
+
+- (City s6) Grain finer than a pixel vanishes at the overview (14 px/m): surface detail must be sized in pixels at the viewing scale (speckle >= 0.1 m, joints as 2-3 cm darker bands, per-flag tone). Measure road/pavement as luma minus gaussian(sigma 3 px) inside geometric masks (street_measure.py), not by eye.
+
+- (City s7) Probe code can cost more than the render: calling evaluated_get() per ray cost ~1 h per place on one CPU core. Evaluate each mesh once, and run Blender with unbuffered stdout so a stall is visible in the log.
+
+- (City web) Never show a placeholder interaction layer (flat SVG character/dog over a still render) as progress: the user judged the whole city by it. Show interaction only once its sprites/models match the render quality, or label it clearly as a wireframe.
+
+- (RT 28 Dec) Voxel remesh of open leaf cards comes out near empty (studio 265k tris -> 48): build canopies as icosphere clumps over binned leaf vertices instead. A per-object tri cap is not enough: McDonald's is 1,700 small people parts (631k tris at a 2.5k cap), so give every exported group a total budget too.
+- (RT 28 Dec) fps from a hidden Browser pane reads 1-2 (background throttling): show the pane before measuring (same scene: 1-2 fps hidden, 142 fps shown).
+
+- (City density 28 Dec) Never grid-scan the city with scene.ray_cast: each call walks all ~16k objects, so a 0.5 m scan of the blocks (~160k rays) ran > 40 min and held a shared render. Use object bounding boxes in plan (8 s for the whole city); keep rays for a few hundred prop feet.
+
+- (City density 28 Dec) Shared modules hit every builder: city.py imports city_fill -> density for anyone rendering, so a slow or half-done pass in my file stalls the other builders too. Dry-run new passes with 0 samples (no GPU) before saving them where city.py imports them.
+
+- (Fillers v2) Count render-time costs per pass, not per kit: the city run with the new density.py pass sat >55 min CPU-bound in city_fill while fillers v2 build in 1.2 s for 106 houses and `--no-density` runs finish in 6 min. Time each pass (unbuffered log + timestamps) before blaming the newest kit. Repeated details as linked duplicates kept 106 detailed houses at 37 k unique + 78 k instanced faces.
+
+- (RT 28 Dec r2) Collapse-decimating the paving kit (gk_flag etc.) tilts flag tops into a sawtooth of light/dark triangles at 2-10 cm; flat kit parts need planar dissolve + dropping unseen bottoms/sides, never collapse. A per-vertex AO bake triples Draco colour size unless the values sit on plateaus (1/12 steps, 1.0 above 0.94); per-corner shade on leaf clumps cost ~1 MB for little.
+- (RT 28 Dec r2) Compare a real-time view with a render by REGION MEAN colour (road/pavement/lawn/sand/roof/wall/sea, same classifier both sides), not per-pixel: the stills are a few px off and of different dates (overview still has the old warm road, street still the slate road), so per-pixel diff stays ~40 whatever the look. Calibrate region gains in linear space and iterate 2-3 bakes; AO changes the result, so calibrate after AO.
+- (RT 28 Dec r2) A hidden Browser pane stops rAF and throttles timers to ~1/min: page scripts that wait on setTimeout take minutes. Start them async, store the result on window, read it later; time frames with forced renders + gl.finish, not fps.
+
+- (City density r4) Smooth icosphere crowns read as clay blobs (crown luma high-pass std 3.1 vs 19-22 on the leaf-card trees): build every tree from the trees.py leaf cards + tree_leaf recipe; tight clumps (0.55 sigma, ~700 cards each) give a full ROUND crown (mask 19k px vs 5.7k) at the same texture (21.2). Measure: std of L - box5(L) inside an eroded green mask per crown box.
+- (City density r4) Write the measuring method next to every share you report (script path + thresholds): the 7.5% -> 6.1% "pale-flat" figure could not be reproduced. r4 method: scratchpad pale2.py = land tiles of 14 px at 1200 wide, luma std < 3, mean L > 150, sat < 0.3.
+- (City batch) A background shell can die mid-batch with no FAIL line (r4: the 21:33 starbucks step vanished, the trap-less lock was then left to whoever ran next). Start long batches detached (Start-Process) with `trap 'rmdir lock' EXIT`, and watch batch.log for each step, not the shell's exit.
+
+- (RT 28 Dec r3) Match light UNITS before touching colour: checked in Blender 5.3, a sun of strength S lights white diffuse to S/pi exactly as a three DirectionalLight of intensity S; a world of radiance L = three hemisphere irradiance pi*L; three's AgX has no "Very High Contrast" look (fit: +0.36 EV, log contrast 1.6 about 0.7, sat 0.9, 3.6/255 error). Wall gains of 4x were the missing ground bounce: hemisphere ground = ground albedo x ground irradiance. With the rig matched, walls/pavement/lawn needed ~0.9 with no gains.
+- (RT 28 Dec r3) A region gain hides an albedo misread and wrecks everything sharing the region: rt_export read a MULTIPLY tint node as the tint itself (road 8x too bright), the 0.13 road gain fixed the mean and turned the white lane paint grey. Check per material, not per region; a tint's operand must be an unlinked colour to multiply (linked texture operands misread the other way).
+- (RT 28 Dec r3) rt_export's build() only took real meshes: every collection instance (91 people, 54 lamps, cars, scooters, signals, stalls, round trees, pits) and every geometry-node instance was missing from the page. Read depsgraph.object_instances keyed by inst.parent (the top-level instancer; instance_object is the nested one) and draw them as InstancedMesh.
+- (RT 28 Dec r3) Two 4 GB Blender jobs at once nearly ran the PC out of RAM with the user working: run Blender jobs one after another.
+
 - (City r5 square) A pattern sized for close-ups vanishes in the views: the Studio Square herringbone has 8 mm joints (< 1 px at 109 px/m), so the plaza read as a blank beige slab. Paving that must read in a city view needs a large module (1.2 x 0.6 m slabs, 4 cm joints, per-slab tone, border band, medallion, wear) sized in pixels at the viewing scale (elements/r5_fixes.py shader).
 - (City r5 street) A dark road blob with nothing in frame is an off-frame caster, not a bug in the asphalt: shadow rays from the shaded road found Centre Avenue round trees at (-4,-12) / (-4,-64) just past the left edge, smeared into shapeless blobs by the 18 deg sun disc. Probe it with one sun ray per road sample (caster name + instance location + in/OFF frame), then frame the view so the caster is in it; do not hide casters.
 - (City r5 life) Check every camera for people/vehicles straddling the frame edge by projecting instance bounding boxes (numpy, no rays) and nudge the camera by the smallest shift that clears them (r5_fixes._unclip).
@@ -650,3 +724,9 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - (Water r2) A wet-sand multiply with a bluer factor (0.60, 0.62, 0.70) darkens AND desaturates; a warm factor made a burnt-orange smear.
 - (Water r2) Check other cameras with a crop of the frame edge facing the sea before re-rendering them: McDonald's / Travel / Say Hello show dry sand only, so the sea and wet band changes do not reach them.
 - (Water r2) The 4K overview final crashed at 10 min (C++ exception, free RAM fell to 244 MB of 24 GB: Chrome 8.7 GB + Claude 6.4 GB + Figma 2.3 GB open). Before a long final, check free RAM is > ~9 GB; Blender needs ~7 GB for this scene.
+
+- (RT r4, 29 Dec) The rt colour estimator followed TEX_BRICK's first input (Color1 0.94 grey), so every filler roof and brick wall exported as the same light grey and the bake hid it with a 0.18-0.35 "roof gain". Check what a node TYPE returns before tuning a region gain; fixed by averaging bricks/mortar by area and letting a MULTIPLY by a brick texture multiply.
+- (RT r4) Region gains fitted to one set of stills go stale when the stills are re-rendered: against the 29 Dec stills the r3 gains (pavement 0.71, wall 1.55, lawn 0.33-0.54) were all wrong by 1.4-2x while the page had not changed. Re-measure against the stills of the day before every bake, and keep gains near 1 unless a material is proven misread.
+- (RT r4) A hidden Browser pane throttles timers and image decodes to minutes (a 4k still decode never finished). Drive a headless Chrome with the real GPU over CDP instead (rt/cdp.mjs: eval / shot / ortho); CDP emulation overrides end with the session, so pass the size on every call that measures or shoots.
+- (RT r4 water) Porting Blender noise thresholds to value noise needs re-tuning by look: the 0.60-0.74 crest band lit 4x more sea than in Cycles (grey cloud blobs); 0.66-0.80 matched. Find a lift's source by switching parts off (sun 0, env 0) and measuring the share of bright pixels before changing normals.
+- (RT r4 phone) Draw calls on the phone were the ground's 40 m tiles x looks (~120 meshes, x2 with shadows): joining them per look into 80 m cells at load cut start 229 -> 165 draws. VSM soft shadows cost +66 draws and 2x frame time on the phone; PCF with shadow.radius gives the same soft look at no extra draws.

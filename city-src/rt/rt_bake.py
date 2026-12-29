@@ -15,6 +15,7 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(HERE, 'assets', 'src'), os.path.join(HERE, 'assets')
 KEYS = ['ground', 'my_studio', 'nike', 'starbucks', 'my_work', 'mcdonalds', 'travel', 'say_hello']
+KEYS += [k for k in ('home', 'how_i_work', 'arcade', 'mimis_poha') if os.path.exists(os.path.join(SRC, k + '.glb'))]   # places r1, once exported
 FIX = json.load(open(os.path.join(OUT, 'colour_fix.json'))) if os.path.exists(os.path.join(OUT, 'colour_fix.json')) else {}
 AO_N, AO_D, AO_K = 12, 2.5, 0.6
 LEAF_RATIO = 0.6
