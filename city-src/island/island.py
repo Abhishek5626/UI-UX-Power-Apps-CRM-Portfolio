@@ -325,7 +325,8 @@ def fence(pts, h=0.85, m=WHITE_P):
         collide(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, TOP + h / 2), (L, 0.15, h), rz)
 
 
-def lawn(x0, y0, x1, y1, trees=0, leafs=None):
+def lawn(x0, y0, x1, y1, trees=0, leafs=None, z=TOP):
+    TOP = z   # r12: lawns can sit on a terrace
     add(box('ledge', ((x0 + x1) / 2, (y0 + y1) / 2, TOP + 0.08), (x1 - x0, y1 - y0, 0.16), EDGE, bevel=0.05))
     n = max(1, round((x1 - x0 - 0.4) / 1.4)); sw = (x1 - x0 - 0.4) / n
     for i in range(n):
@@ -642,7 +643,7 @@ def _studio_hall_kit(x, y, z):
         box('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), STONE2, bevel=0.02))
     for i in range(2):
         add(box('hstep', (x, y - 0.4 - (D + 3.4) / 2 - 0.3 * (2 - i), z + 0.125 * (i + 1)), (3.6 + 0.4 * (2 - i), 0.32, 0.25 * (i + 1)), STONE if i else CAP, bevel=0.03))
-    zb = z + 0.5; H1 = 3.8
+    zb = z + 0.5; H1 = 4.4   # r12: 3.8 -> 4.4, his palace stands taller
     front = lambda i, j, a: K.FT + ('wall-wood-door.glb' if (j == 0 and i in (2, 3)) else 'wall-wood-window-glass.glb' if (i + j) % 2 == 0 or j == 0 else 'wall-wood.glb')
     add(*front_lift(K.ring(K.FT + 'wall-wood.glb', None, x, y, n, m, zb, t, sz=H1, recol=WALL, edge_out=0.0, pick=front), y - D / 2))
     for i in range(n + 1):                    # red veranda pillars under the skirt, front + back rows, and the side rows
@@ -656,12 +657,17 @@ def _studio_hall_kit(x, y, z):
     add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n + 2, m + 2, zs, t, recol=ROOFC))   # tier 1: skirt, rises 0.95 m
     zd = zs + 0.63 * t
     add(box('deck', (x, y, zd - 0.06), (W + 0.1, D + 0.1, 0.12), mat('roof_deck', '#6A6D72'), bevel=0.02))
-    zu = zd; H2 = 2.1                         # the ochre lattice band between the tiers, set back 1.5 m from the wall line
+    zu = zd; H2 = 2.9   # r12: 2.1 -> 2.9 so the band between the tiers reads clearly;                        # the ochre lattice band between the tiers, set back 1.5 m from the wall line
     add(*front_lift(K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n - 2, m - 2, zu, t, sz=H2, recol=WALL, edge_out=0.0), y - (m - 2) * t / 2))
     ze = zu + H2
     add(box('beam2', (x, y, ze - 0.1), ((n - 2) * t + 0.3, (m - 2) * t + 0.3, 0.2), PILLAR, bevel=0.03))
     add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n - 1, m - 1, ze, t, recol=ROOFC2))   # tier 2: low hip, eave 0.86 m past the band
     zr = ze + 0.63 * t
+    for zc_, hx_, hy_ in ((zs, (n + 2) * t / 2, (m + 2) * t / 2), (ze, (n - 1) * t / 2, (m - 1) * t / 2)):   # r12: upturned eave corners on both tiers (ref palace)
+        for sx_ in (-1, 1):
+            for sy_ in (-1, 1):
+                rz_ = math.atan2(sy_, sx_)
+                add(box('eave_tip', (x + sx_ * (hx_ + 0.2), y + sy_ * (hy_ + 0.2), zc_ + 0.3), (1.2, 0.32, 0.16), RIDGE, rz_, 0.03, tilt=-0.5))
     add(box('ridge', (x, y, zr + 0.08), ((n - 3) * t + 0.9, 0.55, 0.18), RIDGE, bevel=0.04))   # r4: light + thin
     for s_ in (-1, 1):
         add(box('ridge_end', (x + s_ * ((n - 3) * t / 2 + 0.45), y, zr + 0.24), (0.55, 0.4, 0.28), RIDGE, tilt=s_ * 0.5, bevel=0.04))
@@ -1009,16 +1015,17 @@ def build_studio():
     S['paths'] = [[(-4.5, -2.7), (-4.5, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.5, -5.0), (-5.6, -5.0), (-5.6, -HY + 0.5)]]
     zt = terrace(-11.0, -0.6, 2.0, 9.3, 1.1, step_x=-4.5, step_w=3.6)
     studio_hall_kit(-4.5, 5.0, zt)
-    potted(1.1, 0.2, z=zt, s=1.2); pine(-9.6, -0.1, 1.0, z=zt)   # r11: front-left terrace pine in the phone frame, like his left-front pine
+    potted(1.1, 0.2, z=zt, s=1.2); pine(-8.2, -0.1, 1.0, z=zt)   # r12: -9.6 -> -8.2 (was half cut at the phone's left edge); r11: front-left terrace pine in the phone frame, like his left-front pine
     home(8.3, 6.3)
     for lx in (-8.4, -0.6, 3.4, 7.4):   # r11: lanterns in one tidy row like his (was scattered); tulsi, 2 benches, 3 jar groups dropped (~60% props)
         stone_lantern(lx, -3.8)
     chai_stall(8.2, -8.6)
     pier(-5.6, -HY, (0, -1)); signboard(-7.4, -8.6, 0.0, BOARD[0])
     lawn(-11.4, -8.4, -9.4, -1.6, trees=0)
+    lawn(-10.7, 0.7, -9.9, 9.0, z=zt); lawn(-10.7, -0.4, -6.7, 0.5, z=zt); lawn(-2.3, -0.4, 1.7, 0.5, z=zt)   # r12: lawn strips with tall tufts on the terrace (west edge + either side of the steps), like his
     banyan(-10.4, -5.0, 0.55)
-    tree(10.8, -1.6, 1.2, LEAF[2]); kit_tree(4.6, 0.6, '#EE9FBA', 'tree_oak.glb', 3.4)
-    tree(6.9, 9.3, 1.33, LEAF[2]); pine(-11.6, 3.0, 1.1);   # r11: big yellow 0.7x, tucked behind the brick house (was 2.9, 8.2, 1.9; r11 at 9.2, 9.2 was fully hidden); pine(-10.5, 9.0, 1.0, z=zt); pine(2.6, 9.0, 1.05)   # r10: flat-pad pines (tree_plateau read as a plain kit tree); r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
+    tree(10.8, -1.6, 1.2, LEAF[2])   # r12: pink kit_tree(4.6, 0.6) dropped, read loud on the plaza (his has none)
+    tree(6.9, 9.3, 1.33, LEAF[2]); pine(-11.6, 3.0, 1.1); pine(-10.5, 9.0, 1.0, z=zt); pine(2.6, 9.0, 1.05)   # r12: these two were stranded inside the comment; r11: big yellow 0.7x, tucked behind the brick house (was 2.9, 8.2, 1.9; r11 at 9.2, 9.2 was fully hidden); pine(-10.5, 9.0, 1.0, z=zt); pine(2.6, 9.0, 1.05)   # r10: flat-pad pines (tree_plateau read as a plain kit tree); r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
     planter(-7.0, -1.4); planter(-2.0, -1.4)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
