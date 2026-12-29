@@ -195,7 +195,10 @@ function Section({ s, c, focus }) {
     {(s.lines || []).map((l, i) => <p key={i} className="u-body">{l}</p>)}
     {s.items && <ul className="u-items">{s.items.map((it, i) => <li key={i} className={i === focus ? 'is-focus' : ''}>
       {it.img && <img src={it.img} alt="" loading="lazy" />}
-      <b>{it.name}</b>{(it.desc || it.out) && <small>{it.desc || ('You get ' + it.out)}</small>}
+      <b>{it.name}</b>{(it.desc || it.sub) && <small>{it.desc || it.sub}</small>}
+      {it.out && <small className="u-out">You get {it.out}</small>}
+      {it.price && <p className="u-price">{it.price} <small>{it.unit}</small></p>}
+      {it.feats && <ul className="u-feats">{it.feats.map(f => <li key={f}>{f}</li>)}</ul>}
       {it.link && <a className="u-link" href={href(it.link)} target={it.link.startsWith('http') ? '_blank' : undefined} rel="noreferrer">Open <Ico k="arrow" size={14} /></a>}
     </li>)}</ul>}
     {s.ways && <ul className="u-ways">{s.ways.map(w => <li key={w}>{w}</li>)}</ul>}

@@ -1,5 +1,4 @@
 // UI state (zustand, like the reference) + per-frame data kept outside React so frames never re-render the HUD.
-import { create } from 'zustand';
 
 const W = window as any;
 export const C = W.CITY_CONFIG, K = W.CityCore, A = W.CityAudio;
@@ -17,49 +16,31 @@ export const T = (x: number, y: number, z = 0): [number, number, number] => [x, 
 
 // shared per-frame data (mutable, read in useFrame)
 export const G = {
-  hero: { x: 0, y: -10, yaw: 0, target: null as null | [number, number], speed: 0, jump: 0 },
+  hero: { x: 0, y: -10, yaw: 0, vx: 0, vy: 0, z: 1, vz: 0, speed: 0, grounded: true, air: 0, buf: 0, jumpHeld: false },
   keys: new Set<string>(),
-  joy: { x: 0, y: 0 },
-  run: false,
+  path: null as null | number[][],   // tap-to-walk waypoints (grid A*, path.ts)
+  autoRide: false,                   // the scooter was taken for a long tap-trip: get off on arrival
+  shift: false,                      // desktop Shift = ride
+  oneShot: '' as string,             // 'pet' | 'wave' | 'jump': one-shot clip to blend in
+  view: 'world' as 'hero' | 'world',
   glide: null as null | { t: [number, number, number]; dist: number; ms: number },
   zoom: 0,             // dolly steps from the buttons (+1 in, -1 out), consumed by the camera rig
   follow: true,
-  birdsUp: 0,
+  groundZ: 1,          // grounded floor height under the hero (camera follows this, not jumps)
   dogPet: 0,
   island: 0,           // index of the island the hero is on
 };
 
-type Prox = null | { id: string; label: string };
-type UI = {
-  loaded: number; total: number; ready: boolean;
-  welcome: boolean; menu: boolean; work: boolean; passport: boolean;
-  panel: null | string; prox: Prox; dusk: boolean; sound: boolean; view: 'hero' | 'world';
-  toast: string; tick: number; content: any;
-  set: (p: Partial<UI>) => void;
+// UI state lives in ./ui/store.js (the overlay's zustand store). useUI(sel) is its hook; useUI.getState() works too.
+import { ui, useUI as useUIHook } from './ui/store';
+export { ui };
+export const useUI: any = Object.assign(useUIHook, { getState: ui.getState, setState: ui.setState, subscribe: ui.subscribe });
+export const toast = (msg: string, ms?: number) => ui.getState().toast(msg, ms);
+// small tasks (pet the dog, birds) are not passport slots: a sound and a line only
+export const task = (id: string) => {
+  if (st.tasks[id]) return; st.tasks[id] = Date.now(); save();
+  const t = C.tasks.find((t: any) => t.id === id); A.play('stamp'); vib([12, 40, 12]); if (t) toast('Done: ' + t.label);
 };
-export const useUI = create<UI>()(set => ({
-  loaded: 0, total: 1, ready: false,
-  welcome: false, menu: false, work: false, passport: false,
-  panel: null, prox: null, dusk: false, sound: false, view: 'world',
-  toast: '', tick: 0, content: null,
-  set: p => set(p),
-}));
-
-let toastT = 0;
-export function toast(msg: string, ms = 2600) {
-  useUI.getState().set({ toast: msg }); clearTimeout(toastT);
-  toastT = window.setTimeout(() => useUI.getState().set({ toast: '' }), ms);
-}
-export function award(kind: 'stamp' | 'task', id: string, label: string) {
-  const bag = kind === 'stamp' ? st.stamps : st.tasks;
-  if (bag[id]) return;
-  bag[id] = Date.now(); save(); A.play('stamp'); vib([12, 40, 12]);
-  const pr = K.progress(st);
-  toast(`${kind === 'stamp' ? 'Stamped' : 'Done'}: ${label} · ${pr.done}/${pr.total}`);
-  useUI.getState().set({ tick: Date.now() });
-  if (pr.complete && !st.completeSeen) { st.completeSeen = true; save(); setTimeout(() => useUI.getState().set({ passport: true }), 1400); }
-}
-export const task = (id: string) => { const t = C.tasks.find((t: any) => t.id === id); if (t) award('task', id, t.label); };
 
 // ---------------------------------------------------------------- world data from island.json (schema in island/ASSETS.md)
 // Chain: islands[] {id,name,glb,cx,cy,hx,hy,r,frame}, bridges[] {path,width}, walk[], ramps[], colliders[], spots, start.
@@ -69,13 +50,13 @@ type Path = { pts: number[][]; w: number };
 export let WORLD: {
   islands: Island[]; paths: Path[]; boxes: { x0: number; x1: number; y0: number; y1: number; z: number }[];
   ramps: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; up: string }[];
-  colliders: number[][]; places: any; trees: number[][]; pier: boolean; dog: [number, number]; start: number;
+  colliders: number[][]; places: any; trees: number[][]; pier: boolean; dog: [number, number]; start: number; nBridges: number; spots: any; cam: number[] | null;
 } = null as any;
 export function setWorld(j: any) {
-  const base = '/city-src/island/assets/', top = j.top ?? 1;
+  const base = '/city-src/island/', top = j.top ?? 1;
   const islands: Island[] = j.islands
     ? j.islands.map((i: any) => ({ id: i.id, name: i.name, c: [i.cx, i.cy], plinth: [i.hx, i.hy, i.r], top, glb: base + i.glb, frame: i.frame }))
-    : [{ id: 'studio', name: 'My Studio', c: [0, 0], plinth: j.plinth, top, glb: base + 'island.glb' }];
+    : [{ id: 'studio', name: 'My Studio', c: [0, 0], plinth: j.plinth, top, glb: base + 'assets/island.glb' }];
   const walk = j.walk || [];
   const paths: Path[] = [
     ...(j.bridges || []).map((b: any) => ({ pts: b.path, w: b.width })),
@@ -88,7 +69,7 @@ export function setWorld(j: any) {
   const start = Math.max(0, islands.findIndex(i => i.id === j.start));
   const d = j.spots && j.spots.dog;
   WORLD = { islands, paths, boxes, ramps, colliders: j.colliders || [], places: j.places || {}, trees: j.trees || [], pier: !j.islands,
-    dog: d ? [d.x ?? d[0], d.y ?? d[1]] : [5.5, -4.5], start };
+    dog: d ? [d.x ?? d[0], d.y ?? d[1]] : [5.5, -4.5], start, nBridges: (j.bridges || []).length, spots: j.spots || {}, cam: j.camera?.dir || null };
 }
 const sdBox = (x: number, y: number, hx: number, hy: number, r: number) => {
   const qx = Math.abs(x) - hx + r, qy = Math.abs(y) - hy + r;

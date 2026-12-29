@@ -1,13 +1,52 @@
-// Island page entry (R3F port of island.js). window.__rt: content() for rt/hud.js, stats for rt/cdp.mjs, a few test hooks.
+// Island page entry. Scene (World) + overlay (ui/UI.jsx, contract at the top of ui/store.js). window.__rt: stats for cdp/refshot + test hooks.
 import { createRoot } from 'react-dom/client';
-import { G, useUI, setWorld, WORLD, st } from './store';
-import { placesFromWorld, openPlace, closePanel, goWorld, goHero, petDog } from './actions';
+import { G, ui, setWorld, WORLD, A, floorAt } from './store';
+import { placesFromWorld, travelTo, goWorld, goHero, petDog, walkTo, PLACES } from './actions';
+import { pathTest } from './path';
+import { SND } from './sound';
+import { MOTION } from './Hero';
 import World from './World';
-import Hud from './Hud';
+import UI from './ui/UI';
 
 const W = window as any;
 W.__t0 = performance.now();
-W.__rt = { content: () => (document.getElementById('panelContent') ? useUI.getState().content : null) /* rt/hud.js starts once the panel exists */, stats: {}, G, ui: useUI, st, openPlace, closePanel, goWorld, goHero, petDog, world: () => WORLD };
+W.__rt = { stats: {}, G, ui, travelTo, goWorld, goHero, petDog, walkTo, pathTest, motion: MOTION, world: () => WORLD };
+
+// overlay -> scene
+ui.subscribe((s: any, p: any) => {
+  if (s.panel && s.panel !== p.panel) travelTo(s.panel);
+  if (!s.panel && p.panel) G.follow = true;
+  if (s.cam.n !== p.cam.n) { const c = s.cam.cmd; if (c === 'in') G.zoom = 1; else if (c === 'out') G.zoom = -1; else if (c === 'world') goWorld(); else goHero(); }
+  if (s.jump !== p.jump) { G.hero.buf = 0.13; G.hero.jumpHeld = true; setTimeout(() => { G.hero.jumpHeld = false; }, 300); }   // phone tap = full jump
+  if (s.act !== p.act) doAct();
+  if (s.sound !== p.sound) { A.setOn(s.sound); SND.setOn(s.sound); if (s.sound) A.play('koel', { vol: 0.5 }); }
+  if (s.phase === 'play' && p.phase !== 'play') G.view = 'hero';
+});
+function doAct() {
+  const s = ui.getState(), x = s.prox; if (!x) return;
+  if (x.id === 'dog') { petDog(); return; }
+  if (['starbucks', 'nike', 'mcdonalds'].includes(x.id)) { const l = s.content?.sections?.loves; s.postcard({ id: x.id, title: PLACES().find((p: any) => p.id === x.id)?.name || x.id, where: 'Places I love', lines: l?.body ? [l.body] : [] }); return; }
+  s.openPanel(x.id);
+}
+// sound: AudioContext starts on the first gesture (browsers need one); both contexts suspend while the tab is hidden
+const unlock = () => { A.unlock(); SND.unlock(); if (ui.getState().sound) { A.setOn(true); SND.setOn(true); } removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); };
+addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+// desktop keys: WASD / arrows walk, Shift rides, Space jumps (held = full height), E = whatever is near
+const typing = (e: KeyboardEvent) => (e.target as HTMLElement)?.closest?.('input,textarea,[contenteditable]');
+addEventListener('keydown', e => {
+  if (typing(e) || ui.getState().phase !== 'play') return;
+  if (/^(Key[WASD]|Arrow)/.test(e.code)) { G.keys.add(e.code); G.view = 'hero'; G.follow = true; e.preventDefault(); }
+  else if (e.code.startsWith('Shift')) G.shift = true;
+  else if (e.code === 'Space') { if (!e.repeat) G.hero.buf = 0.13; G.hero.jumpHeld = true; e.preventDefault(); }
+  else if (e.code === 'KeyE') doAct();
+});
+addEventListener('keyup', e => {
+  G.keys.delete(e.code);
+  if (e.code.startsWith('Shift')) G.shift = false;
+  if (e.code === 'Space') G.hero.jumpHeld = false;
+});
+addEventListener('blur', () => { G.keys.clear(); G.shift = false; });
+
 const root = createRoot(document.getElementById('root')!);
 Promise.all([
   fetch('/city-src/island/assets/island.json').then(r => r.json()),
@@ -15,6 +54,7 @@ Promise.all([
 ]).then(([j, content]) => {
   setWorld(j); placesFromWorld();
   const s0 = WORLD.islands[WORLD.start]; G.hero.x = s0.c[0]; G.hero.y = s0.c[1] - s0.plinth[1] * 0.42; G.island = WORLD.start;
-  useUI.getState().set({ total: WORLD.islands.length, content });
-  root.render(<><World /><Hud /></>);
+  G.hero.z = G.groundZ = floorAt(G.hero.x, G.hero.y) ?? s0.top;
+  ui.getState().set({ total: 1, content });
+  root.render(<><World /><UI /></>);
 }).catch(e => { document.getElementById('root')!.textContent = 'The islands could not load. ' + e.message; console.error(e); });

@@ -4,18 +4,18 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 ## Frames (same moment on both sites, compared side by side)
 | id | moment | ref | ours | status |
 |---|---|---|---|---|
-| F01 | loading: clay chain of islands + name chips + one-line tagline | ref_phone/00_loading, ref_desk/00_loading | ui_pair_{phone,desk}_loading (overlay: name + tagline + bar) | wip: overlay done, clay scene + island chips todo |
-| F02 | welcome card (bottom sheet on phone, floating card on desktop), 2 buttons | 01_welcome, ref_desk/01_welcome | ui_pair_{phone,desk}_welcome | match (UI over sky; desktop card floats beside heroXY); voice button skipped |
-| F03 | look around: hero close, controls visible (joystick + action buttons on phone) | 02_lookaround, ref_desk/02_lookaround | ui_pair_{phone,desk}_play | wip: controls match, scene todo |
-| F04 | menu sheet: passport row, sound, whole world, how to explore list | 03_whole_world | ui_pair_phone_menu, ui_desk_menu | match |
-| F05 | passport sheet: work slots + places slots | 05_passport, ref_desk/05_passport | ui_pair_{phone,desk}_passport | match (our slot art: coral seal, not dashed stamps) |
-| F06 | work dropdown from top nav | 06_work | ui_pair_phone_work, ui_desk_work | match |
-| F07 | drag/orbit result | 07_dragged | | todo |
-| F08 | whole world overview (diagonal chain) | | | todo |
-| F09 | pin tapped: hero travels, panel opens, island stays visible | | | todo |
-| F10 | proximity pill near an animal/bench ("Pet the dog") | | ui_phone_pet, ui_desk_prox | wip: UI done, scene must set prox + heroXY |
-| F11 | dusk/lights | | | todo |
-| F12 | crossing a bridge | | | todo |
+| F01 | loading: clay chain of islands + name chips + one-line tagline | ref_phone/00_loading, ref_desk/00_loading | F_{phone,desk}_00_loading | wip: clay chain + chips + tagline render first (canvas before glbs); ours is framed tighter than the ref's small whole-chain view |
+| F02 | welcome card (bottom sheet on phone, floating card on desktop), 2 buttons | 01_welcome, ref_desk/01_welcome | F_{phone,desk}_01_welcome | match (live scene; desktop card beside heroXY; diagonal chain from camera.dir); voice button skipped |
+| F03 | look around: hero close, controls visible (joystick + action buttons on phone) | 02_lookaround, ref_desk/02_lookaround | F_{phone,desk}_02_lookaround | match (hero 1.7x, landmark + neighbours in view) |
+| F04 | menu sheet: passport row, sound, whole world, how to explore list | 03_whole_world | F_phone_03_menu | match |
+| F05 | passport sheet: work slots + places slots | 05_passport, ref_desk/05_passport | F_{phone,desk}_05_passport | match (our slot art: coral seal, not dashed stamps) |
+| F06 | work dropdown from top nav | 06_work | F_{phone,desk}_06_work | match |
+| F07 | drag/orbit result | 07_dragged | F_phone_07_dragged | wip: pair made; our drag turns less than theirs |
+| F08 | whole world overview (diagonal chain) | | ours_{phone,desk}/08_world | wip: diagonal chain; no ref frame yet; far water shows faint streaks |
+| F09 | pin tapped: hero travels, panel opens, island stays visible | | ours_*/09_panel | wip: panel opens, hero walks the A* path to the door, title + line per service/plan |
+| F10 | proximity pill near an animal/bench ("Pet the dog") | | ours_*/10_prox | wip: scene sets prox + heroXY (tested: Pet the dog -> act -> dog happy) |
+| F11 | dusk/lights | | ours_*/11_dusk | wip: GlowMaterial windows/lamps on, no ref frame |
+| F12 | crossing a bridge | | ours_*/12_bridge | wip: all 3 bridges walked + ridden end to end (test), wood footsteps on decks |
 
 ## Look
 | item | ref | ours | status |
@@ -39,7 +39,7 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | hemi 1.45 + sun 2.5 tight ortho shadow box following hero + cool fill | yes | R3F: box on hero's island; shadow map re-rendered every frame while moving, every 3rd idle | wip |
 | meshopt + quantization glbs, one PaletteMaterial each | yes | stage 1 yes | wip |
 | island-by-island loading, clay first, requestIdleCallback preload | yes | coded (Suspense per island, clay plinth+boxes fallback, idle preload); chain glbs not landed | wip |
-| total first load ~4.3 MB | yes | 3.45 MB (stage 1) | wip |
+| total first load ~4.3 MB | yes | prod build: 1.63 MB gzip / 4.20 MB raw to the welcome frame (JS 391 KB gz, rapier wasm separate file 585 KB gz, studio glb 489 KB gz, chars); whole chain +1.27 MB gz after | ours-better (smaller) |
 
 ## Interactions (INTERACTIONS.md list; ideas only, our own words/characters)
 | # | item | status |
@@ -65,3 +65,18 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | 19 | camera buttons: zoom, whole world, back to hero | wip: UI in island/src/ui (store.js), needs scene wiring |
 | 20 | sound toggle, AudioContext on first gesture, suspend when hidden | todo |
 | M | phone: joystick, action buttons, docked postcards | wip: UI done (joy {x,y,mag} tested: mag 1 at edge, 0 on release), needs scene wiring |
+
+## Motion (MOTION_TEARDOWN.md numbers; measured in headless Chrome 29 Dec, window.__rt.motion log)
+| item | theirs | ours (measured) | status |
+|---|---|---|---|
+| walk top speed | 1.9 m/s | 1.90 m/s | match |
+| walk 0 -> 90% | accel 7 -> ~0.24 s | 0.21 s | match |
+| brake / pivot / turn | 11 / 16 / 15 rad/s, yaw only > 0.3 m/s | same constants (Hero.tsx P table) | match (no curve plot yet) |
+| jump | h 0.85, g 22 up / 38 down, cut 0.45, coyote 0.1, buffer 0.13 | same constants; Space hold = full, early release = short hop | wip: not measured |
+| board (our scooter) | top 7.2, accel 1.8, push 2 / 0.7 s, friction 0.9, brake 7, turn 5 -> 2.1 | top 7.20 m/s, 0 -> 6.5 m/s in 1.48 s, same constants | match (numbers); a motor scooter that "kicks" is ours-different |
+| controller | offset 0.02, autostep 0.3/0.12, snap 0.35, climb 45 / slide 50 | same Rapier calls | match |
+| tap-to-walk | grid path, arrive slow-down, switch 0.35 / 0.06 | path.ts 0.5 m A* (height steps > 0.3 m blocked), same arrive formula; long trips (> 28 m) auto-ride | match: every door + dog reached, 3 bridges walked |
+| animation blend | damp(w, target, 10), walk timeScale = speed | same (Hero.tsx, birds, dog) | match |
+| camera | damp zoom 9, pan 6, ground height 5, zoom x1.35 | same | match |
+| sound | buses .45/.6/.55, master .8, step every 0.42 m stone/wood, roll loop, suspend hidden | sound.ts: same buses + rules, synthesised steps/land/roll (no files) | wip: no CC0 files yet (download not done) |
+| paired walk/ride video-frame sheet | | | todo |
