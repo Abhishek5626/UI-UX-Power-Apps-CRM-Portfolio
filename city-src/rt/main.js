@@ -291,7 +291,7 @@ function leafCards(mesh) {   // area-weighted points on a clump mesh
     const n = b.clone().sub(a).cross(c.clone().sub(a)).applyMatrix3(nm).normalize();
     pts.push({ p, n, c: col ? new THREE.Color().fromBufferAttribute(col, i0) : new THREE.Color(0.2, 0.35, 0.12) });
   }
-  return cardsFrom(pts);
+  return pts;
 }
 
 // ---------------------------------------------------------------- load (ground first, then the places nearest the start)
@@ -322,7 +322,30 @@ function adopt(key, gltf) {
   });
   scene.add(gltf.scene);
   gltf.scene.updateMatrixWorld(true);
-  for (const o of leafs.splice(0)) { const im = leafCards(o); if (im) scene.add(im); o.material = MAT.leafCore; }
+  if (PHONE && key.startsWith('ground')) mergeCells(key, gltf.scene);
+  const cell = {};   // cards bucketed per 80 m cell: one draw per cell, not per clump mesh (49 -> ~15 draws), still frustum-culled
+  for (const o of leafs.splice(0)) { for (const q of leafCards(o)) { const k = Math.floor(q.p.x / 80) + ',' + Math.floor(q.p.z / 80); (cell[k] = cell[k] || []).push(q); } o.material = MAT.leafCore; }
+  for (const k in cell) { const im = cardsFrom(cell[k]); if (im) scene.add(im); }
+}
+// phone: the ground's 40 m tiles x looks are ~120 meshes (x2 with the shadow pass); join them per look into 80 m cells (draws / ~3.5)
+function mergeCells(key, root) {
+  const groups = {};
+  root.traverse(o => {
+    if (!o.isMesh || o.userData.place) return;
+    const look = o.name.split('|')[1] || 'solid'; if (look === 'prop' || look.startsWith('pin')) return;
+    o.geometry.computeBoundingSphere(); const c = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);
+    const k = look + '|' + Math.floor(c.x / 80) + '_' + Math.floor(c.z / 80); (groups[k] = groups[k] || []).push(o);
+  });
+  for (const [k, os] of Object.entries(groups)) {
+    if (os.length < 2) continue;
+    const gs = os.map(o => { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(a)) g.deleteAttribute(a); return g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()]); });
+    const geo = mergeGeometries(gs, false); if (!geo) continue;   // attribute layouts differ: keep the tiles
+    const m = new THREE.Mesh(geo, os[0].material); m.name = `${key}|${k.split('|')[0]}|m${k.split('|')[1]}`;
+    m.castShadow = os[0].castShadow; m.receiveShadow = os[0].receiveShadow; m.matrixAutoUpdate = false;
+    for (const o of os) { o.parent.remove(o); o.geometry.dispose(); const i = pickables.indexOf(o); if (i >= 0) pickables.splice(i, 1); const j = leafs.indexOf(o); if (j >= 0) leafs[j] = m; }
+    root.add(m); pickables.push(m);
+  }
+  for (let i = leafs.length - 1; i > 0; i--) if (leafs.indexOf(leafs[i]) < i) leafs.splice(i, 1);   // merged leaf tiles appear once
 }
 async function loadAll() {
   for (const key of KEYS) {
