@@ -8,8 +8,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
-const DIR = path.resolve('city-src/island/assets/chars');
-const SPEED = { hero: { walk: 1.9, run: 4.2 } };
+const DIR = path.resolve(process.env.CHARS_DIR || 'city-src/island/assets/chars');
+const SPEED = { hero: { walk: 1.4, run: 2.8 }, dog: { walk: 0.945 } };   // built-for speeds (chars2.py)
+const FEET = { hero: /^foot_/, dog: /^paw_/ };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 await MeshoptDecoder.ready;
 let fail = 0;
@@ -42,7 +43,7 @@ for (const f of fs.readdirSync(DIR).filter((f) => f.endsWith('.glb'))) {
     if (move < 0.002 && spin < 0.01) { r.FAIL = 'no motion'; fail++; }
     const v = SPEED[name]?.[clip.name];
     if (v) {   // planted sole speed: sample densely; the sole = foot bone origin (ankle) dropped to the ground plane under it
-      const feet = bones.filter((b) => /^foot_/.test(b.name)); const M = 120, h = clip.duration / M; let worst = 0, planted = 0;
+      const feet = bones.filter((b) => FEET[name].test(b.name)); const M = 120, h = clip.duration / M; let worst = 0, planted = 0;
       for (const ft of feet) {
         const S = [];
         for (let i = 0; i <= M; i++) { mixer.setTime(i * h); g.scene.updateMatrixWorld(true); S.push(new THREE.Vector3().setFromMatrixPosition(ft.matrixWorld)); }

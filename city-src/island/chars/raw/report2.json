@@ -1,0 +1,37 @@
+{
+ "dog_node_scale": 29.7551,
+ "dog_tris": 5850,
+ "dog_walk": {
+  "native_mps": 0.569,
+  "built_for": 0.945,
+  "seconds": 0.617
+ },
+ "dog_sit_pitch_deg": -38.5,
+ "hero_scale": 0.9512,
+ "hero_tris": 17889,
+ "walk": {
+  "src": "Walk_Loop",
+  "native_mps": 0.922,
+  "built_for": 1.4,
+  "seconds": 0.883,
+  "cadence_x": 1.51
+ },
+ "run": {
+  "src": "Jog_Fwd_Loop",
+  "native_mps": 1.68,
+  "built_for": 2.8,
+  "seconds": 0.567,
+  "cadence_x": 1.65
+ },
+ "ride_offset": [
+  -0.003,
+  -0.155,
+  0.323
+ ],
+ "sit_offset": [
+  -0.003,
+  0.04,
+  -0.021
+ ],
+ "jump_takeoff_frame": 14
+}

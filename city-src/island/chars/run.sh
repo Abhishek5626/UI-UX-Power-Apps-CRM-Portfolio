@@ -8,11 +8,11 @@ GT=/c/Users/Kuki/tools/gltf-transform/node_modules/.bin/gltf-transform
 while [ -n "$(powershell -NoProfile -Command "Get-Process blender -ErrorAction SilentlyContinue")" ] || [ -e "$PCL" ] || [ -d .gpu_lock ]; do sleep 20; done
 bash mem_gate.sh ${GATE:-3} || { echo "FAIL mem_gate"; exit 1; }
 mkdir .gpu_lock || exit 1
-echo "island chars (island/chars/chars.py) started $(date '+%Y-%m-%d %H:%M')" > "$PCL"
+echo "island chars (island/chars/chars.py) (${SCRIPT:-chars.py}) started $(date '+%Y-%m-%d %H:%M')" > "$PCL"
 trap 'rm -f "$PCL"; rmdir .gpu_lock' EXIT
 mkdir -p final/tmp_blender final/preview_island island/assets/chars
 export TEMP="$(cygpath -w "$PWD/final/tmp_blender")" TMP="$(cygpath -w "$PWD/final/tmp_blender")" PYTHONUNBUFFERED=1
-"$B" -b --factory-startup -P island/chars/chars.py -- "$(cygpath -w "$PWD/final/preview_island")" > island/chars/log.txt 2>&1
+"$B" -b --factory-startup -P island/chars/${SCRIPT:-chars.py} -- "$(cygpath -w "$PWD/final/preview_island")" > island/chars/log.txt 2>&1
 grep -q Traceback island/chars/log.txt && { echo "FAIL $(date +%T)"; grep -B2 -A14 Traceback island/chars/log.txt | head -40; exit 1; }
 grep -E "^(MADE|REPORT|FOOT|SHEET)" island/chars/log.txt
 for raw in island/chars/raw/*.glb; do
