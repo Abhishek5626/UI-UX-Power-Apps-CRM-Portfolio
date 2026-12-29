@@ -22,7 +22,6 @@ import { ProblemV05, ProblemV13 } from '../components/variants/Problem.tsx'
 import { ProfileV09 } from '../components/variants/Profile.tsx'
 import { ScreensV02 } from '../components/variants/Screens.tsx'
 import { DecisionsV04 } from '../components/variants/Decisions.tsx'
-import { Marked } from '../components/variants/parts.tsx'
 import { TimelineV11, TimelineV14 } from '../components/variants/Timeline.tsx'
 import { SystemV15, Viz } from '../components/variants/System.tsx'
 import { LimitsV01, LimitsV06 } from '../components/variants/Limits.tsx'
@@ -54,8 +53,6 @@ const ALT: Record<string, string> = {
   'desk-proposal': 'New proposal for Anil Mehta: the switch, the mix after it, the costs and the total moved',
 }
 const shot = (name: string) => img(name, ALT[name])
-// a phone screen centred on the page wash, for figures that frame a desktop window or a wide card
-const wide = (name: string) => img(`${name}-wide`, ALT[name])
 
 // Anil's side: phone screens, the part ringed (DecisionsV04). `from` is the app the liked reference came from.
 const ANIL = [
