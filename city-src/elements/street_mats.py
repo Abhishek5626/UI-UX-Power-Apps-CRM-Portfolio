@@ -3,6 +3,8 @@
 # One float "street map" image over the whole city (0.1 m/px, built from the island rects) gives every shader its distance to
 # the kerb line (R, + inside islands), to the pavement's building-side edge (G, + inside the block interior) and to the nearest
 # zebra crossing (B). Every effect is a value multiplier on the kit's own Hue/Sat node, as ground._tone does.
+import math
+import os
 import bpy
 import numpy as np
 import layout_plan as L
@@ -237,7 +239,10 @@ def _mr(N, Lk, src, f0, f1, t0, t1):
     return n.outputs['Result']
 
 
-def _sea(mat, mu):
+WATER_R1 = os.environ.get('CITY_WATER', '1') == '1'   # 29 Dec water r4 passed; CITY_WATER=0 gives the 28 Dec v2 sea
+
+
+def _sea_v2(mat, mu):
     """28 Dec: stylised sea like the user's refs: deeper teal-blue, soft wind waves, sun glints (was one flat colour)."""
     nt = mat.node_tree; N, Lk = nt.nodes, nt.links
     b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
@@ -282,9 +287,107 @@ def _sea(mat, mu):
     Lk.new(wav.outputs['Fac'], bump.inputs['Height']); Lk.new(bump.outputs['Normal'], b.inputs['Normal'])
 
 
+# 29 Dec water r1: depth bands by distance offshore (m) -> linear base colour; refs: shallow aqua over sand, teal, deep blue-teal
+SEA_BANDS = ((0.0, (0.13, 0.50, 0.40)), (0.10, (0.05, 0.38, 0.40)), (0.32, (0.022, 0.20, 0.27)), (0.85, (0.010, 0.085, 0.16)))
+SEA_RANGE = 90.0                            # metres offshore mapped onto the band ramp 0..1
+SEA_ROUGH = (0.05, 0.14)                    # glassy / wind-patch roughness
+CREST = (0.55, 0.80, 0.78, 1.0)             # crest / sparkle tint (light aqua-white)
+BOATS = ((-52, 92, 15), (-14, 108, -160), (22, 95, 200))   # density.py boats (x m, y m, heading deg): wakes trail behind
+
+
+def _sea(mat, mu):
+    """29 Dec: real water: depth colour bands from the shoreline, 3 wave-normal scales, glassy Fresnel (IOR 1.33),
+    broken shore foam + swash line, boat wakes. (28 Dec v2 was one teal ramp + one wave band.)"""
+    nt = mat.node_tree; N, Lk = nt.nodes, nt.links
+    b = next((n for n in N if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None:
+        return
+
+    def M(op, x, y=None, z=None):
+        n = N.new('ShaderNodeMath'); n.operation = op
+        for i, v in enumerate((x, y, z)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                Lk.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    def noise(vec, scale, detail=2, rough=0.5):
+        n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale
+        n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = rough
+        Lk.new(vec, n.inputs['Vector']); return n.outputs['Fac']
+
+    for inp in ('Base Color', 'Roughness', 'Normal'):
+        while b.inputs[inp].links:
+            Lk.remove(b.inputs[inp].links[0])
+    g = N.new('ShaderNodeNewGeometry')
+    P = N.new('ShaderNodeVectorMath'); P.operation = 'SCALE'; P.inputs['Scale'].default_value = 1.0 / mu
+    Lk.new(g.outputs['Position'], P.inputs[0]); P = P.outputs[0]            # world position in metres
+    sp = N.new('ShaderNodeSeparateXYZ'); Lk.new(P, sp.inputs['Vector']); X, Y = sp.outputs['X'], sp.outputs['Y']
+    d = M('SUBTRACT', Y, SHORE_Y)                                           # metres offshore
+    # depth: sandbar-like irregular band edges (+-8 m) so the bands never read as ruled stripes
+    dj = M('MULTIPLY_ADD', M('SUBTRACT', noise(P, 0.025, 3), 0.5), 16.0, d)
+    ramp = N.new('ShaderNodeValToRGB'); cr = ramp.color_ramp
+    for i, (pos, c) in enumerate(SEA_BANDS):
+        e = cr.elements[i] if i < 2 else cr.elements.new(pos)
+        e.position, e.color = pos, (*c, 1.0)
+    Lk.new(M('DIVIDE', dj, SEA_RANGE), ramp.inputs['Fac'])
+    # large soft tone patches (wind / seabed) about +-10 %
+    tone = N.new('ShaderNodeMix'); tone.data_type = 'RGBA'; tone.blend_type = 'MULTIPLY'; tone.inputs['Factor'].default_value = 1.0
+    Lk.new(ramp.outputs['Color'], tone.inputs[6])
+    tv = M('MULTIPLY_ADD', noise(P, 0.04, 3), 0.34, 0.82)
+    cmb = N.new('ShaderNodeCombineXYZ'); [Lk.new(tv, cmb.inputs[k]) for k in range(3)]; Lk.new(cmb.outputs[0], tone.inputs[7])
+    # foam: ~1 m ragged shore line, broken by a 3 m noise, + a faint swash line ~2.5 m out
+    nz = noise(P, 1.6, 3)
+    jit = M('MULTIPLY_ADD', nz, 0.6, d)
+    f1 = _mr(N, Lk, jit, 0.7, 1.4, 1.0, 0.0)
+    f1 = M('MULTIPLY', f1, _mr(N, Lk, noise(P, 0.35, 2), 0.32, 0.55, 0.35, 1.0))
+    f2 = M('MULTIPLY', _mr(N, Lk, M('ABSOLUTE', M('SUBTRACT', jit, 2.6)), 0.06, 0.22, 0.6, 0.0), _mr(N, Lk, nz, 0.42, 0.56, 0.0, 1.0))
+    fm = M('MAXIMUM', f1, f2)
+    # boat wakes: V arms (|v| = 0.32 u + 0.5) + a churned centre strip, fading over 16 m behind the stern
+    for bx, by, hd in BOATS:
+        c, s_ = math.cos(math.radians(hd)), math.sin(math.radians(hd))
+        rx, ry = M('SUBTRACT', X, bx), M('SUBTRACT', Y, by)
+        u = M('MULTIPLY_ADD', rx, -c, M('MULTIPLY', ry, -s_))                  # metres behind the bow-centre
+        v = M('ABSOLUTE', M('MULTIPLY_ADD', rx, -s_, M('MULTIPLY', ry, c)))
+        fade = M('MULTIPLY', _mr(N, Lk, u, 2.0, 3.0, 0.0, 1.0), _mr(N, Lk, u, 4.0, 16.0, 1.0, 0.0))
+        arm = _mr(N, Lk, M('ABSOLUTE', M('SUBTRACT', v, M('MULTIPLY_ADD', u, 0.32, 0.5))), 0.08, 0.35, 0.75, 0.0)
+        mid = _mr(N, Lk, v, 0.3, 0.75, 0.6, 0.0)
+        w = M('MULTIPLY', M('MULTIPLY', M('MAXIMUM', arm, mid), fade), _mr(N, Lk, nz, 0.35, 0.6, 0.3, 1.0))
+        fm = M('MAXIMUM', fm, w)
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+    Lk.new(fm, mx.inputs['Factor']); Lk.new(tone.outputs[2], mx.inputs[6]); mx.inputs[7].default_value = FOAM
+    Lk.new(mx.outputs[2], b.inputs['Base Color'])
+    # roughness: glassy water with rougher wind patches; foam matte
+    rw = _mr(N, Lk, noise(P, 0.03, 2), 0.4, 0.6, SEA_ROUGH[0], SEA_ROUGH[1])
+    Lk.new(M('MAXIMUM', rw, M('MULTIPLY', fm, 0.75)), b.inputs['Roughness'])
+    b.inputs['IOR'].default_value = 1.33
+    for k in ('Specular IOR Level', 'Metallic', 'Transmission Weight', 'Coat Weight', 'Sheen Weight'):
+        if k in b.inputs:
+            b.inputs[k].default_value = 0.5 if k == 'Specular IOR Level' else 0.0
+    # normals: swell crests along the shore (noise stretched 4x along x, ~4 x 16 m: no repeat) + 2.5 m chop + 0.5 m ripples
+    st = N.new('ShaderNodeVectorMath'); st.operation = 'MULTIPLY'; st.inputs[1].default_value = (0.25, 1.0, 1.0)
+    Lk.new(P, st.inputs[0])
+    sw = noise(st.outputs[0], 0.25, 3, 0.5)
+    h = M('MULTIPLY_ADD', noise(P, 0.4, 3, 0.55), 0.35, M('MULTIPLY', sw, 0.6))
+    h = M('MULTIPLY_ADD', noise(P, 2.0, 2), 0.15, h)
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.7; bump.inputs['Distance'].default_value = 0.25 * mu
+    Lk.new(h, bump.inputs['Height']); Lk.new(bump.outputs['Normal'], b.inputs['Normal'])
+    # crests a touch lighter + sparse sun sparkle offshore: what makes the surface read as water at 300 px
+    # r3: crest 0.18 + sparkle 0.70-0.76 read as whitecaps + snow (sparkle share 5 %); r4 keeps sparkle in broad glint patches
+    patch = M('MULTIPLY', _mr(N, Lk, d, 8.0, 30.0, 0.0, 1.0), _mr(N, Lk, noise(P, 0.02, 2), 0.5, 0.62, 0.0, 1.0))
+    crest = M('ADD', _mr(N, Lk, sw, 0.60, 0.74, 0.0, 0.07), M('MULTIPLY', _mr(N, Lk, noise(P, 3.0, 0), 0.74, 0.78, 0.0, 0.4), patch))
+    cm = N.new('ShaderNodeMix'); cm.data_type = 'RGBA'; Lk.new(crest, cm.inputs['Factor'])
+    Lk.new(mx.outputs[2], cm.inputs[6]); cm.inputs[7].default_value = CREST
+    Lk.new(cm.outputs[2], b.inputs['Base Color'])
+
+
 # 28 Dec: rendered (241,195,167) read salmon vs ref median (198,145,103); x (0.88, 0.72, 0.42) per channel toward orange-tan
 SAND_LO = (0.3627, 0.1527, 0.0360, 1.0)   # r2: (241,175,133) a touch hot -> x (0.86, 0.95, 0.9)
 SAND_HI = (0.5814, 0.2970, 0.0931, 1.0)
+WET = (0.64, 0.58, 0.54, 1.0)            # 29 Dec: wet-sand multiply (refs: 30-40 % darker, a touch browner)
 
 
 def _sand(mat, mu):
@@ -310,10 +413,16 @@ def _sand(mat, mu):
     Lk.new(vor.outputs['Distance'], ramp.inputs['Fac'])
     y, g = _ym(N, Lk, mu)
     wet = N.new('ShaderNodeMix'); wet.data_type = 'RGBA'; wet.blend_type = 'MULTIPLY'   # darker wet band the last metre before the water
-    Lk.new(_mr(N, Lk, y, SHORE_Y - 1.3, SHORE_Y - 0.2, 0.0, 1.0), wet.inputs['Factor'])
-    Lk.new(ramp.outputs['Color'], wet.inputs[6]); wet.inputs[7].default_value = (0.72, 0.70, 0.68, 1.0)
+    # 29 Dec water r1: wet band ~2.5 m (refs 1-3 m), 40 % darker, satin sheen, ragged inland edge
+    wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 0.6 / mu; Lk.new(g.outputs['Position'], wn.inputs['Vector'])
+    yj = N.new('ShaderNodeMath'); yj.operation = 'MULTIPLY_ADD'; Lk.new(wn.outputs['Fac'], yj.inputs[0]); yj.inputs[1].default_value = 1.2
+    Lk.new(y, yj.inputs[2])
+    wf = _mr(N, Lk, yj.outputs[0], SHORE_Y - 2.4, SHORE_Y - 0.6, 0.0, 1.0) if WATER_R1 else _mr(N, Lk, y, SHORE_Y - 1.3, SHORE_Y - 0.2, 0.0, 1.0)
+    Lk.new(wf, wet.inputs['Factor'])
+    Lk.new(ramp.outputs['Color'], wet.inputs[6]); wet.inputs[7].default_value = WET if WATER_R1 else (0.72, 0.70, 0.68, 1.0)
     Lk.new(wet.outputs[2], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = 0.85
+    rr = N.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value, rr.inputs['To Max'].default_value = 0.85, (0.35 if WATER_R1 else 0.85)
+    Lk.new(wf, rr.inputs['Value']); Lk.new(rr.outputs['Result'], b.inputs['Roughness'])
 
 
 PAINT = (0.86, 0.87, 0.88, 1.0)   # 28 Dec: crisp bright white lane dashes + zebras like user_18 (kit paint #A8B1B4 read cream)
@@ -348,7 +457,7 @@ def apply(objs, mu, bounds, im):
                 if k == 'sand':
                     _sand(c, mu); made[m.name] = c; o.data.materials[i] = c; continue
                 if k == 'sea':
-                    _sea(c, mu); made[m.name] = c; o.data.materials[i] = c; continue
+                    (_sea if WATER_R1 else _sea_v2)(c, mu); made[m.name] = c; o.data.materials[i] = c; continue
                 nt = _NT(c, mu, bounds, im)
                 kinds[k](nt)
                 if k == 'gk_asphalt':
