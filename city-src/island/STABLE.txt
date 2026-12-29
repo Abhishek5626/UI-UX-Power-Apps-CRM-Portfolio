@@ -1,1 +1,7 @@
+30 Dec 2026 9baf1b9 hero motion: facing un-mirrored, his turn/pivot/board steer, lean/bank/squash, scooter mount+dismount+poof; 180 turn 228 ms (his model 209), 144 fps 1440 dpr1. NOT eyeballed in a strip yet
+29 Dec 2026 23:59 fdd4d4c good: far water lightens + cream haze 20-66 m off islands, 12 instanced clouds; world lum mean 152 vs ref 154, land unchanged, 138-144 fps 390x844 dpr 2
+29 Dec 2026 23:30 ab1ba85 good: brighter day light (exposure 1.2, sun #fff0dc 2.7, fill 0.65, hemi #fbf6ee; water #496d77/#7f9b94 kept at ref); land lum within 2% of ref on phone + desk
+29 Dec 2026 22:55 a976e59 good: water deep #518093 / shallow #86b1b3 + ripples + rim (median within 5% of ref); phone zoom sqrt(w*h)/16.18 (hero 47 px at 390x844, 42 px at 393x667 = video)
+29 Dec 2026 22:24 1fb6aab good: camera scale - desk hero view zoom /1.35 (hero 80 vs ref 77 px), spawn 9 m east of My Studio door (hall upper-left); phone zoom unchanged (hero 47 = ref 47)
+29 Dec 2026 22:13 8a78bab good: BODY motion scale + walk cadence (d838c4f), prox pill clears in world view; walk top speed 3.715 m/s, 4.1 steps/s
 29 Dec 2026 21:13 921f37d good: loads, welcome, walk, ride, drag-pan, world view, sounds decode (17/17); 143 fps headless 390x844 dpr 2
