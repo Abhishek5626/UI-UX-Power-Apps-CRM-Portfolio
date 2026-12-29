@@ -663,6 +663,9 @@ if '--no-fill' not in sys.argv:
     FILL = city_fill.run(sc, ROOT, MU, islands, cross, placed, os.path.join(HERE, 'city_blends'))
     FILL_PTS = json.load(open(os.path.join(HERE, 'city_blends', 'fill_points.json')))['filler_south_points_world']
 cams['life'] = (camera('cam_life', (*(FILL['view'] if FILL_PTS else (62, 2)), 1.5), 20), (1200, 900))   # s8: Main Street east: filler houses, trees, lamps, people
+if FILL_PTS:   # r5 (29 Dec audit): Studio Square paving + edges + people, street/arrival people + lane traffic, life framing
+    import r5_fixes
+    R5 = r5_fixes.run(sc, ROOT, MU, cams, cross)
 print('CITY islands %d | crossings %s | Main dashes %d | placeholder boxes %d | ground min z %.4f m | plot top %.4f m (flags %.4f) | places %s' % (
     len(islands), [(round(x, 1), round(y, 1)) for x, y, h, w in cross], n_dash, n_mass, zmin, ztop, PAVE_Z, placed))
 _pc = {BLEND[n]: c for n, c, f, k, s_ in L.PLACES if n in BLEND and BLEND[n] in placed}
