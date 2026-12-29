@@ -28,6 +28,15 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 Fix: desk base zoom / (HS x 1.35) instead of 1.15 (World.tsx zoomRange); spawn 9 m east of My Studio's door (main.tsx), so the hall sits upper-left like his palace. Phone zoom already matched his hero size: the 'farther out' look came from the framing (hero in front of the hall's centre, water above-left), not the zoom.
 Gaps: our island still ends in water at the top-left on phone where his land runs off every edge (our island shape, not the camera). Desk ours 80 px measured as 94 x 0.852, not re-cropped after the change.
 
+### Phone camera vs the user's iPhone video (29 Dec, r2)
+Video final/ref_video/ref_phone_walk.mp4 is 1180x2556 = iPhone 393 css wide x3, Safari viewport ~393x667 css (bars shown). Frames t=0.5/3.5/13.5 s (walking on Austin).
+| measure | his video (3 frames) | ref still 390x844 | ours 390x844 | ours 393x667 |
+|---|---|---|---|---|
+| hero height (device px / css px) | 120, 135, 128 -> mean 128 / 42.7 | 142 / 47 | 141 / 47 | 126 / 42 |
+| main building width / screen width | Zello 0.38, 0.39, >=0.32 (cut at right) | palace ~0.60 (cut at left) | hall ~0.77 (cut at left) | hall ~0.53 (cut at left) |
+Finding: his hero is NOT bigger on the real phone; it is ~9% smaller than in the 390x844 still. Both fit a zoom that follows sqrt(viewport area) (sqrt(393*667)/sqrt(390*844) = 0.89 -> 47 x 0.89 = 42). Fix: World.tsx zoomRange phone base = sqrt(w*h)/16.18 (same value at 390x844, so the still stays 47 px; 42 px at 393x667 = video). Proof final/parity/F_phone_01_welcome_r2.jpg, F_phone_walk_video_393x667.jpg.
+Gap: his buildings are a smaller share of the screen than ours at the same hero size (Zello 0.38 W vs our hall 0.53 W at 393x667); that is our hall's size in metres, not the camera. Not changed.
+
 ## Look
 | item | ref | ours | status |
 |---|---|---|---|
@@ -38,7 +47,7 @@ Gaps: our island still ends in water at the top-left on phone where his land run
 | dense props, no empty paving | yes | r5: kennel removed (mat + bowl only), clay jars #7A4A32 bigger (0.46 m). Studio plaza open like the ref; r6: trees on work + travel cut about half (look_kit_d_r6_isl1.jpg, _isl2.jpg), calmer, closer to the ref; colliders not walked yet | wip |
 | colour: warm cream stone, mid-green grass, strong roofs | yes | r3 asset colours warmer/more saturated, 1.2 m tiles with joints, slate roof #5C636B. Measured in the live desktop frame: stone #b69d7a v0.71 vs ref #c9af91 v0.79 (ours darker/muddier), grass #456a0d s0.87 vs ref #576829 s0.62 (ours too saturated) r8: joints exempt from hard AO: live plaza joint/slab 0.78 (r7 0.47) vs ref ~0.72, a touch light. | wip |
 | hero big on screen (~1/3 storey) | yes | hero.glb 1.75 m adult, slim, smooth flat colours (island/assets/chars) | wip (not in page yet) |
-| water: light shallow rim, deeper teal, fades into sky gradient | yes | ref colours #a5cbc3/#6b97a1/#f7f3ea, rings removed, highp; world view still reads dark far out | wip |
+| water: light shallow rim, deeper teal, fades into sky gradient | yes | r2 (29 Dec): deep #6b97a1 -> #518093, shallow #a5cbc3 -> #86b1b3, + ripple streaks (+7% at crests, fade by 45 m) + lighter shallow band 0.4-2.2 m at the stone. Median of water pixels (B>R, G>R), phone 390x844 welcome, same crops: open water (0,300,150,500) ref (90,124,121), ours before (118,146,133), after (88,125,122); near shore (0,1450,120,1650) ref (113,144,133), before (140,165,145), after (108,141,133); all within 5%. Ripple lum p10/p90 near shore ref 127/147, ours 123/139. Proof final/parity/water_phone.jpg. Gap: our far open water varies more (p10/p90 102/129 vs ref 114/120: our shallow-to-deep gradient), world view not re-measured | match (phone welcome) |
 | sky gradient #f4e6d6 -> #cddcda | yes | same values + own dusk pair | wip |
 | animals with speech bubbles | yes | dog/cat/pigeon/myna/crow glbs with idle/sit/happy clips; bubbles not wired | wip |
 

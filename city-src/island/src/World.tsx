@@ -62,7 +62,7 @@ function Water() {
     m.precision = 'highp';   // phones: mediump made the old distance rings stripe
     const isl = WORLD.islands.slice(0, 4), u = { uTime, uTop, uBot, uRes,
       uIsl: { value: [0, 1, 2, 3].map(i => isl[i] ? new THREE.Vector4(isl[i].c[0], isl[i].c[1], isl[i].plinth[0], isl[i].plinth[1]) : new THREE.Vector4(1e4, 1e4, 1, 1)) },
-      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#6b97a1') }, uShal: { value: new THREE.Color('#a5cbc3') }, uFoam: { value: new THREE.Color('#f7f3ea') } };
+      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#518093') }, uShal: { value: new THREE.Color('#86b1b3') }, uFoam: { value: new THREE.Color('#f7f3ea') } };
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -74,6 +74,9 @@ function Water() {
           float wd = 1e4; for (int i = 0; i < 4; i++) wd = min(wd, sdBox(wp - uIsl[i].xy, uIsl[i].zw, uR));
           float wob = sin(wp.x * 0.35 + uTime * 0.3) * sin(wp.y * 0.3 - uTime * 0.25) * 0.6;   // soft, no rings
           vec3 wc = mix(uShal, uDeep, smoothstep(0.5, 14.0, wd + wob));
+          float rp = sin(wp.x * 2.1 + sin(wp.y * 1.3 + uTime * 0.6) * 1.5 + uTime * 0.8) * sin(wp.y * 1.7 - uTime * 0.5 + sin(wp.x * 0.9) * 1.2);
+          wc *= 1.0 + 0.07 * smoothstep(0.35, 0.95, rp) * smoothstep(45.0, 8.0, wd);   // his visible ripple streaks, fading far out
+          wc = mix(wc, uShal * 1.12, smoothstep(2.2, 0.4, wd + wob * 0.2) * 0.6);      // lighter shallow band at the stone
           wc = mix(wc, uFoam, smoothstep(0.9, 0.0, wd + wob * 0.3) * 0.75);
           diffuseColor.rgb = wc;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -257,7 +260,7 @@ function chainSpan() {
   const E = 1.2; return { r0: r0 - E, r1: r1 + E, u0: u0 - E, u1: u1 + E, f0, f1 };
 }
 export function zoomRange(w: number, h: number) {
-  const tall = h > w, s = chainSpan(), base = Math.min(h / 13, w / 11) / (HS * (tall ? 1.15 : 1.35)),   // our cast is drawn HS x real size; measured 29 Dec vs ref welcome: hero 47 css px at 390x844 (/1.15 matches), 77 px at 1440x900 (needs /1.35)
+  const tall = h > w, s = chainSpan(), base = (tall ? Math.sqrt(w * h) / 16.18 : Math.min(h / 13, w / 11)) / (HS * (tall ? 1.15 : 1.35)),   // our cast is drawn HS x real size; hero 47 css px at 390x844 (ref still) and ~42.5 px at 393x667 (user's iPhone Safari video): his phone zoom follows sqrt(area), 16.18 = sqrt(390*844)/(390/11); desk 77 px at 1440x900 (/1.35)
     fit = Math.min(w / (s.r1 - s.r0), h / (s.u1 - s.u0));
   const min = tall ? Math.max(fit, w / (s.f1 - s.f0) * 1.1) : fit;
   return { base, min: Math.min(min, base), max: base * 1.9, fit, s, rc: tall ? (s.f0 + s.f1) / 2 : (s.r0 + s.r1) / 2, uc: (s.u0 + s.u1) / 2 };
