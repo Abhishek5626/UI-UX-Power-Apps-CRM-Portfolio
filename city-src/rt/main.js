@@ -463,6 +463,7 @@ function applyDusk(v) {
   scene.background.copy(DAY.bg).lerp(DUSK_P.bg, k); scene.fog.color.copy(scene.background);
   renderer.toneMappingExposure = THREE.MathUtils.lerp(DAY.exp, DUSK_P.exp, k);
   MAT.glow.color.copy(glowBase).multiplyScalar(1 + 2.2 * k);   // windows, signs, lamp heads
+  MAT.water.envMapIntensity = 1 - 0.6 * k;   // the flat day sky it reflects is darker at dusk
   const lit = THREE.MathUtils.smoothstep(v, 0.35, 0.9);   // lamps switch on once the light has dropped
   if (lampFx.pools) { lampFx.pools.material.opacity = 0.55 * lit; lampFx.halos.material.opacity = 0.9 * lit; lampFx.pools.visible = lampFx.halos.visible = lit > 0.001; }
 }
