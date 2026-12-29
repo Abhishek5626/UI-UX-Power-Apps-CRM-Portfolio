@@ -56,8 +56,8 @@ Promise.all([
 ]).then(([j, content]) => {
   setWorld(j); placesFromWorld();
   const s0 = WORLD.islands[WORLD.start]; G.hero.x = s0.c[0]; G.hero.y = s0.c[1] - s0.plinth[1] * 0.42; G.island = WORLD.start;
-  // the reference starts its hero just in front of the landmark (the palace fills the view behind him): stand 2.5 m south of My Studio's door
-  const ms = PLACES().find((p: any) => p.id === 'my-studio'); if (ms && floorAt(ms.door[0], ms.door[1] - 2.5) != null) { G.hero.x = ms.door[0]; G.hero.y = ms.door[1] - 2.5; }
+  // the reference starts its hero in front of the palace's right end (palace upper-left, hero centre): stand 2.5 m south of My Studio's door, 9 m to its east
+  const ms = PLACES().find((p: any) => p.id === 'my-studio'); if (ms && floorAt(ms.door[0] + 9, ms.door[1] - 2.5) != null) { G.hero.x = ms.door[0] + 9; G.hero.y = ms.door[1] - 2.5; }
   G.hero.z = G.groundZ = floorAt(G.hero.x, G.hero.y) ?? s0.top;
   ui.getState().set({ total: 1, content });
   root.render(<><World /><UI /></>);

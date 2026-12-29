@@ -257,8 +257,8 @@ function chainSpan() {
   const E = 1.2; return { r0: r0 - E, r1: r1 + E, u0: u0 - E, u1: u1 + E, f0, f1 };
 }
 export function zoomRange(w: number, h: number) {
-  const s = chainSpan(), base = Math.min(h / 13, w / 11) / (HS * 1.15),   // our cast is drawn HS x real size; measured 29 Dec: their hero 82 px tall at 1440x900, ours 95 px at / HS -> extra / 1.15
-    fit = Math.min(w / (s.r1 - s.r0), h / (s.u1 - s.u0)), tall = h > w;
+  const tall = h > w, s = chainSpan(), base = Math.min(h / 13, w / 11) / (HS * (tall ? 1.15 : 1.35)),   // our cast is drawn HS x real size; measured 29 Dec vs ref welcome: hero 47 css px at 390x844 (/1.15 matches), 77 px at 1440x900 (needs /1.35)
+    fit = Math.min(w / (s.r1 - s.r0), h / (s.u1 - s.u0));
   const min = tall ? Math.max(fit, w / (s.f1 - s.f0) * 1.1) : fit;
   return { base, min: Math.min(min, base), max: base * 1.9, fit, s, rc: tall ? (s.f0 + s.f1) / 2 : (s.r0 + s.r1) / 2, uc: (s.u0 + s.u1) / 2 };
 }

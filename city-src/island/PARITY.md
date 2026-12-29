@@ -17,6 +17,17 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | F11 | dusk/lights | | ours_*/11_dusk | wip: GlowMaterial windows/lamps on, no ref frame |
 | F12 | crossing a bridge | | ours_*/12_bridge | wip: all 3 bridges walked + ridden end to end (test), wood footsteps on decks |
 
+
+## Camera scale (29 Dec, hero view = welcome = look around, same zoom)
+| measure | ref phone 390x844 | ours phone | ref desk 1440x900 | ours desk |
+|---|---|---|---|---|
+| hero height (css px, head to feet) | 47 | 47 (zoom 18.1, unchanged) | 77 | 80 (zoom 35.4 -> 30.2; was 94) |
+| palace roof width / screen width | >=0.57 (cut at left edge) | 0.59 | 0.32 | 0.31 (was 0.36) |
+| hero position (x, y of screen) | 0.49, 0.50 | 0.50, 0.47 | 0.50, 0.51 | 0.50, 0.46 |
+| palace side | upper-left | upper-left (was upper-right) | upper-left | upper-left (was upper-right) |
+Fix: desk base zoom / (HS x 1.35) instead of 1.15 (World.tsx zoomRange); spawn 9 m east of My Studio's door (main.tsx), so the hall sits upper-left like his palace. Phone zoom already matched his hero size: the 'farther out' look came from the framing (hero in front of the hall's centre, water above-left), not the zoom.
+Gaps: our island still ends in water at the top-left on phone where his land runs off every edge (our island shape, not the camera). Desk ours 80 px measured as 94 x 0.852, not re-cropped after the change.
+
 ## Look
 | item | ref | ours | status |
 |---|---|---|---|
