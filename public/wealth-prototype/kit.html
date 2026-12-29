@@ -929,6 +929,51 @@ body.is-scrolled .phone.is-blue .p-head, body.is-scrolled .phone.is-blue .p-head
   .sw-arrow { margin: -2px auto; transform: rotate(90deg); }
   .sw-input { width: 100%; }
 }
+
+/* desk top bar = the customer navbar (29 Dec): no strip or rule at rest, frosted glass + hairline once scrolled,
+   44px round glass icon buttons with 20px icons, 40px avatar, 16px title, 44px buttons */
+[data-mode="agent"] .topbar { min-height: 56px; padding-top: var(--space-1); padding-bottom: var(--space-1); background: transparent; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out); }
+body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { background: color-mix(in srgb, var(--color-bg) 82%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 1px 0 var(--color-border); }
+[data-mode="agent"] .topbar h2 { font: var(--t-heading); letter-spacing: 0; display: flex; align-items: center; gap: var(--space-2); }
+[data-mode="agent"] .topbar .iconbtn { width: 44px; height: 44px; background: var(--color-glass); border-color: var(--color-border); -webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass); }
+[data-mode="agent"] .topbar .iconbtn svg.i { width: 20px; height: 20px; }
+[data-mode="agent"] .topbar .avatar { width: 40px; height: 40px; font: var(--weight-medium) 11px/16px var(--font-sans); }
+[data-mode="agent"] .topbar .btn { height: 44px; }
+
+/* client book = Contra's contacts table, 1:1 (ref-table-A, measured at 1.25x): count row 66, header 46 with 13px grey labels,
+   rows 85 (18 + 48 avatar + 18 + rule), avatar-to-text 14, two 14/20 lines 2 apart, soft 6px tags 24 tall, #ebebeb rules */
+.table-wrap.is-contra { border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); box-shadow: none; }
+.is-contra .t-count { display: flex; align-items: center; height: 66px; padding: 0 var(--space-4); border-bottom: 1px solid var(--color-border); font: var(--weight-regular) 14px/20px var(--font-sans); color: var(--color-text-muted); }
+.is-contra .table th { height: 46px; padding: 0 var(--space-4); border-bottom: 1px solid var(--color-border); font: var(--weight-regular) 13px/20px var(--font-sans); color: var(--color-text-muted); }
+.is-contra .table th button { font: inherit; color: inherit; }
+.is-contra .table td { height: auto; padding: 18px var(--space-4); border-bottom: 1px solid var(--color-border); font: var(--weight-medium) 14px/20px var(--font-sans); color: var(--color-text); vertical-align: middle; }
+.is-contra .table tr:last-child td { border-bottom: 1px solid var(--color-border); }
+.is-contra .who { gap: 14px; }
+.is-contra .avatar { width: 48px; height: 48px; font: var(--weight-medium) 14px/20px var(--font-sans); }
+.is-contra .two { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.is-contra .two b { font: var(--weight-medium) 14px/20px var(--font-sans); color: var(--color-text); }
+.is-contra .two span { font: var(--weight-regular) 14px/20px var(--font-sans); color: var(--color-text-muted); }
+.is-contra .badge { height: 24px; padding: 0 9px; gap: 0; border-radius: 6px; font: var(--weight-regular) 13px/24px var(--font-sans); }
+.is-contra .table tbody tr:hover { background: var(--color-surface-2); }
+.is-contra .table tr.is-selected { background: var(--color-primary-soft); }
+.is-contra .table tr.is-selected td { box-shadow: none; }
+.is-contra .pager { padding: var(--space-3) var(--space-4); border-top: 0; }
+/* phone: the same row as a list item: avatar + two lines on the left, tag on the right, value and plan under the name */
+@media (max-width: 767px) {
+  .is-contra { overflow: visible; }
+  .is-contra .table thead, .is-contra .table td:nth-child(3) { display: none; }
+  .is-contra .table, .is-contra .table tbody { display: block; width: 100%; }
+  .is-contra .table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: 2px; align-items: center; padding: 18px var(--space-4); border-bottom: 1px solid var(--color-border); }
+  .is-contra .table td { display: block; height: auto; padding: 0; border: 0; white-space: normal; }
+  .is-contra .table td:nth-child(1) { grid-column: 1; grid-row: 1 / span 2; }
+  .is-contra .table td:nth-child(2) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .is-contra .table td:nth-child(4) { grid-column: 2; grid-row: 2; justify-self: end; text-align: right; }
+  .is-contra .table td:nth-child(4) .two span { display: none; }
+  .is-contra .table td:nth-child(4) .two b { font-weight: var(--weight-regular); color: var(--color-text-muted); }
+}
+/* the customer navbar's menu button is a bare icon, and its buttons are pills */
+[data-mode="agent"] .topbar .iconbtn.nav-open { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-mode="agent"] .topbar .btn { border-radius: var(--r-pill); padding-left: 18px; padding-right: 18px; }
 </style><style>
 .kit { max-width: 1440px; margin: 0 auto; padding: var(--space-8) var(--space-6) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
 .kit h1 { font: var(--t-title); }
