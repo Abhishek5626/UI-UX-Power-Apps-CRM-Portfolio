@@ -1,17 +1,14 @@
-# Kit r3 hand-off (29 Dec ~21:50)
-Done + baked (121.6k tris: studio 29.4k / work 30.7k / travel 38.9k / brands 22.6k; shipped isl_*.glb 2.13 MB):
-- island/tools/shoot.sh (copy of scratchpad shoot.sh + clears localStorage/sessionStorage at the page address, then reloads). Run: rm -rf final/tmp_chrome_9444; bash island/tools/shoot.sh <round>
-- stone_lantern: chunky procedural (1.0 m base, shaft, fire box with glow windows, 1.18 m hipped cap, finial, 2.3 m)
-- hall: upper roof tier lighter (ROOFC2 #A2A6AB), lower #868A90, ochre band 1.6 -> 2.1 m
-- matkas() clay jar groups: studio x3, travel x2, brands x1; dog spot moved to the studio plaza (-2.2,-7.4) -> spots.dog [-47.4, 2.1]
-- My Work = Kenney building-n 9 m on its terrace; How I Work = Kenney building-k 6.4 m (kit_shop got z=); pins sit on them (island.json)
-- globe: round stepped plinth, smooth sphere sub 4, 7 thin continents, 64x10 brass ring
-- kit_tree() (Kenney Nature tree_default/oak/detailed recoloured ginkgo #E9B832 / maple #D8673A / blossom #EE9FBA / green #6E9A4A), 11 placed; benches + planters added
-Pairs: final/parity/look_kit_{d,m}_r3.jpg (+ _look). Only the start island is in these shots.
-NOT done / not checked: pairs of work/travel/brands islands (shoot.sh only frames the start island; needs a 'g' step or pan per island);
-Say Hello + shop facing not checked in a shot; boats: the 2 docks (studio pier, brands dock) already have one each, work/travel have no dock;
-PARITY.md Look rows not updated (no row is a match); colliders for new props not walked in the page.
-Gaps seen in r3 pair: ridge bar reads black and heavy (ref ridge = light grey); walls read red-pillared, ref = ochre lattice dominant;
-lanterns still small/grey at default zoom; red kennel at the dog spot is busy (ref = animal only, no kennel); jars read as orange blobs;
-desktop camera closer than ref (ref shows the whole island, palace upper-left); ref has big yellow/green round trees by the palace.
-Next: lighten RIDGE to ~#8A8E94 + thin it; drop the kennel (keep mat); jars darker/browner + bigger; shoot the other 3 islands; update PARITY.md.
+# Kit r5 hand-off (29 Dec ~22:05)
+Done + baked + shot (120.9k tris: studio 28.8k / work 31.1k / travel 39.2k / brands 21.9k; shipped isl_*.glb 2.13 MB, island.glb 2.12 MB):
+- RIDGE mat #8A8E94; kit hall ridge 0.55 x 0.18 m (was 1.7 x 0.34), ridge ends smaller
+- dog_spot: kennel gone, mat + water bowl only, no collider
+- matkas: POT #7A4A32 / neck #5E3826, radii 0.46/0.36 (was 0.34/0.26), wider collider
+- studio_hall_kit: WALL ochre #EAB83E + frames #B88A36; pillars own PILL recol #8E2F26, scale 1.5 (was 2.6, ochre/red shared)
+- big trees: kit_tree(2.9, 8.2) yellow s5.2, (-11.0, 8.4) green s4.6
+- tools/shoot.sh: after Look around, glides the camera to each island (G.view='world' so it doesn't snap back to the hero) -> raw_kit/<d|m>_R/isl0..3.jpg + pairs look_kit_<d|m>_R_isl<n>.jpg (ref side = ref 02_lookaround; the ref has no per-island stills)
+Pairs: final/parity/look_kit_{d,m}_r5.jpg, look_kit_{d,m}_r5_isl0..3.jpg; sheets sheet_kit_d_r5.jpg, sheet_kit_m_r5.jpg. r4 = intermediate (islands 1/3 mis-framed).
+PARITY.md Look rows updated: no row is a match.
+Facing check (from the r5 island shots, by eye at sheet size): McDonald's front faces camera; Say Hello hut door side faces camera-left; Starbucks/Nike show a sign face but their darker sides dominate -> NOT confirmed, check at full size.
+Gaps: hall front wall in shade reads brown, not the ref's bright yellow lattice (try lighter ochre on the shaded front or a lattice-window kit piece on every front bay); green tree behind hall hidden (move to x -12, y 2..4 west side); welcome camera closer than ref (ref shows whole island, palace upper-left); work + travel islands over-treed vs ref (cut ~half the kit/blob trees there); lanterns still small at default zoom.
+Not done / not checked: colliders of new trees and bigger jars not walked in the page; 4 MB total not re-measured with chars (glbs alone 2.13 MB).
+Next: thin the trees on work/travel, move the green tree, brighten the hall front, re-bake (GATE=3 bash island/run.sh; bash island/shrink.sh), bash island/tools/shoot.sh r6.

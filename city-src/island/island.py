@@ -169,12 +169,12 @@ TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
 LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
 NEEM = mat('leaf_neem', '#7FAE4A'); BARK = mat('bark', '#6B4A33')
 POST = mat('post', '#2F3B3A'); GLOW = mat('lamp_glow', '#FFD9A0', emit=6.0); WIN = mat('win_glow', '#FFCF8A', emit=1.5)
-WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#B8643C'); POT2 = mat('pot_neck', '#94492B'); MARI = mat('marigold', '#F29A1E')
+WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#7A4A32'); POT2 = mat('pot_neck', '#5E3826'); MARI = mat('marigold', '#F29A1E')
 MARI2 = mat('marigold2', '#F6C531'); AWN = mat('awning', '#C8473A'); AWN2 = mat('awning2', '#F4EBDD'); TEAL = mat('teal', '#2F7F7A')
 BRASS = mat('brass', '#C99A3A'); BLACK = mat('black', '#262626'); WHITE_P = mat('white_paint', '#F4EFE6'); RICK = mat('rick_yellow', '#F2C230')
 RICK2 = mat('rick_green', '#2E7D4F'); TYRE = mat('tyre', '#2B2B2B'); WATER = mat('pond_water', '#5E9EA0', rough=0.3)
 CREAM = mat('house_cream', '#EBD9B4'); SALMON = mat('house_salmon', '#E9A68A'); BRICK = mat('brick', '#B9573F'); GREY = mat('roof_grey', '#7E7A74')
-ROOF = mat('roof_slate', '#5C636B'); RIDGE = mat('roof_ridge', '#383C42'); TIMBER = mat('timber', '#5A3B2A'); PILLAR = mat('pillar_red', '#B8372E')
+ROOF = mat('roof_slate', '#5C636B'); RIDGE = mat('roof_ridge', '#8A8E94'); TIMBER = mat('timber', '#5A3B2A'); PILLAR = mat('pillar_red', '#B8372E')
 OCHRE = mat('wall_ochre', '#DDA93A'); OCEAN = mat('globe_ocean', '#3F86B8'); LAND = [mat('land_g', '#7FB24A'), mat('land_s', '#E2C27A')]
 MCRED = mat('mc_red', '#C8302A'); MCRED2 = mat('mc_red_dk', '#9E2622'); MCYEL = mat('mc_yellow', '#F4B81C')
 SCOOT = [mat('sc_red', '#C8473A'), mat('sc_blue', '#3F6FA8'), mat('sc_cream', '#EFE3C8'), mat('sc_teal', '#3E8C8A')]
@@ -397,12 +397,10 @@ def cricket(x, y):   # bat leaning on a wall (wall at y + 0.35), stumps + ball i
     spot(x + 0.6, y - 0.6, 0.9); S['marks']['cricket'] = [x, y]
 
 
-def dog_spot(x, y):   # kennel, water bowl, a mat: the page puts the dog here
-    add(box('kn', (x, y, TOP + 0.4), (1.0, 0.9, 0.8), mat('kennel', '#C9874A'), bevel=0.05),
-        box('kr', (x - 0.28, y, TOP + 0.95), (0.7, 1.05, 0.08), AWN, tilt=0.6, bevel=0.02), box('kr', (x + 0.28, y, TOP + 0.95), (0.7, 1.05, 0.08), AWN, tilt=-0.6, bevel=0.02),
-        box('kd', (x, y - 0.46, TOP + 0.3), (0.42, 0.03, 0.45), BLACK, bevel=0.0), cyl('bowl', (x + 0.9, y - 0.5, TOP), 0.18, 0.08, mat('bowl', '#3F6FA8'), 12),
+def dog_spot(x, y):   # r4: water bowl + a mat only (ref = the animal alone, no kennel): the page puts the dog here
+    add(cyl('bowl', (x + 0.9, y - 0.5, TOP), 0.18, 0.08, mat('bowl', '#3F6FA8'), 12),
         box('mat', (x - 0.2, y - 1.0, TOP + 0.01), (1.1, 0.7, 0.02), mat('dogmat', '#D9487E'), bevel=0.0))
-    spot(x, y - 0.4, 1.3); collide((x, y, TOP + 0.5), (1.1, 1.0, 1.1)); S['marks']['dog'] = [x - 0.2, y - 1.0]
+    spot(x, y - 0.4, 1.0); S['marks']['dog'] = [x - 0.2, y - 1.0]
 
 
 def crates(x, y):
@@ -577,7 +575,8 @@ def studio_hall_kit(x, y, z):
     Round 2: about half its island (12 x 9 m over the eaves), ~9 m tall above its terrace (was 13.4 m, three stacked pyramid steps)."""
     t, n, m = 1.5, 6, 4                       # 9 x 6 m hall on the 1 m kit grid scaled 1.5x
     W, D = n * t, m * t
-    WALL = {K.WOOD: '#D7A637', K.WOOD_DK: '#A8352B', K.STONE_K: '#CDBFA6'}
+    WALL = {K.WOOD: '#EAB83E', K.WOOD_DK: '#B88A36', K.STONE_K: '#CDBFA6'}   # r4: ochre lattice dominant, brown frames (ref palace)
+    PILL = {K.WOOD: '#8E2F26', K.WOOD_DK: '#6A241D', K.STONE_K: '#CDBFA6'}
     ROOFC = {K.TEAL: '#868A90', K.RED: '#868A90', K.WOOD: '#6B635C', K.WOOD_DK: '#544B45', K.STONE_K: '#9A9DA2'}
     ROOFC2 = {K.TEAL: '#A2A6AB', K.RED: '#A2A6AB', K.WOOD: '#7D756E', K.WOOD_DK: '#655C55', K.STONE_K: '#B0B3B7'}   # r3: upper tier lighter, like the ref palace
     add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), CAP, bevel=0.05),
@@ -589,10 +588,10 @@ def studio_hall_kit(x, y, z):
     add(*K.ring(K.FT + 'wall-wood.glb', None, x, y, n, m, zb, t, sz=H1, recol=WALL, edge_out=0.0, pick=front))
     for i in range(n + 1):                    # red veranda pillars under the skirt, front + back rows, and the side rows
         for yy in (y - D / 2 - t * 0.55, y + D / 2 + t * 0.55):
-            add(K.place(K.FT + 'pillar-wood.glb', x - W / 2 + i * t, yy, zb, 0, 2.6, H1, WALL))
+            add(K.place(K.FT + 'pillar-wood.glb', x - W / 2 + i * t, yy, zb, 0, 1.5, H1, PILL))
     for j in range(1, m):
         for xx in (x - W / 2 - t * 0.55, x + W / 2 + t * 0.55):
-            add(K.place(K.FT + 'pillar-wood.glb', xx, y - D / 2 + j * t, zb, 0, 2.6, H1, WALL))
+            add(K.place(K.FT + 'pillar-wood.glb', xx, y - D / 2 + j * t, zb, 0, 1.5, H1, PILL))
     zs = zb + H1
     add(box('beam', (x, y, zs - 0.15), (W + 2 * t, D + 2 * t, 0.3), TIMBER, bevel=0.04))
     add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n + 2, m + 2, zs, t, recol=ROOFC))   # tier 1: skirt, rises 0.95 m
@@ -604,9 +603,9 @@ def studio_hall_kit(x, y, z):
     add(box('beam2', (x, y, ze - 0.1), ((n - 2) * t + 0.3, (m - 2) * t + 0.3, 0.2), PILLAR, bevel=0.03))
     add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n - 1, m - 1, ze, t, recol=ROOFC2))   # tier 2: low hip, eave 0.86 m past the band
     zr = ze + 0.63 * t
-    add(box('ridge', (x, y, zr + 0.12), ((n - 3) * t + 0.9, t + 0.2, 0.34), RIDGE, bevel=0.06))
+    add(box('ridge', (x, y, zr + 0.08), ((n - 3) * t + 0.9, 0.55, 0.18), RIDGE, bevel=0.04))   # r4: light + thin
     for s_ in (-1, 1):
-        add(box('ridge_end', (x + s_ * ((n - 3) * t / 2 + 0.45), y, zr + 0.36), (0.7, 0.55, 0.45), RIDGE, tilt=s_ * 0.5, bevel=0.06))
+        add(box('ridge_end', (x + s_ * ((n - 3) * t / 2 + 0.45), y, zr + 0.24), (0.55, 0.4, 0.28), RIDGE, tilt=s_ * 0.5, bevel=0.04))
     add(box('sign', (x, y - D / 2 - 0.12, zs - 0.7), (3.6, 0.12, 0.66), BOARD[0], bevel=0.04), box('signbar', (x, y - D / 2 - 0.2, zs - 0.7), (2.8, 0.06, 0.16), CAP, bevel=0.0))
     EW, ED = W + 2 * t + 0.2, D + 2 * t + 0.2; h = zr + 0.6 - z
     spot(x, y, max(EW, ED) / 2 * 0.9); collide((x, y, z + 0.5 + H1 / 2), (W + 2 * t, D + 2 * t, H1 + 1.0))
@@ -629,10 +628,10 @@ def stone_lantern(x, y):
 def matkas(x, y, n=3):
     """Clay water jars (matkas) in a little group: squat terracotta balls with a darker neck."""
     for i in range(n):
-        a = i * 2.1 + 0.4; d = 0 if i == 0 else 0.55; r = 0.34 if i == 0 else 0.26
+        a = i * 2.1 + 0.4; d = 0 if i == 0 else 0.74; r = 0.46 if i == 0 else 0.36
         px, py = x + d * math.cos(a), y + d * math.sin(a)
         add(ball('matka', (px, py, TOP + r * 0.85), r, POT, sub=2, sq=0.85), cyl('mneck', (px, py, TOP + r * 1.6), r * 0.42, r * 0.3, POT2, 10))
-    spot(x, y, 0.9); collide((x, y, TOP + 0.35), (1.4, 1.4, 0.7))
+    spot(x, y, 0.9); collide((x, y, TOP + 0.45), (1.9, 1.9, 0.9))
 
 
 def kit_tree(x, y, leaf, rel='tree_default.glb', s=3.0, z=TOP):
@@ -958,6 +957,7 @@ def build_studio():
     kit_tree(10.8, -1.6, '#E9B832', 'tree_default.glb', 3.2); kit_tree(4.6, 0.6, '#EE9FBA', 'tree_oak.glb', 3.4)
     for mx, my in ((-8.0, -8.0), (2.2, -7.8), (6.6, -2.6)):   # r3: clay jars at the plaza edges
         matkas(mx, my)
+    kit_tree(2.9, 8.2, '#E9B832', 'tree_default.glb', 5.2); kit_tree(-11.0, 8.4, '#6E9A4A', 'tree_default.glb', 4.6)   # r4: big round yellow + green by the hall (ref)
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
     planter(-7.0, -1.4); planter(-2.0, -1.4); bench(0.6, -2.4, 0.0)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
