@@ -108,30 +108,78 @@ const NOISE = `
 `;
 const WORLD_V = s => { s.vertexShader = 'varying vec3 vW;\nvarying vec3 vWN;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vW = (modelMatrix * vec4(position, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);`); };
-// sea = street_mats._sea ported: teal noise ramp (0.05,0.24,0.36)->(0.11,0.38,0.48) over ~60 m, ~1 m ragged foam band at the
-// waterline (SHORE_Y 75.5 m north) + a broken second line 2.5 m out, wind-wave normals (Cycles: wave bands + bump), moving slowly
+// sea = street_mats._sea (Cycles, water r4) ported: depth bands by metres offshore (SEA_BANDS over 90 m, +-8 m sandbar jitter),
+// tone patches, glassy Fresnel (IOR 1.33, flat sky env = the Cycles world), 3 wave-normal scales (swell 4x stretched along the
+// shore, 2.5 m chop, 0.5 m ripples, bump 0.7 x 0.25 m), broken shore foam + swash line, boat wakes, crest lightening + sparse sparkle.
+// Blender noise -> value noise with analytic gradient, contrast 0.75 (Blender's Fac sits mostly in 0.3-0.7).
+// Planar reflection (three Water/Water2) skipped: the stills reflect a flat sky, and a 2nd scene pass would double the phone's draws.
+const SEA_GLSL = `
+  vec3 vnd(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+    float a = h21(i), b = h21(i + vec2(1, 0)), c = h21(i + vec2(0, 1)), d = h21(i + vec2(1, 1));
+    return vec3(a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y,
+      du * (vec2(b - a, c - a) + (a - b - c + d) * u.yx)); }
+  float bn(vec2 p) { return 0.5 + (vn(p) * 0.67 + vn(p * 2.03 + 7.1) * 0.33 - 0.5) * 0.75; }
+  float mr(float x, float f0, float f1, float t0, float t1) { return mix(t0, t1, smoothstep(f0, f1, x)); }
+  const float SHORE = 75.5;
+  const vec3 BOATS[3] = vec3[3](vec3(-52.0, 92.0, 15.0), vec3(-14.0, 108.0, -160.0), vec3(22.0, 95.0, 200.0));
+`;
+const SEA_K = { value: new THREE.Vector2(1, 1) };   // x normal strength, y sub-pixel roughness (tuned against the stills' glint share)
 function sea(m) {
   m.onBeforeCompile = s => {
-    s.uniforms.uTime = uTime; WORLD_V(s);
-    s.fragmentShader = 'uniform float uTime;\nvarying vec3 vW;\nvarying vec3 vWN;\n' + NOISE + s.fragmentShader
+    s.uniforms.uTime = uTime; s.uniforms.uSeaK = SEA_K; WORLD_V(s);
+    s.fragmentShader = 'uniform float uTime;\nuniform vec2 uSeaK;\nvarying vec3 vW;\nvarying vec3 vWN;\n' + NOISE + SEA_GLSL + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 sp = vec2(vW.x, -vW.z);   // city metres (x east, y north)
-      float big = vn(sp * vec2(0.012, 0.017) + 3.1) * 0.65 + vn(sp * 0.05) * 0.35;
-      vec3 seaC = mix(vec3(0.05, 0.24, 0.36), vec3(0.11, 0.38, 0.48), smoothstep(0.35, 0.65, big));
-      float nz = vn(sp * 1.6 * 4.73 + uTime * 0.15) * 0.6 + vn(sp * 3.1) * 0.4;   // street_mats noise 1.6/mu per metre
-      float jit = (sp.y - 75.5) + nz * 0.6;
-      float foam = max(1.0 - smoothstep(0.7, 1.3, jit), (1.0 - smoothstep(0.06, 0.18, abs(jit - 2.5))) * 0.55 * smoothstep(0.42, 0.55, nz));
-      diffuseColor.rgb = mix(seaC, vec3(0.80, 0.84, 0.83), foam) * vec3(0.62, 0.72, 0.73);   // r3 measured residual vs the stills (sun glint on the 0.45 roughness)`)
+      float dOff = sp.y - SHORE;
+      float dj = dOff + (bn(sp * 0.025) - 0.5) * 16.0;
+      float r = clamp(dj / 90.0, 0.0, 1.0);
+      vec3 seaC = mix(vec3(0.13, 0.50, 0.40), vec3(0.05, 0.38, 0.40), smoothstep(0.0, 0.10, r));
+      seaC = mix(seaC, vec3(0.012, 0.12, 0.25), smoothstep(0.10, 0.32, r));
+      seaC = mix(seaC, vec3(0.012, 0.055, 0.17), smoothstep(0.32, 0.85, r));
+      seaC *= bn(sp * 0.04) * 0.34 + 0.82;
+      float nz = bn(sp * 1.6 + vec2(0.0, uTime * 0.05));
+      float jit = dOff + nz * 0.6;
+      float f1 = mr(jit, 0.7, 1.4, 1.0, 0.0) * mr(bn(sp * 0.35), 0.32, 0.55, 0.35, 1.0);
+      float f2 = mr(abs(jit - 2.6), 0.06, 0.22, 0.3, 0.0) * mr(nz, 0.35, 0.7, 0.0, 1.0);   // faint swash: Blender's narrower noise gates it rarer than this value noise
+      float foam = max(f1, f2);
+      for (int i = 0; i < 3; i++) {   // wakes: V arms |v| = 0.32 u + 0.5 and a churn strip, 2-16 m behind the bow centre
+        vec3 bt = BOATS[i]; float c = cos(radians(bt.z)), sn = sin(radians(bt.z));
+        vec2 rr = sp - bt.xy; float u = -(rr.x * c + rr.y * sn), v = abs(-rr.x * sn + rr.y * c);
+        if (u < 1.5 || u > 17.0 || v > 6.0) continue;
+        float fade = mr(u, 2.0, 3.0, 0.0, 1.0) * mr(u, 4.0, 16.0, 1.0, 0.0);
+        float arm = mr(abs(v - (u * 0.32 + 0.5)), 0.08, 0.35, 0.75, 0.0), mid = mr(v, 0.3, 0.75, 0.6, 0.0);
+        foam = max(foam, max(arm, mid) * fade * mr(nz, 0.35, 0.6, 0.3, 1.0));
+      }
+      vec2 swP = sp * vec2(0.25, 1.0) * 0.25 + vec2(0.0, uTime * 0.03);
+      float sw = bn(swP);
+      float glintP = mr(dOff, 8.0, 30.0, 0.0, 1.0) * mr(bn(sp * 0.02), 0.5, 0.62, 0.0, 1.0);
+      float fwS = fwidth(sp.x) + fwidth(sp.y);
+      float crest = mr(sw, 0.66, 0.80, 0.0, 0.07) + mr(bn(sp * 3.0 + uTime * 0.12), 0.74, 0.78, 0.0, 0.4) * glintP * (1.0 - smoothstep(0.08, 0.3, fwS));
+      vec3 waterC = mix(mix(seaC, vec3(0.80, 0.84, 0.83), foam), vec3(0.55, 0.80, 0.78), crest);
+      diffuseColor.rgb = waterC;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      // sub-pixel chop/ripples fade out of the normal below; their slope spread goes into roughness instead (Toksvig-style),
+      // or the smooth swell alone throws broad sun streaks at the overview (Cycles keeps the ripples and blurs the glint)
+      float lostR = (smoothstep(0.25, 0.7, fwS * 2.0) * 0.22 + smoothstep(0.5, 1.2, fwS * 0.4) * 0.1) * uSeaK.y;
+      roughnessFactor = max(max(mr(bn(sp * 0.03), 0.4, 0.6, 0.05, 0.14), lostR), foam * 0.75);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      {
-        vec2 q = vec2(vW.x, -vW.z);
-        float ph = q.y * 1.9 + vn(q * 0.3) * 4.0 - uTime * 0.8;   // wave bands along the shore, distorted
-        vec2 gr = vec2(0.25 * cos(q.x * 0.9 + q.y * 0.4 + uTime * 0.6), cos(ph) * 1.0 + 0.35 * cos(q.y * 4.3 - q.x * 1.1 + uTime * 1.3));
-        float fade = 1.0 - smoothstep(60.0, 180.0, length(vViewPosition));
-        normal = normalize(normal + (viewMatrix * vec4(gr.x, 0.0, -gr.y, 0.0)).xyz * 0.07 * fade);
+      if (vWN.y > 0.5) {   // bump: h = 0.6 swell + 0.35 chop + 0.15 ripples; slope = 0.7 x 0.25 m x grad h; scales fade out under ~2 px
+        float fw = fwS;
+        vec3 a = vnd(swP), a2 = vnd(swP * 2.03 + 7.1); vec2 g = (a.yz * 0.67 + a2.yz * 0.33 * 2.03) * vec2(0.25, 1.0) * 0.25 * 0.6;   // swell detail 2, as Blender's
+        vec3 b = vnd(sp * 0.4 + vec2(uTime * 0.06, -uTime * 0.09)); g += b.yz * 0.4 * 0.35 * (1.0 - smoothstep(0.5, 1.2, fw * 0.4));
+        vec3 q = vnd(sp * 2.0 + vec2(-uTime * 0.25, uTime * 0.2)); g += q.yz * 2.0 * 0.15 * (1.0 - smoothstep(0.25, 0.7, fw * 2.0));
+        g *= 0.7 * 0.25 * 0.75 * uSeaK.x;
+        vec3 nw = normalize(vec3(-g.x, 1.0, g.y));   // city (x, y) -> three (x, -z)
+        normal = normalize((viewMatrix * vec4(nw, 0.0)).xyz);
       }`);
   };
   return m;
+}
+// flat sky env = city.py world #D8DADF x 0.13 (linear radiance): the water's Fresnel reflection, as in Cycles
+function skyEnv() {
+  const pm = new THREE.PMREMGenerator(renderer), sc = new THREE.Scene();
+  sc.background = new THREE.Color(0.0893, 0.0911, 0.0959);
+  const t = pm.fromScene(sc, 0).texture; pm.dispose(); return t;
 }
 // paving flags = street_mats.flags ported (the bake flattens the kit's flag tops): ground.FLAG 0.45 x 0.30 m half-bond,
 // per-flag tone +-17 %, 0.6-2 cm darker joints (x 0.54), on level surfaces at paving height (baked flag tops sit 0.10-0.12 m) that are not lawn green.
@@ -150,7 +198,18 @@ function pave(m) {
         joint = mix(joint, 0.08, smoothstep(0.02, 0.06, fw));
         float tone = 1.0 + (h21(cell) * 2.0 - 1.0) * 0.17 * (1.0 - smoothstep(0.03, 0.08, fw) * 0.6);
         diffuseColor.rgb *= tone * (1.0 - 0.46 * joint);
-      }`);
+      }
+      // wet sand (street_mats._sand, water r2): x (0.60, 0.62, 0.70) from SHORE-2.4 m (dry) to SHORE-0.6 m, edge jittered by a 0.6/m noise
+      float wetF = 0.0;
+      if (vWN.y > 0.85 && vW.y < 0.05 && -vW.z > 70.0 && -vW.z < 76.0) {   // beach: sand tops sit at -0.07..0.01 m, the promenade at 0.09+
+        vec2 p = vec2(vW.x, -vW.z);
+        wetF = smoothstep(72.1, 74.9, p.y + (vn(p * 0.6) * 0.75 + 0.125) * 1.2);
+        // sand lumps + grain (_sand: SAND_LO..SAND_HI ramp over ~5 m soft cells, 12 cm grain); the export colour is the ramp mean
+        float sl = vn(p * 0.19) * 0.7 + vn(p * 0.5 + 3.3) * 0.3, sfw = fwidth(p.x) + fwidth(p.y);
+        diffuseColor.rgb *= mix(vec3(0.84, 0.78, 0.70), vec3(1.14, 1.2, 1.28), smoothstep(0.2, 0.8, sl)) * (1.0 + (vn(p * 8.5) - 0.5) * 0.12 * (1.0 - smoothstep(0.05, 0.15, sfw)));
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.60, 0.62, 0.70), wetF);
+      }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, 0.35, wetF);`);
   };
   return m;
 }
@@ -160,7 +219,7 @@ const MAT = {
   leafCore: sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, color: new THREE.Color(0.45, 0.45, 0.45) }), RM.matches ? 0 : 0.012),   // inner crown shade under the cards
   glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true }),
   glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }),
-  water: sea(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0 })),
+  water: sea(new THREE.MeshPhysicalMaterial({ roughness: 0.1, metalness: 0, ior: 1.33, specularIntensity: 1, envMap: skyEnv(), envMapIntensity: 1 })),
   pin: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, emissive: new THREE.Color('#3a1810') }),
 };
 
@@ -820,6 +879,7 @@ renderPassport(); setSound(false);
 setView(T(hero.x, hero.y, 1), 40);
 if (/[?&]stats/.test(location.search)) $('stats').classList.add('is-on');
 window.__rt = { rig, rigsReady, dogS, props, heroG, dog, scootG, classicUrl, content: () => CONTENT, stats, renderer, scene, camera, controls, hero, st, openPlace, closePanel, goTo, walkable, pins, glide, T };
+Object.assign(window.__rt, { SEA_K });   // scene hooks (scene agent)
 Object.assign(stats, { fps: 0 });
 Promise.all([loadAll(), contentReady]).then(() => {
   const deep = location.hash.slice(1);

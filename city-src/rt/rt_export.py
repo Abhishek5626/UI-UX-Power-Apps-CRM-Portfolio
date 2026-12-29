@@ -68,7 +68,7 @@ def colour(sock, pick, depth=0):
         if len(cols) >= 2:
             a, b = colour(cols[0], pick, depth + 1), colour(cols[1], pick, depth + 1)
             bt = getattr(n, 'blend_type', 'MIX')   # r3: a MULTIPLY tint (street_mats ROAD_TINT) was read as the tint itself -> road ~8x too bright
-            if cols[1].is_linked:   # measured r3: blending by a linked (texture/ramp) operand darkened walls 2x and lit lawns 1.6x vs Cycles; keep the plain mix there
+            if cols[1].is_linked and cols[1].links[0].from_node.type != 'TEX_BRICK':   # measured r3: blending by a linked (texture/ramp) operand darkened walls 2x and lit lawns 1.6x vs Cycles; keep the plain mix there
                 bt = 'MIX'
             if bt == 'MULTIPLY':
                 b = tuple(x * y for x, y in zip(a, b))
@@ -83,6 +83,12 @@ def colour(sock, pick, depth=0):
             elif bt == 'SCREEN':
                 b = tuple(1 - (1 - x) * (1 - y) for x, y in zip(a, b))
             return _mix(a, b, f)
+    if t == 'TEX_BRICK':   # r4: fillers._courses multiplies tile/brick courses into the base; following Color1 read every roof as 0.94 grey (roof gain 0.18-0.35)
+        i = n.inputs
+        mo, w, h = i['Mortar Size'].default_value, max(1e-6, i['Brick Width'].default_value), max(1e-6, i['Row Height'].default_value)
+        m = min(1.0, 1 - max(0.0, 1 - mo / w) * max(0.0, 1 - mo / h))   # mortar share of the area
+        c1, c2, cm = (_rgb(i[k].default_value) if not i[k].is_linked else colour(i[k], pick, depth + 1) for k in ('Color1', 'Color2', 'Mortar'))
+        return tuple((a + b) / 2 * (1 - m) + c * m for a, b, c in zip(c1, c2, cm))
     if t == 'TEX_IMAGE' and n.image and n.image.pixels:
         px = n.image.pixels[:]
         k = max(1, len(px) // 4 // 4096)

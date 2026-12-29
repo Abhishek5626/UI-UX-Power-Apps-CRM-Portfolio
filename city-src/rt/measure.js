@@ -36,15 +36,19 @@ function classify(hit) {   // same rules as rt_bake.py region()
   return null;
 }
 
+const STILLS = {};   // decoded stills, per url + size (a 4k PNG decode takes seconds; minutes in a hidden pane)
 async function still(c) {
+  const k = c.img + c.W; if (STILLS[k]) return STILLS[k];
   const im = new Image(); im.src = c.img; await im.decode();
   const cv = new OffscreenCanvas(c.W, c.H), x = cv.getContext('2d');
   x.drawImage(im, 0, 0, c.W, c.H);
-  return x.getImageData(0, 0, c.W, c.H).data;
+  return (STILLS[k] = x.getImageData(0, 0, c.W, c.H).data);
 }
 
 export async function run(name = 'overview', o = {}) {
-  const c = CAMS[name], { renderer, scene } = window.__rt;
+  if (o.bg) { window.__mres = null; run(name, { ...o, bg: false }).then(r => { window.__mres = r; }, e => { window.__mres = 'ERR ' + e.message; }); return 'started'; }   // hidden pane: start, read window.__mres later
+  if (o.brief) { const r = await run(name, { ...o, brief: false }); return Object.entries(r).map(([k, v]) => typeof v === 'object' && v.n ? `${k} n${v.n} rt${v.rt} cy${v.cycles} d${v.dMean} g${v.gain} hi${v.hiPct}` : typeof v === 'object' ? '' : `${k} ${v}`).join('\n'); }
+  const c = { ...CAMS[name], ...(o.img ? { img: o.img } : {}) }, { renderer, scene } = window.__rt;
   const { cam, tgt } = orthoCam(c);
   const key = 'rt.measure.' + name;
   let S = !o.reclassify && JSON.parse(localStorage.getItem(key) || 'null');
@@ -83,6 +87,8 @@ export async function run(name = 'overview', o = {}) {
       const i = ((py + dy) * c.W + px + dx) * 4;
       const j = i + (al.dy * c.W + al.dx) * 4;
       for (let ch = 0; ch < 3; ch++) { sa[ch] += A[i + ch] / 25; sb[ch] += B[j + ch] / 25; }
+      const la = A[i] * 0.3 + A[i + 1] * 0.59 + A[i + 2] * 0.11, lb = B[j] * 0.3 + B[j + 1] * 0.59 + B[j + 2] * 0.11;
+      r.ha = (r.ha || 0) + (la > (o.hi || 140)); r.hb = (r.hb || 0) + (lb > (o.hi || 140));   // bright-pixel share (glint/foam)
     }
     r.n++; for (let ch = 0; ch < 3; ch++) { r.a[ch] += sa[ch]; r.b[ch] += sb[ch]; r.d += Math.abs(sa[ch] - sb[ch]) / 3; }
   }
@@ -93,6 +99,7 @@ export async function run(name = 'overview', o = {}) {
     const rt = r.a.map(v => v / r.n), cy = r.b.map(v => v / r.n);
     out[k] = { n: r.n, rt: rt.map(Math.round), cycles: cy.map(Math.round), meanAbs: +(r.d / r.n).toFixed(1),
       dMean: +((Math.abs(rt[0] - cy[0]) + Math.abs(rt[1] - cy[1]) + Math.abs(rt[2] - cy[2])) / 3).toFixed(1),   // region mean colour difference
+      hiPct: [+(100 * r.ha / r.n / 25).toFixed(2), +(100 * r.hb / r.n / 25).toFixed(2)],   // [page, still]
       gain: rt.map((v, i) => +(lin(cy[i]) / Math.max(1e-4, lin(v))).toFixed(3)) };   // linear gain that would match the means
     dm += out[k].dMean * r.n;
     all += r.d; n += r.n;
@@ -135,4 +142,23 @@ export function bench(n = 30) {
   const c = renderer.domElement;
   out.canvas = [c.width, c.height, renderer.getPixelRatio()];
   return out;
+}
+
+// Dev: frame a city point (x, y m) from az/el at distance d and force one render (works with the pane hidden: no rAF needed).
+export function view(x, y, d = 60, el = 30, az = -45) {
+  const R = window.__rt, t = R.T(x, y, 0), e = el * Math.PI / 180, a = az * Math.PI / 180;
+  ['welcome', 'welcomeScrim'].forEach(id => document.getElementById(id)?.setAttribute('hidden', ''));
+  R.controls.target.copy(t);
+  R.camera.position.copy(t).add(R.T(0, 0, 0).set(Math.cos(e) * Math.sin(-a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(d));
+  R.controls.update(); R.renderer.render(R.scene, R.camera);
+  const i = R.renderer.info.render; return { calls: i.calls, tris: i.triangles, bad: R.renderer.info.programs.filter(p => p.diagnostics && !p.diagnostics.runnable).length };
+}
+
+// Dev: luma/colour stats of a box (in a 640x400 copy of the canvas) after a forced render, fog off: mean rgb, mean L, share L > hi
+export function stat(x0, y0, w, h, hi = 150) {
+  const R = window.__rt, fog = R.scene.fog; R.scene.fog = null; R.renderer.render(R.scene, R.camera); R.scene.fog = fog;
+  const c = new OffscreenCanvas(640, 400), x = c.getContext('2d'); x.drawImage(R.renderer.domElement, 0, 0, 640, 400);
+  const d = x.getImageData(x0, y0, w, h).data, n = d.length / 4, m = [0, 0, 0]; let s = 0, k = 0;
+  for (let i = 0; i < d.length; i += 4) { const L = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; s += L; if (L > hi) k++; for (let j = 0; j < 3; j++) m[j] += d[i + j] / n; }
+  return { rgb: m.map(Math.round), L: +(s / n).toFixed(1), hiPct: +(100 * k / n).toFixed(2) };
 }
