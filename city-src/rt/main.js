@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 
 const C = window.CITY_CONFIG, K = window.CityCore, A = window.CityAudio;
 const $ = id => document.getElementById(id);
@@ -467,6 +468,7 @@ const heroG = new THREE.Group(), scootG = new THREE.Group(), dog = new THREE.Gro
 scootG.visible = false; heroG.add(scootG); heroG.userData = { scoot: scootG };
 scene.add(heroG, dog);
 const rig = {};   // name -> { mixer, act: { clip: action }, cur }
+const rigSrc = {};   // name -> loaded glTF (street-life clones)
 function play(r, name, scale = 1, fade = 0.22) {
   if (!r || !r.act[name]) return;
   r.act[name].timeScale = scale;
@@ -493,6 +495,7 @@ async function loadRig(name, group) {
     o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
     if (name === 'dog') underShade(o.geometry, 0.62, 0.12);
   });
+  rigSrc[name] = { scene: g.scene.clone ? skClone(g.scene) : g.scene, animations: g.animations };   // pristine copy before the hero's own tweaks
   group.add(g.scene);
   if (g.animations.length) {
     const m = new THREE.AnimationMixer(g.scene);
@@ -748,38 +751,79 @@ function startle(b, now) {
 }
 
 // ---------------------------------------------------------------- street life: walkers on pavements, rickshaw + scooters on roads (option A paths)
+// Walkers and riders are clones of the hero rig (SkeletonUtils) in their own clothes (vertex colours swapped per body part),
+// walking with the same no-slide timeScale; scooters are the rigged scooter + a rider in the ride pose; the auto-rickshaw is built here.
 const WALK = [[-35, 5, -5, 5], [8, 5, 35, 5], [-30, -5, -8, -5], [10, -5, 38, -5], [-30, 50, 10, 50], [15, 42, 55, 42], [-36, -55, -36, -12], [44, -55, 44, -10], [-30, -36, 30, -36], [48, 5, 85, 5]];
-const CARS = [{ k: 'auto', a: [-95, 1.75], b: [75, 1.75], axis: 'x', v: 6.5 }, { k: 'scoot', c: '#8fa58b', a: [75, -1.75], b: [-95, -1.75], axis: 'x', v: 8.5 },
-  { k: 'scoot', c: '#e8e2d8', a: [-95, 47.4], b: [75, 47.4], axis: 'x', v: 8 }, { k: 'auto', a: [-38.6, -60], b: [-38.6, 40], axis: 'y', v: 6 }];
-const CL = ['#8fa58b', '#d89282', '#c9b27a', '#7d8fa3', '#b98aa0', '#e8e2d8', '#6f7a42'];
-const walkers = WALK.map((s, i) => {
-  const g = new THREE.Group();
-  const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.75, 3, 8), new THREE.MeshStandardMaterial({ color: CL[i % CL.length], roughness: 0.85 }));
-  b.position.y = 0.62; const h = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshStandardMaterial({ color: ['#c98f73', '#a8704f', '#8a5a44', '#d9a98d'][i % 4], roughness: 0.7 }));
-  h.position.y = 1.36; g.add(b, h); g.traverse(o => { o.castShadow = true; }); scene.add(g);
-  return { g, b, s, t: (i * 0.37) % 1, v: 1.1 + (i % 4) * 0.15, len: Math.hypot(s[2] - s[0], s[3] - s[1]), dir: i % 2 ? -1 : 1 };
-});
-function vehicle(c) {
-  const g = new THREE.Group();
-  const dk = new THREE.MeshStandardMaterial({ color: '#2c2825', roughness: 0.8 });
-  if (c.k === 'auto') {   // auto-rickshaw: yellow lower, green canopy
-    const y = new THREE.MeshStandardMaterial({ color: '#e0b84f', roughness: 0.6 }), gr = new THREE.MeshStandardMaterial({ color: '#3f5f55', roughness: 0.6 });
-    const low = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 1.3), y); low.position.y = 0.6;
-    const top = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.75, 1.3), gr); top.position.set(-0.15, 1.35, 0);
-    g.add(low, top);
-    [[-0.8, 0.55], [-0.8, -0.55], [1.05, 0]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.16, 14), dk); w.rotation.x = Math.PI / 2; w.position.set(x, 0.27, z); g.add(w); });
-  } else {
-    const m = new THREE.MeshStandardMaterial({ color: c.c, roughness: 0.5 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.45, 0.42), m); body.position.y = 0.55;
-    const rider = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 3, 8), new THREE.MeshStandardMaterial({ color: '#7d8fa3', roughness: 0.8 })); rider.position.set(-0.1, 1.15, 0);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshStandardMaterial({ color: '#a8704f' })); head.position.set(-0.05, 1.7, 0);
-    g.add(body, rider, head);
-    [-0.6, 0.6].forEach(x => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.1, 14), dk); w.rotation.x = Math.PI / 2; w.position.set(x, 0.25, 0); g.add(w); });
+const CARS = [{ k: 'auto', a: [-95, 1.75], b: [75, 1.75], v: 6.5 }, { k: 'scoot', a: [75, -1.75], b: [-95, -1.75], v: 8.5 },
+  { k: 'scoot', a: [-95, 47.4], b: [75, 47.4], v: 8 }, { k: 'auto', a: [-38.6, -60], b: [-38.6, 40], v: 6 }, { k: 'scoot', a: [-41.4, 40], b: [-41.4, -60], v: 7.5 }];
+const OUTFIT = [   // [top (jacket), tee, bottom] sRGB
+  ['#8fa58b', '#e8e2d8', '#3b4250'], ['#d89282', '#f1e9dc', '#4a4038'], ['#c9b27a', '#7d8fa3', '#2f3a44'], ['#7d8fa3', '#e8e2d8', '#5b4a3c'],
+  ['#b98aa0', '#f1e9dc', '#34393f'], ['#e8e2d8', '#8fa58b', '#4f5a6b'], ['#6f7a42', '#d8c9a8', '#3a3633'], ['#a8473e', '#e8e2d8', '#2c2825']];
+const SKINS = ['#c98f73', '#a8704f', '#8a5a44', '#d9a98d'];
+const outfitGeo = {};
+function outfit(geo, i) {   // hero colours: hair/shoes black, skin (0.45,0.2,0.1), jacket + trousers near-black teal/green, tee sage (0.3,0.4,0.35)
+  if (outfitGeo[i]) return outfitGeo[i];
+  const g = geo.clone(), c = g.attributes.color.clone(), p = g.attributes.position, [top, tee, bot] = OUTFIT[i % OUTFIT.length].map(h => new THREE.Color(h));
+  const skin = new THREE.Color(SKINS[i % SKINS.length]), q = new THREE.Color();
+  for (let k = 0; k < c.count; k++) {
+    const r = c.getX(k), gg = c.getY(k), b = c.getZ(k), y = p.getY(k), mx = Math.max(r, gg, b);
+    if (r > 0.3 && r > gg * 1.7 && r > b * 2.5 && mx < 0.6) q.copy(skin).multiplyScalar(r / 0.45);   // skin, keeps its shading
+    else if (Math.abs(r - 0.3) < 0.08 && Math.abs(gg - 0.4) < 0.08 && Math.abs(b - 0.35) < 0.08) q.copy(tee).multiplyScalar(gg / 0.4);
+    else if (mx < 0.09 && y > 0.12 && y < 0.95 && gg >= r) q.copy(bot).multiplyScalar(0.6 + mx * 5);
+    else if (mx < 0.09 && y >= 0.95 && y < 1.5 && gg >= r && b >= r) q.copy(top).multiplyScalar(0.55 + mx * 5);
+    else continue;
+    c.setXYZ(k, q.r, q.g, q.b);
   }
-  g.traverse(o => { o.castShadow = true; }); scene.add(g);
-  return { g, c, t: Math.random(), len: Math.abs(c.b[0] - c.a[0]) };
+  g.setAttribute('color', c); return (outfitGeo[i] = g);
 }
-const cars = CARS.map(vehicle);
+function person(i, clip) {   // clone of the hero rig in outfit i, playing clip
+  const src = rigSrc.hero; if (!src) return null;
+  const s = skClone(src.scene);
+  s.traverse(o => { if (o.isSkinnedMesh) { o.geometry = outfit(o.geometry, i); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  const mixer = new THREE.AnimationMixer(s), a = mixer.clipAction(src.animations.find(c => c.name === clip));
+  a.play(); a.time = Math.random() * a.getClip().duration;
+  return { s, mixer, a };
+}
+function autoRickshaw() {   // local +z forward (as the rigs): black chassis, green body, yellow canopy, 3 wheels, a driver in the ride pose
+  const g = new THREE.Group(), parts = { dk: [], gr: [], ye: [], gl: [] };
+  const box = (k, w, h, d, x, y, z) => parts[k].push(new THREE.BoxGeometry(w, h, d).translate(x, y, z));
+  box('dk', 1.24, 0.12, 2.55, 0, 0.36, -0.05);                     // floor pan
+  box('gr', 1.26, 0.42, 1.25, 0, 0.63, -0.62);                     // rear tub
+  box('gr', 0.92, 0.62, 0.42, 0, 0.72, 1.02);                      // nose
+  box('dk', 1.30, 0.05, 1.3, 0, 0.86, -0.62);                      // seat rail
+  for (const [x, z] of [[-0.6, 1.0], [0.6, 1.0], [-0.6, -1.22], [0.6, -1.22]]) box('dk', 0.05, 0.95, 0.05, x, 1.3, z);   // canopy posts
+  parts.ye.push(new THREE.CylinderGeometry(0.66, 0.66, 2.35, 18, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).scale(1, 0.42, 1).translate(0, 1.75, -0.1));   // curved top
+  box('ye', 1.3, 0.75, 0.05, 0, 1.4, -1.26);                       // back panel
+  box('gl', 1.0, 0.5, 0.03, 0, 1.35, 1.1);                         // windscreen
+  const wheel = new THREE.CylinderGeometry(0.24, 0.24, 0.14, 16).rotateZ(Math.PI / 2);
+  for (const [x, z] of [[0, 1.05], [-0.66, -0.75], [0.66, -0.75]]) parts.dk.push(wheel.clone().translate(x, 0.24, z));
+  const M = { dk: new THREE.MeshStandardMaterial({ color: '#2a2725', roughness: 0.75 }), gr: new THREE.MeshStandardMaterial({ color: '#2f6b4f', roughness: 0.5 }),
+    ye: new THREE.MeshStandardMaterial({ color: '#e2b437', roughness: 0.55 }), gl: MAT.glass };
+  for (const k in parts) { const m = new THREE.Mesh(mergeGeometries(parts[k].map(x => x.index ? x.toNonIndexed() : x)), M[k]); m.castShadow = k !== 'gl'; m.receiveShadow = true; g.add(m); }
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), MAT.glow); lamp.position.set(0, 0.95, 1.24); g.add(lamp);
+  return g;
+}
+const walkers = [], cars = [];
+const NWALK = PHONE ? 6 : WALK.length;
+rigsReady.then(() => {
+  WALK.slice(0, NWALK).forEach((s, i) => {
+    const p = person(i, 'walk'); if (!p) return;
+    const v = 1.15 + (i % 4) * 0.12; p.a.timeScale = v / RIG_V.hero; scene.add(p.s);
+    walkers.push({ ...p, g: p.s, s, t: (i * 0.37) % 1, v, len: Math.hypot(s[2] - s[0], s[3] - s[1]), dir: i % 2 ? -1 : 1, yaw: 0 });
+  });
+  CARS.forEach((c, i) => {
+    const g = new THREE.Group();
+    let rider = null;
+    if (c.k === 'auto') { g.add(autoRickshaw()); rider = person(3 + i, 'ride'); if (rider) rider.s.position.set(0, 0.05, 0.55); }
+    else {
+      if (rigSrc.scooter) { const sc = rigSrc.scooter.scene.clone(); sc.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.add(sc); }
+      rider = person(5 + i, 'ride');
+    }
+    if (rider) g.add(rider.s);
+    scene.add(g);
+    cars.push({ g, c, rider, t: Math.random(), len: Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]), yaw: Math.atan2(c.b[0] - c.a[0], -(c.b[1] - c.a[1])) });
+  });
+});
 
 // ---------------------------------------------------------------- welcome + top controls
 function showWelcome() { $('welcome').hidden = $('welcomeScrim').hidden = false; document.body.classList.add('sheet-open'); $('welcomeWork').focus(); }
@@ -887,15 +931,16 @@ function frame(now) {
     walkers.forEach(w => {
       w.t += w.v * dt / w.len; if (w.t > 1) { w.t = 0; w.dir *= -1; }
       const s = w.s, f = w.dir > 0 ? w.t : 1 - w.t;
-      w.g.position.copy(T(s[0] + (s[2] - s[0]) * f, s[1] + (s[3] - s[1]) * f, PAVE + Math.abs(Math.sin(w.t * w.len * 1.7)) * 0.04));
-      w.g.rotation.y = Math.atan2((s[2] - s[0]) * w.dir, (s[3] - s[1]) * w.dir) + Math.PI;
+      w.g.position.copy(T(s[0] + (s[2] - s[0]) * f, s[1] + (s[3] - s[1]) * f, PAVE));
+      const want = Math.atan2((s[2] - s[0]) * w.dir, -(s[3] - s[1]) * w.dir), d = want - w.g.rotation.y;   // turn round at the path end, not snap
+      w.g.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 6);
+      w.mixer.update(dt);
     });
     cars.forEach(it => {
       const c = it.c; it.t += c.v * dt / it.len; if (it.t > 1) it.t -= 1;
-      const p = c.a[0] + (c.b[0] - c.a[0]) * it.t;
-      it.g.position.copy(c.axis === 'x' ? T(p, c.a[1], 0.04) : T(c.a[0], p, 0.04));
-      const sgn = Math.sign(c.b[0] - c.a[0]);
-      it.g.rotation.y = c.axis === 'x' ? (sgn > 0 ? 0 : Math.PI) : (sgn > 0 ? Math.PI / 2 : -Math.PI / 2);
+      it.g.position.copy(T(c.a[0] + (c.b[0] - c.a[0]) * it.t, c.a[1] + (c.b[1] - c.a[1]) * it.t, 0.04));
+      it.g.rotation.y = it.yaw;
+      if (it.rider) it.rider.mixer.update(dt);
     });
   }
 
@@ -932,7 +977,7 @@ renderPassport(); setSound(false);
 setView(T(hero.x, hero.y, 1), 40);
 if (/[?&]stats/.test(location.search)) $('stats').classList.add('is-on');
 window.__rt = { rig, rigsReady, dogS, props, heroG, dog, scootG, classicUrl, content: () => CONTENT, stats, renderer, scene, camera, controls, hero, st, openPlace, closePanel, goTo, walkable, pins, glide, T };
-Object.assign(window.__rt, { SEA_K, setDusk, dusk: () => dusk.v });   // scene hooks (scene agent)
+Object.assign(window.__rt, { SEA_K, setDusk, dusk: () => dusk.v, life: { walkers, cars } });   // scene hooks (scene agent)
 Object.assign(stats, { fps: 0 });
 Promise.all([loadAll(), contentReady]).then(() => {
   const deep = location.hash.slice(1);
