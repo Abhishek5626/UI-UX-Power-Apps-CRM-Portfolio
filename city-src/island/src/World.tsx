@@ -62,11 +62,12 @@ function Water() {
     m.precision = 'highp';   // phones: mediump made the old distance rings stripe
     const isl = WORLD.islands.slice(0, 4), u = { uTime, uTop, uBot, uRes,
       uIsl: { value: [0, 1, 2, 3].map(i => isl[i] ? new THREE.Vector4(isl[i].c[0], isl[i].c[1], isl[i].plinth[0], isl[i].plinth[1]) : new THREE.Vector4(1e4, 1e4, 1, 1)) },
-      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#496d77') }, uShal: { value: new THREE.Color('#7f9b94') }, uFoam: { value: new THREE.Color('#f7f3ea') } };
+      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#496d77') }, uShal: { value: new THREE.Color('#7f9b94') }, uFoam: { value: new THREE.Color('#f7f3ea') }, uFar: { value: new THREE.Color('#9cb6ae') }, uDusk,
+      uHaze: { value: new THREE.Vector3(214, 205, 189).divideScalar(255) }, uHazeD: { value: new THREE.Vector3(196, 186, 204).divideScalar(255) } };   // haze in output sRGB (mixed after colorspace)
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      s.fragmentShader = `uniform float uTime, uR; uniform vec3 uTop, uBot, uDeep, uShal, uFoam; uniform vec2 uRes; uniform vec4 uIsl[4]; varying vec3 vW;
+      s.fragmentShader = `uniform float uTime, uR, uDusk; uniform vec3 uTop, uBot, uDeep, uShal, uFoam, uFar, uHaze, uHazeD; uniform vec2 uRes; uniform vec4 uIsl[4]; varying vec3 vW;
         float sdBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
         ` + s.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
@@ -74,6 +75,7 @@ function Water() {
           float wd = 1e4; for (int i = 0; i < 4; i++) wd = min(wd, sdBox(wp - uIsl[i].xy, uIsl[i].zw, uR));
           float wob = sin(wp.x * 0.35 + uTime * 0.3) * sin(wp.y * 0.3 - uTime * 0.25) * 0.6;   // soft, no rings
           vec3 wc = mix(uShal, uDeep, smoothstep(0.5, 14.0, wd + wob));
+          wc = mix(wc, uFar, smoothstep(8.0, 26.0, wd + wob));   // his open water lightens away from the islands
           float rp = sin(wp.x * 2.1 + sin(wp.y * 1.3 + uTime * 0.6) * 1.5 + uTime * 0.8) * sin(wp.y * 1.7 - uTime * 0.5 + sin(wp.x * 0.9) * 1.2);
           wc *= 1.0 + 0.07 * smoothstep(0.35, 0.95, rp) * smoothstep(45.0, 8.0, wd);   // his visible ripple streaks, fading far out
           wc = mix(wc, uShal * 1.12, smoothstep(2.2, 0.4, wd + wob * 0.2) * 0.6);      // lighter shallow band at the stone
@@ -81,10 +83,12 @@ function Water() {
           diffuseColor.rgb = wc;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           float r1 = sin(wp.x * 0.8 + uTime * 0.7) * sin(wp.y * 0.65 - uTime * 0.5), r2 = sin((wp.x - wp.y) * 1.3 + uTime * 1.1);
-          normal = normalize(normal + (mat3(viewMatrix) * vec3(r1 * 0.025 + r2 * 0.012, 0.0, r2 * 0.025)));`)
+          normal = normalize(normal + (mat3(viewMatrix) * vec3(r1 * 0.025 + r2 * 0.012, 0.0, r2 * 0.025)) * smoothstep(40.0, 14.0, wd));   // far: flat, so the haze reads smooth like his`)
         .replace('#include <dithering_fragment>', `#include <dithering_fragment>
           vec3 sky = mix(uBot, uTop, gl_FragCoord.y / uRes.y);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, sky, smoothstep(30.0, 120.0, wd));`);
+          float hz = smoothstep(20.0, 66.0, wd);   // his far water fades into a pale cream haze
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uHaze, uHazeD, uDusk), hz * hz * (3.0 - 2.0 * hz) * 0.97);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, sky, smoothstep(110.0, 220.0, wd));`);
     };
     return m;
   }, []);
@@ -95,6 +99,37 @@ function Water() {
     onClick={e => { if (e.delta > 8) return; toast(WORLD.pier ? 'That is the water. The pier goes out a little way.' : 'That is the water. Take a bridge.'); }}>
     <planeGeometry args={[700, 700]} />
   </mesh>;
+}
+
+// ---------------------------------------------------------------- clouds: his small soft puffs drifting over the water; one instanced draw, no per-frame allocation
+const PUFF = [[0, 0, 0, 1.6], [1.5, 0.15, -0.1, 1.15], [-1.4, 0.2, 0.15, 1.05], [0.3, 0.55, 0.6, 1.0]];
+function Clouds() {
+  const ref = useRef<THREE.InstancedMesh>(null!), o = useMemo(() => new THREE.Object3D(), []);
+  const cl = useMemo(() => {
+    const xs = WORLD.islands.map(i => i.c[0]), ys = WORLD.islands.map(i => i.c[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const R = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 60;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    return { cx, cy, R, c: Array.from({ length: 12 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R, s: 0.6 + rnd() * 0.45, z: 7 + rnd() * 3, r: rnd() * 6 })) };
+  }, []);
+  useFrame((_, dt) => {
+    const m = ref.current; if (!m) return; let k = 0;
+    for (const c of cl.c) {
+      if (!RM.matches) { c.x += dt * 0.5; if (c.x > cl.cx + cl.R) c.x -= cl.R * 2; }
+      let d = 1e9;   // clear of the islands: shrink away within ~10 m of a plinth (never over the hero)
+      for (const i of WORLD.islands) { const qx = Math.abs(c.x - i.c[0]) - i.plinth[0], qy = Math.abs(c.y - i.c[1]) - i.plinth[1]; d = Math.min(d, Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0)); }
+      const v = c.s * THREE.MathUtils.smoothstep(d, 4, 12);
+      for (const p of PUFF) {
+        o.position.set(c.x + p[0] * c.s, c.z + p[1] * c.s, -(c.y + p[2] * c.s)); o.rotation.y = c.r + k; o.scale.set(p[3] * v, p[3] * v * 0.62, p[3] * v); o.updateMatrix();
+        m.setMatrixAt(k++, o.matrix);
+      }
+    }
+    m.instanceMatrix.needsUpdate = true;
+  });
+  return <instancedMesh ref={ref} args={[undefined, undefined, cl.c.length * PUFF.length]} frustumCulled={false}>
+    <icosahedronGeometry args={[1, 1]} />
+    <meshStandardMaterial color="#ffffff" emissive="#efe8dc" emissiveIntensity={0.45} roughness={1} />
+  </instancedMesh>;
 }
 
 // ---------------------------------------------------------------- one island glb (clay silhouette while loading)
@@ -421,6 +456,7 @@ export default function World() {
     <Stats dpr={dpr} />
     <Lights />
     <Water />
+    <Clouds />
     <CameraRig />
     <Chips />
     <Islands />

@@ -63,6 +63,18 @@ Lights only (World.tsx): exposure 1.0 -> 1.2 (NeutralToneMapping), sun #ffe1bd 2
 | phone water medians: open / near shore | ref (90,124,121) / (118,145,133); after (92,124,119) / (117,143,130) | | | |
 Land now matches (mean -2 to +2%, p90 within 1% on phone; our land was orange (B 69 vs 88) and is now neutral like his). Proof final/parity/bright_{phone,desk,world}.jpg. Gaps: (1) desk highlights p95 198 vs 242 (his sunlit walls/roofs are paler; pushing more light blows our water); (2) whole-frame medians stay 5-10% low on phone and -34% in world view because his far water fades into a pale cream haze + sky band (and clouds) that we do not draw; that is haze/fog work, not light level; (3) welcome desk ref still shows the card, ours had dismissed it, so desk crop excludes x>65%.
 
+### Haze + clouds (29 Dec late)
+Water only (World.tsx Water + Clouds): open water lightens toward #9cb6ae from 8-26 m off the islands (his world-view water is lighter than our old deep teal), then fades into a cream haze (214,205,189 sRGB; dusk 196,186,204) from 20-66 m off the islands, old sky blend pushed to 110-220 m; far normals flattened. 12 low-poly clouds (4 puffs each, one instanced draw, drift 0.5 m/s, shrink away within 4-12 m of a plinth). Rec.709 luminance, ref / before / after (same frames, full frame unless noted):
+| frame | mean | median |
+|---|---|---|
+| whole world 1440x900 (ref = F_desk_08_world left) | 153.7 / 109.1 / 152.0 | 147.9 / 94.6 / 155.0 |
+| phone welcome 390x844 full | 157.7 / 159.4 / 163.8 | 137.2 / 139.9 / 144.2 |
+| phone top 58% | 131.5 / 126.2 / 131.1 | 122.0 / 112.1 / 121.8 |
+| phone land only (10-58%) | 119.4 / 123.9 / 120.7 | 110.3 / 124.7 / 118.0 |
+| desk look-around full | 130.8 / 121.6 / 126.6 | 124.8 / 118.0 / 123.9 |
+| phone water px median RGB | ref (95,129,125) / before (68,105,107) / after (94,125,120) | |
+World mean -1%, median +5%. Draws +1 (phone 22), headless fps 138-144 at 390x844 DPR 2. Proof final/parity/haze_{world,phone}.jpg. Gaps: haze edge is slightly mottled at 25-40 m (his is one smooth band); haze follows distance from islands (as his does), not from the camera target, and land is not hazed (his land is not either).
+
 ## Tech (from TECH_TEARDOWN.md)
 | item | ref | ours | status |
 |---|---|---|---|
