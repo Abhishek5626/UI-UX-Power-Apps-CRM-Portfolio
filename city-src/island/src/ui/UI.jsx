@@ -1,0 +1,262 @@
+// Island overlay: every screen over the 3D scene. Reference structure (danielyesung.com), our words, our rules.
+// Mount once: <UI /> (it reads/writes the `ui` store in ./store.js). Needs ./ui.css.
+import { useEffect, useRef } from 'react';
+import { ui, useUI, slots, placeName } from './store';
+import { Ico, ACT_ICON, WORK_ICON } from './icons';
+import './ui.css';
+
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* needs a gesture */ } };
+const S = () => ui.getState();
+const tap = () => vib(8);
+
+export default function UI() {
+  const [phase, phone, sheet, panel] = [useUI(s => s.phase), useUI(s => s.phone), useUI(s => s.sheet), useUI(s => s.panel)];
+  useEffect(() => {
+    const mq = matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)'), f = () => S().set({ phone: mq.matches });
+    mq.addEventListener('change', f);
+    const key = e => {
+      const s = S();
+      if (e.key === 'Escape') { if (s.sheet) s.set({ sheet: null }); else if (s.card) s.set({ card: null }); else if (s.panel) s.closePanel(); }
+      if (e.key === 'Enter' && s.phase === 'welcome' && !e.target.closest?.('button')) { s.begin(); s.openPanel('my-work', 0); }
+    };
+    addEventListener('keydown', key);
+    return () => { mq.removeEventListener('change', f); removeEventListener('keydown', key); };
+  }, []);
+  return <div className={'u-root' + (phone ? ' is-phone' : ' is-desk')}>
+    {phase === 'loading' ? <Loading /> : <>
+      <TopBar />
+      {phase === 'welcome' && <Welcome />}
+      {phase === 'play' && !panel && (phone ? <PhoneControls /> : <DeskControls />)}
+      {phase === 'play' && <Prox />}
+      <Toast /><Postcard />
+      {panel && <Panel />}
+      {sheet === 'passport' && <Passport />}
+      {sheet === 'complete' && <Complete />}
+    </>}
+  </div>;
+}
+
+// ---------------------------------------------------------------- 1 loading: the scene shows the clay chain; we add one line + progress
+function Loading() {
+  const [l, t] = [useUI(s => s.loaded), useUI(s => s.total)], pct = Math.round(t ? Math.min(1, l / t) * 100 : 0);
+  return <div className="u-load" role="status" aria-live="polite">
+    <p className="u-load__name">{useUI(s => s.content)?.owner || 'Abhishek'}</p>
+    <p className="u-load__t">Laying the stones for my little islands</p>
+    <div className="u-load__bar" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
+    <p className="u-load__n">{pct}%</p>
+  </div>;
+}
+
+// ---------------------------------------------------------------- 2 welcome: sheet on phones, floating card on desktop
+function Welcome() {
+  const [c, phone] = [useUI(s => s.content), useUI(s => s.phone)];
+  const [lines, xy] = [c?.sections?.about?.lines || [], useUI(s => s.heroXY)];
+  // desktop: float beside the hero like the reference (fallback: right of centre)
+  const style = phone ? undefined : { left: Math.min(innerWidth - 424, (xy ? xy[0] : innerWidth / 2) + 56), top: Math.max(84, (xy ? xy[1] : innerHeight * 0.36) - 40) };
+  return <section className="u-card u-welcome" style={style} role="dialog" aria-labelledby="u-wt">
+    <h2 id="u-wt" className="u-h1">Hi, I'm {c?.owner || 'Abhishek'}</h2>
+    {lines.map((t, i) => <p key={i} className="u-body">{i ? t : t.replace(/^I'm [^,]+, /, "I'm ")}</p>)}
+    <p className="u-hint">{phone ? 'Tap anywhere to walk. The coral pins are my work.' : 'Click anywhere to walk, or use WASD. The coral pins are my work.'}</p>
+    <div className="u-row2">
+      <button type="button" className="u-btn u-btn--soft" onClick={() => { tap(); S().begin(); }}>Look around</button>
+      <button type="button" className="u-btn u-btn--main" onClick={() => { tap(); S().begin(); S().openPanel('my-work', 0); }}>See my work{!phone && <kbd>Enter</kbd>}</button>
+    </div>
+  </section>;
+}
+
+// ---------------------------------------------------------------- 3 top bar: name pill + progress, nav + sound, menu and work dropdowns
+function Progress() {
+  useUI(s => s.stamps); useUI(s => s.content);
+  const p = S().progress();
+  return <span className="u-pp"><span className="u-pp__bar"><i style={{ width: (p.total ? p.done / p.total * 100 : 0) + '%' }} /></span><span className="u-pp__n">{p.done}/{p.total}</span></span>;
+}
+function TopBar() {
+  const [sheet, sound, c] = [useUI(s => s.sheet), useUI(s => s.sound), useUI(s => s.content)];
+  const toggle = k => { tap(); S().set({ sheet: sheet === k ? null : k }); };
+  return <>
+    <button type="button" className="u-name" aria-expanded={sheet === 'menu'} aria-label="Menu, stamps and how to explore" onClick={() => toggle('menu')}>
+      <span className="u-name__t">{c?.owner || 'Abhishek'}</span><Progress />
+    </button>
+    <nav className="u-nav" aria-label="Site">
+      <button type="button" onClick={() => { tap(); S().openPanel('travel'); }}>About</button>
+      <button type="button" aria-expanded={sheet === 'work'} className={sheet === 'work' ? 'is-on' : ''} onClick={() => toggle('work')}>Work</button>
+      <button type="button" onClick={() => { tap(); S().openPanel('say-hello'); }}>Contact</button>
+      <button type="button" className="u-nav__ico" aria-pressed={sound} aria-label={sound ? 'Mute sound' : 'Turn sound on'} onClick={() => { tap(); S().setSound(!sound); }}><Ico k={sound ? 'soundOn' : 'soundOff'} size={18} /></button>
+    </nav>
+    {sheet === 'menu' && <Menu />}
+    {sheet === 'work' && <WorkMenu />}
+  </>;
+}
+function WorkMenu() {
+  const items = useUI(s => s.content)?.sections?.work?.items || [];
+  return <div className="u-card u-drop u-drop--r" role="menu" aria-label="My work">
+    {items.map((w, i) => <button key={i} type="button" role="menuitem" className="u-wrow" onClick={() => { tap(); S().openPanel('my-work', i); }}>
+      <span className="u-wrow__ic"><Ico k={WORK_ICON[i % WORK_ICON.length]} size={18} /></span>
+      <span><b>{w.name}</b><small>{w.desc}</small></span>
+    </button>)}
+  </div>;
+}
+const HOW_PHONE = [['Circle', 'Drag it to walk. Push further to go faster.'], ['Ride', 'Hop on the scooter. Tap again to walk.'], ['Jump', 'A small hop, on foot or scooter'], ['Tap', 'Walk there (long trips go by scooter)'], ['Drag', 'Turn the view'], ['Pinch', 'Zoom in and out'], ['Tap a pin', 'Open that place']];
+const HOW_DESK = [['W A S D', 'Walk'], ['Shift', 'Ride the scooter'], ['Space', 'Jump'], ['E', 'Open, pet, sit: whatever is near'], ['Click', 'Walk there (long trips go by scooter)'], ['Drag', 'Turn the view'], ['Scroll', 'Zoom in and out'], ['Click a pin', 'Open that place']];
+function Menu() {
+  const [phone, sound] = [useUI(s => s.phone), useUI(s => s.sound)];
+  useUI(s => s.stamps); const p = S().progress();
+  return <div className="u-card u-drop u-drop--l u-menu" role="dialog" aria-label="Menu">
+    <button type="button" className="u-prow" onClick={() => { tap(); S().set({ sheet: 'passport' }); }}>
+      <span className="u-prow__ic"><Ico k="passport" /></span>
+      <span className="u-prow__t"><b>Stamps</b><small>{p.done} of {p.total} found</small></span>
+      <span className="u-prow__go">Open</span>
+    </button>
+    <div className="u-row2">
+      <button type="button" className="u-btn u-btn--soft u-btn--s" aria-pressed={sound} onClick={() => { tap(); S().setSound(!sound); }}><Ico k={sound ? 'soundOn' : 'soundOff'} size={16} />{sound ? 'Sound off' : 'Sound on'}</button>
+      <button type="button" className="u-btn u-btn--soft u-btn--s" onClick={() => { tap(); S().camera('world'); S().set({ sheet: null }); }}><Ico k="expand" size={16} />All islands</button>
+    </div>
+    <h3 className="u-h3">How to explore</h3>
+    <dl className="u-how">{(phone ? HOW_PHONE : HOW_DESK).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <p className="u-foot">Coral pins hold my work. Postcards float over places I love. Find all {p.total} to fill your stamps.</p>
+  </div>;
+}
+
+// ---------------------------------------------------------------- 4 phone: joystick + round action buttons
+function Joystick() {
+  const base = useRef(null), knob = useRef(null), on = useRef(false);
+  const move = e => {
+    const r = base.current.getBoundingClientRect(), R = r.width / 2;
+    let x = (e.clientX - r.left - R) / R, y = -(e.clientY - r.top - R) / R; const m = Math.min(1, Math.hypot(x, y));
+    if (m > 0) { const l = Math.hypot(x, y); x = x / l * m; y = y / l * m; }
+    S().set({ joy: { x, y, mag: m } }); knob.current.style.transform = `translate(${x * R * 0.6}px, ${-y * R * 0.6}px)`;
+  };
+  const end = () => { on.current = false; S().set({ joy: { x: 0, y: 0, mag: 0 } }); knob.current.style.transform = ''; base.current.classList.remove('is-on'); };
+  return <div ref={base} className="u-joy" role="application" aria-label="Walk: drag the circle. Push further to go faster."
+    onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); on.current = true; base.current.classList.add('is-on'); move(e); }}
+    onPointerMove={e => on.current && move(e)} onPointerUp={end} onPointerCancel={end}><span ref={knob} className="u-joy__k" /></div>;
+}
+const actKind = verb => (verb || '').split(' ')[0].toLowerCase();
+function PhoneControls() {
+  const [ride, prox] = [useUI(s => s.ride), useUI(s => s.prox)];
+  return <>
+    <Joystick />
+    <div className="u-acts">
+      {prox && <button type="button" className="u-round u-round--ctx" onClick={() => { vib(12); S().set(s => ({ act: s.act + 1 })); }} aria-label={prox.verb}><Ico k={ACT_ICON[actKind(prox.verb)] || 'door'} size={22} /><span>{prox.verb.split(' ')[0]}</span></button>}
+      <button type="button" className={'u-round u-round--m' + (ride ? ' is-on' : '')} aria-pressed={ride} onClick={() => { tap(); S().set({ ride: !ride }); }}><Ico k="scooter" size={22} /><span>Ride</span></button>
+      <button type="button" className="u-round u-round--l" onClick={() => { vib(10); S().set(s => ({ jump: s.jump + 1 })); }}><Ico k="jump" size={24} /><span>Jump</span></button>
+    </div>
+  </>;
+}
+
+// ---------------------------------------------------------------- 5 desktop: camera buttons bottom-right, help + stamps bottom-left
+function DeskControls() {
+  useUI(s => s.stamps); const p = S().progress(), cam = k => () => { tap(); S().camera(k); };
+  return <>
+    <div className="u-cam" role="toolbar" aria-label="Camera">
+      <button type="button" className="u-round" aria-label="Zoom in" onClick={cam('in')}><Ico k="plus" /></button>
+      <button type="button" className="u-round" aria-label="Zoom out" onClick={cam('out')}><Ico k="minus" /></button>
+      <button type="button" className="u-round" aria-label="See all the islands" onClick={cam('world')}><Ico k="expand" /></button>
+      <button type="button" className="u-round" aria-label="Back to me" onClick={cam('hero')}><Ico k="target" /></button>
+    </div>
+    <div className="u-help">
+      <button type="button" className="u-round" aria-label="How to explore" onClick={() => { tap(); S().set({ sheet: 'menu' }); }}><Ico k="help" /></button>
+      <button type="button" className="u-chip" aria-label={`Stamps, ${p.done} of ${p.total}`} onClick={() => { tap(); S().set({ sheet: 'passport' }); }}><Ico k="passport" size={18} />{p.done}/{p.total}</button>
+    </div>
+  </>;
+}
+
+// ---------------------------------------------------------------- 6 proximity pill, toast, postcard, place panel, stamps, complete
+function Prox() {
+  const [prox, xy, phone] = [useUI(s => s.prox), useUI(s => s.heroXY), useUI(s => s.phone)];
+  if (!prox) return null;
+  const style = !phone && xy ? { left: xy[0], top: xy[1] } : undefined;
+  return <div className={'u-prox' + (style ? ' is-anchored' : '')} style={style} role="status">
+    {!phone && <kbd>{prox.key || 'E'}</kbd>}<span>{prox.verb}</span>
+  </div>;
+}
+function Toast() {
+  const t = useUI(s => s.toastMsg);
+  return <div className={'u-toast' + (t ? ' is-on' : '')} role="status" aria-live="polite">{t}</div>;
+}
+function Postcard() {
+  const c = useUI(s => s.card);
+  if (!c) return null;
+  return <section className="u-card u-post" role="dialog" aria-labelledby="u-pt">
+    <div className="u-post__stamp" aria-hidden="true"><Ico k="pin" size={26} /><span>{c.where}</span></div>
+    <div className="u-post__tx">
+      <h3 id="u-pt" className="u-h2">{c.title}</h3>
+      {(c.lines || []).map((l, i) => <p key={i} className="u-body">{l}</p>)}
+    </div>
+    <button type="button" className="u-x" aria-label="Close the postcard" onClick={() => S().set({ card: null })}><Ico k="close" size={18} /></button>
+  </section>;
+}
+
+function Section({ s, c, focus }) {
+  const href = l => (l?.startsWith('#') ? (c.classicBase || '/') + l : l);
+  return <section className="u-sec">
+    <h3 className="u-h2">{s.title}</h3>
+    {s.body && <p className="u-body">{s.body}</p>}
+    {(s.lines || []).map((l, i) => <p key={i} className="u-body">{l}</p>)}
+    {s.items && <ul className="u-items">{s.items.map((it, i) => <li key={i} className={i === focus ? 'is-focus' : ''}>
+      {it.img && <img src={it.img} alt="" loading="lazy" />}
+      <b>{it.name}</b>{(it.desc || it.out) && <small>{it.desc || ('You get ' + it.out)}</small>}
+      {it.link && <a className="u-link" href={href(it.link)} target={it.link.startsWith('http') ? '_blank' : undefined} rel="noreferrer">Open <Ico k="arrow" size={14} /></a>}
+    </li>)}</ul>}
+    {s.ways && <ul className="u-ways">{s.ways.map(w => <li key={w}>{w}</li>)}</ul>}
+    {s.cta && <a className="u-btn u-btn--main" href={c.booking} target="_blank" rel="noreferrer">{s.cta}</a>}
+  </section>;
+}
+function Panel() {
+  const [id, c, wi] = [useUI(s => s.panel), useUI(s => s.content), useUI(s => s.workIndex)];
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.focus(); }, [id]);
+  if (!c) return null;
+  const order = Object.keys(c.places), n = order.indexOf(id), p = c.places[id];
+  const go = d => { tap(); S().openPanel(order[(n + d + order.length) % order.length]); };
+  return <aside className="u-panel" role="dialog" aria-modal="false" aria-labelledby="u-panel-t">
+    <header className="u-panel__h">
+      <div><small className="u-kicker">Place {n + 1} of {order.length}</small><h2 id="u-panel-t" className="u-h1">{placeName(id)}</h2></div>
+      <button ref={ref} type="button" className="u-x" aria-label="Close" onClick={() => S().closePanel()}><Ico k="close" size={18} /></button>
+    </header>
+    <div className="u-panel__b">{(p?.sections || []).map(k => c.sections[k] && <Section key={k} s={c.sections[k]} c={c} focus={id === 'my-work' ? wi : -1} />)}</div>
+    <footer className="u-panel__f">
+      <button type="button" className="u-btn u-btn--soft u-btn--s" onClick={() => go(-1)}><Ico k="left" size={16} />{placeName(order[(n - 1 + order.length) % order.length])}</button>
+      <button type="button" className="u-btn u-btn--soft u-btn--s" onClick={() => go(1)}>{placeName(order[(n + 1) % order.length])}<Ico k="right" size={16} /></button>
+    </footer>
+  </aside>;
+}
+
+function Slot({ x, round }) {
+  const on = useUI(s => !!s.stamps[x.id]);
+  return <li className={'u-slot' + (on ? ' is-on' : '') + (round ? ' u-slot--r' : '')}>
+    <span className="u-slot__m" aria-hidden="true">{on ? <Ico k="stamp" size={30} /> : <Ico k={round ? 'pin' : 'layout'} size={22} />}</span>
+    <span className="u-slot__n">{x.name}</span><span className="u-sr">{on ? 'found' : 'not found yet'}</span>
+  </li>;
+}
+function Passport() {
+  const c = useUI(s => s.content); useUI(s => s.stamps);
+  const s = slots(c), p = S().progress(), ref = useRef(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  return <div className="u-scrim u-scrim--pass" onClick={e => e.target === e.currentTarget && S().set({ sheet: null })}>
+    <section className="u-card u-pass" role="dialog" aria-modal="true" aria-labelledby="u-pass-t">
+      <header className="u-pass__h"><h2 id="u-pass-t" className="u-h1">Stamps</h2>
+        <button ref={ref} type="button" className="u-x" aria-label="Close" onClick={() => S().set({ sheet: null })}><Ico k="close" size={18} /></button></header>
+      <p className="u-body">{p.done} of {p.total} found. Open my work at the coral pins, and catch the postcards over places I love.</p>
+      <h3 className="u-h3">My work</h3>
+      <ul className="u-slots">{s.work.map(x => <Slot key={x.id} x={x} />)}</ul>
+      <h3 className="u-h3">Places I love</h3>
+      <ul className="u-slots">{s.places.map(x => <Slot key={x.id} x={x} round />)}</ul>
+    </section>
+  </div>;
+}
+function Complete() {
+  const p = S().progress();
+  return <div className="u-scrim">
+    <section className="u-card u-done" role="dialog" aria-modal="true" aria-labelledby="u-done-t">
+      <span className="u-done__seal" aria-hidden="true"><Ico k="stamp" size={44} /></span>
+      <h2 id="u-done-t" className="u-h1">All {p.total} found</h2>
+      <p className="u-body">You've walked every corner of my islands. Look, the lamps are coming on.</p>
+      <p className="u-body">If you stayed this long, we should probably talk.</p>
+      <div className="u-row2">
+        <button type="button" className="u-btn u-btn--soft" onClick={() => S().set({ sheet: null })}>Wander on</button>
+        <button type="button" className="u-btn u-btn--main" onClick={() => { tap(); S().openPanel('say-hello'); }}>Say hello</button>
+      </div>
+    </section>
+  </div>;
+}
