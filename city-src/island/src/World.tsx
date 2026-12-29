@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance } from '@react-three/drei';
+import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance } from '@react-three/drei';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { G, T, WORLD, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
-import { Hero, Dog, Birds } from './Hero';
+import { Hero, Dog, Birds, HS } from './Hero';
 
 const W = window as any;
 const uTime = { value: 0 }, uDusk = { value: 0 };
@@ -217,67 +217,132 @@ function Chips() {
     <span className={'isl-chip' + (show ? ' is-on' : '')}>{i.name}</span></Html>)}</>;
 }
 
-// ---------------------------------------------------------------- camera: high three-quarter; follow with damp (pan 6, zoom 9, ground height 5)
-// view direction from island.json camera.dir (Blender target -> camera, from the south-east, high): the chain runs upper-left -> lower-right
+// ---------------------------------------------------------------- camera: the reference's rig (read from its bundle 29 Dec): ORTHOGRAPHIC, fixed angle, never turns.
+// zoom = px per metre: hero view min(H/13, W/11), max x1.9, min = whole chain fits (phones: footprint x1.1 of the width).
+// Drag PANS 1:1 under the finger (threshold 5 px mouse / 10 px touch), release within 80 ms flings (cap 40 m/s, decay e^-5t);
+// once the hero moves (> 0.3 m/s) and 1.2 s after the last pan, the pan eases back (e^-2.5t). Follow pan rate 6, zoom 9, ground height 5,
+// glides approach at rate 4. View direction: island.json camera.dir (our chain runs upper-left -> lower-right).
 const DIR = new THREE.Vector3(0, Math.sin(0.86), Math.cos(0.86));
-// shortcut: island.json camera.dir (0.6,-0.6,0.85) made the chain run ~55 deg down-right; the reference's runs ~35 deg, so the page turns
-// the azimuth toward south (0.32,-0.8). Move this into island.json once the layout owner agrees.
-const CAM_FIX = [0.32, -0.8, 0.85];
-const camDir = () => { const d = WORLD.cam ? CAM_FIX : null; if (d) DIR.set(...T(d[0], d[1], d[2])).normalize(); return DIR; };
-function worldFrame(aspect: number, fov: number) {
-  // fit every island corner into the view along camera.dir: extents on the screen's right/up axes vs the two half-fovs
-  const dir = camDir(), right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize(), up = new THREE.Vector3().crossVectors(dir, right);
-  const pts: THREE.Vector3[] = [];
-  for (const i of WORLD.islands) for (const sx of [-1, 1]) for (const sy of [-1, 1]) pts.push(new THREE.Vector3(...T(i.c[0] + sx * i.plinth[0], i.c[1] + sy * i.plinth[1], 0)));
-  const c = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
-  let w = 0, h = 0; for (const p of pts) { const q = p.clone().sub(c); w = Math.max(w, Math.abs(q.dot(right))); h = Math.max(h, Math.abs(q.dot(up))); }
-  const tv = Math.tan(THREE.MathUtils.degToRad(fov / 2)), th = tv * aspect;
-  return { c, d: Math.min(380, Math.max((w + 3) / th, (h + 3) / tv) * 1.12) };   // 12% margin like the reference overview
-}
-// follow point: the hero pulled 35% toward the island's own frame centre, so the hero's landmark and its neighbours stay in view
-const followPt = () => { const f = WORLD.islands[G.island].frame?.target, h = G.hero, k = 0.35;
-  return new THREE.Vector3(...T(f ? h.x + (f[0] - h.x) * k : h.x, f ? h.y + (f[1] - h.y) * k : h.y, G.groundZ + 1.2)); };
+// the reference's chain runs along world X and its camera sits at (1, 1.15, 1): 45 deg off the chain axis, 39 deg up.
+// Same geometry for ours: take our chain axis (first -> last island) and put the camera 45 deg off it, on island.json camera.dir's side.
+let dirDone = false;
+const camDir = () => {
+  if (dirDone || !WORLD) return DIR; dirDone = true;
+  const a = WORLD.islands[0].c, b = WORLD.islands[WORLD.islands.length - 1].c, cx = b[0] - a[0], cz = -(b[1] - a[1]), L = Math.hypot(cx, cz) || 1;
+  const ax = cx / L, az = cz / L, d = WORLD.cam ? T(WORLD.cam[0], WORLD.cam[1], WORLD.cam[2]) : [0, 1, 1];
+  const c = Math.SQRT1_2, o1 = [ax * c - az * c, ax * c + az * c], o2 = [ax * c + az * c, -ax * c + az * c];
+  const h = (o1[0] * d[0] + o1[1] * d[2]) >= (o2[0] * d[0] + o2[1] * d[2]) ? o1 : o2;
+  DIR.set(h[0], 1.15 / Math.SQRT2, h[1]).normalize(); return DIR;
+};
+const CAM_D = 200;   // ortho: distance only has to clear the whole chain
 const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+type Ax = { R: THREE.Vector3; U: THREE.Vector3; up: THREE.Vector3 };
+const AX: Ax = { R: new THREE.Vector3(), U: new THREE.Vector3(), up: new THREE.Vector3() };
+function axes() {   // R = screen right on the ground, U = ground direction that moves up the screen (scaled so 1 m of U = 1 m of screen)
+  const d = camDir(); AX.R.set(d.z, 0, -d.x).normalize();
+  AX.up.crossVectors(d, AX.R).normalize().negate(); if (AX.up.y < 0) AX.up.negate();
+  AX.U.set(-d.x, 0, -d.z).normalize(); AX.U.multiplyScalar(1 / AX.U.dot(AX.up));
+  return AX;
+}
+// screen-plane extents (metres) of every island block, so the fit is exact for any aspect
+function chainSpan() {
+  const { R, up } = axes(), v = new THREE.Vector3(); let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9, f0 = 1e9, f1 = -1e9;
+  for (const i of WORLD.islands) for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const z of [0, i.top + 14]) {   // 14 m: the tallest landmark (My Studio 13.4 m) stays in the frame
+    v.set(...T(i.c[0] + sx * i.plinth[0], i.c[1] + sy * i.plinth[1], z));
+    const r = v.dot(R), u = v.dot(up); r0 = Math.min(r0, r); r1 = Math.max(r1, r); u0 = Math.min(u0, u); u1 = Math.max(u1, u);
+    if (!z) { f0 = Math.min(f0, r); f1 = Math.max(f1, r); }
+  }
+  const E = 1.2; return { r0: r0 - E, r1: r1 + E, u0: u0 - E, u1: u1 + E, f0, f1 };
+}
+export function zoomRange(w: number, h: number) {
+  const s = chainSpan(), base = Math.min(h / 13, w / 11) / (HS * 1.15),   // our cast is drawn HS x real size; measured 29 Dec: their hero 82 px tall at 1440x900, ours 95 px at / HS -> extra / 1.15
+    fit = Math.min(w / (s.r1 - s.r0), h / (s.u1 - s.u0)), tall = h > w;
+  const min = tall ? Math.max(fit, w / (s.f1 - s.f0) * 1.1) : fit;
+  return { base, min: Math.min(min, base), max: base * 1.9, fit, s, rc: tall ? (s.f0 + s.f1) / 2 : (s.r0 + s.r1) / 2, uc: (s.u0 + s.u1) / 2 };
+}
+// a point on the ground (y = h) whose screen position is r right, u up
+const fromRU = (r: number, u: number, h: number, out: THREE.Vector3) => {
+  const { R, U } = AX; out.copy(R).multiplyScalar(r).addScaledVector(U, u - h * AX.up.y); out.y += h; return out;
+};
+const RU = (p: THREE.Vector3) => [p.dot(AX.R), p.dot(AX.up)];
+const followPt = () => new THREE.Vector3(...T(G.hero.x, G.hero.y, G.groundZ + 1.2));   // used once per glide, not per frame
+export const CAMSTATE = { r: 0, u: 0, h: 1, zoom: 20, zoomT: 20, panR: 0, panU: 0, flingR: 0, flingU: 0, lastPan: -1e9, glide: null as any, dragging: false };
 function CameraRig() {
-  const controls: any = useThree(s => s.controls), cam = useThree(s => s.camera) as THREE.PerspectiveCamera;
-  const tw = useRef<any>(null), placed = useRef(false), dist = useRef(0);
-  useFrame((_, dt) => {
-    if (!controls) return;
-    if (!placed.current) { const f = worldFrame(cam.aspect, cam.fov); controls.target.copy(f.c); cam.position.copy(f.c).addScaledVector(camDir(), f.d * 1.25); placed.current = true; }   // loading: the whole clay chain small in the sky, like the reference's first frame
-    if (G.zoom) { dist.current = THREE.MathUtils.clamp(cam.position.distanceTo(controls.target) * (G.zoom > 0 ? 1 / 1.35 : 1.35), 10, 220); G.zoom = 0; }   // zoom steps x1.35
-    if (G.glide) {
-      const g = G.glide; G.glide = null;
-      let t = new THREE.Vector3(...g.t), d = g.dist;
-      if (d < 0) { const f = worldFrame(cam.aspect, cam.fov); t = f.c; d = f.d; }
-      const dir = cam.position.clone().sub(controls.target).normalize();
-      tw.current = { t0: performance.now(), ms: RM.matches ? 1 : g.ms, ft: controls.target.clone(), fc: cam.position.clone(), tt: t, tc: t.clone().addScaledVector(dir, d) };
-      dist.current = 0;
+  const cam = useThree(s => s.camera) as THREE.OrthographicCamera, size = useThree(s => s.size), gl = useThree(s => s.gl);
+  const S = CAMSTATE, rng = useRef<any>(null), tmp = useMemo(() => new THREE.Vector3(), []), placed = useRef(false);
+  useEffect(() => { rng.current = zoomRange(size.width, size.height); }, [size.width, size.height]);
+  // drag = pan, wheel / pinch = zoom (the reference's pointer rules)
+  useEffect(() => {
+    const el = gl.domElement, pts = new Map<number, { x: number; y: number }>(); let start: any = null, moved = false, pinch = 0;
+    const vel = { r: 0, u: 0, at: 0 };
+    const down = (e: PointerEvent) => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); S.flingR = S.flingU = 0;
+      if (pts.size === 1) { start = { x: e.clientX, y: e.clientY, type: e.pointerType }; moved = false; vel.r = vel.u = 0; vel.at = e.timeStamp; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
+    };
+    const move = (e: PointerEvent) => {
+      const p = pts.get(e.pointerId); if (!p || !start || useUI.getState().phase === 'loading') return;
+      if (pts.size === 2) {
+        p.x = e.clientX; p.y = e.clientY; const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch) { const R = rng.current; S.zoomT = THREE.MathUtils.clamp(S.zoomT * d / pinch, R.min, R.max); } pinch = d; moved = true; return;
+      }
+      if (!moved) { if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < (start.type === 'mouse' ? 5 : 10)) return; moved = true; S.dragging = true; G.follow = G.view === 'hero'; S.glide = null; }
+      const dr = -(e.clientX - p.x) / S.zoom, du = (e.clientY - p.y) / S.zoom; p.x = e.clientX; p.y = e.clientY;
+      S.panR += dr; S.panU += du; S.lastPan = performance.now();
+      const h = Math.max(e.timeStamp - vel.at, 1) / 1000, k = 1 - Math.exp(-h / 0.05); vel.r += (dr / h - vel.r) * k; vel.u += (du / h - vel.u) * k; vel.at = e.timeStamp;
+    };
+    const up = (e: PointerEvent) => {
+      if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pts.size < 2) pinch = 0;
+      if (pts.size === 0) {
+        if (moved && e.type === 'pointerup' && e.timeStamp - vel.at < 80) { const t = Math.hypot(vel.r, vel.u), n = 40 / Math.max(t, 1e-6); S.flingR = vel.r * Math.min(1, n); S.flingU = vel.u * Math.min(1, n); }
+        start = null; moved = false; S.dragging = false;
+      }
+    };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); const R = rng.current; if (!R) return; S.zoomT = THREE.MathUtils.clamp(S.zoomT * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), R.min, R.max); };
+    el.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => { el.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); };
+  }, [gl]);
+  useFrame((_, dtRaw) => {
+    const R = rng.current; if (!R) return;
+    const dt = Math.min(dtRaw, 0.1), now = performance.now(), ui = useUI.getState();
+    if (!placed.current) {   // loading frame: the whole clay chain small and centred, a little above the middle (the tagline sits below)
+      cam.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(camDir(), new THREE.Vector3(), new THREE.Vector3(0, 1, 0)));
+      const z = R.fit * (size.height > size.width ? 0.8 : 0.6);
+      S.r = R.rc; S.u = R.uc - size.height * 0.1 / z; S.h = 0; S.zoom = S.zoomT = z; placed.current = true;
     }
-    if (tw.current) {
-      const w = tw.current, k = Math.min(1, (performance.now() - w.t0) / w.ms), e = ease(k);
-      controls.target.lerpVectors(w.ft, w.tt, e); cam.position.lerpVectors(w.fc, w.tc, e);
-      if (k >= 1) { tw.current = null; if (G.view === 'hero' && !useUI.getState().panel) G.follow = true; }
-      return;
+    if (G.zoom) { S.zoomT = THREE.MathUtils.clamp(S.zoomT * (G.zoom > 0 ? 1.35 : 1 / 1.35), R.min, R.max); G.zoom = 0; }
+    if (G.glide) {   // travelTo / goHero / goWorld / intro dive: aim point + zoom (dist kept as the old API: zoom = base * HERO_DIST / dist)
+      const g = G.glide; G.glide = null; axes();
+      if (g.dist < 0) S.glide = { r: R.rc, u: R.uc, h: 0, z: R.min };
+      else { const [r, u] = RU(tmp.set(...g.t)); S.glide = { r, u, h: g.t[1], z: THREE.MathUtils.clamp(R.base * HERO_DIST() / g.dist, R.min, R.max) }; }
+      S.panR = S.panU = 0; S.flingR = S.flingU = 0; S.zoomT = S.glide.z; S.glide.t0 = now; S.glide.ms = g.ms;
     }
-    if (G.view === 'hero' && G.follow && useUI.getState().phase !== 'loading') {
-      const want = followPt(), t = controls.target, off = cam.position.clone().sub(t);
-      const nx = damp(t.x, want.x, 6, dt), nz = damp(t.z, want.z, 6, dt), ny = damp(t.y, want.y, 5, dt);
-      t.set(nx, ny, nz);
-      if (dist.current) { const L = damp(off.length(), dist.current, 9, dt); off.setLength(L); if (Math.abs(L - dist.current) < 0.01) dist.current = 0; }
-      cam.position.copy(t).add(off);
-    } else if (dist.current) {
-      const off = cam.position.clone().sub(controls.target), L = damp(off.length(), dist.current, 9, dt); off.setLength(L); cam.position.copy(controls.target).add(off);
-      if (Math.abs(L - dist.current) < 0.01) dist.current = 0;
+    if (S.flingR || S.flingU) { S.panR += S.flingR * dt; S.panU += S.flingU * dt; const e = Math.exp(-5 * dt); S.flingR *= e; S.flingU *= e; S.lastPan = now; if (Math.hypot(S.flingR, S.flingU) < 0.05) S.flingR = S.flingU = 0; }
+    if (S.glide) {
+      const g = S.glide, e = 1 - Math.exp(-4 * dt);
+      S.r += (g.r - S.r) * e; S.u += (g.u - S.u) * e; S.h += (g.h - S.h) * e;
+      if ((Math.hypot(g.r - S.r, g.u - S.u) < 0.03 && Math.abs(S.zoom - S.zoomT) < 0.05) || (G.view === 'hero' && G.hero.speed > 0.3 && G.follow)) { S.glide = null; if (G.view === 'hero' && !ui.panel) G.follow = true; }
+    } else if (G.view === 'hero' && G.follow && ui.phase !== 'loading') {
+      axes(); const h = G.hero; tmp.set(h.x, G.groundZ, -h.y); const [r, u] = RU(tmp);
+      S.r = damp(S.r, r, 6, dt); S.u = damp(S.u, u, 6, dt); S.h = damp(S.h, G.groundZ, 5, dt);
+      if (h.speed > 0.3 && now - S.lastPan > 1200 && !S.dragging) { const e = Math.exp(-2.5 * dt); S.panR *= e; S.panU *= e; if (Math.hypot(S.panR, S.panU) < 0.02) S.panR = S.panU = 0; }
     }
+    S.zoom = damp(S.zoom, S.zoomT, 9, dt);
+    // keep the view on the chain
+    const pr = THREE.MathUtils.clamp(S.r + S.panR, R.s.r0, R.s.r1), pu = THREE.MathUtils.clamp(S.u + S.panU, R.s.u0, R.s.u1);
+    S.panR = pr - S.r; S.panU = pu - S.u;
+    axes(); fromRU(pr, pu, S.h, tmp);
+    cam.position.copy(tmp).addScaledVector(DIR, CAM_D);
+    if (Math.abs(cam.zoom - S.zoom) > 1e-4) { cam.zoom = S.zoom; cam.updateProjectionMatrix(); }
   });
-  return <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={10} maxDistance={400}
-    minPolarAngle={THREE.MathUtils.degToRad(26)} maxPolarAngle={THREE.MathUtils.degToRad(64)} onStart={() => { tw.current = null; }} />;
+  return null;
 }
 const damp = THREE.MathUtils.damp;
 
 // ---------------------------------------------------------------- stats hook (rt/cdp.mjs waits for window.__rt.stats.loadMs)
 function Stats({ dpr }: { dpr: number }) {
-  const gl = useThree(s => s.gl), scene = useThree(s => s.scene); W.__rt.scene = scene; W.__rt.gl = gl;
+  const gl = useThree(s => s.gl), scene = useThree(s => s.scene); W.__rt.scene = scene; W.__rt.gl = gl; W.__rt.camera = useThree(s => s.camera);
   const fs = useRef<number[]>([]), last = useRef(0);
   useFrame(({ clock }, dt) => {
     if (!RM.matches) uTime.value = clock.elapsedTime;
@@ -318,7 +383,7 @@ function Islands() {
 export default function World() {
   const [dpr, setDpr] = useState(Math.min(devicePixelRatio, 2));
   return <Canvas shadows="percentage" dpr={dpr} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-    camera={{ fov: 30, near: 0.5, far: 900, position: [0, 80, 80] }}
+    orthographic camera={{ near: 1, far: 900, position: [0, 80, 80], zoom: 20 }}
     onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; }}>
     <PerformanceMonitor flipflops={2} onDecline={() => setDpr(d => Math.max(1, d - 0.25))} />
     <Stats dpr={dpr} />

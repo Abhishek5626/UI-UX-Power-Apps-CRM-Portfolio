@@ -26,7 +26,7 @@ export default function UI() {
     {phase === 'loading' ? <Loading /> : <>
       <TopBar />
       {phase === 'welcome' && <Welcome />}
-      {phase === 'play' && !panel && (phone ? <PhoneControls /> : <DeskControls />)}
+      {!panel && (phone ? phase === 'play' && <PhoneControls /> : <DeskControls />)}   {/* the reference shows the desktop camera buttons + help under the welcome card too */}
       {phase === 'play' && <Prox />}
       <Toast /><Postcard />
       {panel && <Panel />}

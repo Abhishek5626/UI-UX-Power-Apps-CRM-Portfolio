@@ -1,7 +1,10 @@
+import { SND } from './sound';
 // UI state (zustand, like the reference) + per-frame data kept outside React so frames never re-render the HUD.
 
 const W = window as any;
-export const C = W.CITY_CONFIG, K = W.CityCore, A = W.CityAudio;
+export const C = W.CITY_CONFIG, K = W.CityCore;
+// named sounds: real CC0 files (sound.ts) where we have one, else the old synth in web/audio.js
+export const A = { ...W.CityAudio, play: (n: string, o?: any) => (SND.has(n) ? SND.play(n, o) : W.CityAudio.play(n, o)) };
 export const COARSE = matchMedia('(hover: none) and (pointer: coarse)').matches;
 export const PHONE = COARSE || innerWidth < 700;
 export const RM = matchMedia('(prefers-reduced-motion: reduce)');

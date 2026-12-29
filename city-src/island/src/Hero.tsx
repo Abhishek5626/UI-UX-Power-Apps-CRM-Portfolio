@@ -52,7 +52,7 @@ export function Hero() {
   }, [g, mixer]);
   const wgt = useRef<Record<string, number>>({ idle: 1 }), one = useRef({ name: '', t: 0 }), m = useRef({ push: 0, stepD: 0, foot: 0, t: 0, stuck: 0, replanned: false });
   useEffect(() => { for (const s of [g.scene, sc.scene]) s.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); }, [g, sc]);
-  const cam = useThree(s => s.camera), controls: any = useThree(s => s.controls);
+  const cam = useThree(s => s.camera);
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 1 / 20), h = G.hero, ui = useUI.getState(), riding = ui.ride || G.shift, mm = m.current; mm.t += dt;
     // --- input: keys / joystick (camera relative) or the tap path
@@ -62,7 +62,7 @@ export function Hero() {
     let mag = Math.min(1, len(ix, iy)), dirx = 0, diry = 0, cap = 1;
     if (mag > 0.02) {
       G.path = null;
-      const fx = (controls ? controls.target.x : 0) - cam.position.x, fy = -((controls ? controls.target.z : 0) - cam.position.z), fl = len(fx, fy) || 1;
+      const me = cam.matrixWorld.elements, fx = -me[8], fy = me[10], fl = len(fx, fy) || 1;   // camera forward on the ground (fixed-angle ortho rig)
       const l = len(ix, iy); dirx = ((fx / fl) * iy + (fy / fl) * ix) / l; diry = ((fy / fl) * iy - (fx / fl) * ix) / l;
     } else if (G.path) {
       // arrive: speed = min(max * clamp(cos(turnError), 0.15, 1), sqrt(2 * brake * dist)); switch waypoints at 0.35 m (0.06 last)

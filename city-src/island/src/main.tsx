@@ -5,12 +5,12 @@ import { placesFromWorld, travelTo, goWorld, goHero, petDog, walkTo, PLACES } fr
 import { pathTest } from './path';
 import { SND } from './sound';
 import { MOTION } from './Hero';
-import World from './World';
+import World, { CAMSTATE, zoomRange } from './World';
 import UI from './ui/UI';
 
 const W = window as any;
 W.__t0 = performance.now();
-W.__rt = { stats: {}, G, ui, travelTo, goWorld, goHero, petDog, walkTo, pathTest, motion: MOTION, world: () => WORLD };
+W.__rt = { stats: {}, G, ui, travelTo, goWorld, goHero, petDog, walkTo, pathTest, motion: MOTION, world: () => WORLD, cam: CAMSTATE, zoomRange, snd: SND };
 
 // overlay -> scene
 ui.subscribe((s: any, p: any) => {
@@ -21,6 +21,8 @@ ui.subscribe((s: any, p: any) => {
   if (s.act !== p.act) doAct();
   if (s.sound !== p.sound) { A.setOn(s.sound); SND.setOn(s.sound); if (s.sound) A.play('koel', { vol: 0.5 }); }
   if (s.phase === 'play' && p.phase !== 'play') G.view = 'hero';
+  if (!!s.panel !== !!p.panel || !!s.sheet !== !!p.sheet) SND.play(s.panel || s.sheet ? 'open' : 'close');
+  if (s.dusk && !p.dusk) SND.play('bell');
 });
 function doAct() {
   const s = ui.getState(), x = s.prox; if (!x) return;
@@ -54,6 +56,8 @@ Promise.all([
 ]).then(([j, content]) => {
   setWorld(j); placesFromWorld();
   const s0 = WORLD.islands[WORLD.start]; G.hero.x = s0.c[0]; G.hero.y = s0.c[1] - s0.plinth[1] * 0.42; G.island = WORLD.start;
+  // the reference starts its hero just in front of the landmark (the palace fills the view behind him): stand 2.5 m south of My Studio's door
+  const ms = PLACES().find((p: any) => p.id === 'my-studio'); if (ms && floorAt(ms.door[0], ms.door[1] - 2.5) != null) { G.hero.x = ms.door[0]; G.hero.y = ms.door[1] - 2.5; }
   G.hero.z = G.groundZ = floorAt(G.hero.x, G.hero.y) ?? s0.top;
   ui.getState().set({ total: 1, content });
   root.render(<><World /><UI /></>);
