@@ -81,3 +81,12 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | camera | damp zoom 9, pan 6, ground height 5, zoom x1.35 | same | match |
 | sound | buses .45/.6/.55, master .8, step every 0.42 m stone/wood, roll loop, suspend hidden | sound.ts: real CC0 files (island/assets/sounds, CREDITS.md): stone x4, wood x2, land, tap/open/close, stamp, bell, dog, wings, birds, water loop, scooter loop; 17/17 decode | match (files); levels by ear not yet checked |
 | paired walk/ride video-frame sheet | final/parity/motion/walk_ride_sheet.jpg (ref + ours, W walk 2 s, Shift+S ride 2.4 s, ~0.2-0.3 s apart) | | wip: ours walks straight into My Studio from the spawn (moves little); camera follow matches |
+
+## FPS proof, walking (29 Dec late; headless Chrome 159, d3d11 GPU, W held 10 s after Look around; rAF deltas)
+| site | size | mean fps | 1% low | frames > 20 ms | worst |
+|---|---|---|---|---|---|
+| ref danielyesung.com | 390x844 DPR2 | 110 | 68 | 1 | 21 ms |
+| ref danielyesung.com | 1440x900 | 115 | 52 | 6 | 28 ms |
+| ours | 390x844 DPR2 | 140 | 35 | 1 | 292 ms |
+| ours | 1440x900 | 140 | 33 | 1 | 327 ms |
+Ours is faster on average, but has ONE 290-330 ms freeze on the first key press (frame 1-3). It is a synchronous keydown handler: dispatching the first keydown takes 122 ms in JS before any frame. Prime suspect: main.tsx `unlock` (A.unlock + SND.unlock, audio context / decode) still registered because the CDP-tapped "Look around" pointerdown did not remove it. Not yet proven. Our hero also only moved 3.8 m in 10 s with W (blocked by the hall in front of the start point); his walked freely.

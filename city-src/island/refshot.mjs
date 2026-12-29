@@ -11,7 +11,7 @@ await new Promise(r => { ws.onopen = r; });
 const send = (method, params = {}) => new Promise(r => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const [w, h] = size.split('x').map(Number), mobile = w < 700;
-await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 3 : 1, mobile });
+await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: +process.env.DPR || (mobile ? 3 : 1), mobile });
 await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 0 });
 if (mobile) await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
 await send('Page.enable');
