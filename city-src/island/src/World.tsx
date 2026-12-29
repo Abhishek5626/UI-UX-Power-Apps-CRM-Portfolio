@@ -128,12 +128,12 @@ function IslandModel({ n }: { n: number }) {
   const g = useGLTF(WORLD.islands[n].glb, false, true);
   useMemo(() => g.scene.traverse((o: any) => {
     if (!o.isMesh || o.userData.done) return; o.userData.done = true;
-    const old = o.material;
+    const old = o.material, st = o.name.startsWith('static') || !!o.parent?.name.startsWith('static');   // multi-primitive glb meshes are children of the static_* group
     o.material = new THREE.MeshStandardMaterial({ map: old.map || null, color: old.map ? '#ffffff' : old.color, vertexColors: true, roughness: 0.9, metalness: 0 });
     o.castShadow = o.receiveShadow = true;
     if (old.name === 'GlowMaterial') { hasGlow = true; o.material.emissive = new THREE.Color('#ffc778'); o.material.emissiveIntensity = 0; GLOWS.push(o.material); o.castShadow = false; }
-    else if (o.name.startsWith('trees')) sway(o.material); else if (o.name.startsWith('static') && !WORLD.colliders.length) glow(o.material);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
-    if (o.name.startsWith('static')) cutout(o.material);
+    else if (o.name.startsWith('trees')) sway(o.material); else if (st && !WORLD.colliders.length) glow(o.material);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
+    if (st) cutout(o.material);
     if (o.name.startsWith('boat')) { boat = o; o.userData.base = o.position.clone(); o.material.side = THREE.DoubleSide; }
     old.dispose();
   }), [g]);
