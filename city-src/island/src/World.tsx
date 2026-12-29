@@ -62,7 +62,7 @@ function Water() {
     m.precision = 'highp';   // phones: mediump made the old distance rings stripe
     const isl = WORLD.islands.slice(0, 4), u = { uTime, uTop, uBot, uRes,
       uIsl: { value: [0, 1, 2, 3].map(i => isl[i] ? new THREE.Vector4(isl[i].c[0], isl[i].c[1], isl[i].plinth[0], isl[i].plinth[1]) : new THREE.Vector4(1e4, 1e4, 1, 1)) },
-      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#496d77') }, uShal: { value: new THREE.Color('#7f9b94') }, uFoam: { value: new THREE.Color('#f7f3ea') }, uFar: { value: new THREE.Color('#9cb6ae') }, uDusk,
+      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#496d77') }, uShal: { value: new THREE.Color('#7f9b94') }, uFoam: { value: new THREE.Color('#f7f3ea') }, uFar: { value: new THREE.Color('#688c8e') }, uDusk,
       uHaze: { value: new THREE.Vector3(214, 205, 189).divideScalar(255) }, uHazeD: { value: new THREE.Vector3(196, 186, 204).divideScalar(255) } };   // haze in output sRGB (mixed after colorspace)
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
@@ -75,18 +75,19 @@ function Water() {
           float wd = 1e4; for (int i = 0; i < 4; i++) wd = min(wd, sdBox(wp - uIsl[i].xy, uIsl[i].zw, uR));
           float wob = sin(wp.x * 0.35 + uTime * 0.3) * sin(wp.y * 0.3 - uTime * 0.25) * 0.6;   // soft, no rings
           vec3 wc = mix(uShal, uDeep, smoothstep(0.5, 14.0, wd + wob));
-          wc = mix(wc, uFar, smoothstep(8.0, 26.0, wd + wob));   // his open water lightens away from the islands
+          wc = mix(wc, uFar, smoothstep(5.0, 12.0, wd));   // past 8 m: one even open teal like his (no dark ring)
+          float dc = 1e4; for (int i = 0; i < 3; i++) if (uIsl[i + 1].x < 1e3) { vec2 pa = wp - uIsl[i].xy, ba = uIsl[i + 1].xy - uIsl[i].xy; dc = min(dc, length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0))); }
+          float hz = smoothstep(26.0, 72.0, dc + wob * 0.3);   // his haze: one smooth wide band off the chain's spine (not per-island contours)
           float rp = sin(wp.x * 2.1 + sin(wp.y * 1.3 + uTime * 0.6) * 1.5 + uTime * 0.8) * sin(wp.y * 1.7 - uTime * 0.5 + sin(wp.x * 0.9) * 1.2);
-          wc *= 1.0 + 0.07 * smoothstep(0.35, 0.95, rp) * smoothstep(45.0, 8.0, wd);   // his visible ripple streaks, fading far out
+          wc *= 1.0 + 0.07 * smoothstep(0.35, 0.95, rp) * (1.0 - hz);   // his visible ripple streaks, fading into the haze
           wc = mix(wc, uShal * 1.12, smoothstep(2.2, 0.4, wd + wob * 0.2) * 0.6);      // lighter shallow band at the stone
           wc = mix(wc, uFoam, smoothstep(0.9, 0.0, wd + wob * 0.3) * 0.75);
           diffuseColor.rgb = wc;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           float r1 = sin(wp.x * 0.8 + uTime * 0.7) * sin(wp.y * 0.65 - uTime * 0.5), r2 = sin((wp.x - wp.y) * 1.3 + uTime * 1.1);
-          normal = normalize(normal + (mat3(viewMatrix) * vec3(r1 * 0.025 + r2 * 0.012, 0.0, r2 * 0.025)) * smoothstep(40.0, 14.0, wd));   // far: flat, so the haze reads smooth like his`)
+          normal = normalize(normal + (mat3(viewMatrix) * vec3(r1 * 0.025 + r2 * 0.012, 0.0, r2 * 0.025)) * (1.0 - hz));   // hazed water: flat, so the haze reads smooth like his`)
         .replace('#include <dithering_fragment>', `#include <dithering_fragment>
           vec3 sky = mix(uBot, uTop, gl_FragCoord.y / uRes.y);
-          float hz = smoothstep(20.0, 66.0, wd);   // his far water fades into a pale cream haze
           gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uHaze, uHazeD, uDusk), hz * hz * (3.0 - 2.0 * hz) * 0.97);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, sky, smoothstep(110.0, 220.0, wd));`);
     };

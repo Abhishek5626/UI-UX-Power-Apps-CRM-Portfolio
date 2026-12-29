@@ -143,3 +143,19 @@ Ours is faster on average, but has ONE 290-330 ms freeze on the first key press 
 | body-heights/s | 1.40 (1.9 / 1.36 m capsule) | ~1.35-1.43 (3.715 / 2.6-2.75 m hero, bone span 2.60) | -4..+2% |
 | rest -> 90% speed | - | 0.49 s | not measured on his |
 Gap: our walk clip strides 0.38 body-heights vs his 0.31, so the 1.2 clip speed makes feet slip ~14% (0.31*HS m/s). Real fix: shorten the walk clip stride ~18% in chars pipeline, then CLIP_V back to 1.4.
+
+### Haze r2: even teal + smooth chain haze (29 Dec, late)
+World.tsx Water only: open water past 5-12 m goes to one even teal (uFar #9cb6ae -> #688c8e, mixed on plain island distance, no wobble) instead of shallow -> dark deep (#496d77) -> lighter far, so the dark 8-25 m ring is gone; 0-5 m shore/foam/shallow band untouched. Haze now follows distance from the chain's spine (segments between island centres, smooth, wide: 26-72 m) instead of per-island box contours; his haze has the same shape (cream top-right AND bottom-left of the world view, teal along the chain), which a screen-position haze did not give (tried, rejected). Ripple streaks and normal ripples now fade with the haze factor, not with island distance, which removed the mottled 25-40 m edge. Clouds unchanged.
+Water medians (sRGB), band = distance from land in px at 1440 width: near 0-60, mid 60-200, far >200; world mask includes haze pixels, phone mask is teal water only:
+| frame | band | his | ours before | ours after |
+|---|---|---|---|---|
+| world 1440x900 | near | (109,139,133) | (117,143,131) | (112,139,130) |
+| world 1440x900 | mid | (174,185,178) | (154,177,160) | (101,136,132) |
+| world 1440x900 | far | (188,198,191) | (166,184,167) | (133,156,147) |
+| world 1440x900 | all | (139,158,152) | (147,169,155) | (107,139,132) |
+| phone welcome 390x844 | near | (104,133,128) | (111,135,126) | (97,131,125) |
+| phone welcome 390x844 | mid | (95,129,127) | (89,121,118) | (96,131,126) |
+| phone welcome 390x844 | far | (91,125,124) | (87,119,117) | (97,133,129) |
+| phone welcome 390x844 | all | (97,130,127) | (99,127,122) | (97,132,126) |
+World luminance grid (9x6 patches) now has his layout: top-right 196-202 (his 200-209), bottom-left 173-201 (his 182-194), teal 122-139 along the chain (his 117-148). fps headless 144 at 1440x900 and 390x844 (DPR 3), same as before. Proof final/parity/haze_{world,phone}_r2.jpg.
+Gaps: (1) world-view haze covers less area than his: his cream starts nearer the chain (his mid band median (174,185,178), ours (101,136,132)); pull the haze start in from 26 m only if the phone welcome stays clean. (2) phone near-shore band reads a little darker than before (97 vs 111 R; his 104), not traced.
