@@ -153,3 +153,4 @@ The long 27-28 Dec session hands over to you (it was at 58% context). Priority o
 - 29 Dec 23:25 kit r11b live: hall 0.86x = 0.60 phone width (match), yellow tree tucked, lanterns in a row, ~65% plaza props, bolder brand marks; open: joints, hall walk, front-left pine half cut; see island/HANDOFF_kit3.md
 - 29 Dec 23:45 island r12: taller two-tier hall (8.8 m) + eave tips, terrace lawns, pink tree out, pine -8.2; joints 0.73 vs 0.61 still open (HANDOFF_kit3.md)
 - 30 Dec 00:30 island r13: paving warmer + joints #998B73, heavier tier-2 hip + roof cap, plaza square (border, corner lanterns, stone planters), front-left lawn bed, 3 overlaps fixed; numbers/pair/commit open (island/HANDOFF_kit3.md)
+- 29 Dec 23:55 island r14: joints 0.62 (his 0.61), upper hip one ring wider, hall 1 m east + 1.5 m west lawn, plaza colliders walked OK; phone pair not yet viewed (island/HANDOFF_kit3.md)

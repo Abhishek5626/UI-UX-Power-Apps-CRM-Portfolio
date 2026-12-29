@@ -1,11 +1,11 @@
-# Kit r13 hand-off (30 Dec ~00:30)
-r13 = island.py edits below, baked by one chain (log final/tmp_blender/r13_run.txt): GATE=3 run.sh -> shrink.sh -> shoot.sh r13 (port 9456) -> tools/zoomshot.sh r13 -> measure.py. r12 source backup: final/tmp_blender/island_r12_backup.py.
-New tool: island/tools/zoomshot.sh <tag> = desktop Look around + 2 taps on the + zoom button -> raw_kit/d_<tag>z/zoom2.jpg (re-shot r12 with it: diff 3.7 vs the old r12 zoom2, same 0.73 / (220,199,169), so it reproduces the measure frame).
+# Kit r14 hand-off (29 Dec ~23:55)
+r14 baked clean (no Traceback; logs final/tmp_blender/r14_run.txt, r14_shoot.txt). r13 source backup: final/tmp_blender/island_r13_backup.py.
 island.py changes:
-- JOINT #C9B797 -> #998B73; PAVE x(0.955,0.905,0.858): #DFC8AB #D9C0A1 #E4CEB3 (aim his 0.61 joints, slabs (210,180,145)).
-- Hall tier 2: tile t2 = 1.15 t, z-scale sz2 = 1.45 t2 (rise 0.95 -> 1.6 m, eave 1.3 m past the band), flat roof_cap over the hip-top slot (read red on the r12 phone), ridge 0.55x0.18 -> 1.0x0.26, bigger ridge ends; eave tips follow t2. Overall width unchanged (tier 1 is still widest).
-- plaza_square(-8.6,-7.2,-0.4,-3.6): flush STONE2 border 0.35 m, a stone lantern on each corner (replace the row's -8.4/-0.6), 2 low stone planters with tufts at x -6.4/-2.6 flanking the step axis. Lanterns 3.4 and 7.4 at y -3.8 kept.
-- Front-left ground lawn bed (-11.4,-3.2,-7.1,-0.75) + 2 rows of tall interior tufts; old ground lawn shortened to (-11.4,-8.4,-9.4,-3.2); marigold planter (-7.0,-1.4) dropped.
-- Overlaps fixed: terrace front lawns y0 -0.4 -> -0.3 (rail base reached -0.38); potted (1.1,0.2) sat inside the east lawn tufts -> (1.32,1.3) s1.0, between plinth (0.83) and east rail (1.77); planter (-2.0,-1.4) cut 0.25 m into the steps -> (-1.4,-1.6).
-r13 baked, no Traceback. zoom2: joint/slab 0.58 (his 0.61; r12 0.73). Paving median: see QUEUE line. NOT CHECKED (helper hit its context limit): PARITY.md Look rows, walk/colliders around the new planters + lanterns, the commit. West terrace lawn not widened (plinth leaves only 0.8 m to the rail).
-Next: read the tail of final/tmp_blender/r13_run.txt (Traceback = FAIL; joint/slab + paving median), look once at final/parity/look_kit_m_r13.jpg, update PARITY.md Look rows, walk the hero past the square, commit island/island.py island/tools/zoomshot.sh island/HANDOFF_kit3.md ../QUEUE.md (+ baked glb paths) on studio-page.
+- JOINT #998B73 -> #A3947B: zoom2 joint/slab 0.62 (his 0.61; r13 0.58).
+- Hall tier 2 ring n-1 x m-1 -> n x m (t2 = 1.15 t): upper hip 10.4 m wide vs skirt 12 m; roof_cap, ridge, ridge ends, eave tips follow (n-2 / n).
+- Hall + steps + paths 1 m east (studio_hall_kit(-3.5, 5.0), step_x -3.5); terrace x1 2.0 -> 3.0 so the east gap is unchanged. island.json my_studio x -49.5 -> -48.5, pin [-48.5, 15.5, 13.19] (auto from marks); spot + collider move with the call.
+- West terrace lawn (-10.7..-9.2) 1.5 m wide + interior row of tall tufts (1.2-1.6); front strips shifted (-10.7..-5.7, -1.3..2.7); front-left bed x1 -6.2 + tufts to -6.7.
+- plaza_square -> (-7.6,-7.2,0.6,-3.6); potted 2.32,1.3; planter -0.3,-1.6; ground pine 2.6 -> 3.9,9.0 (off the wider terrace).
+Walk (final/tmp_blender/walk14_9456.sh + island/tools/walk14.js, port 9456): all 4 corner lanterns, 2 stone planters, planter, lantern 3.4 block from 3 sides (gap 0.52-0.81 m, none inside). Steps: hero reaches terrace z 2.20. West-lawn path test stopped at local (-7.45,0.20): straight path ran into the terrace pine (-8.2,-0.1); re-test with a path around it.
+NOT DONE (helper hit its context limit): look once at final/parity/look_kit_m_r14.jpg (is the hall still ~0.60 of the phone width, does the west green mass show, upper roof width), then mark PARITY.md Look rows match/wip (r14 notes added as wip). Commit made with the paths below.
+Next: view look_kit_m_r14.jpg, measure hall screen width, update the 3 PARITY rows, re-walk the west lawn around the pine.
