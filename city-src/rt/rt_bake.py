@@ -134,9 +134,10 @@ def colour_pass(o, bvh):
         g = FIX.get(rg, (1, 1, 1)) if rg else (1, 1, 1)
         if rg:
             counts[rg] = counts.get(rg, 0) + 1
+        flat_big = n.z > 0.85 and p.area > 2.0   # r4: per-vertex AO across a big lawn/court quad shades it as two triangles
         for li in p.loop_indices:
             k = 1.0
-            if ao:   # leaves: no baked shade (per-corner shade on the clumps cost ~1 MB; the sun + normals shade them)
+            if ao and not flat_big:   # leaves: no baked shade (per-corner shade on the clumps cost ~1 MB; the sun + normals shade them)
                 k = ao[me.loops[li].vertex_index]
             for ch in range(3):
                 data[li * 4 + ch] = min(1.0, data[li * 4 + ch] * g[ch] * k)
