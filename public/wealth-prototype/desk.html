@@ -872,6 +872,19 @@ svg.kpi-mini { width: 100%; height: 44px; }
 #c-goals .drow .v { font: var(--weight-medium) var(--font-size-12)/18px var(--font-sans); }
 /* blue header turns into the light glass bar once scrolled: text goes back to dark */
 body.is-scrolled .phone.is-blue .p-head, body.is-scrolled .phone.is-blue .p-head .navbar, body.is-scrolled .phone.is-blue .p-head .tabs.is-glass .tab { color: var(--color-text); }
+
+/* a table inside a section card: no second box (one container per section) */
+.sec > .card .table-wrap { border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* phone: the proposal's switch lines stack instead of scrolling sideways */
+@media (max-width: 767px) {
+  .p-items .table thead { display: none; }
+  .p-items .table, .p-items .table tbody { display: block; width: 100%; }
+  .p-items .table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+  .p-items .table td { display: block; padding: 0; border: 0; }
+  .p-items .table td:nth-child(1) { display: none; }
+  .p-items .table td:nth-child(2) { grid-column: 1 / -1; }
+  .p-items .table td:nth-child(3) .cell-input { width: 100%; }
+}
 </style><link rel="canonical" href="desk.html"><style>
 
 /* guided tour: blurred veil with a gliding hole, ring, glass card; one calm move per stop */
