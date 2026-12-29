@@ -1,3 +1,16 @@
+# Island page helper: state 30 Dec (see-through helper)
+DONE + checked (commit 26c94e1, src/cut.ts + src/World.tsx):
+- See-through cut now on ALL scenery: static_* and trees_* materials (cutout chains onto sway/glow; cache key = prev.toString()).
+- One eased global uCutOn (rate 8): on while the hero(+UP)->camera ray hits any of 105 occluder boxes = 9 place footprints + 52 colliders with 2*c[5] > 1.5 m (rotated -> AABB) + 44 trees (1.3 m half, 5 m tall from base z), padded R*0.5. Footprint loop dropped; uBld kept for hover only. Instanced-safe vCutW.
+- Pixel maths: gl.getDrawingBufferSize (gl_FragCoord space), radius = R*zoom*(buffer.h/css.h). Checked 393x667 DPR3 iPhone UA (renderer caps to 2) and forced 1.5: hole centred on the hero, same size. Ground: feet test only.
+- Proof: city-src/final/parity/cut_phone_r2.jpg (top DPR3/cap2, bottom DPR1.5; studio, brick house, tree, McDonald's kit) + cut_brick.jpg. __rt.cut = {on, hit, box, px, boxes}.
+- Dog mirror bug: YES, same as hero. Fixed (Hero.tsx Dog): yaw = atan2(dx, D[1] - hero.y). Math only, not eyeballed.
+NOT done / NOT checked:
+- Tree: ray hit the tree box but the tree was not visibly in front of him in the shot; tree cutting not visually proven. Re-shoot exactly behind a tall tree.
+- Intro card covers lower half of the cut shots (cutjob.mjs does not click Look around).
+- Step 3 strips NOT run: motion_turn.jpg / motion_mount.jpg, roll sign, wheel spin axis, 180 turn time on both sites. Harness: island/probe/cdp.mjs (node probe/cdp.mjs 390x844 2 <abs job.mjs>; job exports default async ({ev, shot, sleep, key, send, w, h}); headless Chrome on 9471). Job to write: click "Look around", hold W 1.5 s then S with 50 ms clip shots, log __rt.G.hero.yaw per rAF for the 180 time; W + Shift for mount/dismount. His site loads headless fine (same "Look around" button).
+- Birds (Hero.tsx Bird, rotation.y = -a while circling): tangent maths says a + PI if model faces +Z. Not checked, not changed.
+
 # Island page helper: state 30 Dec (motion helper)
 DONE + checked (commit 9baf1b9, src/Hero.tsx only):
 - ROOT BUG found: the model was drawn mirrored on every N/S move (rotation.y = yaw, but game y = -three z). Now three yaw = PI - yaw. Probe: holding W, toe dir (-0.08,-0.21) vs vel (-1.96,-3.15) = same way (before: z flipped).

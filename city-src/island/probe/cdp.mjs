@@ -1,0 +1,20 @@
+// node cdp.mjs <WxH> <dpr> ; exports helpers via global for jobs passed as JS file arg 3
+import { writeFileSync } from 'node:fs';
+const [size, dpr, job] = process.argv.slice(2);
+const list = await (await fetch('http://127.0.0.1:9471/json/list')).json();
+const ws = new WebSocket(list.find(t => t.type === 'page').webSocketDebuggerUrl); let id = 0; const wait = {};
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait[m.id]) { wait[m.id](m); delete wait[m.id]; } };
+await new Promise(r => { ws.onopen = r; });
+const send = (method, params = {}) => new Promise(r => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const [w, h] = size.split('x').map(Number), mobile = w < 700;
+await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: +dpr, mobile });
+await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 0 });
+if (mobile) await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+await send('Page.enable');
+const ev = async js => { const r = await send('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true }); return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description; };
+const shot = async (name, scale = 0.5, clip) => { const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: w, height: h, ...clip, scale } }); writeFileSync(name, Buffer.from(r.result.data, 'base64')); };
+const key = (type, code) => send('Input.dispatchKeyEvent', { type, code, key: code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Shift') ? 'Shift' : code, windowsVirtualKeyCode: code.startsWith('Key') ? code.charCodeAt(3) : code.startsWith('Shift') ? 16 : 0 });
+const mod = await import('file:///' + job.replace(/\\/g, '/'));
+await mod.default({ send, ev, shot, sleep, key, w, h });
+ws.close();
