@@ -1,0 +1,65 @@
+/* HUD polish on top of option A's web/styles.css and rt.css: Inter, frosted pastel-to-white glass, phone drawers, bottom-centre City | Classic */
+:root {
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --glass-grad: linear-gradient(180deg, rgba(255, 241, 234, .86) 0%, rgba(255, 255, 255, .9) 62%);
+  --hud-gap: 16px;
+}
+body { font-family: var(--font); }
+button, a, kbd { font-family: inherit; }
+
+/* frosted glass cards: panel, passport, welcome, toast */
+.place-panel, .passport, .welcome-card {
+  background: var(--glass-grad); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid rgba(255, 255, 255, .75);
+}
+.passport, .welcome-card { transition: opacity var(--t-mid) var(--ease), transform var(--t-mid) var(--ease); }
+.toast { background: var(--glass-grad); color: var(--c-ink); font-weight: 600; box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, .75);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.pc-item { background: rgba(255, 255, 255, .7); border: 1px solid var(--c-line); }
+.pc-item a { color: var(--c-coral-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.pc-item .pc-out { margin-top: 4px; color: var(--c-ink-2); font-size: 12px; }
+.pc-ways { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 12px; padding: 0; }
+.pc-ways li { padding: 6px 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .75); border: 1px solid var(--c-line); font: 600 13px var(--font); color: var(--c-ink); }
+.pc-sec .btn-primary { width: 100%; }
+
+/* stamped pin label: line check (no text glyph that phones draw as emoji) */
+.hotspot.is-stamped .hotspot__label::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; background: var(--c-olive);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* proximity pill: E key cap on desktop, a plain tap button on phones (44 px) */
+.prox-pill { min-height: 44px; color: var(--c-ink); cursor: pointer; }
+.prox-pill kbd { background: linear-gradient(180deg, #e3a595, var(--c-coral-strong)); }
+.prox-pill__tap { display: none; width: 18px; height: 18px; }
+@media (hover: none) and (pointer: coarse) { .prox-pill__tap { display: inline-block; } .prox-pill { padding-left: 12px; } }
+
+/* City | Classic: bottom centre, the studio page's metrics (4 px pad, 32 px links); 44 px links on touch */
+.view-toggle { bottom: calc(var(--hud-gap) + var(--safe-b)); top: auto; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, .62); }
+.view-toggle a { height: 32px; padding: 0 14px; font: 500 14px var(--font); }
+.view-toggle a[aria-current="page"] { background: rgba(255, 255, 255, .9); font-weight: 600; }
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+  .view-toggle { top: auto; bottom: calc(var(--hud-gap) + var(--safe-b)); }
+  .view-toggle a { height: 44px; padding: 0 18px; }
+  /* stick and Ride sit one row above the toggle, same 16 px from each edge */
+  .joystick { left: var(--hud-gap); bottom: calc(var(--hud-gap) + 52px + 12px + var(--safe-b)); }
+  .ride-btn { right: var(--hud-gap); bottom: calc(var(--hud-gap) + 52px + 12px + var(--safe-b) + 30px); }
+}
+body.sheet-open .view-toggle { visibility: hidden; }
+
+/* phones: panel and passport are full-screen drawers that slide up */
+@media (max-width: 640px) {
+  .place-panel, .passport {
+    z-index: 80; inset: 0; top: 0; bottom: 0; left: 0; right: 0; width: auto; height: 100%; max-height: none; max-width: none; border-radius: 0; border: 0;
+    display: flex; flex-direction: column; overflow: hidden;
+    padding: calc(var(--sp-5) + var(--safe-t)) var(--sp-4) calc(var(--sp-4) + var(--safe-b));
+  }
+  .place-panel[hidden], .passport[hidden] { display: none; }
+  .passport { overflow-y: auto; }
+  .place-panel__close { top: calc(12px + var(--safe-t)); right: 12px; }
+  .place-panel__title { padding-right: 52px; }
+  .place-panel__content { flex: 1 1 auto; max-height: none; min-height: 0; margin-bottom: var(--sp-4); }
+  .place-panel.is-entering { opacity: 0; transform: translateY(32px); }
+  .place-panel__nav { margin-top: var(--sp-4); }
+  .welcome-card { width: calc(100vw - 2 * var(--hud-gap)); }
+  .welcome-card__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+}
