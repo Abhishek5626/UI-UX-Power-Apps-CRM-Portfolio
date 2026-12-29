@@ -20,15 +20,15 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 ## Look
 | item | ref | ours | status |
 |---|---|---|---|
-| chain of 4 square stone-plinth islands on a diagonal, bridges | yes | | todo |
-| flat matte colours, palette texture + vertex AO, no image textures | yes | stage 1 yes | wip |
-| chunky bevelled forms, recessed windows | yes | | todo |
-| one oversized hero landmark per island | yes | | todo |
-| dense props, no empty paving | yes | stage 1 sparse | todo |
-| hero big on screen (~1/3 storey) | yes | | todo |
+| chain of 4 square stone-plinth islands on a diagonal, bridges | yes | 4 islands 24x20 m, 3 arched stone bridges, chain upper-left -> lower-right with island.json camera.dir (final/parity/look_chain_d.jpg, look_chain_m.jpg; asset viewer final/preview_island/view.html, page port pending) | match |
+| flat matte colours, palette texture + vertex AO, no image textures | yes | COLOR_0 = flat colour x baked AO, PaletteMaterial + GlowMaterial, 0 textures (look_hero_d.jpg) | match |
+| chunky bevelled forms, recessed windows | yes | my props/Home/How I Work/terraces bevelled, framed inset windows + chajjas; brand/place models are decimated city models (McDonald's breaks up at 11% decimate) (look_hero_d.jpg) | wip |
+| one oversized hero landmark per island | yes | My Studio 10 m on a 0.85 m balustraded terrace, 9.6 m tall; others 6.6-8.2 m; ref palace dominates its island more (look_hero_d.jpg) | wip |
+| dense props, no empty paving | yes | 40-60 props per island + fill pass; still more open paving and fewer lawns/grass tufts than ref (final/preview_island/islands_sheet.jpg) | wip |
+| hero big on screen (~1/3 storey) | yes | hero.glb 1.75 m adult, slim, smooth flat colours (island/assets/chars) | wip (not in page yet) |
 | water: light shallow rim, deeper teal, fades into sky gradient | yes | ref colours #a5cbc3/#6b97a1/#f7f3ea, rings removed, highp; world view still reads dark far out | wip |
 | sky gradient #f4e6d6 -> #cddcda | yes | same values + own dusk pair | wip |
-| animals with speech bubbles | yes | | todo |
+| animals with speech bubbles | yes | dog/cat/pigeon/myna/crow glbs with idle/sit/happy clips; bubbles not wired | wip |
 
 ## Tech (from TECH_TEARDOWN.md)
 | item | ref | ours | status |
@@ -49,7 +49,7 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | 3 | tap/click to walk, pathfinding; long trips by scooter | todo |
 | 4 | tapping water -> friendly toast | wip: UI in island/src/ui (store.js), needs scene wiring |
 | 5 | WASD walk, camera follows | todo |
-| 6 | Shift = ride (our scooter), faster | todo |
+| 6 | Shift = ride (our scooter), faster | wip: scooter.glb + hero ride / ride_lean_L/R |
 | 7 | small trick label (our own) | todo |
 | 8 | proximity pill with key + verb | wip: UI in island/src/ui (store.js), needs scene wiring |
 | 9 | postcards/memories floating over places, counter ticks | wip: UI in island/src/ui (store.js), needs scene wiring |
@@ -57,11 +57,11 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | 11 | top-right nav About / Work / Contact / sound | wip: UI in island/src/ui (store.js), needs scene wiring |
 | 12 | passport sheet + how-to-explore | wip: UI in island/src/ui (store.js), needs scene wiring |
 | 13 | passport complete -> reward moment (our own) | wip: UI in island/src/ui (store.js), needs scene wiring |
-| 14 | animals with verbs + sounds when bubble shows | todo |
-| 15 | birds take off when near | todo |
+| 14 | animals with verbs + sounds when bubble shows | wip: dog happy/wag/sit, cat sleep/twitch clips ready (CHARS.md) |
+| 15 | birds take off when near | wip: idle_peck -> takeoff -> fly clips ready |
 | 16 | hidden easter egg | todo |
-| 17 | ambient life: rickshaw, boat, wind | todo |
-| 18 | sit on a bench | todo |
+| 17 | ambient life: rickshaw, boat, wind | wip: auto.glb drive/idle ready |
+| 18 | sit on a bench | wip: hero sit clip (seat 0.45 m) |
 | 19 | camera buttons: zoom, whole world, back to hero | wip: UI in island/src/ui (store.js), needs scene wiring |
 | 20 | sound toggle, AudioContext on first gesture, suspend when hidden | todo |
 | M | phone: joystick, action buttons, docked postcards | wip: UI done (joy {x,y,mag} tested: mag 1 at edge, 0 on release), needs scene wiring |
