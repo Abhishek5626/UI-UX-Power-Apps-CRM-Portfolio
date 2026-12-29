@@ -1023,7 +1023,7 @@ renderPassport(); setSound(false);
 setView(T(hero.x, hero.y, 1), 40);
 if (/[?&]stats/.test(location.search)) $('stats').classList.add('is-on');
 window.__rt = { rig, rigsReady, dogS, props, heroG, dog, scootG, classicUrl, content: () => CONTENT, stats, renderer, scene, camera, controls, hero, st, openPlace, closePanel, goTo, walkable, pins, glide, T };
-Object.assign(window.__rt, { SEA_K, setDusk, dusk: () => dusk.v, life: { walkers, cars } });   // scene hooks (scene agent)
+Object.assign(window.__rt, { SEA_K, setDusk, dusk: () => dusk.v, life: { walkers, cars }, placeIds: () => [...placeIds] });   // placeIds: place buildings in the page (new places appear once exported)   // scene hooks (scene agent)
 Object.assign(stats, { fps: 0 });
 Promise.all([loadAll(), contentReady]).then(() => {
   const deep = location.hash.slice(1);
