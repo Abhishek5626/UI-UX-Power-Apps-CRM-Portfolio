@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.." || exit 1
 B="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 PCL="/c/Users/Kuki/Downloads/2027 Plan/control-desk/locks/gpu.lock"
 LABEL="$1"; ARG="$2"
-while tasklist | grep -qi blender || [ -e "$PCL" ] || [ -d .gpu_lock ]; do sleep 30; done
+free_mb() { powershell -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024)" | tr -d '\r'; }
+while tasklist | grep -qi blender || [ -e "$PCL" ] || [ -d .gpu_lock ] || [ "$(free_mb)" -lt "${NEED_MB:-5000}" ]; do sleep 30; done   # full export peaks ~4 GB
 mkdir .gpu_lock || exit 1
 echo "$LABEL started $(date '+%Y-%m-%d %H:%M')" > "$PCL"
 trap 'rm -f "$PCL"; rmdir .gpu_lock' EXIT

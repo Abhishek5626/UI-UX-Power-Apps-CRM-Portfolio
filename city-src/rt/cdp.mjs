@@ -36,7 +36,7 @@ async function prep(p, size, url) {
   const [w, h] = (size || '1440x900').split('x').map(Number), mobile = w < 700;
   await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 3 : 1, mobile });
   await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 0 });
-  const u = url || DEF_URL;
+  const u = url || (p.url.startsWith('http') ? p.url : DEF_URL);   // no url: stay on the page that is open
   if (p.url !== u || process.env.RELOAD) {
     await p.send('Page.enable');
     await p.send('Page.navigate', { url: u });

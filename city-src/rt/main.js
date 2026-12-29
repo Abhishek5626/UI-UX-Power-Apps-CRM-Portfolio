@@ -352,6 +352,7 @@ async function loadInstances() {
     const g = await loader.parseAsync(buf, '');
     const M = {};
     for (const [k, t] of Object.entries(js)) M[k] = t.m.map(a => C2T.clone().multiply(new THREE.Matrix4().fromArray(a)).multiply(T2C));
+    if (M.TPL_lamp) lampGlow(M.TPL_lamp);
     const meshes = []; g.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
     const singles = {};   // one-off instancers (geometry-node trees, branches): merged per look into plain meshes, not 1-instance draws
     for (const o of meshes) {
@@ -390,6 +391,57 @@ async function loadInstances() {
     const im = cardsFrom(pts, 1.35); if (im) scene.add(im);
   } catch (e) { stats.failed.push('instances'); console.warn('city instances', e.message); }
 }
+
+// ---------------------------------------------------------------- dusk: one state value (0 day .. 1 dusk) drives sun, sky, fog, glow, lamp pools + halos
+// No bloom pass (a phone can't spare the fill): lamps get a warm additive pool on the paving and a soft halo point at the head.
+const DAY = { sun: SUN_E, sunC: SUN_C.clone(), fill: FILL_E, sky: hemi.color.clone(), gnd: hemi.groundColor.clone(), bg: new THREE.Color('#e9ddd0'), exp: 2 ** -0.12, dir: SUN_DIR.clone() };
+const DUSK_P = { sun: 3.4, sunC: new THREE.Color(1.6, 0.66, 0.34), fill: 0.35, sky: new THREE.Color(0.085, 0.09, 0.16).multiplyScalar(Math.PI), bg: new THREE.Color('#d2aea2'), exp: 2 ** 0.35,
+  dir: new THREE.Vector3(-9.03, 3.0, 8.42).normalize() };
+const dusk = { v: 0, from: 0, to: 0, t0: 0, ms: 0 }; dusk.v = dusk.to = /[?&]dusk/.test(location.search) ? 1 : 0;
+const glowBase = MAT.glow.color.clone();
+const lampFx = { pools: null, halos: null };
+function glowTex(soft) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(soft ? 0.35 : 0.15, `rgba(255,255,255,${soft ? 0.55 : 0.6})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function lampGlow(ms) {   // ms: TPL_lamp instance matrices (three space); lamp head at local y 2.47-3.34
+  const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false };
+  const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(7, 7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowTex(true), color: new THREE.Color(1, 0.48, 0.16), opacity: 0, ...add }), ms.length);
+  const pos = new Float32Array(ms.length * 3), p = new THREE.Vector3();
+  ms.forEach((m, i) => {
+    p.set(0, 0, 0).applyMatrix4(m); pool.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y + PAVE + 0.02, p.z));
+    p.set(0, 2.95, 0).applyMatrix4(m); pos.set([p.x, p.y, p.z], i * 3);
+  });
+  pool.renderOrder = 2; pool.computeBoundingSphere();
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const halos = new THREE.Points(hg, new THREE.PointsMaterial({ map: glowTex(false), color: new THREE.Color(1, 0.75, 0.45), size: 2.6, sizeAttenuation: true, opacity: 0, ...add }));
+  halos.renderOrder = 3;
+  pool.visible = halos.visible = false; scene.add(pool, halos);
+  Object.assign(lampFx, { pools: pool, halos });
+  applyDusk(dusk.v);
+}
+function applyDusk(v) {
+  const k = THREE.MathUtils.smoothstep(v, 0, 1);
+  sun.intensity = THREE.MathUtils.lerp(DAY.sun, DUSK_P.sun, k); sun.color.copy(DAY.sunC).lerp(DUSK_P.sunC, k);
+  SUN_DIR.copy(DAY.dir).lerp(DUSK_P.dir, k).normalize();
+  fill.intensity = THREE.MathUtils.lerp(DAY.fill, DUSK_P.fill, k);
+  hemi.color.copy(DAY.sky).lerp(DUSK_P.sky, k);
+  hemi.groundColor.copy(DAY.gnd).multiplyScalar(THREE.MathUtils.lerp(1, 0.25, k));   // the ground bounce follows the sun down
+  scene.background.copy(DAY.bg).lerp(DUSK_P.bg, k); scene.fog.color.copy(scene.background);
+  renderer.toneMappingExposure = THREE.MathUtils.lerp(DAY.exp, DUSK_P.exp, k);
+  MAT.glow.color.copy(glowBase).multiplyScalar(1 + 2.2 * k);   // windows, signs, lamp heads
+  const lit = THREE.MathUtils.smoothstep(v, 0.35, 0.9);   // lamps switch on once the light has dropped
+  if (lampFx.pools) { lampFx.pools.material.opacity = 0.55 * lit; lampFx.halos.material.opacity = 0.9 * lit; lampFx.pools.visible = lampFx.halos.visible = lit > 0.001; }
+}
+function setDusk(v, ms = 1600) { Object.assign(dusk, { from: dusk.v, to: clamp(v, 0, 1), t0: performance.now(), ms: RM.matches ? 0 : ms }); if (!dusk.ms) { dusk.v = dusk.to; applyDusk(dusk.v); } }
+function duskStep(now) {   // state-tied: moves only while a change is under way
+  if (dusk.v === dusk.to) return;
+  const k = Math.min(1, (now - dusk.t0) / dusk.ms); dusk.v = dusk.from + (dusk.to - dusk.from) * ease(k); applyDusk(dusk.v);
+  if (k >= 1) dusk.v = dusk.to;
+}
+applyDusk(dusk.v);
 
 // ---------------------------------------------------------------- walkable: city land, the pier, and not inside a building
 const FOOT = { 'starbucks': [7.6, 5.2], 'my-studio': [7.0, 5.5], 'nike': [6.1, 5.9], 'my-work': [6.0, 4.4], 'mcdonalds': [7.6, 5.4], 'travel': [6.0, 4.4], 'say-hello': [6.0, 4.6] };   // layout_plan PLACES footprints
@@ -749,6 +801,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
   fpsS.push(now); while (fpsS[0] < now - 1000) fpsS.shift(); fps = fpsS.length;
   uTime.value = now / 1000;
+  duskStep(now);
 
   // hero movement: keys / stick move relative to the camera; or toward a tapped target
   let ix = joy.x, iy = joy.y;
@@ -879,7 +932,7 @@ renderPassport(); setSound(false);
 setView(T(hero.x, hero.y, 1), 40);
 if (/[?&]stats/.test(location.search)) $('stats').classList.add('is-on');
 window.__rt = { rig, rigsReady, dogS, props, heroG, dog, scootG, classicUrl, content: () => CONTENT, stats, renderer, scene, camera, controls, hero, st, openPlace, closePanel, goTo, walkable, pins, glide, T };
-Object.assign(window.__rt, { SEA_K });   // scene hooks (scene agent)
+Object.assign(window.__rt, { SEA_K, setDusk, dusk: () => dusk.v });   // scene hooks (scene agent)
 Object.assign(stats, { fps: 0 });
 Promise.all([loadAll(), contentReady]).then(() => {
   const deep = location.hash.slice(1);
