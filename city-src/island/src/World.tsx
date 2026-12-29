@@ -189,7 +189,7 @@ function Probe() {
     v.set(h.x, h.z + 2.1, -h.y).project(cam);
     const xy: [number, number] = [Math.round((v.x + 1) / 2 * size.width), Math.round((1 - v.y) / 2 * size.height)], o = ui.heroXY;
     if (!o || Math.abs(o[0] - xy[0]) + Math.abs(o[1] - xy[1]) > 2) ui.set({ heroXY: xy });
-    let best: any = null, bd = 2.6;   // dog distance - 1: its collider keeps you ~1 m further off
+    let best: any = null, bd = G.view === 'hero' ? 2.6 : -1;   // dog distance - 1: its collider keeps you ~1 m further off; world view: no pill (camera is on other islands)
     const dd = Math.hypot(h.x - WORLD.dog[0], h.y - WORLD.dog[1]) - 1; if (dd < bd) { bd = dd; best = { id: 'dog', verb: 'Pet the dog' }; }
     for (const p of PLACES()) { const d = Math.hypot(h.x - p.door[0], h.y - p.door[1]); if (d < bd) { bd = d; best = { id: p.id, verb: LOVES.includes(p.id) ? 'Read the postcard' : 'Open ' + p.name }; } }
     if ((best && best.id) !== (ui.prox && ui.prox.id)) ui.set({ prox: best });
