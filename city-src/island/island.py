@@ -24,10 +24,10 @@ EAST_Y, WEST_Y = -6.5, 0.5        # bridge landings (local y) on the east / west
 ISLANDS = [('studio', 'My Studio', -45.0, 10.5), ('work', 'My Work', -15.0, 3.5),
            ('travel', 'Travel & Say Hello', 15.0, -3.5), ('brands', 'Places I love', 45.0, -10.5)]
 # place key -> (island, local x, y, max footprint m, tri cap, z stretch)
-PLACES = {'my_studio': ('studio', -3.0, 4.2, 10.0, 30000, 1.6), 'my_work': ('work', 3.3, 5.1, 7.8, 18000, 1.1),
-          'travel': ('travel', -5.0, 5.0, 8.2, 15000, 1.0), 'say_hello': ('travel', 6.0, 5.4, 7.6, 13000, 1.0),
-          'starbucks': ('brands', -6.8, 5.2, 6.8, 13000, 1.0), 'nike': ('brands', 0.6, 5.4, 6.8, 13000, 1.0),
-          'mcdonalds': ('brands', 8.2, 4.8, 6.6, 13000, 1.0)}
+PLACES = {'my_studio': ('studio', -3.0, 4.9, 15.6, 0, 1.0), 'my_work': ('work', 3.3, 5.1, 9.2, 20000, 1.35),
+          'travel': ('travel', -4.6, 5.4, 6.4, 0, 1.0), 'say_hello': ('travel', 6.4, 5.4, 6.4, 13000, 1.0),
+          'starbucks': ('brands', -7.4, 5.6, 5.8, 13000, 1.0), 'nike': ('brands', 8.3, 5.6, 5.6, 13000, 1.0),
+          'mcdonalds': ('brands', 0.4, 5.2, 8.8, 0, 1.0)}   # travel, my_studio, mcdonalds: procedural (studio_hall, globe_landmark, mcd_shop)
 
 # ---------------------------------------------------------------- scene, GPU, light (same rig as stage 1)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -159,17 +159,22 @@ def seg_dist(p, a, b):
 
 
 # ---------------------------------------------------------------- palette (flat matte colours; *glow* names = GlowMaterial at export)
-STONE = mat('stone', '#CDBDA4'); STONE2 = mat('stone_dk', '#B9A88F'); KERB = mat('kerb', '#DCCDB5'); CAP = mat('cap', '#E6DAC6')
-PAVE = [mat('pave1', '#E8DCC8'), mat('pave2', '#E2D4BD'), mat('pave3', '#EDE3D2')]; PATHM = mat('path', '#D3C3A9')
-G1, G2, EDGE = mat('lawn1', '#5F9440'), mat('lawn2', '#6FA34A'), mat('lawn_edge', '#C9B89C'); HEDGE = mat('hedge', '#3F7A3F')
-LEAF = [mat('leaf_g1', '#4E8A3A'), mat('leaf_g2', '#6E9F45'), mat('leaf_au', '#E2A13A'), mat('leaf_pk', '#E99CB4'), mat('leaf_g3', '#3F7A3F')]
+STONE = mat('stone', '#D2BE9C'); STONE2 = mat('stone_dk', '#B39C7C'); KERB = mat('kerb', '#DDC9A8'); CAP = mat('cap', '#E8D9BF')
+JOINT = mat('joint', '#AE9878')   # paving joints: the core shows through 4 cm gaps between tiles
+PAVE = [mat('pave1', '#E6D5B6'), mat('pave2', '#DDCAA8'), mat('pave3', '#EBDDC2')]; PATHM = mat('path', '#CDB894')
+G1, G2, EDGE = mat('lawn1', '#5E9A38'), mat('lawn2', '#6DA944'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#3C7A34')
+TUFT = [mat('tuft1', '#5A9836'), mat('tuft2', '#8DBA4E')]
+LEAF = [mat('leaf_g1', '#4C8F34'), mat('leaf_g2', '#78AE3E'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#3C7A34')]
 NEEM = mat('leaf_neem', '#7FAE4A'); BARK = mat('bark', '#6B4A33')
 POST = mat('post', '#2F3B3A'); GLOW = mat('lamp_glow', '#FFD9A0', emit=6.0); WIN = mat('win_glow', '#FFCF8A', emit=1.5)
 WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#B8643C'); MARI = mat('marigold', '#F29A1E')
 MARI2 = mat('marigold2', '#F6C531'); AWN = mat('awning', '#C8473A'); AWN2 = mat('awning2', '#F4EBDD'); TEAL = mat('teal', '#2F7F7A')
 BRASS = mat('brass', '#C99A3A'); BLACK = mat('black', '#262626'); WHITE_P = mat('white_paint', '#F4EFE6'); RICK = mat('rick_yellow', '#F2C230')
 RICK2 = mat('rick_green', '#2E7D4F'); TYRE = mat('tyre', '#2B2B2B'); WATER = mat('pond_water', '#5E9EA0', rough=0.3)
-CREAM = mat('house_cream', '#EBD9B4'); SALMON = mat('house_salmon', '#E9A68A'); BRICK = mat('brick', '#B9573F'); GREY = mat('roof_grey', '#9C978F')
+CREAM = mat('house_cream', '#EBD9B4'); SALMON = mat('house_salmon', '#E9A68A'); BRICK = mat('brick', '#B9573F'); GREY = mat('roof_grey', '#7E7A74')
+ROOF = mat('roof_slate', '#5C636B'); RIDGE = mat('roof_ridge', '#383C42'); TIMBER = mat('timber', '#5A3B2A'); PILLAR = mat('pillar_red', '#B8372E')
+OCHRE = mat('wall_ochre', '#DDA93A'); OCEAN = mat('globe_ocean', '#3F86B8'); LAND = [mat('land_g', '#7FB24A'), mat('land_s', '#E2C27A')]
+MCRED = mat('mc_red', '#C8302A'); MCRED2 = mat('mc_red_dk', '#9E2622'); MCYEL = mat('mc_yellow', '#F4B81C')
 SCOOT = [mat('sc_red', '#C8473A'), mat('sc_blue', '#3F6FA8'), mat('sc_cream', '#EFE3C8'), mat('sc_teal', '#3E8C8A')]
 BOARD = [mat('bd_teal', '#2F7F7A'), mat('bd_red', '#B0583F'), mat('bd_yel', '#E8B73A')]
 RG = [mat('rg%d' % i, c) for i, c in enumerate(('#C8473A', '#F2B43C', '#E4E0D6', '#D9487E', '#F08A2E', '#F7D46A'))]
@@ -318,6 +323,12 @@ def lawn(x0, y0, x1, y1, trees=0, leafs=None):
     for i in range(n):
         add(box('lawn', (x0 + 0.2 + sw * (i + 0.5), (y0 + y1) / 2, TOP + 0.2), (sw + 0.002, y1 - y0 - 0.4, 0.1), G1 if i % 2 else G2, bevel=0.0))
     S['walk'].append({'kind': 'lawn', 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'z': TOP + 0.25})
+    for t in np.arange(0.04, 0.97, 0.75 / max(1.0, x1 - x0)):   # tall grass tufts along the lawn edges
+        for ex, ey in ((x0 + (x1 - x0) * t, y0 + 0.35), (x0 + (x1 - x0) * t, y1 - 0.35)):
+            tuft(ex, ey, TOP + 0.25, rnd.uniform(0.9, 1.25))
+    for t in np.arange(0.12, 0.9, 0.75 / max(1.0, y1 - y0)):
+        for ex in (x0 + 0.35, x1 - 0.35):
+            tuft(ex, y0 + (y1 - y0) * t, TOP + 0.25, rnd.uniform(0.9, 1.25))
     placed = 0
     for _ in range(80):
         if placed >= trees:
@@ -333,13 +344,13 @@ def lawn(x0, y0, x1, y1, trees=0, leafs=None):
 
 
 def tree(x, y, s=1.0, leaf=None, z=TOP):
-    leaf = leaf or rnd.choice(LEAF[:2] * 3 + LEAF[2:])
+    leaf = leaf or rnd.choice(LEAF[:2] * 2 + LEAF[2:4] + [NEEM])
     S['trees'].append(cyl('trunk', (x, y, z), 0.2 * s, 1.9 * s, BARK, n=8, r2=0.13 * s))
     for i in range(rnd.choice((5, 6))):   # one big core ball + smaller balls around and on top
         a = rnd.uniform(0, 6.28); d = 0 if i == 0 else rnd.uniform(0.7, 1.0) * s
         r = (1.3 if i == 0 else rnd.uniform(0.7, 0.9)) * s
         zz = 2.8 if i == 0 else (rnd.uniform(3.3, 3.6) if i > 3 else rnd.uniform(2.3, 3.0))
-        S['trees'].append(ball('crown', (x + d * math.cos(a), y + d * math.sin(a), z + zz * s), r, leaf, sub=3 if i == 0 else 2, sq=0.92))
+        S['trees'].append(ball('crown', (x + d * math.cos(a), y + d * math.sin(a), z + zz * s), r, leaf, sub=2, sq=0.92))
     spot(x, y, 1.2 * s); collide((x, y, z + 1.0 * s), (0.5 * s, 0.5 * s, 2.0 * s))
 
 
@@ -450,6 +461,190 @@ def how_i_work(x, y):
     window(x - W / 2, y + 0.5, TOP + 1.8, 1.4, 1.1, 'W')
     potted(x - 2.8, f - 0.6, s=1.1); crates(x + 2.6, f - 0.75)
     spot(x, y, 3.4); collide((x, y, TOP + 2.2), (W, D, 4.4)); S['marks']['how_i_work'] = [x, y, W, D, H + 1.2]
+
+
+# ---------------------------------------------------------------- round 3: hero landmarks (procedural, chunky, bevelled) + density pieces
+def frustum(name, c, b, t, h, m):
+    """Box whose bottom is b=(sx, sy) and top t=(sx, sy): hip roofs, eave skirts, mansards. c = centre of the bottom face."""
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        sx, sy = t if v.co.z > 0 else b
+        v.co = Vector((c[0] + v.co.x * sx, c[1] + v.co.y * sy, c[2] + (h if v.co.z > 0 else 0)))
+    return obj_from_bm(name, bm, m)
+
+
+def tuft(x, y, z=TOP, s=1.0):
+    """Tall grass clump: 6 thin leaning 3-sided blades in one mesh."""
+    bm = bmesh.new()
+    for i in range(6):
+        a = i / 6 * 6.28 + rnd.uniform(0, 1); h = rnd.uniform(0.45, 0.75) * s; d = rnd.uniform(0.02, 0.1) * s
+        M = Matrix.Translation((x + d * math.cos(a), y + d * math.sin(a), z)) @ Matrix.Rotation(rnd.uniform(0.15, 0.4), 4, Vector((-math.sin(a), math.cos(a), 0))) @ Matrix.Translation((0, 0, h / 2))
+        bmesh.ops.create_cone(bm, cap_ends=False, segments=3, radius1=0.06 * s, radius2=0.0, depth=h, matrix=M)
+    o = obj_from_bm('tuft', bm, TUFT[rnd.random() < 0.4]); add(o)
+
+
+def more_trees(n):
+    """Round-blob trees in 4 colours on free ground, edges first (the reference packs trees around its landmarks)."""
+    cols = [LEAF[0], LEAF[2], LEAF[1], LEAF[3], NEEM]; placed = 0
+    for _ in range(400):
+        if placed >= n:
+            break
+        x, y = rnd.uniform(-HX + 1.8, HX - 1.8), rnd.uniform(-HY + 1.8, HY - 1.8)
+        if max(abs(x) / HX, abs(y) / HY) < 0.35 or not free(x, y, 1.1, 0.0):
+            continue
+        tree(x, y, rnd.uniform(0.8, 1.0), cols[placed % len(cols)]); placed += 1
+    log('trees +%d' % placed)
+
+
+def kerb_band():
+    """Inside the kerb: hedge runs + grass strips with tall tufts, broken at paths, bridge landings, piers and anything already there."""
+    pts, d = along(rrect(HX - 1.2, HY - 1.2, RC - 0.9), 1.25)
+    for i, ((x, y), a) in enumerate(pts):
+        if any(math.hypot(x - gx, y - gy) < gr + 0.9 for gx, gy, gr in S['skip_kerb']):
+            continue
+        if any(seg_dist((x, y), p, q) < 1.6 for pl in S['paths'] for p, q in zip(pl, pl[1:])):
+            continue
+        if any(math.hypot(x - p, y - q) < r + 0.55 for p, q, r in S['spots']):
+            continue
+        if (i // 3) % 2 == 0:
+            add(box('hedge', (x, y, TOP + 0.32), (d + 0.02, 0.75, 0.64), HEDGE, a, bevel=0.18, seg=2)); collide((x, y, TOP + 0.32), (d, 0.75, 0.64), a)
+        else:
+            add(box('gstrip', (x, y, TOP + 0.06), (d + 0.02, 0.8, 0.12), G2, a, bevel=0.03))
+            for k in (-0.35, 0.1, 0.45):
+                tuft(x + math.cos(a) * k, y + math.sin(a) * k, TOP + 0.12, rnd.uniform(0.9, 1.2))
+        S['spots'].append((x, y, 0.55))
+
+
+def studio_hall(x, y, z):
+    """My Studio as the hero: stone plinth, red pillared veranda, ochre walls with recessed windows, timber beam,
+    deep flared eaves and a big slate hip roof with tile ribs + upturned ridge ends (dominates like the reference palace)."""
+    W, D, H = 12.0, 6.4, 6.0
+    add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 1.6, D + 2.4, 0.5), CAP, bevel=0.08),
+        box('hplinth2', (x, y - 0.4, z + 0.04), (W + 2.0, D + 2.8, 0.1), STONE2, bevel=0.03))
+    for i in range(2):   # front steps onto the plinth
+        add(box('hstep', (x, y - 0.4 - (D + 2.4) / 2 - 0.3 * (2 - i), z + 0.125 * (i + 1)), (3.6 + 0.4 * (2 - i), 0.32, 0.25 * (i + 1)), STONE if i else CAP, bevel=0.03))
+    zb = z + 0.5
+    add(box('hwall', (x, y + 0.3, zb + H / 2), (W - 0.8, D - 0.6, H), OCHRE, bevel=0.06))
+    fy = y + 0.3 - (D - 0.6) / 2
+    for wx in (-4.2, -2.3, 2.3, 4.2):   # tall recessed lattice windows: deep timber frame, inset glow, white mullion
+        add(box('hwf', (x + wx, fy - 0.1, zb + 2.9), (1.4, 0.3, 2.8), TIMBER, bevel=0.04),
+            box('win_glow', (x + wx, fy - 0.12, zb + 2.9), (1.0, 0.3, 2.4), WIN, bevel=0.0),
+            box('hmul', (x + wx, fy - 0.28, zb + 2.9), (0.08, 0.06, 2.4), TIMBER, bevel=0.0),
+            box('hmul', (x + wx, fy - 0.28, zb + 2.9), (1.0, 0.06, 0.08), TIMBER, bevel=0.0))
+    add(box('hdoorf', (x, fy - 0.1, zb + 1.8), (2.6, 0.3, 3.6), TIMBER, bevel=0.05), box('hdoor', (x, fy - 0.12, zb + 1.7), (2.1, 0.3, 3.3), PILLAR, bevel=0.03),
+        box('hknob', (x, fy - 0.3, zb + 1.7), (0.1, 0.06, 3.0), BRASS, bevel=0.0))
+    for side in (-1, 1):
+        add(box('hwf', (x + side * (W - 0.8) / 2 + side * 0.1, y + 0.3, zb + 2.9), (0.3, 1.6, 2.6), TIMBER, bevel=0.04),
+            box('win_glow', (x + side * (W - 0.8) / 2 + side * 0.12, y + 0.3, zb + 2.9), (0.3, 1.2, 2.2), WIN, bevel=0.0))
+    cols = [(x - W / 2 + 0.2 + i * (W - 0.4) / 7, y - D / 2 - 0.9) for i in range(8)] + [(x + s_ * (W / 2 - 0.2), y - D / 2 + 1.4 + k * 2.2) for s_ in (-1, 1) for k in range(3)]
+    for cx_, cy_ in cols:   # red round pillars on stone bases
+        add(box('pbase', (cx_, cy_, zb + 0.15), (0.7, 0.7, 0.3), CAP, bevel=0.05), cyl('pillar', (cx_, cy_, zb + 0.3), 0.26, H - 0.3, PILLAR, n=12))
+    zt = zb + H
+    add(box('beam', (x, y - 0.3, zt + 0.25), (W + 0.4, D + 2.2, 0.5), TIMBER, bevel=0.05),
+        box('beam2', (x, y - 0.3, zt + 0.62), (W + 1.0, D + 2.8, 0.24), PILLAR, bevel=0.04))
+    for i in range(17):   # bracket blocks under the eaves (front + back)
+        bx_ = x - W / 2 + i * W / 16
+        for by_ in (y - 0.3 - (D + 2.2) / 2 - 0.2, y - 0.3 + (D + 2.2) / 2 + 0.2):
+            add(box('brk', (bx_, by_, zt + 0.55), (0.3, 0.45, 0.3), TIMBER, bevel=0.03))
+    ze = zt + 0.74; EW, ED = W + 3.6, D + 3.4
+    add(box('eave', (x, y - 0.3, ze + 0.12), (EW, ED, 0.24), TIMBER, bevel=0.06),
+        frustum('roof_skirt', (x, y - 0.3, ze + 0.24), (EW, ED), (W + 0.8, D + 1.4), 1.1, ROOF),
+        frustum('roof', (x, y - 0.3, ze + 1.34), (W + 0.8, D + 1.4), (W * 0.5, 0.7), 4.0, ROOF))
+    zr = ze + 5.34
+    add(box('ridge', (x, y - 0.3, zr + 0.25), (W * 0.5 + 0.6, 0.8, 0.5), RIDGE, bevel=0.06))
+    for s_ in (-1, 1):   # upturned ridge ends
+        add(box('ridge_end', (x + s_ * (W * 0.25 + 0.55), y - 0.3, zr + 0.55), (0.9, 0.7, 0.5), RIDGE, tilt=s_ * 0.5, bevel=0.06))
+    run, rise = (D + 1.4) / 2 - 0.35, 4.0; L = math.hypot(run, rise); tl = math.atan2(rise, run)
+    for i in range(15):   # tile ribs down the front + back slopes (catch the sun like the reference roof)
+        rx = x - (W * 0.25) + i * (W * 0.5) / 14
+        for s_ in (-1, 1):
+            add(box('rib', (rx + (rx - x) * 0.55, y - 0.3 + s_ * (0.35 + run / 2), ze + 1.34 + rise / 2 + 0.08), (0.16, L, 0.12), RIDGE, tiltx=-s_ * tl, bevel=0.0))
+    for cx_ in (x - EW / 2 + 0.3, x + EW / 2 - 0.3):   # skirt corners kick up
+        for cy_ in (y - 0.3 - ED / 2 + 0.3, y - 0.3 + ED / 2 - 0.3):
+            add(box('kick', (cx_, cy_, ze + 0.36), (0.6, 0.6, 0.3), RIDGE, rz=0.785, bevel=0.06))
+    add(box('sign', (x, y - D / 2 - 1.05, zt + 0.25), (3.6, 0.12, 0.7), BOARD[0], bevel=0.04), box('signbar', (x, y - D / 2 - 1.13, zt + 0.25), (2.8, 0.06, 0.16), CAP, bevel=0.0))
+    h = zr + 0.8 - z
+    spot(x, y, max(EW, ED) / 2 * 0.9); collide((x, y, z + 0.5 + H / 2), (W, D + 2.0, H + 1.0))
+    S['marks']['my_studio'] = [x, y, EW, ED, round(h, 2), z]
+    log('studio hall %.1f x %.1f, %.1f m tall above its terrace (%.1f above paving)' % (EW, ED, h, zr + 0.8 - TOP))
+
+
+def globe_landmark(x, y):
+    """Travel: a big globe on a stepped stone plinth, brass meridian ring, chunky continents."""
+    add(box('gp1', (x, y, TOP + 0.3), (6.2, 6.2, 0.6), STONE, bevel=0.1), box('gp1c', (x, y, TOP + 0.64), (6.4, 6.4, 0.1), CAP, bevel=0.04),
+        box('gp2', (x, y, TOP + 1.0), (4.6, 4.6, 0.7), CAP, bevel=0.1), cyl('gdrum', (x, y, TOP + 1.35), 1.5, 0.9, BRASS, n=20),
+        cyl('gaxis', (x, y, TOP + 2.2), 0.18, 1.2, BRASS, n=10))
+    R = 3.0; gz = TOP + 2.3 + R
+    add(ball('globe', (x, y, gz), R, OCEAN, sub=3))
+    for k in range(11):
+        u, v = rnd.uniform(-0.75, 0.75), rnd.uniform(0, 6.28)
+        dv = Vector((math.cos(v) * math.sqrt(1 - u * u), math.sin(v) * math.sqrt(1 - u * u), u))
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rnd.uniform(0.7, 1.1))
+        M = Matrix.Translation(Vector((x, y, gz)) + dv * (R - 0.1)) @ Vector((0, 0, 1)).rotation_difference(dv).to_matrix().to_4x4() @ Matrix.Diagonal((1.3, 1.0, 0.16, 1))
+        bmesh.ops.transform(bm, matrix=M, verts=bm.verts)
+        o = obj_from_bm('land', bm, LAND[k % 4 == 0]); [setattr(p, 'use_smooth', True) for p in o.data.polygons]; add(o)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R + 0.45, minor_radius=0.2, major_segments=40, minor_segments=6, location=(x, y, gz), rotation=(math.pi / 2, 0, 0.6))
+    ring = bpy.context.active_object; ring.data.transform(ring.matrix_world); ring.matrix_world = Matrix(); ring.data.materials.append(BRASS); add(ring)   # bake the op's transform into the mesh: the island offset moves mesh data only
+    for cx_, cy_ in ((x - 2.8, y - 2.8), (x + 2.8, y - 2.8)):
+        add(box('gpost', (cx_, cy_, TOP + 1.1), (0.4, 0.4, 0.9), CAP, bevel=0.05), ball('glamp', (cx_, cy_, TOP + 1.75), 0.26, GLOW, sub=1))
+    h = gz + R + 0.4 - TOP
+    spot(x, y, 3.3); collide((x, y, TOP + 0.6), (6.2, 6.2, 1.2)); collide((x, y, gz), (5.6, 5.6, 2 * R))
+    S['marks']['travel'] = [x, y, 6.4, 6.4, round(h, 2), TOP]
+    log('globe landmark %.1f m tall' % h)
+
+
+def travel_kiosk(x, y):
+    """Travel kiosk: teal booth, glowing ticket window, striped awning, sign, suitcases, an arrow signpost."""
+    add(box('kb', (x, y, TOP + 1.3), (2.8, 2.2, 2.6), TEAL, bevel=0.08), box('kband', (x, y, TOP + 0.2), (2.9, 2.3, 0.4), CAP, bevel=0.04),
+        box('kroof', (x, y, TOP + 2.72), (3.3, 2.7, 0.24), WHITE_P, bevel=0.06),
+        box('kwf', (x, y - 1.12, TOP + 1.55), (1.8, 0.2, 1.1), WHITE_P, bevel=0.03), box('win_glow', (x, y - 1.14, TOP + 1.55), (1.5, 0.2, 0.85), WIN, bevel=0.0),
+        box('kcount', (x, y - 1.35, TOP + 1.0), (2.0, 0.5, 0.1), WOOD, bevel=0.03),
+        box('ksign', (x, y - 1.0, TOP + 3.25), (2.6, 0.16, 0.7), BOARD[2], bevel=0.05), box('ksbar', (x, y - 1.1, TOP + 3.25), (1.9, 0.06, 0.16), BOARD[1], bevel=0.0))
+    for i in range(6):
+        add(box('awn', (x - 1.25 + i * 0.5, y - 1.5, TOP + 2.3), (0.5, 0.9, 0.08), AWN if i % 2 else AWN2, tiltx=0.35, bevel=0.0))
+    for i, (c, sz) in enumerate(((SCOOT[1], (0.9, 0.5, 0.7)), (SCOOT[0], (0.8, 0.45, 0.6)), (BOARD[2], (0.6, 0.35, 0.45)))):
+        add(box('case', (x - 1.9, y - 0.8, TOP + 0.35 + sum((0.7, 0.6, 0.45)[:i]) ), sz, c, bevel=0.06))
+    add(cyl('spost', (x + 1.9, y - 1.4, TOP), 0.08, 2.8, POST, n=8))
+    for i, (c, rz) in enumerate(((BOARD[0], 0.3), (BOARD[1], -0.5), (BOARD[2], 1.2))):
+        add(box('arrow', (x + 1.9 + 0.45 * math.cos(rz), y - 1.4 + 0.45 * math.sin(rz), TOP + 2.0 + i * 0.32), (1.0, 0.08, 0.26), c, rz, 0.03))
+    spot(x, y, 1.9); collide((x, y, TOP + 1.4), (2.8, 2.2, 2.8))
+
+
+def arch_m(x, y, z, s, m, face_y=True):
+    """Golden 'M': two chunky arches (box chain along half circles) on legs."""
+    r = 0.5 * s; t = 0.24 * s
+    for cx_ in (-r, r):
+        for i in range(8):
+            a = math.pi * (i + 0.5) / 8; px = x + cx_ + r * math.cos(a)
+            add(box('arch', (px, y, z + 1.0 * s + r * math.sin(a)), (math.pi * r / 8 + 0.04, t, t), m, 0.0, 0.03, tilt=-(a - math.pi / 2) + 0.0))
+        for lx in (cx_ - r, cx_ + r):
+            add(box('archleg', (x + lx, y, z + 0.5 * s), (t, t, 1.0 * s), m, bevel=0.03))
+
+
+def mcd_shop(x, y):
+    """McDonald's as a clean chunky toy shop: red body, deep-set glass front, dark mansard + yellow fascia, golden M on the fascia and a tall pylon."""
+    W, D, H = 8.4, 6.0, 3.8
+    add(box('mb', (x, y, TOP + H / 2), (W, D, H), MCRED, bevel=0.1), box('mbase', (x, y, TOP + 0.2), (W + 0.12, D + 0.12, 0.4), STONE2, bevel=0.04))
+    f = y - D / 2
+    for wx in (-2.6, 2.6):   # deep-set shop windows
+        add(box('mwf', (x + wx, f - 0.12, TOP + 1.9), (2.6, 0.3, 2.0), WHITE_P, bevel=0.05), box('win_glow', (x + wx, f - 0.14, TOP + 1.9), (2.2, 0.3, 1.6), WIN, bevel=0.0),
+            box('mmul', (x + wx, f - 0.3, TOP + 1.9), (0.08, 0.06, 1.6), WHITE_P, bevel=0.0))
+    add(box('mdf', (x, f - 0.12, TOP + 1.4), (1.8, 0.3, 2.7), WHITE_P, bevel=0.05), box('win_glow', (x, f - 0.14, TOP + 1.35), (1.4, 0.3, 2.4), WIN, bevel=0.0))
+    for i in range(7):   # red/white striped awning over the windows
+        add(box('mawn', (x - 1.5 + i * 0.5, f - 0.55, TOP + 3.05), (0.5, 1.0, 0.08), MCRED if i % 2 else AWN2, tiltx=0.32, bevel=0.0))
+    add(box('mfascia', (x, y, TOP + H + 0.25), (W + 0.4, D + 0.4, 0.5), MCYEL, bevel=0.08),
+        frustum('mansard', (x, y, TOP + H + 0.5), (W + 0.3, D + 0.3), (W - 1.0, D - 1.0), 1.3, MCRED2),
+        box('mroof', (x, y, TOP + H + 1.86), (W - 0.9, D - 0.9, 0.12), GREY, bevel=0.03), box('mac', (x + 1.8, y + 0.8, TOP + H + 2.2), (1.4, 1.0, 0.6), WHITE_P, bevel=0.06))
+    arch_m(x, f - 0.32, TOP + H - 0.1, 1.1, MCYEL)
+    px, py = x + W / 2 - 0.4, y - D / 2 - 0.9   # pylon sign, the tallest thing on the island
+    add(box('pyl', (px, py, TOP + 3.5), (0.4, 0.4, 7.0), MCRED, bevel=0.05), box('pylb', (px, py, TOP + 7.4), (2.6, 0.5, 1.8), MCRED, bevel=0.1))
+    arch_m(px, py - 0.3, TOP + 6.7, 1.1, MCYEL)
+    for tx, ty, c in ((x - 4.6, f - 1.6, MCRED), (x - 2.6, f - 2.2, MCYEL)):   # outdoor tables with umbrellas
+        add(cyl('mt', (tx, ty, TOP), 0.08, 0.75, POST, 8), cyl('mtt', (tx, ty, TOP + 0.75), 0.55, 0.06, WHITE_P, 14), cyl('mpole', (tx, ty, TOP + 0.8), 0.04, 1.4, POST, 6),
+            cyl('mumb', (tx, ty, TOP + 2.0), 1.1, 0.5, c, 10, r2=0.05))
+        spot(tx, ty, 0.9)
+    spot(x, y, max(W, D) / 2 * 0.95); collide((x, y, TOP + H / 2), (W, D, H)); collide((px, py, TOP + 3.5), (0.4, 0.4, 7.0))
+    S['marks']['mcdonalds'] = [x, y, W + 0.4, D + 0.4, 8.3, TOP]
 
 
 # ---------------------------------------------------------------- level changes
@@ -571,15 +766,22 @@ def place(key, x, y, ext, cap, zs, z=TOP):
 
 # ---------------------------------------------------------------- island shell: paving (holes cut), stone courses, kerb (gaps at bridges/piers), path strips
 def shell(iid):
-    bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=int(2 * HX / 0.6), y_segments=int(2 * HY / 0.6), size=1.0)
-    bmesh.ops.scale(bm, vec=(HX, HY, 1), verts=bm.verts); bmesh.ops.translate(bm, vec=(0, 0, TOP), verts=bm.verts)
-    hole = lambda c: any(a - 0.05 < c.x < b + 0.05 and e - 0.05 < c.y < f + 0.05 for a, e, b, f in S['holes'])
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not inside_rr(f.calc_center_median().x, f.calc_center_median().y, HX - 0.55, HY - 0.55, RC - 0.55)
-                               or hole(f.calc_center_median())], context='FACES')
-    for f in bm.faces:
-        c = f.calc_center_median(); tx, ty = math.floor((c.x + 0.2) / 1.5), math.floor(c.y / 1.2)
-        f.material_index = (tx * 7 + ty * 13 + (tx * ty) % 5) % 3
+    bm = bmesh.new(); T_, G_ = 1.2, 0.045   # 1.2 m tiles with 4.5 cm joints: the darker core shows through, like the reference's cut paving
+    hole = lambda cx_, cy_: any(a - 0.05 < cx_ < b + 0.05 and e - 0.05 < cy_ < f + 0.05 for a, e, b, f in S['holes'])
+    for ix in range(int(2 * HX / T_) + 1):
+        for iy in range(int(2 * HY / T_) + 1):
+            x0_, y0_ = -HX + ix * T_ + (0.6 if iy % 2 else 0.0) - 0.6, -HY + iy * T_   # running bond: alternate rows offset half a tile
+            cs = [(x0_ + G_, y0_ + G_), (x0_ + T_ - G_, y0_ + G_), (x0_ + T_ - G_, y0_ + T_ - G_), (x0_ + G_, y0_ + T_ - G_)]
+            cs = [(max(-HX + 0.5, min(HX - 0.5, a)), max(-HY + 0.5, min(HY - 0.5, b))) for a, b in cs]
+            mx, my = sum(a for a, _ in cs) / 4, sum(b for _, b in cs) / 4
+            if abs(cs[1][0] - cs[0][0]) < 0.25 or abs(cs[2][1] - cs[1][1]) < 0.25 or not all(inside_rr(a, b, HX - 0.5, HY - 0.5, RC - 0.5) for a, b in cs) or hole(mx, my):
+                continue
+            (ax_, ay_), (bx_, _), (_, cy2) = cs[0], cs[1], cs[2]   # 3x3 verts per tile so the AO bake still gets contact shadow mid-tile
+            V = [[bm.verts.new((ax_ + (bx_ - ax_) * u / 2, ay_ + (cy2 - ay_) * v / 2, TOP)) for u in range(3)] for v in range(3)]
+            mi_ = (ix * 7 + iy * 13 + (ix * iy) % 5) % 3
+            for u in range(2):
+                for v in range(2):
+                    bm.faces.new([V[v][u], V[v][u + 1], V[v + 1][u + 1], V[v + 1][u]]).material_index = mi_
     g = obj_from_bm('ground', bm)
     for m in PAVE:
         g.data.materials.append(m)
@@ -588,6 +790,8 @@ def shell(iid):
     f = bm.faces.new([bm.verts.new((x, y, TOP - 0.02)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
     r = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, 0, -(TOP + 0.8)), verts=[g_ for g_ in r['geom'] if isinstance(g_, bmesh.types.BMVert)])
     add(obj_from_bm('core', bm, STONE2))
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, TOP - 0.02)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
+    add(obj_from_bm('joints', bm, JOINT))   # the extruded core has no top cap: without this the joints show the water
     for course, (z0, h) in enumerate(((-0.7, 0.85), (0.15, 0.62))):
         pts, d = along(rrect(HX - 0.05, HY - 0.05, RC), 1.55)
         for i, ((x, y), a) in enumerate(pts):
@@ -605,38 +809,53 @@ def shell(iid):
     S['walk'].insert(0, {'kind': 'island', 'hx': HX - 0.9, 'hy': HY - 0.9, 'r': RC, 'z': TOP})
 
 
+def grassbed(x, y):
+    """Small raised grass bed with tall tufts and a few marigolds: fills open paving the way the reference's lawns do."""
+    add(box('gbed_e', (x, y, TOP + 0.09), (1.7, 1.7, 0.18), EDGE, bevel=0.05), box('gbed', (x, y, TOP + 0.2), (1.5, 1.5, 0.08), G1, bevel=0.03))
+    for ox, oy in ((-0.45, -0.45), (0.45, -0.4), (0.0, 0.1), (-0.4, 0.45), (0.45, 0.45)):
+        tuft(x + ox, y + oy, TOP + 0.24, rnd.uniform(0.9, 1.3))
+    add(ball('fl', (x + 0.15, y - 0.5, TOP + 0.32), 0.16, MARI, sub=1), ball('fl', (x - 0.5, y + 0.05, TOP + 0.32), 0.16, MARI2, sub=1))
+    spot(x, y, 0.9); collide((x, y, TOP + 0.12), (1.7, 1.7, 0.24))
+
+
+def filler_tree(x, y):
+    tree(x, y, rnd.uniform(0.75, 0.95))
+
+
 def fill(iid):
-    """Density pass: every 3.4 m cell on open paving that has nothing within 2 m gets a prop. Returns cells still empty (should be 0)."""
-    kinds = [planter, potted, bench, lamp, crates, potted, bollard, planter]
+    """Density pass (round 3): a 2 m grid; any cell whose nearest thing is more than 1.5 m away (an open patch over ~3 x 3 m)
+    gets a prop. Returns the cells still open off the walking path (should be 0)."""
+    kinds = [grassbed, planter, filler_tree, potted, bench, grassbed, lamp, potted, grassbed, filler_tree, bollard, planter]
     blocks = S.get('fill_block', [])
     k = 0; added = 0; empty = 0
-    for gx in np.arange(-HX + 2.0, HX - 1.7, 3.0):
-        for gy in np.arange(-HY + 2.0, HY - 1.7, 3.0):
-            if any(a <= gx <= b and e <= gy <= f for a, e, b, f in blocks):
+    near_path = lambda x, y, d: any(seg_dist((x, y), a, b) < d for pl in S['paths'] for a, b in zip(pl, pl[1:]))
+    for gx in np.arange(-HX + 1.8, HX - 1.5, 2.0):
+        for gy in np.arange(-HY + 1.8, HY - 1.5, 2.0):
+            if not inside_rr(gx, gy, HX - 1.3, HY - 1.3, RC) or any(a <= gx <= b and e <= gy <= f for a, e, b, f in blocks):
                 continue
-            if any(math.hypot(gx - a, gy - b) < 1.1 + c for a, b, c in S['spots']):
+            if any(math.hypot(gx - a, gy - b) < 1.5 + c for a, b, c in S['spots']) or near_path(gx, gy, 1.5):
                 continue
             done = False
-            for ox, oy in ((0, 0), (0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8), (1.2, 1.2), (-1.2, -1.2)):
+            for ox, oy in ((0, 0), (0.6, 0), (-0.6, 0), (0, 0.6), (0, -0.6), (0.8, 0.8), (-0.8, -0.8)):
                 x, y = gx + ox, gy + oy
-                if free(x, y, 0.8, 0.3):
+                if free(x, y, 0.7, 0.2):
                     fn = kinds[k % len(kinds)]; k += 1
                     fn(x, y, rnd.choice((0, math.pi / 2, math.pi))) if fn is bench else fn(x, y); added += 1; done = True; break
-            if not done and not any(seg_dist((gx, gy), a, b) < 1.9 for pl in S['paths'] for a, b in zip(pl, pl[1:])):
-                empty += 1
-    log(iid, 'fill: +%d props, %d empty cells off the path' % (added, empty))
+            if not done:
+                empty += 1; log(iid, 'open cell', round(gx, 1), round(gy, 1))
+    log(iid, 'fill: +%d props, %d open cells off the path' % (added, empty))
     return empty
 
 
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
 def build_studio():
-    S['paths'] = [[(-3, -3.0), (-3, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-3, -5.0), (-8.5, -5.0), (-8.5, -HY + 0.5)]]
-    zt = terrace(-10.9, -1.2, 4.9, 9.4, 0.85, step_x=-3.0)
-    place('my_studio', -3.0, 4.2, *PLACES['my_studio'][3:], z=zt)
+    S['paths'] = [[(-3, -3.6), (-3, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-3, -5.0), (-8.5, -5.0), (-8.5, -HY + 0.5)]]
+    zt = terrace(-11.0, -1.4, 5.0, 9.3, 1.1, step_x=-3.0, step_w=3.6)
+    studio_hall(-3.0, 4.9, zt)
     for x in (-10.1, 4.1):
         potted(x, -0.4, z=zt, s=1.2)
     planter(-7.6, -0.5, z=zt); planter(1.6, -0.5, z=zt)
-    lamp(-5.4, -3.4); lamp(-0.6, -3.4)
+    lamp(-6.2, -3.6); lamp(0.2, -3.6)
     home(8.3, 6.3)
     tulsi(6.4, 2.6)
     chai_stall(6.8, -8.2); bench(4.0, -8.6, 0.0)
@@ -672,10 +891,11 @@ def build_work():
 
 
 def build_travel():
-    S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (8.5, -0.6), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.4, -0.6), (-4.4, 0.8)], [(6.3, -0.6), (6.3, 1.4)],
+    S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (8.5, -0.6), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.4, -0.6), (-4.4, 0.8)], [(6.4, -0.6), (6.4, 1.6)],
                   [(0.5, -0.6), (0.5, -5.0), (-6.0, -5.0)]]
-    place('travel', -4.4, 5.2, *PLACES['travel'][3:])
-    place('say_hello', 6.3, 5.4, *PLACES['say_hello'][3:])
+    globe_landmark(-4.6, 5.4)
+    travel_kiosk(0.5, 6.4)
+    place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:])
     rangoli(1.1, 3.6, 0.5)
     fence([(2.0, -9.0), (2.0, -3.6), (8.0, -3.6)], m=WHITE_P)
     lawn(2.4, -8.9, 8.0, -4.0, trees=3, leafs=[LEAF[3], LEAF[1], LEAF[2]])
@@ -694,11 +914,11 @@ def build_travel():
 
 
 def build_brands():
-    S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (9.0, -0.6), (9.0, -4.0), (HX, -4.0)], [(-6.8, -0.6), (-6.8, 1.6)], [(0.6, -0.6), (0.6, 1.8)],
-                  [(8.2, -0.6), (8.2, 1.4)], [(-6.0, -0.6), (-6.0, -6.0), (2.0, -6.0), (2.0, -0.6)]]
-    place('starbucks', -6.8, 5.4, *PLACES['starbucks'][3:])
-    place('nike', 0.6, 5.6, *PLACES['nike'][3:])
-    place('mcdonalds', 8.2, 5.0, *PLACES['mcdonalds'][3:])
+    S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (9.0, -0.6), (9.0, -4.0), (HX, -4.0)], [(-7.4, -0.6), (-7.4, 2.0)], [(0.4, -0.6), (0.4, 1.4)],
+                  [(8.3, -0.6), (8.3, 2.2)], [(-6.0, -0.6), (-6.0, -6.0), (2.0, -6.0), (2.0, -0.6)]]
+    place('starbucks', -7.4, 5.6, *PLACES['starbucks'][3:])
+    mcd_shop(0.4, 5.2)
+    place('nike', 8.3, 5.6, *PLACES['nike'][3:])
     rickshaw(-3.4, -3.2, 0.0); cart(4.8, -2.6, 0.0)
     for i, m in enumerate(SCOOT):
         scooter(-3.2 + i * 0.9, -8.6, math.pi / 2, m)
@@ -706,7 +926,7 @@ def build_brands():
     signboard(-10.6, -4.2, 0.0, BOARD[0]); signboard(4.6, -5.0, 0.0, BOARD[2])
     lawn(5.6, -9.0, 10.6, -6.2, trees=2, leafs=[LEAF[2], LEAF[0]])
     tree(-10.4, -8.4, 0.8, LEAF[3])
-    bench(-1.0, -2.6, 0.0); lamp(-4.6, 0.6); lamp(4.5, 0.6); lamp(-8.9, -3.0)
+    bench(-1.0, -2.6, 0.0); lamp(-3.2, 1.6); lamp(2.6, -2.0); lamp(-8.9, -3.0)
     crates(6.6, -3.6)
     pier(HX, -4.0, (1, 0)); hedge(-6.6, -9.2, -4.0, -8.6)
     for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
@@ -751,6 +971,8 @@ for iid, name, cx, cy in ISLANDS:
     S = new_state()
     before = set(bpy.data.objects)
     BUILD[iid]()
+    more_trees(9)
+    kerb_band()
     fill_empty = fill(iid)
     shell(iid)
     new = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']

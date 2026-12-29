@@ -26,10 +26,11 @@ for (const isl of J.islands) {
 const view = new URLSearchParams(location.search).get('view') || 'world';
 const isl = J.islands.find(i => i.id === view);
 const T = (x, y, z) => new THREE.Vector3(x, z, -y);
-const tgt = isl ? T(isl.cx, isl.cy, 1) : T(0, 0, 0), dist = isl ? 46 : 125;
-const cam = new THREE.PerspectiveCamera(isl ? 32 : 30, innerWidth / innerHeight, 0.5, 600);
+const Q = new URLSearchParams(location.search), pl = J.places[Q.get('t')];   // ?t=<place key>&d=<m>&fov=<deg>: close frames at the reference's camera distance
+const tgt = pl ? T(pl.x, pl.y - (+Q.get('dy') || 0), pl.z + 1) : isl ? T(isl.cx, isl.cy, 1) : T(0, 0, 0), dist = +Q.get('d') || (isl ? 46 : 125);
+const cam = new THREE.PerspectiveCamera(+Q.get('fov') || (isl ? 32 : 30), innerWidth / innerHeight, 0.5, 600);
 const c = J.camera.dir, dir = new THREE.Vector3(c[0], c[2], -c[1]).normalize();   // island.json camera: from the south-east, high
-const fit = innerWidth < innerHeight ? 1.9 : 1;
+const fit = Q.get('d') ? 1 : innerWidth < innerHeight ? 1.9 : 1;
 cam.position.copy(tgt).addScaledVector(dir, dist * fit); cam.lookAt(tgt);
 const box = isl ? 22 : 75; Object.assign(sun.shadow.camera, { left: -box, right: box, top: box, bottom: -box, near: 1, far: 300 });
 sun.position.copy(tgt).add(new THREE.Vector3(-60, 70, 35)); sun.target.position.copy(tgt);

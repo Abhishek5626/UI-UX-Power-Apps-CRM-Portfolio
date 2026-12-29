@@ -8,6 +8,10 @@ Built by `island/island.py` (Blender, via `bash island/run.sh`), shrunk by `isla
 - `island.glb`: all four in one file, only for the stage-1 page (`index.html` loads it). Do not ship both.
 - Materials: `PaletteMaterial` (everything) and `GlowMaterial` (lamp heads, windows, skylights, rickshaw glass, scooter lights). Make `GlowMaterial` emissive at dusk. Colour + baked AO are in `COLOR_0`; use `vertexColors: true`.
 
+## Round 3 (look)
+- My Studio, Travel and McDonald's are procedural now (`studio_hall`, `globe_landmark` + `travel_kiosk`, `mcd_shop` in island.py), not decimated city models. Place keys and `places{}` fields are unchanged; positions moved: brands island is now Starbucks (west), McDonald's (centre, hero), Nike (east).
+- Paving = 1.2 m running-bond tiles with 4.5 cm joints (darker core shows through). Kerb band = hedge runs + grass strips with tall tufts; lawns have tufts along their edges; open-paving check is a 2 m grid (no patch over ~3 x 3 m off the path).
+
 ## island.json
 Coordinates are Blender metres: x east, y north, z up. In three.js: `(x, z, -y)`. Water is z = 0, paving `top` = 1.0.
 - `islands[]`: `id`, `name`, `glb`, centre `cx, cy`, half sizes `hx, hy`, corner radius `r`, `bounds [x0, y0, x1, y1]`, `frame {target [x,y,z], radius}` (camera framing for one island), `places[]`, `tris`, `empty_cells` (density check, should be 0).
