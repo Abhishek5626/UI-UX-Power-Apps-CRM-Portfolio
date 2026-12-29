@@ -179,7 +179,7 @@ class Baker:
             tg[m] = tg[0].copy()
             s.ik(b, tg, 2 if not b.startswith('paw_') else (3 if b.startswith('paw_F') else 4))
 
-    def lock_run(s, bones, V, core=7, blend=4):
+    def lock_run(s, bones, V, lo=-1, hi=5, blend=4):
         """Jog: plant each foot for a short core centred on its lowest back-moving frame c, moving back at exactly V
         (Blender +Y = backward); blend each side keeps z >= z0+6 mm (outside verify's 4 mm band); swing >= z0+7 mm."""
         P = {b: [] for b in bones}
@@ -193,17 +193,19 @@ class Baker:
             back = [i for i in range(m) if vy[i] > 0.3 * V]
             c = min(back, key=lambda i: p[i].z); z0 = p[c].z; A = p[c]
             tg = [Vector((q.x, q.y, max(q.z, z0 + 0.007))) for q in p]
-            h = core // 2
-            for d in range(-(h + blend), h + blend + 1):
+            for d in range(lo - blend, hi + blend + 1):   # core starts 1 frame before c: earlier the leg cannot reach (7 cm miss)
                 i = (c + d) % m; lk = Vector((A.x, A.y + V * d / FPS, z0))
-                if abs(d) <= h:
+                if lo <= d <= hi:
                     tg[i] = lk
                 else:
-                    w = 1 - ss(h, h + blend + 1, abs(d)); xy = p[i].lerp(lk, w)
+                    w = 1 - ss(0, blend + 1, lo - d if d < lo else d - hi); xy = p[i].lerp(lk, w)
                     tg[i] = Vector((xy.x, xy.y, max(xy.z, z0 + 0.006)))
             tg[m] = tg[0].copy()
-            REPORT.setdefault('lock_run', {})[b] = dict(c=c, m=m, travel_m=round(V * 2 * h / FPS, 3))
             s.ik(b, tg, 2)
+            miss = []
+            for d in range(lo, hi + 1):
+                sc.frame_set((c + d) % m); miss.append(round((wpos(s.arm, b, tail=True) - tg[(c + d) % m]).length, 3))
+            REPORT.setdefault('lock_run', {})[b] = dict(c=c, m=m, travel_m=round(V * (hi - lo) / FPS, 3), miss=miss)
 
     def calm(s, feet=('calf_l', 'calf_r'), half=0.13, arms=('upperarm_l', 'upperarm_r'), deg=7):
         """Relaxed stance over the pack's wide idle: ankles in to x = +-half (IK), arms hang closer (sign UNCHECKED)."""
@@ -317,11 +319,12 @@ EYE_W, EYE_I, EYE_P, BROW, BEARD = '#EDE7DF', '#4A3020', '#140D0A', '#231A15', '
 
 
 def collar_f(P, B):
-    """Signed height above the crew-neck plane: z = zc + 0.4 (y - yc), lower in front (-Y). <= 0.0005 = shirt."""
-    n = B['neck_01']; return P[2] - (n.z + 0.015 + 0.4 * (P[1] - n.y))
+    """Signed height above the crew-neck plane: z = zc + 0.15 (y - yc), lower in front (-Y). <= 0.0005 = shirt."""
+    n = B['neck_01']; return P[2] - (n.z + 0.015 + COLLAR_K * (P[1] - n.y))
 
 
-COLLAR_R = 0.085   # crew-neck opening half-width (octagon), so trap tops above the plane stay shirt
+COLLAR_K = 0.15    # collar plane slope (front lower); shared by collar_f and the bisect in slim_and_cut
+COLLAR_R = 0.075   # crew-neck opening half-width (octagon), so trap tops above the plane stay shirt
 OCT = [Vector((math.cos(k * math.pi / 4), math.sin(k * math.pi / 4), 0)) for k in range(8)]
 
 
@@ -389,13 +392,54 @@ def slim_and_cut(o, B):
     cut(legs, (0, 0, 0.115), (0, 0, 1)); cut(legs, (0, 0, 0.022), (0, 0, 1))
     for s_ in 'lr':
         a, b = B['upperarm_' + s_], B['lowerarm_' + s_]; cut(['upperarm_' + s_, 'clavicle_' + s_], a.lerp(b, 0.5), b - a)
-    n = B['neck_01']; cut(['neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'], (0, n.y, n.z + 0.015), Vector((0, -0.4, 1)).normalized())
+    n = B['neck_01']; cut(['neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'], (0, n.y, n.z + 0.015), Vector((0, -COLLAR_K, 1)).normalized())
     for o in OCT:
         cut(['neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'], Vector((n.x, n.y, n.z)) + o * COLLAR_R, o)
     a, b = B['lowerarm_l'], B['hand_l']
     for t in (0.80, 0.95):
         cut(['lowerarm_l', 'hand_l'], a.lerp(b, t), b - a)
     bm.to_mesh(me); bm.free(); me.update()
+
+
+def sneakers(body, B, cut_z=0.095):
+    """White sneakers: one closed loft per foot (rounded toe box, heel collar, sole band, toe spring) rigid to foot/ball
+    by y vs the ball head; the bare-foot faces inside (all verts z < cut_z) are deleted (verts kept, indices stable)."""
+    import bmesh
+    co = np.array([v.co for v in body.data.vertices]); out = []
+    for sg, s_ in ((1, 'l'), (-1, 'r')):
+        f = co[(co[:, 2] < 0.115) & (co[:, 0] * sg > 0.03)]
+        x0, x1 = f[:, 0].min(), f[:, 0].max(); y0, y1 = f[:, 1].min() - 0.012, f[:, 1].max() + 0.008   # -Y = toe
+        zf = f[:, 2].min(); W = (x1 - x0) / 2 + 0.008; cx = (x0 + x1) / 2; L = y1 - y0
+        NS, NR = 16, 16; ring = []
+        for i in range(NS):
+            t = i / (NS - 1)                       # 0 = heel, 1 = toe
+            end = math.sqrt(max(0.0, 1 - ((t - 0.5) / 0.5) ** 8)) ** 0.6   # rounded both ends
+            w = W * (0.86 + 0.14 * math.sin(math.pi * min(1, t * 1.25))) * max(end, 0.25 if 0 < t < 1 else 0)
+            top = 0.115 if t < 0.42 else 0.115 - (0.115 - 0.068) * ss(0.42, 0.82, t)
+            top = zf + 0.025 + (top - 0.025) * (max(end, 0.3) if t > 0.85 else 1)
+            spring = 0.012 * ss(0.8, 1.0, t)
+            y = y1 - L * t
+            for k in range(NR):
+                a = 2 * math.pi * k / NR; c, sn = math.cos(a), math.sin(a)
+                ex = math.copysign(abs(c) ** 0.55, c); ez = math.copysign(abs(sn) ** 0.55, sn)
+                z = zf + spring * (ez > 0 or 0.4) + (top - zf) * (ez + 1) / 2
+                z = min(z, top) if end > 0 else zf + 0.03
+                sole = z < zf + 0.025
+                ring.append((cx + ex * (w + (0.006 if sole else 0)), y, z if end > 0 else zf + 0.035))
+        me = bpy.data.meshes.new('shoe_' + s_); fc = [(i * NR + k, i * NR + (k + 1) % NR, (i + 1) * NR + (k + 1) % NR, (i + 1) * NR + k)
+                                                       for i in range(NS - 1) for k in range(NR)]
+        me.from_pydata(ring, [], fc); me.update()
+        o = bpy.data.objects.new('shoe_' + s_, me); sc.collection.objects.link(o); o.matrix_world = body.matrix_world
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        by = B['ball_' + s_].y; gf, gb = o.vertex_groups.new(name='foot_' + s_), o.vertex_groups.new(name='ball_' + s_)
+        for v in me.vertices:
+            wb = ss(by + 0.015, by - 0.015, v.co.y); gb.add([v.index], wb, 'REPLACE'); gf.add([v.index], 1 - wb, 'REPLACE')
+        o['kind'] = 'shoe'; out.append(o)
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    bmesh.ops.delete(bm, geom=[p for p in bm.faces if abs(p.calc_center_median().x) > 0.03 and all(v.co.z < cut_z for v in p.verts)], context='FACES_ONLY')
+    bm.to_mesh(body.data); bm.free(); body.data.update()
+    return out
 
 
 def hero():
@@ -445,6 +489,7 @@ def hero():
                 w = o.matrix_world @ v.co; q, _, _, dist = bvh.find_nearest(w)
                 if q is not None and dist < 0.06:
                     d = w - q; L = max(0.004, d.length * 0.4); v.co = iw @ (q + d.normalized() * L)
+    meshes += sneakers(body, B)
     C = {k: lin(v) for k, v in dict(beard=BEARD, skin=SKIN, shirt=SHIRT, trous=TROUS, shoe=SHOE, sole=SOLE, belt=BELT, strap=STRAP, hair=HAIR, brows=BROW).items()}
     cols = []   # per-mesh face colours go into a FACE attribute so the join keeps them in place
     def put(o, c):
@@ -463,6 +508,8 @@ def hero():
                 c = Vector(w[list(p.vertices)].mean(0)); ec = Vector(cent[1 if c.x > 0 else -1])
                 d = (c - ec).normalized().dot(Vector((0, -1, 0)))
                 cols.append(lin(EYE_P) if d > 0.93 else lin(EYE_I) if d > 0.80 else lin(EYE_W))
+        elif o['kind'] == 'shoe':
+            zf = w[:, 2].min(); cols += [lin(SOLE) if (o.matrix_world @ p.center).z < zf + 0.022 else C['shoe'] for p in o.data.polygons]
         else:
             cols += [C[o['kind']]] * len(o.data.polygons)
         put(o, cols); cols = []
@@ -470,6 +517,7 @@ def hero():
     for o in meshes:
         o.select_set(True)
     bpy.ops.object.join()
+    active(body, 'EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.delete_loose(); bpy.ops.object.mode_set(mode='OBJECT')
     me = body.data; cols = np.empty(len(me.polygons) * 4, np.float32); me.attributes['fc'].data.foreach_get('color', cols)
     cols = cols.reshape(-1, 4); me.attributes.remove(me.attributes['fc'])
     zmax = max(v.co.z for v in me.vertices); s = HERO_H / zmax; arm.scale = (s, s, s); bpy.context.view_layer.update()
@@ -615,7 +663,7 @@ def dog():
     k.lock_feet(paws, DOG_V, eps=0.025, full=0.01); k.bake('walk')
     REPORT['dog_walk'] = dict(native_mps=round(v0, 3), built_for=DOG_V, seconds=round(L / FPS, 3))
     tail = lambda t, amp, hz: {b: ((0, 0, 1), amp * w * math.sin(2 * math.pi * hz * t - i * 0.6)) for i, (b, w) in enumerate((('Tail1', 0.5), ('Tail2', 0.8), ('Tail3', 1.0)))}
-    k.base(A['Idle'], 0, 60, L=60); k.overlay(lambda t: tail(t, 38, 4.0)); k.bake('wag', step=2)
+    k.base(A['Idle'], 0, 60, L=60); k.overlay(lambda t: tail(t, 38, 4.0)); k.bake('wag', step=3)
 
     def happy(t):
         o = tail(t, 45, 6.0); hop = 0.035 * abs(math.sin(2 * math.pi * 2.5 * t))
