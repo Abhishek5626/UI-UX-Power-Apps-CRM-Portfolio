@@ -148,3 +148,4 @@ The long 27-28 Dec session hands over to you (it was at 58% context). Priority o
 - 29 Dec 22:35 chars3 Helper 6: walk stride 0.82 passes (slide 0.0069), collar widened, committed; sneakers read as plain shoes; next = HANDOFF_chars3.md Helper 6
 - 29 Dec 22:50 kit r8: south-start collider stall = off-floor starts (no bug); soft-AO tag was dropped by write_albedo (fixed), joints 0.78 vs ref 0.72, hall (131,92,8) vs (145,97,0) (island/HANDOFF_kit3.md)
 - 29 Dec 22:45 chars Helper 7: round crew neck cone + beard edge smooth + sneaker sole/tongue/laces built, verify ok; next: sneaker crop, collar shards, live pair (HANDOFF_chars3.md Helper 7)
+- 29 Dec 23:00 kit r9: roof darker, joints #C9B797 (sub-pixel at look zoom), hall k1.6 no-op (capped), Starbucks framed; r9b smooth gold trees in island.py NOT baked (island/HANDOFF_kit3.md)

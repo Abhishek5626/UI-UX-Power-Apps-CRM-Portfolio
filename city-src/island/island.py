@@ -162,7 +162,7 @@ def seg_dist(p, a, b):
 
 # ---------------------------------------------------------------- palette (flat matte colours; *glow* names = GlowMaterial at export)
 STONE = mat('stone', '#D2BE9C'); STONE2 = mat('stone_dk', '#B39C7C'); KERB = mat('kerb', '#DDC9A8'); CAP = mat('cap', '#E8D9BF')
-JOINT = mat('joint', '#D3C2A4')   # paving joints (core shows through the gaps); r7 lighter, was #B9A385
+JOINT = mat('joint', '#C9B797')   # paving joints (core shows through the gaps); r9 a touch darker for joint/slab ~0.72 (r8 #D3C2A4 read 0.78)
 PAVE = [mat('pave1', '#EADDC7'), mat('pave2', '#E3D4BC'), mat('pave3', '#EFE4D1')]; PATHM = mat('path', '#CDB894')
 G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#5E7D3E')
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
@@ -569,7 +569,7 @@ def studio_hall(x, y, z):
     log('studio hall %.1f x %.1f, %.1f m tall above its terrace (%.1f above paving)' % (EW, ED, h, zr + 0.8 - TOP))
 
 
-def front_lift(objs, yf, k=1.5):
+def front_lift(objs, yf, k=1.6):
     """r6: the hall's south (camera) face reads bright yellow like the ref palace: lift its albedo k x and tag it (alb alpha 0.5) for a softer AO in the bake."""
     objs = list(objs)
     for o in objs:
@@ -603,8 +603,8 @@ def studio_hall_kit(x, y, z):
     W, D = n * t, m * t
     WALL = {K.WOOD: '#EAB83E', K.WOOD_DK: '#B88A36', K.STONE_K: '#CDBFA6'}   # r4: ochre lattice dominant, brown frames (ref palace)
     PILL = {K.WOOD: '#8E2F26', K.WOOD_DK: '#6A241D', K.STONE_K: '#CDBFA6'}
-    ROOFC = {K.TEAL: '#868A90', K.RED: '#868A90', K.WOOD: '#6B635C', K.WOOD_DK: '#544B45', K.STONE_K: '#9A9DA2'}
-    ROOFC2 = {K.TEAL: '#A2A6AB', K.RED: '#A2A6AB', K.WOOD: '#7D756E', K.WOOD_DK: '#655C55', K.STONE_K: '#B0B3B7'}   # r3: upper tier lighter, like the ref palace
+    ROOFC = {K.TEAL: '#6E7278', K.RED: '#6E7278', K.WOOD: '#6B635C', K.WOOD_DK: '#544B45', K.STONE_K: '#9A9DA2'}
+    ROOFC2 = {K.TEAL: '#868A90', K.RED: '#868A90', K.WOOD: '#7D756E', K.WOOD_DK: '#655C55', K.STONE_K: '#B0B3B7'}   # r3: upper tier lighter, like the ref palace; r9 both tiers darker slate (phone r8 upper read 126 vs ref ~78)
     add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), CAP, bevel=0.05),
         box('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), STONE2, bevel=0.02))
     for i in range(2):
@@ -980,10 +980,10 @@ def build_studio():
     pier(-5.6, -HY, (0, -1)); signboard(-7.4, -8.6, 0.0, BOARD[0])
     lawn(-11.4, -8.4, -9.4, -1.6, trees=0)
     banyan(-10.4, -5.0, 0.55)
-    kit_tree(10.8, -1.6, '#E9B832', 'tree_default.glb', 3.2); kit_tree(4.6, 0.6, '#EE9FBA', 'tree_oak.glb', 3.4)
+    tree(10.8, -1.6, 1.2, LEAF[2]); kit_tree(4.6, 0.6, '#EE9FBA', 'tree_oak.glb', 3.4)
     for mx, my in ((-8.0, -8.0), (2.2, -7.8), (6.6, -2.6)):   # r3: clay jars at the plaza edges
         matkas(mx, my)
-    kit_tree(2.9, 8.2, '#E9B832', 'tree_default.glb', 5.2); kit_tree(-11.6, 3.0, '#6E9A4A', 'tree_default.glb', 4.6)   # r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
+    tree(2.9, 8.2, 1.9, LEAF[2]); kit_tree(-11.6, 3.0, '#4E7A3C', 'tree_plateau.glb', 4.6)   # r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
     planter(-7.0, -1.4); planter(-2.0, -1.4); bench(0.6, -2.4, 0.0)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)

@@ -1,9 +1,12 @@
-# Kit r8 hand-off (29 Dec ~22:50)
-Baked r8 (119.1k tris, no Traceback; shrink ok) + shot (shoot.sh r8, brands.sh r8). Sheet: final/parity/sheet_kit_d_r8.jpg (ref look | ours look | Starbucks | Nike).
-- Collider "never moved" = NOT a bug: both south starts (-56.6,10.5) and (-42.8,-0.3) have floorAt null (past the kerb), so Hero.tsx step() blocks every move and clears G.path. The tree collider centre itself is off-floor (unreachable). Checked with the page's own store.ts/path.ts modules (tools/walkprobe.sh).
-- Spawn (-40.5,7.0) 5 s walks after "look around": W 11 m, A 12 m, S 8 m, D 9 m, never stuck. Keys only work in phase 'play'.
-- Root cause found: write_albedo reset alb alpha to 1, so the lift_alb soft-AO tag (front_lift, side_lift) never reached the bake. Now kept; joints tagged soft too; soft AO = 0.85+0.15ao.
-- Numbers (live d look, same crops as r7): joint/slab 0.78 (r7 0.47, ref ~0.72). Hall-front yellow median (131,92,8) vs ref (145,97,0) (r7 114,80,6 in this crop).
-- Brands: side walls lit and readable. brands.sh target offset frames McDonald's in the middle; Starbucks only half in frame.
-Next: joints a touch darker (#C9B797 or so) to hit 0.72; hall still ~10% dark: try front_lift k 1.6 now that soft AO works; fix brands.sh framing (shift target ~ -4 m x for Starbucks).
-Tools: tools/walk.js (collider walk), tools/walkprobe.sh (floor + WASD, port 9455), tools/brands.sh (port 9455).
+# Kit r9 hand-off (29 Dec ~23:00)
+Baked r9a (119.7k tris, no Traceback; shrink ok, island.glb 2.12 MB) + shot live: `P=9456 bash island/tools/shoot.sh r9` (shoot.sh now takes P=port, default 9444), `brands.sh r9`. Sheet: final/parity/sheet_kit_d_r9.jpg (ours look | ref look | Starbucks | Nike); phone pair final/parity/look_kit_m_r9_look.jpg.
+r9a changes (baked): JOINT #D3C2A4 -> #C9B797; front_lift k 1.5 -> 1.6; hall roof ROOFC teal/red #868A90 -> #6E7278, ROOFC2 #A2A6AB -> #868A90; gold trees tree_default -> tree_detailed; west green tree -> tree_plateau #4E7A3C; brands.sh Starbucks target x -7.4 -> -11.4.
+NOT BAKED (in island.py only, r9b): the two gold trees (lines ~983/986) now use our own smooth ball-cluster tree(x, y, s, LEAF[2]) (s 1.2 / 1.9), because tree_detailed reads as blocky cubes on phone, unlike his smooth puffy crowns.
+Numbers (island/tools/measure.py, fixed crops now written in the script; ref = final/ref_desk/02_lookaround.jpg, same method):
+- joint/slab (p3/median lum): r8 0.68, r9 0.68, ref 0.61. The joint colour change does NOT show at the desktop look zoom: joints are sub-pixel there; p3 is edge/AO shading. The old 0.78/0.72 figures came from an unrecorded crop; not comparable.
+- hall-front ochre median: r8 (126,89,4), r9 (127,89,4), ref palace same method (104,71,1). k 1.6 is a no-op: lift_alb keeps hue and caps at max channel 1, and ochre #EAB83E R is already capped at k 1.5. By this crop ours is already brighter than the ref; the old (145,97,0) target crop is unknown.
+- phone upper roof median: r8 (126,118,105) -> r9 (101,93,83); ref ~ (78,73,72). Closer, still lighter.
+Phone vs his frames, 3 most visible differences: (1) camera: his is closer, the palace fills the left half and runs off the edge; ours shows the whole island smaller (PAGE: phone look-around zoom/target). (2) trees: his are smooth puffy ball clusters + flat-pad pines; ours were faceted/blocky (ASSET: r9b fix pending bake). (3) water: his darker teal (91,126,123) vs ours paler green (129,157,142) (PAGE water colour). Also: his palace roof darker slate (asset, half done r9a).
+Brands: Starbucks building now fully in frame. Sign faces are plain bars (Starbucks green bar, no mark); Nike frame is mostly McDonald's with Nike dark building at the right edge, its sign face not read. Not checked closer.
+Next: `GATE=3 bash island/run.sh && bash island/shrink.sh && P=9456 bash island/tools/shoot.sh r9b && bash island/tools/brands.sh r9b`, then python island/tools/measure.py final/parity/raw_kit/d_r9b/look.jpg final/ref_desk/02_lookaround.jpg and look at look_kit_m_r9b_look.jpg trees. Then: roof one more step darker (~#5E6268 / #73777D); measure joints on a closer frame (isl0 or zoomed), not the look frame; Nike target shift east; brand marks on sign faces.
+Tools: tools/measure.py (new), tools/walk.js, tools/walkprobe.sh (port 9455), tools/brands.sh (port 9455), tools/shoot.sh (P=port).
