@@ -4,14 +4,14 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 ## Frames (same moment on both sites, compared side by side)
 | id | moment | ref | ours | status |
 |---|---|---|---|---|
-| F01 | loading: clay chain of islands + name chips + one-line tagline | ref_phone/00_loading, ref_desk/00_loading | F_{phone,desk}_00_loading | wip: pair F_{phone,desk}_00_loading (ref refnew_*): clay chain + chips + tagline on the sky, no sea (as ref), same diagonal; ref clay is detailed building silhouettes, ours plain boxes |
-| F02 | welcome card (bottom sheet on phone, floating card on desktop), 2 buttons | 01_welcome, ref_desk/01_welcome | F_{phone,desk}_01_welcome | match (live scene; desktop card beside heroXY; diagonal chain from camera.dir); voice button skipped |
+| F01 | loading: clay chain of islands + name chips + one-line tagline | ref_desk/00_loading, refnew_phone/00_loading | F_{phone,desk}_00_loading | match (29 Dec, ortho rig: whole chain small + centred, zoom = fit x0.6 desk / x0.8 phone, 10% above centre). Gap: our clay = boxes, theirs = real models in clay |
+| F02 | welcome card (bottom sheet on phone, floating card on desktop), 2 buttons | 01_welcome, ref_desk/01_welcome | F_{phone,desk}_01_welcome | match (hero 2.5 m in front of My Studio like their palace; desk camera buttons + help shown under the card like theirs). Gap: their islands are 9-14 m, ours 24x20 m, so our view holds less of an island |
 | F03 | look around: hero close, controls visible (joystick + action buttons on phone) | 02_lookaround, ref_desk/02_lookaround | F_{phone,desk}_02_lookaround | match (hero 1.7x, landmark + neighbours in view) |
 | F04 | menu sheet: passport row, sound, whole world, how to explore list | 03_whole_world | F_phone_03_menu | match |
 | F05 | passport sheet: work slots + places slots | 05_passport, ref_desk/05_passport | F_{phone,desk}_05_passport | match (our slot art: coral seal, not dashed stamps) |
 | F06 | work dropdown from top nav | 06_work | F_{phone,desk}_06_work | match |
-| F07 | drag/orbit result | 07_dragged | F_phone_07_dragged | wip: pair made; our drag turns less than theirs |
-| F08 | whole world overview (diagonal chain) | | F_{phone,desk}_08_world | wip: same diagonal + framing; ref has small clouds and a lighter far sea |
+| F07 | drag result | 07_dragged | F_phone_07_dragged | match by code: their drag never turns the camera, it PANS 1:1 under the finger (read from their bundle); ours now the same (200 px drag at zoom 18.1 = 11.0 m), fling cap 40 m/s, e^-5t, eases back 1.2 s after the hero moves |
+| F08 | whole world overview (diagonal chain) | ref_f/d_08_world | F_desk_08_world, ours_phone/08_world | wip: framing + angle match on desk; water lighter/hazier + clouds in theirs; phone ref not captured (menu click failed headless); no far-water stripes in either of our frames |
 | F09 | pin tapped: hero travels, panel opens, island stays visible | | ours_*/09_panel | wip: panel opens, hero walks the A* path to the door, title + line per service/plan |
 | F10 | proximity pill near an animal/bench ("Pet the dog") | | ours_*/10_prox | wip: scene sets prox + heroXY (tested: Pet the dog -> act -> dog happy) |
 | F11 | dusk/lights | | ours_*/11_dusk | wip: GlowMaterial windows/lamps on, no ref frame |
@@ -73,11 +73,11 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | walk top speed | 1.9 m/s | 1.90 m/s | match |
 | walk 0 -> 90% | accel 7 -> ~0.24 s | 0.21 s | match |
 | brake / pivot / turn | 11 / 16 / 15 rad/s, yaw only > 0.3 m/s | same constants (Hero.tsx P table) | match (no curve plot yet) |
-| jump | h 0.85, g 22 up / 38 down, cut 0.45, coyote 0.1, buffer 0.13 | same constants; Space hold = full, early release = short hop | wip: not measured |
+| jump | h 0.85, g 22 up / 38 down, cut 0.45, coyote 0.1, buffer 0.13 | measured 29 Dec: peak 0.83 m (rAF sampling), air 494 ms (theory 0.278 + 0.211 = 0.489 s) | match |
 | board (our scooter) | top 7.2, accel 1.8, push 2 / 0.7 s, friction 0.9, brake 7, turn 5 -> 2.1 | top 7.20 m/s, 0 -> 6.5 m/s in 1.48 s, same constants | match (numbers); a motor scooter that "kicks" is ours-different |
 | controller | offset 0.02, autostep 0.3/0.12, snap 0.35, climb 45 / slide 50 | same Rapier calls | match |
 | tap-to-walk | grid path, arrive slow-down, switch 0.35 / 0.06 | path.ts 0.5 m A* (height steps > 0.3 m blocked), same arrive formula; long trips (> 28 m) auto-ride | match: every door + dog reached, 3 bridges walked |
 | animation blend | damp(w, target, 10), walk timeScale = speed | same (Hero.tsx, birds, dog) | match |
 | camera | damp zoom 9, pan 6, ground height 5, zoom x1.35 | same | match |
-| sound | buses .45/.6/.55, master .8, step every 0.42 m stone/wood, roll loop, suspend hidden | sound.ts: same buses + rules, synthesised steps/land/roll (no files) | wip: no CC0 files yet (download not done) |
-| paired walk/ride video-frame sheet | | | todo |
+| sound | buses .45/.6/.55, master .8, step every 0.42 m stone/wood, roll loop, suspend hidden | sound.ts: real CC0 files (island/assets/sounds, CREDITS.md): stone x4, wood x2, land, tap/open/close, stamp, bell, dog, wings, birds, water loop, scooter loop; 17/17 decode | match (files); levels by ear not yet checked |
+| paired walk/ride video-frame sheet | final/parity/motion/walk_ride_sheet.jpg (ref + ours, W walk 2 s, Shift+S ride 2.4 s, ~0.2-0.3 s apart) | | wip: ours walks straight into My Studio from the spawn (moves little); camera follow matches |
