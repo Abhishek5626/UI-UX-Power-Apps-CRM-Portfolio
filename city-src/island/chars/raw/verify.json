@@ -72,7 +72,7 @@
   }
  },
  "dog": {
-  "kb": 252,
+  "kb": 239,
   "meshes": 1,
   "color0": true,
   "mats": [
@@ -80,19 +80,18 @@
   ],
   "clips": {
    "idle": {
-    "s": 3.333,
+    "s": 3.3,
     "tracks": 150,
     "maxBoneMove_m": 0.04,
     "maxTurn_deg": 9.9
    },
    "walk": {
-    "s": 0.617,
+    "s": 0.667,
     "tracks": 150,
-    "maxBoneMove_m": 0.441,
-    "maxTurn_deg": 65.4,
-    "planted_samples": 86,
-    "planted_max_mps": 0.0231,
-    "FAIL": "foot slides"
+    "maxBoneMove_m": 0.436,
+    "maxTurn_deg": 63.9,
+    "planted_samples": 108,
+    "planted_max_mps": 0.0079
    },
    "wag": {
     "s": 1,
@@ -104,18 +103,18 @@
     "s": 2,
     "tracks": 150,
     "maxBoneMove_m": 0.13,
-    "maxTurn_deg": 136.8
+    "maxTurn_deg": 120.9
    },
    "sit": {
-    "s": 3.333,
+    "s": 3.3,
     "tracks": 150,
-    "maxBoneMove_m": 0.041,
-    "maxTurn_deg": 9.4
+    "maxBoneMove_m": 0.04,
+    "maxTurn_deg": 8.9
    }
   }
  },
  "hero": {
-  "kb": 867,
+  "kb": 888,
   "meshes": 1,
   "color0": true,
   "mats": [
@@ -125,8 +124,8 @@
    "idle": {
     "s": 2.5,
     "tracks": 195,
-    "maxBoneMove_m": 0.045,
-    "maxTurn_deg": 3.2
+    "maxBoneMove_m": 0.043,
+    "maxTurn_deg": 3.1
    },
    "walk": {
     "s": 0.883,
@@ -134,16 +133,15 @@
     "maxBoneMove_m": 0.782,
     "maxTurn_deg": 67.8,
     "planted_samples": 44,
-    "planted_max_mps": 0.0222,
-    "FAIL": "foot slides"
+    "planted_max_mps": 0.0055
    },
    "run": {
     "s": 0.567,
     "tracks": 195,
-    "maxBoneMove_m": 1.489,
-    "maxTurn_deg": 126.5,
-    "planted_samples": 6,
-    "planted_max_mps": 0.3673,
+    "maxBoneMove_m": 1.495,
+    "maxTurn_deg": 148.3,
+    "planted_samples": 25,
+    "planted_max_mps": 0.1554,
     "FAIL": "foot slides"
    },
    "ride": {
@@ -197,7 +195,7 @@
    "land": {
     "s": 0.7,
     "tracks": 195,
-    "maxBoneMove_m": 0.956,
+    "maxBoneMove_m": 0.957,
     "maxTurn_deg": 172.6
    }
   }

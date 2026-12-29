@@ -179,6 +179,46 @@ class Baker:
             tg[m] = tg[0].copy()
             s.ik(b, tg, 2 if not b.startswith('paw_') else (3 if b.startswith('paw_F') else 4))
 
+    def lock_run(s, bones, V, core=7, blend=4):
+        """Jog: plant each foot for a short core centred on its lowest back-moving frame c, moving back at exactly V
+        (Blender +Y = backward); blend each side keeps z >= z0+6 mm (outside verify's 4 mm band); swing >= z0+7 mm."""
+        P = {b: [] for b in bones}
+        for f in range(s.L + 1):
+            sc.frame_set(f)
+            for b in bones:
+                P[b].append(wpos(s.arm, b, tail=True))
+        for b in bones:
+            p = P[b]; m = len(p) - 1
+            vy = [(p[(i + 1) % m].y - p[(i - 1) % m].y) * FPS / 2 for i in range(m)]
+            back = [i for i in range(m) if vy[i] > 0.3 * V]
+            c = min(back, key=lambda i: p[i].z); z0 = p[c].z; A = p[c]
+            tg = [Vector((q.x, q.y, max(q.z, z0 + 0.007))) for q in p]
+            h = core // 2
+            for d in range(-(h + blend), h + blend + 1):
+                i = (c + d) % m; lk = Vector((A.x, A.y + V * d / FPS, z0))
+                if abs(d) <= h:
+                    tg[i] = lk
+                else:
+                    w = 1 - ss(h, h + blend + 1, abs(d)); xy = p[i].lerp(lk, w)
+                    tg[i] = Vector((xy.x, xy.y, max(xy.z, z0 + 0.006)))
+            tg[m] = tg[0].copy()
+            REPORT.setdefault('lock_run', {})[b] = dict(c=c, m=m, travel_m=round(V * 2 * h / FPS, 3))
+            s.ik(b, tg, 2)
+
+    def calm(s, feet=('calf_l', 'calf_r'), half=0.13, arms=('upperarm_l', 'upperarm_r'), deg=7):
+        """Relaxed stance over the pack's wide idle: ankles in to x = +-half (IK), arms hang closer (sign UNCHECKED)."""
+        P = {b: [] for b in feet}
+        for f in range(s.L + 1):
+            sc.frame_set(f)
+            for b in feet:
+                P[b].append(wpos(s.arm, b, tail=True))
+        for b in feet:
+            sg = 1 if b.endswith('_l') else -1
+            REPORT.setdefault('calm_ankle_x', {})[b] = round(P[b][0].x, 3)
+            s.ik(b, [Vector((sg * half, q.y, q.z)) for q in P[b]], 2)
+        if arms:
+            s.overlay(lambda t: {a: ((0, 1, 0), deg if a.endswith('_l') else -deg) for a in arms})
+
     def bake(s, name, step=1):
         active(s.arm, 'POSE')
         bpy.ops.pose.select_all(action='SELECT')
@@ -262,9 +302,11 @@ def smooth_and_inflate(me, idx, push, iters=6):
     ed = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get('vertices', ed); ed = ed.reshape(-1, 2)
     deg = np.bincount(ed.ravel(), minlength=len(co)).astype(np.float32)[:, None]; deg[deg == 0] = 1
     sel = np.zeros(len(co), bool); sel[idx] = True
+    edge = np.zeros(len(co), bool); x = sel[ed[:, 0]] != sel[ed[:, 1]]; edge[ed[x].ravel()] = True
+    mv = sel & ~edge
     for _ in range(iters):
         acc = np.zeros_like(co); np.add.at(acc, ed[:, 0], co[ed[:, 1]]); np.add.at(acc, ed[:, 1], co[ed[:, 0]])
-        co[sel] = co[sel] * 0.5 + (acc[sel] / deg[sel]) * 0.5
+        co[mv] = co[mv] * 0.5 + (acc[mv] / deg[mv]) * 0.5
     co[sel] += no[sel] * push[sel][:, None]
     me.vertices.foreach_set('co', co.ravel()); me.update()
 
@@ -272,6 +314,20 @@ def smooth_and_inflate(me, idx, push, iters=6):
 # ================================================================ HERO
 SKIN, SHIRT, TROUS, SHOE, SOLE, HAIR, BELT, STRAP, DIAL = '#DCAE85', '#EEF0F2', '#2B2E35', '#F4F2EE', '#CFC9BF', '#1A1512', '#3B2B22', '#26262A', '#C9CDD2'
 EYE_W, EYE_I, EYE_P, BROW, BEARD = '#EDE7DF', '#4A3020', '#140D0A', '#231A15', '#1E1813'
+
+
+def collar_f(P, B):
+    """Signed height above the crew-neck plane: z = zc + 0.4 (y - yc), lower in front (-Y). <= 0.0005 = shirt."""
+    n = B['neck_01']; return P[2] - (n.z + 0.015 + 0.4 * (P[1] - n.y))
+
+
+COLLAR_R = 0.085   # crew-neck opening half-width (octagon), so trap tops above the plane stay shirt
+OCT = [Vector((math.cos(k * math.pi / 4), math.sin(k * math.pi / 4), 0)) for k in range(8)]
+
+
+def collar_r(P, B):
+    """Octagon 'radius' of P around the neck axis (matches the 8 vertical cuts in slim_and_cut)."""
+    n = B['neck_01']; d = Vector((P[0] - n.x, P[1] - n.y, 0)); return max(d.dot(o) for o in OCT)
 
 
 def region_of(p, d, B):
@@ -284,8 +340,8 @@ def region_of(p, d, B):
         return 'shirt' if t_of('upperarm_' + d[-1], 'lowerarm_' + d[-1]) < 0.5 else 'skin'
     if d == 'Head':
         return 'skin'
-    if d == 'neck_01':
-        return 'shirt' if z < B['neck_01'].z + 0.015 else 'skin'
+    if d in ('neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'):
+        return 'skin' if collar_f(p, B) >= 0.0005 and collar_r(p, B) < COLLAR_R - 0.0005 else 'shirt'
     if d.startswith(('foot', 'ball')) or z < 0.115:
         return 'sole' if z < 0.022 else 'shoe'
     return 'shirt' if z > 0.995 else 'belt' if z > 0.975 else 'trous'
@@ -303,12 +359,16 @@ def slim_and_cut(o, B):
     me = o.data; dom = dominant(o)
     for v, d in zip(me.vertices, dom):
         c = v.co
-        for pre, k in (('upperarm', 0.74), ('lowerarm', 0.84), ('neck_01', 0.84)):
+        for pre, k in (('upperarm', 0.70), ('lowerarm', 0.82), ('neck_01', 0.84)):
             if d.startswith(pre):
                 a = B[d] if pre != 'neck_01' else B['neck_01']; b = B[{'upperarm': 'lowerarm', 'lowerarm': 'hand'}.get(pre, '') + d[-2:]] if pre != 'neck_01' else B['Head']
                 ax = (b - a).normalized(); q = a + ax * (c - a).dot(ax); v.co = q + (c - q) * k
-        if d in ('spine_02', 'spine_03', 'clavicle_l', 'clavicle_r'):
-            v.co.x *= 0.87; v.co.y *= 0.92
+        if d == 'spine_03':
+            v.co.x *= 0.85; v.co.y *= 0.90
+        elif d == 'spine_02':
+            v.co.x *= 0.88; v.co.y *= 0.92
+        elif d in ('clavicle_l', 'clavicle_r'):
+            v.co.x *= 0.85; v.co.y *= 0.92
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); dl = bm.verts.layers.deform.active
     gidx = {g.name: g.index for g in o.vertex_groups}
     def faces_of(names):
@@ -329,7 +389,9 @@ def slim_and_cut(o, B):
     cut(legs, (0, 0, 0.115), (0, 0, 1)); cut(legs, (0, 0, 0.022), (0, 0, 1))
     for s_ in 'lr':
         a, b = B['upperarm_' + s_], B['lowerarm_' + s_]; cut(['upperarm_' + s_, 'clavicle_' + s_], a.lerp(b, 0.5), b - a)
-    cut(['neck_01', 'spine_03'], (0, 0, B['neck_01'].z + 0.015), (0, 0, 1))
+    n = B['neck_01']; cut(['neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'], (0, n.y, n.z + 0.015), Vector((0, -0.4, 1)).normalized())
+    for o in OCT:
+        cut(['neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'], Vector((n.x, n.y, n.z)) + o * COLLAR_R, o)
     a, b = B['lowerarm_l'], B['hand_l']
     for t in (0.80, 0.95):
         cut(['lowerarm_l', 'hand_l'], a.lerp(b, t), b - a)
@@ -367,6 +429,8 @@ def hero():
     reg = np.array([region_of(c, d, B) for c, d in zip(co, dom)]); n = len(reg)
     push = np.zeros(n, np.float32)
     push[reg == 'shirt'] = 0.012; push[(reg == 'shirt') & (co[:, 2] < 1.06)] = 0.02
+    cf = np.array([collar_f(c, B) for c in co]); nk = B['neck_01']; near = np.hypot(co[:, 0] - nk.x, co[:, 1] - nk.y) < 0.11
+    push[(reg == 'shirt') & (cf > -0.03) & near] = 0.006   # collar hugs the neck
     push[reg == 'belt'] = 0.016; push[reg == 'trous'] = 0.016; push[(reg == 'trous') & (co[:, 2] < 0.55)] = 0.02
     push[reg == 'shoe'] = 0.007; push[reg == 'sole'] = 0.009; push[reg == 'strap'] = 0.006
     smooth_and_inflate(body.data, np.where(np.isin(reg, ('shirt', 'belt', 'trous')))[0], push, iters=6)
@@ -422,10 +486,12 @@ def hero():
         bpy.data.objects.remove(o)
     k = Baker(arm); feet = ['calf_l', 'calf_r']
     get = lambda n: next(a for nm, a in A.items() if nm.startswith(n))
-    k.base(get('Idle_Loop')); k.bake('idle', step=2)
+    k.base(get('Idle_Loop')); k.calm(); k.bake('idle', step=2)
     for name, src, V in (('walk', 'Walk_Loop', WALK_V), ('run', 'Jog_Fwd_Loop', RUN_V)):
         act = get(src); L0 = k.base(act); v0 = native_speed(arm, feet, L0)
-        L = int(round(L0 * v0 / V)); k.base(act, L=L); k.lock_feet(feet, V, *((0.02, 0.008) if name == 'walk' else (0.06, 0.02, True))); k.bake(name)
+        L = int(round(L0 * v0 / V)); k.base(act, L=L)
+        k.lock_feet(feet, V, 0.02, 0.008) if name == 'walk' else k.lock_run(feet, V)
+        k.bake(name)
         REPORT[name] = dict(src=src, native_mps=round(v0, 3), built_for=V, seconds=round(L / FPS, 3), cadence_x=round(L0 / L, 2))
     drv = get('Driving_Loop'); k.base(drv); sc.frame_set(0)
     pel = wpos(arm, 'pelvis'); butt = seat_contact(arm, body)
@@ -451,7 +517,7 @@ def hero():
     path = [up + Vector((0.07 * math.sin(2 * math.pi * 2.0 * f / FPS), 0, 0.02 * math.cos(4 * math.pi * 2.0 * f / FPS))) for f in range(L + 1)]
     k.ik('lowerarm_r', path, 2, pole=Vector((-0.9, 0.3, 0.9)), influence=[(0, 0), (22, 1), (100, 1), (132, 0)])
     k.overlay(lambda t: {'Head': ((0, 0, 1), -10 * ss(0, 0.4, t) * (1 - ss(1.7, 2.2, t)))})
-    k.bake('wave', step=2)
+    k.calm(arms=('upperarm_l',)); k.bake('wave', step=2)
     cr = get('Crouch_Idle_Loop'); L = k.base(cr, 0, 144, L=144)
     def stroke(t):   # reach down (0-0.4 s), three strokes from the head back along the neck (0.5-2.0 s), lift away
         u = ss(0.5, 0.65, t) * (1 - ss(1.85, 2.0, t)); ph = 0.5 - 0.5 * math.cos(2 * math.pi * 2.0 * max(0, t - 0.5))
@@ -524,7 +590,7 @@ def dog():
     while ob.modifiers[0].name != 'sub':
         bpy.ops.object.modifier_move_up(modifier='sub')
     bpy.ops.object.modifier_apply(modifier='sub')
-    dec = ob.modifiers.new('dec', 'DECIMATE'); dec.ratio = 0.5
+    dec = ob.modifiers.new('dec', 'DECIMATE'); dec.ratio = 0.35
     while ob.modifiers[0].name != 'dec':
         bpy.ops.object.modifier_move_up(modifier='dec')
     bpy.ops.object.modifier_apply(modifier='dec')
@@ -535,7 +601,7 @@ def dog():
     REPORT['dog_tris'] = sum(len(p.vertices) - 2 for p in me.polygons)
     active(arm, 'EDIT'); eb = arm.data.edit_bones
     for tip, par, ref in (('paw_FL', 'FrontLowerLeg.L', 'FF.L'), ('paw_FR', 'FrontLowerLeg.R', 'FF.R'), ('paw_BL', 'BackLowerLeg.L', 'FFB.L'), ('paw_BR', 'BackLowerLeg.R', 'FFB.R')):
-        b = eb.new(tip); b.head = eb[ref].head.copy(); b.tail = b.head + Vector((0, 0, -0.015 / arm.scale.x)); b.parent = eb[par]; b.use_deform = False
+        b = eb.new(tip); b.head = eb[ref].head.copy(); b.tail = b.head + Vector((0, 0, -0.001 / arm.scale.x)); b.parent = eb[par]; b.use_deform = False
     bpy.ops.object.mode_set(mode='OBJECT')
     for a in list(bpy.data.actions):
         if '|' in a.name:
@@ -544,7 +610,7 @@ def dog():
     for a in A.values():
         a.use_fake_user = True
     k = Baker(arm); paws = ['paw_FL', 'paw_FR', 'paw_BL', 'paw_BR']
-    k.base(A['Idle']); k.bake('idle', step=2)
+    k.base(A['Idle']); k.bake('idle', step=3)
     wk = A['Walk']; L0 = k.base(wk); v0 = native_speed(arm, paws, L0); L = int(round(L0 * v0 / DOG_V)); k.base(wk, L=L)
     k.lock_feet(paws, DOG_V, eps=0.025, full=0.01); k.bake('walk')
     REPORT['dog_walk'] = dict(native_mps=round(v0, 3), built_for=DOG_V, seconds=round(L / FPS, 3))
@@ -555,7 +621,7 @@ def dog():
         o = tail(t, 45, 6.0); hop = 0.035 * abs(math.sin(2 * math.pi * 2.5 * t))
         o['Body'] = ('loc', (0, 0, hop)); o['Torso'] = ((0, 0, 1), 7 * math.sin(2 * math.pi * 2.5 * t))
         o['Neck1'] = ((1, 0, 0), 8 * math.sin(2 * math.pi * 1.25 * t)); return o
-    k.base(A['Idle_2'], 0, 120, L=120); k.overlay(happy); k.bake('happy', step=2)
+    k.base(A['Idle_2'], 0, 120, L=120); k.overlay(happy); k.bake('happy', step=3)
     k.base(A['Idle']); sc.frame_set(0)
     P = wpos(arm, 'FrontUpperLeg.L'); P = Vector((0, P.y, P.z)); hip = wpos(arm, 'Back')
     ang = -math.degrees(math.asin(min(0.95, (hip.z - DOG_WITHERS * 0.42) / (hip - P).length)))
@@ -567,7 +633,7 @@ def dog():
         if p.startswith('paw_B'):
             q.y -= 0.10
         k.ik(p, q, 3 if p.startswith('paw_F') else 4)
-    k.bake('sit', step=2)
+    k.bake('sit', step=3)
     REPORT['dog_sit_pitch_deg'] = round(ang, 1)
     return arm, ob, k.clips
 
@@ -668,7 +734,7 @@ def hero_sheet():
     set_action(darm, dacts.get('happy'))
     pose(arm, 'pet', 0.45); f = t(); shoot(cam, (5, -1.2, 1.3), (0, -0.45, 0.6), 2.2, f, px); T.append(f)
     pose(arm, 'pet', 0.45); f = t(); shoot(cam, (-4, -4, 1.8), (0, -0.45, 0.6), 2.2, f, px); T.append(f)
-    sheet(T, os.path.join(OUT, 'chars2_hero.jpg'), px)
+    sheet(T, os.path.join(OUT, 'chars3_hero.jpg'), px)
     # parity close-up at the reference framing (high 3/4 iso, dog sitting beside him)
     darm.location = (0.95, -0.35, 0); darm.rotation_euler = (0, 0, math.radians(200)); set_action(darm, dacts.get('sit'))
     pose(arm, 'idle', 0.3)
@@ -686,7 +752,7 @@ def dog_sheet():
     for c, u in (('walk', 0), ('walk', 0.33), ('walk', 0.66), ('wag', 0.25), ('wag', 0.75), ('happy', 0.1), ('happy', 0.3), ('sit', 0.2)):
         pose(arm, c, u); f = t(); shoot(cam, (5, -1.0, 0.8) if c != 'wag' else (2.5, 3.5, 1.0), (0, 0, 0.35), 1.25, f, px); T.append(f)
     pose(arm, 'sit', 0.2); f = t(); shoot(cam, (-3.5, -3.5, 1.6), (0, 0, 0.3), 1.2, f, px); T.append(f)
-    sheet(T, os.path.join(OUT, 'chars2_dog.jpg'), px)
+    sheet(T, os.path.join(OUT, 'chars3_dog.jpg'), px)
 
 
 def main():

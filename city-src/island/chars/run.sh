@@ -15,6 +15,7 @@ export TEMP="$(cygpath -w "$PWD/final/tmp_blender")" TMP="$(cygpath -w "$PWD/fin
 "$B" -b --factory-startup -P island/chars/${SCRIPT:-chars.py} -- "$(cygpath -w "$PWD/final/preview_island")" > island/chars/log.txt 2>&1
 grep -q Traceback island/chars/log.txt && { echo "FAIL $(date +%T)"; grep -B2 -A14 Traceback island/chars/log.txt | head -40; exit 1; }
 grep -E "^(MADE|REPORT|FOOT|SHEET)" island/chars/log.txt
+node island/chars/rootshift.mjs island/chars/raw/hero.glb || { echo "FAIL rootshift"; exit 1; }
 for raw in island/chars/raw/*.glb; do
   out=island/assets/chars/$(basename "$raw")
   $GT meshopt "$raw" "$out" --level high >/dev/null 2>&1 || { echo "FAIL meshopt $raw"; exit 1; }
