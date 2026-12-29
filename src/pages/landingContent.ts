@@ -411,14 +411,12 @@ export const landingCards = {
   wealth: {
     id: 'wealth',
     label: 'Wealth platform',
-    summary: 'An agent manages the money, the customer sees every change and approves it',
+    summary: 'An agent proposes, the customer approves',
     href: '/case-study-26',
     badges: ['Client project', 'Wealth management', 'Phone and desktop', 'Approval flow', 'Two modes, one kit', 'Coded prototype'],
     surfacePadding: 14,
     showcaseTone: 'light',
-    imageSrc: '/project-assets/wealth.webp',
-    imageAlt: 'The agent desk home beside the customer app, where a proposal waits for approval',
-    imageFrame: { left: '0%', top: '0%', width: '100%', height: '100%' },
+    videoSrc: '/project-assets/wealth.mp4',
   },
 } as const satisfies Record<string, LandingCardContent>
 
