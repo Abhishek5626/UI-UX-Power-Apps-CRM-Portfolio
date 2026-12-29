@@ -685,7 +685,7 @@ table.table { width: 100%; border-collapse: collapse; font: var(--t-body); font-
   .cols, .cols-3 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
-  [data-mode="agent"] { --rail-w: 0px; --gutter: var(--space-4); }
+  [data-mode="agent"] { --rail-w: 0px; --gutter: var(--space-5); } /* phone gutter = the customer app's 20px */
   .desk { grid-template-columns: minmax(0, 1fr); }
   .rail { display: none; }
   .topbar .input { display: none; }
@@ -974,6 +974,20 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
 /* the customer navbar's menu button is a bare icon, and its buttons are pills */
 [data-mode="agent"] .topbar .iconbtn.nav-open { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-mode="agent"] .topbar .btn { border-radius: var(--r-pill); padding-left: 18px; padding-right: 18px; }
+
+/* top bar slots: left button, title, right actions (same three parts as the customer navbar) */
+[data-mode="agent"] .topbar > .end { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+[data-mode="agent"] .topbar [data-show-sm] { display: none; }
+[data-mode="agent"] .topbar .iconbtn.is-primary { background: var(--color-primary); border-color: transparent; color: var(--color-on-primary); }
+/* phone: exactly the customer navbar: left button | centred 16px title | right buttons 8 apart, text buttons become icons */
+@media (max-width: 767px) {
+  [data-mode="agent"] .topbar { display: grid; grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr); gap: var(--space-2); padding-left: var(--gutter); padding-right: var(--gutter); }
+  [data-mode="agent"] .topbar > h2 { grid-column: 2; grid-row: 1; flex: none; text-align: center; justify-content: center; white-space: nowrap; }
+  [data-mode="agent"] .topbar > :first-child:not(h2) { grid-column: 1; grid-row: 1; justify-self: start; }
+  [data-mode="agent"] .topbar > .end { grid-column: 3; grid-row: 1; justify-self: end; gap: var(--space-2); }
+  [data-mode="agent"] .topbar [data-hide-sm] { display: none; }
+  [data-mode="agent"] .topbar [data-show-sm] { display: inline-grid; }
+}
 </style><link rel="canonical" href="app.html"><style>
 
 /* guided tour: blurred veil with a gliding hole, ring, glass card; one calm move per stop */
