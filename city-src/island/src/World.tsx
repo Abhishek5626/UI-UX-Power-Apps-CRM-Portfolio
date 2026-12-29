@@ -1,7 +1,7 @@
 // The 3D world, on the reference's stack (island/TECH_TEARDOWN.md): R3F Canvas, PCF shadows, NeutralToneMapping, PerformanceMonitor DPR,
 // drei useGLTF (meshopt), Rapier character + box colliders, one sun with a tight ortho shadow box on the hero's island.
 import * as THREE from 'three';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance } from '@react-three/drei';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
@@ -374,10 +374,21 @@ function Ready() {   // the first island + hero are in: fly from the clay chain 
   return null;
 }
 
+// a glb that fails to load (404, bad file) shows its fallback instead of taking the whole canvas down
+class Safe extends Component<{ f: any, children: any }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  componentDidCatch(e: any) { console.warn('[island] asset failed, using fallback:', e?.message || e); }
+  render() { return this.state.bad ? this.props.f : this.props.children; }
+}
+function ClayFailed({ n }: { n: number }) {   // still counts as loaded, so the page leaves the loading frame
+  useEffect(() => { useUI.getState().set({ loaded: useUI.getState().loaded + 1 }); }, []);
+  return <Clay n={n} />;
+}
 // island by island: the hero's island first, the rest once it is in (clay silhouettes until then)
 function Islands() {
   const first = useUI((s: any) => s.loaded >= 1);
-  return <>{WORLD.islands.map((_, n) => <Suspense key={n} fallback={<Clay n={n} />}>{n === WORLD.start || first ? <IslandModel n={n} /> : <Clay n={n} />}</Suspense>)}</>;
+  return <>{WORLD.islands.map((_, n) => <Safe key={n} f={<ClayFailed n={n} />}><Suspense fallback={<Clay n={n} />}>{n === WORLD.start || first ? <IslandModel n={n} /> : <Clay n={n} />}</Suspense></Safe>)}</>;
 }
 
 export default function World() {
@@ -395,12 +406,12 @@ export default function World() {
     <Suspense fallback={null}><Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
       <Colliders />
       <Suspense fallback={null}>
-        <Hero />
+        <Safe f={null}><Hero /></Safe>
         <Pins />
         <Ready />
       </Suspense>
     </Physics></Suspense>
-    <Suspense fallback={null}><Dog /><Birds /></Suspense>
+    <Safe f={null}><Suspense fallback={null}><Dog /><Birds /></Suspense></Safe>
     <Boat />
     <Probe />
     <Lamps />
