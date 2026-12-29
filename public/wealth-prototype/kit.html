@@ -204,7 +204,7 @@
   --t-caption-strong: var(--weight-medium) var(--font-size-12)/18px var(--font-sans);
   --gutter: var(--space-6);
   --stack: var(--space-4);
-  --card-pad: var(--space-5);
+  --card-pad: var(--space-4);  /* 16, Contra; spacing hierarchy 29 Dec */
   --row-h: 44px;
   --row-pad: var(--space-3);
   --target: 32px;
@@ -996,8 +996,7 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
 .c-tabs button[aria-selected="true"] { color: var(--color-text); }
 .c-tabs button:hover { color: var(--color-text); }
 .c-tabs button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
-.content > :has(> .c-tabs) { margin-bottom: 24px; }  /* + the 22 stack gap = Contra's 46 */
-.content > :has(> .c-tools) { margin-bottom: 2px; }  /* 22 + 2 = 24 to the card */
+
 .c-tools { display: flex; align-items: center; gap: 8px; }
 .c-tools .input.search { width: 354px; height: 32px; min-height: 32px; border-radius: var(--r-pill); background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: none; }
 .c-tools .iconbtn { width: 36px; height: 36px; background: var(--color-surface); border: 1px solid var(--color-border); }
@@ -1021,6 +1020,35 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
 }
 /* a centred stack centres its children too (the client's avatar, name and status sat on the left edge) */
 .center.stack-1, .center.stack-2, .center.stack-3, .center.stack-4 { align-items: center; }
+
+/* every filter / sort menu = plain text + chevron, no box (Contra "Sort: Relevance"); form fields keep their box */
+.text-menu { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font: var(--weight-regular) 14px/20px var(--font-sans); color: var(--color-text); white-space: nowrap; }
+.text-menu svg.i { width: 16px; height: 16px; flex: none; }
+.text-menu > svg.i:first-child { color: var(--color-text-muted); }
+.text-menu:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.text-menu:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+.toolbar:has(> .text-menu) { gap: var(--space-5); }
+@media (max-width: 767px) { .c-tools .text-menu { display: none; } }
+/* client panel header avatar = the table's 48 (it was 88, larger than anything else on the desk) */
+.p-panel .center .avatar { width: 48px; height: 48px; font: var(--weight-medium) 14px/20px var(--font-sans); }
+
+/* desk spacing hierarchy (29 Dec, from Contra measured 1:1): each level about double the one inside it
+   item lines 2 · inside a card 12 · card padding 16 · section head -> its card 12 · controls -> what they control 24 · section -> section 40 */
+[data-mode="agent"] .desk .content { gap: 40px; }
+[data-mode="agent"] .desk .content > .p-chips, [data-mode="agent"] .desk .content > .p-toolbar, [data-mode="agent"] .desk .content > .p-steps { margin-bottom: -16px; }  /* 40 - 16 = 24 */
+[data-mode="agent"] .desk .content > :has(> .c-tabs) { margin-bottom: 6px; }  /* tabs -> search row = Contra's 46 */
+
+[data-mode="agent"] .desk .card.stack, [data-mode="agent"] .desk .card > .stack { gap: 12px; }
+[data-mode="agent"] .desk .cols, [data-mode="agent"] .desk .cols-3 { gap: 20px; }
+@media (max-width: 767px) {
+  [data-mode="agent"] .desk .content { gap: 32px; }
+  [data-mode="agent"] .desk .content > .p-chips, [data-mode="agent"] .desk .content > .p-toolbar, [data-mode="agent"] .desk .content > .p-steps { margin-bottom: -12px; }  /* 20 */
+  [data-mode="agent"] .desk .content > :has(> .c-tabs) { margin-bottom: 0; }
+  [data-mode="agent"] .desk .cols, [data-mode="agent"] .desk .cols-3 { gap: 16px; }
+}
+/* avatars are always circles: never squeezed by a flex row, a table cell or a grid track, in any browser */
+.avatar { aspect-ratio: 1 / 1; flex: none; box-sizing: border-box; min-width: 0; min-height: 0; }
+.is-contra .avatar, .p-panel .center .avatar { min-width: 48px; min-height: 48px; max-height: 48px; }
 </style><style>
 .kit { max-width: 1440px; margin: 0 auto; padding: var(--space-8) var(--space-6) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
 .kit h1 { font: var(--t-title); }
