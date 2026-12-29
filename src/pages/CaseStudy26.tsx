@@ -88,8 +88,8 @@ const KAVYA = [
     text: 'Every client has a status, waiting approval, needs review, on plan, and their drift from plan, so the list sorts itself by what needs action.' },
   { shot: 'desk-clients', ring: 'panel', icon: 'layout', title: 'No separate client page', from: 'Quo',
     text: 'Clicking a client opens a panel beside the list: family, managed account, notes and New proposal. Kavya never loses her place in the list.' },
-  { shot: 'desk-proposal', ring: 'summary', icon: 'receipt', title: 'The costs are part of the proposal', from: 'Square',
-    text: 'While she builds the switch, the mix after it, the exit load and tax inside the ₹1.25 L limit add up beside it. What Anil will read is what she sees.' },
+  { shot: 'desk-proposal', ring: 'summary', icon: 'receipt', title: 'The costs are part of the proposal', from: 'Binance, Uniswap, Square',
+    text: 'Each switch reads as one line: from Flexi Cap Fund to Corporate Bond Fund, how much, with 25%, 50% or All of what Anil holds, and his new equity and debt mix right under it. The exit load and tax inside the ₹1.25 L limit add up beside it. What Anil will read is what she sees.' },
 ]
 
 const CUSTOMER_STOPS = [

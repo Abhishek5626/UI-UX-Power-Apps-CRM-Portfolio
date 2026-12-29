@@ -894,6 +894,41 @@ body.is-scrolled .phone.is-blue .p-head, body.is-scrolled .phone.is-blue .p-head
 .p-items .add-line:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft-2); }
 .p-items .hstack > .iconbtn { background: var(--color-surface-3); border-color: transparent; }
 @media (max-width: 767px) { .p-items .table tr:last-child td { border-bottom: 0; } }
+
+/* fund switch (replaces the invoice table): From -> To as one sentence, amount with quick picks, effect line.
+   refs: Binance/Monarch transfer (from, arrow, to), Uniswap (25/50/All chips + effect), Mercury (inline add) */
+.switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.switch .sw-n { grid-column: 1; font: var(--t-label-strong); color: var(--color-text-muted); }
+.switch .sw-del { grid-column: 2; grid-row: 1; justify-self: end; margin: -10px -10px -10px 0; }
+.sw-pair { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr); align-items: end; gap: var(--space-2); }
+.sw-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sw-k { font: var(--t-caption); color: var(--color-text-muted); }
+.sw-fund { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: 10px var(--space-3); border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-surface); cursor: pointer; min-width: 0; }
+.sw-fund:hover { border-color: var(--color-text-muted); }
+.sw-fund:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.sw-fund .main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.sw-fund .main b { font: var(--t-body-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-fund .main span { font: var(--t-caption); color: var(--color-text-muted); }
+.sw-fund > svg.i { width: 16px; height: 16px; color: var(--color-text-muted); flex: none; }
+.sw-arrow { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 14px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); }
+.sw-arrow svg.i { width: 16px; height: 16px; }
+.sw-amt { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-3); }
+.sw-amt .sw-k { flex-basis: 100%; }
+.sw-input { width: 200px; height: 44px; gap: 6px; background: var(--color-surface); border: 1px solid var(--color-border-strong); }
+.sw-input input { flex: 1; min-width: 0; border: 0; background: none; font: var(--t-body-strong); color: inherit; outline: none; text-align: right; }
+.sw-input:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft-2); }
+.sw-chips { display: flex; gap: 6px; }
+.sw-chips .pill[aria-pressed="true"] { background: var(--color-primary-soft-2); color: var(--color-primary); border-color: transparent; }
+.sw-of { font: var(--t-caption); color: var(--color-text-muted); }
+.sw-effect { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-4); margin: 0; padding: 10px var(--space-3); border-radius: 10px; background: var(--color-surface-3); font: var(--t-caption); color: var(--color-text-muted); }
+.sw-effect svg.i { width: 16px; height: 16px; color: var(--color-primary); }
+.sw-effect b { font-weight: 600; color: var(--color-text); }
+.sw-add { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); margin-left: calc(-1 * var(--space-2)); }
+@media (max-width: 767px) {
+  .sw-pair { grid-template-columns: minmax(0, 1fr); }
+  .sw-arrow { margin: -2px auto; transform: rotate(90deg); }
+  .sw-input { width: 100%; }
+}
 </style><link rel="canonical" href="app.html"><style>
 
 /* guided tour: blurred veil with a gliding hole, ring, glass card; one calm move per stop */
@@ -1014,6 +1049,14 @@ document.addEventListener('pointerdown', (e) => {
     k.style.transform = done ? `translateX(${max}px)` : ''; if (done) { s.classList.add('is-done'); s.lastChild.textContent = 'Approved'; toast(s.dataset.toast); } };
   k.addEventListener('pointermove', mv); k.addEventListener('pointerup', up, { once: true });
 });
+// fund switch: % chips fill the amount, the effect line follows it (equity -> debt, sample totals from parts.AMT)
+const swFx = (s) => { const T = +s.dataset.total, held = +s.dataset.held, i = s.querySelector('.sw-input input');
+  let a = Math.min(held, +i.value.replace(/\D/g, '') || 0); const p = (n) => Math.round(n / T * 100) + '%';
+  s.querySelector('[data-eq]').textContent = p(2371390) + ' \u2192 ' + p(2371390 - a); s.querySelector('[data-dt]').textContent = p(1684935) + ' \u2192 ' + p(1684935 + a);
+  s.querySelectorAll('[data-pct]').forEach((c) => c.setAttribute('aria-pressed', String(Math.round(held * c.dataset.pct / 100) === a))); };
+document.addEventListener('click', (e) => { const c = e.target.closest('.switch [data-pct]'); if (!c) return; const s = c.closest('.switch');
+  s.querySelector('.sw-input input').value = Math.round(s.dataset.held * c.dataset.pct / 100).toLocaleString('en-IN'); swFx(s); });
+document.addEventListener('input', (e) => { const s = e.target.closest('.switch'); if (s) swFx(s); });
 document.addEventListener('input', (e) => {
   const r = e.target.closest('.slider input'); if (!r) return; const w = r.closest('.slider');
   w.querySelector('.fill').style.width = r.value + '%'; w.querySelector('.thumb').style.left = r.value + '%';
