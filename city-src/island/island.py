@@ -613,7 +613,7 @@ def side_lift(o, k=1.4):
     lift_alb(buf, k, idx); a.data.foreach_set('color', buf.ravel())
 
 
-def studio_hall_kit(x, y, z, k=0.78):
+def studio_hall_kit(x, y, z, k=0.86):   # r11b: 0.94 measured 0.655 of the phone width, 0.86 -> ~0.60; r11: 0.78 read too small on the phone (his palace ~0.60 of the width)
     """r10: build the hall, then scale it k x about its base centre (at matched hero size ours was ~25% too big vs his palace). Meshes are world-space."""
     n0, c0, s0 = len(S['parts']), len(S['col']), len(S['spots'])
     _studio_hall_kit(x, y, z)
@@ -715,10 +715,10 @@ def kit_shop(key, rel, x, y, w_, sign, bar, recol=None, z=TOP):
     f = y - D / 2
     zs = z + min(3.2, H * 0.62); add(box('sign', (x, f - 0.14, zs), (W * 0.62, 0.16, 0.62), sign, bevel=0.04))
     if key == 'starbucks':   # r10: flat brand marks on the face (ours, simplified): white ring + green disc
-        add(disc('smark', (x, f - 0.25, zs), 0.27, WHITE_P), disc('smark', (x, f - 0.29, zs), 0.2, sign))
+        add(disc('smark', (x, f - 0.25, zs), 0.29, WHITE_P), disc('smark', (x, f - 0.29, zs), 0.21, sign), disc('smark', (x, f - 0.33, zs), 0.12, WHITE_P))   # r11: + white centre (r10 thin ring read as an 'o')
     elif key == 'nike':   # white swoosh: short down-stroke into a long rising tail
-        add(box('swoosh', (x - 0.42, f - 0.26, zs - 0.02), (0.36, 0.06, 0.1), WHITE_P, tilt=0.7, bevel=0.0),
-            box('swoosh', (x + 0.12, f - 0.26, zs - 0.03), (0.95, 0.06, 0.09), WHITE_P, tilt=-0.38, bevel=0.0))
+        add(box('swoosh', (x - 0.42, f - 0.26, zs - 0.02), (0.38, 0.06, 0.16), WHITE_P, tilt=0.7, bevel=0.0),   # r11: strokes 0.1 -> 0.16 (r10 swoosh read as a hairline)
+            box('swoosh', (x + 0.12, f - 0.26, zs - 0.03), (1.0, 0.06, 0.15), WHITE_P, tilt=-0.38, bevel=0.0))
     else:
         add(box('signbar', (x, f - 0.24, zs), (W * 0.42, 0.06, 0.16), bar, bevel=0.0))
     spot(x, y, max(W, D) / 2 * 0.95); collide((x, y, z + H / 2), (W * 0.95, D * 0.95, H))
@@ -1009,22 +1009,18 @@ def build_studio():
     S['paths'] = [[(-4.5, -2.7), (-4.5, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.5, -5.0), (-5.6, -5.0), (-5.6, -HY + 0.5)]]
     zt = terrace(-11.0, -0.6, 2.0, 9.3, 1.1, step_x=-4.5, step_w=3.6)
     studio_hall_kit(-4.5, 5.0, zt)
-    for x in (-10.1, 1.1):
-        potted(x, 0.2, z=zt, s=1.2)
+    potted(1.1, 0.2, z=zt, s=1.2); pine(-9.6, -0.1, 1.0, z=zt)   # r11: front-left terrace pine in the phone frame, like his left-front pine
     home(8.3, 6.3)
-    tulsi(5.0, 2.4)
-    for lx, ly in ((-8.4, -4.4), (-0.6, -4.4), (3.8, -1.6), (3.8, -7.2)):
-        stone_lantern(lx, ly)
-    chai_stall(8.2, -8.6); bench(5.2, -8.9, 0.0)
+    for lx in (-8.4, -0.6, 3.4, 7.4):   # r11: lanterns in one tidy row like his (was scattered); tulsi, 2 benches, 3 jar groups dropped (~60% props)
+        stone_lantern(lx, -3.8)
+    chai_stall(8.2, -8.6)
     pier(-5.6, -HY, (0, -1)); signboard(-7.4, -8.6, 0.0, BOARD[0])
     lawn(-11.4, -8.4, -9.4, -1.6, trees=0)
     banyan(-10.4, -5.0, 0.55)
     tree(10.8, -1.6, 1.2, LEAF[2]); kit_tree(4.6, 0.6, '#EE9FBA', 'tree_oak.glb', 3.4)
-    for mx, my in ((-8.0, -8.0), (2.2, -7.8), (6.6, -2.6)):   # r3: clay jars at the plaza edges
-        matkas(mx, my)
-    tree(2.9, 8.2, 1.9, LEAF[2]); pine(-11.6, 3.0, 1.1); pine(-9.8, 8.6, 1.0, z=zt); pine(6.4, 8.6, 1.05)   # r10: flat-pad pines (tree_plateau read as a plain kit tree); r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
+    tree(6.9, 9.3, 1.33, LEAF[2]); pine(-11.6, 3.0, 1.1);   # r11: big yellow 0.7x, tucked behind the brick house (was 2.9, 8.2, 1.9; r11 at 9.2, 9.2 was fully hidden); pine(-10.5, 9.0, 1.0, z=zt); pine(2.6, 9.0, 1.05)   # r10: flat-pad pines (tree_plateau read as a plain kit tree); r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
-    planter(-7.0, -1.4); planter(-2.0, -1.4); bench(0.6, -2.4, 0.0)
+    planter(-7.0, -1.4); planter(-2.0, -1.4)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
     S['skip_kerb'].append((HX, EAST_Y, 1.7))
 
