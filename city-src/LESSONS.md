@@ -644,3 +644,9 @@ Every builder reads this before touching Blender. After every audit, add what wa
 - (Water) Sparkle needs a share cap: a uniform 0.70-0.76 noise threshold read as snow (5 % of sea pixels). Keep it ~0.5 % and only inside broad patches; crest lightening above ~0.1 reads as whitecaps/clouds.
 - (Water) Monkeypatching bpy.ops.render.render from a wrapper does NOT take (the crop test rendered full frame): crop the PNG in PIL instead, or add a real option to the script.
 - (Water) A metric must follow the look: a global "brighter than median" glint share reads the shallow-to-deep gradient as 30 % glint; measure sparkle against a local blur (L - gauss8 > 25).
+
+- (Water r2, 29 Dec) AgX Very High Contrast pulls saturated blues toward cyan: input sRGB hue 200 rendered 180. Set a target hue ~15 deg past the goal and measure the render, not the swatch.
+- (Water r2) Time an A/B before blaming a shader: at 1080p/256 the whole city build is 12-19 min and varies by 7 min run to run, while the sea shader costs ~1 min more than the old one. A slow 4K final is mostly the build + RAM (6.9 of 24 GB free), not the material; log build time (grep "CITY camera" in the log) and free RAM.
+- (Water r2) A wet-sand multiply with a bluer factor (0.60, 0.62, 0.70) darkens AND desaturates; a warm factor made a burnt-orange smear.
+- (Water r2) Check other cameras with a crop of the frame edge facing the sea before re-rendering them: McDonald's / Travel / Say Hello show dry sand only, so the sea and wet band changes do not reach them.
+- (Water r2) The 4K overview final crashed at 10 min (C++ exception, free RAM fell to 244 MB of 24 GB: Chrome 8.7 GB + Claude 6.4 GB + Figma 2.3 GB open). Before a long final, check free RAM is > ~9 GB; Blender needs ~7 GB for this scene.
