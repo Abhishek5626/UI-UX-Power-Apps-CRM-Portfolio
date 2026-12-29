@@ -90,3 +90,12 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | ours | 390x844 DPR2 | 140 | 35 | 1 | 292 ms |
 | ours | 1440x900 | 140 | 33 | 1 | 327 ms |
 Ours is faster on average, but has ONE 290-330 ms freeze on the first key press (frame 1-3). It is a synchronous keydown handler: dispatching the first keydown takes 122 ms in JS before any frame. Prime suspect: main.tsx `unlock` (A.unlock + SND.unlock, audio context / decode) still registered because the CDP-tapped "Look around" pointerdown did not remove it. Not yet proven. Our hero also only moved 3.8 m in 10 s with W (blocked by the hall in front of the start point); his walked freely.
+
+## Walk motion r2 (29 Dec, BODY = HS*1.15, CLIP_V walk 1.2*HS) - strip city-src/final/parity/motion_walk_r2.jpg (top 2 rows his 10 fps, bottom ours ~7 fps)
+| | his | ours | diff |
+|---|---|---|---|
+| top walk speed | 1.9 m/s | 3.715 m/s (= 1.9*BODY, measured __rt.motion) | scaled |
+| steps/s | ~4.4 (40 fps crop: kick every ~9 frames) = 4.5 by his 0.42 m footstep rule | 4.12 (walk clip 0.883 s, timeScale 3.715/2.04 = 1.82) | -8% |
+| body-heights/s | 1.40 (1.9 / 1.36 m capsule) | ~1.35-1.43 (3.715 / 2.6-2.75 m hero, bone span 2.60) | -4..+2% |
+| rest -> 90% speed | - | 0.49 s | not measured on his |
+Gap: our walk clip strides 0.38 body-heights vs his 0.31, so the 1.2 clip speed makes feet slip ~14% (0.31*HS m/s). Real fix: shorten the walk clip stride ~18% in chars pipeline, then CLIP_V back to 1.4.

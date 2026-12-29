@@ -21,7 +21,13 @@ export const P = {
   board: 7.2, boardAccel: 1.8, boardPush: 2, pushEvery: 0.7, boardFriction: 0.9, boardBrake: 7, boardTurnSlow: 5, boardTurnFast: 2.1, ollie: 0.55,
   stepEvery: 0.42, arriveSwitch: 0.35, arriveLast: 0.06,
 };
-const CLIP_V: Record<string, number> = { walk: 1.4 * HS, run: 2.8 * HS };   // clip speeds from chars/verify.mjs: timeScale = speed / clip speed
+// their numbers are for their hero; ours is BODY x taller on screen-equal zoom (HS cast x 1.15, World.tsx zoomRange), so every
+// length / speed / acceleration scales by BODY: same body-heights per second, same air time, legs at the same cadence (no glide)
+export const BODY = HS * 1.15;
+for (const k of ['walk', 'footAccel', 'footBrake', 'footMaxAccel', 'pivotBrake', 'airAccel', 'airMaxAccel', 'jumpHeight', 'gravity', 'fallGravity', 'maxFall',
+  'board', 'boardAccel', 'boardPush', 'boardFriction', 'boardBrake', 'ollie', 'stepEvery', 'arriveSwitch', 'arriveLast'] as const) P[k] *= BODY;
+// walk 1.2 not the built-for 1.4: his cadence is 4.5 steps/s at 1.40 body-heights/s, our clip strides 0.38 bh vs his 0.31, so legs run 1.17x (~14% foot slip) to hit 4.1 steps/s
+const CLIP_V: Record<string, number> = { walk: 1.2 * HS, run: 2.8 * HS };   // clip speeds from chars/verify.mjs: timeScale = speed / clip speed
 const KEYMAP: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const len = (x: number, y: number) => Math.hypot(x, y);
 const onBridge = (x: number, y: number) => {
@@ -97,7 +103,7 @@ export function Hero() {
       if (dl > 1e-5) { const s = Math.min(dl, rate * dt) / dl; h.vx += dx * s; h.vy += dy * s; }
       const sp = len(h.vx, h.vy);
       // yaw follows velocity above 0.3 m/s (no jitter at rest); on a tap path it also turns toward the waypoint from rest
-      if (sp > 0.3 || (G.path && mag > 0)) { const want = sp > 0.3 ? Math.atan2(h.vx, h.vy) : Math.atan2(dirx, diry); h.yaw += Math.atan2(Math.sin(want - h.yaw), Math.cos(want - h.yaw)) * Math.min(1, dt * P.turn); }   // yaw only above 0.3 m/s
+      if (sp > 0.3 * BODY || (G.path && mag > 0)) { const want = sp > 0.3 * BODY ? Math.atan2(h.vx, h.vy) : Math.atan2(dirx, diry); h.yaw += Math.atan2(Math.sin(want - h.yaw), Math.cos(want - h.yaw)) * Math.min(1, dt * P.turn); }   // yaw only above 0.3 m/s
     }
     // --- move: no floor (the sea) blocks that axis; Rapier slides along walls
     let dx = h.vx * dt, dy = h.vy * dt;
@@ -106,10 +112,10 @@ export function Hero() {
     let mx = 0, my = 0;
     if ((dx || dy) && body.current) { ctrl.computeColliderMovement(col.current, { x: dx, y: 0, z: -dy }); const cm = ctrl.computedMovement(); mx = cm.x; my = -cm.z; }
     h.x += mx; h.y += my;
-    if (dt > 0) { const ax = mx / dt, ay = my / dt; if (len(ax, ay) < len(h.vx, h.vy) - 0.5) { h.vx = ax; h.vy = ay; } }   // bumped: keep the real speed
+    if (dt > 0) { const ax = mx / dt, ay = my / dt; if (len(ax, ay) < len(h.vx, h.vy) - 0.5 * BODY) { h.vx = ax; h.vy = ay; } }   // bumped: keep the real speed
     h.speed = len(mx, my) / Math.max(dt, 1e-4);
     // stuck on a tap path (pushed against something the grid missed) for 1.2 s: re-plan once from here, then give up
-    if (G.path && h.speed < 0.15) { mm.stuck += dt; if (mm.stuck > 1.2) { const end = G.path[G.path.length - 1]; mm.stuck = 0; G.path = mm.replanned ? null : findPath([h.x, h.y], [end[0], end[1]]); mm.replanned = !!G.path; } }
+    if (G.path && h.speed < 0.15 * BODY) { mm.stuck += dt; if (mm.stuck > 1.2) { const end = G.path[G.path.length - 1]; mm.stuck = 0; G.path = mm.replanned ? null : findPath([h.x, h.y], [end[0], end[1]]); mm.replanned = !!G.path; } }
     else { mm.stuck = 0; if (!G.path) mm.replanned = false; }
     G.island = islandAt(h.x, h.y).n;
     // --- vertical: jump buffer 0.13, coyote 0.1, gravity 22 up / 38 down, jump cut 0.45, snap 0.35
@@ -130,19 +136,19 @@ export function Hero() {
     NEXT.x = h.x; NEXT.y = h.z; NEXT.z = -h.y; body.current?.setNextKinematicTranslation(NEXT);
     vis.current.position.set(h.x, h.z, -h.y); vis.current.rotation.y = h.yaw;   // drawn from this frame's state, not the interpolated physics body (no step lag vs the camera)
     // --- footsteps every 0.42 m (grounded, > 0.4 m/s), stone vs wood, alternate feet; scooter roll loop
-    if (h.grounded && !riding && h.speed > 0.4) { mm.stepD += h.speed * dt; if (mm.stepD >= P.stepEvery) { mm.stepD -= P.stepEvery; mm.foot ^= 1; SND.step(onBridge(h.x, h.y) ? 'wood' : 'stone', h.speed, mm.foot); } }
+    if (h.grounded && !riding && h.speed > 0.4 * BODY) { mm.stepD += h.speed * dt; if (mm.stepD >= P.stepEvery) { mm.stepD -= P.stepEvery; mm.foot ^= 1; SND.step(onBridge(h.x, h.y) ? 'wood' : 'stone', h.speed, mm.foot); } }
     else mm.stepD = 0;
     SND.roll(riding && h.grounded ? h.speed : 0);
     // --- animation weights: damp(weight, target, 10, dt), walk timeScale follows the real speed
     if (G.oneShot) { one.current = { name: G.oneShot, t: 0 }; G.oneShot = ''; }
     const os = one.current, osA = acts[os.name];
     if (osA && os.t === 0) osA.reset().play();
-    if (osA) { os.t += dt; if (os.t > osA.getClip().duration * (os.name === 'jump' ? 0.85 : 1) || (os.name !== 'jump' && h.speed > 0.6)) one.current = { name: '', t: 0 }; }
+    if (osA) { os.t += dt; if (os.t > osA.getClip().duration * (os.name === 'jump' ? 0.85 : 1) || (os.name !== 'jump' && h.speed > 0.6 * BODY)) one.current = { name: '', t: 0 }; }
     const tgt = TGT.current, gs = h.speed; for (const n in tgt) tgt[n] = 0;
     if (riding) tgt.ride = 1;
     else if (osA && one.current.name) tgt[os.name] = 1;
     else if (!h.grounded) tgt.jump = 1;
-    else { const k = THREE.MathUtils.clamp(gs / 0.5, 0, 1); tgt.idle = 1 - k; tgt.walk = k; }
+    else { const k = THREE.MathUtils.clamp(gs / (0.5 * BODY), 0, 1); tgt.idle = 1 - k; tgt.walk = k; }
     for (const [n, a] of ENT) {
       const w = damp(wgt.current[n] ?? 0, tgt[n] ?? 0, 10, dt); wgt.current[n] = w; a.setEffectiveWeight(w);
       if (n === 'walk' || n === 'run') a.timeScale = Math.max(0.3, gs / CLIP_V[n]);
