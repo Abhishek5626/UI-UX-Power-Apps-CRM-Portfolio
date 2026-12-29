@@ -1,14 +1,12 @@
-# Kit r5 hand-off (29 Dec ~22:05)
-Done + baked + shot (120.9k tris: studio 28.8k / work 31.1k / travel 39.2k / brands 21.9k; shipped isl_*.glb 2.13 MB, island.glb 2.12 MB):
-- RIDGE mat #8A8E94; kit hall ridge 0.55 x 0.18 m (was 1.7 x 0.34), ridge ends smaller
-- dog_spot: kennel gone, mat + water bowl only, no collider
-- matkas: POT #7A4A32 / neck #5E3826, radii 0.46/0.36 (was 0.34/0.26), wider collider
-- studio_hall_kit: WALL ochre #EAB83E + frames #B88A36; pillars own PILL recol #8E2F26, scale 1.5 (was 2.6, ochre/red shared)
-- big trees: kit_tree(2.9, 8.2) yellow s5.2, (-11.0, 8.4) green s4.6
-- tools/shoot.sh: after Look around, glides the camera to each island (G.view='world' so it doesn't snap back to the hero) -> raw_kit/<d|m>_R/isl0..3.jpg + pairs look_kit_<d|m>_R_isl<n>.jpg (ref side = ref 02_lookaround; the ref has no per-island stills)
-Pairs: final/parity/look_kit_{d,m}_r5.jpg, look_kit_{d,m}_r5_isl0..3.jpg; sheets sheet_kit_d_r5.jpg, sheet_kit_m_r5.jpg. r4 = intermediate (islands 1/3 mis-framed).
-PARITY.md Look rows updated: no row is a match.
-Facing check (from the r5 island shots, by eye at sheet size): McDonald's front faces camera; Say Hello hut door side faces camera-left; Starbucks/Nike show a sign face but their darker sides dominate -> NOT confirmed, check at full size.
-Gaps: hall front wall in shade reads brown, not the ref's bright yellow lattice (try lighter ochre on the shaded front or a lattice-window kit piece on every front bay); green tree behind hall hidden (move to x -12, y 2..4 west side); welcome camera closer than ref (ref shows whole island, palace upper-left); work + travel islands over-treed vs ref (cut ~half the kit/blob trees there); lanterns still small at default zoom.
-Not done / not checked: colliders of new trees and bigger jars not walked in the page; 4 MB total not re-measured with chars (glbs alone 2.13 MB).
-Next: thin the trees on work/travel, move the green tree, brighten the hall front, re-bake (GATE=3 bash island/run.sh; bash island/shrink.sh), bash island/tools/shoot.sh r6.
+# Kit r6 hand-off (29 Dec ~22:20)
+Done + baked + shot (116.4k tris: studio 28.8k / work 28.3k / travel 37.4k / brands 21.9k; shipped isl_*.glb 2.08 MB, island.glb 2.07 MB; no Traceback):
+- trees: more_trees work 3 / travel 2 (was 9 each); work lawn trees 1, dropped kit tree (-4.2,1.6); travel lawn trees 2, dropped kit trees (10.9,8.5) + (1.0,8.6)
+- green kit tree moved to (-11.6, 3.0) west of the hall (was -11.0, 8.4, hidden) - now visible upper-left of the hall
+- hall front lattice: front_lift() lifts albedo 1.3x on the south wall ring + upper band, tags alb alpha 0.5; bake uses AO 0.75+0.25*ao on tagged faces (lights untouched)
+- stone_lantern(k=1.3): all sizes/heights + collider x1.3
+- place(..., rz=) added; Say Hello rz=0.6 rad, door now turned toward the camera
+Pairs: final/parity/look_kit_{d,m}_r6*.jpg (welcome, look, isl0..3); sheets final/parity/sheet_kit_d_r6.jpg (5 ours + ref look), sheet_kit_m_r6.jpg (welcome, isl0, isl2, ref phone welcome).
+Seen in the desktop sheet: work + travel clearly calmer; green tree visible; Say Hello sign/door face the camera; Starbucks + Nike sign faces on the visible south side (looked at isl3 full size in r5 and r6 sheet: signs show, darker sides dominate).
+Gaps: hall main front still reads brown-ish in shade vs ref bright yellow (upper band better) -> try k 1.5 or recolour WALL frames #B88A36 lighter on the front only; lanterns still small next to the ref; welcome camera closer than ref; phone sheet built but NOT looked at.
+NOT done: colliders of moved tree / bigger lanterns / jars NOT walked in the page; PARITY Look rows updated by text only (no new match); 4 MB total with chars not re-measured.
+Next: look at sheet_kit_m_r6.jpg once, walk colliders (hero into the green tree at studio (-11.6,3), a lantern, a jar group), then front k 1.5 + re-bake r7.

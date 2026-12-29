@@ -569,6 +569,18 @@ def studio_hall(x, y, z):
     log('studio hall %.1f x %.1f, %.1f m tall above its terrace (%.1f above paving)' % (EW, ED, h, zr + 0.8 - TOP))
 
 
+def front_lift(objs, yf, k=1.3):
+    """r6: the hall's south (camera) face reads bright yellow like the ref palace: lift its albedo k x and tag it (alb alpha 0.5) for a softer AO in the bake."""
+    objs = list(objs)
+    for o in objs:
+        co = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', co)
+        if co[1::3].mean() > yf + 0.6:
+            continue
+        a = o.data.color_attributes['alb']; buf = np.empty(len(o.data.loops) * 4, np.float32); a.data.foreach_get('color', buf); buf = buf.reshape(-1, 4)
+        buf[:, :3] = np.clip(buf[:, :3] * k, 0, 1); buf[:, 3] = 0.5; a.data.foreach_set('color', buf.ravel())
+    return objs
+
+
 def studio_hall_kit(x, y, z):
     """My Studio hero from Kenney Fantasy Town Kit pieces (CC0) recoloured like the reference palace: ochre panelled walls with red posts,
     red veranda pillars, TWO low slate tiers (a skirt roof + a hip roof with a long ridge) with a visible ochre lattice band between them.
@@ -585,7 +597,7 @@ def studio_hall_kit(x, y, z):
         add(box('hstep', (x, y - 0.4 - (D + 3.4) / 2 - 0.3 * (2 - i), z + 0.125 * (i + 1)), (3.6 + 0.4 * (2 - i), 0.32, 0.25 * (i + 1)), STONE if i else CAP, bevel=0.03))
     zb = z + 0.5; H1 = 3.8
     front = lambda i, j, a: K.FT + ('wall-wood-door.glb' if (j == 0 and i in (2, 3)) else 'wall-wood-window-glass.glb' if (i + j) % 2 == 0 or j == 0 else 'wall-wood.glb')
-    add(*K.ring(K.FT + 'wall-wood.glb', None, x, y, n, m, zb, t, sz=H1, recol=WALL, edge_out=0.0, pick=front))
+    add(*front_lift(K.ring(K.FT + 'wall-wood.glb', None, x, y, n, m, zb, t, sz=H1, recol=WALL, edge_out=0.0, pick=front), y - D / 2))
     for i in range(n + 1):                    # red veranda pillars under the skirt, front + back rows, and the side rows
         for yy in (y - D / 2 - t * 0.55, y + D / 2 + t * 0.55):
             add(K.place(K.FT + 'pillar-wood.glb', x - W / 2 + i * t, yy, zb, 0, 1.5, H1, PILL))
@@ -598,7 +610,7 @@ def studio_hall_kit(x, y, z):
     zd = zs + 0.63 * t
     add(box('deck', (x, y, zd - 0.06), (W + 0.1, D + 0.1, 0.12), mat('roof_deck', '#6A6D72'), bevel=0.02))
     zu = zd; H2 = 2.1                         # the ochre lattice band between the tiers, set back 1.5 m from the wall line
-    add(*K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n - 2, m - 2, zu, t, sz=H2, recol=WALL, edge_out=0.0))
+    add(*front_lift(K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n - 2, m - 2, zu, t, sz=H2, recol=WALL, edge_out=0.0), y - (m - 2) * t / 2))
     ze = zu + H2
     add(box('beam2', (x, y, ze - 0.1), ((n - 2) * t + 0.3, (m - 2) * t + 0.3, 0.2), PILLAR, bevel=0.03))
     add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n - 1, m - 1, ze, t, recol=ROOFC2))   # tier 2: low hip, eave 0.86 m past the band
@@ -613,16 +625,16 @@ def studio_hall_kit(x, y, z):
     log('studio hall (kit) %.1f x %.1f, %.1f m tall above its terrace' % (EW, ED, h))
 
 
-def stone_lantern(x, y):
+def stone_lantern(x, y, k=1.3):
     """Plaza stone lantern (r3, chunky like the ref): wide square base, short round shaft, platform, fire box with glowing windows,
-    a wide hipped cap roof and a finial. ~2.3 m tall, 1.15 m across the roof."""
+    a wide hipped cap roof and a finial. ~2.3 m tall, 1.15 m across the roof; r6: k = 1.3x so it reads at the default zoom."""
     LR = mat('lantern_roof', '#A9A196')
-    add(box('slb', (x, y, TOP + 0.09), (1.0, 1.0, 0.18), STONE2, bevel=0.04), box('slb2', (x, y, TOP + 0.25), (0.78, 0.78, 0.14), CAP, bevel=0.04),
-        cyl('slshaft', (x, y, TOP + 0.32), 0.21, 0.7, CAP, 10), box('slplat', (x, y, TOP + 1.09), (0.8, 0.8, 0.14), STONE, bevel=0.04),
-        box('slbox', (x, y, TOP + 1.41), (0.58, 0.58, 0.5), CAP, bevel=0.03),
-        box('lamp_glow', (x, y, TOP + 1.43), (0.62, 0.3, 0.26), GLOW, bevel=0.0), box('lamp_glow', (x, y, TOP + 1.43), (0.3, 0.62, 0.26), GLOW, bevel=0.0),
-        frustum('slroof', (x, y, TOP + 1.66), (1.18, 1.18), (0.26, 0.26), 0.42, LR), ball('slfin', (x, y, TOP + 2.14), 0.12, LR, sub=1))
-    spot(x, y, 0.8); collide((x, y, TOP + 1.1), (1.0, 1.0, 2.2))
+    add(box('slb', (x, y, TOP + 0.09 * k), (1.0 * k, 1.0 * k, 0.18 * k), STONE2, bevel=0.04), box('slb2', (x, y, TOP + 0.25 * k), (0.78 * k, 0.78 * k, 0.14 * k), CAP, bevel=0.04),
+        cyl('slshaft', (x, y, TOP + 0.32 * k), 0.21 * k, 0.7 * k, CAP, 10), box('slplat', (x, y, TOP + 1.09 * k), (0.8 * k, 0.8 * k, 0.14 * k), STONE, bevel=0.04),
+        box('slbox', (x, y, TOP + 1.41 * k), (0.58 * k, 0.58 * k, 0.5 * k), CAP, bevel=0.03),
+        box('lamp_glow', (x, y, TOP + 1.43 * k), (0.62 * k, 0.3 * k, 0.26 * k), GLOW, bevel=0.0), box('lamp_glow', (x, y, TOP + 1.43 * k), (0.3 * k, 0.62 * k, 0.26 * k), GLOW, bevel=0.0),
+        frustum('slroof', (x, y, TOP + 1.66 * k), (1.18 * k, 1.18 * k), (0.26 * k, 0.26 * k), 0.42 * k, LR), ball('slfin', (x, y, TOP + 2.14 * k), 0.12 * k, LR, sub=1))
+    spot(x, y, 0.8 * k); collide((x, y, TOP + 1.1 * k), (1.0 * k, 1.0 * k, 2.2 * k))
 
 
 def matkas(x, y, n=3):
@@ -830,7 +842,7 @@ def boat(name, x, y, rz=0.0):
 
 
 # ---------------------------------------------------------------- places from rt/assets/src (flat colour per corner)
-def place(key, x, y, ext, cap, zs, z=TOP):
+def place(key, x, y, ext, cap, zs, z=TOP, rz=0.0):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(CITY, 'rt', 'assets', 'src', key + '.glb'))
     keep = []
@@ -848,7 +860,7 @@ def place(key, x, y, ext, cap, zs, z=TOP):
     bb = [Vector(c) for c in o.bound_box]
     lo, hi = Vector([min(v[i] for v in bb) for i in range(3)]), Vector([max(v[i] for v in bb) for i in range(3)])
     s = ext / max(hi.x - lo.x, hi.y - lo.y)
-    o.data.transform(Matrix.Translation((x, y, z - 0.04)) @ Matrix.Diagonal((s, s, s * zs, 1)) @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
+    o.data.transform(Matrix.Translation((x, y, z - 0.04)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((s, s, s * zs, 1)) @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
     sz = Vector(((hi.x - lo.x) * s, (hi.y - lo.y) * s, (hi.z - lo.z) * s * zs))
     log('place', key, 'tris %d -> %d' % (tris, sum(len(p.vertices) - 2 for p in o.data.polygons)), 'size %.1f x %.1f x %.1f' % tuple(sz))
     add(o); spot(x, y, max(sz.x, sz.y) / 2 * 0.95)
@@ -957,7 +969,7 @@ def build_studio():
     kit_tree(10.8, -1.6, '#E9B832', 'tree_default.glb', 3.2); kit_tree(4.6, 0.6, '#EE9FBA', 'tree_oak.glb', 3.4)
     for mx, my in ((-8.0, -8.0), (2.2, -7.8), (6.6, -2.6)):   # r3: clay jars at the plaza edges
         matkas(mx, my)
-    kit_tree(2.9, 8.2, '#E9B832', 'tree_default.glb', 5.2); kit_tree(-11.0, 8.4, '#6E9A4A', 'tree_default.glb', 4.6)   # r4: big round yellow + green by the hall (ref)
+    kit_tree(2.9, 8.2, '#E9B832', 'tree_default.glb', 5.2); kit_tree(-11.6, 3.0, '#6E9A4A', 'tree_default.glb', 4.6)   # r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
     planter(-7.0, -1.4); planter(-2.0, -1.4); bench(0.6, -2.4, 0.0)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
@@ -974,9 +986,9 @@ def build_work():
     pond(2.0, -6.0, 7.0, 3.4)
     hedge(-6.2, -9.1, -2.0, -8.5); hedge(6.0, -9.1, 9.6, -8.5)
     wall(-6.0, -2.9, -3.0, -2.6, 0.75); cricket(-5.0, -3.2)
-    lawn(9.2, 2.4, 11.3, 8.2, trees=2, leafs=[LEAF[0], LEAF[2]])
+    lawn(9.2, 2.4, 11.3, 8.2, trees=1, leafs=[LEAF[0], LEAF[2]])
     lawn(-11.3, -9.0, -8.9, -7.9, trees=0)
-    kit_tree(-10.8, -3.0, '#D8673A', 'tree_oak.glb', 3.4); kit_tree(-4.2, 1.6, '#6E9A4A', 'tree_default.glb', 3.0)
+    kit_tree(-10.8, -3.0, '#D8673A', 'tree_oak.glb', 3.4)
     planter(-1.6, -2.0); bench(5.4, -3.0, 0.0)
     signboard(-10.6, -4.6, 0.0, BOARD[1]); lamp(-7.6, -3.6); lamp(7.3, 0.2); lamp(-1.2, 0.2)
     bench(7.0, -8.0, 0.0); scooter(-1.6, -3.8, 0.3, SCOOT[3])
@@ -991,10 +1003,10 @@ def build_travel():
                   [(0.5, -0.6), (0.5, -5.0), (-6.0, -5.0)]]
     globe_landmark(-4.6, 5.4)
     travel_kiosk(0.5, 6.4)
-    place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:])
+    place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:], rz=0.6)   # r6: door turned toward the camera (was side-on, camera-left)
     rangoli(1.1, 3.6, 0.5)
     fence([(2.0, -9.0), (2.0, -3.6), (8.0, -3.6)], m=WHITE_P)
-    lawn(2.4, -8.9, 8.0, -4.0, trees=3, leafs=[LEAF[3], LEAF[1], LEAF[2]])
+    lawn(2.4, -8.9, 8.0, -4.0, trees=2, leafs=[LEAF[3], LEAF[1], LEAF[2]])
     banyan(-6.6, -2.6, 0.7)
     matkas(-2.4, -8.0); matkas(-9.6, 1.6)
     wall(-6.4, -9.2, -3.6, -8.9, 0.6)
@@ -1002,7 +1014,7 @@ def build_travel():
     lamp(0.1, 0.6); lamp(2.4, 0.6); lamp(-11.0, -3.4)
     scooter(9.6, 0.9, 0.0, SCOOT[0]); scooter(10.4, -1.6, 0.0, SCOOT[2])
     signboard(-9.0, -2.6, 0.0, BOARD[2]); cart(-3.0, -2.4, 0.3)
-    kit_tree(-10.9, 5.5, '#EE9FBA', 'tree_oak.glb', 3.3); kit_tree(10.9, 8.5, '#E9B832', 'tree_default.glb', 3.0); kit_tree(1.0, 8.6, '#6E9A4A', 'tree_detailed.glb', 3.2)
+    kit_tree(-10.9, 5.5, '#EE9FBA', 'tree_oak.glb', 3.3)
     for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
         bollard(-HX + 0.9, gy)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
@@ -1069,7 +1081,7 @@ for iid, name, cx, cy in ISLANDS:
     before = set(bpy.data.objects)
     BUILD[iid]()
     if iid != 'studio':   # the studio square stays open paving like the reference plaza; props sit at the edges
-        more_trees(9)
+        more_trees({'work': 3, 'travel': 2}.get(iid, 9))   # r6: work + travel calmer, like the ref islands
     kerb_band()
     fill_empty = fill(iid) if iid != 'studio' else 0
     shell(iid)
@@ -1178,7 +1190,8 @@ for o in VC:
     me = o.data
     alb = np.empty(len(me.loops) * 4, np.float32); me.color_attributes['alb'].data.foreach_get('color', alb); alb = alb.reshape(-1, 4)
     ao = np.empty(len(me.loops) * 4, np.float32); me.color_attributes['ao'].data.foreach_get('color', ao); ao = ao.reshape(-1, 4)[:, :1]
-    col = alb.copy(); col[:, :3] *= 0.4 + 0.6 * ao   # crevices tinted, not black
+    soft = alb[:, 3:] < 0.99   # r6: front_lift faces keep a lighter AO (0.75..1) so the lattice stays bright
+    col = alb.copy(); col[:, :3] *= np.where(soft, 0.75 + 0.25 * ao, 0.4 + 0.6 * ao); col[:, 3] = 1.0   # crevices tinted, not black
     me.color_attributes.remove(me.color_attributes['alb'])
     a = me.color_attributes['ao']; a.data.foreach_set('color', col.ravel()); a.name = 'Color'
     me.color_attributes.active_color = me.color_attributes['Color']
