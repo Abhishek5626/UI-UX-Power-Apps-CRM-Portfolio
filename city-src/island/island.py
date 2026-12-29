@@ -169,7 +169,7 @@ TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
 LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
 NEEM = mat('leaf_neem', '#7FAE4A'); BARK = mat('bark', '#6B4A33')
 POST = mat('post', '#2F3B3A'); GLOW = mat('lamp_glow', '#FFD9A0', emit=6.0); WIN = mat('win_glow', '#FFCF8A', emit=1.5)
-WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#B8643C'); MARI = mat('marigold', '#F29A1E')
+WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#B8643C'); POT2 = mat('pot_neck', '#94492B'); MARI = mat('marigold', '#F29A1E')
 MARI2 = mat('marigold2', '#F6C531'); AWN = mat('awning', '#C8473A'); AWN2 = mat('awning2', '#F4EBDD'); TEAL = mat('teal', '#2F7F7A')
 BRASS = mat('brass', '#C99A3A'); BLACK = mat('black', '#262626'); WHITE_P = mat('white_paint', '#F4EFE6'); RICK = mat('rick_yellow', '#F2C230')
 RICK2 = mat('rick_green', '#2E7D4F'); TYRE = mat('tyre', '#2B2B2B'); WATER = mat('pond_water', '#5E9EA0', rough=0.3)
@@ -578,7 +578,8 @@ def studio_hall_kit(x, y, z):
     t, n, m = 1.5, 6, 4                       # 9 x 6 m hall on the 1 m kit grid scaled 1.5x
     W, D = n * t, m * t
     WALL = {K.WOOD: '#D7A637', K.WOOD_DK: '#A8352B', K.STONE_K: '#CDBFA6'}
-    ROOFC = {K.TEAL: '#74777C', K.RED: '#74777C', K.WOOD: '#5F5650', K.WOOD_DK: '#4A423D', K.STONE_K: '#8E9196'}
+    ROOFC = {K.TEAL: '#868A90', K.RED: '#868A90', K.WOOD: '#6B635C', K.WOOD_DK: '#544B45', K.STONE_K: '#9A9DA2'}
+    ROOFC2 = {K.TEAL: '#A2A6AB', K.RED: '#A2A6AB', K.WOOD: '#7D756E', K.WOOD_DK: '#655C55', K.STONE_K: '#B0B3B7'}   # r3: upper tier lighter, like the ref palace
     add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), CAP, bevel=0.05),
         box('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), STONE2, bevel=0.02))
     for i in range(2):
@@ -597,11 +598,11 @@ def studio_hall_kit(x, y, z):
     add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n + 2, m + 2, zs, t, recol=ROOFC))   # tier 1: skirt, rises 0.95 m
     zd = zs + 0.63 * t
     add(box('deck', (x, y, zd - 0.06), (W + 0.1, D + 0.1, 0.12), mat('roof_deck', '#6A6D72'), bevel=0.02))
-    zu = zd; H2 = 1.6                         # the ochre lattice band between the tiers, set back 1.5 m from the wall line
+    zu = zd; H2 = 2.1                         # the ochre lattice band between the tiers, set back 1.5 m from the wall line
     add(*K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n - 2, m - 2, zu, t, sz=H2, recol=WALL, edge_out=0.0))
     ze = zu + H2
     add(box('beam2', (x, y, ze - 0.1), ((n - 2) * t + 0.3, (m - 2) * t + 0.3, 0.2), PILLAR, bevel=0.03))
-    add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n - 1, m - 1, ze, t, recol=ROOFC))   # tier 2: low hip, eave 0.86 m past the band
+    add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n - 1, m - 1, ze, t, recol=ROOFC2))   # tier 2: low hip, eave 0.86 m past the band
     zr = ze + 0.63 * t
     add(box('ridge', (x, y, zr + 0.12), ((n - 3) * t + 0.9, t + 0.2, 0.34), RIDGE, bevel=0.06))
     for s_ in (-1, 1):
@@ -614,42 +615,68 @@ def studio_hall_kit(x, y, z):
 
 
 def stone_lantern(x, y):
-    """Plaza stone lantern: Fantasy Town lantern (CC0) recoloured to cut stone on an octagonal two-step base; glow ball inside for dusk."""
-    rel = K.FT + 'lantern.glb'; s = 1.9 / max(0.1, K.load(rel)['hi'][2])
-    stone = {K.WOOD: '#D6C6A8', K.WOOD_DK: '#BBA98A', K.STONE_K: '#CFC1A6', K.TEAL: '#D6C6A8', K.RED: '#D6C6A8', K.LEAF_K: '#BBA98A'}
-    add(cyl('slb', (x, y, TOP), 0.62, 0.16, STONE2, 8), cyl('slb2', (x, y, TOP + 0.16), 0.46, 0.14, CAP, 8),
-        K.place(rel, x, y, TOP + 0.3, 0.0, s, recol=stone), ball('lamp_glow', (x, y, TOP + 0.3 + 1.9 * 0.62), 0.12, GLOW, sub=1))
-    spot(x, y, 0.75); collide((x, y, TOP + 1.1), (0.8, 0.8, 2.2))
+    """Plaza stone lantern (r3, chunky like the ref): wide square base, short round shaft, platform, fire box with glowing windows,
+    a wide hipped cap roof and a finial. ~2.3 m tall, 1.15 m across the roof."""
+    LR = mat('lantern_roof', '#A9A196')
+    add(box('slb', (x, y, TOP + 0.09), (1.0, 1.0, 0.18), STONE2, bevel=0.04), box('slb2', (x, y, TOP + 0.25), (0.78, 0.78, 0.14), CAP, bevel=0.04),
+        cyl('slshaft', (x, y, TOP + 0.32), 0.21, 0.7, CAP, 10), box('slplat', (x, y, TOP + 1.09), (0.8, 0.8, 0.14), STONE, bevel=0.04),
+        box('slbox', (x, y, TOP + 1.41), (0.58, 0.58, 0.5), CAP, bevel=0.03),
+        box('lamp_glow', (x, y, TOP + 1.43), (0.62, 0.3, 0.26), GLOW, bevel=0.0), box('lamp_glow', (x, y, TOP + 1.43), (0.3, 0.62, 0.26), GLOW, bevel=0.0),
+        frustum('slroof', (x, y, TOP + 1.66), (1.18, 1.18), (0.26, 0.26), 0.42, LR), ball('slfin', (x, y, TOP + 2.14), 0.12, LR, sub=1))
+    spot(x, y, 0.8); collide((x, y, TOP + 1.1), (1.0, 1.0, 2.2))
 
 
-def kit_shop(key, rel, x, y, w_, sign, bar, recol=None):
+def matkas(x, y, n=3):
+    """Clay water jars (matkas) in a little group: squat terracotta balls with a darker neck."""
+    for i in range(n):
+        a = i * 2.1 + 0.4; d = 0 if i == 0 else 0.55; r = 0.34 if i == 0 else 0.26
+        px, py = x + d * math.cos(a), y + d * math.sin(a)
+        add(ball('matka', (px, py, TOP + r * 0.85), r, POT, sub=2, sq=0.85), cyl('mneck', (px, py, TOP + r * 1.6), r * 0.42, r * 0.3, POT2, 10))
+    spot(x, y, 0.9); collide((x, y, TOP + 0.35), (1.4, 1.4, 0.7))
+
+
+def kit_tree(x, y, leaf, rel='tree_default.glb', s=3.0, z=TOP):
+    """Kenney Nature Kit tree (CC0), round crown recoloured to leaf (hex), trunk kept. Goes in trees_<id> so the page sways it."""
+    o = K.place(K.NK + rel, x, y, z, rnd.uniform(0, 6.28), s, name='ktree')
+    a = o.data.color_attributes['alb']; buf = np.empty(len(o.data.loops) * 4, np.float32); a.data.foreach_get('color', buf); buf = buf.reshape(-1, 4)
+    g = (buf[:, 1] > buf[:, 0] * 1.05) & (buf[:, 1] > buf[:, 2])   # leafy corners: green-dominant
+    tgt = K._lin(np.array([int(leaf[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32))
+    lum = buf[:, :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    if g.any():
+        ratio = np.clip(lum / max(float(lum[g].mean()), 1e-4), 0.75, 1.25)
+        buf[g, :3] = np.clip(tgt * ratio[g, None], 0, 1)
+    a.data.foreach_set('color', buf.ravel())
+    S['trees'].append(o); spot(x, y, 0.4 * s); collide((x, y, z + 0.75), (0.4, 0.4, 1.5))
+
+
+def kit_shop(key, rel, x, y, w_, sign, bar, recol=None, z=TOP):
     """Brand shop from a Kenney City Kit Commercial building (CC0), scaled to w_ m wide, front to the south, with our own fascia sign."""
     me = K.load(rel); lo, hi = me['lo'], me['hi']; s = w_ / max(hi[0] - lo[0], hi[1] - lo[1])
-    o = K.place(rel, x - (lo[0] + hi[0]) / 2 * s, y - (lo[1] + hi[1]) / 2 * s, TOP - lo[2] * s, 0.0, s, recol=recol); add(o)
+    o = K.place(rel, x - (lo[0] + hi[0]) / 2 * s, y - (lo[1] + hi[1]) / 2 * s, z - lo[2] * s, 0.0, s, recol=recol); add(o)
     W, D, H = (hi[0] - lo[0]) * s, (hi[1] - lo[1]) * s, (hi[2] - lo[2]) * s
     f = y - D / 2
-    add(box('sign', (x, f - 0.14, TOP + min(3.2, H * 0.62)), (W * 0.62, 0.16, 0.62), sign, bevel=0.04),
-        box('signbar', (x, f - 0.24, TOP + min(3.2, H * 0.62)), (W * 0.42, 0.06, 0.16), bar, bevel=0.0))
-    spot(x, y, max(W, D) / 2 * 0.95); collide((x, y, TOP + H / 2), (W * 0.95, D * 0.95, H))
-    S['marks'][key] = [x, y, round(W, 2), round(D, 2), round(H, 2), TOP]
+    add(box('sign', (x, f - 0.14, z + min(3.2, H * 0.62)), (W * 0.62, 0.16, 0.62), sign, bevel=0.04),
+        box('signbar', (x, f - 0.24, z + min(3.2, H * 0.62)), (W * 0.42, 0.06, 0.16), bar, bevel=0.0))
+    spot(x, y, max(W, D) / 2 * 0.95); collide((x, y, z + H / 2), (W * 0.95, D * 0.95, H))
+    S['marks'][key] = [x, y, round(W, 2), round(D, 2), round(H, 2), z]
     log('kit shop', key, rel.split('/')[-1], '%.1f x %.1f x %.1f' % (W, D, H))
 
 
 def globe_landmark(x, y):
     """Travel: a big globe on a stepped stone plinth, brass meridian ring, chunky continents."""
-    add(box('gp1', (x, y, TOP + 0.3), (6.2, 6.2, 0.6), STONE, bevel=0.1), box('gp1c', (x, y, TOP + 0.64), (6.4, 6.4, 0.1), CAP, bevel=0.04),
-        box('gp2', (x, y, TOP + 1.0), (4.6, 4.6, 0.7), CAP, bevel=0.1), cyl('gdrum', (x, y, TOP + 1.35), 1.5, 0.9, BRASS, n=20),
+    add(cyl('gp1', (x, y, TOP), 3.1, 0.6, STONE, n=32), cyl('gp1c', (x, y, TOP + 0.6), 3.2, 0.1, CAP, n=32),   # r3: round stepped plinth
+        cyl('gp2', (x, y, TOP + 0.7), 2.3, 0.65, CAP, n=32), cyl('gdrum', (x, y, TOP + 1.35), 1.5, 0.9, BRASS, n=24),
         cyl('gaxis', (x, y, TOP + 2.2), 0.18, 1.2, BRASS, n=10))
     R = 3.0; gz = TOP + 2.3 + R
-    add(ball('globe', (x, y, gz), R, OCEAN, sub=3))
-    for k in range(11):
+    g_ = ball('globe', (x, y, gz), R, OCEAN, sub=4); [setattr(p, 'use_smooth', True) for p in g_.data.polygons]; add(g_)
+    for k in range(7):
         u, v = rnd.uniform(-0.75, 0.75), rnd.uniform(0, 6.28)
         dv = Vector((math.cos(v) * math.sqrt(1 - u * u), math.sin(v) * math.sqrt(1 - u * u), u))
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rnd.uniform(0.7, 1.1))
-        M = Matrix.Translation(Vector((x, y, gz)) + dv * (R - 0.1)) @ Vector((0, 0, 1)).rotation_difference(dv).to_matrix().to_4x4() @ Matrix.Diagonal((1.3, 1.0, 0.16, 1))
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rnd.uniform(0.9, 1.3))
+        M = Matrix.Translation(Vector((x, y, gz)) + dv * (R - 0.02)) @ Vector((0, 0, 1)).rotation_difference(dv).to_matrix().to_4x4() @ Matrix.Diagonal((1.4, 1.0, 0.07, 1))
         bmesh.ops.transform(bm, matrix=M, verts=bm.verts)
         o = obj_from_bm('land', bm, LAND[k % 4 == 0]); [setattr(p, 'use_smooth', True) for p in o.data.polygons]; add(o)
-    bpy.ops.mesh.primitive_torus_add(major_radius=R + 0.45, minor_radius=0.2, major_segments=40, minor_segments=6, location=(x, y, gz), rotation=(math.pi / 2, 0, 0.6))
+    bpy.ops.mesh.primitive_torus_add(major_radius=R + 0.45, minor_radius=0.16, major_segments=64, minor_segments=10, location=(x, y, gz), rotation=(math.pi / 2, 0, 0.6))
     ring = bpy.context.active_object; ring.data.transform(ring.matrix_world); ring.matrix_world = Matrix(); ring.data.materials.append(BRASS); add(ring)   # bake the op's transform into the mesh: the island offset moves mesh data only
     for cx_, cy_ in ((x - 2.8, y - 2.8), (x + 2.8, y - 2.8)):
         add(box('gpost', (cx_, cy_, TOP + 1.1), (0.4, 0.4, 0.9), CAP, bevel=0.05), ball('glamp', (cx_, cy_, TOP + 1.75), 0.26, GLOW, sub=1))
@@ -928,7 +955,11 @@ def build_studio():
     pier(-5.6, -HY, (0, -1)); signboard(-7.4, -8.6, 0.0, BOARD[0])
     lawn(-11.4, -8.4, -9.4, -1.6, trees=0)
     banyan(-10.4, -5.0, 0.55)
-    tree(10.8, -1.6, 0.9, LEAF[2]); tree(4.6, 0.6, 0.8, LEAF[3])
+    kit_tree(10.8, -1.6, '#E9B832', 'tree_default.glb', 3.2); kit_tree(4.6, 0.6, '#EE9FBA', 'tree_oak.glb', 3.4)
+    for mx, my in ((-8.0, -8.0), (2.2, -7.8), (6.6, -2.6)):   # r3: clay jars at the plaza edges
+        matkas(mx, my)
+    dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
+    planter(-7.0, -1.4); planter(-2.0, -1.4); bench(0.6, -2.4, 0.0)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
     S['skip_kerb'].append((HX, EAST_Y, 1.7))
 
@@ -937,14 +968,16 @@ def build_work():
     S['paths'] = [[(-HX, WEST_Y), (-9.0, WEST_Y), (-9.0, -1.0), (8.5, -1.0), (10.6, EAST_Y), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
                   [(-9.0, -1.0), (-9.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
     zt = terrace(-2.0, 0.6, 8.6, 9.2, 0.45, step_x=3.3, step_w=3.0)
-    place('my_work', 3.3, 5.1, *PLACES['my_work'][3:], z=zt)
-    how_i_work(-7.4, 5.8)
+    kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 9.0, BOARD[0], CAP, z=zt)   # r3: bold kit hero
+    kit_shop('how_i_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-k.glb', -7.4, 5.8, 6.4, BOARD[1], CAP)
+    potted(-10.4, 3.4, s=1.1); crates(-4.0, 3.4)
     pond(2.0, -6.0, 7.0, 3.4)
     hedge(-6.2, -9.1, -2.0, -8.5); hedge(6.0, -9.1, 9.6, -8.5)
     wall(-6.0, -2.9, -3.0, -2.6, 0.75); cricket(-5.0, -3.2)
     lawn(9.2, 2.4, 11.3, 8.2, trees=2, leafs=[LEAF[0], LEAF[2]])
     lawn(-11.3, -9.0, -8.9, -7.9, trees=0)
-    tree(-10.8, -3.0, 0.9, LEAF[1]); tree(-4.2, 1.6, 0.8, NEEM)
+    kit_tree(-10.8, -3.0, '#D8673A', 'tree_oak.glb', 3.4); kit_tree(-4.2, 1.6, '#6E9A4A', 'tree_default.glb', 3.0)
+    planter(-1.6, -2.0); bench(5.4, -3.0, 0.0)
     signboard(-10.6, -4.6, 0.0, BOARD[1]); lamp(-7.6, -3.6); lamp(7.3, 0.2); lamp(-1.2, 0.2)
     bench(7.0, -8.0, 0.0); scooter(-1.6, -3.8, 0.3, SCOOT[3])
     for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
@@ -963,13 +996,13 @@ def build_travel():
     fence([(2.0, -9.0), (2.0, -3.6), (8.0, -3.6)], m=WHITE_P)
     lawn(2.4, -8.9, 8.0, -4.0, trees=3, leafs=[LEAF[3], LEAF[1], LEAF[2]])
     banyan(-6.6, -2.6, 0.7)
-    dog_spot(-2.4, -8.0)
+    matkas(-2.4, -8.0); matkas(-9.6, 1.6)
     wall(-6.4, -9.2, -3.6, -8.9, 0.6)
     bench(1.1, 1.3, math.pi); bench(-2.0, -2.6, 0.0)
     lamp(0.1, 0.6); lamp(2.4, 0.6); lamp(-11.0, -3.4)
     scooter(9.6, 0.9, 0.0, SCOOT[0]); scooter(10.4, -1.6, 0.0, SCOOT[2])
     signboard(-9.0, -2.6, 0.0, BOARD[2]); cart(-3.0, -2.4, 0.3)
-    tree(-10.9, 5.5, 0.85, LEAF[0]); tree(10.9, 8.5, 0.8, LEAF[2]); tree(1.0, 8.6, 0.85, NEEM)
+    kit_tree(-10.9, 5.5, '#EE9FBA', 'tree_oak.glb', 3.3); kit_tree(10.9, 8.5, '#E9B832', 'tree_default.glb', 3.0); kit_tree(1.0, 8.6, '#6E9A4A', 'tree_detailed.glb', 3.2)
     for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
         bollard(-HX + 0.9, gy)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
@@ -988,7 +1021,8 @@ def build_brands():
     planter(-10.2, -2.6); planter(10.8, 1.2); planter(3.6, -8.4)
     signboard(-10.6, -4.2, 0.0, BOARD[0]); signboard(4.6, -5.0, 0.0, BOARD[2])
     lawn(5.6, -9.0, 10.6, -6.2, trees=2, leafs=[LEAF[2], LEAF[0]])
-    tree(-10.4, -8.4, 0.8, LEAF[3])
+    kit_tree(-10.4, -8.4, '#EE9FBA', 'tree_oak.glb', 3.2); kit_tree(-10.6, 2.6, '#D8673A', 'tree_default.glb', 3.0)
+    matkas(-8.6, -6.2)
     bench(-1.0, -2.6, 0.0); lamp(-3.2, 1.6); lamp(2.6, -2.0); lamp(-8.9, -3.0)
     crates(6.6, -3.6)
     pier(HX, -4.0, (1, 0)); hedge(-6.6, -9.2, -4.0, -8.6)
@@ -1054,7 +1088,7 @@ for iid, name, cx, cy in ISLANDS:
             INFO['places'][k] = {'island': iid, 'x': W(x, y)[0], 'y': W(x, y)[1], 'z': round(z, 3), 'w': round(w_, 2), 'd': round(d_, 2), 'h': round(h_, 2),
                                  'pin': [*W(x, y), round(z + h_ + 1.6, 2)]}
         elif k in ('home', 'how_i_work'):
-            x, y, w_, d_, h_ = v
+            x, y, w_, d_, h_ = v[:5]   # kit_shop marks carry a 6th (floor z = TOP here)
             INFO['places'][k] = {'island': iid, 'x': W(x, y)[0], 'y': W(x, y)[1], 'z': TOP, 'w': w_, 'd': d_, 'h': h_, 'pin': [*W(x, y), round(TOP + h_ + 1.6, 2)]}
         elif k == 'lawns':
             pass
