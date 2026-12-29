@@ -318,22 +318,26 @@ def smooth_and_inflate(me, idx, push, iters=6):
 
 
 # ================================================================ HERO
-SKIN, SHIRT, TROUS, SHOE, SOLE, HAIR, BELT, STRAP, DIAL = '#DCAE85', '#EEF0F2', '#2B2E35', '#F4F2EE', '#CFC9BF', '#1A1512', '#3B2B22', '#26262A', '#C9CDD2'
+TONGUE, LACE = '#DEDAD3', '#9C978F'   # sneaker tongue strip + flat lace bars (read at game zoom)
+SKIN, SHIRT, TROUS, SHOE, SOLE, HAIR, BELT, STRAP, DIAL = '#DCAE85', '#EEF0F2', '#2B2E35', '#F4F2EE', '#BDB8AF', '#1A1512', '#3B2B22', '#26262A', '#C9CDD2'
 EYE_W, EYE_I, EYE_P, BROW, BEARD = '#EDE7DF', '#4A3020', '#140D0A', '#231A15', '#1E1813'
 
 
 def collar_f(P, B):
-    """Signed height above the crew-neck plane: z = zc + 0.15 (y - yc), lower in front (-Y). <= 0.0005 = shirt."""
-    n = B['neck_01']; return P[2] - (n.z + 0.015 + COLLAR_K * (P[1] - n.y))
+    """Signed height above the crew-neck surface: a 16-sided cone z = zc + K (y - yc) + S r, lower in front (-Y) and
+    rising with the radius r, so the neckline is a round U from the front instead of a flat bottom with straight sides."""
+    n = B['neck_01']; return P[2] - (n.z + COLLAR_C + COLLAR_K * (P[1] - n.y) + COLLAR_S * collar_r(P, B))
 
 
 COLLAR_K = 0.15    # collar plane slope (front lower); shared by collar_f and the bisect in slim_and_cut
-COLLAR_R = 0.088   # crew-neck opening half-width (octagon), so trap tops above the plane stay shirt
-OCT = [Vector((math.cos(k * math.pi / 4), math.sin(k * math.pi / 4), 0)) for k in range(8)]
+COLLAR_R = 0.088   # crew-neck opening half-width (16-gon walls), so trap tops above the cone stay shirt
+COLLAR_S = 0.5     # cone rise per metre of radius: sides of the neckline sit higher than the front dip
+COLLAR_C = 0.015 - COLLAR_S * 0.06   # same front-centre height as the old flat plane (front neck skin at r ~ 0.06)
+OCT = [Vector((math.cos(k * math.pi / 8), math.sin(k * math.pi / 8), 0)) for k in range(16)]
 
 
 def collar_r(P, B):
-    """Octagon 'radius' of P around the neck axis (matches the 8 vertical cuts in slim_and_cut)."""
+    """16-gon 'radius' of P around the neck axis (matches the 16 wall and cone cuts in slim_and_cut)."""
     n = B['neck_01']; d = Vector((P[0] - n.x, P[1] - n.y, 0)); return max(d.dot(o) for o in OCT)
 
 
@@ -398,13 +402,42 @@ def slim_and_cut(o, B):
     cut(legs, (0, 0, 0.115), (0, 0, 1)); cut(legs, (0, 0, 0.022), (0, 0, 1))
     for s_ in 'lr':
         a, b = B['upperarm_' + s_], B['lowerarm_' + s_]; cut(['upperarm_' + s_, 'clavicle_' + s_], a.lerp(b, 0.5), b - a)
-    n = B['neck_01']; cut(['neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'], (0, n.y, n.z + 0.015), Vector((0, -COLLAR_K, 1)).normalized())
-    for o in OCT:
-        cut(['neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'], Vector((n.x, n.y, n.z)) + o * COLLAR_R, o)
+    n = B['neck_01']; nb = ['neck_01', 'spine_03', 'clavicle_l', 'clavicle_r']
+    for o in OCT:   # cone facet: z - C - K dy - S (d . o) = 0, and the wall d . o = R
+        cut(nb, (n.x, n.y, n.z + COLLAR_C), Vector((-COLLAR_S * o.x, -COLLAR_S * o.y - COLLAR_K, 1)).normalized())
+        cut(nb, Vector((n.x, n.y, n.z)) + o * COLLAR_R, o)
     a, b = B['lowerarm_l'], B['hand_l']
     for t in (0.80, 0.95):
         cut(['lowerarm_l', 'hand_l'], a.lerp(b, t), b - a)
     bm.to_mesh(me); bm.free(); me.update()
+
+
+def beard_edge_smooth(me, iters=12, k=0.5):
+    """Smooth the beard's open border along itself (tuft zigzags at the jaw/chin edge -> one clean line); inner verts stay."""
+    from collections import Counter, defaultdict
+    ec = Counter(tuple(sorted(e)) for p in me.polygons for e in p.edge_keys)
+    nb = defaultdict(set)
+    for (a, b), c in ec.items():
+        if c == 1:
+            nb[a].add(b); nb[b].add(a)
+    vs, seen = [], set()
+    for v0 in nb:   # walk each border loop; only long loops (the beard's outline), not small card/tuft holes
+        if v0 in seen:
+            continue
+        loop, st = [], [v0]; seen.add(v0)
+        while st:
+            v = st.pop(); loop.append(v)
+            for u in nb[v] - seen:
+                seen.add(u); st.append(u)
+        if len(loop) > 30:
+            vs += [v for v in loop if len(nb[v]) == 2]
+    print('BEARD edge loops smoothed verts', len(vs))
+    co = np.array([v.co for v in me.vertices])
+    for _ in range(iters):
+        co[vs] = co[vs] * (1 - k) + k * np.array([co[list(nb[v])].mean(0) for v in vs])
+    for v in vs:
+        me.vertices[v].co = co[v]
+    me.update()
 
 
 def sneakers(body, B, cut_z=0.095):
@@ -416,7 +449,8 @@ def sneakers(body, B, cut_z=0.095):
         f = co[(co[:, 2] < 0.115) & (co[:, 0] * sg > 0.03)]
         x0, x1 = f[:, 0].min(), f[:, 0].max(); y0, y1 = f[:, 1].min() - 0.012, f[:, 1].max() + 0.008   # -Y = toe
         zf = f[:, 2].min(); W = (x1 - x0) / 2 + 0.008; cx = (x0 + x1) / 2; L = y1 - y0
-        NS, NR = 16, 16; ring = []
+        NS, NR = 24, 24; ring = []
+        US = (1 - 0.5 ** 0.55) / 2   # sole band = ring rows up to a = 210/330 deg, at a fixed 25 mm height all along
         for i in range(NS):
             t = i / (NS - 1)                       # 0 = heel, 1 = toe
             end = math.sqrt(max(0.0, 1 - ((t - 0.5) / 0.5) ** 8)) ** 0.6   # rounded both ends
@@ -428,9 +462,9 @@ def sneakers(body, B, cut_z=0.095):
             for k in range(NR):
                 a = 2 * math.pi * k / NR; c, sn = math.cos(a), math.sin(a)
                 ex = math.copysign(abs(c) ** 0.55, c); ez = math.copysign(abs(sn) ** 0.55, sn)
-                z = zf + spring * (ez > 0 or 0.4) + (top - zf) * (ez + 1) / 2
+                u = (ez + 1) / 2; sole = u <= US + 1e-9
+                z = zf + spring * (ez > 0 or 0.4) + (0.025 * u / US if sole else 0.025 + (top - zf - 0.025) * (u - US) / (1 - US))
                 z = min(z, top) if end > 0 else zf + 0.03
-                sole = z < zf + 0.025
                 ring.append((cx + ex * (w + (0.006 if sole else 0)), y, z if end > 0 else zf + 0.035))
         me = bpy.data.meshes.new('shoe_' + s_); fc = [(i * NR + k, i * NR + (k + 1) % NR, (i + 1) * NR + (k + 1) % NR, (i + 1) * NR + k)
                                                        for i in range(NS - 1) for k in range(NR)]
@@ -441,7 +475,7 @@ def sneakers(body, B, cut_z=0.095):
         by = B['ball_' + s_].y; gf, gb = o.vertex_groups.new(name='foot_' + s_), o.vertex_groups.new(name='ball_' + s_)
         for v in me.vertices:
             wb = ss(by + 0.015, by - 0.015, v.co.y); gb.add([v.index], wb, 'REPLACE'); gf.add([v.index], 1 - wb, 'REPLACE')
-        o['kind'] = 'shoe'; out.append(o)
+        o['kind'] = 'shoe'; o['loft'] = [float(v) for v in (cx, y1, L, W, zf, NS)]; out.append(o)
     bm = bmesh.new(); bm.from_mesh(body.data)
     bmesh.ops.delete(bm, geom=[p for p in bm.faces if abs(p.calc_center_median().x) > 0.03 and all(v.co.z < cut_z for v in p.verts)], context='FACES_ONLY')
     bm.to_mesh(body.data); bm.free(); body.data.update()
@@ -498,6 +532,7 @@ def hero():
                 w = o.matrix_world @ v.co; q, _, _, dist = bvh.find_nearest(w)
                 if q is not None and dist < 0.06:
                     d = w - q; L = max(0.004, d.length * 0.4); v.co = iw @ (q + d.normalized() * L)
+            beard_edge_smooth(o.data)
     meshes += sneakers(body, B)
     C = {k: lin(v) for k, v in dict(beard=BEARD, skin=SKIN, shirt=SHIRT, trous=TROUS, shoe=SHOE, sole=SOLE, belt=BELT, strap=STRAP, hair=HAIR, brows=BROW).items()}
     cols = []   # per-mesh face colours go into a FACE attribute so the join keeps them in place
@@ -518,7 +553,13 @@ def hero():
                 d = (c - ec).normalized().dot(Vector((0, -1, 0)))
                 cols.append(lin(EYE_P) if d > 0.93 else lin(EYE_I) if d > 0.80 else lin(EYE_W))
         elif o['kind'] == 'shoe':
-            zf = w[:, 2].min(); cols += [lin(SOLE) if (o.matrix_world @ p.center).z < zf + 0.022 else C['shoe'] for p in o.data.polygons]
+            cx, y1, L, W, zf, NS = o['loft']; NS = int(NS)
+            for p in o.data.polygons:   # local = body rest coords: sole band, then tongue strip with lace bars on top of the vamp
+                c = p.center; t = (y1 - c.y) / L; row = round(t * (NS - 1) - 0.5)
+                top = p.normal.z > 0.55 and abs(c.x - cx) < 0.5 * W
+                cols.append(lin(SOLE) if c.z < zf + 0.4 * 0.012 * ss(0.8, 1.0, t) + 0.025 else
+                            lin(LACE) if top and 0.47 < t < 0.80 and row % 2 == 0 else
+                            lin(TONGUE) if top and 0.38 < t < 0.80 else C['shoe'])
         else:
             cols += [C[o['kind']]] * len(o.data.polygons)
         put(o, cols); cols = []

@@ -120,3 +120,15 @@ Next: 1) fix walk stride slide < 0.02 (or set WALK_STRIDE = 1.0 to ship the coll
 - Sneakers (h6/sneaker_crop.jpg): they read as plain white low shoes / slip-ons. No visible sole band, laces or tongue at sheet size, so not clearly sneakers.
 - Fallback copies of the stride-only build: h6/hero_stride_ok.glb, h6/chars3_hero_stride_ok.jpg.
 - Next: rounder crew neck (curved side cut instead of octagon sides), sneaker detail (sole colour band + lace/tongue colour), live pair shot.
+
+## Helper 7 (29 Dec ~22:45, hit the 120k helper limit)
+- Collar: octagon walls -> 16-gon, and the flat collar plane -> a 16-facet cone (collar_f = z - (n.z + COLLAR_C + K dy + COLLAR_S r), COLLAR_S 0.5,
+  COLLAR_C = 0.015 - 0.5*0.06), cut by 16 cone planes + 16 walls in slim_and_cut. Crop final/preview_island/h7/collar_crop.jpg: neckline now a
+  rounded U (no straight vertical sides), BUT the edge reads ragged/frayed (small white shards along it). Not fixed.
+- Beard: beard_edge_smooth() smooths border loops > 30 verts (158 verts). Bottom edge a bit cleaner; chin tuft still there.
+- Sneakers: NS/NR 16 -> 24; sole band = fixed 25 mm ring rows (US) in SOLE #BDB8AF with the 6 mm flare; tongue strip #DEDAD3 and lace bars #9C978F
+  on top of the vamp (colour by face centre from o['loft']). Built, NOT cropped or looked at yet (sheet final/preview_island/chars3_hero.jpg).
+- verify: walk 0.0069, dog 0.0079, run 0.1554 (accepted FAIL). Committed (see QUEUE).
+- NOT done: sneaker crop + look; live pair look_hero_char_r3.jpg (own Chrome on 9455 started and killed, no shot taken; zoom = 2 wheel events
+  e:document.querySelector('canvas').dispatchEvent(new WheelEvent('wheel',{deltaY:-100,bubbles:true,cancelable:true})) after c:Look around).
+- Next: 1) crop shoes from chars3_hero.jpg, judge; 2) collar edge shards (try fewer wall cuts or smaller near-collar push 0.006); 3) live pair.

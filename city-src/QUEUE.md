@@ -145,3 +145,6 @@ The long 27-28 Dec session hands over to you (it was at 58% context). Priority o
 - 29 Dec 22:20 island kit r6: trees halved on work/travel, green tree west, hall front lifted, lanterns 1.3x, Say Hello turned; next walk colliders + brighter front (HANDOFF_kit3.md)
 - 29 Dec 22:20 chars3 Helper 5: run revert committed 72e801a; collar + 0.82 walk stride in chars2.py uncommitted (walk slide 0.216 FAIL); next = island/chars/HANDOFF_chars3.md Helper 5
 - 29 Dec 22:40 kit r7: hall hue-kept lift 1.5, lanterns k0.85, brand side lift, 1.4 m straight paving, colliders walked; brands + joints not yet checked (island/HANDOFF_kit3.md)
+- 29 Dec 22:35 chars3 Helper 6: walk stride 0.82 passes (slide 0.0069), collar widened, committed; sneakers read as plain shoes; next = HANDOFF_chars3.md Helper 6
+- 29 Dec 22:50 kit r8: south-start collider stall = off-floor starts (no bug); soft-AO tag was dropped by write_albedo (fixed), joints 0.78 vs ref 0.72, hall (131,92,8) vs (145,97,0) (island/HANDOFF_kit3.md)
+- 29 Dec 22:45 chars Helper 7: round crew neck cone + beard edge smooth + sneaker sole/tongue/laces built, verify ok; next: sneaker crop, collar shards, live pair (HANDOFF_chars3.md Helper 7)

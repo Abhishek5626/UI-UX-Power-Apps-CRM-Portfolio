@@ -96,8 +96,8 @@
    "wag": {
     "s": 1,
     "tracks": 150,
-    "maxBoneMove_m": 0.082,
-    "maxTurn_deg": 110.6
+    "maxBoneMove_m": 0.077,
+    "maxTurn_deg": 101.5
    },
    "happy": {
     "s": 2,
@@ -114,7 +114,7 @@
   }
  },
  "hero": {
-  "kb": 888,
+  "kb": 952,
   "meshes": 1,
   "color0": true,
   "mats": [
@@ -128,19 +128,19 @@
     "maxTurn_deg": 3.1
    },
    "walk": {
-    "s": 0.883,
+    "s": 0.717,
     "tracks": 195,
-    "maxBoneMove_m": 0.782,
-    "maxTurn_deg": 67.8,
-    "planted_samples": 44,
-    "planted_max_mps": 0.0055
+    "maxBoneMove_m": 0.671,
+    "maxTurn_deg": 53.5,
+    "planted_samples": 45,
+    "planted_max_mps": 0.0069
    },
    "run": {
     "s": 0.567,
     "tracks": 195,
-    "maxBoneMove_m": 1.495,
-    "maxTurn_deg": 148.3,
-    "planted_samples": 25,
+    "maxBoneMove_m": 1.483,
+    "maxTurn_deg": 128.5,
+    "planted_samples": 39,
     "planted_max_mps": 0.1554,
     "FAIL": "foot slides"
    },
