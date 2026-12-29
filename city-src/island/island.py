@@ -572,18 +572,19 @@ def studio_hall(x, y, z):
 
 
 def studio_hall_kit(x, y, z):
-    """My Studio hero from Kenney Fantasy Town Kit pieces (CC0) recoloured like a palace hall: ochre panelled walls with red posts,
-    red veranda pillars, a slate skirt roof + a three-step slate hip roof, on our stone plinth (same marks/collider contract as studio_hall)."""
-    t, n, m = 1.5, 8, 4                       # 12 x 6 m hall on the 1 m kit grid scaled 1.5x
+    """My Studio hero from Kenney Fantasy Town Kit pieces (CC0) recoloured like the reference palace: ochre panelled walls with red posts,
+    red veranda pillars, TWO low slate tiers (a skirt roof + a hip roof with a long ridge) with a visible ochre lattice band between them.
+    Round 2: about half its island (12 x 9 m over the eaves), ~9 m tall above its terrace (was 13.4 m, three stacked pyramid steps)."""
+    t, n, m = 1.5, 6, 4                       # 9 x 6 m hall on the 1 m kit grid scaled 1.5x
     W, D = n * t, m * t
     WALL = {K.WOOD: '#D7A637', K.WOOD_DK: '#A8352B', K.STONE_K: '#CDBFA6'}
     ROOFC = {K.TEAL: '#74777C', K.RED: '#74777C', K.WOOD: '#5F5650', K.WOOD_DK: '#4A423D', K.STONE_K: '#8E9196'}
-    add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), CAP, bevel=0.08),
-        box('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), STONE2, bevel=0.03))
+    add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), CAP, bevel=0.05),
+        box('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), STONE2, bevel=0.02))
     for i in range(2):
         add(box('hstep', (x, y - 0.4 - (D + 3.4) / 2 - 0.3 * (2 - i), z + 0.125 * (i + 1)), (3.6 + 0.4 * (2 - i), 0.32, 0.25 * (i + 1)), STONE if i else CAP, bevel=0.03))
-    zb = z + 0.5; H1 = 4.2
-    front = lambda i, j, a: K.FT + ('wall-wood-door.glb' if (j == 0 and i in (3, 4)) else 'wall-wood-window-glass.glb' if (i + j) % 2 == 0 or j == 0 else 'wall-wood.glb')
+    zb = z + 0.5; H1 = 3.8
+    front = lambda i, j, a: K.FT + ('wall-wood-door.glb' if (j == 0 and i in (2, 3)) else 'wall-wood-window-glass.glb' if (i + j) % 2 == 0 or j == 0 else 'wall-wood.glb')
     add(*K.ring(K.FT + 'wall-wood.glb', None, x, y, n, m, zb, t, sz=H1, recol=WALL, edge_out=0.0, pick=front))
     for i in range(n + 1):                    # red veranda pillars under the skirt, front + back rows, and the side rows
         for yy in (y - D / 2 - t * 0.55, y + D / 2 + t * 0.55):
@@ -593,23 +594,45 @@ def studio_hall_kit(x, y, z):
             add(K.place(K.FT + 'pillar-wood.glb', xx, y - D / 2 + j * t, zb, 0, 2.6, H1, WALL))
     zs = zb + H1
     add(box('beam', (x, y, zs - 0.15), (W + 2 * t, D + 2 * t, 0.3), TIMBER, bevel=0.04))
-    add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n + 2, m + 2, zs, t, recol=ROOFC))
-    zu = zs + 0.6; H2 = 2.0                   # clerestory storey with lattice windows above the skirt
-    add(*K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n, m, zu, t, sz=H2, recol=WALL, edge_out=0.0))
+    add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n + 2, m + 2, zs, t, recol=ROOFC))   # tier 1: skirt, rises 0.95 m
+    zd = zs + 0.63 * t
+    add(box('deck', (x, y, zd - 0.06), (W + 0.1, D + 0.1, 0.12), mat('roof_deck', '#6A6D72'), bevel=0.02))
+    zu = zd; H2 = 1.6                         # the ochre lattice band between the tiers, set back 1.5 m from the wall line
+    add(*K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n - 2, m - 2, zu, t, sz=H2, recol=WALL, edge_out=0.0))
     ze = zu + H2
-    add(box('beam2', (x, y, ze - 0.12), (W + 0.6, D + 0.6, 0.24), PILLAR, bevel=0.03))
-    rise = 1.14 * t
-    for k, (nn, mm) in enumerate(((n + 2, m + 2), (n, m), (n - 2, m - 2))):
-        add(*K.ring(K.FT + 'roof-high.glb', K.FT + 'roof-high-corner.glb', x, y, nn, mm, ze + k * rise, t, recol=ROOFC))
-    zr = ze + 3 * rise
-    add(box('ridge', (x, y, zr + 0.15), ((n - 2) * t + 0.4, 0.7, 0.4), RIDGE, bevel=0.06))
+    add(box('beam2', (x, y, ze - 0.1), ((n - 2) * t + 0.3, (m - 2) * t + 0.3, 0.2), PILLAR, bevel=0.03))
+    add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n - 1, m - 1, ze, t, recol=ROOFC))   # tier 2: low hip, eave 0.86 m past the band
+    zr = ze + 0.63 * t
+    add(box('ridge', (x, y, zr + 0.12), ((n - 3) * t + 0.9, t + 0.2, 0.34), RIDGE, bevel=0.06))
     for s_ in (-1, 1):
-        add(box('ridge_end', (x + s_ * ((n - 2) * t / 2 + 0.3), y, zr + 0.45), (0.8, 0.6, 0.5), RIDGE, tilt=s_ * 0.5, bevel=0.06))
-    add(box('sign', (x, y - D / 2 - 0.12, zs - 0.75), (3.6, 0.12, 0.7), BOARD[0], bevel=0.04), box('signbar', (x, y - D / 2 - 0.2, zs - 0.75), (2.8, 0.06, 0.16), CAP, bevel=0.0))
-    EW, ED = W + 2 * t + 0.2, D + 2 * t + 0.2; h = zr + 0.7 - z
+        add(box('ridge_end', (x + s_ * ((n - 3) * t / 2 + 0.45), y, zr + 0.36), (0.7, 0.55, 0.45), RIDGE, tilt=s_ * 0.5, bevel=0.06))
+    add(box('sign', (x, y - D / 2 - 0.12, zs - 0.7), (3.6, 0.12, 0.66), BOARD[0], bevel=0.04), box('signbar', (x, y - D / 2 - 0.2, zs - 0.7), (2.8, 0.06, 0.16), CAP, bevel=0.0))
+    EW, ED = W + 2 * t + 0.2, D + 2 * t + 0.2; h = zr + 0.6 - z
     spot(x, y, max(EW, ED) / 2 * 0.9); collide((x, y, z + 0.5 + H1 / 2), (W + 2 * t, D + 2 * t, H1 + 1.0))
     S['marks']['my_studio'] = [x, y, EW, ED, round(h, 2), z]
     log('studio hall (kit) %.1f x %.1f, %.1f m tall above its terrace' % (EW, ED, h))
+
+
+def stone_lantern(x, y):
+    """Plaza stone lantern: Fantasy Town lantern (CC0) recoloured to cut stone on an octagonal two-step base; glow ball inside for dusk."""
+    rel = K.FT + 'lantern.glb'; s = 1.9 / max(0.1, K.load(rel)['hi'][2])
+    stone = {K.WOOD: '#D6C6A8', K.WOOD_DK: '#BBA98A', K.STONE_K: '#CFC1A6', K.TEAL: '#D6C6A8', K.RED: '#D6C6A8', K.LEAF_K: '#BBA98A'}
+    add(cyl('slb', (x, y, TOP), 0.62, 0.16, STONE2, 8), cyl('slb2', (x, y, TOP + 0.16), 0.46, 0.14, CAP, 8),
+        K.place(rel, x, y, TOP + 0.3, 0.0, s, recol=stone), ball('lamp_glow', (x, y, TOP + 0.3 + 1.9 * 0.62), 0.12, GLOW, sub=1))
+    spot(x, y, 0.75); collide((x, y, TOP + 1.1), (0.8, 0.8, 2.2))
+
+
+def kit_shop(key, rel, x, y, w_, sign, bar, recol=None):
+    """Brand shop from a Kenney City Kit Commercial building (CC0), scaled to w_ m wide, front to the south, with our own fascia sign."""
+    me = K.load(rel); lo, hi = me['lo'], me['hi']; s = w_ / max(hi[0] - lo[0], hi[1] - lo[1])
+    o = K.place(rel, x - (lo[0] + hi[0]) / 2 * s, y - (lo[1] + hi[1]) / 2 * s, TOP - lo[2] * s, 0.0, s, recol=recol); add(o)
+    W, D, H = (hi[0] - lo[0]) * s, (hi[1] - lo[1]) * s, (hi[2] - lo[2]) * s
+    f = y - D / 2
+    add(box('sign', (x, f - 0.14, TOP + min(3.2, H * 0.62)), (W * 0.62, 0.16, 0.62), sign, bevel=0.04),
+        box('signbar', (x, f - 0.24, TOP + min(3.2, H * 0.62)), (W * 0.42, 0.06, 0.16), bar, bevel=0.0))
+    spot(x, y, max(W, D) / 2 * 0.95); collide((x, y, TOP + H / 2), (W * 0.95, D * 0.95, H))
+    S['marks'][key] = [x, y, round(W, 2), round(D, 2), round(H, 2), TOP]
+    log('kit shop', key, rel.split('/')[-1], '%.1f x %.1f x %.1f' % (W, D, H))
 
 
 def globe_landmark(x, y):
@@ -836,16 +859,16 @@ def shell(iid):
     bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, TOP - 0.02)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
     add(obj_from_bm('joints', bm, JOINT))   # the extruded core has no top cap: without this the joints show the water
     for course, (z0, h) in enumerate(((-0.7, 0.85), (0.15, 0.62))):
-        pts, d = along(rrect(HX - 0.05, HY - 0.05, RC), 1.55)
+        pts, d = along(rrect(HX - 0.05, HY - 0.05, RC), 2.1)
         for i, ((x, y), a) in enumerate(pts):
             sx = x + math.cos(a) * d * 0.5 * course; sy = y + math.sin(a) * d * 0.5 * course
-            add(box('blk', (sx, sy, z0 + h / 2), (d - 0.06, 0.9, h - 0.04), STONE if (i * 7 + course) % 5 else STONE2, rz=a, bevel=0.07))
-    pts, d = along(rrect(HX - 0.25, HY - 0.25, RC - 0.2), 1.25)
+            add(box('blk', (sx, sy, z0 + h / 2), (d - 0.04, 0.9, h - 0.03), STONE if (i * 7 + course) % 5 else STONE2, rz=a, bevel=0.035))
+    pts, d = along(rrect(HX - 0.22, HY - 0.22, RC - 0.2), 1.8)
     for (x, y), a in pts:
         if any(math.hypot(x - gx, y - gy) < gr for gx, gy, gr in S['skip_kerb']):
             continue
-        add(box('kerb', (x, y, TOP + 0.12), (d - 0.05, 0.75, 0.42), KERB, rz=a, bevel=0.08))
-    for pl in S['paths']:   # walking loop: slightly darker cut-stone strip, 1.8 m wide
+        add(box('kerb', (x, y, TOP + 0.08), (d - 0.03, 0.5, 0.26), KERB, rz=a, bevel=0.035))
+    for pl in (S['paths'] if iid != 'studio' else []):   # walking loop: slightly darker cut-stone strip, 1.8 m wide (studio plaza = plain paving like the ref)
         for a, b in zip(pl, pl[1:]):
             L = math.dist(a, b); rz = math.atan2(b[1] - a[1], b[0] - a[0])
             add(box('path', ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, TOP + 0.012), (L + 1.8, 1.8, 0.02), PATHM, rz, 0.0))
@@ -892,23 +915,20 @@ def fill(iid):
 
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
 def build_studio():
-    S['paths'] = [[(-3, -3.6), (-3, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-3, -5.0), (-8.5, -5.0), (-8.5, -HY + 0.5)]]
-    zt = terrace(-11.0, -1.4, 5.0, 9.3, 1.1, step_x=-3.0, step_w=3.6)
-    studio_hall_kit(-3.0, 4.9, zt)
-    for x in (-10.1, 4.1):
-        potted(x, -0.4, z=zt, s=1.2)
-    planter(-7.6, -0.5, z=zt); planter(1.6, -0.5, z=zt)
-    lamp(-6.2, -3.6); lamp(0.2, -3.6)
+    S['paths'] = [[(-4.5, -2.7), (-4.5, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.5, -5.0), (-5.6, -5.0), (-5.6, -HY + 0.5)]]
+    zt = terrace(-11.0, -0.6, 2.0, 9.3, 1.1, step_x=-4.5, step_w=3.6)
+    studio_hall_kit(-4.5, 5.0, zt)
+    for x in (-10.1, 1.1):
+        potted(x, 0.2, z=zt, s=1.2)
     home(8.3, 6.3)
-    tulsi(6.4, 2.6)
-    chai_stall(6.8, -8.2); bench(4.0, -8.6, 0.0)
-    rangoli(-3.0, -7.4, 0.9)
-    rickshaw(1.2, -8.0, 0.2)
-    scooter(-6.6, -7.8, 0.4, SCOOT[1]); scooter(-5.6, -8.4, 0.4, SCOOT[2])
-    pier(-8.5, -HY, (0, -1)); signboard(-10.0, -8.2, 0.0, BOARD[0])
-    lawn(-11.4, -6.6, -10.4, -1.2, trees=0)
-    banyan(-7.6, -3.6, 0.7)
-    tree(10.8, -2.4, 0.9, LEAF[2]); tree(6.0, 1.2, 0.85, LEAF[3])
+    tulsi(5.0, 2.4)
+    for lx, ly in ((-8.4, -4.4), (-0.6, -4.4), (3.8, -1.6), (3.8, -7.2)):
+        stone_lantern(lx, ly)
+    chai_stall(8.2, -8.6); bench(5.2, -8.9, 0.0)
+    pier(-5.6, -HY, (0, -1)); signboard(-7.4, -8.6, 0.0, BOARD[0])
+    lawn(-11.4, -8.4, -9.4, -1.6, trees=0)
+    banyan(-10.4, -5.0, 0.55)
+    tree(10.8, -1.6, 0.9, LEAF[2]); tree(4.6, 0.6, 0.8, LEAF[3])
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
     S['skip_kerb'].append((HX, EAST_Y, 1.7))
 
@@ -959,9 +979,9 @@ def build_travel():
 def build_brands():
     S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (9.0, -0.6), (9.0, -4.0), (HX, -4.0)], [(-7.4, -0.6), (-7.4, 2.0)], [(0.4, -0.6), (0.4, 1.4)],
                   [(8.3, -0.6), (8.3, 2.2)], [(-6.0, -0.6), (-6.0, -6.0), (2.0, -6.0), (2.0, -0.6)]]
-    place('starbucks', -7.4, 5.6, *PLACES['starbucks'][3:])
+    kit_shop('starbucks', 'kenney-city-kit-commercial/x/Models/GLB format/building-c.glb', -7.4, 5.6, 5.8, mat('sb_green', '#1E6B4A'), CAP)
     mcd_shop(0.4, 5.2)
-    place('nike', 8.3, 5.6, *PLACES['nike'][3:])
+    kit_shop('nike', 'kenney-city-kit-commercial/x/Models/GLB format/building-h.glb', 8.3, 5.6, 5.6, mat('nk_black', '#222222'), WHITE_P)
     rickshaw(-3.4, -3.2, 0.0); cart(4.8, -2.6, 0.0)
     for i, m in enumerate(SCOOT):
         scooter(-3.2 + i * 0.9, -8.6, math.pi / 2, m)
