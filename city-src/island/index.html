@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abhishek's island (3D, work in progress)</title>
+<meta name="description" content="A small walkable city of my work, places and story.">
+<link rel="stylesheet" href="../web/styles.css">
+<link rel="stylesheet" href="../rt/rt.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<link rel="stylesheet" href="../rt/hud.css">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="map" class="map" aria-label="Island in 3D. Drag to look around, tap to walk.">
+  <canvas id="gl" class="rt-canvas"></canvas>
+  <div id="overlay" class="map__overlay"></div>
+  <p id="loading" class="map__loading" role="status">Building the island…</p>
+</main>
+<div class="rt-stats" id="stats" aria-hidden="true"></div>
+
+<!-- HUD: one component per piece (first pass; the look gets redesigned in Figma) -->
+<div class="hud" id="hud">
+  <nav class="view-toggle" aria-label="Switch view">
+    <a href="./" aria-current="page">City</a>
+    <a href="/#/studio" id="modeClassic">Classic</a>
+  </nav>
+  <button class="hud-chip passport-chip" id="passportBtn" type="button" aria-haspopup="dialog" aria-controls="passport">
+    <span class="hud-chip__icon" data-icon="stamp"></span>
+    <span class="hud-chip__label">Passport</span>
+    <span class="hud-chip__count" id="passportCount">0/0</span>
+  </button>
+
+  <div class="hud-toolbar" role="toolbar" aria-label="Map controls">
+    <button class="hud-iconbtn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn sound on"><span data-icon="soundOff"></span></button>
+    <button class="hud-iconbtn" id="overviewBtn" type="button" aria-label="See the whole island"><span data-icon="expand"></span></button>
+    <button class="hud-iconbtn" id="meBtn" type="button" aria-label="Back to me"><span data-icon="target"></span></button>
+  </div>
+
+
+</div>
+
+<div class="prox-pill" hidden><span></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Place panel: side panel on desktop, bottom sheet on phones -->
+<aside class="place-panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="panelTitle" hidden>
+  <button class="place-panel__close hud-iconbtn" id="panelClose" type="button" aria-label="Close"><span data-icon="close"></span></button>
+  <p class="place-panel__kicker" id="panelKind"></p>
+  <h2 class="place-panel__title" id="panelTitle" tabindex="-1"></h2>
+  <p class="place-panel__story" id="panelStory"></p>
+  <div class="place-panel__content" id="panelContent"></div>
+  <a class="btn-primary place-panel__cta" id="panelLink" href="#" target="_blank" rel="noopener"><span id="panelLinkLabel">View case study</span><span data-icon="arrow"></span></a>
+  <p class="place-panel__soon" id="panelSoon" hidden>More here soon.</p>
+  <nav class="place-panel__nav" aria-label="Places along the route">
+    <button class="btn-quiet" id="prevBtn" type="button"><span data-icon="left"></span><span>Prev</span></button>
+    <span class="place-panel__step" id="panelStep"></span>
+    <button class="btn-quiet" id="nextBtn" type="button"><span>Next</span><span data-icon="right"></span></button>
+  </nav>
+</aside>
+
+<!-- Passport: place stamps + things to try -->
+<div class="sheet-scrim" id="passportScrim" hidden></div>
+<section class="passport" id="passport" role="dialog" aria-modal="true" aria-labelledby="passportTitle" hidden>
+  <header class="passport__head">
+    <h2 class="passport__title" id="passportTitle" tabindex="-1">Island passport</h2>
+    <button class="hud-iconbtn" id="passportClose" type="button" aria-label="Close passport"><span data-icon="close"></span></button>
+  </header>
+  <div class="passport__complete" id="passportDone" hidden>
+    <p><strong>You have seen the whole city.</strong> You now know more about me than most people I meet. Want to say hello?</p>
+    <button class="btn-primary" id="doneHello" type="button">Say hello</button>
+  </div>
+  <h3 class="passport__section">Places</h3>
+  <ul class="stamp-grid" id="stampGrid"></ul>
+  <h3 class="passport__section">Things to try</h3>
+  <ul class="task-list" id="taskList"></ul>
+  <h3 class="passport__section">How to explore</h3>
+  <p class="passport__help" id="helpText"></p>
+</section>
+
+<!-- Welcome card, first visit only -->
+<div class="sheet-scrim" id="welcomeScrim" hidden></div>
+<section class="welcome-card" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
+  <h2 class="welcome-card__title" id="welcomeTitle">Hi, I'm Abhishek.</h2>
+  <p class="welcome-card__body">I design digital products. This little island holds my work, my studio and a few places I love.</p>
+  <p class="welcome-card__body">Walk around, or jump straight to the work.</p>
+  <div class="welcome-card__actions">
+    <button class="btn-primary" id="welcomeWork" type="button">See my work</button>
+    <button class="btn-quiet" id="welcomeLook" type="button">Look around</button>
+  </div>
+</section>
+
+<script src="../web/config.js"></script>
+<script src="../web/core.js"></script>
+<script src="../web/audio.js"></script>
+<script type="module" src="island.js"></script>
+<script type="module" src="../rt/hud.js"></script>
+</body>
+</html>
