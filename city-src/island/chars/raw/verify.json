@@ -1,0 +1,273 @@
+{
+ "auto": {
+  "kb": 67,
+  "meshes": 1,
+  "color0": true,
+  "mats": [
+   "PaletteMaterial"
+  ],
+  "clips": {
+   "drive": {
+    "s": 1,
+    "tracks": 12,
+    "maxBoneMove_m": 0.007,
+    "maxTurn_deg": 133.2
+   },
+   "idle": {
+    "s": 1,
+    "tracks": 12,
+    "maxBoneMove_m": 0.008,
+    "maxTurn_deg": 0.3
+   }
+  }
+ },
+ "cat": {
+  "kb": 51,
+  "meshes": 1,
+  "color0": true,
+  "mats": [
+   "PaletteMaterial"
+  ],
+  "clips": {
+   "sleep": {
+    "s": 3.2,
+    "tracks": 21,
+    "maxBoneMove_m": 0.004,
+    "maxTurn_deg": 1.3
+   },
+   "twitch": {
+    "s": 2,
+    "tracks": 21,
+    "maxBoneMove_m": 0.01,
+    "maxTurn_deg": 2.1
+   }
+  }
+ },
+ "crow": {
+  "kb": 42,
+  "meshes": 1,
+  "color0": true,
+  "mats": [
+   "PaletteMaterial"
+  ],
+  "clips": {
+   "idle_peck": {
+    "s": 2,
+    "tracks": 15,
+    "maxBoneMove_m": 0.065,
+    "maxTurn_deg": 38
+   },
+   "takeoff": {
+    "s": 0.7,
+    "tracks": 15,
+    "maxBoneMove_m": 1.013,
+    "maxTurn_deg": 97.7
+   },
+   "fly": {
+    "s": 0.3,
+    "tracks": 15,
+    "maxBoneMove_m": 0.037,
+    "maxTurn_deg": 39.5
+   }
+  }
+ },
+ "dog": {
+  "kb": 112,
+  "meshes": 1,
+  "color0": true,
+  "mats": [
+   "PaletteMaterial"
+  ],
+  "clips": {
+   "idle": {
+    "s": 4,
+    "tracks": 42,
+    "maxBoneMove_m": 0.028,
+    "maxTurn_deg": 20
+   },
+   "walk": {
+    "s": 0.433,
+    "tracks": 42,
+    "maxBoneMove_m": 0.183,
+    "maxTurn_deg": 48.1
+   },
+   "wag": {
+    "s": 1,
+    "tracks": 42,
+    "maxBoneMove_m": 0.037,
+    "maxTurn_deg": 8.2
+   },
+   "happy": {
+    "s": 2,
+    "tracks": 42,
+    "maxBoneMove_m": 0.05,
+    "maxTurn_deg": 20.7
+   },
+   "sit": {
+    "s": 4,
+    "tracks": 42,
+    "maxBoneMove_m": 0.031,
+    "maxTurn_deg": 16
+   }
+  }
+ },
+ "hero": {
+  "kb": 193,
+  "meshes": 1,
+  "color0": true,
+  "mats": [
+   "PaletteMaterial"
+  ],
+  "clips": {
+   "idle": {
+    "s": 4,
+    "tracks": 39,
+    "maxBoneMove_m": 0.028,
+    "maxTurn_deg": 5.8
+   },
+   "walk": {
+    "s": 0.6,
+    "tracks": 39,
+    "maxBoneMove_m": 0.595,
+    "maxTurn_deg": 51.1,
+    "planted_samples": 118,
+    "planted_max_mps": 0.0092
+   },
+   "run": {
+    "s": 0.6,
+    "tracks": 39,
+    "maxBoneMove_m": 0.873,
+    "maxTurn_deg": 106.2,
+    "planted_samples": 64,
+    "planted_max_mps": 0.0628,
+    "FAIL": "foot slides"
+   },
+   "ride": {
+    "s": 2,
+    "tracks": 39,
+    "maxBoneMove_m": 0.009,
+    "maxTurn_deg": 1.8
+   },
+   "ride_lean_L": {
+    "s": 1,
+    "tracks": 39,
+    "maxBoneMove_m": 0.01,
+    "maxTurn_deg": 1.8
+   },
+   "ride_lean_R": {
+    "s": 1,
+    "tracks": 39,
+    "maxBoneMove_m": 0.009,
+    "maxTurn_deg": 1.9
+   },
+   "sit": {
+    "s": 4,
+    "tracks": 39,
+    "maxBoneMove_m": 0.017,
+    "maxTurn_deg": 8.8
+   },
+   "wave": {
+    "s": 2.2,
+    "tracks": 39,
+    "maxBoneMove_m": 0.496,
+    "maxTurn_deg": 127.5
+   },
+   "pet": {
+    "s": 2.4,
+    "tracks": 39,
+    "maxBoneMove_m": 0.418,
+    "maxTurn_deg": 48.4
+   },
+   "jump_up": {
+    "s": 0.3,
+    "tracks": 39,
+    "maxBoneMove_m": 0.252,
+    "maxTurn_deg": 44.5
+   },
+   "fall": {
+    "s": 0.8,
+    "tracks": 39,
+    "maxBoneMove_m": 0.022,
+    "maxTurn_deg": 5.5
+   },
+   "land": {
+    "s": 0.5,
+    "tracks": 39,
+    "maxBoneMove_m": 0.334,
+    "maxTurn_deg": 94.7
+   }
+  }
+ },
+ "myna": {
+  "kb": 43,
+  "meshes": 1,
+  "color0": true,
+  "mats": [
+   "PaletteMaterial"
+  ],
+  "clips": {
+   "idle_peck": {
+    "s": 2,
+    "tracks": 15,
+    "maxBoneMove_m": 0.048,
+    "maxTurn_deg": 38
+   },
+   "takeoff": {
+    "s": 0.7,
+    "tracks": 15,
+    "maxBoneMove_m": 1.012,
+    "maxTurn_deg": 97.7
+   },
+   "fly": {
+    "s": 0.3,
+    "tracks": 15,
+    "maxBoneMove_m": 0.027,
+    "maxTurn_deg": 39.5
+   }
+  }
+ },
+ "pigeon": {
+  "kb": 44,
+  "meshes": 1,
+  "color0": true,
+  "mats": [
+   "PaletteMaterial"
+  ],
+  "clips": {
+   "idle_peck": {
+    "s": 2,
+    "tracks": 15,
+    "maxBoneMove_m": 0.056,
+    "maxTurn_deg": 38
+   },
+   "takeoff": {
+    "s": 0.7,
+    "tracks": 15,
+    "maxBoneMove_m": 1.012,
+    "maxTurn_deg": 97.7
+   },
+   "fly": {
+    "s": 0.3,
+    "tracks": 15,
+    "maxBoneMove_m": 0.032,
+    "maxTurn_deg": 39.5
+   }
+  }
+ },
+ "scooter": {
+  "kb": 44,
+  "meshes": 1,
+  "color0": true,
+  "mats": [
+   "PaletteMaterial"
+  ],
+  "clips": {
+   "drive": {
+    "s": 1,
+    "tracks": 12,
+    "maxBoneMove_m": 0,
+    "maxTurn_deg": 133.2
+   }
+  }
+ }
+}

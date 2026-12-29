@@ -1,0 +1,427 @@
+{
+ "scooter": {
+  "raw_bytes": 275252,
+  "tris": 2928,
+  "clips": {
+   "drive": 1
+  },
+  "meshes": 1,
+  "materials": [
+   "PaletteMaterial"
+  ],
+  "joints": 4,
+  "attrs": [
+   "COLOR_0",
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "WEIGHTS_0"
+  ],
+  "node_scale": 1.45,
+  "bbox": {
+   "min": [
+    -0.421,
+    -0.942,
+    -0.0
+   ],
+   "max": [
+    0.421,
+    0.797,
+    1.38
+   ]
+  },
+  "clip_frames": {
+   "drive": 60
+  },
+  "wheel_radius_m": 0.13,
+  "metres_per_drive_loop": 0.8168,
+  "ride_layout": {
+   "hip_s": -0.145,
+   "hip_z": 0.8192,
+   "lean": 14,
+   "foot_s": 0.2465,
+   "deck_z": 0.2465,
+   "grip_s": 0.435,
+   "grip_z": 1.102
+  }
+ },
+ "auto": {
+  "raw_bytes": 444568,
+  "tris": 4204,
+  "clips": {
+   "drive": 1,
+   "idle": 1
+  },
+  "meshes": 1,
+  "materials": [
+   "PaletteMaterial"
+  ],
+  "joints": 4,
+  "attrs": [
+   "COLOR_0",
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "WEIGHTS_0"
+  ],
+  "node_scale": 1.15,
+  "bbox": {
+   "min": [
+    -0.678,
+    -1.115,
+    -0.0
+   ],
+   "max": [
+    0.678,
+    1.035,
+    1.69
+   ]
+  },
+  "clip_frames": {
+   "drive": 60,
+   "idle": 60
+  },
+  "wheel_radius_m": 0.19,
+  "metres_per_drive_loop": 1.1938
+ },
+ "hero": {
+  "raw_bytes": 820140,
+  "tris": 9068,
+  "clips": {
+   "idle": 4,
+   "walk": 0.6,
+   "run": 0.6,
+   "ride": 2,
+   "ride_lean_L": 1,
+   "ride_lean_R": 1,
+   "sit": 4,
+   "wave": 2.2,
+   "pet": 2.4,
+   "jump_up": 0.3,
+   "fall": 0.8,
+   "land": 0.5
+  },
+  "meshes": 1,
+  "materials": [
+   "PaletteMaterial"
+  ],
+  "joints": 13,
+  "attrs": [
+   "COLOR_0",
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "WEIGHTS_0"
+  ],
+  "node_scale": 1.0,
+  "bbox": {
+   "min": [
+    -0.246,
+    -0.18,
+    0.0
+   ],
+   "max": [
+    0.246,
+    0.12,
+    1.767
+   ]
+  },
+  "clip_frames": {
+   "idle": 240,
+   "walk": 36,
+   "run": 36,
+   "ride": 120,
+   "ride_lean_L": 60,
+   "ride_lean_R": 60,
+   "sit": 240,
+   "wave": 132,
+   "pet": 144,
+   "jump_up": 18,
+   "fall": 48,
+   "land": 30
+  },
+  "walk_v_mps": 1.9,
+  "run_v_mps": 4.2,
+  "height_m": 1.767,
+  "seat_z_for_sit": 0.45,
+  "walk_foot_check": {
+   "foot_L": {
+    "planted_frames": 17,
+    "of": 36,
+    "max_mps": 0.0,
+    "mean_mps": 0.0,
+    "lift_max_m": 0.11
+   },
+   "foot_R": {
+    "planted_frames": 17,
+    "of": 36,
+    "max_mps": 0.0,
+    "mean_mps": 0.0,
+    "lift_max_m": 0.11
+   },
+   "max_mps": 0.0,
+   "pass": true
+  },
+  "run_foot_check": {
+   "foot_L": {
+    "planted_frames": 9,
+    "of": 36,
+    "max_mps": 0.0,
+    "mean_mps": 0.0,
+    "lift_max_m": 0.235
+   },
+   "foot_R": {
+    "planted_frames": 9,
+    "of": 36,
+    "max_mps": 0.0,
+    "mean_mps": 0.0,
+    "lift_max_m": 0.235
+   },
+   "max_mps": 0.0,
+   "pass": true
+  }
+ },
+ "dog": {
+  "raw_bytes": 447832,
+  "tris": 5156,
+  "clips": {
+   "idle": 4,
+   "walk": 0.433,
+   "wag": 1,
+   "happy": 2,
+   "sit": 4
+  },
+  "meshes": 1,
+  "materials": [
+   "PaletteMaterial"
+  ],
+  "joints": 14,
+  "attrs": [
+   "COLOR_0",
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "WEIGHTS_0"
+  ],
+  "node_scale": 1.35,
+  "bbox": {
+   "min": [
+    -0.146,
+    -0.555,
+    0.007
+   ],
+   "max": [
+    0.146,
+    0.354,
+    0.796
+   ]
+  },
+  "clip_frames": {
+   "idle": 240,
+   "walk": 26,
+   "wag": 60,
+   "happy": 120,
+   "sit": 240
+  },
+  "walk_v_mps": 0.945,
+  "walk_v_unscaled_mps": 0.7,
+  "walk_foot_check": {
+   "fl_L_lo": {
+    "planted_frames": 15,
+    "of": 26,
+    "max_mps": 0.1396,
+    "mean_mps": 0.0851,
+    "lift_max_m": 0.055
+   },
+   "fl_R_lo": {
+    "planted_frames": 15,
+    "of": 26,
+    "max_mps": 0.1396,
+    "mean_mps": 0.0851,
+    "lift_max_m": 0.055
+   },
+   "hl_L_lo": {
+    "planted_frames": 15,
+    "of": 26,
+    "max_mps": 0.1614,
+    "mean_mps": 0.0877,
+    "lift_max_m": 0.057
+   },
+   "hl_R_lo": {
+    "planted_frames": 15,
+    "of": 26,
+    "max_mps": 0.1614,
+    "mean_mps": 0.0877,
+    "lift_max_m": 0.057
+   },
+   "max_mps": 0.1614,
+   "pass": false
+  }
+ },
+ "pigeon": {
+  "raw_bytes": 181596,
+  "tris": 2266,
+  "clips": {
+   "idle_peck": 2,
+   "takeoff": 0.7,
+   "fly": 0.3
+  },
+  "meshes": 1,
+  "materials": [
+   "PaletteMaterial"
+  ],
+  "joints": 5,
+  "attrs": [
+   "COLOR_0",
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "WEIGHTS_0"
+  ],
+  "node_scale": 1.3,
+  "bbox": {
+   "min": [
+    -0.096,
+    -0.208,
+    0.003
+   ],
+   "max": [
+    0.096,
+    0.232,
+    0.325
+   ]
+  },
+  "clip_frames": {
+   "idle_peck": 120,
+   "takeoff": 42,
+   "fly": 18
+  },
+  "takeoff_end_offset_m": {
+   "up": 0.6,
+   "forward": 0.5
+  }
+ },
+ "myna": {
+  "raw_bytes": 181412,
+  "tris": 2426,
+  "clips": {
+   "idle_peck": 2,
+   "takeoff": 0.7,
+   "fly": 0.3
+  },
+  "meshes": 1,
+  "materials": [
+   "PaletteMaterial"
+  ],
+  "joints": 5,
+  "attrs": [
+   "COLOR_0",
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "WEIGHTS_0"
+  ],
+  "node_scale": 1.3,
+  "bbox": {
+   "min": [
+    -0.082,
+    -0.177,
+    0.002
+   ],
+   "max": [
+    0.082,
+    0.197,
+    0.276
+   ]
+  },
+  "clip_frames": {
+   "idle_peck": 120,
+   "takeoff": 42,
+   "fly": 18
+  },
+  "takeoff_end_offset_m": {
+   "up": 0.6,
+   "forward": 0.5
+  }
+ },
+ "crow": {
+  "raw_bytes": 183584,
+  "tris": 2266,
+  "clips": {
+   "idle_peck": 2,
+   "takeoff": 0.7,
+   "fly": 0.3
+  },
+  "meshes": 1,
+  "materials": [
+   "PaletteMaterial"
+  ],
+  "joints": 5,
+  "attrs": [
+   "COLOR_0",
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "WEIGHTS_0"
+  ],
+  "node_scale": 1.3,
+  "bbox": {
+   "min": [
+    -0.111,
+    -0.262,
+    0.003
+   ],
+   "max": [
+    0.111,
+    0.268,
+    0.374
+   ]
+  },
+  "clip_frames": {
+   "idle_peck": 120,
+   "takeoff": 42,
+   "fly": 18
+  },
+  "takeoff_end_offset_m": {
+   "up": 0.6,
+   "forward": 0.5
+  }
+ },
+ "cat": {
+  "raw_bytes": 227108,
+  "tris": 3204,
+  "clips": {
+   "sleep": 3.2,
+   "twitch": 2
+  },
+  "meshes": 1,
+  "materials": [
+   "PaletteMaterial"
+  ],
+  "joints": 7,
+  "attrs": [
+   "COLOR_0",
+   "JOINTS_0",
+   "NORMAL",
+   "POSITION",
+   "WEIGHTS_0"
+  ],
+  "node_scale": 1.3,
+  "bbox": {
+   "min": [
+    -0.203,
+    -0.364,
+    -0.006
+   ],
+   "max": [
+    0.169,
+    0.273,
+    0.266
+   ]
+  },
+  "clip_frames": {
+   "sleep": 192,
+   "twitch": 120
+  }
+ }
+}
