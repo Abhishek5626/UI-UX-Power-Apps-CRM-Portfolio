@@ -16,6 +16,7 @@ BEARD_SRC = os.path.join(UBC, 'Hairstyles', 'Rigged to Head Bone', 'glTF (Godot 
 UAL = os.path.join(SRC, 'ual', 'Universal Animation Library[Standard]', 'Unreal-Godot', 'UAL1_Standard.glb')
 DOG_SRC = os.path.join(SRC, 'polypizza_shiba', 'ShibaInu.glb')
 FPS = 60
+WALK_STRIDE = 0.82   # his steps are 0.31 body-heights vs our clip's 0.38 (phone video of the reference)
 WALK_V, RUN_V, DOG_V = 1.4, 2.8, 0.945          # built-for speeds (Hero.tsx CLIP_V uses 1.4 / 2.8 x HS)
 HERO_H, DOG_WITHERS = 1.75, 0.55
 # scooter ride layout (chars.py RIDE_T x scooter node scale 1.45), Blender coords: forward = -Y
@@ -141,7 +142,7 @@ class Baker:
         c = s.arm.pose.bones[bone].constraints.new('CHILD_OF'); c.target = e; c.inverse_matrix = Matrix.Identity(4)
         bpy.context.view_layer.update()
 
-    def lock_feet(s, bones, V, eps=0.02, full=0.008, by_vel=False):
+    def lock_feet(s, bones, V, eps=0.02, full=0.008, by_vel=False, stride=1.0):
         """Foot lock. While the foot (tail of `bone`) is within `full` of its lowest point it is fully planted: held at
         the ground height and moved back at exactly V (in-place clip, the page moves the root). Between full and eps
         the lock fades out by height, so any frame near the ground is either fully planted or clearly lifted."""
@@ -152,6 +153,8 @@ class Baker:
                 P[b].append(wpos(s.arm, b, tail=True))
         for b in bones:
             p = P[b]; m = len(p) - 1
+            if stride != 1.0:   # shorter steps: squeeze the foot path along y about its mean; IK swings the legs less
+                ym = sum(q.y for q in p[:m]) / m; p = [Vector((q.x, ym + stride * (q.y - ym), q.z)) for q in p]
             vy = [(p[(i + 1) % m].y - p[(i - 1) % m].y) * FPS / 2 for i in range(m)]
             # run: the lowest point is in the swing, so stance = the foot travels backward; walk/dog: by height only
             back = [v > 0.3 * V for v in vy] if by_vel else [True] * m
@@ -166,16 +169,17 @@ class Baker:
                     j = k
                     while j < m and st[idx[j]]:
                         j += 1
-                    w = idx[k:j]; k = j
+                    w = idx[k:j]; pf = idx[k - 1]; k = j   # idx[0] is lifted, so k >= 1
                     low = [q for q, fi in enumerate(w) if p[fi].z < zf + 0.006]
                     if not low:
                         continue
                     q0 = low[0]; A = p[w[q0]]
                     for q, fi in enumerate(w):
-                        zo = p[fi].z; wt = 1 - ss(zf + 0.006, z0 + eps, zo)
+                        zo = p[fi].z; wt = 1.0 if q < q0 else 1 - ss(zf + 0.006, z0 + eps, zo)   # touchdown: xy locked before z lands
                         lk = Vector((A.x, A.y + V * (q - q0) / FPS, 0))
                         xy = p[fi].lerp(lk, wt)
                         tg[fi] = Vector((xy.x, xy.y, z0 + max(0.0, zo - zf) * eps / (eps - full)))
+                    tg[pf] = Vector((A.x, A.y + V * (-1 - q0) / FPS, p[pf].z))   # last airborne key already over the spot: no slide as it drops
             tg[m] = tg[0].copy()
             s.ik(b, tg, 2 if not b.startswith('paw_') else (3 if b.startswith('paw_F') else 4))
 
@@ -324,7 +328,7 @@ def collar_f(P, B):
 
 
 COLLAR_K = 0.15    # collar plane slope (front lower); shared by collar_f and the bisect in slim_and_cut
-COLLAR_R = 0.075   # crew-neck opening half-width (octagon), so trap tops above the plane stay shirt
+COLLAR_R = 0.088   # crew-neck opening half-width (octagon), so trap tops above the plane stay shirt
 OCT = [Vector((math.cos(k * math.pi / 4), math.sin(k * math.pi / 4), 0)) for k in range(8)]
 
 
@@ -341,6 +345,8 @@ def region_of(p, d, B):
         return 'strap' if d.startswith(('lowerarm_l', 'hand_l')) and 0.80 < t_of('lowerarm_l', 'hand_l') < 0.95 else 'skin'
     if d.startswith('upperarm'):
         return 'shirt' if t_of('upperarm_' + d[-1], 'lowerarm_' + d[-1]) < 0.5 else 'skin'
+    if -0.08 < collar_f(p, B) < 0.03 and collar_r(p, B) < 0.13:   # near the collar: position only, so cut and colour agree
+        return 'skin' if collar_f(p, B) >= 0.0005 and collar_r(p, B) < COLLAR_R - 0.0005 else 'shirt'
     if d == 'Head':
         return 'skin'
     if d in ('neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'):
@@ -475,6 +481,9 @@ def hero():
     push[reg == 'shirt'] = 0.012; push[(reg == 'shirt') & (co[:, 2] < 1.06)] = 0.02
     cf = np.array([collar_f(c, B) for c in co]); nk = B['neck_01']; near = np.hypot(co[:, 0] - nk.x, co[:, 1] - nk.y) < 0.11
     push[(reg == 'shirt') & (cf > -0.03) & near] = 0.006   # collar hugs the neck
+    ed = np.array([e.vertices[:] for e in body.data.edges]); sk = reg == 'skin'; ring = np.zeros(n, bool)
+    ring[ed[sk[ed[:, 0]] != sk[ed[:, 1]]].ravel()] = True
+    push[ring & near] = 0   # the shirt ring on the neck cut stays on the cut: a clean crew-neck edge, no shards
     push[reg == 'belt'] = 0.016; push[reg == 'trous'] = 0.016; push[(reg == 'trous') & (co[:, 2] < 0.55)] = 0.02
     push[reg == 'shoe'] = 0.007; push[reg == 'sole'] = 0.009; push[reg == 'strap'] = 0.006
     smooth_and_inflate(body.data, np.where(np.isin(reg, ('shirt', 'belt', 'trous')))[0], push, iters=6)
@@ -495,7 +504,7 @@ def hero():
     def put(o, c):
         at = o.data.attributes.new('fc', 'FLOAT_COLOR', 'FACE'); at.data.foreach_set('color', np.array(c, np.float32).ravel())
     for p in body.data.polygons:   # classify at the face centre (faces now end on the cut lines)
-        ds = [dom[i] for i in p.vertices]; r = region_of(np.array(p.center), max(set(ds), key=ds.count), B)
+        ds = [dom[i] for i in p.vertices]; r = region_of(co[list(p.vertices)].mean(0), max(set(ds), key=ds.count), B)   # rest centre, before inflate
         cols.append(lin(DIAL) if r == 'strap' and p.normal.z > 0.6 else C[r])
     put(body, cols); cols = []
     for o in meshes:
@@ -537,8 +546,9 @@ def hero():
     k.base(get('Idle_Loop')); k.calm(); k.bake('idle', step=2)
     for name, src, V in (('walk', 'Walk_Loop', WALK_V), ('run', 'Jog_Fwd_Loop', RUN_V)):
         act = get(src); L0 = k.base(act); v0 = native_speed(arm, feet, L0)
-        L = int(round(L0 * v0 / V)); k.base(act, L=L)
-        k.lock_feet(feet, V, 0.02, 0.008) if name == 'walk' else k.lock_run(feet, V)
+        sk = WALK_STRIDE if name == 'walk' else 1.0   # stride squeeze with cadence raised 1/sk: still V at timeScale 1
+        L = int(round(L0 * v0 / V * sk)); k.base(act, L=L)
+        k.lock_feet(feet, V, 0.02, 0.008, stride=sk) if name == 'walk' else k.lock_run(feet, V)
         k.bake(name)
         REPORT[name] = dict(src=src, native_mps=round(v0, 3), built_for=V, seconds=round(L / FPS, 3), cadence_x=round(L0 / L, 2))
     drv = get('Driving_Loop'); k.base(drv); sc.frame_set(0)

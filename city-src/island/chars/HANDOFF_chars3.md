@@ -88,3 +88,35 @@ hero run 0.461 FAIL (worse than 0.155 at 2c0da57). hero 869 KB, dog 239 KB. Shee
 - NOT done: live hero shot at the reference zoom + pair look_hero_char_r3.jpg; commit.
 Next: 1) revert the run 120 Hz change, rebuild, confirm run back to 0.155, commit (collar + sneakers) with exact paths;
 2) close-up check of sneakers + collar; 3) run: bake run at 120 fps differently or accept; 4) live shot + pair.
+
+## Helper 5 (29 Dec ~22:20, hit the 120k helper limit)
+DONE + COMMITTED 72e801a (studio-page, not pushed): run 120 Hz change reverted (chars2.py Vb lines, rootshift.mjs 'fresh' block back to 2c0da57).
+verify after rebuild: hero walk 0.0055, run 0.1554 (accepted: inter-key slerp), dog walk 0.0079. hero 866 KB, dog 239 KB. Commit holds chars2.py,
+rootshift.mjs, assets/chars/*.glb, chars3_{hero,dog}.jpg, this file. Assets in the tree = that commit (restored after the failing build below).
+UNCOMMITTED in chars2.py (copy: final/preview_island/h5/chars2_collar_stride.py):
+- Collar: region_of classifies by position only when -0.08 < collar_f < 0.03 and collar_r < 0.13 (before the Head/dominant-bone checks);
+  body face colours classified at the REST face centre (co mean, before inflate) not p.center; push = 0 on the skin/shirt edge ring near the neck.
+  Built once (sheet final/preview_island/h5/chars3_hero_collar_stride.jpg, glb h5/hero_collar_stride.glb); collar crop NOT looked at yet.
+- Walk stride (coordinator ask, his 0.31 vs our 0.38 body-heights/step): WALK_STRIDE = 0.82; lock_feet(stride=) squeezes each foot path's y about
+  its mean; walk L = L0*v0/V*0.82 (walk 0.883 -> 0.717 s, cadence_x 1.86). RESULT: walk planted 0.2158 m/s = FAIL. Not debugged (helper limit).
+  Suspects: the lock window/blend edges vs the faster cadence (fewer frames per stance), or verify catching swing frames as planted. Probe: print the
+  worst sample's time + foot in verify.mjs (lines 45-58), compare with the lock_feet stance windows for the walk.
+NOT done: collar crop check; sneaker close-up crop (step 4); live hero shot at ref zoom + pair look_hero_char_r3.jpg (step 5).
+Live-shot notes: ref hero_close2.jpg hero is ~175 px tall (vs 82 at default) -> zoom ~2.13x base, but zoomRange max = base*1.9 (World.tsx 263); try
+e:__rt.cam.zoomT=__rt.zoomRange(1440,900).base*2.13 after e:__rt.goHero() and see if it clamps. Chrome: "C:/Program Files/Google/Chrome/Application/chrome.exe"
+--headless=new --mute-audio --remote-debugging-port=9444, then node island/refshot.mjs <out> 1440x900 <url> steps; python island/pair.py ref ours out.
+Page: once walk passes with the shorter stride, Hero.tsx CLIP_V.walk must go back to 1.4*HS (today 1.2*HS fakes his cadence).
+Next: 1) fix walk stride slide < 0.02 (or set WALK_STRIDE = 1.0 to ship the collar alone), rebuild, verify, crop collar, commit; 2) sneakers crop; 3) live pair.
+
+## Helper 6 (29 Dec ~22:35, done)
+- Walk stride slide FIXED. Cause: touchdown, not the squeeze. The landing key was locked but the key before it was still airborne with swing xy,
+  so the interpolated samples within 4 mm of the ground slid (worst 0.22 m/s at heel strike). lock_feet now locks xy on the pre-low frames of each
+  stance window (wt = 1 for q < q0) and on the last airborne key before it (tg[pf]), so the foot drops vertically onto its spot. Also used by the dog.
+- verify: hero walk 0.0069 (45 planted samples), run 0.1554 (unchanged, accepted), dog walk 0.0079. Walk 0.717 s, cadence_x 1.86, stride
+  = 0.38 x 0.82 = 0.31 body heights/step. Hero.tsx CLIP_V.walk back to 1.4*HS.
+- Collar: COLLAR_R 0.075 -> 0.088 (the neck side was wider than the octagon, so white shirt showed on the neck with a ragged edge). Now the neck
+  is skin and the edge is mostly straight, but the neckline reads squared (vertical octagon sides), not a round crew. Crop final/preview_island/h6/collar_crop.jpg.
+  Beard bottom edge is still jagged (not touched).
+- Sneakers (h6/sneaker_crop.jpg): they read as plain white low shoes / slip-ons. No visible sole band, laces or tongue at sheet size, so not clearly sneakers.
+- Fallback copies of the stride-only build: h6/hero_stride_ok.glb, h6/chars3_hero_stride_ok.jpg.
+- Next: rounder crew neck (curved side cut instead of octagon sides), sneaker detail (sole colour band + lace/tongue colour), live pair shot.

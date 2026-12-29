@@ -27,7 +27,7 @@ export const BODY = HS * 1.15;
 for (const k of ['walk', 'footAccel', 'footBrake', 'footMaxAccel', 'pivotBrake', 'airAccel', 'airMaxAccel', 'jumpHeight', 'gravity', 'fallGravity', 'maxFall',
   'board', 'boardAccel', 'boardPush', 'boardFriction', 'boardBrake', 'ollie', 'stepEvery', 'arriveSwitch', 'arriveLast'] as const) P[k] *= BODY;
 // walk 1.2 not the built-for 1.4: his cadence is 4.5 steps/s at 1.40 body-heights/s, our clip strides 0.38 bh vs his 0.31, so legs run 1.17x (~14% foot slip) to hit 4.1 steps/s
-const CLIP_V: Record<string, number> = { walk: 1.2 * HS, run: 2.8 * HS };   // clip speeds from chars/verify.mjs: timeScale = speed / clip speed
+const CLIP_V: Record<string, number> = { walk: 1.4 * HS, run: 2.8 * HS };   // clip speeds from chars/verify.mjs: timeScale = speed / clip speed
 const KEYMAP: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const len = (x: number, y: number) => Math.hypot(x, y);
 const onBridge = (x: number, y: number) => {
