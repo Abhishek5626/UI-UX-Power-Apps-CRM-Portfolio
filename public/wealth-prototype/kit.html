@@ -885,6 +885,15 @@ body.is-scrolled .phone.is-blue .p-head, body.is-scrolled .phone.is-blue .p-head
   .p-items .table td:nth-child(2) { grid-column: 1 / -1; }
   .p-items .table td:nth-child(3) .cell-input { width: 100%; }
 }
+/* proposal line items, as Square's estimate builder (ref g801): dark column labels on a firm rule, a rule under the last line,
+   an outlined "+ add" field and a grey round tool button */
+.p-items .table th { color: var(--color-text); border-bottom-color: var(--color-border-strong); }
+.p-items .table tr:last-child td { border-bottom: 1px solid var(--color-border); }
+.p-items .add-line { background: var(--color-surface); border: 1px solid var(--color-border-strong); }
+.p-items .add-line input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: inherit; outline: none; }
+.p-items .add-line:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft-2); }
+.p-items .hstack > .iconbtn { background: var(--color-surface-3); border-color: transparent; }
+@media (max-width: 767px) { .p-items .table tr:last-child td { border-bottom: 0; } }
 </style><style>
 .kit { max-width: 1440px; margin: 0 auto; padding: var(--space-8) var(--space-6) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
 .kit h1 { font: var(--t-title); }
