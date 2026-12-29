@@ -35,7 +35,7 @@ export function travelTo(id: string) {
 }
 export const openPlace = (id: string) => useUI.getState().openPanel(id);
 export const closePanel = () => { useUI.getState().closePanel(); G.follow = true; };
-export const HERO_DIST = () => (PHONE ? 60 : 44);
+export const HERO_DIST = () => (PHONE ? 74 : 62);
 export function goHero() { G.view = 'hero'; G.follow = true; G.glide = { t: T(G.hero.x, G.hero.y, G.groundZ + 1.2), dist: HERO_DIST(), ms: 700 }; }
 export function goWorld() { G.view = 'world'; G.follow = false; G.glide = { t: [0, 0, 0], dist: -1, ms: 1100 }; }
 export function petDog() { G.dogPet = 2.4; G.oneShot = 'pet'; A.play('bark', { vol: 0.35, gap: 1 }); task('dog'); }

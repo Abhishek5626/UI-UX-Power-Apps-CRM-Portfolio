@@ -4,14 +4,14 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 ## Frames (same moment on both sites, compared side by side)
 | id | moment | ref | ours | status |
 |---|---|---|---|---|
-| F01 | loading: clay chain of islands + name chips + one-line tagline | ref_phone/00_loading, ref_desk/00_loading | F_{phone,desk}_00_loading | wip: clay chain + chips + tagline render first (canvas before glbs); ours is framed tighter than the ref's small whole-chain view |
+| F01 | loading: clay chain of islands + name chips + one-line tagline | ref_phone/00_loading, ref_desk/00_loading | F_{phone,desk}_00_loading | wip: pair F_{phone,desk}_00_loading (ref refnew_*): clay chain + chips + tagline on the sky, no sea (as ref), same diagonal; ref clay is detailed building silhouettes, ours plain boxes |
 | F02 | welcome card (bottom sheet on phone, floating card on desktop), 2 buttons | 01_welcome, ref_desk/01_welcome | F_{phone,desk}_01_welcome | match (live scene; desktop card beside heroXY; diagonal chain from camera.dir); voice button skipped |
 | F03 | look around: hero close, controls visible (joystick + action buttons on phone) | 02_lookaround, ref_desk/02_lookaround | F_{phone,desk}_02_lookaround | match (hero 1.7x, landmark + neighbours in view) |
 | F04 | menu sheet: passport row, sound, whole world, how to explore list | 03_whole_world | F_phone_03_menu | match |
 | F05 | passport sheet: work slots + places slots | 05_passport, ref_desk/05_passport | F_{phone,desk}_05_passport | match (our slot art: coral seal, not dashed stamps) |
 | F06 | work dropdown from top nav | 06_work | F_{phone,desk}_06_work | match |
 | F07 | drag/orbit result | 07_dragged | F_phone_07_dragged | wip: pair made; our drag turns less than theirs |
-| F08 | whole world overview (diagonal chain) | | ours_{phone,desk}/08_world | wip: diagonal chain; no ref frame yet; far water shows faint streaks |
+| F08 | whole world overview (diagonal chain) | | F_{phone,desk}_08_world | wip: same diagonal + framing; ref has small clouds and a lighter far sea |
 | F09 | pin tapped: hero travels, panel opens, island stays visible | | ours_*/09_panel | wip: panel opens, hero walks the A* path to the door, title + line per service/plan |
 | F10 | proximity pill near an animal/bench ("Pet the dog") | | ours_*/10_prox | wip: scene sets prox + heroXY (tested: Pet the dog -> act -> dog happy) |
 | F11 | dusk/lights | | ours_*/11_dusk | wip: GlowMaterial windows/lamps on, no ref frame |

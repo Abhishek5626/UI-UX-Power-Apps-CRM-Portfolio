@@ -86,7 +86,8 @@ function Water() {
   }, []);
   const { gl } = useThree();
   useFrame(() => { gl.getDrawingBufferSize(uRes.value); });
-  return <mesh rotation-x={-Math.PI / 2} receiveShadow material={mat}
+  const shown = useUI((s: any) => s.phase !== 'loading');
+  return <mesh visible={shown} rotation-x={-Math.PI / 2} receiveShadow material={mat}
     onClick={e => { if (e.delta > 8) return; toast(WORLD.pier ? 'That is the water. The pier goes out a little way.' : 'That is the water. Take a bridge.'); }}>
     <planeGeometry args={[700, 700]} />
   </mesh>;
@@ -219,14 +220,19 @@ function Chips() {
 // ---------------------------------------------------------------- camera: high three-quarter; follow with damp (pan 6, zoom 9, ground height 5)
 // view direction from island.json camera.dir (Blender target -> camera, from the south-east, high): the chain runs upper-left -> lower-right
 const DIR = new THREE.Vector3(0, Math.sin(0.86), Math.cos(0.86));
-const camDir = () => { const d = WORLD.cam; if (d) DIR.set(...T(d[0], d[1], d[2])).normalize(); return DIR; };
+// shortcut: island.json camera.dir (0.6,-0.6,0.85) made the chain run ~55 deg down-right; the reference's runs ~35 deg, so the page turns
+// the azimuth toward south (0.32,-0.8). Move this into island.json once the layout owner agrees.
+const CAM_FIX = [0.32, -0.8, 0.85];
+const camDir = () => { const d = WORLD.cam ? CAM_FIX : null; if (d) DIR.set(...T(d[0], d[1], d[2])).normalize(); return DIR; };
 function worldFrame(aspect: number, fov: number) {
-  const b = new THREE.Box3();
-  for (const i of WORLD.islands) { b.expandByPoint(new THREE.Vector3(...T(i.c[0] - i.plinth[0], i.c[1] - i.plinth[1] - 4, 0))); b.expandByPoint(new THREE.Vector3(...T(i.c[0] + i.plinth[0], i.c[1] + i.plinth[1], 0))); }
-  const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
-  // the chain lies along the screen diagonal (camera.dir): fit its length into the diagonal field of view
-  const diag = Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * Math.hypot(1, aspect));
-  return { c, d: Math.min(215, (Math.hypot(s.x, s.z) / 2 + 2) / Math.tan(diag) * (WORLD.cam ? 1 : 1.3)) };
+  // fit every island corner into the view along camera.dir: extents on the screen's right/up axes vs the two half-fovs
+  const dir = camDir(), right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize(), up = new THREE.Vector3().crossVectors(dir, right);
+  const pts: THREE.Vector3[] = [];
+  for (const i of WORLD.islands) for (const sx of [-1, 1]) for (const sy of [-1, 1]) pts.push(new THREE.Vector3(...T(i.c[0] + sx * i.plinth[0], i.c[1] + sy * i.plinth[1], 0)));
+  const c = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+  let w = 0, h = 0; for (const p of pts) { const q = p.clone().sub(c); w = Math.max(w, Math.abs(q.dot(right))); h = Math.max(h, Math.abs(q.dot(up))); }
+  const tv = Math.tan(THREE.MathUtils.degToRad(fov / 2)), th = tv * aspect;
+  return { c, d: Math.min(380, Math.max((w + 3) / th, (h + 3) / tv) * 1.12) };   // 12% margin like the reference overview
 }
 // follow point: the hero pulled 35% toward the island's own frame centre, so the hero's landmark and its neighbours stay in view
 const followPt = () => { const f = WORLD.islands[G.island].frame?.target, h = G.hero, k = 0.35;
@@ -237,7 +243,7 @@ function CameraRig() {
   const tw = useRef<any>(null), placed = useRef(false), dist = useRef(0);
   useFrame((_, dt) => {
     if (!controls) return;
-    if (!placed.current) { const f = worldFrame(cam.aspect, cam.fov); controls.target.copy(f.c); cam.position.copy(f.c).addScaledVector(camDir(), f.d); placed.current = true; }
+    if (!placed.current) { const f = worldFrame(cam.aspect, cam.fov); controls.target.copy(f.c); cam.position.copy(f.c).addScaledVector(camDir(), f.d * 1.25); placed.current = true; }   // loading: the whole clay chain small in the sky, like the reference's first frame
     if (G.zoom) { dist.current = THREE.MathUtils.clamp(cam.position.distanceTo(controls.target) * (G.zoom > 0 ? 1 / 1.35 : 1.35), 10, 220); G.zoom = 0; }   // zoom steps x1.35
     if (G.glide) {
       const g = G.glide; G.glide = null;
@@ -264,7 +270,7 @@ function CameraRig() {
       if (Math.abs(L - dist.current) < 0.01) dist.current = 0;
     }
   });
-  return <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={10} maxDistance={220}
+  return <OrbitControls makeDefault enableDamping dampingFactor={0.08} enablePan={false} minDistance={10} maxDistance={400}
     minPolarAngle={THREE.MathUtils.degToRad(26)} maxPolarAngle={THREE.MathUtils.degToRad(64)} onStart={() => { tw.current = null; }} />;
 }
 const damp = THREE.MathUtils.damp;
@@ -312,7 +318,7 @@ function Islands() {
 export default function World() {
   const [dpr, setDpr] = useState(Math.min(devicePixelRatio, 2));
   return <Canvas shadows="percentage" dpr={dpr} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-    camera={{ fov: 30, near: 0.5, far: 700, position: [0, 80, 80] }}
+    camera={{ fov: 30, near: 0.5, far: 900, position: [0, 80, 80] }}
     onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; }}>
     <PerformanceMonitor flipflops={2} onDecline={() => setDpr(d => Math.max(1, d - 0.25))} />
     <Stats dpr={dpr} />
