@@ -603,6 +603,7 @@ for n, (cx, cy), f, kind, s in L.PLACES:   # LAYOUT: 22 m, target plot centre + 
     cams[key] = (camera('cam_' + key, (cx, cy, 2.0), 22), (1600, 1200))
 cams['arrival'] = (camera('cam_arrival', (*L.ARRIVAL, 2.0), 22), (1600, 1200))
 cams['street'] = (camera('cam_street', (2.5, -1.5, 0), 16), (1200, 900))   # s6: Main Street / Centre Avenue corner + zebra south of My Studio
+cams['beach'] = (camera('cam_beach', (-46, 81, 0), 30), (1600, 1200))   # water r2: shoreline + wet sand + boat0 wake close-up
 
 # ---------------------------------------------------------------- self-check
 bpy.context.view_layer.update()

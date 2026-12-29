@@ -288,7 +288,8 @@ def _sea_v2(mat, mu):
 
 
 # 29 Dec water r1: depth bands by distance offshore (m) -> linear base colour; refs: shallow aqua over sand, teal, deep blue-teal
-SEA_BANDS = ((0.0, (0.13, 0.50, 0.40)), (0.10, (0.05, 0.38, 0.40)), (0.32, (0.022, 0.20, 0.27)), (0.85, (0.010, 0.085, 0.16)))
+SEA_BANDS = ((0.0, (0.13, 0.50, 0.40)), (0.10, (0.05, 0.38, 0.40)), (0.32, (0.012, 0.12, 0.25)), (0.85, (0.012, 0.055, 0.17)))
+# water r2: AgX VHC turned input hue 200 into rendered 180, so deep is set at input ~215 to land at ~200
 SEA_RANGE = 90.0                            # metres offshore mapped onto the band ramp 0..1
 SEA_ROUGH = (0.05, 0.14)                    # glassy / wind-patch roughness
 CREST = (0.55, 0.80, 0.78, 1.0)             # crest / sparkle tint (light aqua-white)
@@ -328,7 +329,7 @@ def _sea(mat, mu):
     sp = N.new('ShaderNodeSeparateXYZ'); Lk.new(P, sp.inputs['Vector']); X, Y = sp.outputs['X'], sp.outputs['Y']
     d = M('SUBTRACT', Y, SHORE_Y)                                           # metres offshore
     # depth: sandbar-like irregular band edges (+-8 m) so the bands never read as ruled stripes
-    dj = M('MULTIPLY_ADD', M('SUBTRACT', noise(P, 0.025, 3), 0.5), 16.0, d)
+    dj = M('MULTIPLY_ADD', M('SUBTRACT', noise(P, 0.025, 1), 0.5), 16.0, d)
     ramp = N.new('ShaderNodeValToRGB'); cr = ramp.color_ramp
     for i, (pos, c) in enumerate(SEA_BANDS):
         e = cr.elements[i] if i < 2 else cr.elements.new(pos)
@@ -337,13 +338,13 @@ def _sea(mat, mu):
     # large soft tone patches (wind / seabed) about +-10 %
     tone = N.new('ShaderNodeMix'); tone.data_type = 'RGBA'; tone.blend_type = 'MULTIPLY'; tone.inputs['Factor'].default_value = 1.0
     Lk.new(ramp.outputs['Color'], tone.inputs[6])
-    tv = M('MULTIPLY_ADD', noise(P, 0.04, 3), 0.34, 0.82)
+    tv = M('MULTIPLY_ADD', noise(P, 0.04, 1), 0.34, 0.82)
     cmb = N.new('ShaderNodeCombineXYZ'); [Lk.new(tv, cmb.inputs[k]) for k in range(3)]; Lk.new(cmb.outputs[0], tone.inputs[7])
     # foam: ~1 m ragged shore line, broken by a 3 m noise, + a faint swash line ~2.5 m out
-    nz = noise(P, 1.6, 3)
+    nz = noise(P, 1.6, 1)
     jit = M('MULTIPLY_ADD', nz, 0.6, d)
     f1 = _mr(N, Lk, jit, 0.7, 1.4, 1.0, 0.0)
-    f1 = M('MULTIPLY', f1, _mr(N, Lk, noise(P, 0.35, 2), 0.32, 0.55, 0.35, 1.0))
+    f1 = M('MULTIPLY', f1, _mr(N, Lk, noise(P, 0.35, 0), 0.32, 0.55, 0.35, 1.0))
     f2 = M('MULTIPLY', _mr(N, Lk, M('ABSOLUTE', M('SUBTRACT', jit, 2.6)), 0.06, 0.22, 0.6, 0.0), _mr(N, Lk, nz, 0.42, 0.56, 0.0, 1.0))
     fm = M('MAXIMUM', f1, f2)
     # boat wakes: V arms (|v| = 0.32 u + 0.5) + a churned centre strip, fading over 16 m behind the stern
@@ -361,7 +362,7 @@ def _sea(mat, mu):
     Lk.new(fm, mx.inputs['Factor']); Lk.new(tone.outputs[2], mx.inputs[6]); mx.inputs[7].default_value = FOAM
     Lk.new(mx.outputs[2], b.inputs['Base Color'])
     # roughness: glassy water with rougher wind patches; foam matte
-    rw = _mr(N, Lk, noise(P, 0.03, 2), 0.4, 0.6, SEA_ROUGH[0], SEA_ROUGH[1])
+    rw = _mr(N, Lk, noise(P, 0.03, 0), 0.4, 0.6, SEA_ROUGH[0], SEA_ROUGH[1])
     Lk.new(M('MAXIMUM', rw, M('MULTIPLY', fm, 0.75)), b.inputs['Roughness'])
     b.inputs['IOR'].default_value = 1.33
     for k in ('Specular IOR Level', 'Metallic', 'Transmission Weight', 'Coat Weight', 'Sheen Weight'):
@@ -370,14 +371,14 @@ def _sea(mat, mu):
     # normals: swell crests along the shore (noise stretched 4x along x, ~4 x 16 m: no repeat) + 2.5 m chop + 0.5 m ripples
     st = N.new('ShaderNodeVectorMath'); st.operation = 'MULTIPLY'; st.inputs[1].default_value = (0.25, 1.0, 1.0)
     Lk.new(P, st.inputs[0])
-    sw = noise(st.outputs[0], 0.25, 3, 0.5)
-    h = M('MULTIPLY_ADD', noise(P, 0.4, 3, 0.55), 0.35, M('MULTIPLY', sw, 0.6))
-    h = M('MULTIPLY_ADD', noise(P, 2.0, 2), 0.15, h)
+    sw = noise(st.outputs[0], 0.25, 2, 0.5)
+    h = M('MULTIPLY_ADD', noise(P, 0.4, 1, 0.55), 0.35, M('MULTIPLY', sw, 0.6))
+    h = M('MULTIPLY_ADD', noise(P, 2.0, 0), 0.15, h)
     bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.7; bump.inputs['Distance'].default_value = 0.25 * mu
     Lk.new(h, bump.inputs['Height']); Lk.new(bump.outputs['Normal'], b.inputs['Normal'])
     # crests a touch lighter + sparse sun sparkle offshore: what makes the surface read as water at 300 px
     # r3: crest 0.18 + sparkle 0.70-0.76 read as whitecaps + snow (sparkle share 5 %); r4 keeps sparkle in broad glint patches
-    patch = M('MULTIPLY', _mr(N, Lk, d, 8.0, 30.0, 0.0, 1.0), _mr(N, Lk, noise(P, 0.02, 2), 0.5, 0.62, 0.0, 1.0))
+    patch = M('MULTIPLY', _mr(N, Lk, d, 8.0, 30.0, 0.0, 1.0), _mr(N, Lk, noise(P, 0.02, 0), 0.5, 0.62, 0.0, 1.0))
     crest = M('ADD', _mr(N, Lk, sw, 0.60, 0.74, 0.0, 0.07), M('MULTIPLY', _mr(N, Lk, noise(P, 3.0, 0), 0.74, 0.78, 0.0, 0.4), patch))
     cm = N.new('ShaderNodeMix'); cm.data_type = 'RGBA'; Lk.new(crest, cm.inputs['Factor'])
     Lk.new(mx.outputs[2], cm.inputs[6]); cm.inputs[7].default_value = CREST
@@ -387,7 +388,7 @@ def _sea(mat, mu):
 # 28 Dec: rendered (241,195,167) read salmon vs ref median (198,145,103); x (0.88, 0.72, 0.42) per channel toward orange-tan
 SAND_LO = (0.3627, 0.1527, 0.0360, 1.0)   # r2: (241,175,133) a touch hot -> x (0.86, 0.95, 0.9)
 SAND_HI = (0.5814, 0.2970, 0.0931, 1.0)
-WET = (0.64, 0.58, 0.54, 1.0)            # 29 Dec: wet-sand multiply (refs: 30-40 % darker, a touch browner)
+WET = (0.60, 0.62, 0.70, 1.0)            # water r2: bluer multiply = darker AND less orange (r1 read as a burnt-orange smear)
 
 
 def _sand(mat, mu):
