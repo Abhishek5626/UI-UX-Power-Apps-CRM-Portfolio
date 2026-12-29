@@ -23,5 +23,7 @@ W.__show = k => { localStorage.removeItem('island.ui.v1'); ui.setState({ sheet: 
 fetch('/src/content/site-content.json').then(r => r.json()).then(content => {
   ui.setState({ content });
   W.__show(new URLSearchParams(location.search).get('s') || 'welcome');
-  createRoot(document.getElementById('root')).render(<UI />);
+  // one hidden button per screen: the Figma reader (figma-type-plugin, islands-hud) clicks them in SCREENS order
+  document.body.insertAdjacentHTML('beforeend', '<div hidden>' + Object.keys(SCREENS).map(k => `<button class="pv-view" onclick="__show('${k}')">${k}</button>`).join('') + '</div>');
+  createRoot(document.getElementById('root')).render(<div style={{ height: '100vh', background: 'linear-gradient(#f4e6d6, #cddcda)' }}><UI /></div>);
 });
