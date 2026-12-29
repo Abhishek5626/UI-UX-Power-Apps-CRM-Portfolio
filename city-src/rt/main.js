@@ -401,7 +401,7 @@ function setSound(on, user) {
   if (user) { st.sound = on; save(); }
 }
 let unlocked = false;
-function unlockSound() { if (unlocked) return; unlocked = true; A.unlock(); if (st.sound !== false) setSound(true); }
+function unlockSound() { if (unlocked) return; unlocked = true; A.unlock(); if (st.sound === true) setSound(true); }   // sound stays off until the visitor turns it on
 soundBtn.addEventListener('click', () => { unlocked = true; setSound(!A.on, true); vib(10); A.play('tap'); });
 addEventListener('pointerdown', unlockSound, { once: true, capture: true });
 addEventListener('keydown', unlockSound, { once: true, capture: true });
