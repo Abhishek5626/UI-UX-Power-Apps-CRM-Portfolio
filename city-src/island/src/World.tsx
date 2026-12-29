@@ -8,6 +8,7 @@ import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { G, T, WORLD, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
 import { Hero, Dog, Birds, HS } from './Hero';
+import { Cutout, cutout, placeAt } from './cut';
 
 const W = window as any;
 const uTime = { value: 0 }, uDusk = { value: 0 };
@@ -30,7 +31,7 @@ function Lights() {
     if (G.hero.speed > 0.01 || !G.hero.grounded || G.glide || fr.current % 3 === 0) gl.shadowMap.needsUpdate = true;
     const want = useUI.getState().dusk ? 1 : 0, was = k.current;
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
-    for (const m of GLOWS) m.emissiveIntensity = d * 2.2;
+    const e = THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 1.15; for (const m of GLOWS) m.emissiveIntensity = e;   // their dusk curve
     hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.45 - 0.45 * d;
     sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.5 - 1.1 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);
@@ -41,8 +42,8 @@ function Lights() {
     // shadow box sits on the island the hero is on (the reference's +-32 x +-22 m box follows the player)
     if (WORLD) {
       const isl = WORLD.islands[G.island], cx = isl.c[0] * 0.4 + G.hero.x * 0.6, cy = isl.c[1] * 0.4 + G.hero.y * 0.6;
-      const t = new THREE.Vector3(...T(cx, cy, isl.top));
-      sun.current.target.position.copy(t); sun.current.position.copy(t).addScaledVector(SUN_DIR, 60); sun.current.target.updateMatrixWorld();
+      const t = sun.current.target.position.set(cx, isl.top, -cy);
+      sun.current.position.copy(t).addScaledVector(SUN_DIR, 60); sun.current.target.updateMatrixWorld();
     }
   });
   const m = PHONE ? 1024 : 2048;
@@ -117,7 +118,7 @@ function glow(m: THREE.MeshStandardMaterial) {   // dusk: warm window/lamp-yello
     s.uniforms.uDusk = uDusk;
     s.fragmentShader = 'uniform float uDusk;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       float win = smoothstep(0.55, 0.75, vColor.r) * smoothstep(0.30, 0.45, vColor.g) * (1.0 - smoothstep(0.12, 0.25, vColor.b));
-      totalEmissiveRadiance += vColor.rgb * win * uDusk * 1.6;`);
+      totalEmissiveRadiance += vColor.rgb * win * smoothstep(0.2, 0.85, uDusk) * 1.15;`);
   };
 }
 let boat: THREE.Object3D | null = null;
@@ -132,11 +133,12 @@ function IslandModel({ n }: { n: number }) {
     o.castShadow = o.receiveShadow = true;
     if (old.name === 'GlowMaterial') { hasGlow = true; o.material.emissive = new THREE.Color('#ffc778'); o.material.emissiveIntensity = 0; GLOWS.push(o.material); o.castShadow = false; }
     else if (o.name.startsWith('trees')) sway(o.material); else if (o.name.startsWith('static') && !WORLD.colliders.length) glow(o.material);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
+    if (o.name.startsWith('static')) cutout(o.material);
     if (o.name.startsWith('boat')) { boat = o; o.userData.base = o.position.clone(); o.material.side = THREE.DoubleSide; }
     old.dispose();
   }), [g]);
   useEffect(() => { useUI.getState().set({ loaded: useUI.getState().loaded + 1 }); }, []);
-  return <primitive object={g.scene} onClick={(e: any) => {
+  return <primitive object={g.scene} onPointerMove={(e: any) => { G.hov = placeAt(e.point.x, -e.point.z); }} onPointerOut={() => { G.hov = -1; }} onClick={(e: any) => {
     e.stopPropagation(); if (e.delta > 8) return;
     const x = e.point.x, y = -e.point.z;
     if (!onFloor(x, y) || !walkTo(x, y)) toast("Can't walk there. Try the paving.");
@@ -184,7 +186,7 @@ function Probe() {
   useFrame(() => {
     const now = performance.now(); if (now - last.current < 100) return; last.current = now;
     const ui = useUI.getState(), h = G.hero; if (ui.phase === 'loading') return;
-    v.set(...T(h.x, h.y, h.z + 2.1)).project(cam);
+    v.set(h.x, h.z + 2.1, -h.y).project(cam);
     const xy: [number, number] = [Math.round((v.x + 1) / 2 * size.width), Math.round((1 - v.y) / 2 * size.height)], o = ui.heroXY;
     if (!o || Math.abs(o[0] - xy[0]) + Math.abs(o[1] - xy[1]) > 2) ui.set({ heroXY: xy });
     let best: any = null, bd = 2.6;   // dog distance - 1: its collider keeps you ~1 m further off
@@ -202,7 +204,7 @@ function Pin({ p }: { p: any }) {
   const ref = useRef<THREE.Group>(null!), [hov, setHov] = useState(false), pin = p.box.pin || [p.xy[0], p.xy[1], (p.box.z ?? WORLD.islands[0].top) + p.box.h + 1.6], base = pin[2];
   useFrame((_, dt) => { ref.current.position.y += (base + (hov ? 0.35 : 0) - ref.current.position.y) * Math.min(1, dt * 8); });
   const go = (e?: any) => { e?.stopPropagation(); A.play('tap'); openPlace(p.id); };
-  return <group ref={ref} position={T(pin[0], pin[1], base)} onClick={go} onPointerOver={() => setHov(true)} onPointerOut={() => setHov(false)}>
+  return <group ref={ref} position={T(pin[0], pin[1], base)} onClick={go} onPointerOver={() => { setHov(true); G.hov = placeAt(p.box.x ?? p.xy[0], p.box.y ?? p.xy[1]); }} onPointerOut={() => { setHov(false); G.hov = -1; }}>
     <mesh castShadow><sphereGeometry args={[0.55, 20, 14]} /><meshStandardMaterial color="#d4473a" roughness={0.6} /></mesh>
     <mesh position={[0, -0.62, 0]} rotation-x={Math.PI}><coneGeometry args={[0.42, 0.9, 16]} /><meshStandardMaterial color="#d4473a" roughness={0.6} /></mesh>
     <mesh position={[0, 0, 0.47]}><sphereGeometry args={[0.2, 12, 8]} /><meshStandardMaterial color="#fff4ea" roughness={0.9} /></mesh>
@@ -264,7 +266,8 @@ export function zoomRange(w: number, h: number) {
 const fromRU = (r: number, u: number, h: number, out: THREE.Vector3) => {
   const { R, U } = AX; out.copy(R).multiplyScalar(r).addScaledVector(U, u - h * AX.up.y); out.y += h; return out;
 };
-const RU = (p: THREE.Vector3) => [p.dot(AX.R), p.dot(AX.up)];
+const RUo = [0, 0];
+const RU = (p: THREE.Vector3) => { RUo[0] = p.dot(AX.R); RUo[1] = p.dot(AX.up); return RUo; };
 const followPt = () => new THREE.Vector3(...T(G.hero.x, G.hero.y, G.groundZ + 1.2));   // used once per glide, not per frame
 export const CAMSTATE = { r: 0, u: 0, h: 1, zoom: 20, zoomT: 20, panR: 0, panU: 0, flingR: 0, flingU: 0, lastPan: -1e9, glide: null as any, dragging: false };
 function CameraRig() {
@@ -324,7 +327,7 @@ function CameraRig() {
       S.r += (g.r - S.r) * e; S.u += (g.u - S.u) * e; S.h += (g.h - S.h) * e;
       if ((Math.hypot(g.r - S.r, g.u - S.u) < 0.03 && Math.abs(S.zoom - S.zoomT) < 0.05) || (G.view === 'hero' && G.hero.speed > 0.3 && G.follow)) { S.glide = null; if (G.view === 'hero' && !ui.panel) G.follow = true; }
     } else if (G.view === 'hero' && G.follow && ui.phase !== 'loading') {
-      axes(); const h = G.hero; tmp.set(h.x, G.groundZ, -h.y); const [r, u] = RU(tmp);
+      axes(); const h = G.hero; tmp.set(h.x, G.groundZ, -h.y); RU(tmp); const r = RUo[0], u = RUo[1];
       S.r = damp(S.r, r, 6, dt); S.u = damp(S.u, u, 6, dt); S.h = damp(S.h, G.groundZ, 5, dt);
       if (h.speed > 0.3 && now - S.lastPan > 1200 && !S.dragging) { const e = Math.exp(-2.5 * dt); S.panR *= e; S.panU *= e; if (Math.hypot(S.panR, S.panU) < 0.02) S.panR = S.panU = 0; }
     }
@@ -374,6 +377,21 @@ function Ready() {   // the first island + hero are in: fly from the clay chain 
   return null;
 }
 
+// shader + texture pre-warm (their trick): upload every texture and compile every program before it walks into view
+function Prewarm() {
+  const gl = useThree(s => s.gl), scene = useThree(s => s.scene), cam = useThree(s => s.camera);
+  useEffect(() => {
+    const run = () => {
+      scene.traverse((o: any) => { if (!o.material) return; for (const m of [].concat(o.material)) for (const v of Object.values<any>(m)) if (v && v.isTexture) gl.initTexture(v); });
+      gl.compileAsync(scene, cam).then(() => { W.__rt.warm = (W.__rt.warm || 0) + 1; }).catch(() => {});
+    };
+    const ts = [400, 2500, 6000].map(ms => setTimeout(run, ms));
+    let n = useUI.getState().loaded;
+    const off = useUI.subscribe((s: any) => { if (s.loaded !== n) { n = s.loaded; ts.push(setTimeout(run, 120)); } });
+    return () => { ts.forEach(clearTimeout); off(); };
+  }, [gl, scene, cam]);
+  return null;
+}
 // a glb that fails to load (404, bad file) shows its fallback instead of taking the whole canvas down
 class Safe extends Component<{ f: any, children: any }, { bad: boolean }> {
   state = { bad: false };
@@ -414,6 +432,8 @@ export default function World() {
     <Safe f={null}><Suspense fallback={null}><Dog /><Birds /></Suspense></Safe>
     <Boat />
     <Probe />
+    <Cutout />
+    <Prewarm />
     <Lamps />
   </Canvas>;
 }

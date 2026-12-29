@@ -21,6 +21,7 @@ export const T = (x: number, y: number, z = 0): [number, number, number] => [x, 
 export const G = {
   hero: { x: 0, y: -10, yaw: 0, vx: 0, vy: 0, z: 1, vz: 0, speed: 0, grounded: true, air: 0, buf: 0, jumpHeld: false },
   keys: new Set<string>(),
+  hov: -1,                           // hovered place index (cut.ts footprint order): warm colour lift
   path: null as null | number[][],   // tap-to-walk waypoints (grid A*, path.ts)
   autoRide: false,                   // the scooter was taken for a long tap-trip: get off on arrival
   shift: false,                      // desktop Shift = ride

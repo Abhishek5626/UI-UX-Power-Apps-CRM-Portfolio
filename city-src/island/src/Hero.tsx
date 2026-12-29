@@ -33,6 +33,8 @@ const onBridge = (x: number, y: number) => {
 };
 // motion log for the PARITY proof (window.__rt.motion): [t, speed, riding]
 export const MOTION: number[][] = [];
+const IN = [0, 0], NEXT = { x: 0, y: 0, z: 0 };
+const addKey = (k: string) => { const v = KEYMAP[k]; if (v) { IN[0] += v[0]; IN[1] += v[1]; } };
 
 export function Hero() {
   const body = useRef<any>(null!), col = useRef<any>(null!), vis = useRef<THREE.Group>(null!), scoot = useRef<THREE.Group>(null!), heroG = useRef<THREE.Group>(null!);
@@ -50,14 +52,14 @@ export function Hero() {
     for (const k of ['jump', 'pet', 'wave']) if (o[k]) { o[k].setLoop(THREE.LoopOnce, 1); o[k].clampWhenFinished = true; o[k].stop(); }
     return o;
   }, [g, mixer]);
+  const ENT = useMemo(() => Object.entries(acts), [acts]), TGT = useRef<Record<string, number>>({});
   const wgt = useRef<Record<string, number>>({ idle: 1 }), one = useRef({ name: '', t: 0 }), m = useRef({ push: 0, stepD: 0, foot: 0, t: 0, stuck: 0, replanned: false });
   useEffect(() => { for (const s of [g.scene, sc.scene]) s.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); }, [g, sc]);
   const cam = useThree(s => s.camera);
   useFrame((_, dtRaw) => {
-    const dt = Math.min(dtRaw, 1 / 20), h = G.hero, ui = useUI.getState(), riding = ui.ride || G.shift, mm = m.current; mm.t += dt;
+    const dt = Math.min(dtRaw, 0.1), h = G.hero, ui = useUI.getState(), riding = ui.ride || G.shift, mm = m.current; mm.t += dt;
     // --- input: keys / joystick (camera relative) or the tap path
-    let ix = 0, iy = 0;
-    G.keys.forEach(k => { const v = KEYMAP[k]; if (v) { ix += v[0]; iy += v[1]; } });
+    IN[0] = IN[1] = 0; G.keys.forEach(addKey); let ix = IN[0], iy = IN[1];
     const joy = ui.joy; if (joy.mag > 0.02) { ix += joy.x; iy += joy.y; }
     let mag = Math.min(1, len(ix, iy)), dirx = 0, diry = 0, cap = 1;
     if (mag > 0.02) {
@@ -125,8 +127,8 @@ export function Hero() {
     } else if (floor < h.z - 0.35) { h.grounded = false; h.air = 0; }      // walked off a step higher than the snap
     else h.z = damp(h.z, floor, 30, dt);                                   // snap to ground (ramps, bridge arches)
     if (h.grounded) G.groundZ = h.z;
-    body.current?.setNextKinematicTranslation({ x: h.x, y: h.z, z: -h.y });
-    vis.current.rotation.y = h.yaw;
+    NEXT.x = h.x; NEXT.y = h.z; NEXT.z = -h.y; body.current?.setNextKinematicTranslation(NEXT);
+    vis.current.position.set(h.x, h.z, -h.y); vis.current.rotation.y = h.yaw;   // drawn from this frame's state, not the interpolated physics body (no step lag vs the camera)
     // --- footsteps every 0.42 m (grounded, > 0.4 m/s), stone vs wood, alternate feet; scooter roll loop
     if (h.grounded && !riding && h.speed > 0.4) { mm.stepD += h.speed * dt; if (mm.stepD >= P.stepEvery) { mm.stepD -= P.stepEvery; mm.foot ^= 1; SND.step(onBridge(h.x, h.y) ? 'wood' : 'stone', h.speed, mm.foot); } }
     else mm.stepD = 0;
@@ -136,12 +138,12 @@ export function Hero() {
     const os = one.current, osA = acts[os.name];
     if (osA && os.t === 0) osA.reset().play();
     if (osA) { os.t += dt; if (os.t > osA.getClip().duration * (os.name === 'jump' ? 0.85 : 1) || (os.name !== 'jump' && h.speed > 0.6)) one.current = { name: '', t: 0 }; }
-    const tgt: Record<string, number> = {}, gs = h.speed;
+    const tgt = TGT.current, gs = h.speed; for (const n in tgt) tgt[n] = 0;
     if (riding) tgt.ride = 1;
     else if (osA && one.current.name) tgt[os.name] = 1;
     else if (!h.grounded) tgt.jump = 1;
     else { const k = THREE.MathUtils.clamp(gs / 0.5, 0, 1); tgt.idle = 1 - k; tgt.walk = k; }
-    for (const [n, a] of Object.entries(acts)) {
+    for (const [n, a] of ENT) {
       const w = damp(wgt.current[n] ?? 0, tgt[n] ?? 0, 10, dt); wgt.current[n] = w; a.setEffectiveWeight(w);
       if (n === 'walk' || n === 'run') a.timeScale = Math.max(0.3, gs / CLIP_V[n]);
     }
@@ -149,13 +151,13 @@ export function Hero() {
     scoot.current.visible = riding; heroG.current.position.y = riding ? SEAT : 0;
     if (MOTION.length < 4000 && (W.__rt?.logMotion)) MOTION.push([+performance.now().toFixed(0), +h.speed.toFixed(3), riding ? 1 : 0, +h.z.toFixed(3)]);
   });
-  return <RigidBody ref={body} type="kinematicPosition" colliders={false} position={T(G.hero.x, G.hero.y, G.hero.z)}>
+  return <><RigidBody ref={body} type="kinematicPosition" colliders={false} position={T(G.hero.x, G.hero.y, G.hero.z)}>
     <CapsuleCollider ref={col} args={[0.8, 0.5]} position={[0, 1.35, 0]} />
-    <group ref={vis}>
+  </RigidBody>
+    <group ref={vis} position={T(G.hero.x, G.hero.y, G.hero.z)}>
       <group ref={heroG}><primitive object={g.scene} scale={HS} /></group>
       <group ref={scoot} visible={false}><primitive object={sc.scene} scale={HS} /></group>
-    </group>
-  </RigidBody>;
+    </group></>;
 }
 const W = window as any;
 
@@ -165,12 +167,12 @@ export function Dog() {
   const D = WORLD.dog, g = useGLTF(CH + 'dog.glb', false, true), ref = useRef<THREE.Group>(null!);
   const mixer = useMemo(() => new THREE.AnimationMixer(g.scene), [g]);
   const acts = useMemo(() => Object.fromEntries(g.animations.map(c => { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'idle' ? 1 : 0); return [c.name, a]; })), [g, mixer]);
-  const w = useRef<Record<string, number>>({});
+  const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries(acts), [acts]);
   useEffect(() => { g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); }, [g]);
   useFrame((_, dt) => {
     G.dogPet = Math.max(0, G.dogPet - dt);
     const want = G.dogPet > 0 ? 'happy' : len(G.hero.x - D[0], G.hero.y - D[1]) < 4 ? 'wag' : 'idle';
-    for (const [n, a] of Object.entries(acts)) { const v = damp(w.current[n] ?? (n === 'idle' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; a.setEffectiveWeight(v); }
+    for (const [n, a] of ent) { const v = damp(w.current[n] ?? (n === 'idle' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; a.setEffectiveWeight(v); }
     mixer.update(dt);
     if (len(G.hero.x - D[0], G.hero.y - D[1]) < 6) { const yaw = Math.atan2(G.hero.x - D[0], G.hero.y - D[1]); ref.current.rotation.y += Math.atan2(Math.sin(yaw - ref.current.rotation.y), Math.cos(yaw - ref.current.rotation.y)) * Math.min(1, dt * 3); }
   });
@@ -182,16 +184,16 @@ function Bird({ src, home, i, fly }: { src: any; home: [number, number, number];
   const obj = useMemo(() => skClone(src.scene), [src]), ref = useRef<THREE.Group>(null!);
   const mixer = useMemo(() => new THREE.AnimationMixer(obj), [obj]);
   const acts = useMemo(() => Object.fromEntries(src.animations.map((c: THREE.AnimationClip) => { const a = mixer.clipAction(c); a.play(); a.time = Math.random() * c.duration; a.setEffectiveWeight(c.name === 'idle_peck' ? 1 : 0); return [c.name, a]; })), [src, mixer]);
-  const w = useRef<Record<string, number>>({});
+  const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries<any>(acts), [acts]);
   useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); }, [obj]);
   const px = home[0] + Math.cos(i * 2.4) * 1.5, py = home[1] + Math.sin(i * 2.4) * 1.2;
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime, f = fly.current, up = Math.min(1, f > 8.5 ? (10 - f) / 1.5 : f / 2), a = t * 0.5 + i * 0.9, r = 7 + i;
     const cx = home[0] + Math.cos(a) * r, cy = home[1] + Math.sin(a) * r;
-    ref.current.position.set(...T(px + (cx - px) * up, py + (cy - py) * up, home[2] + up * (7 + (i % 3))));
+    ref.current.position.set(px + (cx - px) * up, home[2] + up * (7 + (i % 3)), -(py + (cy - py) * up));
     ref.current.rotation.y = up > 0.05 ? -a : i * 1.7;
     const want = up <= 0.02 ? 'idle_peck' : f > 8.8 ? 'takeoff' : 'fly';
-    for (const [n, ac] of Object.entries<any>(acts)) { const v = damp(w.current[n] ?? (n === 'idle_peck' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; ac.setEffectiveWeight(v); }
+    for (const [n, ac] of ent) { const v = damp(w.current[n] ?? (n === 'idle_peck' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; ac.setEffectiveWeight(v); }
     mixer.update(RM.matches ? 0 : dt);
   });
   return <group ref={ref}><primitive object={obj} scale={ANIMAL_S} /></group>;
