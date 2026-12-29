@@ -172,7 +172,7 @@ function IslandModel({ n }: { n: number }) {
     o.castShadow = o.receiveShadow = true;
     if (old.name === 'GlowMaterial') { hasGlow = true; o.material.emissive = new THREE.Color('#ffc778'); o.material.emissiveIntensity = 0; GLOWS.push(o.material); o.castShadow = false; }
     else if (o.name.startsWith('trees')) sway(o.material); else if (st && !WORLD.colliders.length) glow(o.material);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
-    if (st) cutout(o.material);
+    if (st || o.name.startsWith('trees')) cutout(o.material);   // all scenery; the ground is safe via the feet test in cut.ts
     if (o.name.startsWith('boat')) { boat = o; o.userData.base = o.position.clone(); o.material.side = THREE.DoubleSide; }
     old.dispose();
   }), [g]);
