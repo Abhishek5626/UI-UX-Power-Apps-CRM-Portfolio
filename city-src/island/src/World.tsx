@@ -16,7 +16,7 @@ const SKY = { top: new THREE.Color('#f4e6d6'), bot: new THREE.Color('#cddcda'), 
 const uTop = { value: SKY.top.clone() }, uBot = { value: SKY.bot.clone() }, uRes = { value: new THREE.Vector2(1, 1) };
 
 // ---------------------------------------------------------------- light: hemi 1.45, sun 2.5 (tight ortho box), cool fill, dusk palette
-const L = { hemiSky: ['#f8f1e6', '#f7d6c6'], sun: ['#ffe1bd', '#ffbe94'], fill: ['#b7c6e6', '#9aa2e2'] };
+const L = { hemiSky: ['#fbf6ee', '#f7d6c6'], sun: ['#fff0dc', '#ffbe94'], fill: ['#b7c6e6', '#9aa2e2'] };
 const SUN_DIR = new THREE.Vector3(...T(-10, -5.5, 8.6)).normalize();
 function Lights() {
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!), fill = useRef<THREE.DirectionalLight>(null!);
@@ -33,7 +33,7 @@ function Lights() {
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
     const e = THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 1.15; for (const m of GLOWS) m.emissiveIntensity = e;   // their dusk curve
     hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.45 - 0.45 * d;
-    sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.5 - 1.1 * d;
+    sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 1.3 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);
     if (Math.abs(was - d) > 1e-4 || !uRes.value.x) {
       uTop.value.lerpColors(SKY.top, SKY.topD, d); uBot.value.lerpColors(SKY.bot, SKY.botD, d);
@@ -48,10 +48,10 @@ function Lights() {
   });
   const m = PHONE ? 1024 : 2048;
   return <>
-    <hemisphereLight ref={hemi} args={['#f8f1e6', '#9f907f', 1.45]} />
-    <directionalLight ref={sun} color="#ffe1bd" intensity={2.5} castShadow shadow-mapSize={[m, m]} shadow-bias={-5e-5} shadow-normalBias={0.02} shadow-radius={3}
+    <hemisphereLight ref={hemi} args={['#fbf6ee', '#9f907f', 1.45]} />
+    <directionalLight ref={sun} color="#fff0dc" intensity={2.7} castShadow shadow-mapSize={[m, m]} shadow-bias={-5e-5} shadow-normalBias={0.02} shadow-radius={3}
       shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-near={1} shadow-camera-far={140} />
-    <directionalLight ref={fill} color="#b7c6e6" intensity={0.6} position={T(8, 10, 6)} />
+    <directionalLight ref={fill} color="#b7c6e6" intensity={0.65} position={T(8, 10, 6)} />
   </>;
 }
 
@@ -62,7 +62,7 @@ function Water() {
     m.precision = 'highp';   // phones: mediump made the old distance rings stripe
     const isl = WORLD.islands.slice(0, 4), u = { uTime, uTop, uBot, uRes,
       uIsl: { value: [0, 1, 2, 3].map(i => isl[i] ? new THREE.Vector4(isl[i].c[0], isl[i].c[1], isl[i].plinth[0], isl[i].plinth[1]) : new THREE.Vector4(1e4, 1e4, 1, 1)) },
-      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#518093') }, uShal: { value: new THREE.Color('#86b1b3') }, uFoam: { value: new THREE.Color('#f7f3ea') } };
+      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#496d77') }, uShal: { value: new THREE.Color('#7f9b94') }, uFoam: { value: new THREE.Color('#f7f3ea') } };
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -416,7 +416,7 @@ export default function World() {
   const [dpr, setDpr] = useState(Math.min(devicePixelRatio, 2));
   return <Canvas shadows="percentage" dpr={dpr} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
     orthographic camera={{ near: 1, far: 900, position: [0, 80, 80], zoom: 20 }}
-    onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; }}>
+    onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.2; }}>
     <PerformanceMonitor flipflops={2} onDecline={() => setDpr(d => Math.max(1, d - 0.25))} />
     <Stats dpr={dpr} />
     <Lights />

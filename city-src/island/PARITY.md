@@ -51,6 +51,18 @@ Gap: his buildings are a smaller share of the screen than ours at the same hero 
 | sky gradient #f4e6d6 -> #cddcda | yes | same values + own dusk pair | wip |
 | animals with speech bubbles | yes | dog/cat/pigeon/myna/crow glbs with idle/sit/happy clips; bubbles not wired | wip |
 
+## Brightness (29 Dec late, "his feels brighter, mine dark")
+Lights only (World.tsx): exposure 1.0 -> 1.2 (NeutralToneMapping), sun #ffe1bd 2.5 -> #fff0dc 2.7, fill 0.6 -> 0.65 (sun:fill 4.2, same), hemi sky #f8f1e6 -> #fbf6ee 1.45; dusk end unchanged. Lit water got brighter + bluer with the whiter light, so water deep/shallow went #518093/#86b1b3 -> #496d77/#7f9b94 to keep its match. Luminance (Rec.709 of sRGB), same crops, ref / before / after:
+| frame (crop) | mean | median | p95 | mean RGB |
+|---|---|---|---|---|
+| phone welcome 390x844 (top 58%, above card) | 131 / 116 / 125 | 122 / 104 / 110 | 247 / 255 / 255 | (133,133,113) / (117,117,98) / (125,126,110) |
+| phone, land only (water px removed, 10-58%) | 119 / 106 / 121 | 110 / 107 / 119 | p90 190 / 165 / 189 | (134,118,88) / (128,103,69) / (138,119,92) |
+| desk look-around 1440x900 (x<65%, card excluded) | 128 / 114 / 123 | 124 / 118 / 124 | 242 / 171 / 198 | (126,131,112) / (110,118,98) / (117,126,107) |
+| desk, land only | 130 / 110 / 126 | 120 / 111 / 127 | p90 218 / 171 / 198 | (140,129,102) / (130,107,72) / (142,124,93) |
+| whole world 1440x900 (ref = F_desk_08_world left half) | 150 / 104 / 107 | 144 / 95 / 95 | 208 / 148 / 169 | (143,153,142) / (82,110,106) / (87,113,108) |
+| phone water medians: open / near shore | ref (90,124,121) / (118,145,133); after (92,124,119) / (117,143,130) | | | |
+Land now matches (mean -2 to +2%, p90 within 1% on phone; our land was orange (B 69 vs 88) and is now neutral like his). Proof final/parity/bright_{phone,desk,world}.jpg. Gaps: (1) desk highlights p95 198 vs 242 (his sunlit walls/roofs are paler; pushing more light blows our water); (2) whole-frame medians stay 5-10% low on phone and -34% in world view because his far water fades into a pale cream haze + sky band (and clouds) that we do not draw; that is haze/fog work, not light level; (3) welcome desk ref still shows the card, ours had dismissed it, so desk crop excludes x>65%.
+
 ## Tech (from TECH_TEARDOWN.md)
 | item | ref | ours | status |
 |---|---|---|---|
