@@ -1013,6 +1013,14 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
   .c-tools .grow { display: none; }
   .c-sort { display: none; }
 }
+
+/* side panels on the desk (client, book a review, filters) = a card in the page, not a strip glued to the top bar:
+   they start where the content starts (24 below the bar), keep the page gutter on the right, 18 corners, and stay in view */
+@media (min-width: 1024px) {
+  [data-mode="agent"] .desk .panel { margin: var(--space-6) var(--gutter) var(--space-6) 0; border: 1px solid var(--color-border); border-radius: var(--r-card); align-self: start; position: sticky; top: 80px; max-height: calc(100vh - 104px); overflow-y: auto; }
+}
+/* a centred stack centres its children too (the client's avatar, name and status sat on the left edge) */
+.center.stack-1, .center.stack-2, .center.stack-3, .center.stack-4 { align-items: center; }
 </style><link rel="canonical" href="desk.html"><style>
 
 /* guided tour: blurred veil with a gliding hole, ring, glass card; one calm move per stop */
