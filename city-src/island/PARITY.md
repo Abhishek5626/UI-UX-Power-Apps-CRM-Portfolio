@@ -26,19 +26,19 @@ Update a row whenever you change it. Status: todo / wip / match / ours-better (s
 | one oversized hero landmark per island | yes | | todo |
 | dense props, no empty paving | yes | stage 1 sparse | todo |
 | hero big on screen (~1/3 storey) | yes | | todo |
-| water: light shallow rim, deeper teal, fades into sky gradient | yes | stage 1 too dark, ring stripes | todo |
-| sky gradient #f4e6d6 -> #cddcda | yes | | todo |
+| water: light shallow rim, deeper teal, fades into sky gradient | yes | ref colours #a5cbc3/#6b97a1/#f7f3ea, rings removed, highp; world view still reads dark far out | wip |
+| sky gradient #f4e6d6 -> #cddcda | yes | same values + own dusk pair | wip |
 | animals with speech bubbles | yes | | todo |
 
 ## Tech (from TECH_TEARDOWN.md)
 | item | ref | ours | status |
 |---|---|---|---|
-| React + R3F 9.8.2, three r186, drei, zustand, rapier | yes | installed, port wip | wip |
+| React + R3F 9.8.2, three r186, drei, zustand, rapier | yes | R3F page live (island/src, 29 Dec), Rapier char controller + box colliders | wip (no ref pair yet) |
 | shadows percentage (PCF), NeutralToneMapping, antialias | yes | stage 1 yes | wip |
-| adaptive DPR (PerformanceMonitor, -0.25 steps) | yes | stage 1 yes | wip |
-| hemi 1.45 + sun 2.5 tight ortho shadow box following hero + cool fill | yes | stage 1 yes | wip |
+| adaptive DPR (PerformanceMonitor, -0.25 steps) | yes | drei PerformanceMonitor flipflops 2, -0.25 to 1 | wip |
+| hemi 1.45 + sun 2.5 tight ortho shadow box following hero + cool fill | yes | R3F: box on hero's island; shadow map re-rendered every frame while moving, every 3rd idle | wip |
 | meshopt + quantization glbs, one PaletteMaterial each | yes | stage 1 yes | wip |
-| island-by-island loading, clay first, requestIdleCallback preload | yes | | todo |
+| island-by-island loading, clay first, requestIdleCallback preload | yes | coded (Suspense per island, clay plinth+boxes fallback, idle preload); chain glbs not landed | wip |
 | total first load ~4.3 MB | yes | 3.45 MB (stage 1) | wip |
 
 ## Interactions (INTERACTIONS.md list; ideas only, our own words/characters)
