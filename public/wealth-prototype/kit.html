@@ -998,9 +998,6 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
 .c-tabs button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
 
 .c-tools { display: flex; align-items: center; gap: 8px; }
-.c-tools .input.search { width: 354px; height: 32px; min-height: 32px; border-radius: var(--r-pill); background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: none; }
-.c-tools .iconbtn { width: 36px; height: 36px; background: var(--color-surface); border: 1px solid var(--color-border); }
-.c-tools .iconbtn svg.i { width: 18px; height: 18px; }
 .c-tools .grow { flex: 1; }
 .c-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font: var(--weight-regular) 14px/20px var(--font-sans); color: var(--color-text); }
 .c-sort svg.i { width: 16px; height: 16px; }
@@ -1008,7 +1005,6 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
 @media (max-width: 767px) {
   .c-tabs { gap: 24px; overflow-x: auto; scrollbar-width: none; }
   .c-tabs button { font-size: 16px; white-space: nowrap; }
-  .c-tools .input.search { width: auto; flex: 1; min-width: 0; }
   .c-tools .grow { display: none; }
   .c-sort { display: none; }
 }
@@ -1028,7 +1024,7 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
 .text-menu:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .text-menu:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
 .toolbar:has(> .text-menu) { gap: var(--space-5); }
-@media (max-width: 767px) { .c-tools .text-menu { display: none; } }
+@media (max-width: 767px) { .c-tools .text-menu:not([data-filters]) { display: none; } }
 /* client panel header avatar = the table's 48 (it was 88, larger than anything else on the desk) */
 .p-panel .center .avatar { width: 48px; height: 48px; font: var(--weight-medium) 14px/20px var(--font-sans); }
 
@@ -1049,6 +1045,16 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
 /* avatars are always circles: never squeezed by a flex row, a table cell or a grid track, in any browser */
 .avatar { aspect-ratio: 1 / 1; flex: none; box-sizing: border-box; min-width: 0; min-height: 0; }
 .is-contra .avatar, .p-panel .center .avatar { min-width: 48px; min-height: 48px; max-height: 48px; }
+
+/* every search bar = Hashnode 1:1 (ref-search-C, 1920 image of a 1440 page): 38 tall pill, 1px #e1e1e1-ish border, white,
+   14px icon 20 from the left, text 12 after it, 14/20 text, grey placeholder; Filter beside it is plain text (no pill), 16 apart */
+.input.search { height: 38px; min-height: 38px; padding: 0 20px; gap: 12px; border-radius: var(--r-pill); background: var(--color-surface); border: 1px solid var(--color-border-strong); box-shadow: none; font: var(--weight-regular) 14px/20px var(--font-sans); color: var(--color-text); }
+.input.search svg.i { width: 14px; height: 14px; flex: none; color: var(--color-text-muted); }
+.input.search input::placeholder { color: var(--color-text-muted); opacity: 1; }
+.c-tools { gap: 16px; }
+.c-tools .input.search { flex: 0 1 763px; min-width: 0; }
+.c-tools .grow { flex: 1 0 0; }
+@media (max-width: 767px) { .c-tools .input.search { flex: 1 1 auto; } }
 </style><style>
 .kit { max-width: 1440px; margin: 0 auto; padding: var(--space-8) var(--space-6) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
 .kit h1 { font: var(--t-title); }
