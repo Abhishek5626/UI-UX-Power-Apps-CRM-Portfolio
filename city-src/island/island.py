@@ -1080,7 +1080,8 @@ def write_albedo(o):
         mi = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi)
         ls = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_total', ls)
         out[:] = cols[np.repeat(mi, ls)]
-    out[:, 3] = 1
+    # r8: keep the soft-AO tag (alpha 0.5) set by lift_alb on kit parts (was reset to 1, so front_lift/side_lift never got the soft AO); joints are soft too
+    out[:, 3] = np.where(np.isclose(out[:, 3], 0.5), 0.5, 1.0) if src is not None else (0.5 if o.name.startswith('joints') else 1.0)
     for c in list(me.color_attributes):
         me.color_attributes.remove(c)
     a = me.color_attributes.new('alb', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', out.ravel())
@@ -1204,8 +1205,8 @@ for o in VC:
     me = o.data
     alb = np.empty(len(me.loops) * 4, np.float32); me.color_attributes['alb'].data.foreach_get('color', alb); alb = alb.reshape(-1, 4)
     ao = np.empty(len(me.loops) * 4, np.float32); me.color_attributes['ao'].data.foreach_get('color', ao); ao = ao.reshape(-1, 4)[:, :1]
-    soft = alb[:, 3:] < 0.99   # r6: front_lift faces keep a lighter AO (0.75..1) so the lattice stays bright
-    col = alb.copy(); col[:, :3] *= np.where(soft, 0.75 + 0.25 * ao, 0.4 + 0.6 * ao); col[:, 3] = 1.0   # crevices tinted, not black
+    soft = alb[:, 3:] < 0.99   # r8: soft-tagged faces (front_lift, side_lift, joints) keep a lighter AO (0.85..1) so the lattice stays bright
+    col = alb.copy(); col[:, :3] *= np.where(soft, 0.85 + 0.15 * ao, 0.4 + 0.6 * ao); col[:, 3] = 1.0   # crevices tinted, not black
     me.color_attributes.remove(me.color_attributes['alb'])
     a = me.color_attributes['ao']; a.data.foreach_set('color', col.ravel()); a.name = 'Color'
     me.color_attributes.active_color = me.color_attributes['Color']
