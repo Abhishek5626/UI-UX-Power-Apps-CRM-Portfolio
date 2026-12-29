@@ -64,13 +64,13 @@ const ANIL = [
   { shot: 'home', ring: 'activity', icon: 'eye', title: 'He sees everything Kavya does', from: 'Finura',
     text: 'What Kavya is doing lists her work with a status: waiting for his OK, done, booked. Nothing happens to his money off screen.' },
   { shot: 'home', ring: 'balance', icon: 'wallet', title: 'One number, large', from: 'N26',
-    text: 'The first thing on the home is his money, ₹62,40,500, and today’s change, in 44 px type. Body text is 18 px and every tap target is at least 48 px.' },
+    text: 'The first thing on the home is his money, ₹62,40,500, and today’s change, in 46 px type. Lists read at 14 px, and every button is at least 44 px tall.' },
   { shot: 'review', ring: 'mix', icon: 'pie', title: 'Before and after, in one picture', from: 'N26',
     text: 'The proposal shows his mix now and after the switch as two bars, with each part’s move written out: equity funds 38% to 33%.' },
   { shot: 'review', ring: 'costs', icon: 'receipt', title: 'The costs before the button', from: 'N26',
     text: 'Amount, date, charges, exit load and tax on gain come before Approve, and Why Kavya suggests this opens her reason.' },
   { shot: 'review-approve', ring: 'approve', icon: 'chat', title: 'Approve, or ask first', from: 'N26',
-    text: 'The total moved sits above Approve. If anything is unclear, Ask Kavya a question is right under it, so asking is as easy as saying yes.' },
+    text: 'The total moved sits above Approve. If anything is unclear, Ask Kavya a question sits beside it at the same size, so asking is as easy as saying yes.' },
   { shot: 'goals', ring: 'slider', icon: 'target', title: 'What a top-up changes', from: 'Wealthfront',
     text: 'Retiring at 60 is almost on track. Moving the monthly top-up redraws the projection, so he sees the gap close.' },
 ]
@@ -207,7 +207,7 @@ const sections: Section[] = [
         <SystemV15 p={P} title="Foundations" text="Every value is a token in the prototype’s stylesheet and a variable in Figma, under the same name. Inter for every word and number, with tabular figures for money."
           kpis={[
             { icon: 'palette', label: 'Surfaces and accent', value: '4', unit: 'colours', viz: Viz.swatches(['#F6F7F9', '#FFFFFF', '#F1F0FD', '#4B40C4']), foot: 'Page, card, soft and main action' },
-            { icon: 'type', label: 'Typeface', value: 'Aa', unit: 'Inter', viz: Viz.sizes([14, 18, 24, 32, 44]), foot: '18 px body for Anil, 14 px for Kavya' },
+            { icon: 'type', label: 'Typeface', value: 'Aa', unit: 'Inter', viz: Viz.sizes([12, 14, 16, 26, 46]), foot: '14 px lists and 12 px detail for Anil, 14 px body for Kavya' },
             { icon: 'shapes', label: 'Corner radii', value: '4', unit: 'radii', viz: Viz.radii([8, 12, 20, 28]), foot: '8, 12, 20 and 28 px' },
             { icon: 'chart', label: 'Chart colours', value: '6', unit: 'asset classes', viz: Viz.swatches(['#5F55D6', '#2A9D93', '#D99A2B', '#D2607A', '#4F9FE0', '#8D92A6']), foot: 'Equity, debt, deposits, gold, PPF, cash' },
           ]}
@@ -276,7 +276,7 @@ export function CaseStudy26() {
           next: (
             <LimitsV06 p={P} last="Real customers and agents" tests={[
               { icon: 'check', title: 'Read before you approve', text: 'Ask five customers aged 50 to 60 to answer a proposal, then ask what moves and what it costs.' },
-              { icon: 'type', title: 'Their own phones', text: 'Check the 18 px text and 48 px targets on the phones they really use, with their own text size settings.' },
+              { icon: 'type', title: 'Their own phones', text: 'Check the 12 and 14 px text and 44 px buttons on the phones they really use, with their own text size settings.' },
               { icon: 'users', title: 'A morning on the desk', text: 'Give three agents the desk and their to-dos, and time how long it takes to find who needs action.' },
             ]} />
           ),
