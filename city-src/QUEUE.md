@@ -151,3 +151,5 @@ The long 27-28 Dec session hands over to you (it was at 58% context). Priority o
 - 29 Dec 23:00 kit r9: roof darker, joints #C9B797 (sub-pixel at look zoom), hall k1.6 no-op (capped), Starbucks framed; r9b smooth gold trees in island.py NOT baked (island/HANDOFF_kit3.md)
 - 29 Dec 23:05 kit r10 baked (pines, darker roof, brand marks, hall+My Work 0.78x); open: pine/brand/roof/joint checks, see island/HANDOFF_kit3.md
 - 29 Dec 23:25 kit r11b live: hall 0.86x = 0.60 phone width (match), yellow tree tucked, lanterns in a row, ~65% plaza props, bolder brand marks; open: joints, hall walk, front-left pine half cut; see island/HANDOFF_kit3.md
+- 29 Dec 23:45 island r12: taller two-tier hall (8.8 m) + eave tips, terrace lawns, pink tree out, pine -8.2; joints 0.73 vs 0.61 still open (HANDOFF_kit3.md)
+- 30 Dec 00:30 island r13: paving warmer + joints #998B73, heavier tier-2 hip + roof cap, plaza square (border, corner lanterns, stone planters), front-left lawn bed, 3 overlaps fixed; numbers/pair/commit open (island/HANDOFF_kit3.md)

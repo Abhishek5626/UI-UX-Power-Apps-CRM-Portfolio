@@ -1,16 +1,11 @@
-# Kit r12 hand-off (29 Dec ~23:45)
-Baked r12 via run.sh (no Traceback, 122.2k tris), shrink.sh, shot live port 9456. r12 = live now. Backup of r11b: final/tmp_blender/island_r11b_backup.py.
-Pairs: final/parity/look_kit_m_r12.jpg (phone welcome), look_kit_{d,m}_r12*.jpg; zoom frame final/parity/raw_kit/d_r12z/zoom2.jpg.
+# Kit r13 hand-off (30 Dec ~00:30)
+r13 = island.py edits below, baked by one chain (log final/tmp_blender/r13_run.txt): GATE=3 run.sh -> shrink.sh -> shoot.sh r13 (port 9456) -> tools/zoomshot.sh r13 -> measure.py. r12 source backup: final/tmp_blender/island_r12_backup.py.
+New tool: island/tools/zoomshot.sh <tag> = desktop Look around + 2 taps on the + zoom button -> raw_kit/d_<tag>z/zoom2.jpg (re-shot r12 with it: diff 3.7 vs the old r12 zoom2, same 0.73 / (220,199,169), so it reproduces the measure frame).
 island.py changes:
-- _studio_hall_kit: H1 3.8 -> 4.4, H2 2.1 -> 2.9; new upturned 'eave_tip' boxes on all 8 tier corners. Hall now 10.5 x 7.9 x 8.8 m at k 0.86 (width kept).
-- front-left pine x -9.6 -> -8.2. Pink kit_tree(4.6,0.6) removed.
-- pine(-10.5,9.0,z=zt) + pine(2.6,9.0) were stranded inside a comment in build_studio -> now real calls (r11 hand-off said they were placed).
-- lawn() takes z=; 3 terrace lawns: (-10.7,0.7,-9.9,9.0), (-10.7,-0.4,-6.7,0.5), (-2.3,-0.4,1.7,0.5).
-- terrace() already had a balustrade on front/west/east; no change.
-tools/measure.py: ours crop -> (840,340,930,420) on the 2-step zoom frame.
-Checked:
-- Phone pair r12: two tiers + band read clearly, palace height ~ his, pink tree gone, front-left pine now fully in frame. Gaps: his upper hip roof is bigger/heavier vs the band; his lush lawn + tall grass left of the palace (ours: that edge is off frame, terrace lawns show only as a grass line); plaza still more open paving than his.
-- Joints: ours 0.73 vs his 0.61 (ours too faint). Paving median ours (220,199,169) vs his (210,180,145): lighter, less warm.
-- Walk: hero climbs the terrace steps (z 2.20) and stops at world y 11.13 = local 0.63 in front of the hall (collider front at 1.13 minus radius): OK. Pin my_studio z 12.65 = top of 8.85 m hall + 1.6: OK. walkprobe KeyS from spawn showed 0 move once, but a direct S test moved 4.6 m: probe timing, not a block.
-NOT DONE: back-edge lawn (only 0.45 m between the hall plinth and the terrace back rail); joint darkness + paving warmth fix; bigger upper roof (try sz on the tier-2 ring + a wider ridge); desktop pair not judged.
-Next: darken paving joints toward 0.61 and warm the paving a step, enlarge tier-2 roof, re-bake r13, shoot, pair.
+- JOINT #C9B797 -> #998B73; PAVE x(0.955,0.905,0.858): #DFC8AB #D9C0A1 #E4CEB3 (aim his 0.61 joints, slabs (210,180,145)).
+- Hall tier 2: tile t2 = 1.15 t, z-scale sz2 = 1.45 t2 (rise 0.95 -> 1.6 m, eave 1.3 m past the band), flat roof_cap over the hip-top slot (read red on the r12 phone), ridge 0.55x0.18 -> 1.0x0.26, bigger ridge ends; eave tips follow t2. Overall width unchanged (tier 1 is still widest).
+- plaza_square(-8.6,-7.2,-0.4,-3.6): flush STONE2 border 0.35 m, a stone lantern on each corner (replace the row's -8.4/-0.6), 2 low stone planters with tufts at x -6.4/-2.6 flanking the step axis. Lanterns 3.4 and 7.4 at y -3.8 kept.
+- Front-left ground lawn bed (-11.4,-3.2,-7.1,-0.75) + 2 rows of tall interior tufts; old ground lawn shortened to (-11.4,-8.4,-9.4,-3.2); marigold planter (-7.0,-1.4) dropped.
+- Overlaps fixed: terrace front lawns y0 -0.4 -> -0.3 (rail base reached -0.38); potted (1.1,0.2) sat inside the east lawn tufts -> (1.32,1.3) s1.0, between plinth (0.83) and east rail (1.77); planter (-2.0,-1.4) cut 0.25 m into the steps -> (-1.4,-1.6).
+r13 baked, no Traceback. zoom2: joint/slab 0.58 (his 0.61; r12 0.73). Paving median: see QUEUE line. NOT CHECKED (helper hit its context limit): PARITY.md Look rows, walk/colliders around the new planters + lanterns, the commit. West terrace lawn not widened (plinth leaves only 0.8 m to the rail).
+Next: read the tail of final/tmp_blender/r13_run.txt (Traceback = FAIL; joint/slab + paving median), look once at final/parity/look_kit_m_r13.jpg, update PARITY.md Look rows, walk the hero past the square, commit island/island.py island/tools/zoomshot.sh island/HANDOFF_kit3.md ../QUEUE.md (+ baked glb paths) on studio-page.

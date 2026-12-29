@@ -168,8 +168,9 @@ def seg_dist(p, a, b):
 
 # ---------------------------------------------------------------- palette (flat matte colours; *glow* names = GlowMaterial at export)
 STONE = mat('stone', '#D2BE9C'); STONE2 = mat('stone_dk', '#B39C7C'); KERB = mat('kerb', '#DDC9A8'); CAP = mat('cap', '#E8D9BF')
-JOINT = mat('joint', '#C9B797')   # paving joints (core shows through the gaps); r9 a touch darker for joint/slab ~0.72 (r8 #D3C2A4 read 0.78)
-PAVE = [mat('pave1', '#EADDC7'), mat('pave2', '#E3D4BC'), mat('pave3', '#EFE4D1')]; PATHM = mat('path', '#CDB894')
+JOINT = mat('joint', '#998B73')   # r13: #C9B797 read 0.73 vs his 0.61; paving joints (core shows through the gaps); r9 a touch darker for joint/slab ~0.72 (r8 #D3C2A4 read 0.78)
+PAVE = [mat('pave1', '#DFC8AB'), mat('pave2', '#D9C0A1'), mat('pave3', '#E4CEB3')]   # r13: warmer, x(0.955,0.905,0.858) toward his (210,180,145); r12 read (220,199,169)
+PATHM = mat('path', '#CDB894')
 G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#5E7D3E')
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
 LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
@@ -661,16 +662,18 @@ def _studio_hall_kit(x, y, z):
     add(*front_lift(K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n - 2, m - 2, zu, t, sz=H2, recol=WALL, edge_out=0.0), y - (m - 2) * t / 2))
     ze = zu + H2
     add(box('beam2', (x, y, ze - 0.1), ((n - 2) * t + 0.3, (m - 2) * t + 0.3, 0.2), PILLAR, bevel=0.03))
-    add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n - 1, m - 1, ze, t, recol=ROOFC2))   # tier 2: low hip, eave 0.86 m past the band
-    zr = ze + 0.63 * t
-    for zc_, hx_, hy_ in ((zs, (n + 2) * t / 2, (m + 2) * t / 2), (ze, (n - 1) * t / 2, (m - 1) * t / 2)):   # r12: upturned eave corners on both tiers (ref palace)
+    t2 = t * 1.15; sz2 = t2 * 1.45   # r13: upper hip bigger + heavier like his palace (eave 1.3 m past the band, rise 1.6 m; r12 0.95 m)
+    add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n - 1, m - 1, ze, t2, sz=sz2, recol=ROOFC2))   # tier 2: hip
+    zr = ze + 0.63 * sz2
+    add(box('roof_cap', (x, y, zr - 0.06), ((n - 3) * t2 + 0.2, (m - 3) * t2 + 0.2, 0.12), mat('roof_cap', '#5E6268'), bevel=0.02))   # r13: closes the hip-top slot (read red on the phone)
+    for zc_, hx_, hy_ in ((zs, (n + 2) * t / 2, (m + 2) * t / 2), (ze, (n - 1) * t2 / 2, (m - 1) * t2 / 2)):   # r12: upturned eave corners on both tiers (ref palace)
         for sx_ in (-1, 1):
             for sy_ in (-1, 1):
                 rz_ = math.atan2(sy_, sx_)
                 add(box('eave_tip', (x + sx_ * (hx_ + 0.2), y + sy_ * (hy_ + 0.2), zc_ + 0.3), (1.2, 0.32, 0.16), RIDGE, rz_, 0.03, tilt=-0.5))
-    add(box('ridge', (x, y, zr + 0.08), ((n - 3) * t + 0.9, 0.55, 0.18), RIDGE, bevel=0.04))   # r4: light + thin
+    add(box('ridge', (x, y, zr + 0.12), ((n - 3) * t2 + 1.2, 1.0, 0.26), RIDGE, bevel=0.05))   # r13: wider + heavier (r4 0.55 x 0.18)
     for s_ in (-1, 1):
-        add(box('ridge_end', (x + s_ * ((n - 3) * t / 2 + 0.45), y, zr + 0.24), (0.55, 0.4, 0.28), RIDGE, tilt=s_ * 0.5, bevel=0.04))
+        add(box('ridge_end', (x + s_ * ((n - 3) * t2 / 2 + 0.6), y, zr + 0.32), (0.7, 0.7, 0.38), RIDGE, tilt=s_ * 0.5, bevel=0.05))
     add(box('sign', (x, y - D / 2 - 0.12, zs - 0.7), (3.6, 0.12, 0.66), BOARD[0], bevel=0.04), box('signbar', (x, y - D / 2 - 0.2, zs - 0.7), (2.8, 0.06, 0.16), CAP, bevel=0.0))
     EW, ED = W + 2 * t + 0.2, D + 2 * t + 0.2; h = zr + 0.6 - z
     spot(x, y, max(EW, ED) / 2 * 0.9); collide((x, y, z + 0.5 + H1 / 2), (W + 2 * t, D + 2 * t, H1 + 1.0))
@@ -688,6 +691,23 @@ def stone_lantern(x, y, k=0.85):
         box('lamp_glow', (x, y, TOP + 1.43 * k), (0.62 * k, 0.3 * k, 0.26 * k), GLOW, bevel=0.0), box('lamp_glow', (x, y, TOP + 1.43 * k), (0.3 * k, 0.62 * k, 0.26 * k), GLOW, bevel=0.0),
         frustum('slroof', (x, y, TOP + 1.66 * k), (1.18 * k, 1.18 * k), (0.26 * k, 0.26 * k), 0.42 * k, LR), ball('slfin', (x, y, TOP + 2.14 * k), 0.12 * k, LR, sub=1))
     spot(x, y, 0.8 * k); collide((x, y, TOP + 1.1 * k), (1.0 * k, 1.0 * k, 2.2 * k))
+
+
+def plaza_square(x0, y0, x1, y1):
+    """r13: a 0.35 m darker stone border inlaid in the paving, a lantern on each corner, two low stone planters with grass flanking the steps axis."""
+    zb = TOP + 0.012
+    for c, s_ in ((((x0 + x1) / 2, y0), (x1 - x0 + 0.35, 0.35)), (((x0 + x1) / 2, y1), (x1 - x0 + 0.35, 0.35)),
+                  ((x0, (y0 + y1) / 2), (0.35, y1 - y0 - 0.35)), ((x1, (y0 + y1) / 2), (0.35, y1 - y0 - 0.35))):
+        add(box('pborder', (c[0], c[1], zb), (s_[0], s_[1], 0.03), STONE2, bevel=0.0))
+    for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        stone_lantern(cx, cy)
+    mx = (x0 + x1) / 2
+    for px in (mx - 1.9, mx + 1.9):
+        add(box('splant', (px, y1, TOP + 0.2), (1.1, 1.1, 0.4), STONE, bevel=0.05), box('splant_cap', (px, y1, TOP + 0.42), (1.2, 1.2, 0.06), CAP, bevel=0.02),
+            box('splant_soil', (px, y1, TOP + 0.45), (0.9, 0.9, 0.04), G1, bevel=0.0))
+        for a in range(5):
+            tuft(px + 0.28 * math.cos(a * 1.26), y1 + 0.28 * math.sin(a * 1.26), TOP + 0.46, 0.9)
+        spot(px, y1, 0.7); collide((px, y1, TOP + 0.25), (1.2, 1.2, 0.5))
 
 
 def matkas(x, y, n=3):
@@ -1015,19 +1035,24 @@ def build_studio():
     S['paths'] = [[(-4.5, -2.7), (-4.5, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.5, -5.0), (-5.6, -5.0), (-5.6, -HY + 0.5)]]
     zt = terrace(-11.0, -0.6, 2.0, 9.3, 1.1, step_x=-4.5, step_w=3.6)
     studio_hall_kit(-4.5, 5.0, zt)
-    potted(1.1, 0.2, z=zt, s=1.2); pine(-8.2, -0.1, 1.0, z=zt)   # r12: -9.6 -> -8.2 (was half cut at the phone's left edge); r11: front-left terrace pine in the phone frame, like his left-front pine
+    potted(1.32, 1.3, z=zt, s=1.0);   # r13: was (1.1, 0.2) s1.2, sat in the east lawn strip's tufts; now between the plinth (x 0.83) and the east rail (1.77)
+    pine(-8.2, -0.1, 1.0, z=zt)   # r12: -9.6 -> -8.2 (was half cut at the phone's left edge); r11: front-left terrace pine in the phone frame, like his left-front pine
     home(8.3, 6.3)
-    for lx in (-8.4, -0.6, 3.4, 7.4):   # r11: lanterns in one tidy row like his (was scattered); tulsi, 2 benches, 3 jar groups dropped (~60% props)
+    plaza_square(-8.6, -7.2, -0.4, -3.6)   # r13: his plaza detail: stone border, lanterns on the corners, 2 low stone planters by the steps
+    for lx in (3.4, 7.4):   # r11 row of 4 at y -3.8: -8.4 / -0.6 now sit on the square's corners
         stone_lantern(lx, -3.8)
     chai_stall(8.2, -8.6)
     pier(-5.6, -HY, (0, -1)); signboard(-7.4, -8.6, 0.0, BOARD[0])
-    lawn(-11.4, -8.4, -9.4, -1.6, trees=0)
-    lawn(-10.7, 0.7, -9.9, 9.0, z=zt); lawn(-10.7, -0.4, -6.7, 0.5, z=zt); lawn(-2.3, -0.4, 1.7, 0.5, z=zt)   # r12: lawn strips with tall tufts on the terrace (west edge + either side of the steps), like his
+    lawn(-11.4, -8.4, -9.4, -3.2, trees=0); lawn(-11.4, -3.2, -7.1, -0.75, trees=0)   # r13: front-left lawn bed under the terrace = the green mass his phone frame shows left of the palace
+    for gx in np.arange(-10.6, -7.6, 0.75):   # lush: tall tufts across the bed, not only its edges
+        for gy in (-2.2, -1.5):
+            tuft(gx + rnd.uniform(-0.2, 0.2), gy + rnd.uniform(-0.15, 0.15), TOP + 0.25, rnd.uniform(1.1, 1.5))
+    lawn(-10.7, 0.7, -9.9, 9.0, z=zt); lawn(-10.7, -0.3, -6.7, 0.5, z=zt); lawn(-2.3, -0.3, 1.7, 0.5, z=zt)   # r12: lawn strips with tall tufts on the terrace (west edge + either side of the steps), like his
     banyan(-10.4, -5.0, 0.55)
     tree(10.8, -1.6, 1.2, LEAF[2])   # r12: pink kit_tree(4.6, 0.6) dropped, read loud on the plaza (his has none)
     tree(6.9, 9.3, 1.33, LEAF[2]); pine(-11.6, 3.0, 1.1); pine(-10.5, 9.0, 1.0, z=zt); pine(2.6, 9.0, 1.05)   # r12: these two were stranded inside the comment; r11: big yellow 0.7x, tucked behind the brick house (was 2.9, 8.2, 1.9; r11 at 9.2, 9.2 was fully hidden); pine(-10.5, 9.0, 1.0, z=zt); pine(2.6, 9.0, 1.05)   # r10: flat-pad pines (tree_plateau read as a plain kit tree); r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
-    planter(-7.0, -1.4); planter(-2.0, -1.4)
+    planter(-1.4, -1.6)   # r13: (-7.0, -1.4) dropped (now in the lawn bed); (-2.0, -1.4) cut 0.25 m into the steps
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
     S['skip_kerb'].append((HX, EAST_Y, 1.7))
 
