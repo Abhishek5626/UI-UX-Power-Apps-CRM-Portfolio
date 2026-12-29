@@ -988,6 +988,31 @@ body.is-scrolled [data-mode="agent"] .topbar, body.is-scrolled .desk .topbar { b
   [data-mode="agent"] .topbar [data-hide-sm] { display: none; }
   [data-mode="agent"] .topbar [data-show-sm] { display: inline-grid; }
 }
+
+/* client book page above the table = Contra 1:1 (ref-table-A at 1.25x): text tabs 18px, 44 apart, selected black, others grey;
+   46 from tabs to the search row; 32px pill search + 36px round filter, 8 apart; "Sort: …" plain 14px text at the card's right edge; 24 to the card */
+.c-tabs { display: flex; gap: 44px; }
+.c-tabs button { all: unset; cursor: pointer; font: var(--weight-medium) 18px/24px var(--font-sans); color: var(--color-text-faint, #8d919a); }
+.c-tabs button[aria-selected="true"] { color: var(--color-text); }
+.c-tabs button:hover { color: var(--color-text); }
+.c-tabs button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
+.content > :has(> .c-tabs) { margin-bottom: 24px; }  /* + the 22 stack gap = Contra's 46 */
+.content > :has(> .c-tools) { margin-bottom: 2px; }  /* 22 + 2 = 24 to the card */
+.c-tools { display: flex; align-items: center; gap: 8px; }
+.c-tools .input.search { width: 354px; height: 32px; min-height: 32px; border-radius: var(--r-pill); background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: none; }
+.c-tools .iconbtn { width: 36px; height: 36px; background: var(--color-surface); border: 1px solid var(--color-border); }
+.c-tools .iconbtn svg.i { width: 18px; height: 18px; }
+.c-tools .grow { flex: 1; }
+.c-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font: var(--weight-regular) 14px/20px var(--font-sans); color: var(--color-text); }
+.c-sort svg.i { width: 16px; height: 16px; }
+.c-sort:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 767px) {
+  .c-tabs { gap: 24px; overflow-x: auto; scrollbar-width: none; }
+  .c-tabs button { font-size: 16px; white-space: nowrap; }
+  .c-tools .input.search { width: auto; flex: 1; min-width: 0; }
+  .c-tools .grow { display: none; }
+  .c-sort { display: none; }
+}
 </style><link rel="canonical" href="app.html"><style>
 
 /* guided tour: blurred veil with a gliding hole, ring, glass card; one calm move per stop */
