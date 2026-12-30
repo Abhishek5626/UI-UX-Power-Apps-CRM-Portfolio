@@ -5,6 +5,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance } from '@react-three/drei';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
+import { suspend } from 'suspend-react';
 import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
 import { Hero, Dog, Birds, HS } from './Hero';
@@ -168,6 +169,9 @@ function IslandModel({ n }: { n: number }) {
     if (o.name.startsWith('boat')) o.visible = false;   // no sea to float on any more
     old.dispose();
   }), [g]);
+  // compile its programs (cutout/sway/glow patches) before it shows, off the first island frame; Clay stays up meanwhile
+  const gl = useThree(s => s.gl), cam = useThree(s => s.camera), root = useThree(s => s.scene);
+  suspend(() => gl.compileAsync(g.scene, cam, root).catch(() => {}), [g.scene, 'warm']);
   useEffect(() => { useUI.getState().set({ loaded: useUI.getState().loaded + 1 }); }, []);
   return <primitive object={g.scene} onPointerMove={(e: any) => { G.hov = placeAt(e.point.x, -e.point.z); }} onPointerOut={() => { G.hov = -1; }} onClick={(e: any) => {
     e.stopPropagation(); if (e.delta > 8) return;
@@ -227,11 +231,12 @@ function Steam() {
 }
 
 // ---------------------------------------------------------------- colliders from island.json (Rapier, fixed boxes)
-function Colliders() {
+function Colliders({ rest = false }) {   // start island first, the rest just after the first view (rest)
   const top = WORLD.islands[0].top;
   if (WORLD.colliders.length) return <RigidBody type="fixed" colliders={false}>
-    {WORLD.colliders.filter(c => !isPost(c)).map((c, k) => <CuboidCollider key={k} args={[c[3], c[5], c[4]]} position={T(c[0], c[1], c[2])} rotation={[0, c[6] || 0, 0]} />)}
+    {WORLD.colliders.filter(c => !isPost(c) && (islandAt(c[0], c[1]).n === WORLD.start) === !rest).map((c, k) => <CuboidCollider key={k} args={[c[3], c[5], c[4]]} position={T(c[0], c[1], c[2])} rotation={[0, c[6] || 0, 0]} />)}
   </RigidBody>;
+  if (rest) return null;
   return <RigidBody type="fixed" colliders={false}>
     {Object.values<any>(WORLD.places).map((b, k) => <CuboidCollider key={k} args={[b.w / 2 + 0.1, b.h / 2, b.d / 2 + 0.1]} position={T(b.x, b.y, top + b.h / 2)} />)}
     {WORLD.trees.map((t, k) => <CuboidCollider key={'t' + k} args={[0.3, 1.2, 0.3]} position={T(t[0], t[1], top + 1.2)} />)}
@@ -481,10 +486,24 @@ function ClayFailed({ n }: { n: number }) {   // still counts as loaded, so the 
 }
 // island by island: the hero's island first, the rest after the first view is up (clay until then; on a throttled phone the far
 // islands' fetch + decode before ready cost ~10 s of the first view)
+// Wait: suspends until then, so the fallback Clay stays the same mount (no second RoundedBox crease pass when the glb takes over)
+const NEVER = new Promise(() => {});
+function Wait(): null { throw NEVER; }
 function Islands() {
-  const first = useUI((s: any) => s.phase !== 'loading');
-  return <>{WORLD.islands.map((_, n) => <Safe key={n} f={<ClayFailed n={n} />}><Suspense fallback={<Clay n={n} />}>{n === WORLD.start || first ? <IslandModel n={n} /> : <Clay n={n} />}</Suspense></Safe>)}</>;
+  const first = useAfterFirst();
+  return <>{WORLD.islands.map((_, n) => <Safe key={n} f={<ClayFailed n={n} />}><Suspense fallback={<Clay n={n} />}>{n === WORLD.start || first ? <IslandModel n={n} /> : <Wait />}</Suspense></Safe>)}</>;
 }
+// true once the page has left loading and the browser is idle: work that must not delay the first island frame
+function useAfterFirst() {
+  const go = useUI((s: any) => s.phase !== 'loading'), [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!go || on) return;
+    const t = W.requestIdleCallback ? W.requestIdleCallback(() => setOn(true), { timeout: 1500 }) : setTimeout(() => setOn(true), 300);
+    return () => (W.cancelIdleCallback ? W.cancelIdleCallback(t) : clearTimeout(t));
+  }, [go]);
+  return on;
+}
+function AfterFirst({ children }: { children: any }) { return useAfterFirst() ? children : null; }
 
 function Later({ children }: { children: any }) { return useUI((s: any) => s.phase !== 'loading') ? children : null; }   // not needed for the first view
 
@@ -506,6 +525,7 @@ export default function World() {
     <Islands />
     <Suspense fallback={null}><Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
       <Colliders />
+      <AfterFirst><Colliders rest /></AfterFirst>
       <Suspense fallback={null}>
         <Safe f={null}><Hero /></Safe>
         <Pins />
