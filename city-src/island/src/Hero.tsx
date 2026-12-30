@@ -12,7 +12,28 @@ import { findPath } from './path';
 const CH = '/city-src/island/assets/chars/';
 // chars are real-size (1.75 m hero); the reference draws its hero big next to the landmarks, so the whole cast is scaled up
 export const HS = 1.7, ANIMAL_S = 1.5;
-const SEAT = 0.32 * HS;   // hero ride clip stands on the scooter deck (check against chars/CHARS.md)
+// ride clip is baked seated on scooter.glb at the same origin (chars2.py SEAT_TOP / GRIP_*): no extra lift; grips in scooter-model metres (glTF axes)
+const GRIPS = [[0.3625, 'l'], [-0.3625, 'r']] as const, GRIP_Y = 1.102, GRIP_Z = 0.435 - 0.075, WRIST_IN = 0.05;   // wrist 7.5 cm behind, 5 cm inboard of the grip centre: the fist closes on it
+// the clip's arms are ~18 cm short of the grips: slide him 8 cm up the seat and lean the spine 2 x 14 deg
+const SLIDE = 0.08 * HS, LEAN = 0.25;
+const _v = [0, 0, 0, 0, 0].map(() => new THREE.Vector3()), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
+// turn bone b so its world direction cur points along want
+const aim = (b: THREE.Object3D, cur: THREE.Vector3, want: THREE.Vector3) => {
+  b.parent!.getWorldQuaternion(_pq); _q.setFromUnitVectors(cur.normalize(), want.normalize());
+  b.quaternion.premultiply(_q.premultiply(_pq.clone().invert()).multiply(_pq)); b.updateMatrixWorld(true);
+};
+// rotate bone b by ang about a world axis
+const tilt = (b: THREE.Object3D, axis: THREE.Vector3, ang: number) => {
+  b.parent!.getWorldQuaternion(_pq); _q.setFromAxisAngle(axis, ang); b.quaternion.premultiply(_q.premultiply(_pq.clone().invert()).multiply(_pq)); b.updateMatrixWorld(true);
+};
+// 2-bone arm IK: wrist to t (world), elbow stays in the clip's bend plane; k blends from the clip pose
+const armIK = (up: THREE.Object3D, lo: THREE.Object3D, hand: THREE.Object3D, t: THREE.Vector3, k: number) => {
+  const [S, E, Wr, T, n] = _v; up.getWorldPosition(S); lo.getWorldPosition(E); hand.getWorldPosition(Wr); T.lerpVectors(Wr, t, k);
+  const a = S.distanceTo(E), b = E.distanceTo(Wr), d = THREE.MathUtils.clamp(S.distanceTo(T), 1e-3, a + b - 1e-3), ca = (a * a + d * d - b * b) / (2 * a * d);
+  const dir = T.clone().sub(S).normalize(); n.copy(E).sub(S); n.addScaledVector(dir, -n.dot(dir)).normalize();
+  const E2 = S.clone().addScaledVector(dir, a * ca).addScaledVector(n, a * Math.sqrt(Math.max(0, 1 - ca * ca)));
+  aim(up, E.clone().sub(S), E2.clone().sub(S)); lo.getWorldPosition(E); hand.getWorldPosition(Wr); aim(lo, Wr.clone().sub(E), T.clone().sub(E));
+};
 const damp = THREE.MathUtils.damp;
 // their player constant table (metres, seconds)
 export const P = {
@@ -63,6 +84,8 @@ export function Hero() {
   }, [g, mixer]);
   const ENT = useMemo(() => Object.entries(acts), [acts]), TGT = useRef<Record<string, number>>({});
   const wgt = useRef<Record<string, number>>({ idle: 1 }), one = useRef({ name: '', t: 0 }), m = useRef({ push: 0, stepD: 0, foot: 0, t: 0, stuck: 0, replanned: false, was: false, mT: 1, dT: 1, ly: 0, lf: 0, pitch: 0, roll: 0, sq: 0, sqV: 0, wr: 0.1 });
+  const arms = useMemo(() => GRIPS.map(([x, s]) => [x, ...['upperarm_', 'lowerarm_', 'hand_'].map(b => g.scene.getObjectByName(b + s)!)] as const), [g]);
+  const spine = useMemo(() => ['spine_01', 'spine_02'].map(n => g.scene.getObjectByName(n)!), [g]);
   const wheels = useMemo(() => ['wheel_F', 'wheel_R'].map(n => sc.scene.getObjectByName(n)).filter(Boolean) as THREE.Object3D[], [sc]), poof = useRef<THREE.InstancedMesh>(null!);
   useEffect(() => { sc.scene.updateMatrixWorld(true); if (wheels[0]) { const b = new THREE.Box3().setFromObject(wheels[0]); m.current.wr = Math.max(0.02, (b.max.y - b.min.y) / 2); } }, [sc, wheels]);
   useEffect(() => { for (const s of [g.scene, sc.scene]) s.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); }, [g, sc]);
@@ -171,7 +194,7 @@ export function Hero() {
     mm.roll = damp(mm.roll, CL(yr * sB * (riding ? 0.05 : 0.025), -0.35, 0.35), 8, dt);   // + = head to his right; our yaw grows clockwise
     mm.sqV += (-260 * mm.sq - 16 * mm.sqV) * dt; mm.sq = CL(mm.sq + mm.sqV * dt, -0.18, 0.28);
     // model faces local +Z and game y = -three z, so the three-space yaw is PI - yaw (plain yaw mirrored every N/S move)
-    vis.current.rotation.set(0, Math.PI - h.yaw, mm.roll, 'YXZ'); heroG.current.rotation.x = mm.pitch;
+    vis.current.rotation.set(0, Math.PI - h.yaw, mm.roll, 'YXZ'); heroG.current.rotation.x = riding ? 0 : mm.pitch;   // seated: no board lean, else the hips slide on the seat
     heroG.current.scale.set(1 + mm.sq * 0.5, 1 - mm.sq, 1 + mm.sq * 0.5);
     // --- footsteps every 0.42 m (grounded, > 0.4 m/s), stone vs wood, alternate feet; scooter roll loop
     if (h.grounded && !riding && h.speed > 0.4 * BODY) { mm.stepD += h.speed * dt; if (mm.stepD >= P.stepEvery) { mm.stepD -= P.stepEvery; mm.foot ^= 1; SND.step(onBridge(h.x, h.y) ? 'wood' : 'stone', h.speed, mm.foot); } }
@@ -204,7 +227,11 @@ export function Hero() {
       if (mm.dT + dt >= DISMOUNT) { mm.dT = DISMOUNT; puff(sg.position.x, vis.current.position.y, sg.position.z); }
     }
     sg.visible = riding || f < 1;
-    heroG.current.position.y = riding ? SEAT * me + Math.sin(Math.PI * me) * 0.2 * BODY : 0;
+    heroG.current.position.y = riding ? Math.sin(Math.PI * me) * 0.2 * BODY : 0; heroG.current.position.z = riding ? SLIDE * me : 0;
+    const ak = riding ? CL((wgt.current.ride ?? 0) + (wgt.current.ride_lean_L ?? 0) + (wgt.current.ride_lean_R ?? 0), 0, 1) * me : 0;
+    if (ak > 0.01) { sg.updateMatrixWorld(true); const F = sc.scene; F.getWorldDirection(_v[4]); _v[4].crossVectors(F.up, _v[4]).normalize();   // seated reach: lean the spine forward, then IK the hands onto the grips
+      for (const b of spine) tilt(b, _v[4], LEAN * ak);
+      for (const [x, up, lo, hd] of arms) armIK(up, lo, hd, F.localToWorld(_v[4].set(x - Math.sign(x) * WRIST_IN, GRIP_Y, GRIP_Z)).clone(), ak); }
     stepPuffs(poof.current, dt);
     if (MOTION.length < 4000 && (W.__rt?.logMotion)) MOTION.push([+performance.now().toFixed(0), +h.speed.toFixed(3), riding ? 1 : 0, +h.z.toFixed(3)]);
   });
