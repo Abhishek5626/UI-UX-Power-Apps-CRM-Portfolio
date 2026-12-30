@@ -26,3 +26,15 @@ Element: stone paving on all 4 islands, island/island.py `tile()` + `shell()`.
 1. Fresh auditor on t2/pair_d.jpg + t2/pair_m.jpg (LEFT his, RIGHT ours), same rubric; one look yourself at 0.5.
 2. If still short: his slabs read paler/creamier (V~0.95) - that is the palette element (LIVELY_TEARDOWN section 5), not done here.
 3. Not checked: walk on path setts in the live page (floor unchanged at TOP, should be fine); big slabs near building holes (5-point hole test).
+
+## Round 3 (30 Dec, t3 + t3b) - size, colour, "clean premium" (user: ours read shabby/dirty)
+- Slab tiles now own materials PAVE[3..14] (tile1..3 x 1.0/0.97/1.03/0.95), all soft=True (AO 0.85..1, no grime); PAVE[0..2] unchanged for bridges/terraces.
+- Bases #FFE6C6 #F9DEBC #FFEBCE; jitter +-3%, accents 5% and only 5% darker; top jitter +-2 mm. JOINT #8F806A -> #C2B396 (thin clean line).
+- tile(): one steep chamfer ring (top inset 4 cm -> z-0.065), 10 tris/slab (was 26); lit chamfer = bright cut edge.
+- Grid 1.2 -> 0.85 m, grooves 6 -> 3 cm; orderly mix: 2x2 on a staggered 5-cell lattice, 2x1/1x2 on fixed diagonal rhythms (no random sizes). Path = one 0.85 m sett per cell.
+- t3 tried 0.6 m: read ~0.7x his slab and busy grooves -> t3b 0.85 m.
+- Paving tris 17.4k over 4 islands (was 32.1k). Pre-round source: final/tmp_blender/island_pre_t3.py.
+- Measure script (hero bbox, FFT period, paving mean RGB on the t2 crop boxes): FFT period is noisy (harmonics), use eye/edge counts for size.
+- t3b measured (phone, same view): paving mean RGB his 213,186,151 vs ours 214,186,149 (<1%); desktop his shot had the intro card up (zoom click missed), so desktop RGB not comparable. Slab edge / hero height by eye: his ~0.25, ours t2 0.58, t3 0.17, t3b ~0.25.
+- Auditor (t3b crops): ours 4/10, his 8.5/10. Gaps: (1) slabs read smaller + brick-like vs his larger near-square slabs (auditor says 2x; my eye says equal - re-check with an edge count next), (2) too many hues (peach/cream/grey-lilac) - collapse to ONE base, +-3% lightness only, (3) joints/bevel too dark and strong - lighter joint, shallower chamfer, no edge highlight.
+- Next: one base colour (drop #F9DEBC/#FFEBCE), JOINT nearer slab colour, chamfer drop 0.065 -> 0.03, drop 2x1/1x2 (keep a few 2x2) so it stops reading as brick.
