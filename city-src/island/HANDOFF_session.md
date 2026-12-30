@@ -153,3 +153,10 @@ ours walk [[0.05,0],[0.1,0],[0.15,1.207],[0.2,1.337],[0.3,1.709],[0.45,2.544],[0
 - Sheet final/parity/raw_bld/h6/sheet.jpg; after-sheet h6/after.jpg (top his h5, bottom ours h6) built but NOT looked at (helper context limit).
 - Probes: walk 3.7 all 4 dirs (KeyS bumps the chai stall after 7.5 m, as before), ride 9.8/12.5/13.3; fps not printed by moveprobe tail (not checked); legs foot lift 0.458.
 - Next: look at h6/after.jpg once; check fps >= 120.
+
+## 30 Dec, f26 helper (SCAN fix 2 plaza clutter + fix 6 trees) - committed
+- Fix 2 (island.py): removed all 10 bridge-mouth bollards, studio 2 extra row lanterns (3.4/7.4,-3.8) + planter (-0.3,-1.6); work bin, hydrant, crates, planter; travel bin, hydrant, 2nd parked scooter; brands 2 planters, crates, bin, hydrant, 2nd signboard (4.6,-5.0), parked scooter row 4 -> 2. Kept fountain, 4 lanterns, matkas, taxis, vada cart, shamiana, name boards, landmarks, benches, pigeons.
+- Fix 6: tree() = dark core + 3 dark side puffs (FT green dk #577C53) + 1-2 light top puffs (#81A16A), trunk #885844, leaf arg ignored; same ball count/sub (no tri change), same global rnd draws (placement unchanged). Feature trees untouched. Not done: smooth normals / higher poly.
+- Bake GATE=3 + shrink: no skipped lines, 4 name boards placed. studio 1031396 B, travel 950864, work 825960, brands 642828.
+- Sheet final/parity/raw_bld/h7/sheet.jpg, after.jpg (top his, bottom ours), looked at once: plaza calmer, trees read round two-tone.
+- Probes: walk 3.7 x4, ride 10.1/12.5/13.5, fps 145; legs lift 0.456.

@@ -432,15 +432,24 @@ def lawn(x0, y0, x1, y1, trees=0, leafs=None, z=TOP):
     S['fill_block'] = S.get('fill_block', []) + [(x0, y0, x1, y1)]
 
 
-def tree(x, y, s=1.0, leaf=None, z=TOP):
-    leaf = leaf or rnd.choice(LEAF[:2] * 2 + LEAF[2:4] + [NEEM])
-    S['trees'].append(cyl('trunk', (x, y, z), 0.2 * s, 1.9 * s, BARK, n=8, r2=0.13 * s))
-    for i in range(rnd.choice((5, 6))):   # one big core ball + smaller balls around and on top
-        a = rnd.uniform(0, 6.28); d = 0 if i == 0 else rnd.uniform(0.7, 1.0) * s
-        r = (1.3 if i == 0 else rnd.uniform(0.7, 0.9)) * s
-        zz = 2.8 if i == 0 else (rnd.uniform(3.3, 3.6) if i > 3 else rnd.uniform(2.3, 3.0))
-        S['trees'].append(ball('crown', (x + d * math.cos(a), y + d * math.sin(a), z + zz * s), r, leaf, sub=2, sq=0.92))
+def tree(x, y, s=1.0, leaf=None, z=TOP):   # f6: his common tree = round puffy crown, dark #4C6C48 sides + light #708C5C top (x1.15 light = FT green tones); leaf arg ignored
+    leaf = leaf or rnd.choice(LEAF[:2] * 2 + LEAF[2:4] + [NEEM])   # kept: same global rnd draws as before (placement stream unchanged)
+    n = rnd.choice((5, 6)); j = [rnd.random() for _ in range(1 + 3 * (n - 1))]
+    lt, dk = FT_TONES['green'][0], FT_TONES['green'][2]
+    S['trees'].append(cyl('trunk', (x, y, z), 0.2 * s, 1.9 * s, TR_BARK, n=8, r2=0.13 * s))
+    S['trees'].append(ball('crown', (x, y, z + 2.75 * s), 1.3 * s, dk, sub=2, sq=0.95))
+    a0 = j[0] * 6.28
+    for i in range(3):   # 3 dark side puffs round the core
+        a = a0 + i * 2.094 + (j[1 + i] - 0.5) * 0.5
+        S['trees'].append(ball('crown', (x + 0.78 * s * math.cos(a), y + 0.78 * s * math.sin(a), z + (2.45 + 0.2 * j[4 + i]) * s), 0.82 * s, dk, sub=2, sq=0.95))
+    for i in range(n - 4):   # 1-2 light puffs on top = his light upper half
+        a = a0 + 1.05 + i * 3.14
+        d = 0.0 if n == 5 else 0.42 * s
+        S['trees'].append(ball('crown', (x + d * math.cos(a), y + d * math.sin(a), z + 3.45 * s), (0.95 if n == 5 else 0.8) * s, lt, sub=2, sq=0.95))
     spot(x, y, 1.2 * s); collide((x, y, z + 1.0 * s), (0.5 * s, 0.5 * s, 2.0 * s))
+
+
+TR_BARK = mat('tr_bark', '#885844')
 
 
 FT_TONES = {   # i3: his feature trees as 3 tones each (light top, mid core, dark under); trunk his #8C7460
@@ -1624,8 +1633,6 @@ def build_studio():
     pine(-8.2, -0.1, 1.0, z=zt)   # r12: -9.6 -> -8.2 (was half cut at the phone's left edge); r11: front-left terrace pine in the phone frame, like his left-front pine
     home(8.3, 6.3)
     plaza_square(-7.6, -7.2, 0.6, -3.6)   # r14: +1 m with the steps axis;   # r13: his plaza detail: stone border, lanterns on the corners, 2 low stone planters by the steps
-    for lx in (3.4, 7.4):   # r11 row of 4 at y -3.8: -8.4 / -0.6 now sit on the square's corners
-        stone_lantern(lx, -3.8)
     chai_stall(8.2, -8.6)
     fountain([(-1.5, -7.8)])   # h6: before the h2 lanterns/matkas, which took its spot (lantern (-2.9,-6.5) 1.9 m, matkas (-1.6,-6.9) 0.9 m); (7.0,-8.0) = chai stall, (0.6,-7.6) = plaza corner lantern
     for c_ in ([(-2.9, -6.5), (-3.0, -3.0)], [(0.0, -6.5), (-1.2, -3.0)], [(2.4, -6.7), (1.8, -2.6)], [(4.4, -6.7), (-0.2, -2.4)]):   # h2: his 4 lanterns stand in the open paving, not only on corners
@@ -1646,8 +1653,7 @@ def build_studio():
     tree(11.0, -3.1, 0.95, LEAF[2])   # bld r2: was (10.8, -1.6) 1.2, hid the Home ground floor; r12: pink kit_tree(4.6, 0.6) dropped, read loud on the plaza (his has none)
     tree(6.9, 9.3, 1.33, LEAF[2]); pine(-11.6, 3.0, 1.1); pine(-10.5, 9.0, 1.0, z=zt); pine(3.9, 9.0, 1.05)   # r14: 2.6 -> 3.9, off the wider terrace; r12: these two were stranded inside the comment; r11: big yellow 0.7x, tucked behind the brick house (was 2.9, 8.2, 1.9; r11 at 9.2, 9.2 was fully hidden); pine(-10.5, 9.0, 1.0, z=zt); pine(2.6, 9.0, 1.05)   # r10: flat-pad pines (tree_plateau read as a plain kit tree); r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
-    planter(-0.3, -1.6)   # r14: +1.1 m, clears the moved steps (east edge -1.1); r13: (-7.0, -1.4) dropped (now in the lawn bed); (-2.0, -1.4) cut 0.25 m into the steps
-    bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
+    # f2 clutter cut: planter(-0.3, -1.6)   # r14: +1.1 m, clears the moved steps (east edge -1.1); r13: (-7.0, -1.4) dropped (now in the lawn bed); (-2.0, -1.4) cut 0.25 m into the steps
     S['skip_kerb'].append((HX, EAST_Y, 1.7))
 
 
@@ -1655,22 +1661,19 @@ def build_work():
     S['paths'] = [[(-HX, WEST_Y), (-9.0, WEST_Y), (-9.0, -1.0), (8.5, -1.0), (10.6, EAST_Y), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
                   [(-9.0, -1.0), (-9.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
     zt = terrace(-2.0, 0.6, 8.6, 9.2, 0.45, step_x=3.3, step_w=3.0)
-    taxi(2.0, -3.5); bin_(-6.0, -2.7); hydrant(6.5, -2.7)   # s2
+    taxi(2.0, -3.5)   # s2
     kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 7.0, BOARD[0], CAP, recol=shop_recol('#A14E3C', '#8C4434'), z=zt)   # r10: 9.0 -> 7.0 m (0.78x, hero buildings ~25% too big vs the hero); r3: bold kit hero
     kit_shop('how_i_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-k.glb', -7.4, 5.8, 6.4, BOARD[1], CAP, recol=shop_recol('#F8DDCF', '#E6C8B8'))
-    potted(-10.4, 3.4, s=1.1); crates(-4.0, 3.4)
+    potted(-10.4, 3.4, s=1.1)
     pond(2.0, -6.0, 7.0, 3.4)
     hedge(-6.2, -9.1, -2.0, -8.5); hedge(6.0, -9.1, 9.6, -8.5)
     wall(-6.0, -2.9, -3.0, -2.6, 0.75); cricket(-5.0, -3.2)
     lawn(8.9, 0.9, 11.4, 8.8, trees=1, leafs=[LEAF[0], LEAF[2]])   # h6 gap 4: broad east-side lawn (was 9.2..11.3 x 2.4..8.2)
     lawn(-11.3, -9.0, -10.0, -7.0, trees=0)   # h6: SW lawn 1.1 -> 2.0 m deep
     kit_tree(-10.8, -3.0, '#D8673A', 'tree_oak.glb', 3.4)
-    planter(-1.6, -2.0); bench(5.4, -3.0, 0.0)
+    bench(5.4, -3.0, 0.0)
     signboard(-10.6, -4.6, 0.0, BOARD[1]); lamp(-7.6, -3.6); lamp(7.3, 0.2); lamp(-1.2, 0.2)
     bench(7.0, -8.0, 0.0); scooter(-1.6, -3.8, 0.3, SCOOT[3])
-    for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
-        bollard(-HX + 0.9, gy)
-    bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7), (HX, EAST_Y, 1.7)]
 
 
@@ -1678,7 +1681,7 @@ def build_travel():
     S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (8.5, -0.6), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.4, -0.6), (-4.4, 0.8)], [(6.4, -0.6), (6.4, 1.6)],
                   [(0.5, -0.6), (0.5, -5.0), (-6.0, -5.0)]]
     globe_landmark(-4.6, 5.4)
-    taxi(4.5, -3.0); bin_(-3.0, -2.3); hydrant(8.0, 1.1)   # s2
+    taxi(4.5, -3.0)   # s2
     travel_kiosk(0.5, 6.4)
     place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:], rz=0.6)   # r6: door turned toward the camera (was side-on, camera-left)
     rangoli(1.1, 3.6, 0.5)
@@ -1689,13 +1692,10 @@ def build_travel():
     wall(-6.4, -9.2, -3.6, -8.9, 0.6)
     bench(1.1, 1.3, math.pi); bench(-2.0, -2.6, 0.0)
     lamp(0.1, 0.6); lamp(2.4, 0.6); lamp(-11.0, -3.4)
-    scooter(9.6, 0.9, 0.0, SCOOT[0]); scooter(10.4, -1.6, 0.0, SCOOT[2])
+    scooter(9.6, 0.9, 0.0, SCOOT[0])
     signboard(-9.0, -2.6, 0.0, BOARD[2]); cart(-3.0, -2.4, 0.3)
     kit_tree(-10.9, 5.5, '#EE9FBA', 'tree_oak.glb', 3.3)
     st_ = rnd.getstate(); lawn(-11.3, -7.4, -7.2, -3.9, trees=0); rnd.setstate(st_)   # h6 gap 4: broad west lawn behind the front row (name board), 1.7 m off the (-6,-5) path end; rnd kept so later scatter does not shift
-    for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
-        bollard(-HX + 0.9, gy)
-    bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7), (HX, EAST_Y, 1.7)]
 
 
@@ -1706,20 +1706,17 @@ def build_brands():
     mcd_shop(0.4, 5.2)
     kit_shop('nike', 'kenney-city-kit-commercial/x/Models/GLB format/building-h.glb', 8.3, 5.6, 5.6, mat('nk_black', '#222222'), WHITE_P, recol=shop_recol('#E6DACB', '#CFC2B2', frame='#3E4246'))
     cart(4.8, -2.6, 0.0)   # s3: rickshaw out of the path square (the shamiana stands there; the taxi is the street vehicle)
-    for i, m in enumerate(SCOOT):   # c1: parked row moved west (was x -3.2..-0.5 on the front row = the only 5.3 m span the name board can take)
+    for i, m in enumerate(SCOOT[:2]):   # f2: parked row 2, not 4   # c1: parked row moved west (was x -3.2..-0.5 on the front row = the only 5.3 m span the name board can take)
         scooter(-9.2 + i * 0.75, -8.2, math.pi / 2, m)
-    planter(-10.2, -2.6); planter(10.8, 1.2)   # c1: planter (3.6, -8.4) dropped: it pushed the taxi onto the front row (put_first grid 1.5 -8.0), the name board span
-    signboard(-10.6, -4.2, 0.0, BOARD[0]); signboard(4.6, -5.0, 0.0, BOARD[2])
+    pass   # f2 clutter cut: planters (-10.2,-2.6) (10.8,1.2) dropped   # c1: planter (3.6, -8.4) dropped: it pushed the taxi onto the front row (put_first grid 1.5 -8.0), the name board span
+    signboard(-10.6, -4.2, 0.0, BOARD[0])
     lawn(5.6, -9.0, 10.6, -6.2, trees=2, leafs=[LEAF[2], LEAF[0]])
     kit_tree(-10.4, -8.4, '#EE9FBA', 'tree_oak.glb', 3.2); kit_tree(-10.6, 2.6, '#D8673A', 'tree_default.glb', 3.0)
     matkas(-8.6, -6.2)
     lamp2(-3.2, 1.6); lamp2(2.6, -2.0); lamp2(-8.9, -3.0)   # i5: brands town = heritage double lamps
-    crates(6.6, -3.6)
-    hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -7.6), (5.5, -2.6), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0); bin_(-3.0, -2.2); hydrant(6.0, -2.2)   # s2: no pier
+    hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -7.6), (5.5, -2.6), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0)   # s2: no pier
     put_first(vada_cart, 0.75, [(-4.2, -2.4), (6.9, -2.4), (-8.0, -7.4)])   # b1: kerbside food stall
     put_first(bench, 0.65, [(-8.0, -2.3), (4.0, -7.6), (-3.0, -7.6)], math.pi)
-    for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
-        bollard(-HX + 0.9, gy)
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7)]
 
 

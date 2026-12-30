@@ -8,4 +8,11 @@
 7. HUD: check every screen again with the final picks on a real-phone-size tap test (press states, sheet drag)
 8. Sound: listen check on phone volumes (music 0.25, beds), wind instead of the sea on sky islands
 9. Load time on slow phone network (throttled 4G): first view under 4 s; lazy-load what is heavy
-10. Full scan: every inch of ground, building, stairs vs his (DETAIL_INVENTORY rows not yet done)
+10. [scan done 30 Dec: final/parity/scan/SCAN.md; his close-ups need a reshoot, see its Limit line] Default camera: zoom out so a whole island + neighbour edges show (desktop + phone) - S
+11. [done f26 30 Dec] Thin plaza clutter ~40%, keep a clear open plaza, cluster props at doors/lamps - S
+12. Stronger sun shadows + baked vertex AO (sides/steps dark, tops 1.0) - M
+13. Plinth rim/kerbs: his thin cap + body course heights, smaller chamfered blocks - M
+14. Paving: paler two-tone slabs, softer joints (HANDOFF_tiles step 2) - M
+15. [done f26 30 Dec, partial: same poly, no smooth normals] Trees: rounded higher-poly canopies, two greens + AO, smooth normals - M
+16. Lawns: grass tufts (~370) + flowers (~35) InstancedMesh, two-tone lawn blobs - M
+17. Hall terraces: posts + 3 stone rails on both terrace edges - M
