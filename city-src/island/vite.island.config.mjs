@@ -19,5 +19,5 @@ export default defineConfig({
   resolve: { dedupe: ['react', 'react-dom', 'three'] },
   optimizeDeps: { entries: ['city-src/island/index.html'], include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', '@react-three/fiber', '@react-three/drei', '@react-three/rapier', 'zustand', 'three'] },
   server: { port: 5207, strictPort: true, host: '127.0.0.1' },
-  build: { assetsInlineLimit: 0, outDir: process.env.ISL_OUT || 'dist-island', emptyOutDir: true, rollupOptions: { input: fileURLToPath(new URL('./index.html', import.meta.url)) } },
+  build: { assetsInlineLimit: 0, outDir: process.env.ISL_OUT || 'dist-island', emptyOutDir: true, rollupOptions: { input: ['./index.html', './mixer.html', './ui-preview.html'].map(f => fileURLToPath(new URL(f, import.meta.url))) } },
 });

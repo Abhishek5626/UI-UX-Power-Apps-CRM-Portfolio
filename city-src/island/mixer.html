@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HUD mixer</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+:root { --ink: #2c2825; --ink2: #6b625b; --line: rgba(44, 40, 37, .1); --card: #fff; --soft: #f6f1ea; --coral: #d89282; --coral2: #c4715f;
+  --grad: linear-gradient(180deg, #e7a999, #c4715f); --sh: 0 1px 0 rgba(255,255,255,.9) inset, 0 2px 0 rgba(70,48,36,.08), 0 6px 16px rgba(70,48,36,.07); }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 14px/1.4 Inter, system-ui, sans-serif; color: var(--ink); background: linear-gradient(#f7efe6, #eef1ee) fixed; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+h1 { font-size: 17px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+.sub { color: var(--ink2); font-size: 13px; margin: 2px 0 0; }
+
+/* state switcher: pressed-key segmented control */
+.states { display: flex; gap: 4px; padding: 4px; background: rgba(44,40,37,.06); border-radius: 14px; }
+.states button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--ink2); font-weight: 550; font-size: 13px; }
+.states button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--sh); }
+
+.pv { position: relative; overflow: hidden; border-radius: 16px; background: #e9e2d8; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(70,48,36,.12); flex: none; }
+.pv iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+.pv span { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 600; color: var(--ink2); background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 999px; pointer-events: none; }
+
+/* summary bar */
+.sum { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 18px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(70,48,36,.12); }
+.sum code { flex: 1; min-width: 0; font: 550 13px/1.3 Inter, sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+.sum code:empty::before { content: 'No picks yet: ours everywhere'; color: var(--ink2); font-weight: 450; }
+.copy { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--grad); color: #fff; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 3px 0 #a95c4c, 0 8px 18px rgba(196,113,95,.3); transition: transform .12s, box-shadow .12s; }
+.copy:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 0 0 #a95c4c, 0 3px 8px rgba(196,113,95,.25); }
+.reset { min-height: 44px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--soft); color: var(--ink2); font-weight: 550; }
+.note { display: none; gap: 8px; align-items: flex-start; font-size: 12.5px; color: #8a4f3f; background: #fbebe5; border-radius: 12px; padding: 8px 12px; }
+.note.on { display: flex; }
+
+/* slots */
+.slots { padding: 16px; }
+section { margin: 0 0 28px; }
+section header { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; }
+section h2 { margin: 0; font-size: 15px; font-weight: 650; }
+section header small { color: var(--ink2); font-size: 12.5px; }
+section header button { margin-left: auto; border: 0; background: none; color: var(--coral2); font-weight: 600; font-size: 12.5px; padding: 6px 4px; }
+section header button[hidden] { display: none; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; text-align: left; border: 0; border-radius: 16px; background: var(--card); overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 3px 0 rgba(70,48,36,.07), 0 8px 18px rgba(70,48,36,.06); transition: transform .12s, box-shadow .12s; }
+.tile:active { transform: translateY(2px); box-shadow: 0 0 0 1px var(--line), 0 1px 0 rgba(70,48,36,.07); }
+.tile .im { aspect-ratio: 16 / 10; background: var(--soft); padding: 6px; }
+.tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tile .tx { padding: 8px 10px 10px; }
+.tile b { display: block; font-size: 12px; font-weight: 600; color: var(--coral2); }
+.tile p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--ink); }
+.tile .ck { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--grad); color: #fff; display: none; place-items: center; box-shadow: 0 2px 6px rgba(196,113,95,.4); }
+.tile .ck svg { width: 14px; height: 14px; stroke-width: 2.2; }
+.tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--coral), 0 3px 0 rgba(196,113,95,.25), 0 8px 18px rgba(196,113,95,.14); }
+.tile[aria-pressed="true"] .ck { display: grid; }
+
+/* phone: sticky preview band at the top, summary fixed at the bottom */
+/* no backdrop-filter here: it would make the fixed summary bar stick to the stage instead of the screen */
+.stage { position: sticky; top: 0; z-index: 2; padding: 12px 16px; background: #f7efe6; box-shadow: 0 1px 0 var(--line); }
+.stage .row { display: flex; gap: 14px; align-items: stretch; }
+.stage .side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.stage .states { flex-direction: column; }
+.stage .states button { justify-content: flex-start; }
+.pv--d { display: none; }
+.sum { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 3; flex-wrap: wrap; }
+.sum .note { flex-basis: 100%; order: -1; }
+.slots { padding-bottom: 120px; }
+
+/* desktop: previews side by side on the left, options scroll on the right */
+@media (min-width: 900px) {
+  body { display: grid; grid-template-columns: minmax(0, 1fr) 480px; }
+  .stage { height: 100vh; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: none; box-shadow: none; }
+  .stage .row { flex-direction: column; flex: 1; min-height: 0; }
+  .stage .side { flex: none; order: -1; }
+  .stage .states { flex-direction: row; }
+  .stage .states button { justify-content: center; }
+  .pvs { flex: 1; min-height: 0; display: flex; gap: 16px; align-items: center; }
+  .pv--d { display: block; }
+  .sum { position: static; flex-wrap: nowrap; }
+  .sum .note { flex-basis: auto; order: 0; }
+  .stage .sumwrap { display: flex; flex-direction: column; gap: 8px; }
+  .slots { height: 100vh; overflow-y: auto; padding: 24px 24px 40px 8px; }
+}
+@media (max-width: 899px) { .pvs { display: contents; } .stage .head { display: none; } }
+</style>
+</head>
+<body>
+<aside class="stage">
+  <div class="head"><h1>HUD mixer</h1><p class="sub">Pick one part per slot. Tap a picked tile again to go back to ours.</p></div>
+  <div class="row">
+    <div class="pvs">
+      <div class="pv pv--m"><iframe id="fm" title="Phone preview" width="390" height="844"></iframe><span>Phone</span></div>
+      <div class="pv pv--d"><iframe id="fd" title="Desktop preview" width="1440" height="900"></iframe><span>Desktop</span></div>
+    </div>
+    <div class="side">
+      <div class="states" role="group" aria-label="Screen state" id="states"></div>
+    </div>
+  </div>
+  <div class="sumwrap">
+    <div class="sum">
+      <div class="note" id="note"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Nav 2 + Panel 5: the small anchored card runs under the right icon stack.</span></div>
+      <code id="combo"></code>
+      <button class="reset" id="reset" type="button">Reset</button>
+      <button class="copy" id="copy" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy my picks</span></button>
+    </div>
+  </div>
+</aside>
+<main class="slots" id="slots"></main>
+<script type="module" src="./mixer.js"></script>
+</body>
+</html>
