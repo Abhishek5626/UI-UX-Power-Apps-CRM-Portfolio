@@ -263,13 +263,15 @@ function Bird({ src, home, i, fly }: { src: any; home: [number, number, number];
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime, f = fly.current, up = Math.min(1, f > 8.5 ? (10 - f) / 1.5 : f / 2), a = t * 0.5 + i * 0.9, r = 7 + i;
     const cx = home[0] + Math.cos(a) * r, cy = home[1] + Math.sin(a) * r;
-    ref.current.position.set(px + (cx - px) * up, home[2] + up * (7 + (i % 3)), -(py + (cy - py) * up));
-    ref.current.rotation.y = up > 0.05 ? -a : i * 1.7;
+    const g = ref.current, ox = g.position.x, oz = g.position.z;
+    g.position.set(px + (cx - px) * up, home[2] + up * (7 + (i % 3)), -(py + (cy - py) * up));
+    const dx = g.position.x - ox, dz = g.position.z - oz;   // face the way it actually travels (model forward = +Z, like the dog); was -a, which flew sideways/backwards
+    if (up > 0.05 && dx * dx + dz * dz > 1e-8) { const yaw = Math.atan2(dx, dz); g.rotation.y += Math.atan2(Math.sin(yaw - g.rotation.y), Math.cos(yaw - g.rotation.y)) * Math.min(1, dt * 8); }
     const want = up <= 0.02 ? 'idle_peck' : f > 8.8 ? 'takeoff' : 'fly';
     for (const [n, ac] of ent) { const v = damp(w.current[n] ?? (n === 'idle_peck' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; ac.setEffectiveWeight(v); }
     mixer.update(RM.matches ? 0 : dt);
   });
-  return <group ref={ref}><primitive object={obj} scale={ANIMAL_S} /></group>;
+  return <group ref={ref} rotation-y={i * 1.7}><primitive object={obj} scale={ANIMAL_S} /></group>;
 }
 export function Birds() {
   const srcs = { pigeon: useGLTF(CH + 'pigeon.glb', false, true), myna: useGLTF(CH + 'myna.glb', false, true), crow: useGLTF(CH + 'crow.glb', false, true) } as any;

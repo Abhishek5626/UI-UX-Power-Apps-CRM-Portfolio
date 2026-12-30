@@ -69,3 +69,22 @@ Crop boxes used for tile pairs: ours_m2 (150,640,570,1040), ours_d2 (720,560,192
   3. Landmarks: his hero buildings (palace, towers) stand 2-3x taller than the rest; ours are all low and similar. Give each island one tall landmark.
   4. Colour: his greens, reds and water are saturated and dark against light; ours is beige paving with low contrast. Darken/warm paving tiles, more and darker greenery.
   5. Edges: his shores have water, docks and green banks; ours end in uniform stone kerbs + rock. Add greenery spill, steps, a few varied edge pieces per island.
+
+## 30 Dec, g helper (landmarks, stone tone, dark joints) - handed back at the context limit, chain still running
+- Scripts in C:/Users/Kuki/AppData/Local/Temp/claude/s/485567458213/scratchpad/g/: apply.py (3 patches to island.py, applied one per stage), shoot.sh, chain.sh, sheet.py, msgs.txt; log chain.log there. Pre-patch copy island_pre.py.
+- chain.sh (background): per stage k=1..3: apply patch k -> GATE=3 run.sh -> shrink.sh -> shoot.sh k (final/parity/raw_bld/g<k>/: ours_d0/ours_d2 bldpair view, lm_<island>.jpg towers, lm_studio_m.jpg phone, kerb.jpg studio south kerb) -> moveprobe + legsprobe (stages 1, 3) -> commit island/island.py + modified island/assets if every isl_*.glb <= 1.1 MB. Probes are logged, NOT gating the commit: read them.
+- g1 code: clock_tower (Rajabai Gothic, 8.7 m), shikhara (Nagara, ~8.4 m, saffron flag), lamp_tower (Marine Drive light, 7.6 m) with faces4 helper; landmark(iid) after BUILD tries back corners (+-9.6, 7.4), (+-10, 6.4) with free(r 1.15); spot + collider 1.9x1.9x8; CLEAR_R 1.0/1.0/0.9; marks -> island.json spots.landmark_<iid>. Work island has none (by design). Check bake_log for 'landmark blocked'.
+- g2: tone() in mat() scales TONED stone/tile/path names by (0.867, 0.873, 0.93) in sRGB. Exposure untouched.
+- g3: JOINT_DK #6E604E for the rim core (seen through block gaps) + kshadow under kerb caps; rim joints 0.09 -> 0.12, kerb 0.05 -> 0.08.
+- NOT done / NOT checked: chain result, sheets (run `python sheet.py` from the scratch g dir after CHAIN DONE: prints crop means of t3b/his_d2, c1/ours_d2, g1..g3/ours_d2 on box (720,560,1920,1280) and writes g1/g2/g3 sheet.jpg), visual check of towers/colour/joints, probe numbers, his welcome-card button name (sheets reuse old his shots f1/his_zoom.jpg, t3b/his_d2.jpg), whether the kerb crop of his shows the kerb.
+- Chain DONE 14:17. Commits 0b08a6b (g1), f25bf93 (g2), 26e7534 (g3), not pushed. Only the studio clock tower placed; travel shikhara + brands lamp tower 'landmark blocked' at all 4 back-corner candidates (free() r 1.15 fails: buildings/props there). Fix next: more candidates (e.g. scan y 3..7.4, x +-8..10.4) or smaller r, then re-bake.
+- Crop means (box 720,560,1920,1280): his t3b 174,158,138; ours before 191,171,133; after g2 168,150,123 (within 6-15 of his). The brief's 163,145,121 came from another crop.
+- Probes after g3: walk 3.7 all 4 dirs, W+ride 9.4 (line cut off; ride >= 12 on 2 directions and fps NOT read), foot lift 0.449. glb: brands 0.65, studio 0.92, travel 0.85, work 0.76 MB.
+- Sheets written, NOT looked at: final/parity/raw_bld/g1/sheet.jpg, g2/sheet.jpg, g3/sheet.jpg.
+
+## 30 Dec, k1 helper (item 4: clouds + birds) - hit its call budget, proof NOT done
+- Code: Hero.tsx Bird faces its real travel direction (yaw = atan2(dx, dz) from the frame's position delta, damped dt*8; model forward +Z like the dog). Old `rotation.y = -a` was wrong by a+pi-(-a) -> flew sideways/backwards (math check, not seen live). Rest pose rotation-y i*1.7 as a group prop.
+- World.tsx Clouds: drift 0.5 m/s -> per-cloud 0.10-0.16 m/s (his number from LIVELY_TEARDOWN); icosahedron detail 1 -> 2 (softer silhouette, 136 inst x 320 tris).
+- Probe scripts: scratchpad/k1/ (run.sh <tag> <his|ours>, job.mjs, sample.js: clouds count/scale/height/speed/material, movers speed/pathR/fwdZ/flapHz). His run: hook gave fps 0.66 and no instanced/movers (his page barely renders headless at DPR 2; try DPR 1 + longer wait). Ours run 'noscene' and moveprobe printed {} because the 5207 dev server stopped answering (curl hung) - not started by me, not touched.
+- His clouds per probe/inventory/his.json are likely 64x64 textured soft quads (MeshBasicMaterial #fbf7f0 / #ffffff tr1, 9-37 instances), not icospheres - worth a soft sprite layer next.
+- Strip final/parity/raw_bld/k1/strip.jpg: his row OK, ours row is shot while the server hung (likely blank) - reshoot. Flap rate not matched (his not measured). moveprobe/fps NOT verified.

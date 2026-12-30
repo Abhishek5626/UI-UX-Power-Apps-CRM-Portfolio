@@ -100,14 +100,15 @@ function Clouds() {
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     const R = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 60;
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const up = Array.from({ length: 12 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R, s: 0.6 + rnd() * 0.45, z: 7 + rnd() * 3, r: rnd() * 6 }));
-    const down = Array.from({ length: 22 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R * 0.7, s: 1.3 + rnd() * 1.4, z: -7 - rnd() * 16, r: rnd() * 6 }));
+    const up = Array.from({ length: 12 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R, s: 0.6 + rnd() * 0.45, z: 7 + rnd() * 3, r: rnd() * 6, v: 0.1 + rnd() * 0.06 }));
+    const down = Array.from({ length: 22 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R * 0.7, s: 1.3 + rnd() * 1.4, z: -7 - rnd() * 16, r: rnd() * 6, v: 0.1 + rnd() * 0.06 }));
     return { cx, cy, R, c: [...up, ...down] };
   }, []);
   useFrame((_, dt) => {
     const m = ref.current; if (!m) return; let k = 0;
     for (const c of cl.c) {
-      if (!RM.matches) { c.x += dt * 0.5; if (c.x > cl.cx + cl.R) c.x -= cl.R * 2; }
+      if (!RM.matches) { c.x += dt * c.v;   // his drift 0.10-0.16 m/s (LIVELY_TEARDOWN), ours was 0.5
+      if (c.x > cl.cx + cl.R) c.x -= cl.R * 2; }
       let d = 1e9;   // clear of the islands: shrink away within ~10 m of a plinth (never over the hero)
       for (const i of WORLD.islands) { const qx = Math.abs(c.x - i.c[0]) - i.plinth[0], qy = Math.abs(c.y - i.c[1]) - i.plinth[1]; d = Math.min(d, Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0)); }
       const v = c.s * (c.z < 0 ? THREE.MathUtils.smoothstep(d, -6, 1) : THREE.MathUtils.smoothstep(d, 4, 12));   // below: may tuck under the rock, never up through the deck
@@ -119,7 +120,7 @@ function Clouds() {
     m.instanceMatrix.needsUpdate = true;
   });
   return <instancedMesh ref={ref} args={[undefined, undefined, cl.c.length * PUFF.length]} frustumCulled={false}>
-    <icosahedronGeometry args={[1, 1]} />
+    <icosahedronGeometry args={[1, 2]} />
     <meshStandardMaterial color="#ffffff" emissive="#efe8dc" emissiveIntensity={0.45} roughness={1} />
   </instancedMesh>;
 }
@@ -222,7 +223,7 @@ function Steam() {
     m.instanceMatrix.needsUpdate = true; fade.needsUpdate = true;
   });
   if (!s) return null;
-  return <instancedMesh ref={ref} args={[undefined, undefined, N]} material={mat} frustumCulled={false} renderOrder={4}><icosahedronGeometry args={[1, 1]} /></instancedMesh>;
+  return <instancedMesh ref={ref} args={[undefined, undefined, N]} material={mat} frustumCulled={false} renderOrder={4}><icosahedronGeometry args={[1, 2]} /></instancedMesh>;
 }
 
 // ---------------------------------------------------------------- colliders from island.json (Rapier, fixed boxes)
