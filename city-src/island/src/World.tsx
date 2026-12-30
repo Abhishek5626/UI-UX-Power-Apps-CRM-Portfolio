@@ -12,8 +12,9 @@ import { Cutout, cutout, placeAt } from './cut';
 
 const W = window as any;
 const uTime = { value: 0 }, uDusk = { value: 0 };
-const SKY = { top: new THREE.Color('#f4e6d6'), bot: new THREE.Color('#cddcda'), topD: new THREE.Color('#efc9b8'), botD: new THREE.Color('#b7b9d3') };
-const uTop = { value: SKY.top.clone() }, uBot = { value: SKY.bot.clone() }, uRes = { value: new THREE.Vector2(1, 1) };
+// sky all round and below (CSS behind the transparent canvas): a touch deeper blue at top and bottom, warm light band through the middle
+const SKY = [['#b9d3ea', '#f6ede2', '#bdd5ea'], ['#c9b8d6', '#f3d2bf', '#aeb3d6']].map(r => r.map(h => new THREE.Color(h)));
+const sky = [0, 1, 2].map(() => new THREE.Color());
 
 // ---------------------------------------------------------------- light: hemi 1.45, sun 2.5 (tight ortho box), cool fill, dusk palette
 const L = { hemiSky: ['#fbf6ee', '#f7d6c6'], sun: ['#fff0dc', '#ffbe94'], fill: ['#b7c6e6', '#9aa2e2'] };
@@ -26,7 +27,7 @@ function Lights() {
   let k = useRef(0), fr = useRef(0);
   const gl = useThree(s => s.gl);
   useFrame((_, dt) => {
-    // shadow map: every frame while the hero walks or the camera glides, else every 3rd frame (dog, boat, birds move slowly)
+    // shadow map: every frame while the hero walks or the camera glides, else every 3rd frame (dog, birds move slowly)
     gl.shadowMap.autoUpdate = false; fr.current++;
     if (G.hero.speed > 0.01 || !G.hero.grounded || G.glide || fr.current % 3 === 0) gl.shadowMap.needsUpdate = true;
     const want = useUI.getState().dusk ? 1 : 0, was = k.current;
@@ -35,9 +36,9 @@ function Lights() {
     hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.45 - 0.45 * d;
     sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 1.3 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);
-    if (Math.abs(was - d) > 1e-4 || !uRes.value.x) {
-      uTop.value.lerpColors(SKY.top, SKY.topD, d); uBot.value.lerpColors(SKY.bot, SKY.botD, d);
-      document.body.style.background = `linear-gradient(#${uTop.value.getHexString()}, #${uBot.value.getHexString()})`;
+    if (Math.abs(was - d) > 1e-4 || fr.current === 1) {
+      sky.forEach((c, q) => c.lerpColors(SKY[0][q], SKY[1][q], d));
+      document.body.style.background = `linear-gradient(#${sky[0].getHexString()}, #${sky[1].getHexString()} 50%, #${sky[2].getHexString()})`;
     }
     // shadow box sits on the island the hero is on (the reference's +-32 x +-22 m box follows the player)
     if (WORLD) {
@@ -55,54 +56,40 @@ function Lights() {
   </>;
 }
 
-// ---------------------------------------------------------------- water: meshStandard + onBeforeCompile; light shallow rim, deeper teal, fades into the sky
-function Water() {
-  const mat = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.32, metalness: 0 });
-    m.precision = 'highp';   // phones: mediump made the old distance rings stripe
-    const isl = WORLD.islands.slice(0, 4), u = { uTime, uTop, uBot, uRes,
-      uIsl: { value: [0, 1, 2, 3].map(i => isl[i] ? new THREE.Vector4(isl[i].c[0], isl[i].c[1], isl[i].plinth[0], isl[i].plinth[1]) : new THREE.Vector4(1e4, 1e4, 1, 1)) },
-      uR: { value: isl[0].plinth[2] }, uDeep: { value: new THREE.Color('#496d77') }, uShal: { value: new THREE.Color('#7f9b94') }, uFoam: { value: new THREE.Color('#f7f3ea') }, uFar: { value: new THREE.Color('#688c8e') }, uDusk,
-      uHaze: { value: new THREE.Vector3(214, 205, 189).divideScalar(255) }, uHazeD: { value: new THREE.Vector3(196, 186, 204).divideScalar(255) } };   // haze in output sRGB (mixed after colorspace)
-    m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, u);
-      s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      s.fragmentShader = `uniform float uTime, uR, uDusk; uniform vec3 uTop, uBot, uDeep, uShal, uFoam, uFar, uHaze, uHazeD; uniform vec2 uRes; uniform vec4 uIsl[4]; varying vec3 vW;
-        float sdBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
-        ` + s.fragmentShader
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          vec2 wp = vec2(vW.x, -vW.z);
-          float wd = 1e4; for (int i = 0; i < 4; i++) wd = min(wd, sdBox(wp - uIsl[i].xy, uIsl[i].zw, uR));
-          float wob = sin(wp.x * 0.35 + uTime * 0.3) * sin(wp.y * 0.3 - uTime * 0.25) * 0.6;   // soft, no rings
-          vec3 wc = mix(uShal, uDeep, smoothstep(0.5, 14.0, wd + wob));
-          wc = mix(wc, uFar, smoothstep(5.0, 12.0, wd));   // past 8 m: one even open teal like his (no dark ring)
-          float dc = 1e4; for (int i = 0; i < 3; i++) if (uIsl[i + 1].x < 1e3) { vec2 pa = wp - uIsl[i].xy, ba = uIsl[i + 1].xy - uIsl[i].xy; dc = min(dc, length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0))); }
-          float hz = smoothstep(26.0, 72.0, dc + wob * 0.3);   // his haze: one smooth wide band off the chain's spine (not per-island contours)
-          float rp = sin(wp.x * 2.1 + sin(wp.y * 1.3 + uTime * 0.6) * 1.5 + uTime * 0.8) * sin(wp.y * 1.7 - uTime * 0.5 + sin(wp.x * 0.9) * 1.2);
-          wc *= 1.0 + 0.07 * smoothstep(0.35, 0.95, rp) * (1.0 - hz);   // his visible ripple streaks, fading into the haze
-          wc = mix(wc, uShal * 1.12, smoothstep(2.2, 0.4, wd + wob * 0.2) * 0.6);      // lighter shallow band at the stone
-          wc = mix(wc, uFoam, smoothstep(0.9, 0.0, wd + wob * 0.3) * 0.75);
-          diffuseColor.rgb = wc;`)
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          float r1 = sin(wp.x * 0.8 + uTime * 0.7) * sin(wp.y * 0.65 - uTime * 0.5), r2 = sin((wp.x - wp.y) * 1.3 + uTime * 1.1);
-          normal = normalize(normal + (mat3(viewMatrix) * vec3(r1 * 0.025 + r2 * 0.012, 0.0, r2 * 0.025)) * (1.0 - hz));   // hazed water: flat, so the haze reads smooth like his`)
-        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
-          vec3 sky = mix(uBot, uTop, gl_FragCoord.y / uRes.y);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uHaze, uHazeD, uDusk), hz * hz * (3.0 - 2.0 * hz) * 0.97);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, sky, smoothstep(110.0, 220.0, wd));`);
-    };
-    return m;
-  }, []);
-  const { gl } = useThree();
-  useFrame(() => { gl.getDrawingBufferSize(uRes.value); });
-  const shown = useUI((s: any) => s.phase !== 'loading');
-  return <mesh visible={shown} rotation-x={-Math.PI / 2} receiveShadow material={mat}
-    onClick={e => { if (e.delta > 8) return; toast(WORLD.pier ? 'That is the water. The pier goes out a little way.' : 'That is the water. Take a bridge.'); }}>
-    <planeGeometry args={[700, 700]} />
+// ---------------------------------------------------------------- sky below: nothing under the islands; this invisible plane only answers clicks into the open sky
+function SkyClick() {
+  return <mesh rotation-x={-Math.PI / 2} position-y={-0.7}
+    onClick={e => { if (e.delta > 8) return; toast(WORLD.pier ? 'Open sky. The pier goes out a little way.' : 'Open sky down there. Take a bridge.'); }}>
+    <planeGeometry args={[700, 700]} /><meshBasicMaterial visible={false} />
   </mesh>;
 }
 
-// ---------------------------------------------------------------- clouds: his small soft puffs drifting over the water; one instanced draw, no per-frame allocation
+// ---------------------------------------------------------------- island undersides: one faceted rock cone per island, hung under the stone wall (z -0.7), stone fading to earth
+const UNDER = [[0.985, -0.62, '#cbbfae'], [0.9, -2.4, '#b9a68d'], [0.7, -5.2, '#a5876b'], [0.45, -8.4, '#8e6c52'], [0.2, -11.6, '#7a5a44']] as const;
+function underGeo(i: (typeof WORLD.islands)[number], seed: number) {
+  const [hx, hy, r] = i.plinth, ring: number[][] = [];
+  for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 0.5], [-1, -1, 1], [1, -1, 1.5]])   // rounded-rect outline, 5 points per corner arc
+    for (let k = 0; k < 5; k++) { const a = (a0 + k / 8) * Math.PI; ring.push([sx * (hx - r) + Math.cos(a) * r, sy * (hy - r) + Math.sin(a) * r]); }
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, N = ring.length, P: number[] = [], C: number[] = [], col = new THREE.Color();
+  const v: number[][][] = UNDER.map(([s, z], j) => ring.map(([x, y]) => { const k = j ? s * (0.9 + rnd() * 0.2) : s; return [x * k + (j ? (rnd() - 0.5) * 1.2 : 0), z + (j ? (rnd() - 0.5) * 0.9 : 0), -y * k]; }));
+  const tip = [(rnd() - 0.5) * 2, -14.5 - rnd() * 2, (rnd() - 0.5) * 2];
+  const tri = (a: number[], b: number[], c: number[], h: string) => { P.push(...a, ...b, ...c); col.set(h).multiplyScalar(0.94 + rnd() * 0.1); for (let q = 0; q < 3; q++) C.push(col.r, col.g, col.b); };
+  for (let j = 0; j + 1 < v.length; j++) for (let k = 0; k < N; k++) {
+    const a = v[j][k], b = v[j][(k + 1) % N], c = v[j + 1][k], d = v[j + 1][(k + 1) % N];
+    tri(a, c, b, UNDER[j][2]); tri(b, c, d, UNDER[j + 1][2]);
+  }
+  for (let k = 0; k < N; k++) tri(v[v.length - 1][k], tip, v[v.length - 1][(k + 1) % N], UNDER[UNDER.length - 1][2]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.computeVertexNormals(); return g;   // non-indexed: flat facets
+}
+function Undersides() {
+  const geos = useMemo(() => WORLD.islands.map((i, n) => underGeo(i, 11 + n * 977)), []);
+  return <>{WORLD.islands.map((i, n) => <mesh key={n} geometry={geos[n]} position={[i.c[0], 0, -i.c[1]]} receiveShadow>
+    <meshStandardMaterial vertexColors roughness={1} side={THREE.DoubleSide} />
+  </mesh>)}</>;
+}
+
+// ---------------------------------------------------------------- clouds: his small soft puffs above, bigger ones drifting below and between the islands (high up); one instanced draw, no per-frame allocation
 const PUFF = [[0, 0, 0, 1.6], [1.5, 0.15, -0.1, 1.15], [-1.4, 0.2, 0.15, 1.05], [0.3, 0.55, 0.6, 1.0]];
 function Clouds() {
   const ref = useRef<THREE.InstancedMesh>(null!), o = useMemo(() => new THREE.Object3D(), []);
@@ -111,7 +98,9 @@ function Clouds() {
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     const R = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 60;
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    return { cx, cy, R, c: Array.from({ length: 12 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R, s: 0.6 + rnd() * 0.45, z: 7 + rnd() * 3, r: rnd() * 6 })) };
+    const up = Array.from({ length: 12 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R, s: 0.6 + rnd() * 0.45, z: 7 + rnd() * 3, r: rnd() * 6 }));
+    const down = Array.from({ length: 22 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R * 0.7, s: 1.3 + rnd() * 1.4, z: -7 - rnd() * 16, r: rnd() * 6 }));
+    return { cx, cy, R, c: [...up, ...down] };
   }, []);
   useFrame((_, dt) => {
     const m = ref.current; if (!m) return; let k = 0;
@@ -119,7 +108,7 @@ function Clouds() {
       if (!RM.matches) { c.x += dt * 0.5; if (c.x > cl.cx + cl.R) c.x -= cl.R * 2; }
       let d = 1e9;   // clear of the islands: shrink away within ~10 m of a plinth (never over the hero)
       for (const i of WORLD.islands) { const qx = Math.abs(c.x - i.c[0]) - i.plinth[0], qy = Math.abs(c.y - i.c[1]) - i.plinth[1]; d = Math.min(d, Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0)); }
-      const v = c.s * THREE.MathUtils.smoothstep(d, 4, 12);
+      const v = c.s * (c.z < 0 ? THREE.MathUtils.smoothstep(d, -6, 1) : THREE.MathUtils.smoothstep(d, 4, 12));   // below: may tuck under the rock, never up through the deck
       for (const p of PUFF) {
         o.position.set(c.x + p[0] * c.s, c.z + p[1] * c.s, -(c.y + p[2] * c.s)); o.rotation.y = c.r + k; o.scale.set(p[3] * v, p[3] * v * 0.62, p[3] * v); o.updateMatrix();
         m.setMatrixAt(k++, o.matrix);
@@ -160,7 +149,6 @@ function glow(m: THREE.MeshStandardMaterial) {   // dusk: warm window/lamp-yello
       totalEmissiveRadiance += vColor.rgb * win * smoothstep(0.2, 0.85, uDusk) * 1.15;`);
   };
 }
-let boat: THREE.Object3D | null = null;
 const GLOWS: THREE.MeshStandardMaterial[] = [];   // GlowMaterial (lamp heads, windows) from the chain glbs: emissive at dusk
 let hasGlow = false;
 function IslandModel({ n }: { n: number }) {
@@ -173,7 +161,7 @@ function IslandModel({ n }: { n: number }) {
     if (old.name === 'GlowMaterial') { hasGlow = true; o.material.emissive = new THREE.Color('#ffc778'); o.material.emissiveIntensity = 0; GLOWS.push(o.material); o.castShadow = false; }
     else if (o.name.startsWith('trees')) sway(o.material); else if (st && !WORLD.colliders.length) glow(o.material);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
     if (st || o.name.startsWith('trees')) cutout(o.material);   // all scenery; the ground is safe via the feet test in cut.ts
-    if (o.name.startsWith('boat')) { boat = o; o.userData.base = o.position.clone(); o.material.side = THREE.DoubleSide; }
+    if (o.name.startsWith('boat')) o.visible = false;   // no sea to float on any more
     old.dispose();
   }), [g]);
   useEffect(() => { useUI.getState().set({ loaded: useUI.getState().loaded + 1 }); }, []);
@@ -213,11 +201,6 @@ function Lamps() {
   </>;
 }
 
-// ---------------------------------------------------------------- boat bob
-function Boat() {
-  useFrame(({ clock }) => { const t = clock.elapsedTime; if (boat && !RM.matches) { boat.position.y = boat.userData.base.y + Math.sin(t * 0.9) * 0.06; boat.rotation.z = Math.sin(t * 0.7) * 0.03; boat.rotation.x = Math.sin(t * 0.8 + 1) * 0.02; } });
-  return null;
-}
 // ---------------------------------------------------------------- scene -> overlay: heroXY (screen px above the head) + prox (door / dog), 10 Hz
 const LOVES = ['starbucks', 'nike', 'mcdonalds'];
 function Probe() {
@@ -456,7 +439,8 @@ export default function World() {
     <PerformanceMonitor flipflops={2} onDecline={() => setDpr(d => Math.max(1, d - 0.25))} />
     <Stats dpr={dpr} />
     <Lights />
-    <Water />
+    <SkyClick />
+    <Undersides />
     <Clouds />
     <CameraRig />
     <Chips />
@@ -470,7 +454,6 @@ export default function World() {
       </Suspense>
     </Physics></Suspense>
     <Safe f={null}><Suspense fallback={null}><Dog /><Birds /></Suspense></Safe>
-    <Boat />
     <Probe />
     <Cutout />
     <Prewarm />

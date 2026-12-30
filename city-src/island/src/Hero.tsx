@@ -121,7 +121,7 @@ export function Hero() {
       // body faces the INPUT (not the velocity): yaw += clamp(diff * min(1, dt*30), +-15 rad/s * dt)
       if (mag > 0.02) h.yaw += CL(wrap(Math.atan2(dirx, diry) - h.yaw) * Math.min(1, dt * 30), -P.turn * dt, P.turn * dt);
     }
-    // --- move: no floor (the sea) blocks that axis; Rapier slides along walls
+    // --- move: no floor (open sky) blocks that axis; Rapier slides along walls
     // posts: steer the move round them (his slide-around deflection), keeping the speed; on the board the yaw bends with it
     POSTS ||= WORLD.colliders.filter(isPost);
     for (const c of POSTS) {

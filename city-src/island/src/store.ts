@@ -84,7 +84,7 @@ export function islandAt(x: number, y: number) {
   WORLD.islands.forEach((i, n) => { const d = sdBox(x - i.c[0], y - i.c[1], i.plinth[0], i.plinth[1], i.plinth[2]); if (d < bd) { bd = d; best = n; } });
   return { n: best, d: bd };
 }
-// floor height (Blender z) under (x, y), or null for water. Highest floor wins (terraces over the plinth; bridges arch).
+// floor height (Blender z) under (x, y), or null for open sky (Hero blocks the move there, so no falling). Highest floor wins (terraces over the plinth; bridges arch).
 export function floorAt(x: number, y: number): number | null {
   if (!WORLD) return null;
   let z: number | null = null;
