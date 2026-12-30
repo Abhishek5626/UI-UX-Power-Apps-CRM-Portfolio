@@ -421,6 +421,40 @@ def tree(x, y, s=1.0, leaf=None, z=TOP):
     spot(x, y, 1.2 * s); collide((x, y, z + 1.0 * s), (0.5 * s, 0.5 * s, 2.0 * s))
 
 
+FT_TONES = {   # i3: his feature trees as 3 tones each (light top, mid core, dark under); trunk his #8C7460
+    'ginkgo': [mat('ft_gk_lt', '#E8B83C'), mat('ft_gk_md', '#D4A844'), mat('ft_gk_dk', '#B88A2C')],
+    'maple': [mat('ft_mp_lt', '#DC6C34'), mat('ft_mp_md', '#D05830'), mat('ft_mp_dk', '#A8442A')],
+    'green': [mat('ft_gr_lt', '#81A16A'), mat('ft_gr_md', '#6C8E60'), mat('ft_gr_dk', '#577C53')]}
+FT_BARK = mat('ft_bark', '#8C7460')
+
+
+def feature_tree(x, y, s=1.0, tone='ginkgo', z=TOP):   # i3: big round puffy crown read as one soft blob (his ginkgo / maple)
+    lt, md, dk = FT_TONES[tone]
+    S['trees'].append(cyl('ft_trunk', (x, y, z), 0.22 * s, 2.2 * s, FT_BARK, n=8, r2=0.15 * s))
+    S['trees'].append(ball('ft_core', (x, y, z + 3.3 * s), 1.45 * s, md, sub=2, sq=0.9))
+    for i in range(4):
+        a = 0.6 + i * 1.5708
+        S['trees'].append(ball('ft_side', (x + 0.95 * s * math.cos(a), y + 0.95 * s * math.sin(a), z + 2.85 * s), 0.95 * s, dk, sub=2, sq=0.9))
+    for i in range(3):
+        a = 1.2 + i * 2.094
+        S['trees'].append(ball('ft_top', (x + 0.55 * s * math.cos(a), y + 0.55 * s * math.sin(a), z + 4.0 * s), 0.85 * s, lt, sub=2, sq=0.9))
+    spot(x, y, 1.3 * s); collide((x, y, z + 1.0 * s), (0.5 * s, 0.5 * s, 2.0 * s))
+    return True
+
+
+def feature_trees(iid):   # i3: 1-2 per island at lawn corners (inset 0.8), never near a path
+    tones = {'studio': ('ginkgo', 'maple'), 'work': ('maple', 'green'), 'travel': ('ginkgo', 'green'), 'brands': ('maple', 'ginkgo')}[iid]
+    n = 0
+    for x0, y0, x1, y1, zl in S['marks'].get('lawns', []):
+        if min(x1 - x0, y1 - y0) < 1.8:
+            continue
+        for x, y in ((x0 + 0.8, y0 + 0.8), (x1 - 0.8, y1 - 0.8), (x1 - 0.8, y0 + 0.8), (x0 + 0.8, y1 - 0.8)):
+            if n < 2 and near_path(x, y) >= 1.15 and free(x, y, 0.5) and feature_tree(x, y, 1.0, tones[n], z=zl + 0.25):
+                log('feature_tree', iid, tones[n], round(x, 1), round(y, 1)); n += 1
+                break
+    log('feature_trees', iid, n)
+
+
 def pine(x, y, s=1.0, z=TOP):   # r10: Korean-style pine like the ref: dark trunk, short leaning limbs, flat stacked pads
     S['trees'].append(cyl('trunk', (x, y, z), 0.2 * s, 2.6 * s, BARK, n=8, r2=0.12 * s))
     pads = [(x, y, z + 2.9 * s, 1.15 * s)]
@@ -1290,7 +1324,7 @@ def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
 # s1: clear walking lines (user 30 Dec: "no blockage in his walking path"): any standing prop whose footprint reaches the 2 m path band (+0.3 m) is not placed
 CLEAR_R = {'lamp': 0.15, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.65, 'vada_cart': 0.75, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
-           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'pine': 0.5, 'banyan': 0.8}   # real footprint half-widths
+           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'feature_tree': 0.25, 'pine': 0.5, 'banyan': 0.8}   # real footprint half-widths
 
 
 def _clear(fn, r):
@@ -1580,6 +1614,7 @@ for iid, name, cx, cy in ISLANDS:
     S = new_state()
     before = set(bpy.data.objects)
     BUILD[iid]()
+    feature_trees(iid)
     name_board(name, [i[0] for i in ISLANDS].index(iid), NB_SUB[iid])
     if iid != 'studio':   # the studio square stays open paving like the reference plaza; props sit at the edges
         more_trees({'work': 3, 'travel': 2}.get(iid, 9))   # r6: work + travel calmer, like the ref islands
