@@ -88,3 +88,15 @@ Crop boxes used for tile pairs: ours_m2 (150,640,570,1040), ours_d2 (720,560,192
 - Probe scripts: scratchpad/k1/ (run.sh <tag> <his|ours>, job.mjs, sample.js: clouds count/scale/height/speed/material, movers speed/pathR/fwdZ/flapHz). His run: hook gave fps 0.66 and no instanced/movers (his page barely renders headless at DPR 2; try DPR 1 + longer wait). Ours run 'noscene' and moveprobe printed {} because the 5207 dev server stopped answering (curl hung) - not started by me, not touched.
 - His clouds per probe/inventory/his.json are likely 64x64 textured soft quads (MeshBasicMaterial #fbf7f0 / #ffffff tr1, 9-37 instances), not icospheres - worth a soft sprite layer next.
 - Strip final/parity/raw_bld/k1/strip.jpg: his row OK, ours row is shot while the server hung (likely blank) - reshoot. Flap rate not matched (his not measured). moveprobe/fps NOT verified.
+
+## 30 Dec, h1 helper (pair sheet, 5 gaps, verge + cream rim) - NOT committed, page not mounting
+- Shoot script: C:/Users/Kuki/AppData/Local/Temp/claude/s/485567458213/scratchpad/h1/shoot.sh <outdir> <sheet> [ours] (his card closes with 'c:Skip'; phone HUD has no 'Zoom in', so m0 = m2). Before sheet final/parity/raw_bld/h1/sheet.jpg.
+- 5 gaps (default + plaza close-up, desktop + phone):
+  1. Backdrop: his world sits on teal water filling the frame; ours pale sky + big brown rock underside (World.tsx, outside island.py).
+  2. Edge greenery: his edges carry continuous green grass verges/banks; ours stone right to the kerb.
+  3. Rim tone: his plinth reads cream with fine courses; ours chunky blocks with many S_LOW swatches read brown-grey and heavy.
+  4. Plaza props: his plaza has 4 stone lanterns + jar cluster + birds in the open paving; ours centre is empty paving.
+  5. Underside: our dark rock cone dominates the phone view (his has none visible).
+- Fixed in island.py (baked GATE=3 + shrink OK, glb brands 0.65, studio 0.93, travel 0.89, work 0.77 MB): rim course swatches (S_LOW 60%->30% bottom, 8% elsewhere) and new verge() (grass G1 strips 1.0 x 0.75 inside the kerb, skips paths < 1.3 m and kerb gaps; bake log 'verge 78' seen once only - check per island).
+- BLOCKER: after the bake the live page at :5207 does not mount (no canvas, empty body, no __rt after 40 s) though main.tsx/World.tsx/ui.css return 200. Before-shots an hour earlier loaded. src/ui/ui.css has an uncommitted edit not from this helper. after.jpg (final/parity/raw_bld/h1/after.jpg) shows ours blank - not a valid after.
+- NOT done: valid after-sheet, moveprobe, legsprobe, commit, Wi-Fi refresh. Next: open the page in a visible browser / read console for the mount error, then reshoot ours, probes, commit island/island.py + island/assets.

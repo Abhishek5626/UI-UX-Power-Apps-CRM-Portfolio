@@ -1331,7 +1331,7 @@ def shell(iid):
             sh_ = d * (0.25 + 0.3 * (course % 2))
             sx = x + math.cos(a) * sh_; sy = y + math.sin(a) * sh_
             u = tr.random()
-            side = S_LOW if course == 0 and u < 0.6 else (S_SIDE if u < 0.62 else S_ALT if u < 0.82 else S_LOW)
+            side = S_LOW if course == 0 and u < 0.3 else (S_SIDE if u < 0.55 else S_ALT if u < 0.92 else S_LOW)   # h1: his plinth reads cream, ours read brown-grey: fewer low swatches
             add(box2('blk', (sx, sy, z0 + hc / 2), (d - 0.12, 0.9, hc - 0.07), side, S_ALT, rz=a, bevel=0.04))
             if course == 1 and tr.random() < 0.1:
                 add(box('moss', (sx + math.cos(a) * tr.uniform(-0.3, 0.3), sy + math.sin(a) * tr.uniform(-0.3, 0.3), z0 + 0.12), (tr.uniform(0.35, 0.6), 0.93, tr.uniform(0.1, 0.18)), MOSS, rz=a, bevel=0.02))
@@ -1483,6 +1483,15 @@ def edge_tufts(n=110):   # s3: his ~170 small tufts per island hug the kerb, wal
             continue
         tuft(x, y, TOP, tr.uniform(0.38, 0.5)); k += 1
     log('edge tufts', k)
+
+
+def verge():   # h1: his island edges carry a green grass verge inside the kerb; ours were stone to the edge. Paths and kerb gaps stay open
+    k = 0
+    for (x, y), a in along(rrect(HX - 0.95, HY - 0.95, RC - 0.9), 0.9)[0]:
+        if near_path(x, y) < 1.3 or any(math.hypot(x - gx, y - gy) < gr + 0.5 for gx, gy, gr in S['skip_kerb']):
+            continue
+        add(box('verge', (x, y, TOP + 0.035), (1.0, 0.75, 0.07), G1, rz=a, bevel=0.0)); k += 1
+    log('verge', k)
 
 
 def near_path(x, y):
@@ -1700,6 +1709,7 @@ for iid, name, cx, cy in ISLANDS:
     if iid != 'studio':   # the studio square stays open paving like the reference plaza; props sit at the edges
         more_trees({'work': 3, 'travel': 2}.get(iid, 9))   # r6: work + travel calmer, like the ref islands
     kerb_band()
+    verge()
     edge_tufts()
     fill_empty = fill(iid) if iid != 'studio' else 0
     flowers()
