@@ -6,3 +6,9 @@
 .u-root .is-out > .u-panel { animation: m1p-down .25s var(--u-ease) both; }
 @keyframes m1p-up { from { transform: translateY(100%); } }
 @keyframes m1p-down { to { transform: translateY(100%); } }
+/* Desktop: centred card, see menu-6. */
+html .u-root.is-desk .u-panel { top: 50%; bottom: auto; height: auto; max-height: 82vh; translate: -50% -50%; border-radius: 24px; animation: dk-mid-in .22s var(--u-ease) both; }
+html .u-root.is-desk .u-panel::before { content: none; }
+html .u-root.is-desk .is-out > .u-panel { animation: dk-mid-out .22s var(--u-ease) both; }
+@keyframes dk-mid-in { from { opacity: 0; transform: scale(.96); } }
+@keyframes dk-mid-out { to { opacity: 0; transform: scale(.96); } }

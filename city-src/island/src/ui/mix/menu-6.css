@@ -8,3 +8,9 @@ html .u-root.is-desk .is-out > .u-menu { animation: m1p-down .25s var(--u-ease) 
 @keyframes m1-down { to { transform: translateY(100%); } }
 @keyframes m1p-up { from { transform: translateY(100%); } }
 @keyframes m1p-down { to { transform: translateY(100%); } }
+/* Desktop (approved 30 Dec): true middle of the screen, 82vh cap, 4 round corners, no handle, scale/fade .96 -> 1 in 220 ms. Same in panel-1 and pass-1. */
+html .u-root.is-desk .u-menu { top: 50%; bottom: auto; translate: -50% -50%; max-height: 82vh; overflow: auto; padding: 24px; border-radius: 24px; animation: dk-mid-in .22s var(--u-ease) both; }
+html .u-root.is-desk .u-menu::before { content: none; }
+html .u-root.is-desk .is-out > .u-menu { animation: dk-mid-out .22s var(--u-ease) both; }
+@keyframes dk-mid-in { from { opacity: 0; transform: scale(.96); } }
+@keyframes dk-mid-out { to { opacity: 0; transform: scale(.96); } }
