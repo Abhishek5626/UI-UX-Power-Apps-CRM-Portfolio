@@ -1,0 +1,6 @@
+Motion parity helper state (30 Dec)
+Tools: island/tools/motionstrip.mjs (virtual 60 fps clock, frame-exact shot every 50 ms, logs ours yaw/speed/screen pos), motionrun.sh <his|ours> <WxH> <name> <timeline>, strip.py (his above, ours below; R_HIS=0.12 R_OURS=0.15 HIS=720,470 matches hero size; ours ZOOM=2, his ZOOM=0).
+Done: desktop (a) 180 reverse, (b) 90 turn, (d) ride. Strips: before_a.jpg before_b.jpg zoom_ab.jpg before_d.jpg after_d.jpg.
+Found: walking yaw identical to his (15 rad/s cap, 180 in ~0.2 s, 90 in ~0.1 s). Ride: post deflection bent yaw at 8 rad/s against steering 5 rad/s -> twitch on mount (-0.56->0.01->-0.44) and scooter pinned on posts (yaw stuck). Fixed in Hero.tsx (removed board yaw bend in the posts loop).
+NOT done: (c) phone joystick circle on both sites (his joystick position unknown; motionstrip J:deg/JE steps exist, ours finds .u-joy, his needs JOY=x,y), his yaw numbers (estimated from frames only, no bundle read of his live yaw), lean/bank angle measurement from his frames, phone 390x844 strips, his Shift mount came ~1.5 s late (check his mount trigger), ours spawn area keeps bumping into railings at ride speed (speed 9 -> 5).
+Next: run (c) on both at 390x844, then phone strips for a/b/d.
