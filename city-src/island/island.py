@@ -59,12 +59,12 @@ bg.inputs['Color'].default_value = hexc('#D8DADF'); bg.inputs['Strength'].defaul
 MATS = {}
 
 
-def mat(name, col, emit=0.0, rough=0.8):
+def mat(name, col, emit=0.0, rough=0.8, soft=False):   # soft: albedo alpha 0.5 = light AO in the bake (glass, sign letters)
     if name in MATS:
         return MATS[name]
     m = bpy.data.materials.new(name); m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = hexc(col); b.inputs['Roughness'].default_value = rough
+    b.inputs['Base Color'].default_value = hexc(col, 0.5 if soft else 1.0); b.inputs['Roughness'].default_value = rough
     if emit:
         b.inputs['Emission Color'].default_value = hexc(col); b.inputs['Emission Strength'].default_value = emit
     MATS[name] = m
@@ -491,7 +491,7 @@ def se_path(x, y, hx, hy, R, xa, yb, d, n=8):   # south face from xa, round the 
 
 def text3d(name, s, font, c, size, m, rz=0.0, ext=0.03):   # real letters as geometry, facing -y (rz = pi/2: facing +x)
     cu = bpy.data.curves.new(name, 'FONT'); cu.body = s; cu.font = bpy.data.fonts.load(font, check_existing=True)
-    cu.size = size; cu.extrude = ext; cu.resolution_u = 2; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
+    cu.size = size; cu.extrude = ext; cu.resolution_u = 1 if len(s) > 2 else 2; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
     o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o)
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(o); bpy.data.curves.remove(cu); me.materials.clear(); me.materials.append(m)
@@ -500,7 +500,7 @@ def text3d(name, s, font, c, size, m, rz=0.0, ext=0.03):   # real letters as geo
     return ob
 
 
-H_WALL = mat('home_wall', '#F7D9C4'); H_RAIL = mat('home_rail', '#2E7D5B'); H_DOOR = mat('home_door', '#2A6FA0'); H_GLASS = mat('glass_dk', '#5E8F96')
+H_WALL = mat('home_wall', '#F7D9C4'); H_RAIL = mat('home_rail', '#2E7D5B'); H_DOOR = mat('home_door', '#2A6FA0'); H_GLASS = mat('glass_dk', '#86A6B8', soft=True); H_FRAME = mat('home_frame', '#E2DCD2'); H_LET = mat('sign_letter', '#FFF6E6', soft=True)   # bld r5: #5E8F96 baked near-black teal; his glass = light blue-grey
 H_SIGNB = mat('sign_blue', '#2D5F9A'); H_SIGNR = mat('sign_red', '#C23B33'); H_AC = mat('ac_unit', '#E4E2DC'); H_FAN = mat('ac_fan', '#55595C')
 FONT_LAT = 'C:/Windows/Fonts/segoeuib.ttf'; FONT_DEV = 'C:/Windows/Fonts/Nirmala.ttc'
 
@@ -511,10 +511,9 @@ def grille_win(x, y, z, w_, h_, face):
     at = lambda u, n, dz: (x + tx * u + nx * n, y + ty * u + ny * n, z + dz)
     add(box('gwf', at(0, 0.04, 0), (w_ + 0.24, 0.1, h_ + 0.24), WHITE_P, rz, 0.03), box('gwg', at(0, 0.07, 0), (w_, 0.06, h_), H_GLASS, rz, 0.0),
         box('gwb', at(0, 0.2, -h_ / 2 - 0.08), (w_ + 0.2, 0.36, 0.06), H_RAIL, rz, 0.01), box('gwt', at(0, 0.2, h_ / 2 + 0.06), (w_ + 0.2, 0.36, 0.05), H_RAIL, rz, 0.0),
-        box('gwh', at(0, 0.22, h_ / 2 + 0.17), (w_ + 0.36, 0.5, 0.06), WHITE_P, rz, 0.02, tiltx=0.0),
-        cyl('gpot', at(-w_ * 0.25, 0.22, -h_ / 2 - 0.05), 0.11, 0.16, POT, 8), ball('gpl', at(-w_ * 0.25, 0.22, -h_ / 2 + 0.2), 0.15, LEAF[0], sub=1))
-    for i in range(6):
-        u = -w_ / 2 - 0.08 + i * (w_ + 0.16) / 5
+        box('gwh', at(0, 0.22, h_ / 2 + 0.17), (w_ + 0.36, 0.5, 0.06), WHITE_P, rz, 0.02, tiltx=0.0))
+    for i in range(4):
+        u = -w_ / 2 - 0.08 + i * (w_ + 0.16) / 3
         add(box('gwv', at(u, 0.37, 0), (0.035, 0.035, h_ + 0.16), H_RAIL, rz, 0.0))
     for s_ in (-1, 1):
         add(box('gws', at(s_ * (w_ / 2 + 0.08), 0.2, 0), (0.035, 0.34, 0.035), H_RAIL, rz, 0.0))
@@ -535,18 +534,19 @@ def home(x, y):
     # wrap-round window bands on the round corner: dark glass, white sill + head, white mullions, a sunshade over each
     for fl, (z0, xa, yb) in enumerate(((0.36, 1.35, 0.9), (2.56, 0.55, 1.0), (4.66, 0.55, 1.0))):
         zc = z0 + 1.0; hh = 1.15
-        p = se_path(x, y, hx, hy, R, xa, yb, 0.0)
+        p = se_path(x, y, hx, hy, R, xa, yb, 0.0, n=6)   # bld r5: 8 -> 6 corner panes (tris)
         gl = run('wglass', p, Z(zc), hh, 0.1, H_GLASS)
-        for o in (gl[3],) if fl == 0 else (gl[5], gl[6]) if fl == 1 else ():   # a lit pane per band: emissive glow like his window swatches
+        for o in (gl[3],) if fl == 0 else (gl[6],) if fl == 1 else ():   # a lit pane per band: emissive glow like his window swatches
             o.data.materials[0] = WIN
         add(*gl, *run('wsill', p, Z(zc - hh / 2 - 0.05), 0.1, 0.22, WHITE_P, off=0.06),
             *run('whead', p, Z(zc + hh / 2 + 0.04), 0.08, 0.16, WHITE_P, off=0.04),
-            *run('chajja', se_path(x, y, hx, hy, R, xa - 0.15, yb + 0.15, 0.0), Z(zc + hh / 2 + 0.2), 0.08, 0.38, WHITE_P, off=0.16))
+            *run('chajja', se_path(x, y, hx, hy, R, xa - 0.15, yb + 0.15, 0.0, n=6), Z(zc + hh / 2 + 0.2), 0.08, 0.38, WHITE_P, off=0.16))
         for k in range(len(p)):
-            if k in (1, 3, 5, 7, 9) or k in (0, len(p) - 1):
+            if True:   # bld r5: a frame at every pane joint (his panes read framed)
                 px, py = p[k]; q = p[min(k + 1, len(p) - 1)] if k < len(p) - 1 else p[k - 1]
                 ang = math.atan2(q[1] - py, q[0] - px) if k < len(p) - 1 else math.atan2(py - q[1], px - q[0])
-                add(box('wmul', (px + math.sin(ang) * 0.07, py - math.cos(ang) * 0.07, Z(zc)), (0.08, 0.08, hh), WHITE_P, ang, 0.0))
+                add(box('wmul', (px + math.sin(ang) * 0.08, py - math.cos(ang) * 0.08, Z(zc)), (0.07, 0.1, hh), H_FRAME, ang, 0.0))
+        add(*run('wtran', p, Z(zc + hh * 0.18), 0.05, 0.16, H_FRAME, off=0.02))
     f = y - hy
     # ground floor: blue door + toran + steps, box grille window, HOME fascia
     dx = x - 1.9
@@ -575,37 +575,28 @@ def home(x, y):
         ry = f - bd + 0.04; rz_ = Z(z0 + 0.03)
         add(box('brail', (bx, ry, rz_ + 0.9), (bw, 0.08, 0.07), H_RAIL, bevel=0.015), box('brail', (bx, ry, rz_ + 0.45), (bw, 0.05, 0.05), H_RAIL, bevel=0.0),
             *[box('brail', (bx + s_ * (bw / 2 - 0.04), f - bd / 2, rz_ + 0.9), (0.07, bd, 0.07), H_RAIL, bevel=0.015) for s_ in (-1, 1)])
-        for i in range(7):
-            add(box('bpost', (bx - bw / 2 + 0.06 + i * (bw - 0.12) / 6, ry, rz_ + 0.45), (0.045, 0.045, 0.9), H_RAIL, bevel=0.0))
-        for px in (bx - 0.8, bx + 0.75):
-            add(cyl('bpot', (px, ry - 0.02, rz_ + 0.94), 0.14, 0.2, POT, 8), ball('bpl', (px, ry - 0.02, rz_ + 1.22), 0.19, LEAF[fl % 2], sub=1),
-                ball('bfl', (px + 0.1, ry - 0.12, rz_ + 1.3), 0.07, MARI, sub=1))
-        if fl == 2:
-            for i, c in enumerate(('#D9487E', '#F2B43C', '#3F6FA8')):   # washing draped on the rail
-                add(box('cloth', (bx - 0.35 + i * 0.5, ry - 0.06, rz_ + 0.7), (0.4, 0.03, 0.46), mat('cloth%d' % i, c), bevel=0.0))
-        else:
-            add(box('acb', (bx + 0.55, f - 0.4, rz_ + 0.3), (0.75, 0.32, 0.55), H_AC, bevel=0.04), disc('acf', (bx + 0.5, f - 0.57, rz_ + 0.3), 0.19, H_FAN, n=14))
+        for i in range(5):
+            add(box('bpost', (bx - bw / 2 + 0.06 + i * (bw - 0.12) / 4, ry, rz_ + 0.45), (0.045, 0.045, 0.9), H_RAIL, bevel=0.0))
+        if fl == 2:   # bld r5: one pot on the top rail, the only balcony accent (was pots + washing + AC on both)
+            add(cyl('bpot', (bx + 0.7, ry - 0.02, rz_ + 0.94), 0.14, 0.2, POT, 8), ball('bpl', (bx + 0.7, ry - 0.02, rz_ + 1.22), 0.19, LEAF[0], sub=1))
     # east face: grille window at the back, red vertical sign with 'ghar' in Devanagari
     grille_win(x + hx, y + 1.65, Z(1.2), 0.9, 0.9, 'E')
     # blade sign standing out from the south face between the balconies and the corner band, read side faces the camera (+x)
     sx_, sy_ = x + 0.33, f - 0.6
-    add(box('vsign', (sx_, sy_, Z(4.45)), (0.12, 0.8, 2.6), H_SIGNR, bevel=0.04), box('vsignb', (sx_ - 0.02, sy_, Z(4.45)), (0.1, 0.92, 2.76), WHITE_P, bevel=0.03),
+    add(box('vsign', (sx_, sy_, Z(4.45)), (0.12, 0.95, 2.6), H_SIGNR, bevel=0.04), box('vsignb', (sx_ - 0.02, sy_, Z(4.45)), (0.1, 1.07, 2.76), WHITE_P, bevel=0.03),
         *[box('vbr', (sx_ - 0.02, f - 0.09, Z(zz)), (0.06, 0.1, 0.06), POST, bevel=0.0) for zz in (3.35, 5.6)])
     for i, ch in enumerate('\u0918\u0930'):
-        add(text3d('vsign_txt', ch, FONT_DEV, (sx_ + 0.07, sy_, Z(5.1 - i * 1.1)), 0.62, WHITE_P, rz=math.pi / 2, ext=0.025))
-    add(text3d('vsign_txt', 'HOME', FONT_LAT, (sx_ + 0.07, sy_, Z(3.5)), 0.17, mat('sign_yel', '#F6C531'), rz=math.pi / 2, ext=0.02))
+        add(text3d('vsign_txt', ch, FONT_DEV, (sx_ + 0.1, sy_, Z(5.05 - i * 1.15)), 0.85, H_LET, rz=math.pi / 2, ext=0.04))   # bld r5: 0.62 half-buried letters read blank
     # roof: stair hut (mumty) with the black water tank on it, AC units, dish antenna, a couple of pots
     rz0 = Z(6.72); mx, my = x - 1.55, y + 1.3
     add(box('mumty', (mx, my, rz0 + 0.8), (1.9, 1.7, 1.6), H_WALL, bevel=0.05), box('mumtyr', (mx, my, rz0 + 1.66), (2.15, 1.95, 0.14), WHITE_P, bevel=0.04),
         box('mdoor', (mx + 0.3, my - 0.87, rz0 + 0.65), (0.65, 0.06, 1.3), WOOD, bevel=0.02),
         cyl('tank', (mx, my, rz0 + 1.73), 0.62, 1.0, BLACK, 16), *[cyl('tankr', (mx, my, rz0 + zz), 0.65, 0.06, BLACK, 16) for zz in (2.0, 2.35)],
         cyl('tankl', (mx, my, rz0 + 2.73), 0.32, 0.1, BLACK, 12), cyl('tankp', (mx + 0.5, my - 0.3, rz0 + 1.73), 0.04, 0.5, mat('pipe', '#E9E6DE'), 6))
-    for ax_ in (x + 0.3, x + 1.25):
+    for ax_ in (x + 0.8,):
         add(box('acr', (ax_, y + 1.7, rz0 + 0.3), (0.8, 0.36, 0.56), H_AC, bevel=0.04), disc('acf', (ax_ - 0.05, y + 1.51, rz0 + 0.3), 0.2, H_FAN, n=14))
-    add(cyl('dishp', (x + 2.2, y - 0.3, rz0), 0.035, 0.8, POST, 6), disc('dish', (x + 2.2, y - 0.38, rz0 + 0.85), 0.34, WHITE_P, n=16, wd=0.06),
-        cyl('rpot', (x + 0.6, y - 0.9, rz0), 0.2, 0.3, POT, 8), ball('rpl', (x + 0.6, y - 0.9, rz0 + 0.45), 0.26, LEAF[0], sub=1))
     # at the door: tulsi vrindavan, pots, a parked scooter
-    tulsi(x - 3.35, f - 0.8); potted(x - 0.75, f - 0.45, s=0.9); potted(x + hx + 0.35, f - 0.2, s=0.8)
+    tulsi(x - 3.35, f - 0.8); potted(x - 0.75, f - 0.45, s=0.9)
     scooter(x + 1.7, f - 1.0, 0.0, SCOOT[1])
     log('home tris', sum(tris(o) for o in S['parts'][n0:] if o.type == 'MESH'))
     _t = {}
@@ -1436,6 +1427,9 @@ for o in VC:
     flag = np.array(isglow, bool)[np.clip(mi, 0, len(isglow) - 1)]
     me.materials.clear(); me.materials.append(PALM); me.materials.append(GLOWM)
     me.polygons.foreach_set('material_index', flag.astype(np.int32)); glow_faces += int(flag.sum())
+    lt = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_total', lt); lf = np.repeat(flag, lt)
+    if lf.any():   # bld r5: lit panes/lamp heads skip the AO darkening, so they read as glowing swatches
+        col[lf, :3] = alb[lf, :3]; a.data.foreach_set('color', col.ravel())
 log('glow faces', glow_faces)
 for o in list(bpy.data.objects):
     if o.type == 'LIGHT':
