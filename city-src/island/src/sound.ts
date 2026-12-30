@@ -23,7 +23,7 @@ const jit = () => 1 + (Math.random() * 2 - 1) * (0.04 + Math.random() * 0.03);
 type Loop = { g: GainNode; s: AudioBufferSourceNode };
 let roll: Loop | null = null, water: Loop | null = null, music: Loop | null = null;
 // island id -> ambience bed (unknown ids get the meadow)
-const BED: Record<string, string> = { studio: 'meadow', work: 'meadow', travel: 'seaside', brands: 'town' };
+const BED: Record<string, string> = { studio: 'meadow', work: 'meadow', travel: 'meadow', brands: 'town' };
 const beds: Record<string, Loop> = {}; let bedOn = '', isl = '';
 
 async function load() {
@@ -61,7 +61,7 @@ function loop(k: string, b: string): Loop | null {
 }
 function startLoops(fade = true) {
   if (!ctx) return; const t = ctx.currentTime;
-  if (!water) { water = loop('water', 'amb'); if (water) water.g.gain.setTargetAtTime(0.35, t, 0.35 / 3); }
+  // sky islands (30 Dec): no sea, so no water loop under the beds
   const fresh = !music; if (!music) music = loop('music', 'music');
   if (music && (fresh || fade)) { music.g.gain.cancelScheduledValues(t); music.g.gain.setValueAtTime(0, t); music.g.gain.setTargetAtTime(1, t, 2 / 3); }   // 2 s fade in
   SND.amb(isl, true);

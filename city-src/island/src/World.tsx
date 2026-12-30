@@ -279,7 +279,7 @@ function chainSpan() {
   const E = 1.2; return { r0: r0 - E, r1: r1 + E, u0: u0 - E, u1: u1 + E, f0, f1 };
 }
 export function zoomRange(w: number, h: number) {
-  const tall = h > w, s = chainSpan(), base = (tall ? Math.sqrt(w * h) / 16.18 : Math.min(h / 13, w / 11)) / (HS * (tall ? 1.15 : 1.35)),   // our cast is drawn HS x real size; hero 47 css px at 390x844 (ref still) and ~42.5 px at 393x667 (user's iPhone Safari video): his phone zoom follows sqrt(area), 16.18 = sqrt(390*844)/(390/11); desk 77 px at 1440x900 (/1.35)
+  const tall = h > w, s = chainSpan(), base = (tall ? Math.sqrt(w * h) / 16.18 : Math.min(h / 13, w / 11)) / (HS * (tall ? 1.15 : 1.35)) * 1.25,   /* s3: 30 Dec pair his hero read ~1.3x ours on both sizes */   // our cast is drawn HS x real size; hero 47 css px at 390x844 (ref still) and ~42.5 px at 393x667 (user's iPhone Safari video): his phone zoom follows sqrt(area), 16.18 = sqrt(390*844)/(390/11); desk 77 px at 1440x900 (/1.35)
     fit = Math.min(w / (s.r1 - s.r0), h / (s.u1 - s.u0));
   const min = tall ? Math.max(fit, w / (s.f1 - s.f0) * 1.1) : fit;
   return { base, min: Math.min(min, base), max: base * 1.9, fit, s, rc: tall ? (s.f0 + s.f1) / 2 : (s.r0 + s.r1) / 2, uc: (s.u0 + s.u1) / 2 };

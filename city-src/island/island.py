@@ -98,6 +98,13 @@ def box(name, c, s, m, rz=0.0, bevel=0.06, tilt=0.0, seg=1, tiltx=0.0):
     return o
 
 
+def box2(name, c, s, side, top=None, **kw):   # s1: two-tone block: up-facing faces (incl. their bevels) take `top`, the rest `side`
+    o = box(name, c, s, side, **kw); o.data.materials.append(top or S_TOP)
+    for p_ in o.data.polygons:
+        p_.material_index = 1 if p_.normal.z > 0.6 else 0
+    return o
+
+
 def cyl(name, c, r, h, m, n=10, r2=None):
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r, radius2=r if r2 is None else r2, depth=h)
@@ -171,6 +178,9 @@ STONE = mat('stone', '#D2BE9C'); STONE2 = mat('stone_dk', '#B39C7C'); KERB = mat
 JOINT = mat('joint', '#D6C4A6')   # t4: joint close to the slab colour (his joints are faint)
 JOINT_OLD = None  #   # tiles: darker, only a 4 cm groove floor now   # r14: #998B73 read 0.58, linear fit to his 0.61; r13: #C9B797 read 0.73 vs his 0.61; paving joints (core shows through the gaps); r9 a touch darker for joint/slab ~0.72 (r8 #D3C2A4 read 0.78)
 PATHM = mat('path', '#CDB894')
+# s1: his stone = tops one swatch lighter than sides (DETAIL_INVENTORY rule). His #DCD4C4 / #D4C8B8 / #B8AC9C mapped x1.15 through our light (his #D3C8B6 = our #F3E6C7)
+S_TOP = mat('s_top', '#FBF0D9'); S_SIDE = mat('s_side', '#EFE0C4'); S_LOW = mat('s_low', '#D4C6AB'); S_ALT = mat('s_alt', '#F6E9D0')
+MOSS = mat('moss', '#7E9A5C')
 # tiles: per-slab value jitter +-7% plus ~8% darker accent slabs (auditor t1: +-3% read as one beige) (his paving colour varies per tile on top of the AO); r13 base: warmer, toward his (210,180,145)
 PAVE = [mat('pave%d' % (i + 1), h) for i, h in enumerate(('#DFC8AB', '#D9C0A1', '#E4CEB3'))] + [mat('tile%d' % (i + 1), h, soft=True) for i, h in enumerate(('#F3E6C7', '#FFF3D6', '#CDBFA4'))]   # t6b: dark slab greyer/darker (his dark slabs read stronger); t6: his plaza = bevelled cream grid + single off-colour slabs: base 75% / light 13% / dark 12% (his flat-slab colours #DDD3C4 / #B9AD9B mapped x1.15 through our light); PAVE[0..2] = bridges/terraces
 PATHV = [mat('path%s' % k, '#%02X%02X%02X' % tuple(round(int('CDB894'[j:j + 2], 16) * f) for j in (0, 2, 4))) for k, f in (('', 1.0), ('d', 0.94), ('l', 1.06))]
@@ -221,10 +231,44 @@ def free(x, y, r, pad=0.0):
 
 
 # ---------------------------------------------------------------- props
-def lamp(x, y):
-    add(cyl('lp', (x, y, TOP), 0.16, 0.25, POST, 8), cyl('lp', (x, y, TOP), 0.07, 3.1, POST, 8),
-        box('lh', (x, y, TOP + 3.25), (0.42, 0.42, 0.12), POST, bevel=0.03), ball('lamp_glow', (x, y, TOP + 3.02), 0.2, GLOW, sub=1))
-    spot(x, y, 0.4); collide((x, y, TOP + 1.6), (0.3, 0.3, 3.2))
+def lamp(x, y):   # s2: his path lamps are short (1.6-2.4 m) iron posts with a small lit lantern, not tall poles; ours: cast-iron Indian heritage post
+    add(cyl('lp', (x, y, TOP), 0.15, 0.12, POST, 8), cyl('lp', (x, y, TOP + 0.12), 0.1, 0.22, POST, 8, r2=0.06),
+        cyl('lp', (x, y, TOP + 0.34), 0.045, 1.7, POST, 8), cyl('lp', (x, y, TOP + 1.2), 0.07, 0.06, POST, 8),
+        cyl('lp', (x, y, TOP + 2.02), 0.1, 0.06, POST, 8), box('lh', (x, y, TOP + 2.2), (0.2, 0.2, 0.28), GLOW, bevel=0.01),
+        *[box('lf', (x + dx, y + dy, TOP + 2.2), (0.03, 0.03, 0.3), POST, bevel=0.0) for dx, dy in ((0.1, 0.1), (-0.1, 0.1), (0.1, -0.1), (-0.1, -0.1))],
+        cyl('lcap', (x, y, TOP + 2.34), 0.17, 0.1, POST, 8, r2=0.03), ball('lknob', (x, y, TOP + 2.47), 0.04, POST, sub=1))
+    spot(x, y, 0.4); collide((x, y, TOP + 1.1), (0.25, 0.25, 2.2))
+
+
+TAXI_Y = mat('taxi_yellow', '#F4B41C'); CHROME = mat('chrome', '#D0D4D4', rough=0.35); TGLASS = mat('taxi_glass', '#607478', soft=True)
+
+
+def taxi(x, y, rz=0.0):   # s2: his NYC cab -> a Mumbai kaali-peeli Padmini: black body, yellow roof, chrome bumpers, TAXI roof sign
+    if not free(x, y, 1.0):
+        log('taxi skipped', x, y); return
+    c, s_ = math.cos(rz), math.sin(rz); at = lambda u, v, z: (x + u * c - v * s_, y + u * s_ + v * c, TOP + z)
+    L, W = 1.8, 0.82
+    add(box2('tx_body', at(0, 0, 0.36), (L, W, 0.36), BLACK, BLACK, rz=rz, bevel=0.1, seg=2),
+        box('tx_cab', at(-0.08, 0, 0.66), (0.98, W - 0.1, 0.3), TGLASS, rz=rz, bevel=0.06, seg=2),
+        box('tx_roof', at(-0.08, 0, 0.82), (0.9, W - 0.16, 0.05), TAXI_Y, rz=rz, bevel=0.03),
+        box('tx_pillar', at(-0.08, 0, 0.66), (0.08, W - 0.08, 0.3), BLACK, rz=rz, bevel=0.0),
+        box('tx_sign', at(-0.08, 0, 0.9), (0.12, 0.34, 0.1), TAXI_Y, rz=rz, bevel=0.02),
+        box('tx_bf', at(L / 2, 0, 0.24), (0.06, W + 0.04, 0.08), CHROME, rz=rz, bevel=0.02), box('tx_bb', at(-L / 2, 0, 0.24), (0.06, W + 0.04, 0.08), CHROME, rz=rz, bevel=0.02),
+        box('tx_grille', at(L / 2 + 0.01, 0, 0.38), (0.03, 0.4, 0.12), CHROME, rz=rz, bevel=0.0),
+        *[ball('tx_hl', at(L / 2 + 0.01, v, 0.4), 0.06, WHITE_P, sub=1) for v in (-0.28, 0.28)],
+        *[wheel(at(u, v, 0.17), 0.17, 0.12, rz, TYRE) for u in (-0.55, 0.55) for v in (-W / 2, W / 2)])
+    spot(x, y, 1.0); collide((x, y, TOP + 0.45), (L, W, 0.9), rz)
+
+
+def bin_(x, y):   # his green litter bin -> ours green municipal bin
+    add(cyl('bin', (x, y, TOP), 0.17, 0.46, RICK2, 10), cyl('binr', (x, y, TOP + 0.46), 0.19, 0.04, BLACK, 10))
+    spot(x, y, 0.25); collide((x, y, TOP + 0.25), (0.36, 0.36, 0.5))
+
+
+def hydrant(x, y):
+    add(cyl('hyd', (x, y, TOP), 0.1, 0.34, mat('hyd_red', '#B84430'), 8), ball('hydc', (x, y, TOP + 0.36), 0.1, CHROME, sub=1),
+        box('hydn', (x, y, TOP + 0.22), (0.3, 0.08, 0.08), CHROME, bevel=0.01))
+    spot(x, y, 0.2)
 
 
 def bench(x, y, rz=0.0, z=TOP):
@@ -977,35 +1021,41 @@ def mcd_shop(x, y):
 
 # ---------------------------------------------------------------- level changes
 def terrace(x0, y0, x1, y1, h, step_x, step_w=3.2):
-    """Raised cut-stone terrace: block faces, chunky cap, balustrade on the front, steps down at step_x (south face)."""
-    zc = TOP + h / 2
-    add(box('tcore', ((x0 + x1) / 2, (y0 + y1) / 2, zc), (x1 - x0, y1 - y0, h), STONE, bevel=0.05))
-    for i, xx in enumerate(np.arange(x0 + 0.6, x1 - 0.3, 1.2)):   # cut-stone blocks on the visible south face
-        add(box('tblk', (xx, y0 - 0.04, zc), (1.14, 0.1, h - 0.08), STONE2 if i % 3 == 0 else STONE, bevel=0.03))
-    add(box('tcap', ((x0 + x1) / 2, (y0 + y1) / 2, TOP + h + 0.05), (x1 - x0 + 0.16, y1 - y0 + 0.16, 0.1), CAP, bevel=0.04),
-        box('tpave', ((x0 + x1) / 2, (y0 + y1) / 2, TOP + h + 0.11), (x1 - x0 - 0.6, y1 - y0 - 0.6, 0.02), PAVE[2], bevel=0.0))
-    n = max(2, round(h / 0.17)); sh = h / n
-    for i in range(n):   # steps: bottom one widest, each 0.34 deep
-        add(box('step', (step_x, y0 - (n - i) * 0.34 + 0.17, TOP + sh * (i + 1) / 2), (step_w + 0.2 * (n - i), 0.36, sh * (i + 1)), CAP if i % 2 else STONE, bevel=0.03))
+    """Raised cut-stone terrace (s1, his stone): block faces one swatch darker than the light cap, block steps with cheek walls, posts + 3 rails."""
+    zc = TOP + h / 2; tr = random.Random(int(x0 * 100 + y0))
+    add(box('tcore', ((x0 + x1) / 2, (y0 + y1) / 2, zc), (x1 - x0, y1 - y0, h), S_SIDE, bevel=0.05))
+    for i, xx in enumerate(np.arange(x0 + 0.72, x1 - 0.3, 1.45)):   # cut-stone blocks on the visible south face, two courses, running bond
+        for c_ in range(2):
+            xb = xx + 0.72 * c_
+            if xb > x1 - 0.5:
+                continue
+            u = tr.random()
+            add(box2('tblk', (xb, y0 - 0.04, TOP + h * (0.25 + 0.5 * c_)), (1.36, 0.1, h / 2 - 0.08), S_LOW if c_ == 0 and u < 0.5 else S_SIDE if u < 0.7 else S_ALT, S_ALT, bevel=0.03))
+    add(box2('tcap', ((x0 + x1) / 2, (y0 + y1) / 2, TOP + h + 0.05), (x1 - x0 + 0.24, y1 - y0 + 0.24, 0.1), S_SIDE, S_TOP, bevel=0.04),
+        box('tpave', ((x0 + x1) / 2, (y0 + y1) / 2, TOP + h + 0.11), (x1 - x0 - 0.6, y1 - y0 - 0.6, 0.02), S_TOP, bevel=0.0))
+    n = max(2, round(h / 0.26)); sh = h / n; dp = 0.6   # his flight: riser ~0.26, deep treads, same width all the way (no widening)
+    for i in range(n):   # treads = side swatch, landing (cap) = light top, so the steps read against the terrace by colour + light
+        add(box2('step', (step_x, y0 - (n - i) * dp + dp / 2, TOP + sh * (i + 1) / 2), (step_w, dp + 0.02, sh * (i + 1)), S_SIDE, S_SIDE, bevel=0.02))
+    for sx_ in (-1, 1):   # cheek walls: stepped side blocks, light tops
+        for i in range(n):
+            add(box2('cheek', (step_x + sx_ * (step_w / 2 + 0.16), y0 - (n - i) * dp + dp / 2, TOP + (sh * (i + 1) + 0.12) / 2), (0.32, dp + 0.02, sh * (i + 1) + 0.12), S_SIDE, S_TOP, bevel=0.02))
     zt = TOP + h + 0.1
-    gap = (step_x - step_w / 2 - 0.1, step_x + step_w / 2 + 0.1)
+    gap = (step_x - step_w / 2 - 0.32, step_x + step_w / 2 + 0.32)
     rails = [((x0 + 0.1, y0 + 0.1), (gap[0], y0 + 0.1)), ((gap[1], y0 + 0.1), (x1 - 0.1, y0 + 0.1)),
              ((x0 + 0.1, y0 + 0.1), (x0 + 0.1, y1 - 0.1)), ((x1 - 0.1, y0 + 0.1), (x1 - 0.1, y1 - 0.1))]
-    for a, b in rails:
-        L = math.dist(a, b); rz = math.atan2(b[1] - a[1], b[0] - a[0]); k = max(1, round(L / 0.55))
+    for a, b in rails:   # his rail: octagonal posts ~4 m apart with domed caps, base rail (dark), mid rail, top rail
+        L = math.dist(a, b); rz = math.atan2(b[1] - a[1], b[0] - a[0]); k = max(1, round(L / 4.0)); mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
         for i in range(k + 1):
             t = i / k; px, py = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-            big = i in (0, k)
-            add(box('bpost', (px, py, zt + (0.42 if big else 0.32)), (0.26 if big else 0.13, 0.26 if big else 0.13, 0.84 if big else 0.64), CAP, rz, 0.03))
-            if big:
-                add(ball('bknob', (px, py, zt + 0.92), 0.13, CAP, sub=1))
-        add(box('brail', ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zt + 0.68), (L, 0.2, 0.1), CAP, rz, 0.03),
-            box('bbase', ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zt + 0.05), (L, 0.24, 0.1), CAP, rz, 0.02))
-        collide(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zt + 0.4), (L, 0.3, 0.8), rz)
+            add(cyl('bpost', (px, py, zt + 0.12), 0.1, 0.68, S_SIDE, n=8), ball('bknob', (px, py, zt + 0.84), 0.09, S_TOP, sub=1))
+        add(box2('bbase', (mx, my, zt + 0.06), (L, 0.25, 0.12), S_LOW, S_SIDE, rz=rz, bevel=0.02),
+            box2('bmid', (mx, my, zt + 0.38), (L, 0.08, 0.06), S_SIDE, S_TOP, rz=rz, bevel=0.015),
+            box2('brail', (mx, my, zt + 0.66), (L, 0.12, 0.08), S_SIDE, S_TOP, rz=rz, bevel=0.02))
+        collide((mx, my, zt + 0.4), (L, 0.3, 0.8), rz)
     S['walk'].append({'kind': 'terrace', 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'z': zt})
-    S['ramps'].append({'kind': 'steps', 'x0': step_x - step_w / 2, 'x1': step_x + step_w / 2, 'y0': y0 - n * 0.34, 'y1': y0, 'z0': TOP, 'z1': zt, 'up': '+y'})
+    S['ramps'].append({'kind': 'steps', 'x0': step_x - step_w / 2, 'x1': step_x + step_w / 2, 'y0': y0 - n * dp, 'y1': y0, 'z0': TOP, 'z1': zt, 'up': '+y'})
     spot((x0 + x1) / 2, (y0 + y1) / 2, 0.0)
-    S['fill_block'] = S.get('fill_block', []) + [(x0 - 0.3, y0 - n * 0.34 - 0.3, x1 + 0.3, y1 + 0.3)]
+    S['fill_block'] = S.get('fill_block', []) + [(x0 - 0.3, y0 - n * dp - 0.3, x1 + 0.3, y1 + 0.3)]
     return zt
 
 
@@ -1146,16 +1196,25 @@ def shell(iid):
     add(obj_from_bm('core', bm, STONE2))
     bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, TOP - 0.07)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
     add(obj_from_bm('joints', bm, JOINT))   # the extruded core has no top cap: without this the joints show the water
-    for course, (z0, h) in enumerate(((-0.7, 0.85), (0.15, 0.62))):
-        pts, d = along(rrect(HX - 0.05, HY - 0.05, RC), 2.1)
+    # s1: his rim = 3 running-bond body courses of separate chamfered blocks (per-block swatch, darkest at the bottom, moss on the middle one) + a cap course; every top one swatch lighter than its face
+    zb, zc = -0.7, TOP - 0.06; hc = (zc - zb) / 3
+    for course in range(3):
+        z0 = zb + course * hc
+        pts, d = along(rrect(HX - 0.05, HY - 0.05, RC), 1.45)
         for i, ((x, y), a) in enumerate(pts):
-            sx = x + math.cos(a) * d * 0.5 * course; sy = y + math.sin(a) * d * 0.5 * course
-            add(box('blk', (sx, sy, z0 + h / 2), (d - 0.04, 0.9, h - 0.03), STONE if (i * 7 + course) % 5 else STONE2, rz=a, bevel=0.035))
-    pts, d = along(rrect(HX - 0.22, HY - 0.22, RC - 0.2), 1.8)
+            sh_ = d * (0.25 + 0.3 * (course % 2))
+            sx = x + math.cos(a) * sh_; sy = y + math.sin(a) * sh_
+            u = tr.random()
+            side = S_LOW if course == 0 and u < 0.6 else (S_SIDE if u < 0.62 else S_ALT if u < 0.82 else S_LOW)
+            add(box2('blk', (sx, sy, z0 + hc / 2), (d - 0.09, 0.9, hc - 0.07), side, S_ALT, rz=a, bevel=0.04))
+            if course == 1 and tr.random() < 0.1:
+                add(box('moss', (sx + math.cos(a) * tr.uniform(-0.3, 0.3), sy + math.sin(a) * tr.uniform(-0.3, 0.3), z0 + 0.12), (tr.uniform(0.35, 0.6), 0.93, tr.uniform(0.1, 0.18)), MOSS, rz=a, bevel=0.02))
+    pts, d = along(rrect(HX - 0.22, HY - 0.22, RC - 0.2), 1.45)
     for (x, y), a in pts:
         if any(math.hypot(x - gx, y - gy) < gr for gx, gy, gr in S['skip_kerb']):
             continue
-        add(box('kerb', (x, y, TOP + 0.08), (d - 0.03, 0.5, 0.26), KERB, rz=a, bevel=0.035))
+        add(box2('kerb', (x, y, TOP + 0.08), (d - 0.05, 0.62, 0.26), S_SIDE, S_TOP if tr.random() < 0.85 else S_ALT, rz=a, bevel=0.04))
+        add(box('kshadow', (x, y, TOP - 0.03), (d, 0.66, 0.04), S_LOW, rz=a, bevel=0.0))   # dark line under the cap (his ledge reads vc 0.22)
     # tiles: the walking loop is now laid as 0.55 m setts in the path stone inside the paving (was a flat 2 cm strip on top)
     S['walk'].insert(0, {'kind': 'island', 'hx': HX - 0.9, 'hy': HY - 0.9, 'r': RC, 'z': TOP})
 
@@ -1199,6 +1258,96 @@ def fill(iid):
 
 
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
+# s1: clear walking lines (user 30 Dec: "no blockage in his walking path"): any standing prop whose footprint reaches the 2 m path band (+0.3 m) is not placed
+CLEAR_R = {'lamp': 0.15, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.6, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
+           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'pine': 0.5, 'banyan': 0.8}   # real footprint half-widths
+
+
+def _clear(fn, r):
+    def g_(x, y, *a, **k):
+        d = min((seg_dist((x, y), p_, q_) for pl in S['paths'] for p_, q_ in zip(pl, pl[1:])), default=99)
+        if d < 0.9 + r:   # keeps a 1.8 m clear band (his paths ~1.9-2.4 m between lamp pairs)
+            S['cleared'] = S.get('cleared', 0) + 1; log('clear', fn.__name__, round(x, 1), round(y, 1), 'd', round(d, 2))
+            return None
+        return fn(x, y, *a, **k)
+    return g_
+
+
+for _n, _r in CLEAR_R.items():
+    globals()[_n] = _clear(globals()[_n], _r)
+
+
+def fountain(cands):   # s3: his plaza fountain (2.2 m basin, low rim, water disc, spout) -> an octagonal stone kund with a lotus spout
+    for x, y in cands:
+        if free(x, y, 1.4):
+            break
+    else:
+        log('fountain skipped'); return
+    add(cyl('fn_rim', (x, y, TOP), 1.25, 0.32, S_SIDE, n=8), cyl('fn_rimt', (x, y, TOP + 0.32), 1.3, 0.06, S_TOP, n=8),
+        cyl('fn_water', (x, y, TOP + 0.1), 1.08, 0.2, WATER, n=16), cyl('fn_ped', (x, y, TOP + 0.3), 0.18, 0.55, S_SIDE, n=8),
+        cyl('fn_bowl', (x, y, TOP + 0.85), 0.42, 0.12, S_TOP, n=12, r2=0.5), cyl('fn_bw', (x, y, TOP + 0.92), 0.4, 0.06, WATER, n=12),
+        *[ball('fn_petal', (x + 0.16 * math.cos(a), y + 0.16 * math.sin(a), TOP + 1.04), 0.09, mat('lotus', '#E89AA8'), sub=1, sq=1.6) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)],
+        ball('fn_bud', (x, y, TOP + 1.1), 0.08, mat('lotus_l', '#F6C9D0'), sub=1))
+    spot(x, y, 1.4); collide((x, y, TOP + 0.3), (2.5, 2.5, 0.6))
+    S['marks']['fountain'] = (x, y)
+
+
+def shamiana(cands, w=4.6, d=3.4, h=2.6):   # s3: his beer-garden pergola + string lights -> a wedding shamiana: 4 posts, striped canopy, toran, bulb strings
+    for x, y in cands:   # a canopy: only the centre + the 4 posts must clear the paths
+        if free(x, y, 0.8) and all(near_path(x + u * w / 2, y + v * d / 2) >= 0.95 for u in (-1, 1) for v in (-1, 1)):
+            break
+    else:
+        g_ = sorted(((xx, yy) for xx in np.arange(-HX + 3, HX - 3, 0.5) for yy in np.arange(-HY + 3, HY - 3, 0.5)), key=lambda q: math.dist(q, cands[0]))
+        x, y = next(((xx, yy) for xx, yy in g_ if free(xx, yy, 2.2)), (None, None))
+        if x is None:
+            log('shamiana skipped'); return
+        log('shamiana at', x, y)
+    WD = mat('sh_wood', '#885844'); ST = [mat('sh_red', '#C8463A'), mat('sh_cream', '#F6E9D0')]
+    for u in (-1, 1):
+        for v in (-1, 1):
+            add(cyl('sh_post', (x + u * w / 2, y + v * d / 2, TOP), 0.07, h, WD, 8)); collide((x + u * w / 2, y + v * d / 2, TOP + h / 2), (0.16, 0.16, h))
+    n = 8
+    for i in range(n):   # striped canopy panels, gently peaked
+        add(box('sh_can', (x - w / 2 + w * (i + 0.5) / n, y, TOP + h + 0.12), (w / n + 0.01, d + 0.3, 0.06), ST[i % 2], bevel=0.0, tiltx=0.0))
+    add(box('sh_ridge', (x, y, TOP + h + 0.2), (w + 0.1, 0.12, 0.08), WD, bevel=0.02))
+    for v in (-1, 1):   # toran of marigold flags along the front + back, bulbs on a string under each edge
+        for i in range(13):
+            t = (i + 0.5) / 13; px = x - w / 2 + w * t
+            add(box('sh_flag', (px, y + v * (d / 2 + 0.16), TOP + h - 0.05), (0.2, 0.02, 0.24), mat('marigold', '#F2A12E') if i % 2 else mat('leafg', '#3E8E4E'), bevel=0.0))
+        for i in range(11):
+            t = i / 10; px = x - w / 2 + w * t; sag = 0.22 * math.sin(math.pi * t)
+            add(ball('sh_bulb', (px, y + v * d * 0.3, TOP + h - 0.25 - sag), 0.045, GLOW, sub=1))
+    spot(x, y, 1.8)
+
+
+def near_path(x, y):
+    return min((seg_dist((x, y), p_, q_) for pl in S['paths'] for p_, q_ in zip(pl, pl[1:])), default=99)
+
+
+def put_first(fn, r, cands, *a):   # first candidate that clears the path band and other props
+    for x, y in cands:
+        if near_path(x, y) >= 0.9 + r and free(x, y, r):
+            return fn(x, y, *a)
+    log('put_first skipped', fn.__name__)
+
+
+def name_board(name, k, pref=()):   # s2: his island name boards (one per island, ~5 x 2 m, two posts, letters raised off the board), facing the camera (-y)
+    BD = [(BOARD[0], mat('nb_gold', '#D8A848')), (BOARD[1], WHITE_P), (mat('nb_blue', '#3F6FA8'), WHITE_P), (BLACK, mat('nb_cream', '#FCF8F0'))][k % 4]
+    for x, y in list(pref) + [(xx, -HY + yy) for yy in (1.7, 2.6) for xx in (-HX + 3.4, -HX + 6.0, HX - 3.4, HX - 6.0, -6.5, 6.5, -1.5, 1.5, -4.0, 4.0)]:
+        w0 = max(3.2, 0.42 * len(name) + 0.9)
+        if all(free(xx_, y, 0.5) for xx_ in (x - w0 / 2 + 0.3, x, x + w0 / 2 - 0.3)):
+            break
+    else:
+        x, y = next(((xx, yy) for yy in np.arange(-HY + 1.7, -HY + 5.0, 0.4) for xx in np.arange(-HX + 3, HX - 3, 0.5) if all(free(xx_, yy, 0.5) for xx_ in (xx - w0 / 2 + 0.3, xx, xx + w0 / 2 - 0.3))), (None, None))
+    if x is None:
+        log('name board skipped', name); return
+    w = max(3.2, 0.42 * len(name) + 0.9)
+    add(*[box2('nbpost', (x + u * (w / 2 - 0.25), y + 0.08, TOP + 0.75), (0.14, 0.14, 1.5), mat('nb_post', '#5C3C2C'), S_TOP, bevel=0.03) for u in (-1, 1)],
+        box2('nb', (x, y, TOP + 1.65), (w, 0.14, 0.95), BD[0], BD[0], bevel=0.05), box2('nbcap', (x, y, TOP + 2.17), (w + 0.16, 0.24, 0.08), mat('nb_cap', '#7C7C80'), S_TOP, bevel=0.03),
+        text3d('nb_txt', name, FONT_LAT, (x, y - 0.1, TOP + 1.65), 0.56, BD[1], ext=0.04))
+    spot(x, y, 1.6); collide((x, y, TOP + 1.1), (w, 0.3, 2.2))
+
+
 def build_studio():
     S['paths'] = [[(-3.5, -2.7), (-3.5, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-3.5, -5.0), (-5.6, -5.0), (-5.6, -HY + 0.5)]]
     zt = terrace(-11.0, -0.6, 3.0, 9.3, 1.1, step_x=-3.5, step_w=3.6)   # r14: hall + steps 1 m east (terrace 1 m wider east) for a real west lawn
@@ -1210,7 +1359,7 @@ def build_studio():
     for lx in (3.4, 7.4):   # r11 row of 4 at y -3.8: -8.4 / -0.6 now sit on the square's corners
         stone_lantern(lx, -3.8)
     chai_stall(8.2, -8.6)
-    pier(-5.6, -HY, (0, -1)); signboard(-7.4, -8.6, 0.0, BOARD[0])
+    signboard(-7.4, -8.6, 0.0, BOARD[0]); taxi(3.0, -7.4); fountain([(-1.5, -7.8), (7.0, -8.0)])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
     lawn(-11.4, -8.4, -9.4, -3.2, trees=0); lawn(-11.4, -3.2, -6.2, -0.75, trees=0)   # r14: x1 -7.1 -> -6.2 (steps moved east);   # r13: front-left lawn bed under the terrace = the green mass his phone frame shows left of the palace
     for gx in np.arange(-10.6, -6.7, 0.75):   # lush: tall tufts across the bed, not only its edges
         for gy in (-2.2, -1.5):
@@ -1232,6 +1381,7 @@ def build_work():
     S['paths'] = [[(-HX, WEST_Y), (-9.0, WEST_Y), (-9.0, -1.0), (8.5, -1.0), (10.6, EAST_Y), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
                   [(-9.0, -1.0), (-9.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
     zt = terrace(-2.0, 0.6, 8.6, 9.2, 0.45, step_x=3.3, step_w=3.0)
+    taxi(2.0, -3.5); bin_(-6.0, -2.7); hydrant(6.5, -2.7)   # s2
     kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 7.0, BOARD[0], CAP, z=zt)   # r10: 9.0 -> 7.0 m (0.78x, hero buildings ~25% too big vs the hero); r3: bold kit hero
     kit_shop('how_i_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-k.glb', -7.4, 5.8, 6.4, BOARD[1], CAP)
     potted(-10.4, 3.4, s=1.1); crates(-4.0, 3.4)
@@ -1254,6 +1404,7 @@ def build_travel():
     S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (8.5, -0.6), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.4, -0.6), (-4.4, 0.8)], [(6.4, -0.6), (6.4, 1.6)],
                   [(0.5, -0.6), (0.5, -5.0), (-6.0, -5.0)]]
     globe_landmark(-4.6, 5.4)
+    taxi(4.5, -3.0); bin_(-3.0, -2.3); hydrant(8.0, 1.1)   # s2
     travel_kiosk(0.5, 6.4)
     place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:], rz=0.6)   # r6: door turned toward the camera (was side-on, camera-left)
     rangoli(1.1, 3.6, 0.5)
@@ -1289,7 +1440,7 @@ def build_brands():
     matkas(-8.6, -6.2)
     bench(-1.0, -2.6, 0.0); lamp(-3.2, 1.6); lamp(2.6, -2.0); lamp(-8.9, -3.0)
     crates(6.6, -3.6)
-    pier(HX, -4.0, (1, 0)); hedge(-6.6, -9.2, -4.0, -8.6)
+    hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -3.0), (5.5, -2.6), (5.0, -7.0), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0); bin_(-3.0, -2.2); hydrant(6.0, -2.2)   # s2: no pier
     for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
         bollard(-HX + 0.9, gy)
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7)]
@@ -1333,6 +1484,7 @@ for iid, name, cx, cy in ISLANDS:
     S = new_state()
     before = set(bpy.data.objects)
     BUILD[iid]()
+    name_board(name, [i[0] for i in ISLANDS].index(iid), {'studio': [(7.5, -8.4)]}.get(iid, ()))
     if iid != 'studio':   # the studio square stays open paving like the reference plaza; props sit at the edges
         more_trees({'work': 3, 'travel': 2}.get(iid, 9))   # r6: work + travel calmer, like the ref islands
     kerb_band()
@@ -1416,10 +1568,7 @@ for a, o in BR:
 
 # boats: one moored by the studio pier (the page bobs 'boat'), a skiff by the brands dock
 sx, sy = ISLANDS[0][2], ISLANDS[0][3]
-B1 = boat('boat', sx - 6.3, sy - HY - 3.6); write_albedo(B1)
-bx, by = ISLANDS[3][2], ISLANDS[3][3]
-B2 = boat('skiff', bx + HX + 4.0, by - 6.0, math.pi / 2); write_albedo(B2)
-JOINED['studio']['boat'] = B1; JOINED['brands']['boat'] = B2
+# s2: boats dropped: the islands float in the sky (no water)
 
 # ---------------------------------------------------------------- bake AO (one pass, all objects), COLOR_0 = albedo x AO, GlowMaterial split
 VC = [o for d in JOINED.values() for o in d.values()]
