@@ -1,0 +1,3 @@
+/* panel 2 Side card on desktop, full screen on phone (ours + L2). Leaves room for a right icon stack. */
+.u-root.is-desk .u-panel { top: calc(var(--u-top) + var(--m-top-nav, 60px)); right: calc(var(--u-pad) + var(--m-right, 0px)); bottom: var(--u-pad); z-index: 5; }
+.u-root.is-phone .u-panel { z-index: 5; }

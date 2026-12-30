@@ -1,0 +1,6 @@
+/* chip 4 Inside the nav bar (L3 dock / L4 top bar). Only with nav 3 or 4; the loader turns it into chip 2 otherwise. */
+.u-root { --m-top-chip: 0px; }
+.u-root .u-top .u-name { position: static; height: 48px; min-width: 0; padding: 0 14px; flex-direction: row; align-items: center; gap: 10px; border-radius: var(--u-pill); flex: none; }
+.u-root .u-top .u-name .u-pp__bar { display: none; }
+html.m-nav-4 .u-root.is-desk .u-top .u-name .u-pp { display: flex; }
+html.m-nav-3 .u-root .u-top .u-name { flex-direction: column; justify-content: center; gap: 3px; }

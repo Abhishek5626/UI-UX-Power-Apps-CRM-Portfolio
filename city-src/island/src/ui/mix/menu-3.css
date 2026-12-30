@@ -1,0 +1,6 @@
+/* menu 3 Floating card, centred above the bottom (L3: OpenTable, Apple Maps). */
+html .u-root .u-drop { z-index: 5; top: auto; left: 50%; right: auto; translate: -50% 0; bottom: calc(var(--u-bot) + var(--m-lift) + 12px); width: min(360px, calc(100% - 2 * var(--u-pad)));
+  max-height: calc(100% - var(--u-top) - var(--u-bot) - var(--m-lift) - 24px); border-radius: 24px; animation: m3-in .24s var(--u-ease) both; }
+.u-root .is-out > .u-drop { animation: m3-out .2s var(--u-ease) both; }
+@keyframes m3-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes m3-out { to { opacity: 0; transform: translateY(12px) scale(.98); } }

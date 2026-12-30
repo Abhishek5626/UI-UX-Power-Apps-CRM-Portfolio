@@ -1,0 +1,3 @@
+/* zoom 3 One joined row bottom right (R05 joined keycap strip). */
+.u-root .u-cam { flex-direction: row; gap: 2px; padding: 4px; border-radius: var(--u-pill); background: var(--u-card); box-shadow: var(--k-panel-sh, var(--u-shadow)); bottom: calc(var(--u-bot) + var(--m-bot-nav, 0px)); }
+html.m-nav-3 .u-root .u-cam { bottom: var(--u-bot); }

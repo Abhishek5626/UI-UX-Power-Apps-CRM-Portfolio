@@ -13,6 +13,7 @@ if (SKIN && /^[a-e]$/.test(SKIN)) import(`./ui/skins/skin-${SKIN}.css`);
 // ?layout=1..5: HUD layout choices (ui/layouts/layout-N.css)
 const LAYOUT = new URLSearchParams(location.search).get('layout');
 if (LAYOUT && /^[1-5]$/.test(LAYOUT)) import(`./ui/layouts/layout-${LAYOUT}.css`);
+import './ui/mix/load.js'; // ?nav=, ?chip=, ?menu= ..: mix and match per slot (ui/mix, mixer.html)
 
 const W = window as any;
 W.__t0 = performance.now();

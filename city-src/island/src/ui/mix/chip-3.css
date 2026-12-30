@@ -1,0 +1,7 @@
+/* chip 3 Bottom peek sheet with handle, phone (L1: AllTrails). Desktop keeps the top-left card. */
+.u-root.is-phone { --m-top-chip: 0px; --m-bot-chip: 76px; }
+.u-root.is-phone .u-name::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+.u-root.is-phone .u-name { top: auto; left: 0; right: 0; bottom: 0; height: calc(var(--u-bot) + 64px); box-sizing: border-box; min-width: 0; flex-direction: row; align-items: center; justify-content: space-between;
+  padding: 20px var(--u-pad) var(--u-bot); border-radius: 24px 24px 0 0; background: var(--u-card) !important; color: var(--u-ink) !important; box-shadow: var(--k-panel-sh, var(--u-shadow)); }
+.u-root.is-phone .u-name .u-name__t { font-size: 17px; }
+.u-root.is-phone .u-name .u-pp__bar { min-width: 96px; }

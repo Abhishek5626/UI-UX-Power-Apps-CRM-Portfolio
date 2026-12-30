@@ -1,0 +1,4 @@
+/* passport 3 Floating centred card (L3: OpenTable, Apple Maps). */
+.u-root.is-phone .u-pass, .u-root.is-desk .u-scrim--pass .u-pass { position: absolute; inset: var(--u-top) var(--u-pad) calc(var(--u-bot) + var(--m-lift)); width: auto; max-height: none; border-radius: 24px; padding: 20px 16px; animation-name: m3p-in; }
+.u-root.is-desk .u-scrim--pass .u-pass { left: 50%; right: auto; width: 560px; translate: -50% 0; top: 40px; padding: 24px; }
+@keyframes m3p-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }

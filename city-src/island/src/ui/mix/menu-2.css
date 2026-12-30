@@ -1,0 +1,5 @@
+/* menu 2 Left drawer, full height (L2: Dott, Instagram). Work stays a dropdown. */
+html .u-root .u-menu { z-index: 5; top: 0; bottom: 0; left: 0; width: min(330px, 86%); max-height: none; border-radius: 0 24px 24px 0; padding: calc(var(--u-top) + 60px) var(--u-pad) calc(var(--u-bot) + 8px); animation: m2-in .28s var(--u-ease) both; }
+.u-root .is-out > .u-menu { animation: m2-out .2s var(--u-ease) both; }
+@keyframes m2-in { from { transform: translateX(-100%); } }
+@keyframes m2-out { to { transform: translateX(-100%); } }

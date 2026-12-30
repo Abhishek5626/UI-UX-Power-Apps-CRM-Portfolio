@@ -1,0 +1,9 @@
+/* nav 3 Floating bottom dock, icon over label (L3: OpenTable, Apple Maps). With chip=4 the name joins the dock. */
+.u-root { --m-top-nav: 0px; --m-bot-nav: 72px; }
+.u-root .u-nav, .u-root.is-phone .u-nav, html.m-chip-4 .u-root .u-top { position: absolute; top: auto; right: auto; left: 50%; translate: -50% 0; bottom: calc(var(--u-bot) + var(--m-bot-chip, 0px));
+  height: 60px; padding: 6px; gap: 2px; box-sizing: border-box; max-width: calc(100% - 2 * var(--u-pad)); align-items: center; border-radius: var(--u-pill); background: var(--u-card) !important; box-shadow: var(--k-panel-sh, var(--u-shadow)) !important; }
+html.m-chip-4 .u-root .u-top { display: flex !important; }
+html.m-chip-4 .u-root .u-top .u-nav { position: static; translate: none; height: 48px; padding: 0; background: transparent !important; box-shadow: none !important; }
+.u-root .u-nav button:not(.u-nav__ico), .u-root.is-phone .u-nav button:not(.u-nav__ico) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 48px; min-width: 56px; padding: 0 8px; font-size: 11px; border-radius: 24px; }
+.u-root .u-nav button:not(.u-nav__ico)::before { content: ''; }
+.u-root .u-nav .u-nav__ico, .u-root.is-phone .u-nav .u-nav__ico { display: grid; width: 48px; height: 48px; border-radius: 50%; }

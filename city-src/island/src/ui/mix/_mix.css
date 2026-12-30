@@ -1,0 +1,18 @@
+/* Base for ?nav=..&chip=.. mixing. Loaded once, before the slot files. Equal to ui.css when every --m-* var keeps its default.
+   --m-top-nav / --m-top-chip: room each takes below the top edge. --m-bot-nav / --m-bot-chip: room each takes above the bottom edge.
+   --m-right: a right-edge column (nav=2). --m-acts-h: Ride/Jump box height. */
+@import '../layouts/_common.css';
+.u-root { --m-lift: calc(var(--m-bot-chip, 0px) + var(--m-bot-nav, 0px)); --m-topy: calc(var(--u-top) + max(var(--m-top-nav, 60px), var(--m-top-chip, 60px))); --l-handle: rgba(0, 0, 0, .18); }
+.u-root .u-joy, .u-root .u-acts { bottom: calc(var(--u-bot) + 8px + var(--m-lift)); }
+.u-root.is-phone .u-prox { bottom: calc(var(--u-bot) + var(--m-lift) + var(--m-acts-h, 190px) + 20px); }
+.u-root.is-phone .u-post { bottom: calc(var(--u-bot) + var(--m-lift) + var(--m-acts-h, 190px) - 40px); }
+.u-root.is-phone .u-welcome { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px + var(--m-lift)); }
+/* dropdowns: the menu opens from the name, Work from the nav */
+.u-root .u-drop { z-index: 3; }
+.u-root .u-drop--l { top: calc(var(--u-top) + var(--m-top-chip, 60px)); }
+.u-root .u-drop--r { top: calc(var(--u-top) + var(--m-top-nav, 60px)); right: calc(var(--u-pad) + var(--m-right, 0px)); }
+html.m-chip-3 .u-root.is-phone .u-drop--l { top: auto; bottom: calc(var(--u-bot) + var(--m-lift)); }
+html.m-nav-3 .u-root .u-drop--r { top: auto; bottom: calc(var(--u-bot) + var(--m-lift)); }
+.u-root .u-toast { top: calc(var(--m-topy) + 8px); }
+/* drag handle used by the sheet options */
+.u-root .m-h::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }

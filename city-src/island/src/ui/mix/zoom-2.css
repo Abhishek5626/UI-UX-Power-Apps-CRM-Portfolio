@@ -1,0 +1,2 @@
+/* zoom 2 Column on the right edge, centred (L2a: Dott). */
+.u-root .u-cam { top: 50%; bottom: auto; translate: 0 -50%; right: calc(var(--u-pad) + var(--m-right, 0px)); }

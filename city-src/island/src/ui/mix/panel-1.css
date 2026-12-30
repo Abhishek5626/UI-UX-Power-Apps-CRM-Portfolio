@@ -1,0 +1,8 @@
+/* panel 1 Bottom sheet with handle (L1: AllTrails). */
+.u-root .u-panel::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+.u-root.is-phone .u-panel { inset: 22% 0 0; border-radius: 24px 24px 0 0; z-index: 5; animation: m1p-up .34s var(--u-ease) both; }
+.u-root .u-panel .u-panel__h { padding-top: 28px; }
+.u-root.is-desk .u-panel { top: auto; right: auto; left: 50%; bottom: 0; height: 64%; width: 560px; translate: -50% 0; border-radius: 24px 24px 0 0; z-index: 5; animation: m1p-up .34s var(--u-ease) both; }
+.u-root .is-out > .u-panel { animation: m1p-down .25s var(--u-ease) both; }
+@keyframes m1p-up { from { transform: translateY(100%); } }
+@keyframes m1p-down { to { transform: translateY(100%); } }

@@ -1,0 +1,9 @@
+/* menu 1 Bottom sheets with a handle (L1: AllTrails). Covers the controls while open. */
+.u-root .u-menu::before, .u-root .u-drop--r::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+.u-root .u-drop, html .u-root .u-drop--l, html .u-root .u-drop--r { z-index: 5; top: auto; bottom: 0; max-height: 78%; padding: 28px var(--u-pad) calc(var(--u-bot) + 8px); border-radius: 24px 24px 0 0; animation: m1-up .3s var(--u-ease) both; }
+.u-root.is-phone .u-drop, html .u-root.is-phone .u-drop--r { left: 0; right: 0; width: auto; }
+.u-root.is-desk .u-drop--l { left: var(--u-pad); width: 380px; }
+html .u-root.is-desk .u-drop--r { right: var(--u-pad); width: 360px; }
+.u-root .is-out > .u-drop { animation: m1-down .25s var(--u-ease) both; }
+@keyframes m1-up { from { transform: translateY(100%); } }
+@keyframes m1-down { to { transform: translateY(100%); } }

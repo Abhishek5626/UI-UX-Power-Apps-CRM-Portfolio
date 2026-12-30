@@ -1,0 +1,8 @@
+/* nav 2 Round icon stack down the right edge (L2: Dott, Instagram). */
+.u-root { --m-top-nav: 0px; --m-right: 60px; }
+.u-root .u-nav, .u-root.is-phone .u-nav { flex-direction: column; height: auto; padding: 0; gap: 10px; background: transparent !important; box-shadow: none !important; }
+.u-root .u-nav button, .u-root.is-phone .u-nav button { width: 48px; height: 48px; padding: 0; font-size: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--k-face, var(--u-card)) !important; box-shadow: var(--k-up, var(--u-shadow)); }
+.u-root .u-nav button.is-on { background: var(--k-hot, var(--u-soft)) !important; color: var(--k-hot-ink, inherit); }
+.u-root .u-nav button:not(.u-nav__ico)::before { content: ''; }
+.u-root.is-phone .u-nav .u-nav__ico { display: grid; }

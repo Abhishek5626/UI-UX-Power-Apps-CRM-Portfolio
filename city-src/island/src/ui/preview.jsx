@@ -7,6 +7,8 @@ const SKIN = new URLSearchParams(location.search).get('skin');
 if (/^[a-e]$/.test(SKIN)) import(`./skins/skin-${SKIN}.css`);
 // ?layout=1..5: HUD layout choices (layouts/layout-N.css)
 const LAYOUT = new URLSearchParams(location.search).get('layout');
+// ?nav=, ?chip=, ?menu= ..: mix and match per slot (ui/mix, mixer.html)
+import './mix/load.js';
 if (LAYOUT && /^[1-5]$/.test(LAYOUT)) import(`./layouts/layout-${LAYOUT}.css`);
 
 const W = window;

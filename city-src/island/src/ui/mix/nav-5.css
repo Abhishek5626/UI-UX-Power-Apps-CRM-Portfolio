@@ -1,0 +1,4 @@
+/* nav 5 Hidden until a menu is open (L5: Instagram pin, Apple Maps minimal). */
+.u-root { --m-top-nav: 0px; }
+.u-root .u-nav { display: none; }
+.u-root:has(.u-drop) .u-nav { display: flex; }

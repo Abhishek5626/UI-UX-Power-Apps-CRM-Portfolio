@@ -1,0 +1,6 @@
+/* controls 3 Ride above Jump in one column on the right edge (L2a Dott stack). */
+.u-root { --m-acts-h: 236px; }
+.u-root .u-acts { width: 76px; height: var(--m-acts-h); }
+.u-root .u-acts .u-round--l { right: 0; bottom: 0; }
+.u-root .u-acts .u-round--m { right: 7px; bottom: 88px; }
+.u-root .u-acts .u-round--ctx { right: 7px; bottom: 164px; }

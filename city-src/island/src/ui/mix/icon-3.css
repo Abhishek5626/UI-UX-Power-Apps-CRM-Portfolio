@@ -1,0 +1,4 @@
+/* icon 3 Tinted line in the warm accent (R02 pastel glyphs, R16 pastel icon set). */
+.u-root :is(.u-round, .u-nav button, .u-chip, .u-prow__ic, .u-wrow__ic) .u-ico { color: color-mix(in srgb, var(--u-ink) 35%, #e0697f); }
+.u-root .u-nav button:not(.u-nav__ico)::before { background: color-mix(in srgb, var(--u-ink) 35%, #e0697f); }
+.u-root :is(.u-round--m.is-on, .u-round--ctx) .u-ico { color: inherit; }

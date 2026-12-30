@@ -1,0 +1,3 @@
+/* passport 5 Inset card with even margins all round (L5: Apple Maps). */
+.u-root.is-phone .u-pass { inset: var(--u-top) var(--u-pad) var(--u-bot); border-radius: var(--u-r); padding: 20px 16px; }
+.u-root.is-desk .u-scrim--pass .u-pass { left: 50%; width: 560px; translate: -50% 0; animation-name: u-up; }

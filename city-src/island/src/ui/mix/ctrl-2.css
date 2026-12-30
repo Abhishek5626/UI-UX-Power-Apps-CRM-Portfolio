@@ -1,0 +1,4 @@
+/* controls 2 Ride and Jump side by side in one row (R05 joined keycap strip, R10 handheld caps). */
+.u-root .u-acts .u-round--l { right: 0; bottom: 0; }
+.u-root .u-acts .u-round--m { right: 86px; bottom: 7px; }
+.u-root .u-acts .u-round--ctx { right: 7px; bottom: 90px; }

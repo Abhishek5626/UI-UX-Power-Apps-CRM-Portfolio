@@ -1,0 +1,4 @@
+/* passport 4 Sheet under the top bar on phone, right card on desktop (L4: Google Maps). */
+.u-root.is-phone .u-pass::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+.u-root.is-phone .u-pass { inset: calc(var(--m-topy) + 4px) 0 0; border-radius: 24px 24px 0 0; padding-top: 26px; }
+.u-root.is-desk .u-scrim--pass .u-pass { top: calc(var(--m-topy) + 4px); right: calc(var(--u-pad) + var(--m-right, 0px)); bottom: var(--u-pad); left: auto; width: 420px; border-radius: 24px; animation-name: u-side; }

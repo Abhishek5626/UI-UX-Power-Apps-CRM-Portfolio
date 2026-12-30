@@ -1,0 +1,6 @@
+/* nav 4 Full-width top bar, name left + tabs right (L4: Google Maps). Always holds the name (loader sets chip=4). */
+.u-root { --m-top-nav: 64px; }
+.u-root .u-top { display: flex !important; position: absolute; top: var(--u-top); left: var(--u-pad); right: var(--u-pad); height: 56px; box-sizing: border-box; padding: 4px; align-items: center; justify-content: space-between; gap: 8px;
+  border-radius: var(--u-pill); background: var(--u-card); box-shadow: var(--k-panel-sh, var(--u-shadow)); z-index: 4; }
+.u-root .u-top .u-nav, .u-root.is-phone .u-top .u-nav { position: static; height: 48px; padding: 0; background: transparent !important; box-shadow: none !important; }
+.u-root .u-top .u-nav button, .u-root.is-phone .u-top .u-nav button { height: 48px; border-radius: var(--u-pill); }

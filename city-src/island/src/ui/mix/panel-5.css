@@ -1,0 +1,6 @@
+/* panel 5 Small card anchored over the hero, with a tail (L5: Instagram pin callout, Apple Maps). Postcards too. */
+.u-root .u-panel::after, .u-root .u-post::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); background: var(--u-card); border-radius: 0 0 4px 0; }
+.u-root.is-phone .u-panel { inset: auto var(--u-pad) calc(50% + 32px); height: calc(50% - 32px - var(--m-topy)); border-radius: var(--u-r); z-index: 5; animation-name: u-up; }
+.u-root.is-desk .u-panel { top: auto; right: auto; left: 50%; bottom: calc(50% + 32px); width: 380px; height: min(420px, calc(50% - 100px)); translate: -50% 0; border-radius: var(--u-r); z-index: 5; animation-name: u-up; }
+.u-root.is-phone .u-post { top: auto; bottom: calc(50% + 32px); left: var(--u-pad); right: var(--u-pad); }
+.u-root.is-desk .u-post { top: auto; bottom: calc(50% + 32px); width: 380px; margin-left: 0; translate: -50% 0; }

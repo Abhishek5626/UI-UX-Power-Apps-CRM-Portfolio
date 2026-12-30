@@ -1,0 +1,5 @@
+/* chip 2 Corner pill: name + count, no bar (L2: Dott, Instagram). */
+.u-root { --m-top-chip: 56px; }
+.u-root .u-name { z-index: 4; height: 48px; min-width: 0; box-sizing: border-box; flex-direction: row; align-items: center; gap: 10px; padding: 0 16px; border-radius: var(--u-pill); }
+.u-root .u-name .u-pp__bar { display: none; }
+.u-root.is-desk .u-name .u-pp { display: flex; }
