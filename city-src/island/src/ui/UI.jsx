@@ -152,7 +152,9 @@ function Joystick() {
     const r = base.current.getBoundingClientRect(), R = r.width / 2;
     let x = (e.clientX - r.left - R) / R, y = -(e.clientY - r.top - R) / R; const m = Math.min(1, Math.hypot(x, y));
     if (m > 0) { const l = Math.hypot(x, y); x = x / l * m; y = y / l * m; }
-    S().set({ joy: { x, y, mag: m } }); knob.current.style.transform = `translate(${x * R * 0.6}px, ${-y * R * 0.6}px)`;
+    // his stick feel (measured 30 Dec at 390x844): ~8 px dead zone, then ~0.28 speed rising with distance squared to full at ~38 px = the knob's 0.6 R edge
+    const s = m < 0.125 ? 0 : Math.min(1, 0.28 + 2 * m * m), k = m > 0 ? s / m : 0;
+    S().set({ joy: { x: x * k, y: y * k, mag: s } }); knob.current.style.transform = `translate(${x * R * 0.6}px, ${-y * R * 0.6}px)`;
   };
   const end = () => { on.current = false; S().set({ joy: { x: 0, y: 0, mag: 0 } }); knob.current.style.transform = ''; base.current.classList.remove('is-on'); };
   return <div ref={base} className="u-joy" role="application" aria-label="Walk: drag the circle. Push further to go faster."
