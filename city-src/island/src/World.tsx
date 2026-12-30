@@ -8,6 +8,8 @@ import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
 import { Hero, Dog, Birds, HS } from './Hero';
+// hero + scooter fetch at start, not after rapier's wasm init and then one after the other (Hero suspends on each in turn)
+useGLTF.preload(['/city-src/island/assets/chars/hero.glb', '/city-src/island/assets/chars/scooter.glb'], false, true);
 import { Cutout, cutout, placeAt } from './cut';
 
 const W = window as any;
@@ -476,11 +478,14 @@ function ClayFailed({ n }: { n: number }) {   // still counts as loaded, so the 
   useEffect(() => { useUI.getState().set({ loaded: useUI.getState().loaded + 1 }); }, []);
   return <Clay n={n} />;
 }
-// island by island: the hero's island first, the rest once it is in (clay silhouettes until then)
+// island by island: the hero's island first, the rest after the first view is up (clay until then; on a throttled phone the far
+// islands' fetch + decode before ready cost ~10 s of the first view)
 function Islands() {
-  const first = useUI((s: any) => s.loaded >= 1);
+  const first = useUI((s: any) => s.phase !== 'loading');
   return <>{WORLD.islands.map((_, n) => <Safe key={n} f={<ClayFailed n={n} />}><Suspense fallback={<Clay n={n} />}>{n === WORLD.start || first ? <IslandModel n={n} /> : <Clay n={n} />}</Suspense></Safe>)}</>;
 }
+
+function Later({ children }: { children: any }) { return useUI((s: any) => s.phase !== 'loading') ? children : null; }   // not needed for the first view
 
 export default function World() {
   const [dpr, setDpr] = useState(Math.min(devicePixelRatio, 2));
@@ -506,7 +511,8 @@ export default function World() {
         <Ready />
       </Suspense>
     </Physics></Suspense>
-    <Safe f={null}><Suspense fallback={null}><Dog /><Birds /></Suspense></Safe>
+    <Safe f={null}><Suspense fallback={null}><Dog /></Suspense></Safe>
+    <Later><Safe f={null}><Suspense fallback={null}><Birds /></Suspense></Safe></Later>
     <Probe />
     <Cutout />
     <Prewarm />
