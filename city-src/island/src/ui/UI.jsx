@@ -1,6 +1,6 @@
 // Island overlay: every screen over the 3D scene. Reference structure (danielyesung.com), our words, our rules.
 // Mount once: <UI /> (it reads/writes the `ui` store in ./store.js). Needs ./ui.css.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ui, useUI, slots, placeName } from './store';
 import { Ico, ACT_ICON, WORK_ICON } from './icons';
 import './ui.css';
@@ -8,6 +8,14 @@ import './ui.css';
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* needs a gesture */ } };
 const S = () => ui.getState();
 const tap = () => vib(8);
+// keeps a closing overlay on screen for its exit animation (.is-out in ui.css), then unmounts it
+function Leave({ on, ms, children }) {
+  const last = useRef(null), [, bump] = useState(0);
+  if (on) last.current = children;
+  useEffect(() => { if (on) return; const t = setTimeout(() => { last.current = null; bump(x => x + 1); }, ms); return () => clearTimeout(t); }, [on]);
+  if (!on && !last.current) return null;
+  return <div className={'u-lv' + (on ? '' : ' is-out')}>{on ? children : last.current}</div>;
+}
 
 export default function UI() {
   const [phase, phone, sheet, panel] = [useUI(s => s.phase), useUI(s => s.phone), useUI(s => s.sheet), useUI(s => s.panel)];
@@ -29,8 +37,8 @@ export default function UI() {
       {!panel && (phone ? phase === 'play' && <PhoneControls /> : <DeskControls />)}   {/* the reference shows the desktop camera buttons + help under the welcome card too */}
       {phase === 'play' && <Prox />}
       <Toast /><Postcard />
-      {panel && <Panel />}
-      {sheet === 'passport' && <Passport />}
+      <Leave on={!!panel} ms={300}>{panel && <Panel id={panel} />}</Leave>
+      <Leave on={sheet === 'passport'} ms={200}><Passport /></Leave>
       {sheet === 'complete' && <Complete />}
     </>}
   </div>;
@@ -83,8 +91,8 @@ function TopBar() {
       <button type="button" onClick={() => { tap(); S().openPanel('say-hello'); }}>Contact</button>
       <button type="button" className="u-nav__ico" aria-pressed={sound} aria-label={sound ? 'Mute sound' : 'Turn sound on'} onClick={() => { tap(); S().setSound(!sound); }}><Ico k={sound ? 'soundOn' : 'soundOff'} size={18} /></button>
     </nav>
-    {sheet === 'menu' && <Menu />}
-    {sheet === 'work' && <WorkMenu />}
+    <Leave on={sheet === 'menu'} ms={150}><Menu /></Leave>
+    <Leave on={sheet === 'work'} ms={150}><WorkMenu /></Leave>
   </>;
 }
 function WorkMenu() {
@@ -118,6 +126,8 @@ function Menu() {
 }
 
 // ---------------------------------------------------------------- 4 phone: joystick + round action buttons
+// act on finger-down: iOS drops click for a 2nd finger while the 1st holds the joystick (ride/jump while walking); keyboard Enter still clicks
+const press = fn => ({ onPointerDown: e => { e.preventDefault(); fn(); }, onClick: e => { if (e.detail === 0) fn(); } });
 function Joystick() {
   const base = useRef(null), knob = useRef(null), on = useRef(false);
   const move = e => {
@@ -137,9 +147,9 @@ function PhoneControls() {
   return <>
     <Joystick />
     <div className="u-acts">
-      {prox && <button type="button" className="u-round u-round--ctx" onClick={() => { vib(12); S().set(s => ({ act: s.act + 1 })); }} aria-label={prox.verb}><Ico k={ACT_ICON[actKind(prox.verb)] || 'door'} size={22} /><span>{prox.verb.split(' ')[0]}</span></button>}
-      <button type="button" className={'u-round u-round--m' + (ride ? ' is-on' : '')} aria-pressed={ride} onClick={() => { tap(); S().set({ ride: !ride }); }}><Ico k="scooter" size={22} /><span>Ride</span></button>
-      <button type="button" className="u-round u-round--l" onClick={() => { vib(10); S().set(s => ({ jump: s.jump + 1 })); }}><Ico k="jump" size={24} /><span>Jump</span></button>
+      {prox && <button type="button" className="u-round u-round--ctx" {...press(() => { vib(12); S().set(s => ({ act: s.act + 1 })); })} aria-label={prox.verb}><Ico k={ACT_ICON[actKind(prox.verb)] || 'door'} size={22} /><span>{prox.verb.split(' ')[0]}</span></button>}
+      <button type="button" className={'u-round u-round--m' + (ride ? ' is-on' : '')} aria-pressed={ride} {...press(() => { tap(); S().set(s => ({ ride: !s.ride })); })}><Ico k="scooter" size={22} /><span>Ride</span></button>
+      <button type="button" className="u-round u-round--l" {...press(() => { vib(10); S().set(s => ({ jump: s.jump + 1 })); })}><Ico k="jump" size={24} /><span>Jump</span></button>
     </div>
   </>;
 }
@@ -205,8 +215,8 @@ function Section({ s, c, focus }) {
     {s.cta && <a className="u-btn u-btn--main" href={c.booking} target="_blank" rel="noreferrer">{s.cta}</a>}
   </section>;
 }
-function Panel() {
-  const [id, c, wi] = [useUI(s => s.panel), useUI(s => s.content), useUI(s => s.workIndex)];
+function Panel({ id }) {
+  const [c, wi] = [useUI(s => s.content), useUI(s => s.workIndex)];
   const ref = useRef(null);
   useEffect(() => { ref.current?.focus(); }, [id]);
   if (!c) return null;
@@ -217,7 +227,7 @@ function Panel() {
       <div><small className="u-kicker">Place {n + 1} of {order.length}</small><h2 id="u-panel-t" className="u-h1">{placeName(id)}</h2></div>
       <button ref={ref} type="button" className="u-x" aria-label="Close" onClick={() => S().closePanel()}><Ico k="close" size={18} /></button>
     </header>
-    <div className="u-panel__b">{(p?.sections || []).map(k => c.sections[k] && <Section key={k} s={c.sections[k]} c={c} focus={id === 'my-work' ? wi : -1} />)}</div>
+    <div className="u-panel__b" key={id}>{(p?.sections || []).map(k => c.sections[k] && <Section key={k} s={c.sections[k]} c={c} focus={id === 'my-work' ? wi : -1} />)}</div>
     <footer className="u-panel__f">
       <button type="button" className="u-btn u-btn--soft u-btn--s" onClick={() => go(-1)}><Ico k="left" size={16} />{placeName(order[(n - 1 + order.length) % order.length])}</button>
       <button type="button" className="u-btn u-btn--soft u-btn--s" onClick={() => go(1)}>{placeName(order[(n + 1) % order.length])}<Ico k="right" size={16} /></button>
