@@ -176,3 +176,8 @@ ours walk [[0.05,0],[0.1,0],[0.15,1.207],[0.2,1.337],[0.3,1.709],[0.45,2.544],[0
 - Final check results: final/FINAL_30dec/CHECK.md + board.jpg.
 - Final check 30 Dec night (final/FINAL_30dec/CHECK.md): 19/21 pass. Load desktop 2.2 s / 3.14 MB, phone (4x CPU, Fast 4G) 5.5 s. Walk 3.7 all ways, joystick 3.71, ride 12.4-13.5, 141 fps, 27/27 sounds, night OK, HUD presses 2-4 px, drag-close OK.
 - Joystick ride PROVEN 30 Dec 23:xx: clear straight (-38.8,13.8) heading S, keys 14.04/14.08/14.05, joystick 14.08/13.41/13.99 m/s (old 5.1 = blocked start spot). Desktop: passport slides from left, menu + place panel (panel-4 card) slide from right (f8a34b1).
+
+## 31 Dec ~00:00 close
+- Bridge floors extended 1.2 m into each island + 0.6 m wider (store.ts, ecdc58a): scooter crossed work<->travel bridge 6/6 runs (3 west, 3 east). Full westbound tour script not re-run.
+- Live on Wi-Fi: ecdc58a. Lively pass 3d4307d (15 people, 4 taxis 1.3x, Say Hello squared), rider seated with hand IK (bc3fe44), phone sheets hug content, desktop side panels, real orders.
+- Open: 1 Starbucks person + 1 brands bench short; Say Hello/brands-taxi close-up shots not retaken; full tour_back re-run.
