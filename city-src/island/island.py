@@ -500,18 +500,25 @@ def shikhara(x, y):   # g1: Nagara temple shikhara (travel landmark): plinth, sa
     add(*p); return zz + 1.25 - z
 
 
-def lamp_tower(x, y):   # g1: Marine Drive harbour light (brands landmark): stone base, white tapered shaft with red bands, gallery, lit lantern, red dome; 1.8 m footprint, ~7.6 m
-    z = TOP; rr = lambda h: 0.72 - 0.26 * (h - 0.6) / 5.4
-    p = [box2('lt', (x, y, z + 0.3), (1.8, 1.8, 0.6), S_LOW, S_TOP, bevel=0.05), cyl('lt', (x, y, z + 0.6), 0.72, 5.4, S_TOP, n=10, r2=0.46)]
-    p += [cyl('lt_band', (x, y, z + h), rr(h) + 0.02, 0.45, ACC_RED, n=10, r2=rr(h + 0.45) + 0.02) for h in (1.6, 3.4, 5.0)]
-    p += [cyl('lt_gal', (x, y, z + 6.0), 0.8, 0.14, S_SIDE, n=10), cyl('lt_lamp', (x, y, z + 6.14), 0.36, 0.8, WIN, n=8), cyl('lt_roof', (x, y, z + 6.94), 0.5, 0.08, ACC_RED, n=10),
-          cyl('lt_dome', (x, y, z + 7.02), 0.42, 0.45, ACC_RED, n=10, r2=0.06), ball('lt_fin', (x, y, z + 7.5), 0.07, ACC_GOLD, sub=1)]
-    p += [box('lt_post', (x + 0.72 * math.cos(a), y + 0.72 * math.sin(a), z + 6.32), (0.04, 0.04, 0.36), POST, bevel=0.0) for a in [i * math.pi / 4 for i in range(8)]]
-    p += [box('lt_mul', (x + 0.37 * math.cos(a), y + 0.37 * math.sin(a), z + 6.54), (0.05, 0.05, 0.8), POST, bevel=0.0) for a in [i * math.pi / 3 for i in range(6)]]
-    add(*p); return 7.6
+def lamp_tower(x, y):   # g5: Marine Drive harbour light (brands landmark), ~9.6 m so it clears the 5-6 m shops: stone base, white tapered shaft with red stripe bands, wide gallery + rail, tall lit lantern room, red dome, finial
+    z = TOP; rr = lambda h: 0.74 - 0.3 * (h - 0.6) / 6.6
+    p = [box2('lt', (x, y, z + 0.3), (1.8, 1.8, 0.6), S_LOW, S_TOP, bevel=0.05), cyl('lt', (x, y, z + 0.6), 0.74, 6.6, S_TOP, n=10, r2=0.44)]
+    p += [cyl('lt_band', (x, y, z + h), rr(h) + 0.02, 0.5, ACC_RED, n=10, r2=rr(h + 0.5) + 0.02) for h in (1.5, 3.3, 5.1)]
+    p += [cyl('lt_gal', (x, y, z + 7.2), 0.95, 0.16, S_SIDE, n=12), cyl('lt_rail', (x, y, z + 7.66), 0.93, 0.05, POST, n=12),
+          cyl('lt_lamp', (x, y, z + 7.36), 0.48, 1.05, WIN, n=8), cyl('lt_roof', (x, y, z + 8.41), 0.66, 0.1, ACC_RED, n=12),
+          ball('lt_dome', (x, y, z + 8.5), 0.55, ACC_RED, sub=2, sq=0.85), cyl('lt_vent', (x, y, z + 8.95), 0.12, 0.3, LM_DARK, n=6, r2=0.05),
+          ball('lt_fin', (x, y, z + 9.45), 0.1, ACC_GOLD, sub=1)]
+    p += [box('lt_post', (x + 0.92 * math.cos(a), y + 0.92 * math.sin(a), z + 7.5), (0.04, 0.04, 0.34), POST, bevel=0.0) for a in [i * math.pi / 6 for i in range(12)]]
+    p += [box('lt_mul', (x + 0.49 * math.cos(a), y + 0.49 * math.sin(a), z + 7.88), (0.05, 0.05, 1.05), POST, bevel=0.0) for a in [i * math.pi / 3 for i in range(6)]]
+    add(*p); return 9.6
 
 
 LANDMARK = {'studio': 'clock_tower', 'travel': 'shikhara', 'brands': 'lamp_tower'}
+
+
+def hidden_by_globe(x, y, gx=-4.6, gy=5.4, r=3.4):   # g5: default camera looks from the SE (+x, -y); skip spots whose camera ray passes the travel globe (build_travel globe_landmark(-4.6, 5.4))
+    ux, uy = 0.7071, -0.7071; dx, dy = gx - x, gy - y
+    return dx * ux + dy * uy > -1.0 and abs(dx * uy - dy * ux) < r
 
 
 def landmark(iid):   # g1: one slim tall landmark per island at a back corner (his N Seoul Tower / Space Needle), never on a path
@@ -522,6 +529,8 @@ def landmark(iid):   # g1: one slim tall landmark per island at a back corner (h
     grid = sorted(((float(xx), float(yy)) for xx in np.arange(-HX + 2, HX - 1.9, 0.4) for yy in np.arange(1.0, HY - 1.9, 0.4)),
                   key=lambda q: min(math.dist(q, c) for c in corners))   # back half, nearest a back corner first
     for x, y in corners + tuple(grid):
+        if iid == 'travel' and hidden_by_globe(x, y):
+            continue
         if near_path(x, y) >= 2.05 and free(x, y, 1.15) and globals()[fn](x, y) is not None:   # 2.05 = 0.9 path band + 1.15 footprint
             spot(x, y, 1.15); collide((x, y, TOP + 4.0), (1.9, 1.9, 8.0)); S['marks']['landmark_' + iid] = (x, y); log(iid, 'landmark', fn, round(x, 1), round(y, 1))
             return
