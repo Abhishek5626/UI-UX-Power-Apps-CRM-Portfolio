@@ -59,9 +59,17 @@ bg.inputs['Color'].default_value = hexc('#D8DADF'); bg.inputs['Strength'].defaul
 MATS = {}
 
 
+TONED = {'stone', 'stone_dk', 'kerb', 'cap', 'joint', 'path', 'pathd', 'pathl', 's_top', 's_side', 's_low', 's_alt', 'pave1', 'pave2', 'pave3', 'tile1', 'tile2', 'tile3', 'lawn_edge'}
+
+
+def tone(h, k=(0.867, 0.873, 0.93)):   # g2: his plaza crop reads (163,145,121), ours (188,166,130): stone a shade darker + less yellow; colours only, exposure untouched
+    return '#%02X%02X%02X' % tuple(min(255, round(int(h[1 + 2 * j:3 + 2 * j], 16) * k[j])) for j in range(3))
+
+
 def mat(name, col, emit=0.0, rough=0.8, soft=False):   # soft: albedo alpha 0.5 = light AO in the bake (glass, sign letters)
     if name in MATS:
         return MATS[name]
+    col = tone(col) if name in TONED else col
     m = bpy.data.materials.new(name); m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = hexc(col, 0.5 if soft else 1.0); b.inputs['Roughness'].default_value = rough
