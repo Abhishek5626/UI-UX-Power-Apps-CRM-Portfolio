@@ -455,6 +455,65 @@ def feature_trees(iid):   # i3: 1-2 per island at lawn corners (inset 0.8), neve
     log('feature_trees', iid, n)
 
 
+ACC_SLATE = mat('lm_slate', '#6E7E8A'); ACC_RED = mat('lm_red', '#B84430'); ACC_GOLD = mat('lm_gold', '#D8A93C'); ACC_SAFF = mat('lm_saffron', '#E8822A')
+LM_DARK = mat('lm_dark', '#4A3C34'); CLOCKF = mat('lm_clock', '#FFF6E6')
+
+
+def faces4(name, x, y, z, half, w, h, m, t=0.05):   # g1: one thin plate on each of the 4 faces of a square shaft
+    return [box(name, (x + dx * half, y + dy * half, z), (t if dx else w, w if dx else t, h), m, bevel=0.0) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+
+
+def clock_tower(x, y):   # g1: Rajabai-style Gothic clock tower (studio landmark like his N Seoul Tower): 1.9 m footprint, 8.7 m tall
+    z = TOP; p = [box2('ct', (x, y, z + 0.25), (1.9, 1.9, 0.5), S_LOW, S_TOP, bevel=0.04), box2('ct', (x, y, z + 2.75), (1.3, 1.3, 4.5), S_SIDE, S_TOP, bevel=0.03)]
+    for i, zz in enumerate((0.5, 2.0, 3.5)):
+        p += [box2('ct', (x, y, z + zz + 0.08), (1.5, 1.5, 0.16), S_ALT, S_TOP, bevel=0.03)] + faces4('ct_win', x, y, z + zz + 0.75, 0.66, 0.28, 0.6 + 0.15 * i, LM_DARK)
+    p += [box2('ct', (x + dx * 0.62, y + dy * 0.62, z + 2.75), (0.22, 0.22, 4.5), S_ALT, S_TOP, bevel=0.02) for dx in (-1, 1) for dy in (-1, 1)]
+    p += [box2('ct', (x, y, z + 5.65), (1.6, 1.6, 1.3), S_SIDE, S_TOP, bevel=0.04)] + faces4('ct_face', x, y, z + 5.7, 0.81, 0.95, 0.95, CLOCKF)
+    p += faces4('ct_hand', x, y, z + 5.86, 0.84, 0.05, 0.36, LM_DARK, t=0.03) + faces4('ct_hand', x, y, z + 5.7, 0.845, 0.28, 0.05, LM_DARK, t=0.03)
+    p += [cyl('ct_pin', (x + dx * 0.72, y + dy * 0.72, z + 6.3), 0.12, 0.9, ACC_SLATE, n=6, r2=0.0) for dx in (-1, 1) for dy in (-1, 1)]
+    p += [box2('ct', (x, y, z + 6.38), (1.75, 1.75, 0.16), S_ALT, S_TOP, bevel=0.03), cyl('ct_spire', (x, y, z + 6.46), 0.78, 2.1, ACC_SLATE, n=8, r2=0.04),
+          ball('ct_fin', (x, y, z + 8.62), 0.08, ACC_GOLD, sub=1)]
+    add(*p); return 8.7
+
+
+def shikhara(x, y):   # g1: Nagara temple shikhara (travel landmark): plinth, sanctum, 9 curving tiers with a rib on each face, amalaka, kalash, saffron flag; 2 m footprint, ~8.4 m
+    z = TOP; p = [box2('sk', (x, y, z + 0.3), (2.0, 2.0, 0.6), S_LOW, S_TOP, bevel=0.05), box2('sk', (x, y, z + 1.4), (1.55, 1.55, 1.6), S_SIDE, S_TOP, bevel=0.04),
+                  box2('sk_band', (x, y, z + 2.2), (1.7, 1.7, 0.12), ACC_SAFF, ACC_SAFF, bevel=0.02)] + faces4('sk_door', x, y, z + 1.25, 0.78, 0.45, 0.9, LM_DARK)
+    zz = z + 2.26
+    for i in range(9):
+        w = 1.6 * (1 - 0.62 * (i / 8) ** 1.4); h = 0.62; sd = S_ALT if i % 2 else S_SIDE
+        p += [box2('sk', (x, y, zz + h / 2), (w, w, h), sd, S_TOP, bevel=0.1, seg=2), box2('sk', (x, y, zz + h / 2), (w * 0.4, w + 0.14, h - 0.04), sd, S_TOP, bevel=0.04),
+              box2('sk', (x, y, zz + h / 2), (w + 0.14, w * 0.4, h - 0.04), sd, S_TOP, bevel=0.04)]
+        zz += h * 0.92
+    p += [ball('sk_amalaka', (x, y, zz + 0.12), 0.42, S_ALT, sub=2, sq=0.45), ball('sk_kalash', (x, y, zz + 0.42), 0.15, ACC_GOLD, sub=1),
+          cyl('sk_tip', (x, y, zz + 0.52), 0.06, 0.25, ACC_GOLD, n=6, r2=0.0), box('sk_pole', (x + 0.1, y, zz + 0.75), (0.03, 0.03, 1.0), LM_DARK, bevel=0.0),
+          box('sk_flag', (x + 0.33, y, zz + 1.08), (0.44, 0.02, 0.26), ACC_SAFF, bevel=0.0)]
+    add(*p); return zz + 1.25 - z
+
+
+def lamp_tower(x, y):   # g1: Marine Drive harbour light (brands landmark): stone base, white tapered shaft with red bands, gallery, lit lantern, red dome; 1.8 m footprint, ~7.6 m
+    z = TOP; rr = lambda h: 0.72 - 0.26 * (h - 0.6) / 5.4
+    p = [box2('lt', (x, y, z + 0.3), (1.8, 1.8, 0.6), S_LOW, S_TOP, bevel=0.05), cyl('lt', (x, y, z + 0.6), 0.72, 5.4, S_TOP, n=10, r2=0.46)]
+    p += [cyl('lt_band', (x, y, z + h), rr(h) + 0.02, 0.45, ACC_RED, n=10, r2=rr(h + 0.45) + 0.02) for h in (1.6, 3.4, 5.0)]
+    p += [cyl('lt_gal', (x, y, z + 6.0), 0.8, 0.14, S_SIDE, n=10), cyl('lt_lamp', (x, y, z + 6.14), 0.36, 0.8, WIN, n=8), cyl('lt_roof', (x, y, z + 6.94), 0.5, 0.08, ACC_RED, n=10),
+          cyl('lt_dome', (x, y, z + 7.02), 0.42, 0.45, ACC_RED, n=10, r2=0.06), ball('lt_fin', (x, y, z + 7.5), 0.07, ACC_GOLD, sub=1)]
+    p += [box('lt_post', (x + 0.72 * math.cos(a), y + 0.72 * math.sin(a), z + 6.32), (0.04, 0.04, 0.36), POST, bevel=0.0) for a in [i * math.pi / 4 for i in range(8)]]
+    p += [box('lt_mul', (x + 0.37 * math.cos(a), y + 0.37 * math.sin(a), z + 6.54), (0.05, 0.05, 0.8), POST, bevel=0.0) for a in [i * math.pi / 3 for i in range(6)]]
+    add(*p); return 7.6
+
+
+LANDMARK = {'studio': 'clock_tower', 'travel': 'shikhara', 'brands': 'lamp_tower'}
+
+
+def landmark(iid):   # g1: one slim tall landmark per island at a back corner (his N Seoul Tower / Space Needle), never on a path
+    fn = LANDMARK.get(iid)
+    for x, y in ((-9.6, 7.4), (9.6, 7.4), (-10.0, 6.4), (10.0, 6.4)) if fn else ():
+        if free(x, y, 1.15) and globals()[fn](x, y) is not None:
+            spot(x, y, 1.15); collide((x, y, TOP + 4.0), (1.9, 1.9, 8.0)); S['marks']['landmark_' + iid] = (x, y); log(iid, 'landmark', fn, x, y)
+            return
+        log(iid, 'landmark blocked', fn, x, y)
+
+
 def pine(x, y, s=1.0, z=TOP):   # r10: Korean-style pine like the ref: dark trunk, short leaning limbs, flat stacked pads
     S['trees'].append(cyl('trunk', (x, y, z), 0.2 * s, 2.6 * s, BARK, n=8, r2=0.12 * s))
     pads = [(x, y, z + 2.9 * s, 1.15 * s)]
@@ -1322,7 +1381,7 @@ def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
 # s1: clear walking lines (user 30 Dec: "no blockage in his walking path"): any standing prop whose footprint reaches the 2 m path band (+0.3 m) is not placed
 CLEAR_R = {'lamp': 0.15, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.65, 'vada_cart': 0.75, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
-           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'feature_tree': 0.25, 'pine': 0.5, 'banyan': 0.8}   # real footprint half-widths
+           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'feature_tree': 0.25, 'pine': 0.5, 'banyan': 0.8, 'clock_tower': 1.0, 'shikhara': 1.0, 'lamp_tower': 0.9}   # real footprint half-widths
 
 
 def _clear(fn, r):
@@ -1612,6 +1671,7 @@ for iid, name, cx, cy in ISLANDS:
     S = new_state()
     before = set(bpy.data.objects)
     BUILD[iid]()
+    landmark(iid)
     feature_trees(iid)
     name_board(name, [i[0] for i in ISLANDS].index(iid), NB_SUB[iid])
     if iid != 'studio':   # the studio square stays open paving like the reference plaza; props sit at the edges

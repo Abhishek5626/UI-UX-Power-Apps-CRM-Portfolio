@@ -31,8 +31,8 @@
     "my_studio"
    ],
    "empty_cells": 0,
-   "tris": 52662,
-   "raw_bytes": 5588720
+   "tris": 53306,
+   "raw_bytes": 5647608
   },
   {
    "id": "work",
@@ -904,6 +904,16 @@
    "studio"
   ],
   [
+   -55.0,
+   16.9,
+   5.0,
+   0.95,
+   0.95,
+   4.0,
+   0.0,
+   "studio"
+  ],
+  [
    -55.2,
    2.9,
    2.25,
@@ -941,26 +951,6 @@
    0.375,
    0.32,
    3.142,
-   "studio"
-  ],
-  [
-   -55.8,
-   17.164,
-   1.32,
-   0.63,
-   0.375,
-   0.32,
-   -1.571,
-   "studio"
-  ],
-  [
-   -55.8,
-   15.904,
-   1.32,
-   0.63,
-   0.375,
-   0.32,
-   -1.571,
    "studio"
   ],
   [
@@ -2803,6 +2793,10 @@
    -47.4,
    2.1
   ],
+  "landmark_studio": [
+   -55.0,
+   16.9
+  ],
   "cricket": [
    -20.0,
    0.3
@@ -2872,6 +2866,11 @@
    -47.2,
    2.7,
    1.0
+  ],
+  [
+   -55.0,
+   16.9,
+   1.15
   ],
   [
    -55.2,
@@ -3171,5 +3170,5 @@
   "note": "unit-ish vector target -> camera (from the south-east, high); makes the chain run upper-left -> lower-right on screen like the reference",
   "fov": 30
  },
- "total_tris": 182729
+ "total_tris": 183373
 }
