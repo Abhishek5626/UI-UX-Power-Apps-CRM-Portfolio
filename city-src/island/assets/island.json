@@ -31,8 +31,8 @@
     "my_studio"
    ],
    "empty_cells": 0,
-   "tris": 55418,
-   "raw_bytes": 5871024
+   "tris": 56854,
+   "raw_bytes": 5998752
   },
   {
    "id": "work",
@@ -63,7 +63,7 @@
    ],
    "empty_cells": 0,
    "tris": 42768,
-   "raw_bytes": 4663796
+   "raw_bytes": 4661552
   },
   {
    "id": "travel",
@@ -126,7 +126,7 @@
    ],
    "empty_cells": 0,
    "tris": 37237,
-   "raw_bytes": 3943208
+   "raw_bytes": 3942460
   }
  ],
  "bridges": [
@@ -3184,5 +3184,5 @@
   "note": "unit-ish vector target -> camera (from the south-east, high); makes the chain run upper-left -> lower-right on screen like the reference",
   "fov": 30
  },
- "total_tris": 189535
+ "total_tris": 190971
 }

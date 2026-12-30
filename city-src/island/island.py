@@ -673,7 +673,7 @@ def text3d(name, s, font, c, size, m, rz=0.0, ext=0.03):   # real letters as geo
     return ob
 
 
-H_WALL = mat('home_wall', '#F7D9C4'); H_RAIL = mat('home_rail', '#2E7D5B'); H_DOOR = mat('home_door', '#2A6FA0'); H_GLASS = mat('glass_dk', '#86A6B8', soft=True); H_FRAME = mat('home_frame', '#E2DCD2'); H_LET = mat('sign_letter', '#FFF6E6', soft=True)   # bld r5: #5E8F96 baked near-black teal; his glass = light blue-grey
+H_WALL = mat('home_wall', '#F7D9C4'); H_RAIL = mat('home_rail', '#2E7D5B'); H_DOOR = mat('home_door', '#2A6FA0'); H_GLASS = mat('glass_dk', '#9EB6C4', soft=True); H_FRAME = mat('home_frame', '#738A8F'); H_LET = mat('sign_letter', '#FFF6E6', soft=True)   # bld r5: #5E8F96 baked near-black teal; his glass = light blue-grey
 H_SIGNB = mat('sign_blue', '#2D5F9A'); H_SIGNR = mat('sign_red', '#C23B33'); H_AC = mat('ac_unit', '#E4E2DC'); H_FAN = mat('ac_fan', '#55595C')
 FONT_LAT = 'C:/Windows/Fonts/segoeuib.ttf'; FONT_DEV = 'C:/Windows/Fonts/Nirmala.ttc'
 
@@ -952,13 +952,19 @@ def _studio_hall_kit(x, y, z):
     t, n, m = 1.5, 6, 4                       # 9 x 6 m hall on the 1 m kit grid scaled 1.5x
     W, D = n * t, m * t
     WALL = {K.WOOD: '#EAB83E', K.WOOD_DK: '#B88A36', K.STONE_K: '#CDBFA6'}   # r4: ochre lattice dominant, brown frames (ref palace)
-    PILL = {K.WOOD: '#8E2F26', K.WOOD_DK: '#6A241D', K.STONE_K: '#CDBFA6'}
-    ROOFC = {K.TEAL: '#5E6268', K.RED: '#5E6268', K.WOOD: '#6B635C', K.WOOD_DK: '#544B45', K.STONE_K: '#9A9DA2'}
-    ROOFC2 = {K.TEAL: '#73777D', K.RED: '#73777D', K.WOOD: '#7D756E', K.WOOD_DK: '#655C55', K.STONE_K: '#B0B3B7'}   # r3: upper tier lighter, like the ref palace; r9 both tiers darker slate (phone r8 upper read 126 vs ref ~78); r10 one more step (r9 read 101)
-    add(box('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), CAP, bevel=0.05),
-        box('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), STONE2, bevel=0.02))
+    # h3: his hall split by part (DETAIL_INVENTORY row 6), x1.15 through our light: roof #7C7C80 -> #8F8F93, soffit #24605C -> #296E6A, columns #A84430 -> #C14E37,
+    # brackets teal #308C74 -> #37A185 + gold #D8A848 -> #F8C153, base #D4C8B8 = S_SIDE with S_TOP treads, bells #225E5C / #D6A746 -> #276C6A / #F6C051
+    PILL = {K.WOOD: '#C14E37', K.WOOD_DK: '#9A3E2C', K.STONE_K: '#CDBFA6'}
+    ROOFC = {K.TEAL: '#86868B', K.RED: '#86868B', K.WOOD: '#7E7E83', K.WOOD_DK: '#6A6A6F', K.STONE_K: '#A2A2A6'}
+    ROOFC2 = {K.TEAL: '#8F8F93', K.RED: '#8F8F93', K.WOOD: '#87878C', K.WOOD_DK: '#727277', K.STONE_K: '#AAAAAE'}
+    SOFF = mat('hall_soffit', '#296E6A'); BTEAL = mat('hall_bteal', '#37A185'); BGOLD = mat('hall_bgold', '#F8C153'); BELL = mat('hall_bell', '#276C6A'); BELLG = mat('hall_bellg', '#F6C051')
+    def band(hx_, hy_, zc_, h_, m_, th=0.18):   # a painted bracket band round the column line
+        for sx_ in (-1, 1):
+            add(box('hband', (x, y + sx_ * hy_, zc_), (2 * hx_ + th, th, h_), m_, bevel=0.01), box('hband', (x + sx_ * hx_, y, zc_), (th, 2 * hy_ + th, h_), m_, bevel=0.01))   # r3: upper tier lighter, like the ref palace; r9 both tiers darker slate (phone r8 upper read 126 vs ref ~78); r10 one more step (r9 read 101)
+    add(box2('hplinth', (x, y - 0.4, z + 0.25), (W + 3.4, D + 3.4, 0.5), S_SIDE, S_TOP, bevel=0.05),
+        box2('hplinth2', (x, y - 0.4, z + 0.04), (W + 3.8, D + 3.8, 0.1), S_LOW, S_SIDE, bevel=0.02))
     for i in range(2):
-        add(box('hstep', (x, y - 0.4 - (D + 3.4) / 2 - 0.3 * (2 - i), z + 0.125 * (i + 1)), (3.6 + 0.4 * (2 - i), 0.32, 0.25 * (i + 1)), STONE if i else CAP, bevel=0.03))
+        add(box2('hstep', (x, y - 0.4 - (D + 3.4) / 2 - 0.3 * (2 - i), z + 0.125 * (i + 1)), (3.6 + 0.4 * (2 - i), 0.32, 0.25 * (i + 1)), S_SIDE, S_TOP, bevel=0.03))
     zb = z + 0.5; H1 = 4.4   # r12: 3.8 -> 4.4, his palace stands taller
     front = lambda i, j, a: K.FT + ('wall-wood-door.glb' if (j == 0 and i in (2, 3)) else 'wall-wood-window-glass.glb' if (i + j) % 2 == 0 or j == 0 else 'wall-wood.glb')
     add(*front_lift(K.ring(K.FT + 'wall-wood.glb', None, x, y, n, m, zb, t, sz=H1, recol=WALL, edge_out=0.0, pick=front), y - D / 2))
@@ -969,23 +975,29 @@ def _studio_hall_kit(x, y, z):
         for xx in (x - W / 2 - t * 0.55, x + W / 2 + t * 0.55):
             add(K.place(K.FT + 'pillar-wood.glb', xx, y - D / 2 + j * t, zb, 0, 1.5, H1, PILL))
     zs = zb + H1
-    add(box('beam', (x, y, zs - 0.15), (W + 2 * t, D + 2 * t, 0.3), TIMBER, bevel=0.04))
+    add(box('beam', (x, y, zs - 0.15), (W + 2 * t, D + 2 * t, 0.3), SOFF, bevel=0.04))   # h3: its underside is the tier-1 eave soffit
+    band(W / 2 + t * 0.55, D / 2 + t * 0.55, zs - 0.44, 0.28, BTEAL); band(W / 2 + t * 0.55, D / 2 + t * 0.55, zs - 0.63, 0.1, BGOLD)
     add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n + 2, m + 2, zs, t, recol=ROOFC))   # tier 1: skirt, rises 0.95 m
     zd = zs + 0.63 * t
-    add(box('deck', (x, y, zd - 0.06), (W + 0.1, D + 0.1, 0.12), mat('roof_deck', '#6A6D72'), bevel=0.02))
+    add(box('deck', (x, y, zd - 0.06), (W + 0.1, D + 0.1, 0.12), mat('roof_deck', '#7A7A7F'), bevel=0.02))
     zu = zd; H2 = 2.9   # r12: 2.1 -> 2.9 so the band between the tiers reads clearly;                        # the ochre lattice band between the tiers, set back 1.5 m from the wall line
     add(*front_lift(K.ring(K.FT + 'wall-wood-window-glass.glb', None, x, y, n - 2, m - 2, zu, t, sz=H2, recol=WALL, edge_out=0.0), y - (m - 2) * t / 2))
     ze = zu + H2
-    add(box('beam2', (x, y, ze - 0.1), ((n - 2) * t + 0.3, (m - 2) * t + 0.3, 0.2), PILLAR, bevel=0.03))
+    add(box('beam2', (x, y, ze - 0.1), ((n - 2) * t + 0.3, (m - 2) * t + 0.3, 0.2), BTEAL, bevel=0.03),
+        box('soffit2', (x, y, ze - 0.03), (n * t * 1.15 - 0.2, m * t * 1.15 - 0.2, 0.06), SOFF, bevel=0.0))   # h3: tier-2 eave soffit
+    band((n - 2) * t / 2 + 0.06, (m - 2) * t / 2 + 0.06, ze - 0.28, 0.1, BGOLD, 0.12)
     t2 = t * 1.15; sz2 = t2 * 1.45   # r13: upper hip bigger + heavier like his palace (eave 1.3 m past the band, rise 1.6 m; r12 0.95 m)
     add(*K.ring(K.FT + 'roof.glb', K.FT + 'roof-corner.glb', x, y, n, m, ze, t2, sz=sz2, recol=ROOFC2))   # tier 2: hip; r14 one more ring (n-1 -> n), nearly as wide as the skirt like his palace
     zr = ze + 0.63 * sz2
-    add(box('roof_cap', (x, y, zr - 0.06), ((n - 2) * t2 + 0.2, (m - 2) * t2 + 0.2, 0.12), mat('roof_cap', '#5E6268'), bevel=0.02))   # r13: closes the hip-top slot (read red on the phone)
+    add(box('roof_cap', (x, y, zr - 0.06), ((n - 2) * t2 + 0.2, (m - 2) * t2 + 0.2, 0.12), mat('roof_cap', '#7A7A7F'), bevel=0.02))   # r13: closes the hip-top slot (read red on the phone)
     for zc_, hx_, hy_ in ((zs, (n + 2) * t / 2, (m + 2) * t / 2), (ze, n * t2 / 2, m * t2 / 2)):   # r12: upturned eave corners on both tiers (ref palace)
         for sx_ in (-1, 1):
             for sy_ in (-1, 1):
                 rz_ = math.atan2(sy_, sx_)
                 add(box('eave_tip', (x + sx_ * (hx_ + 0.2), y + sy_ * (hy_ + 0.2), zc_ + 0.3), (1.2, 0.32, 0.16), RIDGE, rz_, 0.03, tilt=-0.5))
+                bx_, by_ = x + sx_ * (hx_ + 0.05), y + sy_ * (hy_ + 0.05)   # h3: a small ghanta hanging from each eave corner (8)
+                add(cyl('bell_cord', (bx_, by_, zc_ - 0.3), 0.025, 0.32, BELLG, 6), cyl('bell', (bx_, by_, zc_ - 0.62), 0.17, 0.32, BELL, 10, r2=0.07),
+                    ball('bell_top', (bx_, by_, zc_ - 0.3), 0.08, BELLG, sub=1), cyl('bell_lip', (bx_, by_, zc_ - 0.65), 0.19, 0.05, BELLG, 10))
     add(box('ridge', (x, y, zr + 0.12), ((n - 2) * t2 + 1.2, 1.0, 0.26), RIDGE, bevel=0.05))   # r13: wider + heavier (r4 0.55 x 0.18)
     for s_ in (-1, 1):
         add(box('ridge_end', (x + s_ * ((n - 2) * t2 / 2 + 0.6), y, zr + 0.32), (0.7, 0.7, 0.38), RIDGE, tilt=s_ * 0.5, bevel=0.05))
@@ -1046,6 +1058,11 @@ def kit_tree(x, y, leaf, rel='tree_default.glb', s=3.0, z=TOP):
         buf[g, :3] = np.clip(tgt * ratio[g, None], 0, 1)
     a.data.foreach_set('color', buf.ravel())
     S['trees'].append(o); spot(x, y, 0.4 * s); collide((x, y, z + 0.75), (0.4, 0.4, 1.5))
+
+
+# h3: Kenney commercial families -> distinct swatches (his small buildings: wall, stone trim, cream sill, frame #64787C -> #738A8F, glass #D0D4D8 -> #E4EAEE; x1.15)
+def shop_recol(wall, wall_dk, trim='#EFE0C4', sill='#FFF4E8', frame='#738A8F', glass='#E4EAEE'):
+    return {'#60667D': wall, '#5A6078': wall_dk, '#737990': trim, '#C9C9DD': trim, '#E8E8F0': sill, '#3D3F4B': frame, '#4E5160': frame, '#7DA6E1': glass}
 
 
 def kit_shop(key, rel, x, y, w_, sign, bar, recol=None, z=TOP):
@@ -1602,8 +1619,8 @@ def build_work():
                   [(-9.0, -1.0), (-9.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
     zt = terrace(-2.0, 0.6, 8.6, 9.2, 0.45, step_x=3.3, step_w=3.0)
     taxi(2.0, -3.5); bin_(-6.0, -2.7); hydrant(6.5, -2.7)   # s2
-    kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 7.0, BOARD[0], CAP, z=zt)   # r10: 9.0 -> 7.0 m (0.78x, hero buildings ~25% too big vs the hero); r3: bold kit hero
-    kit_shop('how_i_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-k.glb', -7.4, 5.8, 6.4, BOARD[1], CAP)
+    kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 7.0, BOARD[0], CAP, recol=shop_recol('#A14E3C', '#8C4434'), z=zt)   # r10: 9.0 -> 7.0 m (0.78x, hero buildings ~25% too big vs the hero); r3: bold kit hero
+    kit_shop('how_i_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-k.glb', -7.4, 5.8, 6.4, BOARD[1], CAP, recol=shop_recol('#F8DDCF', '#E6C8B8'))
     potted(-10.4, 3.4, s=1.1); crates(-4.0, 3.4)
     pond(2.0, -6.0, 7.0, 3.4)
     hedge(-6.2, -9.1, -2.0, -8.5); hedge(6.0, -9.1, 9.6, -8.5)
@@ -1647,9 +1664,9 @@ def build_travel():
 def build_brands():
     S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (9.0, -0.6), (9.0, -4.0), (HX, -4.0)], [(-7.4, -0.6), (-7.4, 2.0)], [(0.4, -0.6), (0.4, 1.4)],
                   [(8.3, -0.6), (8.3, 2.2)], [(-6.0, -0.6), (-6.0, -6.0), (2.0, -6.0), (2.0, -0.6)]]
-    kit_shop('starbucks', 'kenney-city-kit-commercial/x/Models/GLB format/building-c.glb', -7.4, 5.6, 5.8, mat('sb_green', '#1E6B4A'), CAP)
+    kit_shop('starbucks', 'kenney-city-kit-commercial/x/Models/GLB format/building-c.glb', -7.4, 5.6, 5.8, mat('sb_green', '#1E6B4A'), CAP, recol=shop_recol('#B9604A', '#9E5040'))
     mcd_shop(0.4, 5.2)
-    kit_shop('nike', 'kenney-city-kit-commercial/x/Models/GLB format/building-h.glb', 8.3, 5.6, 5.6, mat('nk_black', '#222222'), WHITE_P)
+    kit_shop('nike', 'kenney-city-kit-commercial/x/Models/GLB format/building-h.glb', 8.3, 5.6, 5.6, mat('nk_black', '#222222'), WHITE_P, recol=shop_recol('#E6DACB', '#CFC2B2', frame='#3E4246'))
     cart(4.8, -2.6, 0.0)   # s3: rickshaw out of the path square (the shamiana stands there; the taxi is the street vehicle)
     for i, m in enumerate(SCOOT):   # c1: parked row moved west (was x -3.2..-0.5 on the front row = the only 5.3 m span the name board can take)
         scooter(-9.2 + i * 0.75, -8.2, math.pi / 2, m)
