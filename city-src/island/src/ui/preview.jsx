@@ -5,6 +5,9 @@ import { ui } from './store';
 // ?skin=a..e: HUD look choices (skins/skin-x.css), loaded after ui.css
 const SKIN = new URLSearchParams(location.search).get('skin');
 if (/^[a-e]$/.test(SKIN)) import(`./skins/skin-${SKIN}.css`);
+// ?layout=1..5: HUD layout choices (layouts/layout-N.css)
+const LAYOUT = new URLSearchParams(location.search).get('layout');
+if (LAYOUT && /^[1-5]$/.test(LAYOUT)) import(`./layouts/layout-${LAYOUT}.css`);
 
 const W = window;
 W.__ui = ui;

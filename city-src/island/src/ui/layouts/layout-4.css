@@ -1,0 +1,17 @@
+/* L4 Split (Google Maps): name + nav in one full-width top bar; place panel = right card on desk, full-width sheet on phone. */
+@import './_common.css';
+.u-root { --l4-bar: 56px; }
+.u-root .u-top { display: flex !important; position: absolute; top: var(--u-top); left: var(--u-pad); right: var(--u-pad); height: var(--l4-bar); box-sizing: border-box; padding: 4px; align-items: center; justify-content: space-between; gap: 8px;
+  border-radius: var(--u-pill); background: var(--u-card); box-shadow: var(--k-panel-sh, var(--u-shadow)); z-index: 4; }
+.u-root .u-top .u-name { position: static; height: 48px; min-width: 0; padding: 0 16px; flex-direction: row; align-items: center; gap: 10px; border-radius: var(--u-pill); }
+.u-root .u-top .u-name .u-pp__bar { display: none; }
+.u-root.is-desk .u-top .u-name .u-pp { display: flex; }
+.u-root .u-top .u-nav, .u-root.is-phone .u-top .u-nav { position: static; height: 48px; padding: 0; background: transparent !important; box-shadow: none !important; }
+.u-root .u-top .u-nav button, .u-root.is-phone .u-top .u-nav button { height: 48px; border-radius: var(--u-pill); }
+.u-root .u-drop { top: calc(var(--u-top) + var(--l4-bar) + 8px); z-index: 3; }
+.u-root .u-toast { top: calc(var(--u-top) + var(--l4-bar) + 12px); }
+.u-root .l4h, .u-root.is-phone .u-panel::before, .u-root.is-phone .u-pass::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+.u-root.is-phone .u-panel { inset: calc(var(--u-top) + var(--l4-bar) + 12px) 0 0; border-radius: 24px 24px 0 0; z-index: 3; }
+.u-root.is-phone .u-panel__h { padding-top: 26px; }
+.u-root.is-phone .u-pass { inset: calc(var(--u-top) + var(--l4-bar) + 12px) 0 0; border-radius: 24px 24px 0 0; padding-top: 26px; }
+.u-root.is-desk .u-panel, .u-root.is-desk .u-scrim--pass .u-pass { top: calc(var(--u-top) + var(--l4-bar) + 12px); right: var(--u-pad); bottom: var(--u-pad); left: auto; width: 420px; border-radius: 24px; animation-name: u-side; }

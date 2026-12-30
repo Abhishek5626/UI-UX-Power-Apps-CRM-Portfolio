@@ -1,0 +1,26 @@
+/* L3 Floating dock (OpenTable/Apple Maps): one centred bottom dock (name+count, About/Work/Contact, sound); menus + panels = centred floating cards. */
+@import './_common.css';
+.u-root { --l3-dock: 60px; --l3-lift: calc(var(--u-bot) + var(--l3-dock) + 12px); }
+.u-root .u-top { display: flex !important; position: absolute; left: 50%; translate: -50% 0; bottom: var(--u-bot); align-items: center; gap: 4px; height: var(--l3-dock); padding: 6px; box-sizing: border-box;
+  max-width: calc(100% - 2 * var(--u-pad)); border-radius: var(--u-pill); background: var(--u-card); box-shadow: var(--k-panel-sh, var(--u-shadow)); }
+.u-root .u-top .u-name { position: static; height: 48px; min-width: 0; padding: 0 14px; justify-content: center; gap: 3px; border-radius: var(--u-pill); flex: none; }
+.u-root .u-top .u-name .u-pp__bar { display: none; }
+.u-root .u-top .u-nav, .u-root.is-phone .u-top .u-nav { position: static; height: 48px; padding: 0; gap: 2px; background: transparent !important; box-shadow: none !important; }
+.u-root .u-top .u-nav button:not(.u-nav__ico), .u-root.is-phone .u-top .u-nav button:not(.u-nav__ico) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 48px; min-width: 56px; padding: 0 8px; font-size: 11px; border-radius: 24px; }
+.u-root .u-top .u-nav button:not(.u-nav__ico)::before { content: ''; }
+.u-root .u-top .u-nav .u-nav__ico, .u-root.is-phone .u-top .u-nav .u-nav__ico { display: grid; width: 48px; height: 48px; border-radius: 50%; }
+.u-root.is-phone .u-joy, .u-root.is-phone .u-acts { bottom: var(--l3-lift); }
+.u-root.is-phone .u-prox { bottom: calc(var(--l3-lift) + 196px); }
+.u-root.is-phone .u-post { bottom: calc(var(--l3-lift) + 160px); }
+.u-root.is-phone .u-welcome { bottom: var(--l3-lift); }
+.u-root .u-toast { top: var(--u-top); }
+/* menus: card above the dock */
+.u-root .u-drop { z-index: 3; top: auto; left: 50%; right: auto; translate: -50% 0; bottom: var(--l3-lift); width: min(360px, calc(100% - 2 * var(--u-pad))); max-height: calc(100% - var(--u-top) - var(--l3-lift) - 12px); border-radius: 24px; animation: l3-in .24s var(--u-ease) both; }
+/* panels: centred floating cards */
+.u-root .u-panel, .u-root.is-phone .u-panel { inset: var(--u-top) var(--u-pad) var(--l3-lift); border-radius: 24px; animation: l3-in .3s var(--u-ease) both; box-shadow: var(--k-panel-sh, var(--u-shadow)); }
+.u-root.is-desk .u-panel { left: 50%; right: auto; width: 560px; translate: -50% 0; top: 40px; }
+.u-root.is-phone .u-pass, .u-root.is-desk .u-scrim--pass .u-pass { position: absolute; inset: var(--u-top) var(--u-pad) var(--l3-lift); width: auto; max-height: none; border-radius: 24px; padding: 20px 16px; animation-name: l3-in; }
+.u-root.is-desk .u-scrim--pass .u-pass { left: 50%; right: auto; width: 560px; translate: -50% 0; top: 40px; padding: 24px; }
+.u-root .is-out > .u-panel, .u-root .is-out .u-pass, .u-root .is-out > .u-drop { animation: l3-out .2s var(--u-ease) both; }
+@keyframes l3-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes l3-out { to { opacity: 0; transform: translateY(12px) scale(.98); } }

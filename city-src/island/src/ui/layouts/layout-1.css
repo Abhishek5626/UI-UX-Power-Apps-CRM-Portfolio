@@ -1,0 +1,27 @@
+/* L1 Map sheet (AllTrails): name = bottom peek sheet with handle; menu, work, panel, passport = bottom sheets; controls float above. */
+@import './_common.css';
+.u-root { --l1-peek: calc(var(--u-bot) + 64px); }
+.u-root .l1h, .u-root.is-phone .u-name::before, .u-root .u-menu::before, .u-root .u-drop--r::before, .u-root .u-panel::before, .u-root.is-phone .u-pass::before, .u-root.is-desk .u-scrim--pass .u-pass::before {
+  content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+.u-root.is-phone .u-name { top: auto; left: 0; right: 0; bottom: 0; height: var(--l1-peek); box-sizing: border-box; min-width: 0; flex-direction: row; align-items: center; justify-content: space-between;
+  padding: 20px var(--u-pad) var(--u-bot); border-radius: 24px 24px 0 0; background: var(--u-card) !important; color: var(--u-ink) !important; box-shadow: var(--k-panel-sh, var(--u-shadow)); }
+.u-root.is-phone .u-name .u-name__t { font-size: 17px; }
+.u-root.is-phone .u-name .u-pp__bar { min-width: 96px; }
+.u-root.is-phone .u-joy, .u-root.is-phone .u-acts { bottom: calc(var(--l1-peek) + 12px); }
+.u-root.is-phone .u-prox { bottom: calc(var(--l1-peek) + 196px); }
+.u-root.is-phone .u-post { bottom: calc(var(--l1-peek) + 172px); }
+.u-root.is-phone .u-welcome { bottom: calc(var(--l1-peek) + 12px); }
+/* sheets */
+.u-root .u-drop { z-index: 3; top: auto; bottom: 0; max-height: 78%; padding: 28px var(--u-pad) calc(var(--u-bot) + 8px); border-radius: 24px 24px 0 0; animation: l1-up .3s var(--u-ease) both; }
+.u-root.is-phone .u-drop { left: 0; right: 0; width: auto; }
+.u-root.is-desk .u-drop--l { left: var(--u-pad); width: 380px; }
+.u-root.is-desk .u-drop--r { right: var(--u-pad); width: 360px; }
+.u-root .is-out > .u-drop, .u-root .is-out > .u-panel { animation: l1-down .25s var(--u-ease) both; }
+.u-root.is-phone .u-panel { inset: 22% 0 0; border-radius: 24px 24px 0 0; z-index: 3; animation: l1-up .34s var(--u-ease) both; }
+.u-root.is-phone .u-panel__h { padding-top: 28px; }
+.u-root.is-desk .u-panel { top: auto; right: auto; left: 50%; bottom: 0; height: 64%; width: 560px; translate: -50% 0; border-radius: 24px 24px 0 0; animation: l1-up .34s var(--u-ease) both; }
+.u-root.is-desk .u-panel__h { padding-top: 28px; }
+.u-root.is-phone .u-pass { inset: 14% 0 0; border-radius: 24px 24px 0 0; padding-top: 28px; }
+.u-root.is-desk .u-scrim--pass .u-pass { top: auto; bottom: 0; left: 50%; width: 560px; height: 70%; translate: -50% 0; border-radius: 24px 24px 0 0; padding-top: 28px; animation-name: l1-up; }
+@keyframes l1-up { from { transform: translateY(100%); } }
+@keyframes l1-down { to { transform: translateY(100%); } }

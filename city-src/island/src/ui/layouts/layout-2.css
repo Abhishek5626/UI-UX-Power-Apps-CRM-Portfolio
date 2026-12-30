@@ -1,0 +1,19 @@
+/* L2 Corner HUD (Dott/Instagram): name chip top-left, round icon stack top-right, menu = left drawer. */
+@import './_common.css';
+.u-root .u-name { z-index: 4; height: 48px; min-width: 0; box-sizing: border-box; flex-direction: row; align-items: center; gap: 10px; padding: 0 16px; border-radius: var(--u-pill); }
+.u-root .u-name .u-pp__bar { display: none; }
+.u-root.is-desk .u-name .u-pp { display: flex; }
+.u-root .u-nav, .u-root.is-phone .u-nav { flex-direction: column; height: auto; padding: 0; gap: 10px; background: transparent !important; box-shadow: none !important; }
+.u-root .u-nav button, .u-root.is-phone .u-nav button { width: 48px; height: 48px; padding: 0; font-size: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--k-face, var(--u-card)) !important; box-shadow: var(--k-up, var(--u-shadow)); }
+.u-root .u-nav button.is-on { background: var(--k-hot, var(--u-soft)) !important; color: var(--k-hot-ink, inherit); }
+.u-root .u-nav button:not(.u-nav__ico)::before { content: ''; }
+.u-root.is-phone .u-nav .u-nav__ico { display: grid; }
+.u-root .u-menu { z-index: 3; top: 0; bottom: 0; left: 0; width: min(330px, 86%); max-height: none; border-radius: 0 24px 24px 0; padding: calc(var(--u-top) + 60px) var(--u-pad) calc(var(--u-bot) + 8px); animation: l2-in .28s var(--u-ease) both; }
+.u-root .is-out > .u-menu { animation: l2-out .2s var(--u-ease) both; }
+.u-root .u-drop--r { top: var(--u-top); right: calc(var(--u-pad) + 60px); width: min(300px, calc(100% - 2 * var(--u-pad) - 60px)); }
+.u-root .u-toast { left: var(--u-pad); right: calc(var(--u-pad) + 60px); top: calc(var(--u-top) + 60px); max-width: none; transform: translateY(-8px); }
+.u-root .u-toast.is-on { transform: none; }
+.u-root.is-desk .u-panel { top: var(--u-top); right: calc(var(--u-pad) + 60px); bottom: var(--u-pad); }
+@keyframes l2-in { from { transform: translateX(-100%); } }
+@keyframes l2-out { to { transform: translateX(-100%); } }

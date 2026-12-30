@@ -1,0 +1,6 @@
+(() => { const W = innerWidth, o = {}, vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0' ? r : null; };
+for (const s of ['.u-top', '.u-name', '.u-nav', '.u-drop', '.u-panel', '.u-pass', '.u-post', '.u-joy', '.u-acts']) { const e = document.querySelector(s); const r = e && vis(e); if (r) o[s.slice(3)] = Math.round(r.left) + '/' + Math.round(W - r.right); }
+const ctl = [...document.querySelectorAll('.u-joy, .u-acts .u-round')].map(vis).filter(Boolean), bad = [];
+for (const e of document.querySelectorAll('.u-name, .u-nav, .u-top, .u-post, .u-toast.is-on, .u-help, .u-cam')) { const r = vis(e); if (!r) continue; for (const c of ctl) if (r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top) bad.push(e.className.split(' ')[0]); }
+const small = [...document.querySelectorAll('.u-root button')].map(b => [b, vis(b)]).filter(([b, r]) => r && (r.width < 43.5 || r.height < 43.5) && !b.closest('.u-slots, .u-how')).map(([b, r]) => (b.className || b.textContent).slice(0, 12) + ':' + Math.round(r.width) + 'x' + Math.round(r.height));
+return JSON.stringify({ ...o, overlap: [...new Set(bad)], small: [...new Set(small)].slice(0, 6) }); })()

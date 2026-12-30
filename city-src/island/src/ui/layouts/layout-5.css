@@ -1,0 +1,19 @@
+/* L5 Minimal (Instagram pin/Apple Maps): one round menu button (count badge) opens the stack; small anchored cards with a tail. */
+@import './_common.css';
+.u-root .u-name, .u-root.is-phone .u-name, .u-root.is-desk .u-name { width: 52px; height: 52px; min-width: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.u-root .u-name::before { content: ''; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--i-menu) center / contain no-repeat; mask: var(--i-menu) center / contain no-repeat; }
+.u-root .u-name .u-name__t, .u-root .u-name .u-pp__bar { display: none; }
+.u-root .u-name .u-pp, .u-root.is-desk .u-name .u-pp { display: block; position: absolute; top: -4px; right: -6px; }
+.u-root .u-name .u-pp__n { display: block; min-width: 24px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: var(--u-pill); background: var(--u-grad); color: #fff; font: 700 11px/22px inherit; text-align: center; box-shadow: 0 0 0 2px var(--u-card); }
+.u-root .u-nav { display: none; }
+.u-root:has(.u-drop) .u-nav { display: flex; left: calc(var(--u-pad) + 62px); right: auto; }
+.u-root .u-drop--r { left: var(--u-pad); right: auto; }
+.u-root .u-toast { top: calc(var(--u-top) + 64px); }
+/* small anchored cards with a tail toward the hero (screen centre) */
+.u-root .u-panel::after, .u-root .u-post::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); background: var(--u-card); border-radius: 0 0 4px 0; }
+.u-root.is-phone .u-panel { inset: auto var(--u-pad) calc(50% + 32px); height: calc(50% - 32px - var(--u-top) - 64px); border-radius: var(--u-r); animation-name: u-up; }
+.u-root.is-desk .u-panel { top: auto; right: auto; left: 50%; bottom: calc(50% + 32px); width: 380px; height: min(420px, calc(50% - 100px)); translate: -50% 0; border-radius: var(--u-r); animation-name: u-up; }
+.u-root.is-phone .u-post { top: auto; bottom: calc(50% + 32px); left: var(--u-pad); right: var(--u-pad); }
+.u-root.is-desk .u-post { top: auto; bottom: calc(50% + 32px); width: 380px; margin-left: 0; translate: -50% 0; }
+.u-root.is-phone .u-pass { inset: var(--u-top) var(--u-pad) var(--u-bot); border-radius: var(--u-r); padding: 20px 16px; }
+.u-root.is-desk .u-scrim--pass .u-pass { left: 50%; width: 560px; translate: -50% 0; animation-name: u-up; }

@@ -82,6 +82,7 @@ function TopBar() {
   const [sheet, sound, c] = [useUI(s => s.sheet), useUI(s => s.sound), useUI(s => s.content)];
   const toggle = k => { tap(); S().set({ sheet: sheet === k ? null : k }); };
   return <>
+    <div className="u-top" style={{ display: 'contents' }}>{/* box only for ?layout= (ui/layouts) */}
     <button type="button" className="u-name" aria-expanded={sheet === 'menu'} aria-label="Menu, stamps and how to explore" onClick={() => toggle('menu')}>
       <span className="u-name__t">{c?.owner || 'Abhishek'}</span><Progress />
     </button>
@@ -91,6 +92,7 @@ function TopBar() {
       <button type="button" onClick={() => { tap(); S().openPanel('say-hello'); }}>Contact</button>
       <button type="button" className="u-nav__ico" aria-pressed={sound} aria-label={sound ? 'Mute sound' : 'Turn sound on'} onClick={() => { tap(); S().setSound(!sound); }}><Ico k={sound ? 'soundOn' : 'soundOff'} size={18} /></button>
     </nav>
+    </div>
     <Leave on={sheet === 'menu'} ms={150}><Menu /></Leave>
     <Leave on={sheet === 'work'} ms={150}><WorkMenu /></Leave>
   </>;
