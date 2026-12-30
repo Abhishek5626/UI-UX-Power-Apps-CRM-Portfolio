@@ -32,7 +32,7 @@
    ],
    "empty_cells": 0,
    "tris": 53306,
-   "raw_bytes": 5647608
+   "raw_bytes": 5647388
   },
   {
    "id": "work",
@@ -63,7 +63,7 @@
    ],
    "empty_cells": 0,
    "tris": 41856,
-   "raw_bytes": 4573480
+   "raw_bytes": 4573124
   },
   {
    "id": "travel",
@@ -94,7 +94,7 @@
    ],
    "empty_cells": 0,
    "tris": 51446,
-   "raw_bytes": 5183168
+   "raw_bytes": 5183212
   },
   {
    "id": "brands",
@@ -126,7 +126,7 @@
    ],
    "empty_cells": 0,
    "tris": 36765,
-   "raw_bytes": 3847604
+   "raw_bytes": 3847912
   }
  ],
  "bridges": [

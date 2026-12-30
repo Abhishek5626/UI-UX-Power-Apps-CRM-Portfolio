@@ -189,6 +189,7 @@ PATHM = mat('path', '#CDB894')
 # s1: his stone = tops one swatch lighter than sides (DETAIL_INVENTORY rule). His #DCD4C4 / #D4C8B8 / #B8AC9C mapped x1.15 through our light (his #D3C8B6 = our #F3E6C7)
 S_TOP = mat('s_top', '#FBF0D9'); S_SIDE = mat('s_side', '#EFE0C4'); S_LOW = mat('s_low', '#D4C6AB'); S_ALT = mat('s_alt', '#F6E9D0')
 MOSS = mat('moss', '#7E9A5C')
+JOINT_DK = mat('joint_dk', '#6E604E')   # g3: his rim/kerb joints read as dark lines; ours showed the pale core through the gaps
 # tiles: per-slab value jitter +-7% plus ~8% darker accent slabs (auditor t1: +-3% read as one beige) (his paving colour varies per tile on top of the AO); r13 base: warmer, toward his (210,180,145)
 PAVE = [mat('pave%d' % (i + 1), h) for i, h in enumerate(('#DFC8AB', '#D9C0A1', '#E4CEB3'))] + [mat('tile%d' % (i + 1), h, soft=True) for i, h in enumerate(('#F3E6C7', '#FFF3D6', '#CDBFA4'))]   # t6b: dark slab greyer/darker (his dark slabs read stronger); t6: his plaza = bevelled cream grid + single off-colour slabs: base 75% / light 13% / dark 12% (his flat-slab colours #DDD3C4 / #B9AD9B mapped x1.15 through our light); PAVE[0..2] = bridges/terraces
 PATHV = [mat('path%s' % k, '#%02X%02X%02X' % tuple(round(int('CDB894'[j:j + 2], 16) * f) for j in (0, 2, 4))) for k, f in (('', 1.0), ('d', 0.94), ('l', 1.06))]
@@ -1304,7 +1305,7 @@ def shell(iid):
     bm = bmesh.new()
     f = bm.faces.new([bm.verts.new((x, y, TOP - 0.07)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
     r = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, 0, -(TOP + 0.75)), verts=[g_ for g_ in r['geom'] if isinstance(g_, bmesh.types.BMVert)])
-    add(obj_from_bm('core', bm, STONE2))
+    add(obj_from_bm('core', bm, JOINT_DK))
     bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, TOP - 0.07)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
     add(obj_from_bm('joints', bm, JOINT))   # the extruded core has no top cap: without this the joints show the water
     # s1: his rim = 3 running-bond body courses of separate chamfered blocks (per-block swatch, darkest at the bottom, moss on the middle one) + a cap course; every top one swatch lighter than its face
@@ -1317,15 +1318,15 @@ def shell(iid):
             sx = x + math.cos(a) * sh_; sy = y + math.sin(a) * sh_
             u = tr.random()
             side = S_LOW if course == 0 and u < 0.6 else (S_SIDE if u < 0.62 else S_ALT if u < 0.82 else S_LOW)
-            add(box2('blk', (sx, sy, z0 + hc / 2), (d - 0.09, 0.9, hc - 0.07), side, S_ALT, rz=a, bevel=0.04))
+            add(box2('blk', (sx, sy, z0 + hc / 2), (d - 0.12, 0.9, hc - 0.07), side, S_ALT, rz=a, bevel=0.04))
             if course == 1 and tr.random() < 0.1:
                 add(box('moss', (sx + math.cos(a) * tr.uniform(-0.3, 0.3), sy + math.sin(a) * tr.uniform(-0.3, 0.3), z0 + 0.12), (tr.uniform(0.35, 0.6), 0.93, tr.uniform(0.1, 0.18)), MOSS, rz=a, bevel=0.02))
     pts, d = along(rrect(HX - 0.22, HY - 0.22, RC - 0.2), 1.45)
     for (x, y), a in pts:
         if any(math.hypot(x - gx, y - gy) < gr for gx, gy, gr in S['skip_kerb']):
             continue
-        add(box2('kerb', (x, y, TOP + 0.08), (d - 0.05, 0.62, 0.26), S_SIDE, S_TOP if tr.random() < 0.85 else S_ALT, rz=a, bevel=0.04))
-        add(box('kshadow', (x, y, TOP - 0.03), (d, 0.66, 0.04), S_LOW, rz=a, bevel=0.0))   # dark line under the cap (his ledge reads vc 0.22)
+        add(box2('kerb', (x, y, TOP + 0.08), (d - 0.08, 0.62, 0.26), S_SIDE, S_TOP if tr.random() < 0.85 else S_ALT, rz=a, bevel=0.04))
+        add(box('kshadow', (x, y, TOP - 0.03), (d, 0.66, 0.04), JOINT_DK, rz=a, bevel=0.0))   # dark line under the cap (his ledge reads vc 0.22)
     # tiles: the walking loop is now laid as 0.55 m setts in the path stone inside the paving (was a flat 2 cm strip on top)
     S['walk'].insert(0, {'kind': 'island', 'hx': HX - 0.9, 'hy': HY - 0.9, 'r': RC, 'z': TOP})
 
