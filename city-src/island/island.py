@@ -274,9 +274,12 @@ def hydrant(x, y):
 def bench(x, y, rz=0.0, z=TOP):
     R_ = Matrix.Rotation(rz, 3, 'Z')
     at = lambda dx, dy, dz: Vector((x, y, z)) + R_ @ Vector((dx, dy, dz))
-    add(box('bs', at(0, 0, 0.45), (1.8, 0.5, 0.1), SEAT, rz, 0.03), box('bb', at(0, 0.24, 0.8), (1.8, 0.08, 0.42), SEAT, rz, 0.03),
-        *[box('bl', at(sx, 0, 0.22), (0.1, 0.5, 0.44), POST, rz, 0.02) for sx in (-0.75, 0.75)])
-    spot(x, y, 1.0); collide((x, y, z + 0.45), (1.8, 0.6, 0.9), rz)
+    BW = mat('bench_wood', '#8A5A3C')   # b1: his Seoul bench = stone legs #D4C8B8 + dark wood slats, 0.94-1.18 m long (ours x1.18)
+    add(*[box('bs', at(0, v, 0.46), (1.25, 0.2, 0.06), BW, rz, 0.02) for v in (-0.11, 0.11)],
+        *[box('bb', at(0, 0.24, zz), (1.25, 0.05, 0.11), BW, rz, 0.02) for zz in (0.68, 0.84)],
+        *[box('bbp', at(sx, 0.25, 0.66), (0.07, 0.07, 0.42), BW, rz, 0.01) for sx in (-0.5, 0.5)],
+        *[box2('bl', at(sx, 0, 0.215), (0.16, 0.5, 0.43), S_SIDE, S_TOP, rz=rz, bevel=0.03) for sx in (-0.5, 0.5)])
+    spot(x, y, 0.75); collide((x, y, z + 0.45), (1.3, 0.55, 0.9), rz)
 
 
 def planter(x, y, z=TOP):
@@ -396,7 +399,7 @@ def lawn(x0, y0, x1, y1, trees=0, leafs=None, z=TOP):
     if trees == 0:   # bare lawn: still counts as filled, flowers along its edge
         for t in np.linspace(0.15, 0.85, max(1, int((x1 - x0) / 1.6))):
             add(ball('fl', (x0 + (x1 - x0) * t, y0 + 0.45, TOP + 0.3), 0.22, MARI2 if int(t * 10) % 2 else LEAF[3], sub=1))
-    spot((x0 + x1) / 2, (y0 + y1) / 2, 0.0); S['marks'].setdefault('lawns', []).append([x0, y0, x1, y1])
+    spot((x0 + x1) / 2, (y0 + y1) / 2, 0.0); S['marks'].setdefault('lawns', []).append([x0, y0, x1, y1, TOP])
     S['fill_block'] = S.get('fill_block', []) + [(x0, y0, x1, y1)]
 
 
@@ -1257,9 +1260,29 @@ def fill(iid):
     return empty
 
 
+def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -> a Mumbai vada-pav thela: wood cart, steel counter, kadhai, umbrella, steam
+    c, s_ = math.cos(rz), math.sin(rz); at = lambda u, v, z: (x + u * c - v * s_, y + u * s_ + v * c, TOP + z)
+    TL = mat('thela_teal', '#308C74'); UMB = [mat('umb_red', '#C8463A'), mat('umb_cream', '#F6E9D0')]; STM = mat('steam', '#FBF7F0', soft=True)
+    add(box2('vc_body', at(0, 0, 0.62), (1.2, 0.75, 0.5), TL, CHROME, rz=rz, bevel=0.04),
+        box('vc_top', at(0, 0, 0.9), (1.3, 0.85, 0.05), CHROME, rz=rz, bevel=0.02),
+        box('vc_board', at(0, -0.39, 0.62), (0.7, 0.03, 0.26), mat('bd_yel', '#E8B73A'), rz=rz, bevel=0.01),
+        *[wheel(at(u, 0.0, 0.3), 0.3, 0.05, rz, TYRE) for u in (-0.42, 0.42)],
+        *[cyl('vc_leg', at(u, v, 0), 0.025, 0.4, POST, 6) for u in (-0.55, 0.55) for v in (-0.3, 0.3)][:2],
+        cyl('vc_kadhai', at(0.3, -0.08, 0.92), 0.24, 0.1, BLACK, 12, r2=0.3), cyl('vc_oil', at(0.3, -0.08, 0.99), 0.26, 0.02, mat('oil', '#C8902A'), 12),
+        *[ball('vc_vada', at(-0.25 + 0.13 * (i % 3), -0.12 + 0.13 * (i // 3), 0.97), 0.06, mat('vada', '#D89A3A'), sub=1, sq=0.8) for i in range(6)],
+        *[ball('vc_pav', at(-0.4 + 0.12 * i, 0.22, 0.97), 0.06, mat('pav', '#E8C48A'), sub=1, sq=0.7) for i in range(4)],
+        cyl('vc_pole', at(-0.05, 0.3, 0.92), 0.025, 0.85, POST, 6),
+        *[box('vc_umb', at(-0.05 + 0.33 * math.cos(a), 0.3 + 0.33 * math.sin(a), 1.68), (0.62, 0.36, 0.04), UMB[i % 2], rz=rz + a, bevel=0.0, tilt=0.38) for i, a in enumerate(np.linspace(0, 2 * math.pi, 8, endpoint=False))],
+        ball('vc_knob', at(-0.05, 0.3, 1.82), 0.04, POST, sub=1))
+    for i, (u, v, z, r) in enumerate(((0.35, -0.2, 1.12, 0.1), (0.42, -0.32, 1.3, 0.13), (0.55, -0.42, 1.52, 0.16))):   # steam puffs off the kadhai, out past the umbrella rim
+        add(ball('steam', at(u, v, z), r, STM, sub=2))
+    spot(x, y, 0.8); collide((x, y, TOP + 0.85), (1.3, 0.85, 1.7), rz); S['marks']['steam'] = at(0.42, -0.32, 0)[:2]
+    log('vada cart at', round(x, 1), round(y, 1))
+
+
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
 # s1: clear walking lines (user 30 Dec: "no blockage in his walking path"): any standing prop whose footprint reaches the 2 m path band (+0.3 m) is not placed
-CLEAR_R = {'lamp': 0.15, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.6, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
+CLEAR_R = {'lamp': 0.15, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.65, 'vada_cart': 0.75, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
            'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'pine': 0.5, 'banyan': 0.8}   # real footprint half-widths
 
 
@@ -1356,21 +1379,59 @@ def put_first(fn, r, cands, *a):   # first candidate that clears the path band a
     log('put_first skipped', [why(x, y, r) for x, y in cands])
 
 
-def name_board(name, k, pref=()):   # s2: his island name boards (one per island, ~5 x 2 m, two posts, letters raised off the board), facing the camera (-y)
-    BD = [(BOARD[0], mat('nb_gold', '#D8A848')), (BOARD[1], WHITE_P), (mat('nb_blue', '#3F6FA8'), WHITE_P), (BLACK, mat('nb_cream', '#FCF8F0'))][k % 4]
-    for x, y in list(pref) + [(xx, -HY + yy) for yy in (1.7, 2.6) for xx in (-HX + 3.4, -HX + 6.0, HX - 3.4, HX - 6.0, -6.5, 6.5, -1.5, 1.5, -4.0, 4.0)]:
-        w0 = max(3.2, 0.42 * len(name) + 0.9)
-        if all(free(xx_, y, 0.5) for xx_ in (x - w0 / 2 + 0.3, x, x + w0 / 2 - 0.3)):
-            break
-    else:
-        x, y = next(((xx, yy) for yy in np.arange(-HY + 1.7, -HY + 5.0, 0.4) for xx in np.arange(-HX + 3, HX - 3, 0.5) if all(free(xx_, yy, 0.5) for xx_ in (xx - w0 / 2 + 0.3, xx, xx + w0 / 2 - 0.3))), (None, None))
+NB_SUB = {'studio': 'WHO I AM', 'work': 'WHAT I HAVE MADE', 'travel': 'WHERE I HAVE BEEN', 'brands': 'WHAT I LOVE'}
+
+
+def name_board(name, k, sub='', W=5.3):   # b1: his SEOUL board: 4.9-5.7 x 1.8-2.1 m, slanted back ~20 deg on posts, big raised letters, front-left of the island
+    PAL = [('#308C74', '#D8A848', '#5C3C2C', '#7C7C80'), ('#3C5848', '#FCF8F0', '#B8885C', '#B8885C'),
+           ('#F4ECE4', '#3F6FA8', '#5C3C2C', '#80B8D4'), ('#2C2420', '#FCF8F0', '#2C2420', '#7C7C80')][k % 4]
+    BDm, LT, PS, CP = [mat('nb%d_%d' % (k, i), c, soft=(i == 1)) for i, c in enumerate(PAL)]
+    ok = lambda x, y: all(near_path(x + u, y + v) >= 1.0 and inside_rr(x + u, y + v, HX - 0.7, HY - 0.7, RC) and not any(math.hypot(x + u - a, y + v - b) < c + 0.25 for a, b, c in S['spots'])
+                          for u in np.arange(-W / 2, W / 2 + 0.01, 0.45) for v in (-0.15, 0.55))
+    x, y = next(((xx, yy) for yy in (-HY + 1.2, -HY + 1.7, -HY + 2.3, -HY + 3.0) for xx in np.arange(-HX + 0.8 + W / 2, HX - 0.8 - W / 2, 0.25) if ok(xx, yy)), (None, None))
     if x is None:
-        log('name board skipped', name, [why(a, b_, 0.5) for a, b_ in pref]); return
-    w = max(3.2, 0.42 * len(name) + 0.9)
-    add(*[box2('nbpost', (x + u * (w / 2 - 0.25), y + 0.08, TOP + 0.75), (0.14, 0.14, 1.5), mat('nb_post', '#5C3C2C'), S_TOP, bevel=0.03) for u in (-1, 1)],
-        box2('nb', (x, y, TOP + 1.65), (w, 0.14, 0.95), BD[0], BD[0], bevel=0.05), box2('nbcap', (x, y, TOP + 2.17), (w + 0.16, 0.24, 0.08), mat('nb_cap', '#7C7C80'), S_TOP, bevel=0.03),
-        text3d('nb_txt', name, FONT_LAT, (x, y - 0.1, TOP + 1.65), 0.56, BD[1], ext=0.04))
-    spot(x, y, 1.6); collide((x, y, TOP + 1.1), (w, 0.3, 2.2))
+        log('name board skipped', name, why(-HX + 4, -HY + 1.5, 0.5)); return
+    a = math.radians(20); M = Matrix.Translation((x, y, TOP + 0.45)) @ Matrix.Rotation(-a, 4, 'X')   # local: board bottom-centre, faces -y; tilts top away from the camera
+    parts = [box2('nb', (0, 0, 0.72), (W, 0.16, 1.44), BDm, BDm, bevel=0.05), box2('nbcap', (0, 0.02, 1.48), (W + 0.16, 0.26, 0.1), CP, CP, bevel=0.03),
+             box2('nbrail', (0, 0.02, -0.03), (W + 0.1, 0.22, 0.08), CP, CP, bevel=0.03),
+             *[box2('nbpost', (u * (W / 2 - 0.55), 0.14, 0.4), (0.16, 0.12, 1.9), PS, PS, bevel=0.03) for u in (-1, 1)]]
+    for txt, sz, zz, ext in ((name, 0.62, 0.92, 0.07), (sub, 0.24, 0.33, 0.04)):
+        if not txt:
+            continue
+        o = text3d('nb_txt', txt, FONT_LAT, (0, -0.09, zz), sz, LT, ext=ext)
+        xs = [v.co.x for v in o.data.vertices]; f = min(1.0, (W - 0.5) / max(0.01, max(xs) - min(xs)))
+        o.data.transform(Matrix.Translation((0, -0.09, zz)) @ Matrix.Diagonal((f, 1, f, 1)) @ Matrix.Translation((0, 0.09, -zz))); parts.append(o)
+    for o in parts:
+        o.data.transform(M)
+    yb = y + 0.82 * math.sin(a) + 0.1   # back struts from the paving up to the board's back, plus stone footings
+    parts += [box2('nbstrut', (x + u * (W / 2 - 0.55), yb, TOP + 0.62), (0.12, 0.12, 1.24), PS, PS, bevel=0.02) for u in (-1, 1)]
+    parts += [box2('nbfoot', (x + u * (W / 2 - 0.55), y + 0.15, TOP + 0.07), (0.34, 0.7, 0.14), S_SIDE, S_TOP, bevel=0.03) for u in (-1, 1)]
+    add(*parts)
+    for u in (-W / 3, 0, W / 3):
+        spot(x + u, y + 0.2, 1.0)
+    collide((x, y + 0.25, TOP + 1.0), (W, 0.8, 2.0)); log('name board', name, round(x, 1), round(y, 1))
+
+
+def flowers(n=30):   # b1: his ~15-35 small flowers per island (0.17-0.22 m ours), white heads on pale stems, clumped along lawn edges + near lamps; never on paths
+    tr = random.Random(7 + n + len(S['spots']))
+    HEAD = [mat('fl_white', '#FCF8F0'), mat('fl_yel', '#F2D04A'), mat('fl_mari', '#F29A1E')]; STEM = mat('fl_stem', '#B4CCA0')
+    c_ = []
+    for x0, y0, x1, y1, *zz in S['marks'].get('lawns', []):
+        z = zz[0] if zz else TOP
+        c_ += [((x0 + x1) / 2 + tr.uniform(-0.45, 0.45) * (x1 - x0), y0 + 0.3, z + 0.25) for _ in range(3)] + [(x0 + 0.3, (y0 + y1) / 2 + tr.uniform(-0.4, 0.4) * (y1 - y0), z + 0.25) for _ in range(2)]
+    for lx, ly, lz in S['marks'].get('lamps', []):
+        c_ += [(lx + 0.55 * math.cos(t), ly + 0.55 * math.sin(t), lz - 2.2) for t in (tr.uniform(0, 6.28), tr.uniform(0, 6.28))]
+    tr.shuffle(c_); k = 0
+    for cx_, cy_, z in c_:
+        for _ in range(3):
+            if k >= n:
+                break
+            x, y = cx_ + tr.uniform(-0.25, 0.25), cy_ + tr.uniform(-0.25, 0.25)
+            if near_path(x, y) < 1.05 or any(math.hypot(x - a, y - b) < 0.3 for a, b, r in S['spots'] if r > 0.2 and r < 0.5):
+                continue
+            h = tr.uniform(0.13, 0.17)
+            add(cyl('fl_stem', (x, y, z), 0.012, h, STEM, 4), ball('fl_head', (x, y, z + h + 0.025), tr.uniform(0.035, 0.045), HEAD[tr.random() < 0.45 and 1 + (tr.random() < 0.5) or 0], sub=1, sq=0.7)); k += 1
+    log('flowers', k)
 
 
 def build_studio():
@@ -1384,6 +1445,7 @@ def build_studio():
     for lx in (3.4, 7.4):   # r11 row of 4 at y -3.8: -8.4 / -0.6 now sit on the square's corners
         stone_lantern(lx, -3.8)
     chai_stall(8.2, -8.6)
+    put_first(bench, 0.65, [(5.6, -3.4), (1.6, -3.4), (6.5, -6.6)], 0.0)   # b1: his 4 benches sit beside paths, back to the plaza
     signboard(-7.4, -8.6, 0.0, BOARD[0]); fountain([(-1.5, -7.8), (7.0, -8.0)])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
     lawn(-11.4, -8.4, -9.4, -3.2, trees=0); lawn(-11.4, -3.2, -6.2, -0.75, trees=0)   # r14: x1 -7.1 -> -6.2 (steps moved east);   # r13: front-left lawn bed under the terrace = the green mass his phone frame shows left of the palace
     for gx in np.arange(-10.6, -6.7, 0.75):   # lush: tall tufts across the bed, not only its edges
@@ -1466,6 +1528,8 @@ def build_brands():
     lamp(-3.2, 1.6); lamp(2.6, -2.0); lamp(-8.9, -3.0)
     crates(6.6, -3.6)
     hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -7.6), (5.5, -2.6), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0); bin_(-3.0, -2.2); hydrant(6.0, -2.2)   # s2: no pier
+    put_first(vada_cart, 0.75, [(-4.2, -2.4), (6.9, -2.4), (-8.0, -7.4)])   # b1: kerbside food stall
+    put_first(bench, 0.65, [(-8.0, -2.3), (4.0, -7.6), (-3.0, -7.6)], math.pi)
     for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
         bollard(-HX + 0.9, gy)
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7)]
@@ -1509,12 +1573,13 @@ for iid, name, cx, cy in ISLANDS:
     S = new_state()
     before = set(bpy.data.objects)
     BUILD[iid]()
-    name_board(name, [i[0] for i in ISLANDS].index(iid), {'studio': [(3.0, -8.6), (0.6, -8.6)]}.get(iid, ()))
+    name_board(name, [i[0] for i in ISLANDS].index(iid), NB_SUB[iid])
     if iid != 'studio':   # the studio square stays open paving like the reference plaza; props sit at the edges
         more_trees({'work': 3, 'travel': 2}.get(iid, 9))   # r6: work + travel calmer, like the ref islands
     kerb_band()
     edge_tufts()
     fill_empty = fill(iid) if iid != 'studio' else 0
+    flowers()
     shell(iid)
     new = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
     for o in new:

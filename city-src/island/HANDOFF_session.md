@@ -30,3 +30,9 @@ Crop boxes used for tile pairs: ours_m2 (150,640,570,1040), ours_d2 (720,560,192
 - Camera base x1.25 (World.tsx line ~282) after s3 pair: his hero read 1.3x ours.
 - Committed bb934dc + Wi-Fi refreshed. After that, uncommitted: placement fixes, edge tufts, lamp marks -> island.json 'lamps', Halos.
 - Next: pair s4, probes, commit, refresh; then MISSING_PROPS rows: big island sign like his Seoul board, food stall, more trees, flowers, steam puffs from chai stall, hydrant/bin on NYC-like brands kerb; music loads after first tap (fine).
+
+## 30 Dec, evening (b1, helper ran out of calls)
+- island.py patched in ONE pass (not one-bake-per-item as briefed): name_board() rewritten (5.3 x ~2 m, tilted 20 deg, two lines name + NB_SUB subtitle, per-island palettes from MISSING_PROPS row 2, scans front row left-to-right for a clear spot); vada_cart() (brands, put_first, steam puffs, CLEAR_R 0.75, marks 'steam'); flowers() 30/island after fill (lawn edges + lamp rings, near_path >= 1.05); bench() restyled stone legs + wood, 1.25 m (CLEAR_R 0.65); new benches on studio + brands via put_first. Lawn marks now carry z (5th value).
+- Pre-patch copy: C:/Users/Kuki/AppData/Local/Temp/claude/s/485567458213/scratchpad/island_before.py
+- Chain started: bake -> shrink -> bldpair b1 -> sheet final/parity/raw_bld/b1/sheet.jpg -> moveprobe -> legsprobe; log C:/Users/Kuki/AppData/Local/Temp/claude/s/485567458213/scratchpad/b1.log
+- NOT done: look at the sheet, fix what reads wrong (umbrella tilt sign, text fit, board spot), glb sizes check (<1 MB), probes read, commit.
