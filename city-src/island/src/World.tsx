@@ -22,7 +22,7 @@ const DUSK_Q = new URLSearchParams(location.search).get('dusk');   // ?dusk=0..1
 
 // ---------------------------------------------------------------- light: hemi 1.45, sun 2.5 (tight ortho box), cool fill, dusk palette
 const L = { hemiSky: ['#fbf6ee', '#f7d6c6'], sun: ['#fff0dc', '#ffbe94'], fill: ['#b7c6e6', '#9aa2e2'] };
-const SUN_DIR = new THREE.Vector3(...T(-10, -5.5, 8.6)).normalize();
+const SUN_DIR = new THREE.Vector3(-7, 26, 16).normalize();   // l1: his sun (-7,26,16), 56 deg up: short, dark shadows and a lit plaza
 function Lights() {
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!), fill = useRef<THREE.DirectionalLight>(null!);
   const { scene } = useThree();
@@ -37,7 +37,7 @@ function Lights() {
     const want = DUSK_Q !== null ? +DUSK_Q : useUI.getState().dusk ? 1 : 0, was = k.current;
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
     const e = 0.25 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.9; for (const m of GLOWS) m.emissiveIntensity = e;   // his: 0.25 + glow*dusk, so windows/signs glow by day too
-    hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.45 - 0.45 * d;
+    hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.15 - 0.3 * d;   // l1: less sky fill so cast shadows read darker
     sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 1.3 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);
     if (Math.abs(was - d) > 1e-4 || fr.current === 1) {
@@ -53,10 +53,10 @@ function Lights() {
   });
   const m = PHONE ? 1024 : 2048;
   return <>
-    <hemisphereLight ref={hemi} args={['#fbf6ee', '#9f907f', 1.45]} />
-    <directionalLight ref={sun} color="#fff0dc" intensity={2.7} castShadow shadow-mapSize={[m, m]} shadow-bias={-5e-5} shadow-normalBias={0.02} shadow-radius={3}
+    <hemisphereLight ref={hemi} args={['#fbf6ee', '#9f907f', 1.15]} />
+    <directionalLight ref={sun} color="#fff0dc" intensity={2.7} castShadow shadow-mapSize={[m, m]} shadow-bias={-5e-5} shadow-normalBias={0.02} shadow-radius={2}
       shadow-camera-left={-32} shadow-camera-right={32} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-near={1} shadow-camera-far={140} />
-    <directionalLight ref={fill} color="#b7c6e6" intensity={0.65} position={T(8, 10, 6)} />
+    <directionalLight ref={fill} color="#b7c6e6" intensity={0.42} position={T(8, 10, 6)} />
   </>;
 }
 
