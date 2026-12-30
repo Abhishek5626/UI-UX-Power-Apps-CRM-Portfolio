@@ -1,0 +1,27 @@
+/* Skin C "Dark console": dark neumorphic keys in sunken wells, pastel glowing line icons (ref 1, PlayStation pad). */
+@import './_base.css';
+.u-root { --u-card: #2b2d33; --u-soft: #34373e; --u-ink: #ecebf2; --u-ink2: #a4a4b2; --u-line: rgba(255, 255, 255, .08);
+  --u-grad: linear-gradient(180deg, #f7b6d2, #e889b3); --u-coral: #f4a4c0; --u-coral2: #f4a4c0;
+  --u-shadow: 0 16px 36px rgba(0, 0, 0, .38);
+  --k-face: linear-gradient(160deg, #3a3d45, #2a2c32); --k-ink: #c6b8ff; --k-sw: 2; --k-glow: drop-shadow(0 0 3px currentColor);
+  --k-jump-ink: #f7a8c9; --k-ride-ink: #96c8ff;
+  --k-hot: linear-gradient(160deg, #24262b, #2c2e34); --k-hot-ink: #8fe6c9; --k-well: #222428;
+  --k-joy: radial-gradient(circle at 50% 45%, #25272c, #1f2125); --k-joy-line: rgba(255, 255, 255, .06);
+  --k-knob: radial-gradient(circle, #f7a8c9 0 4px, rgba(247, 168, 201, .35) 6px, transparent 9px), linear-gradient(160deg, #3d4048, #2b2d33); }
+.u-root, .u-root * {
+  --k-up: 0 var(--k-e) 0 #18191c, inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -3px 6px rgba(0, 0, 0, .3),
+    0 0 0 var(--k-ring) #202226, 0 0 0 calc(var(--k-ring) + 1px) rgba(255, 255, 255, .06), 0 calc(var(--k-e) + 8px) 18px rgba(0, 0, 0, .42);
+  --k-down: 0 1px 0 #18191c, inset 0 3px 8px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .06),
+    0 calc(var(--k-dy) * -1) 0 var(--k-ring) #202226, 0 calc(var(--k-dy) * -1) 0 calc(var(--k-ring) + 1px) rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .3);
+  --k-panel-sh: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px rgba(0, 0, 0, .4), 0 4px 0 #18191c, 0 18px 40px rgba(0, 0, 0, .4);
+  --k-well-sh: inset 0 3px 7px rgba(0, 0, 0, .5), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --k-well-deep: inset 0 4px 10px rgba(0, 0, 0, .65), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --k-tile-sh: inset 0 2px 5px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .06);
+  --k-joy-sh: inset 0 6px 16px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .07), 0 12px 24px rgba(0, 0, 0, .3); }
+.u-root .u-joy { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.u-root .u-round--ctx, .u-root .u-round--m.is-on { box-shadow: var(--k-down), 0 0 14px rgba(143, 230, 201, .35); }
+.u-root .u-round--m.is-on { color: #96c8ff !important; box-shadow: var(--k-down), 0 0 14px rgba(150, 200, 255, .35); }
+.u-root :is([aria-label="Zoom in"], [aria-label="Zoom out"]) { color: #96c8ff !important; }
+.u-root [aria-label="See all the islands"] { color: #8fe6c9 !important; }
+.u-root .u-help .u-round, .u-root .u-chip { color: #ffc99e !important; }
+.u-root .u-nav button.is-on { color: #fff; }

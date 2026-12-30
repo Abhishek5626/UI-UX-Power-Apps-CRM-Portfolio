@@ -1,0 +1,16 @@
+/* Skin D "Glass depth": today's white frosted look, plus a real side edge, an inner highlight and a press-down. */
+@import './_base.css';
+.u-root { --k-face: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .8)); --k-ink: var(--u-ink); --k-sw: 1.9;
+  --k-jump-ink: var(--u-coral2); --k-hot: var(--u-grad); --k-hot-ink: #fff; --k-well: rgba(240, 233, 224, .92);
+  --k-joy: rgba(255, 255, 255, .3); --k-joy-line: rgba(255, 255, 255, .8);
+  --k-knob: radial-gradient(circle at 50% 26%, #fff, #f4eee7 80%); }
+.u-root, .u-root * {
+  --k-up: inset 0 1px 0 #fff, inset 0 -3px 5px rgba(140, 105, 80, .08), 0 var(--k-e) 0 #e3d6ca, 0 calc(var(--k-e) + 1px) 0 rgba(150, 118, 96, .22), 0 calc(var(--k-e) + 10px) 22px rgba(70, 48, 36, .17);
+  --k-down: inset 0 2px 6px rgba(120, 88, 66, .22), inset 0 -1px 0 rgba(255, 255, 255, .8), 0 1px 0 #e3d6ca, 0 2px 0 rgba(150, 118, 96, .2), 0 3px 8px rgba(70, 48, 36, .13);
+  --k-panel-sh: inset 0 1px 0 #fff, 0 4px 0 #e6dacf, 0 5px 0 rgba(150, 118, 96, .18), 0 18px 40px rgba(70, 48, 36, .15);
+  --k-well-sh: inset 0 2px 5px rgba(120, 88, 66, .16), inset 0 -1px 0 rgba(255, 255, 255, .9);
+  --k-well-deep: inset 0 3px 7px rgba(120, 88, 66, .26), inset 0 -1px 0 rgba(255, 255, 255, .9);
+  --k-tile-sh: 0 3px 0 #a95e4d, inset 0 1px 0 rgba(255, 255, 255, .35);
+  --k-joy-sh: inset 0 6px 14px rgba(70, 48, 36, .16), inset 0 -2px 0 rgba(255, 255, 255, .6), 0 4px 0 rgba(255, 255, 255, .4), 0 10px 22px rgba(70, 48, 36, .12); }
+.u-root .u-nav { background: rgba(255, 255, 255, .92) !important; }
+.u-root :is(.u-round--m.is-on, .u-round--ctx) { --k-up: inset 0 1px 0 rgba(255, 255, 255, .35), 0 var(--k-e) 0 #a95e4d, 0 calc(var(--k-e) + 10px) 22px rgba(160, 90, 70, .3); }

@@ -7,6 +7,9 @@ import { SND } from './sound';
 import { MOTION } from './Hero';
 import World, { CAMSTATE, zoomRange } from './World';
 import UI from './ui/UI';
+// ?skin=a..e: HUD look choices (ui/skins/skin-x.css), loaded after ui.css
+const SKIN = new URLSearchParams(location.search).get('skin');
+if (SKIN && /^[a-e]$/.test(SKIN)) import(`./ui/skins/skin-${SKIN}.css`);
 
 const W = window as any;
 W.__t0 = performance.now();

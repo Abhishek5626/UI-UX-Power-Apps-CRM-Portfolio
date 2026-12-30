@@ -1,0 +1,20 @@
+/* Skin E "Stone + brass": keys cut from the islands' cream stone with a brass rim; pressing sets them into the stone. */
+@import './_base.css';
+.u-root { --u-card: #f3ebdb; --u-soft: #e9dfcb; --u-ink: #3a3024; --u-ink2: #7a6a55; --u-line: rgba(90, 65, 30, .14);
+  --u-grad: linear-gradient(180deg, #e6c577, #b8893a); --u-coral: #d2ad5e; --u-coral2: #9a7128;
+  --u-shadow: 0 12px 28px rgba(80, 60, 30, .2);
+  --k-face: radial-gradient(circle at 36% 24%, #f8f1e3, #e8dcc5 58%, #dbcdb1); --k-ink: #8a6421; --k-sw: 2;
+  --k-hot: linear-gradient(180deg, #e6c577, #b8893a); --k-hot-ink: #fffaf0; --k-well: #e3d7bf;
+  --k-joy: radial-gradient(circle at 50% 40%, #dcceb3, #cfbf9f); --k-joy-line: #c29a4c;
+  --k-knob: radial-gradient(circle, #c29a4c 0 5px, #f1d996 6px, transparent 7px), radial-gradient(circle at 36% 24%, #f8f1e3, #e3d6bd 70%); }
+.u-root, .u-root * {
+  --k-up: inset 0 0 0 2px #c29a4c, inset 0 0 0 3px rgba(243, 220, 158, .7), inset 0 -4px 8px rgba(120, 90, 50, .16),
+    0 var(--k-e) 0 #ad9364, 0 calc(var(--k-e) + 1px) 0 #8a6a35, 0 calc(var(--k-e) + 8px) 16px rgba(80, 60, 30, .28);
+  --k-down: inset 0 0 0 2px #a8823a, inset 0 4px 10px rgba(80, 58, 26, .4), inset 0 -1px 0 rgba(255, 240, 200, .4),
+    0 1px 0 #ad9364, 0 2px 0 #8a6a35, 0 2px 4px rgba(80, 60, 30, .2);
+  --k-panel-sh: inset 0 0 0 1.5px #c29a4c, inset 0 0 0 3px rgba(248, 238, 214, .9), 0 4px 0 #b9a177, 0 5px 0 #8a6a35, 0 18px 36px rgba(80, 60, 30, .22);
+  --k-well-sh: inset 0 3px 7px rgba(90, 65, 30, .28), inset 0 -1px 0 rgba(255, 250, 235, .8);
+  --k-well-deep: inset 0 4px 10px rgba(90, 65, 30, .4), inset 0 -1px 0 rgba(255, 250, 235, .8);
+  --k-tile-sh: inset 0 0 0 1.5px #9a7128, 0 2px 0 #8a6a35, inset 0 2px 0 rgba(255, 240, 200, .5);
+  --k-joy-sh: inset 0 7px 14px rgba(90, 65, 30, .38), inset 0 -2px 0 rgba(255, 250, 235, .6), 0 0 0 4px #efe5d0, 0 0 0 5px #c29a4c, 0 4px 0 5px #ad9364, 0 12px 20px 4px rgba(80, 60, 30, .22); }
+.u-root .u-joy { backdrop-filter: none; -webkit-backdrop-filter: none; }

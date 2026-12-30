@@ -1,0 +1,26 @@
+/* Skin B "Toy pad": off-white body, chunky outlined keys, each action its own colour (ref 2, SNES pad).
+   Jump red, Ride blue, Map green, Menu yellow; on/active = yellow, context action = purple. */
+@import './_base.css';
+.u-root { --k-o: #3b3a45; --u-card: #f6f5ef; --u-soft: #ebe9e1; --u-ink: #33323b; --u-ink2: #6c6a72; --u-line: rgba(59, 58, 69, .14);
+  --u-grad: linear-gradient(180deg, #f9d866, #eebb2c); --u-coral: #eebb2c; --u-coral2: #b5841a;
+  --u-shadow: 0 12px 26px rgba(40, 40, 60, .16);
+  --k-face: linear-gradient(180deg, #fdfcf8, #e9e7de); --k-ink: var(--k-o); --k-sw: 2.2;
+  --k-jump: linear-gradient(180deg, #f4847a, #d9493f); --k-jump-ink: #fff;
+  --k-ride: linear-gradient(180deg, #7ea6f3, #4473d6); --k-ride-ink: #fff;
+  --k-menu: linear-gradient(180deg, #fbe07c, #f0c43c); --k-menu-ink: var(--k-o);
+  --k-hot: linear-gradient(180deg, #fbe07c, #f0c43c); --k-hot-ink: var(--k-o); --k-well: #e4e2d9;
+  --k-joy: linear-gradient(#d3d1c7, #d3d1c7) center / 24px 92px no-repeat, linear-gradient(#d3d1c7, #d3d1c7) center / 92px 24px no-repeat, #e7e5dc;
+  --k-joy-line: var(--k-o); }
+.u-root, .u-root * {
+  --k-up: inset 0 0 0 2.5px var(--k-o), inset 0 -4px 0 rgba(0, 0, 0, .1), 0 var(--k-e) 0 var(--k-o), 0 calc(var(--k-e) + 6px) 12px rgba(40, 40, 60, .2);
+  --k-down: inset 0 0 0 2.5px var(--k-o), inset 0 4px 0 rgba(0, 0, 0, .14), 0 1px 0 var(--k-o), 0 2px 4px rgba(40, 40, 60, .16);
+  --k-panel-sh: inset 0 0 0 2.5px var(--k-o), 0 5px 0 var(--k-o), 0 16px 30px rgba(40, 40, 60, .18);
+  --k-well-sh: inset 0 0 0 2px var(--k-o), inset 0 3px 0 rgba(0, 0, 0, .1);
+  --k-well-deep: inset 0 0 0 2px var(--k-o), inset 0 5px 0 rgba(0, 0, 0, .16);
+  --k-tile-sh: inset 0 0 0 2px var(--k-o), 0 2px 0 var(--k-o);
+  --k-joy-sh: inset 0 0 0 1px var(--k-o), inset 0 5px 0 rgba(0, 0, 0, .08), 0 5px 0 var(--k-o), 0 12px 22px rgba(40, 40, 60, .18); }
+.u-root .u-joy { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.u-root .u-round--ctx { background: linear-gradient(180deg, #b39af0, #7e5fd6) !important; color: #fff !important; }
+.u-root .u-round--m.is-on { color: var(--k-o) !important; }
+/* Map = see all islands (desk camera + menu button) */
+.u-root :is([aria-label="See all the islands"], .u-menu .u-row2 .u-btn:nth-child(2)) { background: linear-gradient(180deg, #7fd08a, #46a856) !important; color: #fff !important; }

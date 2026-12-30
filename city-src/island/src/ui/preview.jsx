@@ -2,6 +2,9 @@
 import { createRoot } from 'react-dom/client';
 import UI from './UI';
 import { ui } from './store';
+// ?skin=a..e: HUD look choices (skins/skin-x.css), loaded after ui.css
+const SKIN = new URLSearchParams(location.search).get('skin');
+if (/^[a-e]$/.test(SKIN)) import(`./skins/skin-${SKIN}.css`);
 
 const W = window;
 W.__ui = ui;

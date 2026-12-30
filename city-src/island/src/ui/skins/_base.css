@@ -1,0 +1,35 @@
+/* Shared press mechanics for the HUD skins (?skin=a..e). Each skin-x.css @imports this and sets the --k-* look vars.
+   Only background, colour and shadow change, plus a translate on press: layout, sizes, tap targets and text stay as ui.css has them.
+   --k-e = height of the button's side edge, --k-dy = how far it sinks (e - 1, so the base stays put), --k-ring = outer well ring. */
+.u-root { --k-e: 4px; --k-dy: 3px; --k-ring: 3px; --k-t: 100ms cubic-bezier(.3, .7, .4, 1); }
+.u-acts .u-round, .u-joy { --k-e: 5px; --k-dy: 4px; --k-ring: 5px; }
+.u-nav button, .u-btn--soft, .u-x, .u-prow, .u-wrow, .u-name, .u-chip { --k-e: 3px; --k-dy: 2px; --k-ring: 0px; }
+
+/* raised keys */
+.u-root :is(.u-round, .u-chip, .u-name, .u-btn--soft, .u-x) { background: var(--k-face) !important; box-shadow: var(--k-up); transition: translate var(--k-t), box-shadow var(--k-t), background-color .15s; }
+.u-root :is(.u-round, .u-chip, .u-x) { color: var(--k-ink) !important; }
+.u-root .u-round--l { background: var(--k-jump, var(--k-face)) !important; color: var(--k-jump-ink, var(--k-ink)) !important; }
+.u-root .u-round--m { background: var(--k-ride, var(--k-face)) !important; color: var(--k-ride-ink, var(--k-ink)) !important; }
+.u-root :is(.u-round--m.is-on, .u-round--ctx) { background: var(--k-hot) !important; color: var(--k-hot-ink) !important; }
+.u-root .u-name { background: var(--k-menu, var(--k-face)) !important; color: var(--k-menu-ink, var(--u-ink)) !important; }
+.u-root .u-ico { stroke-width: var(--k-sw, 1.8); }
+.u-root :is(.u-round, .u-chip) .u-ico { filter: var(--k-glow, none); }
+
+/* the press: sinks, edge shrinks, inner shadow appears */
+.u-root :is(.u-round, .u-chip, .u-name, .u-btn--soft, .u-x):is(:active, .is-down) { transform: none; translate: 0 var(--k-dy); box-shadow: var(--k-down); transition-duration: 80ms; }
+
+/* panels: nav pill + menu card sit on the same body */
+.u-root :is(.u-nav, .u-drop) { background: var(--u-card) !important; box-shadow: var(--k-panel-sh); }
+.u-root :is(.u-nav button, .u-wrow) { transition: translate var(--k-t), box-shadow var(--k-t), background-color .15s; }
+.u-root :is(.u-nav button, .u-wrow):is(:hover, .is-on) { background: var(--k-well) !important; box-shadow: var(--k-well-sh); }
+.u-root :is(.u-nav button, .u-wrow, .u-prow):is(:active, .is-down) { transform: none; translate: 0 var(--k-dy); background: var(--k-well) !important; box-shadow: var(--k-well-deep); transition-duration: 80ms; }
+.u-root .u-prow { background: var(--k-well) !important; box-shadow: var(--k-well-sh); transition: translate var(--k-t), box-shadow var(--k-t); }
+.u-root :is(.u-prow__ic, .u-wrow__ic) { background: var(--k-hot); color: var(--k-hot-ink); box-shadow: var(--k-tile-sh); }
+.u-root .u-pp__bar { background: var(--k-well); box-shadow: var(--k-well-sh); }
+.u-root :is(.u-pp__bar i, .u-load__bar i) { background: var(--k-hot); }
+.u-root .u-prow__go { color: var(--u-coral2); }
+
+/* joystick: a well with a raised knob that sinks while held */
+.u-root .u-joy { background: var(--k-joy); border-color: var(--k-joy-line); box-shadow: var(--k-joy-sh); }
+.u-root .u-joy__k { background: var(--k-knob, var(--k-face)); box-shadow: var(--k-up); transition: transform .12s var(--u-ease), box-shadow var(--k-t); }
+.u-root .u-joy.is-on .u-joy__k { box-shadow: var(--k-down); transition: box-shadow var(--k-t); }

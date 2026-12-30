@@ -1,0 +1,21 @@
+/* Skin A "Soft clay": cream keys in mint wells, pink rounded icons (ref 3, mint clay play button). */
+@import './_base.css';
+.u-root { --u-card: #fbf6ec; --u-soft: #eef5ef; --u-ink: #3b3a36; --u-ink2: #7a766c; --u-line: rgba(60, 90, 78, .1);
+  --u-grad: linear-gradient(180deg, #f6b0bd, #e0788d); --u-coral: #ec9aaa; --u-coral2: #d9677d;
+  --u-shadow: 0 10px 24px rgba(60, 100, 88, .16), 0 2px 4px rgba(60, 100, 88, .08);
+  --k-face: radial-gradient(circle at 50% 28%, #fffdf8, #f3ebdc 78%); --k-ink: #e0788d; --k-sw: 2.1;
+  --k-hot: linear-gradient(180deg, #f6b0bd, #e0788d); --k-hot-ink: #fff; --k-well: #e4f1ea;
+  --k-joy: radial-gradient(circle at 50% 42%, #d6ebe1, #c9e2d6); --k-joy-line: #f3faf6;
+  --k-knob: radial-gradient(circle, #ec93a6 0 6px, transparent 7px), radial-gradient(circle at 50% 28%, #fffdf8, #f0e7d7 80%); }
+.u-root, .u-root * {
+  --k-up: 0 var(--k-e) 0 #e2d4bc, inset 0 2px 1px rgba(255, 255, 255, .95), inset 0 -3px 6px rgba(160, 128, 92, .12),
+    0 0 0 var(--k-ring) #d9ede4, 0 0 0 calc(var(--k-ring) + 1px) rgba(104, 156, 136, .26), 0 calc(var(--k-e) + 8px) 18px calc(var(--k-ring) / 2) rgba(60, 100, 88, .22);
+  --k-down: 0 1px 0 #e2d4bc, inset 0 3px 8px rgba(130, 100, 70, .3), inset 0 -1px 0 rgba(255, 255, 255, .6),
+    0 calc(var(--k-dy) * -1) 0 var(--k-ring) #d9ede4, 0 calc(var(--k-dy) * -1) 0 calc(var(--k-ring) + 1px) rgba(104, 156, 136, .26), 0 2px 6px calc(var(--k-ring) / 2) rgba(60, 100, 88, .14);
+  --k-panel-sh: 0 0 0 4px #e1f0e8, 0 0 0 5px rgba(104, 156, 136, .2), 0 5px 0 5px #c4dccf, 0 18px 36px rgba(60, 100, 88, .2);
+  --k-well-sh: inset 0 2px 6px rgba(80, 125, 108, .26), inset 0 -1px 0 rgba(255, 255, 255, .9);
+  --k-well-deep: inset 0 3px 8px rgba(80, 125, 108, .38), inset 0 -1px 0 rgba(255, 255, 255, .9);
+  --k-tile-sh: 0 3px 0 #c9677c, inset 0 1px 0 rgba(255, 255, 255, .5);
+  --k-joy-sh: inset 0 6px 14px rgba(70, 115, 98, .32), inset 0 -3px 0 rgba(255, 255, 255, .7), 0 0 0 5px #f7f1e5, 0 0 0 6px rgba(104, 156, 136, .3), 0 5px 0 6px #c2d9cd, 0 14px 22px 4px rgba(60, 100, 88, .2); }
+.u-root .u-joy { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.u-root .u-round--l { --k-jump: radial-gradient(circle at 50% 28%, #fff4f0, #f9dcd9 80%); }
