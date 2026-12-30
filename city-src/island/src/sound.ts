@@ -10,7 +10,7 @@ const FILES: Record<string, string[]> = {
   land: [KI + 'impactSoft_heavy_000.mp3'], stamp: [KI + 'impactPunch_medium_000.mp3'], bell: [KI + 'impactBell_heavy_000.mp3'],
   tap: [KF + 'click_002.mp3'], open: [KF + 'open_001.mp3'], close: [KF + 'close_001.mp3'],
   bark: [FS + 'dog_woof.mp3'], flap: [FS + 'wings.mp3'], birds: [FS + 'birds.mp3'], water: [FS + 'water_loop.mp3'], roll: [FS + 'scooter_idle_loop.mp3'],
-  music: [MU + 'ukulele_lofi_loop.mp3'], meadow: [FS + 'amb_meadow.mp3'], town: [FS + 'amb_town.mp3'], seaside: [FS + 'amb_seaside.mp3'],
+  music: [MU + 'calm_loop.mp3'], meadow: [FS + 'amb_meadow.mp3'], town: [FS + 'amb_town.mp3'], seaside: [FS + 'amb_seaside.mp3'],
   pop: [FS + 'board_pop.mp3'], pin: [FS + 'pin_pop.mp3'], horn: [FS + 'horn.mp3'], chime: [FS + 'wind_bell.mp3'], land2: [FS + 'land_grass.mp3', FS + 'land_soft.mp3'],
 };
 // named one-shots the page plays -> [file key, bus, level]; koel = the bird call when sound turns on

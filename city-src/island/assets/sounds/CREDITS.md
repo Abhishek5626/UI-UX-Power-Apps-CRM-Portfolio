@@ -28,3 +28,4 @@ freesound/horn.mp3: 'Honk! (Vintage Bicycle Horn) by Breviceps', https://freesou
 freesound/wind_bell.mp3: 'wind chimes - single 04 by Anthousai', https://freesound.org/people/Anthousai/sounds/398496/ - CC0 (new island).
 freesound/land_grass.mp3: 'SFXJumpLandingGrass.wav by WakuWakuWakuWaku', https://freesound.org/people/WakuWakuWakuWaku/sounds/422969/ - CC0 (small hops).
 freesound/land_soft.mp3: 'Jump Landing [remix] by qubodup', https://freesound.org/people/qubodup/sounds/172960/ - CC0 (small hops).
+music/calm_loop.mp3 (30 Dec 2026, replaces the ukulele loop as the music bed): 'Sleepy Upright Piano Seamless Loop by blankie.rest' (soft upright piano lullaby), https://freesound.org/people/blankie.rest/sounds/859607/ - CC0 (page licence link checked). Whole file with its last 2 s crossfaded into its start (113.75 s), +10.9 dB with a -1.5 dB limiter, -18 LUFS, stereo 128 kbps.
