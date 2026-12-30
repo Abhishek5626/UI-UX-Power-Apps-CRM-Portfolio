@@ -1,0 +1,20 @@
+// node probe2.mjs <port> <url> <outjson> <waitms> [hook]  -> meshes (dump2) + moved flag over 3 s + animation clips
+import { writeFileSync, readFileSync } from 'node:fs';
+const [port, url, outf, waitms, hook] = process.argv.slice(2);
+const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+const t = list.find(t => t.type === 'page'); const ws = new WebSocket(t.webSocketDebuggerUrl); let id = 0; const wait = {};
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait[m.id]) { wait[m.id](m); delete wait[m.id]; } };
+await new Promise(r => { ws.onopen = r; });
+const send = (method, params = {}) => new Promise(r => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ev = async f => (await send('Runtime.evaluate', { expression: readFileSync(new URL(f, import.meta.url), 'utf8'), returnByValue: true })).result?.result?.value;
+await send('Page.enable'); await send('Runtime.enable');
+await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+if (hook) await send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(Object.prototype,'isScene',{configurable:true,set(v){Object.defineProperty(this,'isScene',{value:v,writable:true,configurable:true});if(v&&!window.__hisScene)window.__hisScene=this;},get(){return undefined}});window.__clips=[];Object.defineProperty(Object.prototype,'blendMode',{configurable:true,set(v){Object.defineProperty(this,'blendMode',{value:v,writable:true,configurable:true});if('tracks' in this)window.__clips.push(this);},get(){return undefined}});` });
+await send('Page.navigate', { url }); await sleep(+waitms);
+const meshes = await ev('./dump2.js'); const a = await ev('./snap.js'); await sleep(3000); const b = await ev('./snap.js');
+const moved = {}; for (const k in a.snap) moved[k] = JSON.stringify(a.snap[k]) !== JSON.stringify(b.snap[k]) ? 1 : 0;
+for (const m of meshes) m.moved = moved[m.id] ?? null;
+writeFileSync(outf, JSON.stringify({ meshes, clips: b.clips }));
+console.log('meshes', meshes.length, 'moved', Object.values(moved).filter(Boolean).length, 'clips', b.clips.length);
+ws.close(); process.exit(0);
