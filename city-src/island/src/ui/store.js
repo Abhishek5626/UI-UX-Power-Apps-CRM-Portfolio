@@ -43,7 +43,7 @@ export const ui = createStore((set, get) => ({
   welcomed: !!saved.welcomed, completeSeen: !!saved.completeSeen,
   sheet: null, panel: null, workIndex: 0,
   prox: null, heroXY: null, toastMsg: '', card: null,
-  stamps: saved.stamps || {}, dusk: !!saved.completeSeen, sound: !!saved.sound,
+  stamps: saved.stamps || {}, dusk: !!saved.completeSeen, sound: saved.sound ?? true,
   joy: { x: 0, y: 0, mag: 0 }, ride: false, jump: 0, act: 0, cam: { cmd: '', n: 0 },
 
   set: p => set(p),
