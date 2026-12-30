@@ -20,6 +20,12 @@ const SLOTS = [
     ['ours, Google Maps', 'Dropdowns under their button'],
     ['Instagram pin', 'Both menus from the top-left corner'],
     ['yours, desktop', 'Centre card rising from the bottom, like panel and passport']]],
+  ['sb', 'Scrollbar', [
+    ['ours', 'Thin pill: 6px rounded thumb, no arrows'],
+    ['ours', 'Ghost: hidden until you hover the panel'],
+    ['skin A', 'Clay groove: soft sunken track, raised clay thumb'],
+    ['ours', 'Coral line: 4px coral thumb on a hairline'],
+    ['iOS-style', 'No bar, the panel edges fade']]],
   ['panel', 'Panel', [
     ['AllTrails', 'Bottom sheet with handle'],
     ['ours, Dott', 'Side card on desktop, full screen on phone'],
@@ -58,6 +64,7 @@ const STATES = [
   ['menu', 'Menu', '<path d="M4 7h16M4 12h16M4 17h10"/>'],
   ['panel', 'Panel', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9h16"/>'],
   ['passport', 'Passport', '<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/>'],
+  ['sb', 'Scrollbar', '<path d="M12 4v16M9 7l3-3 3 3M9 17l3 3 3-3"/>'],
   ['toast', 'Toast', '<path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>'],
 ];
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';

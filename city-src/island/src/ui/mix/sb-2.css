@@ -1,0 +1,8 @@
+/* Scrollbar 2 "Ghost": invisible until you hover or scroll the panel, then a soft 5px pill fades in */
+@supports not selector(::-webkit-scrollbar) { .u-root * { scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .3s; } }   /* Firefox only: Chrome ignores ::-webkit-scrollbar when scrollbar-color is set */
+@supports not selector(::-webkit-scrollbar) { .u-root *:hover { scrollbar-color: rgba(60, 50, 40, .3) transparent; } }   /* Firefox only: Chrome ignores ::-webkit-scrollbar when scrollbar-color is set */
+.u-root *::-webkit-scrollbar { width: 8px; }
+.u-root *::-webkit-scrollbar-track { background: transparent; }
+.u-root *::-webkit-scrollbar-thumb { background: transparent; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+.u-root *:hover::-webkit-scrollbar-thumb { background-color: rgba(60, 50, 40, .3); }
+.u-root *::-webkit-scrollbar-button { display: none; height: 0; }

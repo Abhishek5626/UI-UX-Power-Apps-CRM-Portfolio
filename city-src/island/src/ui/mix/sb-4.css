@@ -1,0 +1,6 @@
+/* Scrollbar 4 "Coral line": a 4px coral thumb on a hairline track */
+@supports not selector(::-webkit-scrollbar) { .u-root * { scrollbar-width: thin; scrollbar-color: #e48c76 rgba(60, 50, 40, .08); } }   /* Firefox only: Chrome ignores ::-webkit-scrollbar when scrollbar-color is set */
+.u-root *::-webkit-scrollbar { width: 4px; }
+.u-root *::-webkit-scrollbar-track { background: rgba(60, 50, 40, .08); border-radius: 99px; margin: 12px 0; }
+.u-root *::-webkit-scrollbar-thumb { background: #e48c76; border-radius: 99px; }
+.u-root *::-webkit-scrollbar-button { display: none; height: 0; }

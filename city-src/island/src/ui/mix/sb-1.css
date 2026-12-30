@@ -1,0 +1,7 @@
+/* Scrollbar 1 "Thin pill": 6px rounded thumb, no track, no arrows */
+@supports not selector(::-webkit-scrollbar) { .u-root * { scrollbar-width: thin; scrollbar-color: rgba(60, 50, 40, .28) transparent; } }   /* Firefox only: Chrome ignores ::-webkit-scrollbar when scrollbar-color is set */
+.u-root *::-webkit-scrollbar { width: 6px; height: 6px; }
+.u-root *::-webkit-scrollbar-track { background: transparent; }
+.u-root *::-webkit-scrollbar-thumb { background: rgba(60, 50, 40, .28); border-radius: 99px; }
+.u-root *::-webkit-scrollbar-thumb:hover { background: rgba(60, 50, 40, .45); }
+.u-root *::-webkit-scrollbar-button { display: none; height: 0; }

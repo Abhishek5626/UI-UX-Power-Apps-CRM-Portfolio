@@ -1,0 +1,4 @@
+/* Scrollbar 5 "No bar + fade": the bar is hidden, the panel edges fade so you can tell there is more */
+.u-root * { scrollbar-width: none; }
+.u-root *::-webkit-scrollbar { display: none; width: 0; }
+.u-root :is(.u-panel__b, .u-pass, .u-drop) { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); }
