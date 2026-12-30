@@ -19,6 +19,8 @@ const JOBS = {
   icon: ['play', '.u-nav', [1, 2, 3]],
 };
 const extra = { 'nav-5': 's=menu', 'chip-4': 'nav=3' };
+// desktop crops that need more than the slot's own box: nav 4 is the whole top bar, nav 5 only shows beside an open menu
+const DSEL = { 'nav-4': '.u-top', 'nav-5': '.u-nav,.u-drop' };
 const t = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page');
 const ws = new WebSocket(t.webSocketDebuggerUrl); let id = 0; const wait = {};
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait[m.id]) { wait[m.id](m); delete wait[m.id]; } };
@@ -40,8 +42,9 @@ for (const [slot, [state, sel, opts, desk0]] of Object.entries(JOBS)) { const de
     const url = `${BASE}?${q}`;
     await send('Page.navigate', { url }); await sleep(first ? 5000 : 2600); first = false;
     // union of visible boxes, padded, kept inside the viewport
+    const csel = (desk && DSEL[`${slot}-${n}`]) || sel;
     const r = await ev(`(() => { let a = [1e9, 1e9, -1e9, -1e9];
-      for (const el of document.querySelectorAll(${JSON.stringify(sel)})) { const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      for (const el of document.querySelectorAll(${JSON.stringify(csel)})) { const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
         if (b.width < 4 || b.height < 4 || cs.visibility === 'hidden' || +cs.opacity < .05 || cs.display === 'none') continue;
         a = [Math.min(a[0], b.left), Math.min(a[1], b.top), Math.max(a[2], b.right), Math.max(a[3], b.bottom)]; }
       return a[2] < 0 ? null : a; })()`);
