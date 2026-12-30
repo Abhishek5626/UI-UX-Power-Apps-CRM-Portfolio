@@ -455,7 +455,7 @@ function Islands() {
 
 export default function World() {
   const [dpr, setDpr] = useState(Math.min(devicePixelRatio, 2));
-  return <Canvas shadows="percentage" dpr={dpr} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+  return <Canvas shadows="percentage" dpr={dpr} style={{ filter: "saturate(1.08) contrast(1.04) sepia(0.05)" }}   /* reel 2 tip 12: a light warm colour grade, CSS only, no extra GPU pass */ gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
     orthographic camera={{ near: 1, far: 900, position: [0, 80, 80], zoom: 20 }}
     onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.2; }}>
     <PerformanceMonitor flipflops={2} onDecline={() => setDpr(d => Math.max(1, d - 0.25))} />
