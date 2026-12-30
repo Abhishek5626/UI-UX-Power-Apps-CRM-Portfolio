@@ -4,7 +4,7 @@
 import { isPhone } from '../store.js';
 export const SLOTS = { nav: 5, chip: 5, menu: 6, panel: 5, toast: 3, pass: 5, ctrl: 3, zoom: 4, icon: 3, sb: 5 };   // sb = scrollbar style (30 Dec)
 // the user's picked HUD (30 Dec 2026); ctrl 0 = ours. Desktop: pill tabs, and menu, panel + passport all rise from the bottom centre
-export const DEFAULT = { nav: 2, chip: 2, menu: 1, panel: 4, toast: 3, pass: 4, ctrl: 0, zoom: 1, icon: 3, skin: 'a' };
+export const DEFAULT = { nav: 2, chip: 2, menu: 1, panel: 4, toast: 3, pass: 4, ctrl: 0, zoom: 1, icon: 3, sb: 3, skin: 'a' };   // sb 3 clay groove (user 30 Dec)
 export const DESK = { ...DEFAULT, nav: 1, menu: 6, panel: 1, toast: 1, pass: 1 };
 const css = import.meta.glob('./*.css'), Q = new URLSearchParams(location.search), h = document.documentElement, old = Q.has('layout');
 const num = (k, n, p) => { const v = Q.get(p + k); return v !== null && v !== '' && +v >= 0 && +v <= n ? +v : undefined; };
