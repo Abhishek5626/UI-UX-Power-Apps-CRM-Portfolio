@@ -46,3 +46,13 @@ Shots: tap/ (before_*, after_ride_press.jpg, after_sheet_drag_*.jpg, ph_*/dk_* s
 - refresh_stable.sh 58e2791 reported BUILD FAILED, so this rerun still ran the old bundle: press sink 0 px on Jump, Ride, nav icon (phone touch) and nav icon, zoom + (desktop mouse); box-shadow unchanged while held. Tap rows on the old bundle: phone 16 pass / 7 fail, desktop 15 pass / 9 fail; most fails are the sink check. Also failing: Work sheet drag-down (phone, sheet stayed open), passport scrim tap (phone), pin my-studio -> got my-work (both), dk passport close once.
 - Next: fix the stable build (scratchpad/island_stable/build.log), refresh to 58e2791, run scratchpad/run9474.sh steps again (pressjob.mjs + tapjob.mjs).
 - Shots: tap/press_{ph,dk}_<button>_{before,during}.jpg (old bundle).
+
+## k2 rerun 30 Dec (helper, headless Chrome :9476 muted, Wi-Fi build 5292 at 7ca2626)
+Press = touchStart held (phone 390x844) / mouse held (1440), 220 ms, then cancel. Sink from getBoundingClientRect top; shadow = computed box-shadow changed.
+- Phone: name chip 2, About 2, Work 2, Contact 2, sound 2, Ride 4, Jump 4 px. All change shadow (nav rings did not before 7ca2626). Phone has no zoom/help/stamps chip (they live in the menu sheet).
+- Desktop: name chip 2, About/Work/Contact/sound 2, Zoom in/out/all/back-to-me 3, How to explore 3, Stamps chip 2 px, all change shadow. The old "0 px on desktop" was the stale bundle: no rule overrides translate.
+- Fix 7ca2626: nav-2.css `.u-root.is-phone .u-nav button` outranked _base.css's pressed box-shadow; added a pressed rule (--k-down).
+- Sheet drag-down on the handle (phone): Work and Menu sheets follow the finger (translateY 200px) and close. Passport has no handle (by design, scrim/x close).
+- Phone load, Fast 4G 9 Mbps/170 ms + 4x CPU, cache off: loadMs 13.4 s, 3.16 MB on the wire (7.5 MB decoded), 39 requests. Biggest: rapier wasm 571 KB, isl_travel 488, isl_studio 467, hero 391, isl_work 373, isl_brands 315 KB. Far over the 4 s goal.
+- Sky strip: final/parity/raw_bld/k2/strip.jpg (4 frames 0.5 s apart, 1440). Clouds barely move in 1.5 s (slow drift, OK). Only ground birds near the fountain visible; no bird in flight in frame, so facing was not judged.
+Scripts: scratchpad/k2/ (run.sh <tag> [load], press.mjs, load.mjs).
