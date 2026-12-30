@@ -18,3 +18,6 @@
 17. Hall terraces: posts + 3 stone rails on both terrace edges - M
 
 - [done q45 30 Dec] SCAN fix 4 (thin rim courses + slimmer kerb cap) and fix 5 (paler paving, softer joints)
+
+## Next pass (deferred 30 Dec night)
+- tufts/flowers density; stone rails on hall terraces; desktop shadow contrast; slab grid calmer; phone first view < 6 s; smooth tree normals; building pixel match

@@ -168,3 +168,11 @@ ours walk [[0.05,0],[0.1,0],[0.15,1.207],[0.2,1.337],[0.3,1.709],[0.45,2.544],[0
 - Crop means (box 720,560,1920,1280 scaled to 1440 shots): ours h8/ours_d2 171,157,136 vs his t3b 174,158,138 (h7 ours 168,151,124).
 - Sheet final/parity/raw_bld/h8/sheet.jpg; after.jpg (top his h7, bottom ours h8) looked at once: rim reads as fine courses like his; paving paler, but our slab grid still reads denser than his bigger slabs.
 - Probes: walk 3.7 x4, ride 9.9/12.5/13.3, KeyS bumps the chai stall as before; fps not printed (not checked); legs lift 0.462.
+
+## 30 Dec night: close-out (user: wrap by 12)
+- Live on Wi-Fi (5292, gzip server): b7cfd63 + whatever the final check commits. Private; nothing pushed or deployed.
+- Done today: two-tone stone, clear paths, sky islands (pale fading undersides, night-aware), calm piano + wind, taxis/fountain/shamiana/vada cart+steam/lanterns/matkas/pigeons, 4 big name signs, 3 landmarks + lamp pillar, bridges detail, 3 lamp styles + halos, grass verges, broad two-tone lawns, round two-green trees, hall in his colours + bells, shop trim/glass, thin rim courses, paler paving, his sun angle + deeper shadows, joystick curve like his, HUD final picks (phone/desktop) + mixer, clay scrollbar, button press, sheet drag-close, faster phone load (preloads).
+- Deferred (next pass): grass tufts/flowers density, stone rails on hall terraces, desktop shadow contrast a bit high (4.1 vs his 2.9), slab grid busier than his, phone first view still slow on throttled 4G (~24 s busy PC), faceted tree normals, exact building pixel match.
+- Final check results: final/FINAL_30dec/CHECK.md + board.jpg.
+- Final check 30 Dec night (final/FINAL_30dec/CHECK.md): 19/21 pass. Load desktop 2.2 s / 3.14 MB, phone (4x CPU, Fast 4G) 5.5 s. Walk 3.7 all ways, joystick 3.71, ride 12.4-13.5, 141 fps, 27/27 sounds, night OK, HUD presses 2-4 px, drag-close OK.
+- Open: (1) joystick ride measured 5.1-7.8 vs keys 12-13.8. Code path is identical (Hero.tsx l.81 adds joy to the same input), so likely test start position / obstacles, but NOT proven: next pass = controlled test from the same spot with a proper Rapier teleport. (2) desktop menu/panel/passport are centred left-right but sit at the bottom edge (menu-6/panel-1/pass-1 are bottom-rising cards, as picked) - ask the user if he wants true mid-screen.
