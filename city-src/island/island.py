@@ -168,9 +168,11 @@ def seg_dist(p, a, b):
 
 # ---------------------------------------------------------------- palette (flat matte colours; *glow* names = GlowMaterial at export)
 STONE = mat('stone', '#D2BE9C'); STONE2 = mat('stone_dk', '#B39C7C'); KERB = mat('kerb', '#DDC9A8'); CAP = mat('cap', '#E8D9BF')
-JOINT = mat('joint', '#A3947B')   # r14: #998B73 read 0.58, linear fit to his 0.61; r13: #C9B797 read 0.73 vs his 0.61; paving joints (core shows through the gaps); r9 a touch darker for joint/slab ~0.72 (r8 #D3C2A4 read 0.78)
-PAVE = [mat('pave1', '#DFC8AB'), mat('pave2', '#D9C0A1'), mat('pave3', '#E4CEB3')]   # r13: warmer, x(0.955,0.905,0.858) toward his (210,180,145); r12 read (220,199,169)
+JOINT = mat('joint', '#8F806A')   # tiles: darker, only a 4 cm groove floor now   # r14: #998B73 read 0.58, linear fit to his 0.61; r13: #C9B797 read 0.73 vs his 0.61; paving joints (core shows through the gaps); r9 a touch darker for joint/slab ~0.72 (r8 #D3C2A4 read 0.78)
 PATHM = mat('path', '#CDB894')
+# tiles: per-slab value jitter +-7% plus ~8% darker accent slabs (auditor t1: +-3% read as one beige) (his paving colour varies per tile on top of the AO); r13 base: warmer, toward his (210,180,145)
+PAVE = [mat('pave%d%s' % (i + 1, k), '#%02X%02X%02X' % tuple(round(min(255, int(h[j:j + 2], 16) * f)) for j in (1, 3, 5))) for k, f in (('', 1.0), ('d', 0.93), ('l', 1.07), ('a', 0.86)) for i, h in enumerate(('#DFC8AB', '#D9C0A1', '#E4CEB3'))]   # PAVE[0..2] = the old three (bridges/terraces use them)
+PATHV = [mat('path%s' % k, '#%02X%02X%02X' % tuple(round(int('CDB894'[j:j + 2], 16) * f) for j in (0, 2, 4))) for k, f in (('', 1.0), ('d', 0.94), ('l', 1.06))]
 G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#5E7D3E')
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
 LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
@@ -1090,32 +1092,61 @@ def place(key, x, y, ext, cap, zs, z=TOP, rz=0.0):
 
 
 # ---------------------------------------------------------------- island shell: paving (holes cut), stone courses, kerb (gaps at bridges/piers), path strips
+def tile(bm, x0, y0, x1, y1, z, mi, b=0.03):
+    """tiles: one paving slab, quarter-round 2-step bevel on the top edge, side wall down to z-0.10 (below the joint plane) so the AO bake darkens every groove."""
+    ring = lambda d, zz: [bm.verts.new(v) for v in ((x0 + d, y0 + d, zz), (x1 - d, y0 + d, zz), (x1 - d, y1 - d, zz), (x0 + d, y1 - d, zz))]
+    R = [ring(b, z), ring(b * 0.29, z - b * 0.29), ring(0, z - b), ring(0, z - 0.10)]
+    bm.faces.new(R[0]).material_index = mi
+    for a_, c_ in zip(R, R[1:]):
+        for k in range(4):
+            bm.faces.new([a_[k], c_[k], c_[(k + 1) % 4], a_[(k + 1) % 4]]).material_index = mi
+
+
 def shell(iid):
-    bm = bmesh.new(); T_, G_ = 1.4, 0.03   # r7: ref-size square slabs on a straight grid, thin joints (was 1.8 m running bond, 5 cm)
+    bm = bmesh.new(); T_, G_ = 1.2, 0.03   # tiles: his ~0.9-1.2 m slabs in 1x1/2x1/1x2/2x2 mixes, 6 cm grooves (was 1.4 m flat quads, 6 cm printed lines); paths = 0.55 m setts
+    tr = random.Random(sum(map(ord, iid)))   # own stream: the global rnd would move every prop placed after the shell
     hole = lambda cx_, cy_: any(a - 0.05 < cx_ < b + 0.05 and e - 0.05 < cy_ < f + 0.05 for a, e, b, f in S['holes'])
-    for ix in range(int(2 * HX / T_) + 1):
-        for iy in range(int(2 * HY / T_) + 1):
-            x0_, y0_ = -HX + ix * T_ - T_ / 2, -HY + iy * T_   # r7: straight grid like the ref (was running bond)
-            cs = [(x0_ + G_, y0_ + G_), (x0_ + T_ - G_, y0_ + G_), (x0_ + T_ - G_, y0_ + T_ - G_), (x0_ + G_, y0_ + T_ - G_)]
-            cs = [(max(-HX + 0.5, min(HX - 0.5, a)), max(-HY + 0.5, min(HY - 0.5, b))) for a, b in cs]
-            mx, my = sum(a for a, _ in cs) / 4, sum(b for _, b in cs) / 4
-            if abs(cs[1][0] - cs[0][0]) < 0.25 or abs(cs[2][1] - cs[1][1]) < 0.25 or not all(inside_rr(a, b, HX - 0.5, HY - 0.5, RC - 0.5) for a, b in cs) or hole(mx, my):
+    onpath = lambda x, y: iid != 'studio' and any(seg_dist((x, y), a, b) < 1.0 for pl in S['paths'] for a, b in zip(pl, pl[1:]))
+    nx, ny = int(2 * HX / T_) + 1, int(2 * HY / T_) + 1
+    used = set(); n_ = 0
+
+    def put(x0_, y0_, x1_, y1_, path):
+        nonlocal n_
+        cs = [(max(-HX + 0.5, min(HX - 0.5, a)), max(-HY + 0.5, min(HY - 0.5, b))) for a, b in ((x0_ + G_, y0_ + G_), (x1_ - G_, y1_ - G_))]
+        (ax_, ay_), (bx_, by_) = cs
+        if bx_ - ax_ < 0.22 or by_ - ay_ < 0.22 or not all(inside_rr(a, b, HX - 0.5, HY - 0.5, RC - 0.5) for a in (ax_, bx_) for b in (ay_, by_)) or any(hole(a, b) for a, b in (((ax_ + bx_) / 2, (ay_ + by_) / 2), (ax_ + 0.1, ay_ + 0.1), (bx_ - 0.1, ay_ + 0.1), (ax_ + 0.1, by_ - 0.1), (bx_ - 0.1, by_ - 0.1))):
+            return
+        mi_ = (len(PAVE) + tr.randrange(len(PATHV))) if path else (tr.randrange(9, 12) if tr.random() < 0.08 else tr.randrange(9))
+        tile(bm, ax_, ay_, bx_, by_, TOP + tr.uniform(-0.004, 0.004), mi_, 0.03 if path else 0.05); n_ += 1
+    for ix in range(nx):
+        for iy in range(ny):
+            if (ix, iy) in used:
                 continue
-            (ax_, ay_), (bx_, _), (_, cy2) = cs[0], cs[1], cs[2]   # 3x3 verts per tile so the AO bake still gets contact shadow mid-tile
-            V = [[bm.verts.new((ax_ + (bx_ - ax_) * u / 2, ay_ + (cy2 - ay_) * v / 2, TOP)) for u in range(3)] for v in range(3)]
-            mi_ = (ix * 7 + iy * 13 + (ix * iy) % 5) % 3
-            for u in range(2):
-                for v in range(2):
-                    bm.faces.new([V[v][u], V[v][u + 1], V[v + 1][u + 1], V[v + 1][u]]).material_index = mi_
+            x0_, y0_ = -HX + ix * T_ - T_ / 2, -HY + iy * T_
+            if onpath(x0_ + T_ / 2, y0_ + T_ / 2):   # path: 2x2 small setts in the darker path stone
+                h_ = T_ / 2
+                for u in range(2):
+                    for v in range(2):
+                        put(x0_ + u * h_, y0_ + v * h_, x0_ + (u + 1) * h_, y0_ + (v + 1) * h_, True)
+                continue
+            free = lambda cells: all(0 <= i < nx and 0 <= j < ny and (i, j) not in used and not onpath(-HX + i * T_, -HY + j * T_ + T_ / 2) for i, j in cells)
+            r_ = tr.random(); w_, h_ = 1, 1   # size mix: ~12% 2x2, 25% 2x1, 18% 1x2 slabs
+            for (cw, ch), pr in (((2, 2), 0.12), ((2, 1), 0.37), ((1, 2), 0.55)):
+                if r_ < pr and free([(ix + u, iy + v) for u in range(cw) for v in range(ch)][1:]):
+                    w_, h_ = cw, ch; break
+            used.update((ix + u, iy + v) for u in range(w_) for v in range(h_))
+            put(x0_, y0_, x0_ + w_ * T_, y0_ + h_ * T_, False)
+    log(iid, 'tiles', n_)
     g = obj_from_bm('ground', bm)
-    for m in PAVE:
+    for m in PAVE + PATHV:
         g.data.materials.append(m)
+    log(iid, 'paving tris', tris(g))
     add(g)
     bm = bmesh.new()
-    f = bm.faces.new([bm.verts.new((x, y, TOP - 0.02)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
-    r = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, 0, -(TOP + 0.8)), verts=[g_ for g_ in r['geom'] if isinstance(g_, bmesh.types.BMVert)])
+    f = bm.faces.new([bm.verts.new((x, y, TOP - 0.07)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
+    r = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, 0, -(TOP + 0.75)), verts=[g_ for g_ in r['geom'] if isinstance(g_, bmesh.types.BMVert)])
     add(obj_from_bm('core', bm, STONE2))
-    bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, TOP - 0.02)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, TOP - 0.07)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
     add(obj_from_bm('joints', bm, JOINT))   # the extruded core has no top cap: without this the joints show the water
     for course, (z0, h) in enumerate(((-0.7, 0.85), (0.15, 0.62))):
         pts, d = along(rrect(HX - 0.05, HY - 0.05, RC), 2.1)
@@ -1127,10 +1158,7 @@ def shell(iid):
         if any(math.hypot(x - gx, y - gy) < gr for gx, gy, gr in S['skip_kerb']):
             continue
         add(box('kerb', (x, y, TOP + 0.08), (d - 0.03, 0.5, 0.26), KERB, rz=a, bevel=0.035))
-    for pl in (S['paths'] if iid != 'studio' else []):   # walking loop: slightly darker cut-stone strip, 1.8 m wide (studio plaza = plain paving like the ref)
-        for a, b in zip(pl, pl[1:]):
-            L = math.dist(a, b); rz = math.atan2(b[1] - a[1], b[0] - a[0])
-            add(box('path', ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, TOP + 0.012), (L + 1.8, 1.8, 0.02), PATHM, rz, 0.0))
+    # tiles: the walking loop is now laid as 0.55 m setts in the path stone inside the paving (was a flat 2 cm strip on top)
     S['walk'].insert(0, {'kind': 'island', 'hx': HX - 0.9, 'hy': HY - 0.9, 'r': RC, 'z': TOP})
 
 
