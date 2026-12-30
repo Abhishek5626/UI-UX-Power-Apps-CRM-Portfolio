@@ -1303,7 +1303,7 @@ def fill(iid):
 
 def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -> a Mumbai vada-pav thela: wood cart, steel counter, kadhai, umbrella, steam
     c, s_ = math.cos(rz), math.sin(rz); at = lambda u, v, z: (x + u * c - v * s_, y + u * s_ + v * c, TOP + z)
-    TL = mat('thela_teal', '#308C74'); UMB = [mat('umb_red', '#C8463A'), mat('umb_cream', '#F6E9D0')]; STM = mat('steam', '#FBF7F0', soft=True)
+    TL = mat('thela_teal', '#308C74'); UMB = [mat('umb_red', '#C8463A'), mat('umb_cream', '#F6E9D0')]
     add(box2('vc_body', at(0, 0, 0.62), (1.2, 0.75, 0.5), TL, CHROME, rz=rz, bevel=0.04),
         box('vc_top', at(0, 0, 0.9), (1.3, 0.85, 0.05), CHROME, rz=rz, bevel=0.02),
         box('vc_board', at(0, -0.39, 0.62), (0.7, 0.03, 0.26), mat('bd_yel', '#E8B73A'), rz=rz, bevel=0.01),
@@ -1315,9 +1315,7 @@ def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -
         cyl('vc_pole', at(-0.05, 0.3, 0.92), 0.025, 0.85, POST, 6),
         *[box('vc_umb', at(-0.05 + 0.33 * math.cos(a), 0.3 + 0.33 * math.sin(a), 1.68), (0.62, 0.36, 0.04), UMB[i % 2], rz=rz + a, bevel=0.0, tilt=0.38) for i, a in enumerate(np.linspace(0, 2 * math.pi, 8, endpoint=False))],
         ball('vc_knob', at(-0.05, 0.3, 1.82), 0.04, POST, sub=1))
-    for i, (u, v, z, r) in enumerate(((0.35, -0.2, 1.12, 0.1), (0.42, -0.32, 1.3, 0.13), (0.55, -0.42, 1.52, 0.16))):   # steam puffs off the kadhai, out past the umbrella rim
-        add(ball('steam', at(u, v, z), r, STM, sub=2))
-    spot(x, y, 0.8); collide((x, y, TOP + 0.85), (1.3, 0.85, 1.7), rz); S['marks']['steam'] = at(0.42, -0.32, 0)[:2]
+    spot(x, y, 0.8); collide((x, y, TOP + 0.85), (1.3, 0.85, 1.7), rz); S['marks']['steam'] = at(0.3, -0.08, 0)[:2]   # e1: the page's Steam puffs rise from the kadhai (World.tsx); no baked puffs
     log('vada cart at', round(x, 1), round(y, 1))
 
 

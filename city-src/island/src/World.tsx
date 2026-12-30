@@ -194,6 +194,34 @@ function Halos() {
   return <instancedMesh ref={ref} args={[undefined, undefined, L.length]} material={mat} frustumCulled={false} renderOrder={5}><planeGeometry args={[1.5, 1.5]} /></instancedMesh>;
 }
 
+// ---------------------------------------------------------------- vada-cart steam (his NYC street steam): 10 soft puffs rise 1.2-1.8 m and fade, one instanced draw, 80 tris each, no post pass
+function Steam() {
+  const s = (WORLD as any).spots?.steam as number[] | undefined, N = 10, ref = useRef<THREE.InstancedMesh>(null!);
+  const { mat, fade, seeds, o } = useMemo(() => {
+    const fade = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
+    const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, transparent: true, depthWrite: false });
+    mat.onBeforeCompile = sh => {   // per-puff opacity from aFade (instanced meshes share one material)
+      sh.vertexShader = 'attribute float aFade;\nvarying float vFade;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = aFade;');
+      sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= vFade;');
+    };
+    const seeds = Array.from({ length: N }, (_, i) => ({ ph: i / N, rise: 1.2 + 0.6 * ((i * 7) % N) / N, dx: Math.sin(i * 2.4) * 0.12, dy: Math.cos(i * 2.4) * 0.12 }));
+    return { mat, fade, seeds, o: new THREE.Object3D() };
+  }, []);
+  useFrame(({ clock }) => {
+    const m = ref.current; if (!m || !s) return;
+    if (!m.geometry.attributes.aFade) m.geometry.setAttribute('aFade', fade);
+    const z0 = WORLD.islands[0].top + 1.0;   // just above the kadhai
+    seeds.forEach((p, i) => {
+      const k = (clock.elapsedTime / 3.2 + p.ph) % 1;   // 3.2 s life, staggered
+      o.position.set(...T(s[0] + p.dx + 0.25 * k * k, s[1] + p.dy, z0 + p.rise * k)); o.scale.setScalar(0.1 + 0.16 * k); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+      fade.setX(i, 0.75 * THREE.MathUtils.smoothstep(k, 0, 0.15) * (1 - k));
+    });
+    m.instanceMatrix.needsUpdate = true; fade.needsUpdate = true;
+  });
+  if (!s) return null;
+  return <instancedMesh ref={ref} args={[undefined, undefined, N]} material={mat} frustumCulled={false} renderOrder={4}><icosahedronGeometry args={[1, 1]} /></instancedMesh>;
+}
+
 // ---------------------------------------------------------------- colliders from island.json (Rapier, fixed boxes)
 function Colliders() {
   const top = WORLD.islands[0].top;
@@ -389,7 +417,7 @@ const damp = THREE.MathUtils.damp;
 
 // ---------------------------------------------------------------- stats hook (rt/cdp.mjs waits for window.__rt.stats.loadMs)
 function Stats({ dpr }: { dpr: number }) {
-  const gl = useThree(s => s.gl), scene = useThree(s => s.scene); W.__rt.scene = scene; W.__rt.gl = gl; W.__rt.camera = useThree(s => s.camera);
+  const gl = useThree(s => s.gl), scene = useThree(s => s.scene); W.__rt.scene = scene; W.__rt.G = G; W.__rt.gl = gl; W.__rt.camera = useThree(s => s.camera);
   const fs = useRef<number[]>([]), last = useRef(0);
   useFrame(({ clock }, dt) => {
     if (!RM.matches) uTime.value = clock.elapsedTime;
@@ -465,6 +493,7 @@ export default function World() {
     <Undersides />
     <Clouds />
     <Halos />
+    <Steam />
     <CameraRig />
     <Chips />
     <Islands />

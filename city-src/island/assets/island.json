@@ -125,8 +125,8 @@
     "starbucks"
    ],
    "empty_cells": 0,
-   "tris": 37005,
-   "raw_bytes": 3872300
+   "tris": 36765,
+   "raw_bytes": 3846980
   }
  ],
  "bridges": [
@@ -2808,8 +2808,8 @@
    0.3
   ],
   "steam": [
-   37.42,
-   -14.82
+   37.3,
+   -14.58
   ]
  },
  "trees": [
@@ -3171,5 +3171,5 @@
   "note": "unit-ish vector target -> camera (from the south-east, high); makes the chain run upper-left -> lower-right on screen like the reference",
   "fov": 30
  },
- "total_tris": 182969
+ "total_tris": 182729
 }

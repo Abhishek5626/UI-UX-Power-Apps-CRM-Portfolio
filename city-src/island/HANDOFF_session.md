@@ -36,3 +36,23 @@ Crop boxes used for tile pairs: ours_m2 (150,640,570,1040), ours_d2 (720,560,192
 - Pre-patch copy: C:/Users/Kuki/AppData/Local/Temp/claude/s/485567458213/scratchpad/island_before.py
 - Chain started: bake -> shrink -> bldpair b1 -> sheet final/parity/raw_bld/b1/sheet.jpg -> moveprobe -> legsprobe; log C:/Users/Kuki/AppData/Local/Temp/claude/s/485567458213/scratchpad/b1.log
 - NOT done: look at the sheet, fix what reads wrong (umbrella tilt sign, text fit, board spot), glb sizes check (<1 MB), probes read, commit.
+
+## 30 Dec, late (c1 helper, hit its call limit after item 1)
+- Item 1 DONE: brands board skipped because the front row had no 5.3 m clear span: scooter row (x -3.2..-0.5, y -8.6) + taxi pushed to (1.5, -8.0) by planter (3.6, -8.4) (put_first grid). Fix: scooters -> x -9.2 + i*0.75, y -8.2; planter (3.6, -8.4) dropped. Log: 'name board Places I love -0.5 -8.8'; all 4 boards placed. Sheet final/parity/raw_bld/c1/sheet.jpg (pair camera shows the studio, not brands: brands board not seen in the live page yet). glb: brands 0.62, studio 0.87, travel 0.84, work 0.74 MB.
+- NOT done: item 2 lawns, item 3 feature trees, moveprobe, legsprobe.
+- Item 2 plan: in lawn() swap the stripe boxes for prism('lawn', rrect(w/2-0.2, h/2-0.2, min(0.6, ...)), cx, cy, TOP+0.15, 0.1, dark '#7CA15C') (= his #6C8C50 x1.15) + an offset wobbly-ellipse prism (light '#AAC17C' = his #94A86C x1.15, top +0.012, offset <= 0.3 of half-size; second smaller blob when max side > 4 m); ledge as rounded prism. Use a local random.Random seeded by coords, never the global rnd (would move trees = colliders).
+- Item 3 plan: feature_tree(x, y, s, tones) defined before the CLEAR_R loop + CLEAR_R 'feature_tree': 0.25; trunk '#8C7460', core ball mid, 4 dark side balls, 3 light top balls (sub=2, sq 0.9); tones ginkgo #E8B83C/#D4A844/#B88A2C, maple #DC6C34/#D05830/#A8442A; after BUILD try lawn corners (inset 0.8, lawn z) with near_path >= 1.15 and free(x, y, 0.5), 1-2 per island.
+- bldpair note: ours prints 'no look around / no zoom in' (button names differ), so ours shots are the default view. sheet = his_d2 | ours_d2 | his_m2 | ours_m2 at 900 px high (PIL inline).
+
+## 30 Dec, late (d helper: lawns + feature trees)
+- Item 2 DONE d8d496a: lawn() = rounded ledge prism + dark rrect #7CA15C + 1-2 offset wobbly light blobs #AAC17C (local random.Random, collisions/spots/paths unchanged). Sheet final/parity/raw_bld/d1/sheet.jpg.
+- Item 3 DONE 473052a: feature_tree()/feature_trees(iid) after BUILD, CLEAR_R 0.25; placed studio ginkgo+maple (west lawns), work maple, travel ginkgo, brands maple. Sheet final/parity/raw_bld/d2/sheet.jpg.
+- Gap: pair camera shows the studio plaza; new lawns/trees sit off-frame, not yet judged side by side. Next: a shot aimed at the west lawns / other islands.
+- glb: brands 0.65, studio 0.92, travel 0.85, work 0.76 MB. moveprobe walk 3.7, ride max 13.3 (W+ride 9.4), fps 144; legs foot lift 0.450.
+
+## 30 Dec, 13:45 (e1 helper: steam, hit its call budget)
+- Item 1 code DONE, baked + shrunk, NOT committed (not seen on screen yet): island.py vada_cart() drops the 3 baked steam balls, mark 'steam' moved to the kadhai -> island.json spots.steam = [37.3, -14.58]. World.tsx new Steam(): 10-puff instancedMesh (icosahedron detail 1 = 80 tris, non-indexed), per-puff aFade via onBeforeCompile, rise 1.2-1.8 m over 3.2 s, drift +0.25 m, renderOrder 4, mounted after <Halos />. Live page has the mesh (count 10).
+- Probes after bake: walk 3.7, ride max 13.5, fps 144; foot lift 0.467. glb: brands 0.65, studio 0.92, travel 0.85, work 0.76 MB.
+- Look blocked: setting __rt.G.glide to the steam spot does not move the camera at the welcome card (hero stays at spawn -39.6, 8.1; cart is ~77 m east). Shots final/parity/raw_bld/e1/steam/pair.jpg show spawn only. Next: click 'Look around' / dismiss the card first, then glide, or walk the hero there; then shoot, commit item 1 (island.py, src/World.tsx, assets/isl_*.glb, island.glb, island.json).
+- Look script: C:/Users/Kuki/AppData/Local/Temp/claude/s/485567458213/scratchpad/e1look.sh (fix: REP uses geometry.index -> use attributes.position.count/3).
+- Items 2 (taxi_gloss: third export material by name in the bake loop at 'PALM/GLOWM', World.tsx roughness 0.35 metalness 0.1) and 3 (zoomed-out lawns/trees sheet e1/sheet.jpg + 5 gaps) NOT started.
