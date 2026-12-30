@@ -9,8 +9,9 @@ html .u-root.is-desk .is-out > .u-panel { animation: dk-r-out .25s cubic-bezier(
 @keyframes dk-r-in { from { transform: translateX(calc(100% + 32px)); } }
 @keyframes dk-r-out { to { transform: translateX(calc(100% + 32px)); } }
 /* Say Hello on phone: a short sheet that hugs its content, rising from the bottom (user 31 Dec) */
-.u-root.is-phone .u-panel--say-hello { top: auto; max-height: calc(100% - var(--m-topy) - 4px); animation: m-sheet-up .3s cubic-bezier(.22, 1, .36, 1) both; }
-.u-root.is-phone .u-panel--say-hello .u-panel__b { flex: 0 1 auto; }
+/* Every place sheet on phone hugs its content the same way, capped at 85vh; the body scrolls inside (user 31 Dec) */
+.u-root.is-phone .u-panel { top: auto; max-height: min(85vh, calc(100% - var(--m-topy) - 4px)); animation: m-sheet-up .3s cubic-bezier(.22, 1, .36, 1) both; }
+.u-root.is-phone .u-panel .u-panel__b { flex: 0 1 auto; min-height: 0; }
 .u-root.is-phone .u-panel--say-hello .u-sec .u-btn--main { margin-top: 12px; width: 100%; }
-.u-root.is-phone .u-panel--say-hello .u-panel__f { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+.u-root.is-phone .u-panel .u-panel__f { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
 .u-root.is-desk .u-panel--say-hello { bottom: auto; }   /* desktop: right card hugs its content too */
