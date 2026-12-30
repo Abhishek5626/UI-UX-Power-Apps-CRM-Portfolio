@@ -5,7 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { CapsuleCollider, RigidBody, useRapier } from '@react-three/rapier';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { G, T, WORLD, useUI, floorAt, islandAt, task, A, RM } from './store';
+import { G, T, WORLD, isPost, useUI, floorAt, islandAt, task, A, RM } from './store';
 import { SND } from './sound';
 import { findPath } from './path';
 
@@ -30,6 +30,8 @@ for (const k of ['walk', 'footAccel', 'footBrake', 'footMaxAccel', 'pivotBrake',
 const CLIP_V: Record<string, number> = { walk: 1.4 * HS, run: 2.8 * HS };   // clip speeds from chars/verify.mjs: timeScale = speed / clip speed
 const KEYMAP: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const len = (x: number, y: number) => Math.hypot(x, y), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), CL = THREE.MathUtils.clamp;
+const RAD = 0.4;   // his capsule radius
+let POSTS: number[][] | null = null;
 const MOUNT = 0.22, DISMOUNT = 0.52;   // his WH(): board pops in over 220 ms, flies off over 520 ms
 const onBridge = (x: number, y: number) => {
   for (const p of WORLD.paths.slice(0, WORLD.nBridges)) for (let k = 0; k + 1 < p.pts.length; k++) {
@@ -120,13 +122,26 @@ export function Hero() {
       if (mag > 0.02) h.yaw += CL(wrap(Math.atan2(dirx, diry) - h.yaw) * Math.min(1, dt * 30), -P.turn * dt, P.turn * dt);
     }
     // --- move: no floor (the sea) blocks that axis; Rapier slides along walls
+    // posts: steer the move round them (his slide-around deflection), keeping the speed; on the board the yaw bends with it
+    POSTS ||= WORLD.colliders.filter(isPost);
+    for (const c of POSTS) {
+      const ox = h.x - c[0], oy = h.y - c[1], R = RAD + Math.max(c[3], c[4]), d = len(ox, oy);
+      if (d > R + 0.6 * BODY || d < 1e-4) continue;
+      const nx = ox / d, ny = oy / d, vn = h.vx * nx + h.vy * ny, sp = len(h.vx, h.vy);
+      if (vn >= 0 || sp < 1e-3) continue;
+      let tx = h.vx - vn * nx, ty = h.vy - vn * ny; if (len(tx, ty) < 0.05 * sp) { tx = -ny * sp; ty = nx * sp; }   // dead-on: go round the left
+      const k = CL(1 - (d - R) / (0.6 * BODY), 0, 1), tl = len(tx, ty), bx = tx / tl * sp, by = ty / tl * sp;
+      h.vx += (bx - h.vx) * k; h.vy += (by - h.vy) * k; const nl = len(h.vx, h.vy) || 1; h.vx *= sp / nl; h.vy *= sp / nl;   // bend, never brake
+      if (riding) h.yaw += CL(wrap(Math.atan2(h.vx, h.vy) - h.yaw), -8 * dt, 8 * dt);
+    }
     let dx = h.vx * dt, dy = h.vy * dt;
     const step = (x: number, y: number) => { const f = floorAt(x, y); return f !== null && f <= h.z + 0.3 + (h.grounded ? 0 : 1); };   // autostep 0.3
     if (!step(h.x + dx, h.y + dy)) { if (step(h.x + dx, h.y)) dy = 0; else if (step(h.x, h.y + dy)) dx = 0; else { dx = dy = 0; } if (G.path && !dx && !dy) G.path = null; }
     let mx = 0, my = 0;
     if ((dx || dy) && body.current) { ctrl.computeColliderMovement(col.current, { x: dx, y: 0, z: -dy }); const cm = ctrl.computedMovement(); mx = cm.x; my = -cm.z; }
     h.x += mx; h.y += my;
-    if (dt > 0) { const ax = mx / dt, ay = my / dt; if (len(ax, ay) < len(h.vx, h.vy) - 0.5 * BODY) { h.vx = ax; h.vy = ay; } }   // bumped: keep the real speed
+    for (const c of POSTS) { const ox = h.x - c[0], oy = h.y - c[1], R = RAD + Math.max(c[3], c[4]), d = len(ox, oy); if (d < R && d > 1e-4) { h.x = c[0] + ox / d * R; h.y = c[1] + oy / d * R; } }
+    if (dt > 0) { const ax = mx / dt, ay = my / dt; if (len(ax, ay) < len(h.vx, h.vy) - 0.5 * BODY) { h.vx = ax; h.vy = ay; if (riding && len(ax, ay) > 0.3 * BODY) h.yaw += CL(wrap(Math.atan2(ax, ay) - h.yaw), -8 * dt, 8 * dt); } }   // bumped: keep the real speed
     h.speed = len(mx, my) / Math.max(dt, 1e-4);
     // stuck on a tap path (pushed against something the grid missed) for 1.2 s: re-plan once from here, then give up
     if (G.path && h.speed < 0.15 * BODY) { mm.stuck += dt; if (mm.stuck > 1.2) { const end = G.path[G.path.length - 1]; mm.stuck = 0; G.path = mm.replanned ? null : findPath([h.x, h.y], [end[0], end[1]]); mm.replanned = !!G.path; } }
@@ -173,7 +188,7 @@ export function Hero() {
     else if (!h.grounded) tgt.fall = 1;
     else { const k = THREE.MathUtils.clamp(gs / (0.5 * BODY), 0, 1); tgt.idle = 1 - k; tgt.walk = k; }
     for (const [n, a] of ENT) {
-      const w = damp(wgt.current[n] ?? 0, tgt[n] ?? 0, n.startsWith('ride') ? 14 : n === 'fall' || n === 'jump_up' ? 12 : 10, dt);   // his blends: board 14, air 12, rest 10 wgt.current[n] = w; a.setEffectiveWeight(w);
+      const w = damp(wgt.current[n] ?? 0, tgt[n] ?? 0, n.startsWith('ride') ? 14 : n === 'fall' || n === 'jump_up' ? 12 : 10, dt);   /* his blends: board 14, air 12, rest 10 */ wgt.current[n] = w; a.setEffectiveWeight(w);
       if (n === 'walk' || n === 'run') a.timeScale = Math.max(0.3, gs / CLIP_V[n]);
     }
     mixer.update(dt);
@@ -193,7 +208,7 @@ export function Hero() {
     if (MOTION.length < 4000 && (W.__rt?.logMotion)) MOTION.push([+performance.now().toFixed(0), +h.speed.toFixed(3), riding ? 1 : 0, +h.z.toFixed(3)]);
   });
   return <><RigidBody ref={body} type="kinematicPosition" colliders={false} position={T(G.hero.x, G.hero.y, G.hero.z)}>
-    <CapsuleCollider ref={col} args={[0.8, 0.5]} position={[0, 1.35, 0]} />
+    <CapsuleCollider ref={col} args={[0.8, RAD]} position={[0, 1.25, 0]} />
   </RigidBody>
     <group ref={vis} position={T(G.hero.x, G.hero.y, G.hero.z)}>
       <group ref={heroG}><primitive object={g.scene} scale={HS} /></group>

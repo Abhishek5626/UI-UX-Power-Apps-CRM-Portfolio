@@ -108,3 +108,6 @@ export function inBuilding(x: number, y: number) {
   for (const b of Object.values<any>(WORLD.places)) if (Math.abs(x - b.x) < b.w / 2 + 0.3 && Math.abs(y - b.y) < b.d / 2 + 0.3) return true;
   return false;
 }
+
+// small props (posts, planters, benches): circles the hero slides round (his thin-post deflection), not Rapier boxes that stop him dead
+export const isPost = (c: number[]) => Math.max(c[3], c[4]) <= 0.65;

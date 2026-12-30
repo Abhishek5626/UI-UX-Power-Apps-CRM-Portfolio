@@ -5,7 +5,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance } from '@react-three/drei';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
-import { G, T, WORLD, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
+import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
 import { Hero, Dog, Birds, HS } from './Hero';
 import { Cutout, cutout, placeAt } from './cut';
@@ -188,7 +188,7 @@ function IslandModel({ n }: { n: number }) {
 function Colliders() {
   const top = WORLD.islands[0].top;
   if (WORLD.colliders.length) return <RigidBody type="fixed" colliders={false}>
-    {WORLD.colliders.map((c, k) => <CuboidCollider key={k} args={[c[3], c[5], c[4]]} position={T(c[0], c[1], c[2])} rotation={[0, c[6] || 0, 0]} />)}
+    {WORLD.colliders.filter(c => !isPost(c)).map((c, k) => <CuboidCollider key={k} args={[c[3], c[5], c[4]]} position={T(c[0], c[1], c[2])} rotation={[0, c[6] || 0, 0]} />)}
   </RigidBody>;
   return <RigidBody type="fixed" colliders={false}>
     {Object.values<any>(WORLD.places).map((b, k) => <CuboidCollider key={k} args={[b.w / 2 + 0.1, b.h / 2, b.d / 2 + 0.1]} position={T(b.x, b.y, top + b.h / 2)} />)}
