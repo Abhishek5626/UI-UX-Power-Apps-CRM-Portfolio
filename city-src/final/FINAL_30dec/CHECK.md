@@ -12,7 +12,7 @@ One headless Chrome :9491 --mute-audio (pids 26020, 26172, both stopped). Jobs +
 | 2 | Desktop fps | 141 (play), 144 (night) | pass |
 | 3 | Ride toggle (phone button) | false -> true -> false | pass |
 | 3 | Scooter top speed (Shift, 4 s) | W 10.0, D 12.4/12.5, A 13.5/13.4 | pass (2 of 3 >= 12) |
-| 3 | Ride while joystick held (2nd finger) | ride true, but speed only 5.1 max in 3.5 s on the joystick | ride pass; speed suspect, see below |
+| 3 | Ride while joystick held (2nd finger) | same spot (-38.8,13.8), heading S, 4 s max: keys 14.04 / 14.08 / 14.05, joystick 14.08 / 13.41 / 13.99 m/s | pass (old 5.1 was the test hitting an obstacle) |
 | 3 | Jump while joystick held (2nd finger) | hero z +1.00 | pass |
 | 4 | Bridges on foot (walkTo) | -34.2..-25.8 maxX -23.3; -4.2..4.2 maxX 6.9; 25.8..34.2 maxX 36.7; deck z 1.08-1.63, no fall | pass x3 |
 | 5 | Every button responds + sinks | phone 7/7 (2 px, Ride/Jump 4 px, shadow changes); desktop 11/11 (2-3 px) | pass |
@@ -25,7 +25,7 @@ One headless Chrome :9491 --mute-audio (pids 26020, 26172, both stopped). Jobs +
 | 7 | Night ?dusk=1 | renders, phase play, fps 144, errors 0 | pass |
 
 ## Still open (not fixed)
-- Ride on the joystick reaches only 5.1 m/s in 3.5 s (keys reach 10-13.5 in 4 s). Could be slower accel on the stick, or the stick ride heading into an obstacle; needs a look in the scooter input code (not a CSS fix).
+- (closed 30 Dec) Joystick ride speed: re-measured on a clear 25 m straight, joystick matches keys (13.4-14.1 m/s). The old 5.1 came from a start spot that ran into an obstacle. No code change.
 - Desktop menu/panel/passport are bottom sheets, not vertically centred. If the user wants them centred it is a CSS change in the menu/panel skins; left as is.
 - Default view differs from his: our island floats on pale sky (his sits on sea), and our camera is closer.
 - The empty .u-toast node is present with opacity 0 (harmless).
