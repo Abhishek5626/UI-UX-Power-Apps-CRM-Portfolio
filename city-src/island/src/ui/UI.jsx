@@ -8,6 +8,22 @@ import './ui.css';
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* needs a gesture */ } };
 const S = () => ui.getState();
 const tap = () => vib(8);
+// :active does not fire reliably under touch (iOS, a 2nd finger), so mark the pressed button by hand; the mix css sinks .is-down
+const pressDown = e => {
+  const b = e.target.closest?.('button'); if (!b) return; b.classList.add('is-down');
+  const off = ev => { if (ev.pointerId !== e.pointerId) return; b.classList.remove('is-down'); removeEventListener('pointerup', off, true); removeEventListener('pointercancel', off, true); };
+  addEventListener('pointerup', off, true); addEventListener('pointercancel', off, true);
+};
+// phone sheets: drag the handle strip down to close (the strip has touch-action: none, so the sheet body still scrolls)
+function Grab() {
+  const down = e => {
+    const el = e.currentTarget.parentElement, y0 = e.clientY; let dy = 0; e.currentTarget.setPointerCapture(e.pointerId);
+    const g = e.currentTarget, mv = ev => { dy = Math.max(0, ev.clientY - y0); el.style.transform = `translateY(${dy}px)`; };
+    const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); el.style.transform = ''; if (dy > 60) S().set({ sheet: null }); };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  };
+  return useUI(s => s.phone) ? <span className="u-grab" aria-hidden="true" onPointerDown={down} /> : null;
+}
 // keeps a closing overlay on screen for its exit animation (.is-out in ui.css), then unmounts it
 function Leave({ on, ms, children }) {
   const last = useRef(null), [, bump] = useState(0);
@@ -30,7 +46,7 @@ export default function UI() {
     addEventListener('keydown', key);
     return () => { mq.removeEventListener('change', f); removeEventListener('keydown', key); };
   }, []);
-  return <div className={'u-root' + (phone ? ' is-phone' : ' is-desk')}>
+  return <div className={'u-root' + (phone ? ' is-phone' : ' is-desk')} onPointerDownCapture={pressDown}>
     {phase === 'loading' ? <Loading /> : <>
       <TopBar />
       {phase === 'welcome' && <Welcome />}
@@ -99,7 +115,7 @@ function TopBar() {
 }
 function WorkMenu() {
   const items = useUI(s => s.content)?.sections?.work?.items || [];
-  return <div className="u-card u-drop u-drop--r" role="menu" aria-label="My work">
+  return <div className="u-card u-drop u-drop--r" role="menu" aria-label="My work"><Grab />
     {items.map((w, i) => <button key={i} type="button" role="menuitem" className="u-wrow" onClick={() => { tap(); S().openPanel('my-work', i); }}>
       <span className="u-wrow__ic"><Ico k={WORK_ICON[i % WORK_ICON.length]} size={18} /></span>
       <span><b>{w.name}</b><small>{w.desc}</small></span>
@@ -111,7 +127,7 @@ const HOW_DESK = [['W A S D', 'Walk'], ['Shift', 'Ride the scooter'], ['Space', 
 function Menu() {
   const [phone, sound] = [useUI(s => s.phone), useUI(s => s.sound)];
   useUI(s => s.stamps); const p = S().progress();
-  return <div className="u-card u-drop u-drop--l u-menu" role="dialog" aria-label="Menu">
+  return <div className="u-card u-drop u-drop--l u-menu" role="dialog" aria-label="Menu"><Grab />
     <button type="button" className="u-prow" onClick={() => { tap(); S().set({ sheet: 'passport' }); }}>
       <span className="u-prow__ic"><Ico k="passport" /></span>
       <span className="u-prow__t"><b>Stamps</b><small>{p.done} of {p.total} found</small></span>

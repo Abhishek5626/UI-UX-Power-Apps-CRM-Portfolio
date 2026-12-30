@@ -7,3 +7,5 @@ html .u-root.is-desk .u-drop--r { right: var(--u-pad); width: 360px; }
 .u-root .is-out > .u-drop { animation: m1-down .25s var(--u-ease) both; }
 @keyframes m1-up { from { transform: translateY(100%); } }
 @keyframes m1-down { to { transform: translateY(100%); } }
+/* the handle strip: drag down to close (UI.jsx Grab) */
+.u-root.is-phone .u-grab { display: block; position: absolute; top: 0; left: 0; right: 0; height: 32px; touch-action: none; z-index: 1; }

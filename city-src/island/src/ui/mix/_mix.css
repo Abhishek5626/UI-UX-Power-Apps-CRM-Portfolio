@@ -18,3 +18,7 @@ html.m-nav-3 .u-root .u-drop--r { top: auto; bottom: calc(var(--u-bot) + var(--m
 .u-root .m-h::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
 /* the panel's inline Open link is 19px tall: pad its hit area to 44px without moving the layout */
 .u-root .u-panel .u-link { padding-block: 13px; margin-block: -13px; }
+
+/* pressed: every HUD button sinks 3px while the finger or mouse is down (.is-down set in UI.jsx; translate keeps each slot's scale) */
+.u-root button:active, .u-root button.is-down { translate: 0 3px; }
+.u-root .u-grab { display: none; }
