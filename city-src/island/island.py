@@ -184,7 +184,7 @@ MOSS = mat('moss', '#7E9A5C')
 # tiles: per-slab value jitter +-7% plus ~8% darker accent slabs (auditor t1: +-3% read as one beige) (his paving colour varies per tile on top of the AO); r13 base: warmer, toward his (210,180,145)
 PAVE = [mat('pave%d' % (i + 1), h) for i, h in enumerate(('#DFC8AB', '#D9C0A1', '#E4CEB3'))] + [mat('tile%d' % (i + 1), h, soft=True) for i, h in enumerate(('#F3E6C7', '#FFF3D6', '#CDBFA4'))]   # t6b: dark slab greyer/darker (his dark slabs read stronger); t6: his plaza = bevelled cream grid + single off-colour slabs: base 75% / light 13% / dark 12% (his flat-slab colours #DDD3C4 / #B9AD9B mapped x1.15 through our light); PAVE[0..2] = bridges/terraces
 PATHV = [mat('path%s' % k, '#%02X%02X%02X' % tuple(round(int('CDB894'[j:j + 2], 16) * f) for j in (0, 2, 4))) for k, f in (('', 1.0), ('d', 0.94), ('l', 1.06))]
-G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#5E7D3E')
+G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); LAWN_DK, LAWN_LT = mat('lawn_dk', '#7CA15C'), mat('lawn_lt', '#AAC17C'); HEDGE = mat('hedge', '#5E7D3E')
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
 LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
 NEEM = mat('leaf_neem', '#7FAE4A'); PINE = mat('leaf_pine', '#41693A'); BARK = mat('bark', '#6B4A33')
@@ -378,10 +378,17 @@ def fence(pts, h=0.85, m=WHITE_P):
 
 def lawn(x0, y0, x1, y1, trees=0, leafs=None, z=TOP):
     TOP = z   # r12: lawns can sit on a terrace
-    add(box('ledge', ((x0 + x1) / 2, (y0 + y1) / 2, TOP + 0.08), (x1 - x0, y1 - y0, 0.16), EDGE, bevel=0.05))
-    n = max(1, round((x1 - x0 - 0.4) / 1.4)); sw = (x1 - x0 - 0.4) / n
-    for i in range(n):
-        add(box('lawn', (x0 + 0.2 + sw * (i + 0.5), (y0 + y1) / 2, TOP + 0.2), (sw + 0.002, y1 - y0 - 0.4, 0.1), G1 if i % 2 else G2, bevel=0.0))
+    # i2: his lawns = dark #6C8C50 base + offset light #94A86C inner blob(s), soft rounded edges (x1.15 through our light -> #7CA15C / #AAC17C); visuals only
+    cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    lr = random.Random(int(x0 * 1000 + y0 * 37 + z * 7))   # local seed: never touch the global rnd (it places trees = colliders)
+    add(prism('ledge', rrect(hx, hy, min(0.7, 0.5 * min(hx, hy))), cx, cy, TOP, 0.16, EDGE, bevel=0.04))
+    ix, iy = hx - 0.2, hy - 0.2
+    add(prism('lawn', rrect(ix, iy, min(0.6, 0.45 * min(ix, iy))), cx, cy, TOP + 0.15, 0.1, LAWN_DK, bevel=min(0.05, 0.2 * min(ix, iy))))
+    for k, f in enumerate((0.52, 0.3) if max(x1 - x0, y1 - y0) > 4 else (0.52,)):
+        sg = 1 if k == 0 else -1; ph = lr.uniform(0, 6.28)
+        ox, oy = sg * lr.uniform(0.1, 0.25) * ix, sg * lr.uniform(0.1, 0.25) * iy
+        pts = [(ox + f * ix * math.cos(t) * (1 + 0.07 * math.sin(3 * t + ph)), oy + f * iy * math.sin(t) * (1 + 0.07 * math.sin(2 * t + ph))) for t in np.linspace(0, 6.2832, 28, endpoint=False)]
+        add(prism('lawn_lt', pts, cx, cy, TOP + 0.15, 0.112, LAWN_LT, bevel=min(0.04, 0.15 * min(ix, iy) * f)))
     S['walk'].append({'kind': 'lawn', 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'z': TOP + 0.25})
     for t in np.arange(0.04, 0.97, 0.75 / max(1.0, x1 - x0)):   # tall grass tufts along the lawn edges
         for ex, ey in ((x0 + (x1 - x0) * t, y0 + 0.35), (x0 + (x1 - x0) * t, y1 - 0.35)):
