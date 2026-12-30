@@ -16,3 +16,5 @@
 15. [done f26 30 Dec, partial: same poly, no smooth normals] Trees: rounded higher-poly canopies, two greens + AO, smooth normals - M
 16. Lawns: grass tufts (~370) + flowers (~35) InstancedMesh, two-tone lawn blobs - M
 17. Hall terraces: posts + 3 stone rails on both terrace edges - M
+
+- [done q45 30 Dec] SCAN fix 4 (thin rim courses + slimmer kerb cap) and fix 5 (paler paving, softer joints)

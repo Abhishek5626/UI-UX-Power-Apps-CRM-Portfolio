@@ -160,3 +160,11 @@ ours walk [[0.05,0],[0.1,0],[0.15,1.207],[0.2,1.337],[0.3,1.709],[0.45,2.544],[0
 - Bake GATE=3 + shrink: no skipped lines, 4 name boards placed. studio 1031396 B, travel 950864, work 825960, brands 642828.
 - Sheet final/parity/raw_bld/h7/sheet.jpg, after.jpg (top his, bottom ours), looked at once: plaza calmer, trees read round two-tone.
 - Probes: walk 3.7 x4, ride 10.1/12.5/13.5, fps 145; legs lift 0.456.
+
+## 30 Dec, q45 helper (SCAN fix 4 rim/kerb + fix 5 paving) - committed
+- Fix 4 (shell()): rim = 5 body courses 0.33 m (was 3 x 0.55) of 1.05 m blocks (was 1.45), each a front slab + 3.5 cm chamfer ring (10 tris, was 44-tri box) on a dark recessed backing wall (rim_back, JOINT_DK, 4 cm behind) + one S_ALT ledge/underside ring (rim_ledge). Same outer face (line +0.45), zb -0.7..zc TOP-0.06. Kerb cap 0.26 -> 0.21 tall, same top TOP+0.21, 1.25 m blocks; kshadow 0.06 tall closes the gap under it. Colliders/walk untouched.
+- Fix 5: tiles #FBF1DD/#FFF8E8/#D6CBB8 (were #F3E6C7/#FFF3D6/#CDBFA4), JOINT #E2D6C2 (was #D6C4A6), plaza tile bevel 0.03 -> 0.02.
+- Bake GATE=3 + shrink: studio 964640 B (was 1031396, rim got cheaper), travel 887056, work 764292, brands 582512.
+- Crop means (box 720,560,1920,1280 scaled to 1440 shots): ours h8/ours_d2 171,157,136 vs his t3b 174,158,138 (h7 ours 168,151,124).
+- Sheet final/parity/raw_bld/h8/sheet.jpg; after.jpg (top his h7, bottom ours h8) looked at once: rim reads as fine courses like his; paving paler, but our slab grid still reads denser than his bigger slabs.
+- Probes: walk 3.7 x4, ride 9.9/12.5/13.3, KeyS bumps the chai stall as before; fps not printed (not checked); legs lift 0.462.

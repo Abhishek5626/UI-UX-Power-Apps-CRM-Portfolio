@@ -183,7 +183,7 @@ def seg_dist(p, a, b):
 
 # ---------------------------------------------------------------- palette (flat matte colours; *glow* names = GlowMaterial at export)
 STONE = mat('stone', '#D2BE9C'); STONE2 = mat('stone_dk', '#B39C7C'); KERB = mat('kerb', '#DDC9A8'); CAP = mat('cap', '#E8D9BF')
-JOINT = mat('joint', '#D6C4A6')   # t4: joint close to the slab colour (his joints are faint)
+JOINT = mat('joint', '#E2D6C2')   # q5: paler, lower-contrast joint to go with the paler tiles   # t4: joint close to the slab colour (his joints are faint)
 JOINT_OLD = None  #   # tiles: darker, only a 4 cm groove floor now   # r14: #998B73 read 0.58, linear fit to his 0.61; r13: #C9B797 read 0.73 vs his 0.61; paving joints (core shows through the gaps); r9 a touch darker for joint/slab ~0.72 (r8 #D3C2A4 read 0.78)
 PATHM = mat('path', '#CDB894')
 # s1: his stone = tops one swatch lighter than sides (DETAIL_INVENTORY rule). His #DCD4C4 / #D4C8B8 / #B8AC9C mapped x1.15 through our light (his #D3C8B6 = our #F3E6C7)
@@ -191,7 +191,7 @@ S_TOP = mat('s_top', '#FBF0D9'); S_SIDE = mat('s_side', '#EFE0C4'); S_LOW = mat(
 MOSS = mat('moss', '#7E9A5C')
 JOINT_DK = mat('joint_dk', '#6E604E')   # g3: his rim/kerb joints read as dark lines; ours showed the pale core through the gaps
 # tiles: per-slab value jitter +-7% plus ~8% darker accent slabs (auditor t1: +-3% read as one beige) (his paving colour varies per tile on top of the AO); r13 base: warmer, toward his (210,180,145)
-PAVE = [mat('pave%d' % (i + 1), h) for i, h in enumerate(('#DFC8AB', '#D9C0A1', '#E4CEB3'))] + [mat('tile%d' % (i + 1), h, soft=True) for i, h in enumerate(('#F3E6C7', '#FFF3D6', '#CDBFA4'))]   # t6b: dark slab greyer/darker (his dark slabs read stronger); t6: his plaza = bevelled cream grid + single off-colour slabs: base 75% / light 13% / dark 12% (his flat-slab colours #DDD3C4 / #B9AD9B mapped x1.15 through our light); PAVE[0..2] = bridges/terraces
+PAVE = [mat('pave%d' % (i + 1), h) for i, h in enumerate(('#DFC8AB', '#D9C0A1', '#E4CEB3'))] + [mat('tile%d' % (i + 1), h, soft=True) for i, h in enumerate(('#FBF1DD', '#FFF8E8', '#D6CBB8'))]   # t6b: dark slab greyer/darker (his dark slabs read stronger); t6: his plaza = bevelled cream grid + single off-colour slabs: base 75% / light 13% / dark 12% (his flat-slab colours #DDD3C4 / #B9AD9B mapped x1.15 through our light); PAVE[0..2] = bridges/terraces
 PATHV = [mat('path%s' % k, '#%02X%02X%02X' % tuple(round(int('CDB894'[j:j + 2], 16) * f) for j in (0, 2, 4))) for k, f in (('', 1.0), ('d', 0.94), ('l', 1.06))]
 G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); LAWN_DK, LAWN_LT = mat('lawn_dk', '#7CA15C'), mat('lawn_lt', '#AAC17C'); HEDGE = mat('hedge', '#5E7D3E')
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
@@ -1355,7 +1355,7 @@ def shell(iid):
         if bx_ - ax_ < 0.22 or by_ - ay_ < 0.22 or not all(inside_rr(a, b, HX - 0.5, HY - 0.5, RC - 0.5) for a in (ax_, bx_) for b in (ay_, by_)) or any(hole(a, b) for a, b in (((ax_ + bx_) / 2, (ay_ + by_) / 2), (ax_ + 0.1, ay_ + 0.1), (bx_ - 0.1, ay_ + 0.1), (ax_ + 0.1, by_ - 0.1), (bx_ - 0.1, by_ - 0.1))):
             return
         mi_ = (len(PAVE) + tr.randrange(len(PATHV))) if path else 3 + (lambda u: 0 if u < 0.72 else 1 if u < 0.84 else 2)(tr.random())
-        tile(bm, ax_, ay_, bx_, by_, TOP + tr.uniform(-0.002, 0.002), mi_, 0.02 if path else 0.03); n_ += 1
+        tile(bm, ax_, ay_, bx_, by_, TOP + tr.uniform(-0.002, 0.002), mi_, 0.02); n_ += 1   # q5: plaza bevel 0.03 -> 0.02 (softer joints)
     for ix in range(nx):
         for iy in range(ny):
             if (ix, iy) in used:
@@ -1384,24 +1384,50 @@ def shell(iid):
     bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, TOP - 0.07)) for x, y in rrect(HX - 0.4, HY - 0.4, RC - 0.4)])
     add(obj_from_bm('joints', bm, JOINT))   # the extruded core has no top cap: without this the joints show the water
     # s1: his rim = 3 running-bond body courses of separate chamfered blocks (per-block swatch, darkest at the bottom, moss on the middle one) + a cap course; every top one swatch lighter than its face
-    zb, zc = -0.7, TOP - 0.06; hc = (zc - zb) / 3
-    for course in range(3):
+    # q4: his rim = fine thin courses: 5 body courses (0.33 m, was 3 x 0.55) of 1.05 m blocks (was 1.45). Each block is a front slab with a chamfer ring
+    # (10 tris, was a 44-tri box) on a recessed dark backing wall + one stone ledge ring: same outer face, height and footprint as the old boxes.
+    zb, zc = -0.7, TOP - 0.06; NC = 5; hc = (zc - zb) / NC; FR = 0.45   # FR: block front, out from the block line
+    sw = [S_LOW, S_SIDE, S_ALT]; bm = bmesh.new()
+    for course in range(NC):
         z0 = zb + course * hc
-        pts, d = along(rrect(HX - 0.05, HY - 0.05, RC), 1.45)
-        for i, ((x, y), a) in enumerate(pts):
+        pts, d = along(rrect(HX - 0.05, HY - 0.05, RC), 1.05)
+        for (x, y), a in pts:
             sh_ = d * (0.25 + 0.3 * (course % 2))
-            sx = x + math.cos(a) * sh_; sy = y + math.sin(a) * sh_
+            ta, nx_, ny_ = (math.cos(a), math.sin(a)), math.sin(a), -math.cos(a)   # rrect runs CCW: (sin, -cos) points outward
+            sx = x + ta[0] * sh_; sy = y + ta[1] * sh_
             u = tr.random()
-            side = S_LOW if course == 0 and u < 0.3 else (S_SIDE if u < 0.55 else S_ALT if u < 0.92 else S_LOW)   # h1: his plinth reads cream, ours read brown-grey: fewer low swatches
-            add(box2('blk', (sx, sy, z0 + hc / 2), (d - 0.12, 0.9, hc - 0.07), side, S_ALT, rz=a, bevel=0.04))
-            if course == 1 and tr.random() < 0.1:
-                add(box('moss', (sx + math.cos(a) * tr.uniform(-0.3, 0.3), sy + math.sin(a) * tr.uniform(-0.3, 0.3), z0 + 0.12), (tr.uniform(0.35, 0.6), 0.93, tr.uniform(0.1, 0.18)), MOSS, rz=a, bevel=0.02))
-    pts, d = along(rrect(HX - 0.22, HY - 0.22, RC - 0.2), 1.45)
+            mi_ = 0 if course == 0 and u < 0.3 else (1 if u < 0.55 else 2 if u < 0.92 else 0)
+            hl, hh, zm = (d - 0.07) / 2, (hc - 0.06) / 2, z0 + hc / 2
+            ring = lambda c, o: [bm.verts.new((sx + nx_ * o + ta[0] * uu, sy + ny_ * o + ta[1] * uu, zm + vv)) for uu, vv in ((-hl + c, -hh + c), (hl - c, -hh + c), (hl - c, hh - c), (-hl + c, hh - c))]
+            R = [ring(0.035, FR), ring(0.0, FR - 0.05)]
+            bm.faces.new(R[0]).material_index = mi_
+            for k in range(4):
+                bm.faces.new([R[0][k], R[1][k], R[1][(k + 1) % 4], R[0][(k + 1) % 4]]).material_index = mi_
+            if course == 2 and tr.random() < 0.1:
+                add(box('moss', (sx + ta[0] * tr.uniform(-0.25, 0.25), sy + ta[1] * tr.uniform(-0.25, 0.25), z0 + hc * 0.4), (tr.uniform(0.3, 0.5), 0.93, tr.uniform(0.07, 0.12)), MOSS, rz=a, bevel=0.02))
+    o = obj_from_bm('rim', bm)
+    for m in sw:
+        o.data.materials.append(m)
+    add(o)
+    E = FR - 0.04   # backing wall 4 cm behind the block faces (dark recessed joints)
+    out_ = rrect(HX - 0.05 + E, HY - 0.05 + E, RC + E); in_ = rrect(HX - 0.4, HY - 0.4, RC - 0.4); n = len(out_)
+    bm = bmesh.new(); ob = [bm.verts.new((x, y, zb)) for x, y in out_]; ot = [bm.verts.new((x, y, zc)) for x, y in out_]
+    for k in range(n):
+        bm.faces.new([ob[k], ob[(k + 1) % n], ot[(k + 1) % n], ot[k]])
+    add(obj_from_bm('rim_back', bm, JOINT_DK))
+    bm = bmesh.new()
+    for zz, flip in ((zc, False), (zb, True)):   # ledge on top (seen between the kerb and the block faces) + underside ring
+        vo = [bm.verts.new((x, y, zz)) for x, y in out_]; vi = [bm.verts.new((x, y, zz)) for x, y in in_]
+        for k in range(n):
+            q = [vi[k], vo[k], vo[(k + 1) % n], vi[(k + 1) % n]]
+            bm.faces.new(q[::-1] if flip else q)
+    add(obj_from_bm('rim_ledge', bm, S_ALT))
+    pts, d = along(rrect(HX - 0.22, HY - 0.22, RC - 0.2), 1.25)
     for (x, y), a in pts:
         if any(math.hypot(x - gx, y - gy) < gr for gx, gy, gr in S['skip_kerb']):
             continue
-        add(box2('kerb', (x, y, TOP + 0.08), (d - 0.08, 0.62, 0.26), S_SIDE, S_TOP if tr.random() < 0.85 else S_ALT, rz=a, bevel=0.04))
-        add(box('kshadow', (x, y, TOP - 0.03), (d, 0.66, 0.04), JOINT_DK, rz=a, bevel=0.0))   # dark line under the cap (his ledge reads vc 0.22)
+        add(box2('kerb', (x, y, TOP + 0.105), (d - 0.07, 0.62, 0.21), S_SIDE, S_TOP if tr.random() < 0.85 else S_ALT, rz=a, bevel=0.035))   # q4: cap 0.26 -> 0.21 tall (his 0.10 x 2.06), same top
+        add(box('kshadow', (x, y, TOP - 0.03), (d, 0.66, 0.06), JOINT_DK, rz=a, bevel=0.0))   # dark line under the cap (his ledge reads vc 0.22)
     # tiles: the walking loop is now laid as 0.55 m setts in the path stone inside the paving (was a flat 2 cm strip on top)
     S['walk'].insert(0, {'kind': 'island', 'hx': HX - 0.9, 'hy': HY - 0.9, 'r': RC, 'z': TOP})
 
