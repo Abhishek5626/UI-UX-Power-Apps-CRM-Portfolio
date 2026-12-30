@@ -6,6 +6,8 @@ const OUT = new URL('../../island/mix-crops/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
 // slot: [state, selectors, options, desktop?]
 const JOBS = {
+  // desktop slot first: once touch is emulated, (hover: none) sticks and the page stays is-phone (no .u-cam)
+  zoom: ['play', '.u-cam', [1, 2, 3, 4], true],
   nav: ['play', '.u-nav', [1, 2, 3, 4, 5]],
   chip: ['play', '.u-name', [1, 2, 3, 4, 5]],
   menu: ['menu', '.u-drop', [1, 2, 3, 4, 5]],
@@ -13,11 +15,10 @@ const JOBS = {
   toast: ['toast', '.u-toast', [1, 2, 3]],
   pass: ['passport', '.u-pass', [1, 2, 3, 4, 5]],
   ctrl: ['play', '.u-joy,.u-acts', [1, 2, 3]],
-  zoom: ['play', '.u-cam', [1, 2, 3, 4], true],
   skin: ['play', '.u-joy,.u-acts', ['a', 'b', 'c', 'd', 'e']],
   icon: ['play', '.u-nav', [1, 2, 3]],
 };
-const extra = { 'nav-5': '&s=menu', 'chip-4': '&nav=3' };
+const extra = { 'nav-5': 's=menu', 'chip-4': 'nav=3' };
 const t = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page');
 const ws = new WebSocket(t.webSocketDebuggerUrl); let id = 0; const wait = {};
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait[m.id]) { wait[m.id](m); delete wait[m.id]; } };
@@ -34,7 +35,9 @@ for (const [slot, [state, sel, opts, desk]] of Object.entries(JOBS)) { if (ONLY 
   await send('Emulation.setTouchEmulationEnabled', { enabled: !desk, maxTouchPoints: desk ? 0 : 5 });
   await send('Emulation.setUserAgentOverride', { userAgent: desk ? '' : 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
   for (const n of opts) {
-    let url = `${BASE}?s=${state}&${slot}=${n}${extra[`${slot}-${n}`] || ''}`;
+    const q = new URLSearchParams(`s=${state}&${slot}=${n}`); // extra overrides (nav-5 needs s=menu, not a second s)
+    for (const [k, v] of new URLSearchParams(extra[`${slot}-${n}`] || '')) q.set(k, v);
+    const url = `${BASE}?${q}`;
     await send('Page.navigate', { url }); await sleep(first ? 5000 : 2600); first = false;
     // union of visible boxes, padded, kept inside the viewport
     const r = await ev(`(() => { let a = [1e9, 1e9, -1e9, -1e9];
