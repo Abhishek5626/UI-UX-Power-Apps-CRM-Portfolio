@@ -91,7 +91,7 @@ function render() {
   const c = combo(), P = st.picks[st.dev], D = st.dev === 'desk';
   $('combo').textContent = c;
   const np = keys.filter(k => val('phone', k)).length, nd = keys.filter(k => val('desk', k) !== val('phone', k)).length;
-  $('sumtx').textContent = `Phone ${np} pick${np === 1 ? '' : 's'} · Desktop ${nd ? `${nd} changed` : 'same as phone'}`;
+  $('sumtx').textContent = `Phone ${np} pick${np === 1 ? '' : 's'} · Desktop ${nd ? `${nd} changed` : 'same'}`;
   $('note').classList.toggle('on', P.nav === 2 && P.panel === 5);
   document.body.classList.toggle('dv-desk', D);
   document.querySelectorAll('[data-dev]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dev === st.dev));
