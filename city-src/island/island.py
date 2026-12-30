@@ -500,17 +500,17 @@ def shikhara(x, y):   # g1: Nagara temple shikhara (travel landmark): plinth, sa
     add(*p); return zz + 1.25 - z
 
 
-def lamp_tower(x, y):   # g5: Marine Drive harbour light (brands landmark), ~9.6 m so it clears the 5-6 m shops: stone base, white tapered shaft with red stripe bands, wide gallery + rail, tall lit lantern room, red dome, finial
-    z = TOP; rr = lambda h: 0.74 - 0.3 * (h - 0.6) / 6.6
-    p = [box2('lt', (x, y, z + 0.3), (1.8, 1.8, 0.6), S_LOW, S_TOP, bevel=0.05), cyl('lt', (x, y, z + 0.6), 0.74, 6.6, S_TOP, n=10, r2=0.44)]
-    p += [cyl('lt_band', (x, y, z + h), rr(h) + 0.02, 0.5, ACC_RED, n=10, r2=rr(h + 0.5) + 0.02) for h in (1.5, 3.3, 5.1)]
-    p += [cyl('lt_gal', (x, y, z + 7.2), 0.95, 0.16, S_SIDE, n=12), cyl('lt_rail', (x, y, z + 7.66), 0.93, 0.05, POST, n=12),
-          cyl('lt_lamp', (x, y, z + 7.36), 0.48, 1.05, WIN, n=8), cyl('lt_roof', (x, y, z + 8.41), 0.66, 0.1, ACC_RED, n=12),
-          ball('lt_dome', (x, y, z + 8.5), 0.55, ACC_RED, sub=2, sq=0.85), cyl('lt_vent', (x, y, z + 8.95), 0.12, 0.3, LM_DARK, n=6, r2=0.05),
-          ball('lt_fin', (x, y, z + 9.45), 0.1, ACC_GOLD, sub=1)]
-    p += [box('lt_post', (x + 0.92 * math.cos(a), y + 0.92 * math.sin(a), z + 7.5), (0.04, 0.04, 0.34), POST, bevel=0.0) for a in [i * math.pi / 6 for i in range(12)]]
-    p += [box('lt_mul', (x + 0.49 * math.cos(a), y + 0.49 * math.sin(a), z + 7.88), (0.05, 0.05, 1.05), POST, bevel=0.0) for a in [i * math.pi / 3 for i in range(6)]]
-    add(*p); return 9.6
+def lamp_tower(x, y):   # g6: Marine Drive harbour light (brands landmark), scaled to ~12 m (k height, s width) so it stands clear above the McDonald's + navy block from the default camera
+    z = TOP; k, s = 1.25, 1.1; rr = lambda h: s * (0.74 - 0.3 * (h - 0.6) / 6.6)
+    p = [box2('lt', (x, y, z + 0.3 * k), (1.8 * s, 1.8 * s, 0.6 * k), S_LOW, S_TOP, bevel=0.05), cyl('lt', (x, y, z + 0.6 * k), 0.74 * s, 6.6 * k, S_TOP, n=10, r2=0.44 * s)]
+    p += [cyl('lt_band', (x, y, z + h * k), rr(h) + 0.02, 0.5 * k, ACC_RED, n=10, r2=rr(h + 0.5) + 0.02) for h in (1.5, 3.3, 5.1)]
+    p += [cyl('lt_gal', (x, y, z + 7.2 * k), 0.95 * s, 0.16 * k, S_SIDE, n=12), cyl('lt_rail', (x, y, z + 7.66 * k), 0.93 * s, 0.05, POST, n=12),
+          cyl('lt_lamp', (x, y, z + 7.36 * k), 0.48 * s, 1.05 * k, WIN, n=8), cyl('lt_roof', (x, y, z + 8.41 * k), 0.66 * s, 0.1 * k, ACC_RED, n=12),
+          ball('lt_dome', (x, y, z + 8.5 * k), 0.55 * s, ACC_RED, sub=2, sq=0.85 * k / s), cyl('lt_vent', (x, y, z + 8.95 * k), 0.12 * s, 0.3 * k, LM_DARK, n=6, r2=0.05 * s),
+          ball('lt_fin', (x, y, z + 9.45 * k), 0.1 * s, ACC_GOLD, sub=1)]
+    p += [box('lt_post', (x + 0.92 * s * math.cos(a), y + 0.92 * s * math.sin(a), z + 7.5 * k), (0.04, 0.04, 0.34 * k), POST, bevel=0.0) for a in [i * math.pi / 6 for i in range(12)]]
+    p += [box('lt_mul', (x + 0.49 * s * math.cos(a), y + 0.49 * s * math.sin(a), z + 7.88 * k), (0.05, 0.05, 1.05 * k), POST, bevel=0.0) for a in [i * math.pi / 3 for i in range(6)]]
+    add(*p); return 9.6 * k
 
 
 LANDMARK = {'studio': 'clock_tower', 'travel': 'shikhara', 'brands': 'lamp_tower'}
@@ -531,8 +531,8 @@ def landmark(iid):   # g1: one slim tall landmark per island at a back corner (h
     for x, y in corners + tuple(grid):
         if iid == 'travel' and hidden_by_globe(x, y):
             continue
-        if near_path(x, y) >= 2.05 and free(x, y, 1.15) and globals()[fn](x, y) is not None:   # 2.05 = 0.9 path band + 1.15 footprint
-            spot(x, y, 1.15); collide((x, y, TOP + 4.0), (1.9, 1.9, 8.0)); S['marks']['landmark_' + iid] = (x, y); log(iid, 'landmark', fn, round(x, 1), round(y, 1))
+        if near_path(x, y) >= 2.05 and free(x, y, 1.15) and (h := globals()[fn](x, y)) is not None:   # 2.05 = 0.9 path band + 1.15 footprint
+            spot(x, y, 1.15); collide((x, y, TOP + h / 2), (2.0, 2.0, h)); S['marks']['landmark_' + iid] = (x, y); log(iid, 'landmark', fn, round(x, 1), round(y, 1))
             return
     log(iid, 'landmark blocked', fn, [why(x, y, 1.15) for x, y in corners])
 
@@ -1404,7 +1404,7 @@ def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
 # s1: clear walking lines (user 30 Dec: "no blockage in his walking path"): any standing prop whose footprint reaches the 2 m path band (+0.3 m) is not placed
 CLEAR_R = {'lamp': 0.15, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.65, 'vada_cart': 0.75, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
-           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'feature_tree': 0.25, 'pine': 0.5, 'banyan': 0.8, 'clock_tower': 1.0, 'shikhara': 1.0, 'lamp_tower': 0.9}   # real footprint half-widths
+           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'feature_tree': 0.25, 'pine': 0.5, 'banyan': 0.8, 'clock_tower': 1.0, 'shikhara': 1.0, 'lamp_tower': 1.0}   # real footprint half-widths
 
 
 def _clear(fn, r):
