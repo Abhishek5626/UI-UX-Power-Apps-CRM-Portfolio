@@ -439,29 +439,180 @@ def window(x, y, z, w_, h_, face):
 
 
 # ---------------------------------------------------------------- procedural buildings
+def outline(hx, hy, R, rs=0.15, n=8):
+    """Plan loop (CCW) of a box with one big round corner (SE, the corner the camera sees) and small soft other corners."""
+    pts = []
+    for cx, cy, a0, r, k in ((hx - R, -hy + R, -90, R, n), (hx - rs, hy - rs, 0, rs, 2), (-hx + rs, hy - rs, 90, rs, 2), (-hx + rs, -hy + rs, 180, rs, 2)):
+        for i in range(k + 1):
+            a = math.radians(a0 + 90 * i / k); pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def _bev(o, w):
+    b = o.modifiers.new('bev', 'BEVEL'); b.width = w; b.segments = 1; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(40)
+    apply_mods(o)
+    return o
+
+
+def prism(name, pts, x, y, z0, h, m, bevel=0.05):
+    bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x + px, y + py, z0)) for px, py in pts])
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, vec=(0, 0, h), verts=[e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = obj_from_bm(name, bm, m)
+    return _bev(o, bevel) if bevel else o
+
+
+def ring(name, po, pi, x, y, z0, h, m, bevel=0.03):   # hollow prism between two loops of equal vertex count (parapet)
+    bm = bmesh.new(); n = len(po)
+    L = [[bm.verts.new((x + p[0], y + p[1], z)) for p in pts] for pts, z in ((po, z0), (po, z0 + h), (pi, z0 + h), (pi, z0))]
+    for i in range(n):
+        j = (i + 1) % n
+        for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            bm.faces.new((L[a][i], L[a][j], L[b][j], L[b][i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _bev(obj_from_bm(name, bm, m), bevel)
+
+
+def run(name, path, z, h, t, m, off=0.0, bevel=0.0):   # boxes laid along a plan polyline (CCW: outward = right of travel)
+    out = []
+    for (ax, ay), (bx, by) in zip(path, path[1:]):
+        dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy); nx, ny = dy / L, -dx / L
+        out.append(box(name, ((ax + bx) / 2 + nx * off, (ay + by) / 2 + ny * off, z), (L + 0.03, t, h), m, math.atan2(dy, dx), bevel))
+    return out
+
+
+def se_path(x, y, hx, hy, R, xa, yb, d, n=8):   # south face from xa, round the SE corner, up the east face to yb, at wall offset d
+    p = [(x + xa, y - hy - d)]
+    for i in range(n + 1):
+        a = math.radians(-90 + 90 * i / n); p.append((x + hx - R + (R + d) * math.cos(a), y - hy + R + (R + d) * math.sin(a)))
+    return p + [(x + hx + d, y + yb)]
+
+
+def text3d(name, s, font, c, size, m, rz=0.0, ext=0.03):   # real letters as geometry, facing -y (rz = pi/2: facing +x)
+    cu = bpy.data.curves.new(name, 'FONT'); cu.body = s; cu.font = bpy.data.fonts.load(font, check_existing=True)
+    cu.size = size; cu.extrude = ext; cu.resolution_u = 2; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
+    o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(o); bpy.data.curves.remove(cu); me.materials.clear(); me.materials.append(m)
+    me.transform(Matrix.Translation(c) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob)
+    return ob
+
+
+H_WALL = mat('home_wall', '#F7D9C4'); H_RAIL = mat('home_rail', '#2E7D5B'); H_DOOR = mat('home_door', '#2A6FA0'); H_GLASS = mat('glass_dk', '#5E8F96')
+H_SIGNB = mat('sign_blue', '#2D5F9A'); H_SIGNR = mat('sign_red', '#C23B33'); H_AC = mat('ac_unit', '#E4E2DC'); H_FAN = mat('ac_fan', '#55595C')
+FONT_LAT = 'C:/Windows/Fonts/segoeuib.ttf'; FONT_DEV = 'C:/Windows/Fonts/Nirmala.ttc'
+
+
+def grille_win(x, y, z, w_, h_, face):
+    """Mumbai box grille: white frame, dark pane, a painted bar cage standing proud of the wall, sloped hood, a plant pot inside."""
+    tx, ty, nx, ny, rz = {'S': (1, 0, 0, -1, 0.0), 'E': (0, 1, 1, 0, math.pi / 2)}[face]
+    at = lambda u, n, dz: (x + tx * u + nx * n, y + ty * u + ny * n, z + dz)
+    add(box('gwf', at(0, 0.04, 0), (w_ + 0.24, 0.1, h_ + 0.24), WHITE_P, rz, 0.03), box('gwg', at(0, 0.07, 0), (w_, 0.06, h_), H_GLASS, rz, 0.0),
+        box('gwb', at(0, 0.2, -h_ / 2 - 0.08), (w_ + 0.2, 0.36, 0.06), H_RAIL, rz, 0.01), box('gwt', at(0, 0.2, h_ / 2 + 0.06), (w_ + 0.2, 0.36, 0.05), H_RAIL, rz, 0.0),
+        box('gwh', at(0, 0.22, h_ / 2 + 0.17), (w_ + 0.36, 0.5, 0.06), WHITE_P, rz, 0.02, tiltx=0.0),
+        cyl('gpot', at(-w_ * 0.25, 0.22, -h_ / 2 - 0.05), 0.11, 0.16, POT, 8), ball('gpl', at(-w_ * 0.25, 0.22, -h_ / 2 + 0.2), 0.15, LEAF[0], sub=1))
+    for i in range(6):
+        u = -w_ / 2 - 0.08 + i * (w_ + 0.16) / 5
+        add(box('gwv', at(u, 0.37, 0), (0.035, 0.035, h_ + 0.16), H_RAIL, rz, 0.0))
+    for s_ in (-1, 1):
+        add(box('gws', at(s_ * (w_ / 2 + 0.08), 0.2, 0), (0.035, 0.34, 0.035), H_RAIL, rz, 0.0))
+
+
 def home(x, y):
-    """Two-storey Indian house: cream ground floor, salmon first floor, flat roof + parapet, black water tank, stair room, balcony, compound wall."""
-    W, D = 6.0, 5.0
-    add(box('h1', (x, y, TOP + 1.5), (W, D, 3.0), CREAM, bevel=0.06), box('hband', (x, y, TOP + 3.05), (W + 0.16, D + 0.16, 0.18), WHITE_P, bevel=0.03),
-        box('h2', (x, y + 0.3, TOP + 4.5), (W - 0.4, D - 0.6, 2.8), SALMON, bevel=0.06), box('hroof', (x, y + 0.3, TOP + 5.95), (W - 0.2, D - 0.4, 0.14), GREY, bevel=0.03))
-    for dx, dy, sx, sy in ((0, (D - 0.4) / 2 - 0.08, W - 0.2, 0.16), (0, -(D - 0.4) / 2 + 0.08, W - 0.2, 0.16), ((W - 0.2) / 2 - 0.08, 0, 0.16, D - 0.4), (-(W - 0.2) / 2 + 0.08, 0, 0.16, D - 0.4)):
-        add(box('parapet', (x + dx, y + 0.3 + dy, TOP + 6.25), (sx, sy, 0.5), WHITE_P, bevel=0.03))
-    add(cyl('tank', (x + 1.6, y + 1.3, TOP + 6.02), 0.55, 0.95, BLACK, 14), cyl('tankl', (x + 1.6, y + 1.3, TOP + 6.97), 0.3, 0.08, BLACK, 10),
-        box('stair', (x - 1.4, y + 1.2, TOP + 6.7), (1.7, 1.7, 1.4), CREAM, bevel=0.05), box('stairr', (x - 1.4, y + 1.2, TOP + 7.45), (1.9, 1.9, 0.1), GREY, bevel=0.02))
-    f = y - D / 2
-    add(box('door', (x - 1.5, f - 0.03, TOP + 1.05), (1.0, 0.1, 2.0), TEAL, bevel=0.02), box('dstep', (x - 1.5, f - 0.35, TOP + 0.08), (1.4, 0.6, 0.16), STONE, bevel=0.03),
-        box('nameplate', (x - 0.6, f - 0.04, TOP + 1.7), (0.4, 0.04, 0.25), BRASS, bevel=0.0))
-    window(x + 1.3, f, TOP + 1.6, 1.4, 1.1, 'S')
-    f2 = y + 0.3 - (D - 0.6) / 2
-    window(x - 1.3, f2, TOP + 4.5, 1.2, 1.1, 'S'); window(x + 1.3, f2, TOP + 4.5, 1.2, 1.1, 'S')
-    window(x + W / 2, y, TOP + 1.6, 1.2, 1.0, 'E'); window(x + (W - 0.4) / 2, y + 0.3, TOP + 4.5, 1.2, 1.0, 'E')
-    add(box('balc', (x, f2 - 0.55, TOP + 3.2), (3.8, 1.1, 0.12), WHITE_P, bevel=0.03))
-    for i in range(9):
-        add(box('bal', (x - 1.8 + i * 0.45, f2 - 1.05, TOP + 3.65), (0.06, 0.06, 0.8), WHITE_P, bevel=0.0))
-    add(box('balr', (x, f2 - 1.05, TOP + 4.05), (3.8, 0.08, 0.08), WHITE_P, bevel=0.0))
-    for i, c in enumerate(('#D9487E', '#F2B43C', '#3F6FA8')):   # washing line on the balcony
-        add(box('cloth', (x - 1.0 + i * 0.7, f2 - 0.9, TOP + 3.9), (0.45, 0.03, 0.5), mat('cloth%d' % i, c), bevel=0.0))
-    spot(x, y, 3.6); collide((x, y, TOP + 3.0), (W, D, 6.0)); S['marks']['home'] = [x, y, W, D, 7.5]
+    """Mumbai/Thane stucco home (r2 bld): 3 storeys, round SE corner with wrap-round window bands + white floor bands + sunshades,
+    painted-rail balconies with pots and washing, box grilles, blue door with a marigold toran, HOME fascia + red vertical 'ghar' sign,
+    roof: parapet, stair hut with the black water tank on top, AC units, dish. Same 6 x 5 footprint + collider as before."""
+    W, D, R = 6.0, 5.0, 1.7; hx, hy = W / 2, D / 2; n0 = len(S['parts'])
+    Z = lambda dz: TOP + dz
+    add(prism('hplinth', outline(hx + 0.06, hy + 0.06, R + 0.06), x, y, Z(0), 0.36, STONE2, 0.04),
+        prism('hwall', outline(hx - 0.05, hy - 0.05, R - 0.05), x, y, Z(0.3), 6.3, H_WALL, 0.05))
+    for zb in (2.45, 4.55):   # projecting white floor bands
+        add(prism('hband', outline(hx + 0.1, hy + 0.1, R + 0.1), x, y, Z(zb - 0.11), 0.22, WHITE_P, 0.04))
+    add(prism('hcorn', outline(hx + 0.14, hy + 0.14, R + 0.14), x, y, Z(6.5), 0.22, WHITE_P, 0.04),
+        ring('hpara', outline(hx + 0.08, hy + 0.08, R + 0.08), outline(hx - 0.12, hy - 0.12, R - 0.12), x, y, Z(6.72), 0.5, WHITE_P))
+    # wrap-round window bands on the round corner: dark glass, white sill + head, white mullions, a sunshade over each
+    for fl, (z0, xa, yb) in enumerate(((0.36, 1.35, 0.9), (2.56, 0.55, 1.0), (4.66, 0.55, 1.0))):
+        zc = z0 + 1.0; hh = 1.15
+        p = se_path(x, y, hx, hy, R, xa, yb, 0.0)
+        gl = run('wglass', p, Z(zc), hh, 0.1, H_GLASS)
+        for o in (gl[3],) if fl == 0 else (gl[5], gl[6]) if fl == 1 else ():   # a lit pane per band: emissive glow like his window swatches
+            o.data.materials[0] = WIN
+        add(*gl, *run('wsill', p, Z(zc - hh / 2 - 0.05), 0.1, 0.22, WHITE_P, off=0.06),
+            *run('whead', p, Z(zc + hh / 2 + 0.04), 0.08, 0.16, WHITE_P, off=0.04),
+            *run('chajja', se_path(x, y, hx, hy, R, xa - 0.15, yb + 0.15, 0.0), Z(zc + hh / 2 + 0.2), 0.08, 0.38, WHITE_P, off=0.16))
+        for k in range(len(p)):
+            if k in (1, 3, 5, 7, 9) or k in (0, len(p) - 1):
+                px, py = p[k]; q = p[min(k + 1, len(p) - 1)] if k < len(p) - 1 else p[k - 1]
+                ang = math.atan2(q[1] - py, q[0] - px) if k < len(p) - 1 else math.atan2(py - q[1], px - q[0])
+                add(box('wmul', (px + math.sin(ang) * 0.07, py - math.cos(ang) * 0.07, Z(zc)), (0.08, 0.08, hh), WHITE_P, ang, 0.0))
+    f = y - hy
+    # ground floor: blue door + toran + steps, box grille window, HOME fascia
+    dx = x - 1.9
+    add(box('dframe', (dx, f - 0.05, Z(1.42)), (1.3, 0.12, 2.2), WHITE_P, bevel=0.04), box('door', (dx, f - 0.1, Z(1.37)), (1.0, 0.08, 1.95), H_DOOR, bevel=0.02),
+        *[box('dpan', (dx + sx, f - 0.15, Z(zz)), (0.36, 0.04, 0.62), mat('home_door2', '#3C86B8'), bevel=0.02) for sx in (-0.22, 0.22) for zz in (0.85, 1.75)],
+        ball('dknob', (dx + 0.38, f - 0.17, Z(1.3)), 0.05, BRASS, sub=1),
+        box('dhood', (dx, f - 0.4, Z(2.6)), (1.7, 0.8, 0.09), WHITE_P, bevel=0.03),
+        box('dstep', (dx, f - 0.45, Z(0.09)), (1.8, 0.9, 0.18), STONE, bevel=0.03), box('dstep', (dx, f - 0.22, Z(0.27)), (1.55, 0.44, 0.18), STONE, bevel=0.03),
+        box('nameplate', (dx - 0.85, f - 0.06, Z(1.7)), (0.34, 0.04, 0.24), BRASS, bevel=0.01))
+    for i in range(9):   # toran: marigold string + mango leaves over the door
+        u = -0.6 + i * 0.15; sag = 0.06 * math.cos((i - 4) / 4 * 1.57)
+        add(ball('toran', (dx + u, f - 0.14, Z(2.48) - sag), 0.065, MARI if i % 2 else MARI2, sub=1))
+        if i % 2 == 0:
+            add(box('tleaf', (dx + u, f - 0.13, Z(2.32) - sag), (0.06, 0.02, 0.16), NEEM, bevel=0.0))
+    grille_win(x + 0.3, f, Z(1.0), 1.1, 0.75, 'S')
+    add(box('fascia', (x + 0.3, f - 0.1, Z(2.03)), (1.9, 0.14, 0.56), H_SIGNB, bevel=0.04), box('fasciab', (x + 0.3, f - 0.06, Z(2.03)), (2.02, 0.1, 0.66), WHITE_P, bevel=0.03),
+        text3d('fascia_txt', 'HOME', FONT_LAT, (x + 0.3, f - 0.18, Z(2.03)), 0.46, WHITE_P))
+    # balconies on floors 1 + 2 (south-left): slab, French door + window behind, green painted railing, pots on the rail, washing on top floor
+    bx, bw, bd = x - 1.85, 2.2, 1.0   # bld r3: 3.2 wide hid the HOME fascia from the high camera
+    for fl, z0 in ((1, 2.56), (2, 4.66)):
+        add(box('bslab', (bx, f - bd / 2, Z(z0 - 0.05)), (bw, bd, 0.16), WHITE_P, bevel=0.04),
+            box('fdf', (x - 2.0, f - 0.04, Z(z0 + 0.95)), (1.0, 0.1, 1.85), WHITE_P, bevel=0.03),
+            box('win_glow' if fl == 1 else 'fdg', (x - 2.0, f - 0.07, Z(z0 + 0.92)), (0.8, 0.06, 1.65), WIN if fl == 1 else H_GLASS, bevel=0.0),
+            box('fdm', (x - 2.0, f - 0.1, Z(z0 + 0.92)), (0.05, 0.05, 1.65), WHITE_P, bevel=0.0))
+        grille_win(x - 0.25, f, Z(z0 + 1.1), 0.7, 0.9, 'S') if fl == 2 else None
+        ry = f - bd + 0.04; rz_ = Z(z0 + 0.03)
+        add(box('brail', (bx, ry, rz_ + 0.9), (bw, 0.08, 0.07), H_RAIL, bevel=0.015), box('brail', (bx, ry, rz_ + 0.45), (bw, 0.05, 0.05), H_RAIL, bevel=0.0),
+            *[box('brail', (bx + s_ * (bw / 2 - 0.04), f - bd / 2, rz_ + 0.9), (0.07, bd, 0.07), H_RAIL, bevel=0.015) for s_ in (-1, 1)])
+        for i in range(7):
+            add(box('bpost', (bx - bw / 2 + 0.06 + i * (bw - 0.12) / 6, ry, rz_ + 0.45), (0.045, 0.045, 0.9), H_RAIL, bevel=0.0))
+        for px in (bx - 0.8, bx + 0.75):
+            add(cyl('bpot', (px, ry - 0.02, rz_ + 0.94), 0.14, 0.2, POT, 8), ball('bpl', (px, ry - 0.02, rz_ + 1.22), 0.19, LEAF[fl % 2], sub=1),
+                ball('bfl', (px + 0.1, ry - 0.12, rz_ + 1.3), 0.07, MARI, sub=1))
+        if fl == 2:
+            for i, c in enumerate(('#D9487E', '#F2B43C', '#3F6FA8')):   # washing draped on the rail
+                add(box('cloth', (bx - 0.35 + i * 0.5, ry - 0.06, rz_ + 0.7), (0.4, 0.03, 0.46), mat('cloth%d' % i, c), bevel=0.0))
+        else:
+            add(box('acb', (bx + 0.55, f - 0.4, rz_ + 0.3), (0.75, 0.32, 0.55), H_AC, bevel=0.04), disc('acf', (bx + 0.5, f - 0.57, rz_ + 0.3), 0.19, H_FAN, n=14))
+    # east face: grille window at the back, red vertical sign with 'ghar' in Devanagari
+    grille_win(x + hx, y + 1.65, Z(1.2), 0.9, 0.9, 'E')
+    # blade sign standing out from the south face between the balconies and the corner band, read side faces the camera (+x)
+    sx_, sy_ = x + 0.33, f - 0.6
+    add(box('vsign', (sx_, sy_, Z(4.45)), (0.12, 0.8, 2.6), H_SIGNR, bevel=0.04), box('vsignb', (sx_ - 0.02, sy_, Z(4.45)), (0.1, 0.92, 2.76), WHITE_P, bevel=0.03),
+        *[box('vbr', (sx_ - 0.02, f - 0.09, Z(zz)), (0.06, 0.1, 0.06), POST, bevel=0.0) for zz in (3.35, 5.6)])
+    for i, ch in enumerate('\u0918\u0930'):
+        add(text3d('vsign_txt', ch, FONT_DEV, (sx_ + 0.07, sy_, Z(5.1 - i * 1.1)), 0.62, WHITE_P, rz=math.pi / 2, ext=0.025))
+    add(text3d('vsign_txt', 'HOME', FONT_LAT, (sx_ + 0.07, sy_, Z(3.5)), 0.17, mat('sign_yel', '#F6C531'), rz=math.pi / 2, ext=0.02))
+    # roof: stair hut (mumty) with the black water tank on it, AC units, dish antenna, a couple of pots
+    rz0 = Z(6.72); mx, my = x - 1.55, y + 1.3
+    add(box('mumty', (mx, my, rz0 + 0.8), (1.9, 1.7, 1.6), H_WALL, bevel=0.05), box('mumtyr', (mx, my, rz0 + 1.66), (2.15, 1.95, 0.14), WHITE_P, bevel=0.04),
+        box('mdoor', (mx + 0.3, my - 0.87, rz0 + 0.65), (0.65, 0.06, 1.3), WOOD, bevel=0.02),
+        cyl('tank', (mx, my, rz0 + 1.73), 0.62, 1.0, BLACK, 16), *[cyl('tankr', (mx, my, rz0 + zz), 0.65, 0.06, BLACK, 16) for zz in (2.0, 2.35)],
+        cyl('tankl', (mx, my, rz0 + 2.73), 0.32, 0.1, BLACK, 12), cyl('tankp', (mx + 0.5, my - 0.3, rz0 + 1.73), 0.04, 0.5, mat('pipe', '#E9E6DE'), 6))
+    for ax_ in (x + 0.3, x + 1.25):
+        add(box('acr', (ax_, y + 1.7, rz0 + 0.3), (0.8, 0.36, 0.56), H_AC, bevel=0.04), disc('acf', (ax_ - 0.05, y + 1.51, rz0 + 0.3), 0.2, H_FAN, n=14))
+    add(cyl('dishp', (x + 2.2, y - 0.3, rz0), 0.035, 0.8, POST, 6), disc('dish', (x + 2.2, y - 0.38, rz0 + 0.85), 0.34, WHITE_P, n=16, wd=0.06),
+        cyl('rpot', (x + 0.6, y - 0.9, rz0), 0.2, 0.3, POT, 8), ball('rpl', (x + 0.6, y - 0.9, rz0 + 0.45), 0.26, LEAF[0], sub=1))
+    # at the door: tulsi vrindavan, pots, a parked scooter
+    tulsi(x - 3.35, f - 0.8); potted(x - 0.75, f - 0.45, s=0.9); potted(x + hx + 0.35, f - 0.2, s=0.8)
+    scooter(x + 1.7, f - 1.0, 0.0, SCOOT[1])
+    log('home tris', sum(tris(o) for o in S['parts'][n0:] if o.type == 'MESH'))
+    _t = {}
+    for o in S['parts'][n0:]:
+        if o.type == 'MESH': _t[o.name.split('.')[0]] = _t.get(o.name.split('.')[0], 0) + tris(o)
+    log('home top', sorted(_t.items(), key=lambda kv: -kv[1])[:14])
+    spot(x, y, 3.6); collide((x, y, TOP + 3.0), (W, D, 6.0)); S['marks']['home'] = [x, y, W, D, 9.2]
 
 
 def how_i_work(x, y):
@@ -1052,7 +1203,7 @@ def build_studio():
         tuft(-9.95 + rnd.uniform(-0.15, 0.15), gy + rnd.uniform(-0.2, 0.2), zt + 0.25, rnd.uniform(1.2, 1.6))
     # r12: lawn strips with tall tufts on the terrace (west edge + either side of the steps), like his
     banyan(-10.4, -5.0, 0.55)
-    tree(10.8, -1.6, 1.2, LEAF[2])   # r12: pink kit_tree(4.6, 0.6) dropped, read loud on the plaza (his has none)
+    tree(11.0, -3.1, 0.95, LEAF[2])   # bld r2: was (10.8, -1.6) 1.2, hid the Home ground floor; r12: pink kit_tree(4.6, 0.6) dropped, read loud on the plaza (his has none)
     tree(6.9, 9.3, 1.33, LEAF[2]); pine(-11.6, 3.0, 1.1); pine(-10.5, 9.0, 1.0, z=zt); pine(3.9, 9.0, 1.05)   # r14: 2.6 -> 3.9, off the wider terrace; r12: these two were stranded inside the comment; r11: big yellow 0.7x, tucked behind the brick house (was 2.9, 8.2, 1.9; r11 at 9.2, 9.2 was fully hidden); pine(-10.5, 9.0, 1.0, z=zt); pine(2.6, 9.0, 1.05)   # r10: flat-pad pines (tree_plateau read as a plain kit tree); r9: smooth ball-cluster gold crowns + flat-pad pine like the ref (faceted tree_default, then blocky tree_detailed, read unlike his); r4: big round yellow + green by the hall (ref); r6: green on the west side, was hidden behind
     dog_spot(-2.2, -7.4)   # r3: the dog sits on the start plaza, like the ref's tiger
     planter(-0.3, -1.6)   # r14: +1.1 m, clears the moved steps (east edge -1.1); r13: (-7.0, -1.4) dropped (now in the lawn bed); (-2.0, -1.4) cut 0.25 m into the steps
