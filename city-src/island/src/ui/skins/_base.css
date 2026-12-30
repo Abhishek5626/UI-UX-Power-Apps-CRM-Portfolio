@@ -16,13 +16,13 @@
 .u-root :is(.u-round, .u-chip) .u-ico { filter: var(--k-glow, none); }
 
 /* the press: sinks, edge shrinks, inner shadow appears */
-.u-root :is(.u-round, .u-chip, .u-name, .u-btn--soft, .u-x):is(:active, .is-down) { transform: none; translate: 0 var(--k-dy); box-shadow: var(--k-down); transition-duration: 80ms; }
+.u-root :is(.u-round, .u-chip, .u-name, .u-btn--soft, .u-x):is(:active, [data-down]) { transform: none; translate: 0 var(--k-dy); box-shadow: var(--k-down); transition-duration: 80ms; }
 
 /* panels: nav pill + menu card sit on the same body */
 .u-root :is(.u-nav, .u-drop) { background: var(--u-card) !important; box-shadow: var(--k-panel-sh); }
 .u-root :is(.u-nav button, .u-wrow) { transition: translate var(--k-t), box-shadow var(--k-t), background-color .15s; }
 .u-root :is(.u-nav button, .u-wrow):is(:hover, .is-on) { background: var(--k-well) !important; box-shadow: var(--k-well-sh); }
-.u-root :is(.u-nav button, .u-wrow, .u-prow):is(:active, .is-down) { transform: none; translate: 0 var(--k-dy); background: var(--k-well) !important; box-shadow: var(--k-well-deep); transition-duration: 80ms; }
+.u-root :is(.u-nav button, .u-wrow, .u-prow):is(:active, [data-down]) { transform: none; translate: 0 var(--k-dy); background: var(--k-well) !important; box-shadow: var(--k-well-deep); transition-duration: 80ms; }
 .u-root .u-prow { background: var(--k-well) !important; box-shadow: var(--k-well-sh); transition: translate var(--k-t), box-shadow var(--k-t); }
 .u-root :is(.u-prow__ic, .u-wrow__ic) { background: var(--k-hot); color: var(--k-hot-ink); box-shadow: var(--k-tile-sh); }
 .u-root .u-pp__bar { background: var(--k-well); box-shadow: var(--k-well-sh); }

@@ -8,10 +8,10 @@ import './ui.css';
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* needs a gesture */ } };
 const S = () => ui.getState();
 const tap = () => vib(8);
-// :active does not fire reliably under touch (iOS, a 2nd finger), so mark the pressed button by hand; the mix css sinks .is-down
+// :active does not fire reliably under touch (iOS, a 2nd finger), so mark the pressed button by hand (data-down, not a class: React rewrites className when e.g. Ride turns is-on mid-press)
 const pressDown = e => {
-  const b = e.target.closest?.('button'); if (!b) return; b.classList.add('is-down');
-  const off = ev => { if (ev.pointerId !== e.pointerId) return; b.classList.remove('is-down'); removeEventListener('pointerup', off, true); removeEventListener('pointercancel', off, true); };
+  const b = e.target.closest?.('button'); if (!b) return; b.dataset.down = '';
+  const off = ev => { if (ev.pointerId !== e.pointerId) return; delete b.dataset.down; removeEventListener('pointerup', off, true); removeEventListener('pointercancel', off, true); };
   addEventListener('pointerup', off, true); addEventListener('pointercancel', off, true);
 };
 // phone sheets: drag the handle strip down to close (the strip has touch-action: none, so the sheet body still scrolls)
