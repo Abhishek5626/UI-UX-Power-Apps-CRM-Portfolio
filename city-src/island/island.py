@@ -1627,12 +1627,13 @@ def build_studio():
     for lx in (3.4, 7.4):   # r11 row of 4 at y -3.8: -8.4 / -0.6 now sit on the square's corners
         stone_lantern(lx, -3.8)
     chai_stall(8.2, -8.6)
+    fountain([(-1.5, -7.8)])   # h6: before the h2 lanterns/matkas, which took its spot (lantern (-2.9,-6.5) 1.9 m, matkas (-1.6,-6.9) 0.9 m); (7.0,-8.0) = chai stall, (0.6,-7.6) = plaza corner lantern
     for c_ in ([(-2.9, -6.5), (-3.0, -3.0)], [(0.0, -6.5), (-1.2, -3.0)], [(2.4, -6.7), (1.8, -2.6)], [(4.4, -6.7), (-0.2, -2.4)]):   # h2: his 4 lanterns stand in the open paving, not only on corners
         put_first(stone_lantern, 0.43, c_)
     put_first(deepstambh, 0.85, [(-10.0, -2.4), (-10.2, -4.8), (-9.6, 1.0)]); pigeons([(-2.0, -5.5, 0.6), (-1.3, -5.0, 2.4), (1.1, -5.9, -1.0)])   # h5 gaps 2+3: landmark + plaza birds
-    put_first(matkas, 0.95, [(-1.6, -6.9), (1.2, -7.3), (3.4, -7.6), (-2.6, -7.4)], 4)   # h2: his onggi cluster -> a group of 4 matkas
+    put_first(matkas, 0.95, [(-8.4, -5.6), (-1.6, -6.9), (1.2, -7.3), (-2.6, -7.4)], 4)   # h6: west of the plaza square ((6.8,-1.6) blocked the KeyS walk from the spawn); the plaza front row is the name board span (fountain took the rest); h2: his onggi cluster -> a group of 4 matkas
     put_first(bench, 0.65, [(5.6, -3.4), (1.6, -3.4), (6.5, -6.6)], 0.0)   # b1: his 4 benches sit beside paths, back to the plaza
-    signboard(-7.4, -8.6, 0.0, BOARD[0]); fountain([(-1.5, -7.8), (7.0, -8.0)])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
+    signboard(-7.4, -8.6, 0.0, BOARD[0])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
     lawn(-11.4, -8.4, -9.4, -3.2, trees=0); lawn(-11.4, -3.2, -6.2, -0.75, trees=0)   # r14: x1 -7.1 -> -6.2 (steps moved east);   # r13: front-left lawn bed under the terrace = the green mass his phone frame shows left of the palace
     for gx in np.arange(-10.6, -6.7, 0.75):   # lush: tall tufts across the bed, not only its edges
         for gy in (-2.2, -1.5):
@@ -1661,8 +1662,8 @@ def build_work():
     pond(2.0, -6.0, 7.0, 3.4)
     hedge(-6.2, -9.1, -2.0, -8.5); hedge(6.0, -9.1, 9.6, -8.5)
     wall(-6.0, -2.9, -3.0, -2.6, 0.75); cricket(-5.0, -3.2)
-    lawn(9.2, 2.4, 11.3, 8.2, trees=1, leafs=[LEAF[0], LEAF[2]])
-    lawn(-11.3, -9.0, -8.9, -7.9, trees=0)
+    lawn(8.9, 0.9, 11.4, 8.8, trees=1, leafs=[LEAF[0], LEAF[2]])   # h6 gap 4: broad east-side lawn (was 9.2..11.3 x 2.4..8.2)
+    lawn(-11.3, -9.0, -10.0, -7.0, trees=0)   # h6: SW lawn 1.1 -> 2.0 m deep
     kit_tree(-10.8, -3.0, '#D8673A', 'tree_oak.glb', 3.4)
     planter(-1.6, -2.0); bench(5.4, -3.0, 0.0)
     signboard(-10.6, -4.6, 0.0, BOARD[1]); lamp(-7.6, -3.6); lamp(7.3, 0.2); lamp(-1.2, 0.2)
@@ -1691,6 +1692,7 @@ def build_travel():
     scooter(9.6, 0.9, 0.0, SCOOT[0]); scooter(10.4, -1.6, 0.0, SCOOT[2])
     signboard(-9.0, -2.6, 0.0, BOARD[2]); cart(-3.0, -2.4, 0.3)
     kit_tree(-10.9, 5.5, '#EE9FBA', 'tree_oak.glb', 3.3)
+    st_ = rnd.getstate(); lawn(-11.3, -7.4, -7.2, -3.9, trees=0); rnd.setstate(st_)   # h6 gap 4: broad west lawn behind the front row (name board), 1.7 m off the (-6,-5) path end; rnd kept so later scatter does not shift
     for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
         bollard(-HX + 0.9, gy)
     bollard(HX - 0.9, EAST_Y - 1.6); bollard(HX - 0.9, EAST_Y + 1.6)

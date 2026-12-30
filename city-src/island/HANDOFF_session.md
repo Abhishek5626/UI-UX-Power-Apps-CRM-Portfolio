@@ -144,3 +144,12 @@ ours walk [[0.05,0],[0.1,0],[0.15,1.207],[0.2,1.337],[0.3,1.709],[0.45,2.544],[0
 - Fixed in island.py (gaps 2 + 3): deepstambh() lamp pillar ~7 m via put_first (-10,-2.4 first; lamp halo mark + collider 1.5 m), pigeons() 3 static grey birds in the plaza. Bake GATE=3 + shrink OK: studio 1029828 B (0.98 MiB, at the cap), travel 0.89, work 0.79, brands 0.63 MiB. Bake log says 'fountain skipped' (not checked whether new).
 - After sheet final/parity/raw_bld/h5/after.jpg (his h5 vs ours h5a): pillar reads top-left on desktop d0, not in the phone frames.
 - Probes: walk 3.7 all 4, ride D 12.5 / A 14.0 / W 9.5, fps 144; legs foot lift 0.470.
+
+## 30 Dec, h6 helper (fountain restore + broad lawns) - committed
+- Fountain cause: the h2 plaza lanterns (-2.9,-6.5) and matkas (-1.6,-6.9) took (-1.5,-7.8) (1.9 / 0.9 m); (7.0,-8.0) is the chai stall. Fix: fountain() now runs right after chai_stall, before lanterns/matkas, at (-1.5,-7.8) (2.6 m off the path, >6 m from the spawn). Lanterns move by put_first grid (-3.0,-6.5)/(2.0,-6.5).
+- Matkas moved to (-8.4,-5.6) west of the plaza square: front-row spots blocked the studio name board (now at 3.0,-8.8); (6.8,-1.6) blocked the KeyS walk from the spawn.
+- Lawns (gap 4): work east lawn 8.9..11.4 x 0.9..8.8 (was 9.2..11.3 x 2.4..8.2), work SW 2 m deep; travel new broad west lawn -11.3..-7.2 x -7.4..-3.9 (rnd state saved/restored so later scatter does not shift). Studio lawns untouched.
+- Bake GATE=3 + shrink: no skipped lines, all 4 name boards placed. studio 1036424 B (0.988 MiB, cap 1 MiB), travel 0.91 MiB, work 0.79 MiB.
+- Sheet final/parity/raw_bld/h6/sheet.jpg; after-sheet h6/after.jpg (top his h5, bottom ours h6) built but NOT looked at (helper context limit).
+- Probes: walk 3.7 all 4 dirs (KeyS bumps the chai stall after 7.5 m, as before), ride 9.8/12.5/13.3; fps not printed by moveprobe tail (not checked); legs foot lift 0.458.
+- Next: look at h6/after.jpg once; check fps >= 120.
