@@ -100,3 +100,10 @@ Crop boxes used for tile pairs: ours_m2 (150,640,570,1040), ours_d2 (720,560,192
 - Fixed in island.py (baked GATE=3 + shrink OK, glb brands 0.65, studio 0.93, travel 0.89, work 0.77 MB): rim course swatches (S_LOW 60%->30% bottom, 8% elsewhere) and new verge() (grass G1 strips 1.0 x 0.75 inside the kerb, skips paths < 1.3 m and kerb gaps; bake log 'verge 78' seen once only - check per island).
 - BLOCKER: after the bake the live page at :5207 does not mount (no canvas, empty body, no __rt after 40 s) though main.tsx/World.tsx/ui.css return 200. Before-shots an hour earlier loaded. src/ui/ui.css has an uncommitted edit not from this helper. after.jpg (final/parity/raw_bld/h1/after.jpg) shows ours blank - not a valid after.
 - NOT done: valid after-sheet, moveprobe, legsprobe, commit, Wi-Fi refresh. Next: open the page in a visible browser / read console for the mount error, then reshoot ours, probes, commit island/island.py + island/assets.
+
+## 30 Dec, h2 helper (queue item 2: gaps 4 + 5) - committed
+- Page mounts again (h1 blocker gone); after-sheet final/parity/raw_bld/h2/after.jpg (his h1 vs ours h2, d0/d2/m0/m2).
+- Gap 4: build_studio() adds 4 stone lanterns in open paving + a 4-matka cluster via put_first (matkas added to CLEAR_R 0.95); none skipped. Spawn (local -6,-5) is >3 m away.
+- Gap 5: World.tsx Undersides now ~6 m deep (was 14.5), pale stone rings fading to #bcd2e6 (~low sky) at the tip; no dark mass on phone.
+- Probes: walk 3.7, fps 120, foot lift 0.451. glbs: brands 0.65, studio 0.95, travel 0.89, work 0.77 MB (combined island.glb 3.26 MB, as before).
+- Next: queue item 3 (hall colours). Tip colour is static: night sky (#aeb3d6) shows a slight mismatch.

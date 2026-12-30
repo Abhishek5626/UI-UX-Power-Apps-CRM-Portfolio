@@ -1404,7 +1404,7 @@ def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
 # s1: clear walking lines (user 30 Dec: "no blockage in his walking path"): any standing prop whose footprint reaches the 2 m path band (+0.3 m) is not placed
 CLEAR_R = {'lamp': 0.15, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.65, 'vada_cart': 0.75, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
-           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'grassbed': 0.85, 'tree': 0.5, 'feature_tree': 0.25, 'pine': 0.5, 'banyan': 0.8, 'clock_tower': 1.0, 'shikhara': 1.0, 'lamp_tower': 1.0}   # real footprint half-widths
+           'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'matkas': 0.95, 'grassbed': 0.85, 'tree': 0.5, 'feature_tree': 0.25, 'pine': 0.5, 'banyan': 0.8, 'clock_tower': 1.0, 'shikhara': 1.0, 'lamp_tower': 1.0}   # real footprint half-widths
 
 
 def _clear(fn, r):
@@ -1575,6 +1575,9 @@ def build_studio():
     for lx in (3.4, 7.4):   # r11 row of 4 at y -3.8: -8.4 / -0.6 now sit on the square's corners
         stone_lantern(lx, -3.8)
     chai_stall(8.2, -8.6)
+    for c_ in ([(-2.9, -6.5), (-3.0, -3.0)], [(0.0, -6.5), (-1.2, -3.0)], [(2.4, -6.7), (1.8, -2.6)], [(4.4, -6.7), (-0.2, -2.4)]):   # h2: his 4 lanterns stand in the open paving, not only on corners
+        put_first(stone_lantern, 0.43, c_)
+    put_first(matkas, 0.95, [(-1.6, -6.9), (1.2, -7.3), (3.4, -7.6), (-2.6, -7.4)], 4)   # h2: his onggi cluster -> a group of 4 matkas
     put_first(bench, 0.65, [(5.6, -3.4), (1.6, -3.4), (6.5, -6.6)], 0.0)   # b1: his 4 benches sit beside paths, back to the plaza
     signboard(-7.4, -8.6, 0.0, BOARD[0]); fountain([(-1.5, -7.8), (7.0, -8.0)])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
     lawn(-11.4, -8.4, -9.4, -3.2, trees=0); lawn(-11.4, -3.2, -6.2, -0.75, trees=0)   # r14: x1 -7.1 -> -6.2 (steps moved east);   # r13: front-left lawn bed under the terrace = the green mass his phone frame shows left of the palace

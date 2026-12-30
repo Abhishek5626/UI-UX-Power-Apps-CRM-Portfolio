@@ -66,15 +66,15 @@ function SkyClick() {
   </mesh>;
 }
 
-// ---------------------------------------------------------------- island undersides: one faceted rock cone per island, hung under the stone wall (z -0.7), stone fading to earth
-const UNDER = [[0.985, -0.62, '#cbbfae'], [0.9, -2.4, '#b9a68d'], [0.7, -5.2, '#a5876b'], [0.45, -8.4, '#8e6c52'], [0.2, -11.6, '#7a5a44']] as const;
+// ---------------------------------------------------------------- island undersides: h2: a shallow faceted stone base per island (~6 m, was 14.5), pale stone fading into the low sky colour at the tip, so it floats without a dark mass
+const UNDER = [[0.985, -0.62, '#d6cbbb'], [0.86, -1.6, '#cdc3b5'], [0.64, -2.9, '#c5c6c6'], [0.4, -4.2, '#c0cbd6'], [0.18, -5.3, '#bcd2e6']] as const;   // last ring ~ SKY[0][2]
 function underGeo(i: (typeof WORLD.islands)[number], seed: number) {
   const [hx, hy, r] = i.plinth, ring: number[][] = [];
   for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 0.5], [-1, -1, 1], [1, -1, 1.5]])   // rounded-rect outline, 5 points per corner arc
     for (let k = 0; k < 5; k++) { const a = (a0 + k / 8) * Math.PI; ring.push([sx * (hx - r) + Math.cos(a) * r, sy * (hy - r) + Math.sin(a) * r]); }
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, N = ring.length, P: number[] = [], C: number[] = [], col = new THREE.Color();
-  const v: number[][][] = UNDER.map(([s, z], j) => ring.map(([x, y]) => { const k = j ? s * (0.9 + rnd() * 0.2) : s; return [x * k + (j ? (rnd() - 0.5) * 1.2 : 0), z + (j ? (rnd() - 0.5) * 0.9 : 0), -y * k]; }));
-  const tip = [(rnd() - 0.5) * 2, -14.5 - rnd() * 2, (rnd() - 0.5) * 2];
+  const v: number[][][] = UNDER.map(([s, z], j) => ring.map(([x, y]) => { const k = j ? s * (0.9 + rnd() * 0.2) : s; return [x * k + (j ? (rnd() - 0.5) * 1.2 : 0), z + (j ? (rnd() - 0.5) * 0.45 : 0), -y * k]; }));
+  const tip = [(rnd() - 0.5) * 2, -6.1 - rnd() * 0.8, (rnd() - 0.5) * 2];
   const tri = (a: number[], b: number[], c: number[], h: string) => { P.push(...a, ...b, ...c); col.set(h).multiplyScalar(0.94 + rnd() * 0.1); for (let q = 0; q < 3; q++) C.push(col.r, col.g, col.b); };
   for (let j = 0; j + 1 < v.length; j++) for (let k = 0; k < N; k++) {
     const a = v[j][k], b = v[j][(k + 1) % N], c = v[j + 1][k], d = v[j + 1][(k + 1) % N];
