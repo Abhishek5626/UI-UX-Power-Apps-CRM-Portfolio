@@ -9,7 +9,7 @@ import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, P
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
 import { Hero, Dog, Birds, HS } from './Hero';
 // hero + scooter fetch at start, not after rapier's wasm init and then one after the other (Hero suspends on each in turn)
-useGLTF.preload(['/city-src/island/assets/chars/hero.glb', '/city-src/island/assets/chars/scooter.glb'], false, true);
+['hero', 'scooter'].forEach(c => useGLTF.preload('/city-src/island/assets/chars/' + c + '.glb', false, true));   // one url each: an array is a different cache key from Hero's useGLTF(url) = double fetch
 import { Cutout, cutout, placeAt } from './cut';
 
 const W = window as any;
