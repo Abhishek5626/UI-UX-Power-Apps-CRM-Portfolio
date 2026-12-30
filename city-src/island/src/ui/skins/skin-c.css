@@ -1,23 +1,23 @@
-/* Skin C "Dark console": dark neumorphic keys in sunken wells, pastel glowing line icons (ref 1, PlayStation pad). */
+/* Skin C "Dark console" (soft, 30 Dec: user found the near-black harsh -> warm slate, lighter shadows): dark neumorphic keys in sunken wells, pastel glowing line icons (ref 1, PlayStation pad). */
 @import './_base.css';
-.u-root { --u-card: #2b2d33; --u-soft: #34373e; --u-ink: #ecebf2; --u-ink2: #a4a4b2; --u-line: rgba(255, 255, 255, .08);
+.u-root { --u-card: #474b55; --u-soft: #525762; --u-ink: #ecebf2; --u-ink2: #a4a4b2; --u-line: rgba(255, 255, 255, .12);
   --u-grad: linear-gradient(180deg, #f7b6d2, #e889b3); --u-coral: #f4a4c0; --u-coral2: #f4a4c0;
-  --u-shadow: 0 16px 36px rgba(0, 0, 0, .38);
-  --k-face: linear-gradient(160deg, #3a3d45, #2a2c32); --k-ink: #c6b8ff; --k-sw: 2; --k-glow: drop-shadow(0 0 3px currentColor);
+  --u-shadow: 0 14px 30px rgba(30, 32, 40, .22);
+  --k-face: linear-gradient(160deg, #5a5f6b, #474b55); --k-ink: #c6b8ff; --k-sw: 2; --k-glow: drop-shadow(0 0 4px currentColor);
   --k-jump-ink: #f7a8c9; --k-ride-ink: #96c8ff;
-  --k-hot: linear-gradient(160deg, #24262b, #2c2e34); --k-hot-ink: #8fe6c9; --k-well: #222428;
-  --k-joy: radial-gradient(circle at 50% 45%, #25272c, #1f2125); --k-joy-line: rgba(255, 255, 255, .06);
-  --k-knob: radial-gradient(circle, #f7a8c9 0 4px, rgba(247, 168, 201, .35) 6px, transparent 9px), linear-gradient(160deg, #3d4048, #2b2d33); }
+  --k-hot: linear-gradient(160deg, #40444d, #4a4e58); --k-hot-ink: #8fe6c9; --k-well: #3d414a;
+  --k-joy: radial-gradient(circle at 50% 45%, #444852, #3c4049); --k-joy-line: rgba(255, 255, 255, .06);
+  --k-knob: radial-gradient(circle, #f7a8c9 0 4px, rgba(247, 168, 201, .35) 6px, transparent 9px), linear-gradient(160deg, #3d4048, #474b55); }
 .u-root, .u-root * {
-  --k-up: 0 var(--k-e) 0 #18191c, inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -3px 6px rgba(0, 0, 0, .3),
-    0 0 0 var(--k-ring) #202226, 0 0 0 calc(var(--k-ring) + 1px) rgba(255, 255, 255, .06), 0 calc(var(--k-e) + 8px) 18px rgba(0, 0, 0, .42);
-  --k-down: 0 1px 0 #18191c, inset 0 3px 8px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .06),
-    0 calc(var(--k-dy) * -1) 0 var(--k-ring) #202226, 0 calc(var(--k-dy) * -1) 0 calc(var(--k-ring) + 1px) rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .3);
-  --k-panel-sh: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px rgba(0, 0, 0, .4), 0 4px 0 #18191c, 0 18px 40px rgba(0, 0, 0, .4);
-  --k-well-sh: inset 0 3px 7px rgba(0, 0, 0, .5), inset 0 -1px 0 rgba(255, 255, 255, .05);
-  --k-well-deep: inset 0 4px 10px rgba(0, 0, 0, .65), inset 0 -1px 0 rgba(255, 255, 255, .05);
-  --k-tile-sh: inset 0 2px 5px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .06);
-  --k-joy-sh: inset 0 6px 16px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .07), 0 12px 24px rgba(0, 0, 0, .3); }
+  --k-up: 0 var(--k-e) 0 #33363d, inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -3px 6px rgba(20, 22, 28, .16),
+    0 0 0 var(--k-ring) #3a3e46, 0 0 0 calc(var(--k-ring) + 1px) rgba(255, 255, 255, .06), 0 calc(var(--k-e) + 8px) 18px rgba(20, 22, 28, .22);
+  --k-down: 0 1px 0 #33363d, inset 0 3px 8px rgba(20, 22, 28, .3), inset 0 -1px 0 rgba(255, 255, 255, .06),
+    0 calc(var(--k-dy) * -1) 0 var(--k-ring) #3a3e46, 0 calc(var(--k-dy) * -1) 0 calc(var(--k-ring) + 1px) rgba(255, 255, 255, .06), 0 2px 6px rgba(20, 22, 28, .16);
+  --k-panel-sh: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px rgba(20, 22, 28, .22), 0 4px 0 #33363d, 0 18px 40px rgba(20, 22, 28, .22);
+  --k-well-sh: inset 0 3px 7px rgba(20, 22, 28, .28), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --k-well-deep: inset 0 4px 10px rgba(20, 22, 28, .34), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --k-tile-sh: inset 0 2px 5px rgba(20, 22, 28, .28), 0 1px 0 rgba(255, 255, 255, .06);
+  --k-joy-sh: inset 0 6px 16px rgba(20, 22, 28, .32), 0 1px 0 rgba(255, 255, 255, .07), 0 12px 24px rgba(20, 22, 28, .16); }
 .u-root .u-joy { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .u-root .u-round--ctx, .u-root .u-round--m.is-on { box-shadow: var(--k-down), 0 0 14px rgba(143, 230, 201, .35); }
 .u-root .u-round--m.is-on { color: #96c8ff !important; box-shadow: var(--k-down), 0 0 14px rgba(150, 200, 255, .35); }
