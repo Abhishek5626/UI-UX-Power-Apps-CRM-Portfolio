@@ -1497,7 +1497,7 @@ CLEAR_R = {'lamp': 0.15, 'lamp2': 0.3, 'bollard': 0.15, 'potted': 0.35, 'tulsi':
 def _clear(fn, r):
     def g_(x, y, *a, **k):
         d = min((seg_dist((x, y), p_, q_) for pl in S['paths'] for p_, q_ in zip(pl, pl[1:])), default=99)
-        if d < 0.9 + r:   # keeps a 1.8 m clear band (his paths ~1.9-2.4 m between lamp pairs)
+        if d < (0.9 if fn.__name__ in ('lamp', 'lamp2', 'bollard') else 1.4) + r:   # 30 Dec: 2.8 m riding band (scooter); thin kerbside posts keep the old 1.8 m band (his paths ~1.9-2.4 m between lamp pairs)
             S['cleared'] = S.get('cleared', 0) + 1; log('clear', fn.__name__, round(x, 1), round(y, 1), 'd', round(d, 2))
             return None
         return fn(x, y, *a, **k)
@@ -1587,11 +1587,11 @@ def near_path(x, y):
 
 def put_first(fn, r, cands, *a):   # first candidate that clears the path band and other props
     for x, y in cands:
-        if near_path(x, y) >= 0.9 + r and free(x, y, r + 0.1):
+        if near_path(x, y) >= 1.4 + r and free(x, y, r + 0.1):
             return fn(x, y, *a)
     g_ = sorted(((xx, yy) for xx in np.arange(-HX + 2, HX - 2, 0.5) for yy in np.arange(-HY + 2, HY - 2, 0.5)), key=lambda q: math.dist(q, cands[0]))
     for x, y in g_:
-        if near_path(x, y) >= 0.9 + r and near_path(x, y) < 2.6 + r and free(x, y, r + 0.1):   # still kerbside: within a lane of a path
+        if near_path(x, y) >= 1.4 + r and near_path(x, y) < 3.1 + r and free(x, y, r + 0.1):   # still kerbside: within a lane of a path
             log('put_first grid', round(x, 1), round(y, 1)); return fn(x, y, *a)
     log('put_first skipped', [why(x, y, r) for x, y in cands])
 
@@ -1652,7 +1652,7 @@ def flowers(n=30):   # b1: his ~15-35 small flowers per island (0.17-0.22 m ours
 
 
 def build_studio():
-    S['paths'] = [[(-3.5, -2.7), (-3.5, -5.0), (9.5, -5.0), (10.6, EAST_Y), (HX, EAST_Y)], [(-3.5, -5.0), (-5.6, -5.0), (-5.6, -HY + 0.5)]]
+    S['paths'] = [[(-3.5, -2.7), (-3.5, -5.0), (8.6, -5.0), (10.0, -5.6), (11.0, EAST_Y), (HX, EAST_Y)], [(-3.5, -5.0), (-5.6, -5.0), (-5.6, -HY + 0.5)]]
     zt = terrace(-11.0, -0.6, 3.0, 9.3, 1.1, step_x=-3.5, step_w=3.6)   # r14: hall + steps 1 m east (terrace 1 m wider east) for a real west lawn
     studio_hall_kit(-3.5, 5.0, zt)
     potted(2.32, 1.3, z=zt, s=1.0);   # r14: +1 m with the hall;   # r13: was (1.1, 0.2) s1.2, sat in the east lawn strip's tufts; now between the plinth (x 0.83) and the east rail (1.77)
@@ -1684,7 +1684,7 @@ def build_studio():
 
 
 def build_work():
-    S['paths'] = [[(-HX, WEST_Y), (-9.0, WEST_Y), (-9.0, -1.0), (8.5, -1.0), (10.6, EAST_Y), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
+    S['paths'] = [[(-HX, WEST_Y), (-10.4, 0.4), (-9.0, -1.0), (6.8, -1.0), (8.9, -3.0), (10.0, -5.2), (11.0, EAST_Y), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
                   [(-9.0, -1.0), (-9.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
     zt = terrace(-2.0, 0.6, 8.6, 9.2, 0.45, step_x=3.3, step_w=3.0)
     taxi(2.0, -3.5)   # s2
@@ -1704,7 +1704,7 @@ def build_work():
 
 
 def build_travel():
-    S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (8.5, -0.6), (10.6, EAST_Y), (HX, EAST_Y)], [(-4.4, -0.6), (-4.4, 0.8)], [(6.4, -0.6), (6.4, 1.6)],
+    S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (6.8, -0.6), (8.9, -2.6), (10.0, -5.0), (11.0, EAST_Y), (HX, EAST_Y)], [(-4.4, -0.6), (-4.4, 0.8)], [(6.4, -0.6), (6.4, 1.6)],
                   [(0.5, -0.6), (0.5, -5.0), (-6.0, -5.0)]]
     globe_landmark(-4.6, 5.4)
     taxi(4.5, -3.0)   # s2
