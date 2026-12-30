@@ -516,11 +516,16 @@ LANDMARK = {'studio': 'clock_tower', 'travel': 'shikhara', 'brands': 'lamp_tower
 
 def landmark(iid):   # g1: one slim tall landmark per island at a back corner (his N Seoul Tower / Space Needle), never on a path
     fn = LANDMARK.get(iid)
-    for x, y in ((-9.6, 7.4), (9.6, 7.4), (-10.0, 6.4), (10.0, 6.4)) if fn else ():
-        if free(x, y, 1.15) and globals()[fn](x, y) is not None:
-            spot(x, y, 1.15); collide((x, y, TOP + 4.0), (1.9, 1.9, 8.0)); S['marks']['landmark_' + iid] = (x, y); log(iid, 'landmark', fn, x, y)
+    if not fn:
+        return
+    corners = ((-9.6, 7.4), (9.6, 7.4), (-10.0, 6.4), (10.0, 6.4))
+    grid = sorted(((float(xx), float(yy)) for xx in np.arange(-HX + 2, HX - 1.9, 0.4) for yy in np.arange(1.0, HY - 1.9, 0.4)),
+                  key=lambda q: min(math.dist(q, c) for c in corners))   # back half, nearest a back corner first
+    for x, y in corners + tuple(grid):
+        if near_path(x, y) >= 2.05 and free(x, y, 1.15) and globals()[fn](x, y) is not None:   # 2.05 = 0.9 path band + 1.15 footprint
+            spot(x, y, 1.15); collide((x, y, TOP + 4.0), (1.9, 1.9, 8.0)); S['marks']['landmark_' + iid] = (x, y); log(iid, 'landmark', fn, round(x, 1), round(y, 1))
             return
-        log(iid, 'landmark blocked', fn, x, y)
+    log(iid, 'landmark blocked', fn, [why(x, y, 1.15) for x, y in corners])
 
 
 def pine(x, y, s=1.0, z=TOP):   # r10: Korean-style pine like the ref: dark trunk, short leaning limbs, flat stacked pads
