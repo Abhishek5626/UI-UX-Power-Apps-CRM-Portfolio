@@ -237,7 +237,7 @@ def lamp(x, y):   # s2: his path lamps are short (1.6-2.4 m) iron posts with a s
         cyl('lp', (x, y, TOP + 2.02), 0.1, 0.06, POST, 8), box('lh', (x, y, TOP + 2.2), (0.2, 0.2, 0.28), GLOW, bevel=0.01),
         *[box('lf', (x + dx, y + dy, TOP + 2.2), (0.03, 0.03, 0.3), POST, bevel=0.0) for dx, dy in ((0.1, 0.1), (-0.1, 0.1), (0.1, -0.1), (-0.1, -0.1))],
         cyl('lcap', (x, y, TOP + 2.34), 0.17, 0.1, POST, 8, r2=0.03), ball('lknob', (x, y, TOP + 2.47), 0.04, POST, sub=1))
-    spot(x, y, 0.4); collide((x, y, TOP + 1.1), (0.25, 0.25, 2.2))
+    spot(x, y, 0.4); collide((x, y, TOP + 1.1), (0.25, 0.25, 2.2)); S['marks'].setdefault('lamps', []).append([x, y, TOP + 2.2])
 
 
 TAXI_Y = mat('taxi_yellow', '#F4B41C'); CHROME = mat('chrome', '#D0D4D4', rough=0.35); TGLASS = mat('taxi_glass', '#607478', soft=True)
@@ -1300,7 +1300,7 @@ def shamiana(cands, w=4.6, d=3.4, h=2.6):   # s3: his beer-garden pergola + stri
         g_ = sorted(((xx, yy) for xx in np.arange(-HX + 3, HX - 3, 0.5) for yy in np.arange(-HY + 3, HY - 3, 0.5)), key=lambda q: math.dist(q, cands[0]))
         x, y = next(((xx, yy) for xx, yy in g_ if free(xx, yy, 2.2)), (None, None))
         if x is None:
-            log('shamiana skipped'); return
+            log('shamiana skipped', why(cands[0][0], cands[0][1], 0.8)); return
         log('shamiana at', x, y)
     WD = mat('sh_wood', '#885844'); ST = [mat('sh_red', '#C8463A'), mat('sh_cream', '#F6E9D0')]
     for u in (-1, 1):
@@ -1320,15 +1320,40 @@ def shamiana(cands, w=4.6, d=3.4, h=2.6):   # s3: his beer-garden pergola + stri
     spot(x, y, 1.8)
 
 
+def why(x, y, r):   # debug: what blocks free(x, y, r)
+    if not inside_rr(x, y, HX - 1.3, HY - 1.3, RC):
+        return 'edge'
+    b = [(round(a, 1), round(b_, 1), round(c, 1)) for a, b_, c in S['spots'] if math.hypot(x - a, y - b_) < r + c]
+    return 'spots %s path %.2f' % (b[:4], near_path(x, y))
+
+
+def edge_tufts(n=110):   # s3: his ~170 small tufts per island hug the kerb, walls and lawn edges (0.25-0.32 m, ours x1.18); ours only had tall lawn tufts
+    tr = random.Random(n + len(S['spots']))
+    pts, _ = along(rrect(HX - 0.75, HY - 0.75, RC - 0.7), 0.35)
+    k = 0
+    for (x, y), a in tr.sample(pts, min(len(pts), n * 2)):
+        if k >= n:
+            break
+        x += tr.uniform(-0.2, 0.2); y += tr.uniform(-0.2, 0.2)
+        if near_path(x, y) < 1.1 or any(math.hypot(x - gx, y - gy) < gr for gx, gy, gr in S['skip_kerb']):
+            continue
+        tuft(x, y, TOP, tr.uniform(0.38, 0.5)); k += 1
+    log('edge tufts', k)
+
+
 def near_path(x, y):
     return min((seg_dist((x, y), p_, q_) for pl in S['paths'] for p_, q_ in zip(pl, pl[1:])), default=99)
 
 
 def put_first(fn, r, cands, *a):   # first candidate that clears the path band and other props
     for x, y in cands:
-        if near_path(x, y) >= 0.9 + r and free(x, y, r):
+        if near_path(x, y) >= 0.9 + r and free(x, y, r + 0.1):
             return fn(x, y, *a)
-    log('put_first skipped', fn.__name__)
+    g_ = sorted(((xx, yy) for xx in np.arange(-HX + 2, HX - 2, 0.5) for yy in np.arange(-HY + 2, HY - 2, 0.5)), key=lambda q: math.dist(q, cands[0]))
+    for x, y in g_:
+        if near_path(x, y) >= 0.9 + r and near_path(x, y) < 2.6 + r and free(x, y, r + 0.1):   # still kerbside: within a lane of a path
+            log('put_first grid', round(x, 1), round(y, 1)); return fn(x, y, *a)
+    log('put_first skipped', [why(x, y, r) for x, y in cands])
 
 
 def name_board(name, k, pref=()):   # s2: his island name boards (one per island, ~5 x 2 m, two posts, letters raised off the board), facing the camera (-y)
@@ -1340,7 +1365,7 @@ def name_board(name, k, pref=()):   # s2: his island name boards (one per island
     else:
         x, y = next(((xx, yy) for yy in np.arange(-HY + 1.7, -HY + 5.0, 0.4) for xx in np.arange(-HX + 3, HX - 3, 0.5) if all(free(xx_, yy, 0.5) for xx_ in (xx - w0 / 2 + 0.3, xx, xx + w0 / 2 - 0.3))), (None, None))
     if x is None:
-        log('name board skipped', name); return
+        log('name board skipped', name, [why(a, b_, 0.5) for a, b_ in pref]); return
     w = max(3.2, 0.42 * len(name) + 0.9)
     add(*[box2('nbpost', (x + u * (w / 2 - 0.25), y + 0.08, TOP + 0.75), (0.14, 0.14, 1.5), mat('nb_post', '#5C3C2C'), S_TOP, bevel=0.03) for u in (-1, 1)],
         box2('nb', (x, y, TOP + 1.65), (w, 0.14, 0.95), BD[0], BD[0], bevel=0.05), box2('nbcap', (x, y, TOP + 2.17), (w + 0.16, 0.24, 0.08), mat('nb_cap', '#7C7C80'), S_TOP, bevel=0.03),
@@ -1359,7 +1384,7 @@ def build_studio():
     for lx in (3.4, 7.4):   # r11 row of 4 at y -3.8: -8.4 / -0.6 now sit on the square's corners
         stone_lantern(lx, -3.8)
     chai_stall(8.2, -8.6)
-    signboard(-7.4, -8.6, 0.0, BOARD[0]); taxi(3.0, -7.4); fountain([(-1.5, -7.8), (7.0, -8.0)])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
+    signboard(-7.4, -8.6, 0.0, BOARD[0]); fountain([(-1.5, -7.8), (7.0, -8.0)])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
     lawn(-11.4, -8.4, -9.4, -3.2, trees=0); lawn(-11.4, -3.2, -6.2, -0.75, trees=0)   # r14: x1 -7.1 -> -6.2 (steps moved east);   # r13: front-left lawn bed under the terrace = the green mass his phone frame shows left of the palace
     for gx in np.arange(-10.6, -6.7, 0.75):   # lush: tall tufts across the bed, not only its edges
         for gy in (-2.2, -1.5):
@@ -1430,7 +1455,7 @@ def build_brands():
     kit_shop('starbucks', 'kenney-city-kit-commercial/x/Models/GLB format/building-c.glb', -7.4, 5.6, 5.8, mat('sb_green', '#1E6B4A'), CAP)
     mcd_shop(0.4, 5.2)
     kit_shop('nike', 'kenney-city-kit-commercial/x/Models/GLB format/building-h.glb', 8.3, 5.6, 5.6, mat('nk_black', '#222222'), WHITE_P)
-    rickshaw(-3.4, -3.2, 0.0); cart(4.8, -2.6, 0.0)
+    cart(4.8, -2.6, 0.0)   # s3: rickshaw out of the path square (the shamiana stands there; the taxi is the street vehicle)
     for i, m in enumerate(SCOOT):
         scooter(-3.2 + i * 0.9, -8.6, math.pi / 2, m)
     planter(-10.2, -2.6); planter(10.8, 1.2); planter(3.6, -8.4)
@@ -1438,9 +1463,9 @@ def build_brands():
     lawn(5.6, -9.0, 10.6, -6.2, trees=2, leafs=[LEAF[2], LEAF[0]])
     kit_tree(-10.4, -8.4, '#EE9FBA', 'tree_oak.glb', 3.2); kit_tree(-10.6, 2.6, '#D8673A', 'tree_default.glb', 3.0)
     matkas(-8.6, -6.2)
-    bench(-1.0, -2.6, 0.0); lamp(-3.2, 1.6); lamp(2.6, -2.0); lamp(-8.9, -3.0)
+    lamp(-3.2, 1.6); lamp(2.6, -2.0); lamp(-8.9, -3.0)
     crates(6.6, -3.6)
-    hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -3.0), (5.5, -2.6), (5.0, -7.0), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0); bin_(-3.0, -2.2); hydrant(6.0, -2.2)   # s2: no pier
+    hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -7.6), (5.5, -2.6), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0); bin_(-3.0, -2.2); hydrant(6.0, -2.2)   # s2: no pier
     for gy in (WEST_Y - 1.6, WEST_Y + 1.6):
         bollard(-HX + 0.9, gy)
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7)]
@@ -1484,10 +1509,11 @@ for iid, name, cx, cy in ISLANDS:
     S = new_state()
     before = set(bpy.data.objects)
     BUILD[iid]()
-    name_board(name, [i[0] for i in ISLANDS].index(iid), {'studio': [(7.5, -8.4)]}.get(iid, ()))
+    name_board(name, [i[0] for i in ISLANDS].index(iid), {'studio': [(3.0, -8.6), (0.6, -8.6)]}.get(iid, ()))
     if iid != 'studio':   # the studio square stays open paving like the reference plaza; props sit at the edges
         more_trees({'work': 3, 'travel': 2}.get(iid, 9))   # r6: work + travel calmer, like the ref islands
     kerb_band()
+    edge_tufts()
     fill_empty = fill(iid) if iid != 'studio' else 0
     shell(iid)
     new = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
@@ -1509,6 +1535,8 @@ for iid, name, cx, cy in ISLANDS:
             INFO['places'][k] = {'island': iid, 'x': W(x, y)[0], 'y': W(x, y)[1], 'z': TOP, 'w': w_, 'd': d_, 'h': h_, 'pin': [*W(x, y), round(TOP + h_ + 1.6, 2)]}
         elif k == 'lawns':
             pass
+        elif k == 'lamps':   # s4: lantern centres for the page's soft glow halos (video tip: bloom on lit parts, faked cheaply)
+            INFO.setdefault('lamps', []).extend([*W(x, y), round(z, 2)] for x, y, z in v)
         else:
             INFO['spots'][k] = W(*v)
     for c in S['col']:

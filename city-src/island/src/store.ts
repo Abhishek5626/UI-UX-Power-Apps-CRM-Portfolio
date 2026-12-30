@@ -72,7 +72,7 @@ export function setWorld(j: any) {
   const ramps = (j.ramps || []).filter((r: any) => r.x0 != null);
   const start = Math.max(0, islands.findIndex(i => i.id === j.start));
   const d = j.spots && j.spots.dog;
-  WORLD = { islands, paths, boxes, ramps, colliders: j.colliders || [], places: j.places || {}, trees: j.trees || [], pier: !j.islands,
+  WORLD = { islands, paths, boxes, ramps, colliders: j.colliders || [], places: j.places || {}, trees: j.trees || [], lamps: (j.lamps || []) as number[][], pier: !j.islands,
     dog: d ? [d.x ?? d[0], d.y ?? d[1]] : [5.5, -4.5], start, nBridges: (j.bridges || []).length, spots: j.spots || {}, cam: j.camera?.dir || null };
 }
 const sdBox = (x: number, y: number, hx: number, hy: number, r: number) => {

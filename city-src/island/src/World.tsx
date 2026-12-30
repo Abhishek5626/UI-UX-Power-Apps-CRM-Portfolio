@@ -172,6 +172,28 @@ function IslandModel({ n }: { n: number }) {
   }} />;
 }
 
+// ---------------------------------------------------------------- lamp halos (video tip 4: bloom on lit parts): one instanced additive quad per lantern, no post pass, so phones keep 60 fps
+function Halos() {
+  const L: number[][] = (WORLD as any).lamps || [];
+  const ref = useRef<THREE.InstancedMesh>(null!), { camera } = useThree();
+  const mat = useMemo(() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!;
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,214,150,1)'); g.addColorStop(0.25, 'rgba(255,190,120,0.55)'); g.addColorStop(1, 'rgba(255,170,90,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+  }, []);
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), p: new THREE.Vector3(), s: new THREE.Vector3(1, 1, 1), q: new THREE.Quaternion() }), []);
+  useFrame(() => {
+    if (!ref.current) return;
+    if (!tmp.q.equals(camera.quaternion)) {   // billboard each lantern quad toward the (ortho) camera; only when the view turns
+      tmp.q.copy(camera.quaternion);
+      L.forEach((p, i) => ref.current.setMatrixAt(i, tmp.m.compose(tmp.p.set(...T(p[0], p[1], p[2])), tmp.q, tmp.s))); ref.current.instanceMatrix.needsUpdate = true;
+    }
+    mat.opacity = 0.12 + 0.7 * THREE.MathUtils.smoothstep(uDusk.value, 0.2, 0.85); });
+  if (!L.length) return null;
+  return <instancedMesh ref={ref} args={[undefined, undefined, L.length]} material={mat} frustumCulled={false} renderOrder={5}><planeGeometry args={[1.5, 1.5]} /></instancedMesh>;
+}
+
 // ---------------------------------------------------------------- colliders from island.json (Rapier, fixed boxes)
 function Colliders() {
   const top = WORLD.islands[0].top;
@@ -442,6 +464,7 @@ export default function World() {
     <SkyClick />
     <Undersides />
     <Clouds />
+    <Halos />
     <CameraRig />
     <Chips />
     <Islands />
