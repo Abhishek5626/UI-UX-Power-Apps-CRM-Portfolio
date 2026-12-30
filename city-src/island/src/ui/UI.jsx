@@ -1,7 +1,7 @@
 // Island overlay: every screen over the 3D scene. Reference structure (danielyesung.com), our words, our rules.
 // Mount once: <UI /> (it reads/writes the `ui` store in ./store.js). Needs ./ui.css.
 import { useEffect, useRef, useState } from 'react';
-import { ui, useUI, slots, placeName } from './store';
+import { ui, useUI, slots, placeName, isPhone } from './store';
 import { Ico, ACT_ICON, WORK_ICON } from './icons';
 import './ui.css';
 
@@ -20,7 +20,7 @@ function Leave({ on, ms, children }) {
 export default function UI() {
   const [phase, phone, sheet, panel] = [useUI(s => s.phase), useUI(s => s.phone), useUI(s => s.sheet), useUI(s => s.panel)];
   useEffect(() => {
-    const mq = matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)'), f = () => S().set({ phone: mq.matches });
+    const mq = matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)'), f = () => S().set({ phone: isPhone() });
     mq.addEventListener('change', f);
     const key = e => {
       const s = S();

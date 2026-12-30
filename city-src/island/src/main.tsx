@@ -7,9 +7,6 @@ import { SND } from './sound';
 import { MOTION } from './Hero';
 import World, { CAMSTATE, zoomRange } from './World';
 import UI from './ui/UI';
-// ?skin=a..e: HUD look choices (ui/skins/skin-x.css), loaded after ui.css
-const SKIN = new URLSearchParams(location.search).get('skin');
-if (SKIN && /^[a-e]$/.test(SKIN)) import(`./ui/skins/skin-${SKIN}.css`);
 // ?layout=1..5: HUD layout choices (ui/layouts/layout-N.css)
 const LAYOUT = new URLSearchParams(location.search).get('layout');
 if (LAYOUT && /^[1-5]$/.test(LAYOUT)) import(`./ui/layouts/layout-${LAYOUT}.css`);

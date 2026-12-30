@@ -60,54 +60,63 @@ const STATES = [
   ['toast', 'Toast', '<path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>'],
 ];
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const KEY = 'hud.mixer.v1', $ = id => document.getElementById(id);
-let st = { picks: {}, s: 'play' };
-try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
-const combo = () => SLOTS.map(([k]) => k).filter(k => st.picks[k] != null).map(k => `${k}=${st.picks[k]}`).join('&');
+// same as DEFAULT in src/ui/mix/load.js (not imported: load.js would restyle this page). 0 = ours.
+const DEF = { nav: 2, chip: 2, menu: 1, panel: 4, toast: 3, pass: 4, zoom: 1, icon: 3, skin: 'a' };
+const KEY = 'hud.mixer.', $ = id => document.getElementById(id), keys = SLOTS.map(([k]) => k);
+const saved = d => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY + d)) }; } catch { return { ...DEF }; } };
+const st = { s: localStorage.getItem(KEY + 's') || 'play', dev: localStorage.getItem(KEY + 'dev') === 'desk' ? 'desk' : 'phone', picks: { phone: saved('phone'), desk: saved('desk') } };
+const val = (d, k) => st.picks[d][k] || 0;
+// every phone slot, then d_<slot> only where desktop differs (desktop falls back to the phone value)
+const combo = () => [...keys.map(k => `${k}=${val('phone', k)}`), ...keys.filter(k => val('desk', k) !== val('phone', k)).map(k => `d_${k}=${val('desk', k)}`)].join('&');
 
 $('states').innerHTML = STATES.map(([k, l, d]) => `<button type="button" data-s="${k}"><svg viewBox="0 0 24 24">${d}</svg>${l}</button>`).join('');
-$('slots').innerHTML = SLOTS.map(([k, name, rows, vals]) => `<section data-slot="${k}"><header><h2>${name}</h2><small></small><button type="button" data-clear="${k}" hidden>Use ours</button></header><div class="grid">${
-  rows.map(([src, what], i) => { const v = vals ? vals[i] : i + 1, img = CROPS[`./mix-crops/${k}-${v}.jpg`];
+// desktop tiles use the 1440 crop (mix-crops/d-<slot>-<n>.jpg) where one was shot
+const drawSlots = () => { $('slots').innerHTML = SLOTS.map(([k, name, rows, vals]) => `<section data-slot="${k}"><header><h2>${name}</h2><small></small><button type="button" data-clear="${k}" hidden>Use ours</button></header><div class="grid">${
+  rows.map(([src, what], i) => { const v = vals ? vals[i] : i + 1, img = (st.dev === 'desk' && CROPS[`./mix-crops/d-${k}-${v}.jpg`]) || CROPS[`./mix-crops/${k}-${v}.jpg`];
     return `<button type="button" class="tile" data-k="${k}" data-v="${v}"><div class="im">${img ? `<img src="${img}" alt="" loading="lazy">` : ''}</div><div class="tx"><b>${k} ${v} · ${src}</b><p>${what}</p></div><span class="ck">${CHECK}</span></button>`; }).join('')
-}</div></section>`).join('');
+}</div></section>`).join(''); };
 
-const desk = matchMedia('(min-width: 900px)');
+const wide = matchMedia('(min-width: 900px)');
 function fit() {
-  const fm = $('fm'), fd = $('fd'), pm = fm.parentNode, pd = fd.parentNode;
+  const D = st.dev === 'desk', f = $(D ? 'fd' : 'fm'), p = f.parentNode, [w, h] = D ? [1440, 900] : [390, 844];
   let H;
-  if (desk.matches) { const box = document.querySelector('.pvs').getBoundingClientRect(); H = Math.min(box.height, (box.width - 16) / (390 / 844 + 1440 / 900)); }
-  else H = Math.min(innerHeight * 0.36, 320);
-  const sm = H / 844, sd = H / 900;
-  fm.style.transform = `scale(${sm})`; pm.style.width = 390 * sm + 'px'; pm.style.height = H + 'px';
-  fd.style.transform = `scale(${sd})`; pd.style.width = 1440 * sd + 'px'; pd.style.height = H + 'px';
+  if (wide.matches) { const b = document.querySelector('.pvs').getBoundingClientRect(); H = Math.min(b.height, (b.width - 16) * h / w); }
+  else H = D ? Math.min((innerWidth - 32) * h / w, innerHeight * 0.36) : Math.min(innerHeight * 0.36, 320);
+  f.style.transform = `scale(${H / h})`; p.style.width = w * H / h + 'px'; p.style.height = H + 'px';
 }
 let last = {};
 function render() {
-  localStorage.setItem(KEY, JSON.stringify(st));
-  const c = combo(), q = `./ui-preview.html?s=${st.s}${c ? '&' + c : ''}`;
+  for (const d of ['phone', 'desk']) localStorage.setItem(KEY + d, JSON.stringify(st.picks[d]));
+  localStorage.setItem(KEY + 's', st.s); localStorage.setItem(KEY + 'dev', st.dev);
+  const c = combo(), P = st.picks[st.dev], D = st.dev === 'desk';
   $('combo').textContent = c;
-  $('note').classList.toggle('on', st.picks.nav === 2 && st.picks.panel === 5);
+  $('note').classList.toggle('on', P.nav === 2 && P.panel === 5);
+  document.body.classList.toggle('dv-desk', D);
+  document.querySelectorAll('[data-dev]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dev === st.dev));
   document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s));
-  document.querySelectorAll('.tile').forEach(b => b.setAttribute('aria-pressed', String(st.picks[b.dataset.k]) === b.dataset.v));
-  document.querySelectorAll('section').forEach(sec => { const v = st.picks[sec.dataset.slot];
-    sec.querySelector('small').textContent = v == null ? 'ours' : `picked ${v}`; sec.querySelector('[data-clear]').hidden = v == null; });
-  // only reload a frame when its URL changed; the desktop frame loads only on desktop
-  if (last.m !== q) { $('fm').src = last.m = q; }
-  if (desk.matches && last.d !== q) { $('fd').src = last.d = q; }
+  document.querySelectorAll('.tile').forEach(b => b.setAttribute('aria-pressed', String(P[b.dataset.k]) === b.dataset.v));
+  document.querySelectorAll('section').forEach(sec => { const v = P[sec.dataset.slot];
+    sec.querySelector('small').textContent = v ? `picked ${v}` : 'ours'; sec.querySelector('[data-clear]').hidden = !v; });
+  fit();
+  // ?dev forces the mode, so the scaled 1440 frame stays desktop on a touch phone; only the shown frame loads
+  const f = D ? 'fd' : 'fm', q = `./ui-preview.html?s=${st.s}&${c}&dev=${st.dev}`;
+  if (last[f] !== q) $(f).src = last[f] = q;
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('.tile, [data-s], [data-clear]'); if (!t) return;
-  if (t.dataset.s) st.s = t.dataset.s;
-  else if (t.dataset.clear) delete st.picks[t.dataset.clear];
-  else { const v = t.dataset.k === 'skin' ? t.dataset.v : +t.dataset.v; if (st.picks[t.dataset.k] === v) delete st.picks[t.dataset.k]; else st.picks[t.dataset.k] = v; }
+  const t = e.target.closest('.tile, [data-s], [data-clear], [data-dev]'); if (!t) return;
+  const P = st.picks[st.dev];
+  if (t.dataset.dev) { st.dev = t.dataset.dev; drawSlots(); }
+  else if (t.dataset.s) st.s = t.dataset.s;
+  else if (t.dataset.clear) P[t.dataset.clear] = 0;
+  else { const k = t.dataset.k, v = k === 'skin' ? t.dataset.v : +t.dataset.v; P[k] = P[k] === v ? 0 : v; }
   render();
 });
-$('reset').onclick = () => { st.picks = {}; render(); };
+$('reset').onclick = () => { st.picks[st.dev] = { ...DEF }; render(); };
 $('copy').onclick = async () => {
-  const text = combo() || 'no picks (ours everywhere)', label = $('copy').querySelector('span');
+  const text = combo(), label = $('copy').querySelector('span');
   // http over Wi-Fi is not a secure context, so navigator.clipboard is missing there: fall back to a selected textarea
   try { await navigator.clipboard.writeText(text); } catch { const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   label.textContent = 'Copied'; setTimeout(() => { label.textContent = 'Copy my picks'; }, 1600);
 };
-addEventListener('resize', () => { fit(); render(); });
-fit(); render();
+addEventListener('resize', render);
+drawSlots(); render();

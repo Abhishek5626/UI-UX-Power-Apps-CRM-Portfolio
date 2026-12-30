@@ -24,7 +24,9 @@ const KEY = 'island.ui.v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
 const persist = s => { try { localStorage.setItem(KEY, JSON.stringify({ stamps: s.stamps, welcomed: s.welcomed, sound: s.sound, completeSeen: s.completeSeen })); } catch (e) { /* private mode: this visit only */ } };
 
-export const isPhone = () => matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches;
+// ?dev=phone|desk forces the mode (the mixer's scaled 1440 preview on a touch phone must still be desktop)
+const DEV = new URLSearchParams(location.search).get('dev');
+export const isPhone = () => DEV === 'phone' || (DEV !== 'desk' && matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches);
 
 // passport slots from site-content.json: one per work item + one per place (my-work is covered by its items)
 export function slots(content) {
