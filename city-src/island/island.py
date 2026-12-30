@@ -1518,9 +1518,9 @@ def build_brands():
     mcd_shop(0.4, 5.2)
     kit_shop('nike', 'kenney-city-kit-commercial/x/Models/GLB format/building-h.glb', 8.3, 5.6, 5.6, mat('nk_black', '#222222'), WHITE_P)
     cart(4.8, -2.6, 0.0)   # s3: rickshaw out of the path square (the shamiana stands there; the taxi is the street vehicle)
-    for i, m in enumerate(SCOOT):
-        scooter(-3.2 + i * 0.9, -8.6, math.pi / 2, m)
-    planter(-10.2, -2.6); planter(10.8, 1.2); planter(3.6, -8.4)
+    for i, m in enumerate(SCOOT):   # c1: parked row moved west (was x -3.2..-0.5 on the front row = the only 5.3 m span the name board can take)
+        scooter(-9.2 + i * 0.75, -8.2, math.pi / 2, m)
+    planter(-10.2, -2.6); planter(10.8, 1.2)   # c1: planter (3.6, -8.4) dropped: it pushed the taxi onto the front row (put_first grid 1.5 -8.0), the name board span
     signboard(-10.6, -4.2, 0.0, BOARD[0]); signboard(4.6, -5.0, 0.0, BOARD[2])
     lawn(5.6, -9.0, 10.6, -6.2, trees=2, leafs=[LEAF[2], LEAF[0]])
     kit_tree(-10.4, -8.4, '#EE9FBA', 'tree_oak.glb', 3.2); kit_tree(-10.6, 2.6, '#D8673A', 'tree_default.glb', 3.0)
