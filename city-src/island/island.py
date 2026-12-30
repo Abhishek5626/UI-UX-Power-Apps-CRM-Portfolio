@@ -1033,6 +1033,28 @@ def stone_lantern(x, y, k=0.85):
     spot(x, y, 0.8 * k); collide((x, y, TOP + 1.1 * k), (1.0 * k, 1.0 * k, 2.2 * k)); S['marks'].setdefault('lamps', []).append([x, y, TOP + 1.43 * k])   # i5: halo on the studio lantern style
 
 
+def deepstambh(x, y, k=1.0):
+    """h5: his island has one tall landmark (tower on the lawn); ours = a Maharashtrian deepstambh (temple lamp pillar): stepped plinth,
+    tapering octagonal shaft ringed with lamp ledges, glowing top lamp, kalash finial. ~7 m (2.9 hero). Low-poly: n=8 cylinders, sub=1 balls."""
+    add(box2('dsplinth', (x, y, TOP + 0.2 * k), (1.5 * k, 1.5 * k, 0.4 * k), S_SIDE, S_TOP, bevel=0.04),
+        box2('dsplinth2', (x, y, TOP + 0.55 * k), (1.1 * k, 1.1 * k, 0.3 * k), S_SIDE, S_TOP, bevel=0.03),
+        cyl('dsshaft', (x, y, TOP + 0.7 * k), 0.38 * k, 5.3 * k, S_SIDE, n=8, r2=0.24 * k))
+    for i in range(7):   # lamp ledges, shrinking with the shaft
+        z = TOP + (1.3 + 0.72 * i) * k; r = (0.36 - 0.017 * i) * k
+        add(cyl('dsledge', (x, y, z), r + 0.16 * k, 0.09 * k, S_TOP, n=8))
+    zt = TOP + 6.0 * k
+    add(cyl('dscap', (x, y, zt), 0.42 * k, 0.14 * k, S_TOP, n=8), box('lamp_glow', (x, y, zt + 0.32 * k), (0.34 * k, 0.34 * k, 0.36 * k), GLOW, bevel=0.0),
+        frustum('dsroof', (x, y, zt + 0.5 * k), (0.62 * k, 0.62 * k), (0.12 * k, 0.12 * k), 0.36 * k, S_SIDE), ball('dsfin', (x, y, zt + 0.98 * k), 0.13 * k, BRASS, sub=1))
+    spot(x, y, 0.9 * k); collide((x, y, TOP + 1.0 * k), (1.5 * k, 1.5 * k, 2.0 * k)); S['marks'].setdefault('lamps', []).append([x, y, zt + 0.32 * k])
+
+
+def pigeons(pts):   # h5: his plaza has birds on the open paving; ours = grey Mumbai pigeons (kabutar), static, no collider
+    G1_ = mat('pigeon', '#8C8F9A'); G2_ = mat('pigeon_head', '#5E6270')
+    for x, y, yaw in pts:
+        dx, dy = math.sin(yaw), math.cos(yaw)
+        add(ball('pgbody', (x, y, TOP + 0.13), 0.13, G1_, sub=1, sq=0.75), ball('pghead', (x + dx * 0.12, y + dy * 0.12, TOP + 0.25), 0.065, G2_, sub=1))
+
+
 def plaza_square(x0, y0, x1, y1):
     """r13: a 0.35 m darker stone border inlaid in the paving, a lantern on each corner, two low stone planters with grass flanking the steps axis."""
     zb = TOP + 0.012
@@ -1607,6 +1629,7 @@ def build_studio():
     chai_stall(8.2, -8.6)
     for c_ in ([(-2.9, -6.5), (-3.0, -3.0)], [(0.0, -6.5), (-1.2, -3.0)], [(2.4, -6.7), (1.8, -2.6)], [(4.4, -6.7), (-0.2, -2.4)]):   # h2: his 4 lanterns stand in the open paving, not only on corners
         put_first(stone_lantern, 0.43, c_)
+    put_first(deepstambh, 0.85, [(-10.0, -2.4), (-10.2, -4.8), (-9.6, 1.0)]); pigeons([(-2.0, -5.5, 0.6), (-1.3, -5.0, 2.4), (1.1, -5.9, -1.0)])   # h5 gaps 2+3: landmark + plaza birds
     put_first(matkas, 0.95, [(-1.6, -6.9), (1.2, -7.3), (3.4, -7.6), (-2.6, -7.4)], 4)   # h2: his onggi cluster -> a group of 4 matkas
     put_first(bench, 0.65, [(5.6, -3.4), (1.6, -3.4), (6.5, -6.6)], 0.0)   # b1: his 4 benches sit beside paths, back to the plaza
     signboard(-7.4, -8.6, 0.0, BOARD[0]); fountain([(-1.5, -7.8), (7.0, -8.0)])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
@@ -1661,7 +1684,7 @@ def build_travel():
     fence([(2.0, -9.0), (2.0, -3.6), (8.0, -3.6)], m=WHITE_P)
     lawn(2.4, -8.9, 8.0, -4.0, trees=2, leafs=[LEAF[3], LEAF[1], LEAF[2]])
     banyan(-6.6, -2.6, 0.7)
-    matkas(-2.4, -8.0); matkas(-9.6, 1.6)
+    matkas(-2.4, -8.0); matkas(-10.0, 3.4)   # h5: was (-9.6, 1.6), its collider blocked the north half of the middle bridge's east mouth (walk 3.7 -> 1.5)
     wall(-6.4, -9.2, -3.6, -8.9, 0.6)
     bench(1.1, 1.3, math.pi); bench(-2.0, -2.6, 0.0)
     lamp(0.1, 0.6); lamp(2.4, 0.6); lamp(-11.0, -3.4)

@@ -1,5 +1,5 @@
 # City work queue (30 Dec). Rule: something from this list is ALWAYS running. When a job reports, start the next line in the same turn.
-1. [running] his-vs-ours pass h1: 5 gaps, fix top 2 (island.py)
+1. [h5 30 Dec] his-vs-ours pass: bridges walk-tested (mid-bridge matkas moved), deepstambh + pigeons; next: gap 4 lawns, gap 1 water backdrop (World.tsx)
 2. [done h2 30 Dec] Fix gaps 3-5 from h1 (gap 3 rim done in h1; h2: 4 plaza lanterns + matkas, shallow pale underside)
 3. [h3 30 Dec: code + bake, proof NOT done] Buildings: hall in his 7 colours (DETAIL_INVENTORY row 6), small buildings wall/trim/frame/glass colours
 4. Clouds + birds pass vs his (motion + count), check birds face forward

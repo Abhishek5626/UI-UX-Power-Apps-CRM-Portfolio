@@ -129,3 +129,18 @@ Crop boxes used for tile pairs: ours_m2 (150,640,570,1040), ours_d2 (720,560,192
 - Bake GATE=3 + shrink OK: brands 0.63, studio 0.98, travel 0.89, work 0.79 MB (studio is at its limit: no more studio tris). This bake also includes the h3 hall/shop colours.
 - Shots: final/parity/raw_bld/h4/sheet.jpg (ours d0/d2/m0/m2, NOT looked at), h4/bridge_close.jpg (middle bridge, looked at: arch ring, coping, posts, joints read). refshot 'c:Look around' printed 'no look around' (button name differs), but the glide still worked.
 - Probes: walk 3.7 all 4 dirs, ride 9.4-14.0, KeyS 1 drop + HITS at world -36.8,1.9 (1.4x0.7 box, not a bridge collider; not checked). Foot lift 0.451. Crossing a bridge NOT walked explicitly.
+- Background chain finished after hand-back. run3: his walk [[0.05,0],[0.1,0.64],[0.15,0.824],[0.2,1.051],[0.3,1.613],[0.45,1.9],[0.6,1.899],[0.8,1.899],[1,1.898],[1.2,1.895]] flip {"tFace_ms":267,"overshoot_rad":0,"peak_rate":15,"total_rad":3.14}
+ours walk [[0.05,0],[0.1,0],[0.15,1.207],[0.2,1.337],[0.3,1.709],[0.45,2.544],[0.6,3.662],[0.8,3.714],[1,3.674],[1.2,3.714]] flip {"tFace_ms":233,"overshoot_rad":0,"peak_rate":15,"total_rad":3.14}
+- moveprobe tail: no look around
+"KeyW max 3.7 drops 0 moved 8.0 | KeyD max 3.7 drops 0 moved 6.9 | KeyS max 3.7 drops 1 moved 7.4 | KeyA max 3.7 drops 0 moved 7.9 | KeyW+ride max 9.4 drops 3 moved 7.3 | KeyD+ride max 12.5 drops 2 moved 6.6 | KeyA+ride max 14.0 drops 4 moved 16.3 HITS S sp3.7->2.0 pos-35.5,3.0 1.4x0.7@-36.8,1.9 gap
+- legsprobe tail: no look around
+"bones 2 foot_l,foot_r | foot lift idle 0.004 walk 0.457"
+- CHECKED after hand-back: compared at the same finger px (his offsets are of R 113, ours of R 64), ours now matches his within ~10% (11 px 0.33 vs 0.34, 23 px ~0.53 vs 0.55, 34 px ~0.85 vs 0.85, full at ~38 px). moveprobe PASS (walk 3.7 x4, ride 12.5 D + 14.0 A), legsprobe PASS (lift 0.457). Still NOT done: strip, scooter stop distance, commit, refresh.
+
+## 30 Dec, h5 helper (bridge walk test + his-vs-ours pass h5) - committed
+- Bridge walk (scratchpad/h5/bridge.js via run.sh, CDP 9484, joystick steered along each bridge, both ways, walk + ride): all 12 crossings reach the far island, no fall (deck z 1.08-1.15, ends 1.0/1.25). Speed kept on b4 + b-10 (walk 3.7 all along, ride 14 max, min on deck 8.9-13). Middle bridge (y -3) eastbound snagged at its east mouth (walk 3.7 -> 1.5, ride 14 -> 1.7): travel matkas(-9.6, 1.6) collider sat on the north half of the exit. Moved to (-10.0, 3.4); re-test walk 3.7 / ride 8.8+ with 0 drops.
+- (-36.8, 1.9) = studio chai_stall (local 8.2,-8.6), 1.4 m from the south kerb, east of the plaza square (not in it). Left in place; the KeyS probe still bumps it after 7.5 m (it is the stall front, not a snag).
+- Before sheet final/parity/raw_bld/h5/sheet.jpg. 5 gaps: 1 backdrop teal water vs our pale sky (World.tsx); 2 no tall landmark (his tower on the lawn); 3 his birds on the open paving; 4 his broad rounded lawn patch + stepping stones vs our thin verges; 5 his wooden jetty at the water edge (n/a for sky islands?) / paving inlay rows.
+- Fixed in island.py (gaps 2 + 3): deepstambh() lamp pillar ~7 m via put_first (-10,-2.4 first; lamp halo mark + collider 1.5 m), pigeons() 3 static grey birds in the plaza. Bake GATE=3 + shrink OK: studio 1029828 B (0.98 MiB, at the cap), travel 0.89, work 0.79, brands 0.63 MiB. Bake log says 'fountain skipped' (not checked whether new).
+- After sheet final/parity/raw_bld/h5/after.jpg (his h5 vs ours h5a): pillar reads top-left on desktop d0, not in the phone frames.
+- Probes: walk 3.7 all 4, ride D 12.5 / A 14.0 / W 9.5, fps 144; legs foot lift 0.470.
