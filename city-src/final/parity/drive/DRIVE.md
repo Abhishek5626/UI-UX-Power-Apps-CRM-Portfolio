@@ -22,3 +22,10 @@ Tool: drive.sh here (routes.py: 24 routes from island.py S['paths'] + island.jso
 - Drops at corners are partly the G.path follower (cos(turn error) slow-down), not obstacles; joystick riding not tested.
 - studio_b1_back start (-50.6,1.0) on the kerb end: hero never moved (route artefact).
 - moveprobe.sh / legsprobe.sh NOT run (they start Chrome on 9456; rule was 9496 only).
+
+## Pass 2 (30 Dec late, port 9499)
+- island.py: 90 deg branch corners chamfered into two 45s (work b2 (-9,-4)/(-7,-6); travel b3 (0.5,-3.2)/(-1.3,-5); brands b4 (-6,-4.5)/(-4.5,-6) + (0.5,-6)/(2,-4.5)); travel matkas (-2.4,-8) -> (-2.8,-8.6); travel fence + lawn east end x 8 -> 6; travel east diagonal (6.8,-0.6),(8.6,-2.6),(9.3,-5),(10,-6.1),(HX,-6.5): turns <= 31 deg, no vertex past the bridge end x 10.8 (a vertex at 11.6 made the route step backwards).
+- Gotcha: routes.py regex needs `def build_x():` followed directly by the S['paths'] line, and no comment inside that statement (a trailing comment broke both the bake and routes.py).
+- glbs: studio 960616, travel 872164, work 756576, brands 578740 B.
+- Drive (after2.txt): all 22 branch runs 0 drops (work b2/travel b3/brands b4 were 1-2 each). tour east 117 m end to end, 24 drops (corner slow-downs, same as before). tour_back now gets past the travel west-bound bridge turn but stops after ~72 m (miss 45.3): next stall is further west, details cut in after2.txt (slice limit) - NOT fixed.
+- moveprobe.sh: refshot error ("no look around"), no speeds - NOT checked. legsprobe: foot lift walk 0.477.

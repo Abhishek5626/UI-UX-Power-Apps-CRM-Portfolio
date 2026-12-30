@@ -1685,7 +1685,7 @@ def build_studio():
 
 def build_work():
     S['paths'] = [[(-HX, WEST_Y), (-10.4, 0.4), (-9.0, -1.0), (6.8, -1.0), (8.9, -3.0), (10.0, -5.2), (11.0, EAST_Y), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
-                  [(-9.0, -1.0), (-9.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
+                  [(-9.0, -1.0), (-9.0, -4.0), (-7.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
     zt = terrace(-2.0, 0.6, 8.6, 9.2, 0.45, step_x=3.3, step_w=3.0)
     taxi(2.0, -3.5)   # s2
     kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 7.0, BOARD[0], CAP, recol=shop_recol('#A14E3C', '#8C4434'), z=zt)   # r10: 9.0 -> 7.0 m (0.78x, hero buildings ~25% too big vs the hero); r3: bold kit hero
@@ -1704,17 +1704,18 @@ def build_work():
 
 
 def build_travel():
-    S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (6.8, -0.6), (8.9, -2.6), (10.0, -5.0), (11.0, EAST_Y), (HX, EAST_Y)], [(-4.4, -0.6), (-4.4, 0.8)], [(6.4, -0.6), (6.4, 1.6)],
-                  [(0.5, -0.6), (0.5, -5.0), (-6.0, -5.0)]]
+    S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (6.8, -0.6), (8.6, -2.6), (9.3, -5.0), (10.0, -6.1), (HX, EAST_Y)], [(-4.4, -0.6), (-4.4, 0.8)], [(6.4, -0.6), (6.4, 1.6)],
+                  [(0.5, -0.6), (0.5, -3.2), (-1.3, -5.0), (-6.0, -5.0)]]
+    # drive: east diagonal = 4 turns <= 31 deg, none past the bridge end (x 10.8), so the 3.4 m turn radius fits
     globe_landmark(-4.6, 5.4)
     taxi(4.5, -3.0)   # s2
     travel_kiosk(0.5, 6.4)
     place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:], rz=0.6)   # r6: door turned toward the camera (was side-on, camera-left)
     rangoli(1.1, 3.6, 0.5)
-    fence([(2.0, -9.0), (2.0, -3.6), (8.0, -3.6)], m=WHITE_P)
-    lawn(2.4, -8.9, 8.0, -4.0, trees=2, leafs=[LEAF[3], LEAF[1], LEAF[2]])
+    fence([(2.0, -9.0), (2.0, -3.6), (6.0, -3.6)], m=WHITE_P)   # drive: was to x 8, the westbound bridge turn overshot into it
+    lawn(2.4, -8.9, 6.0, -4.0, trees=2, leafs=[LEAF[3], LEAF[1], LEAF[2]])
     banyan(-6.6, -2.6, 0.7)
-    matkas(-2.4, -8.0); matkas(-10.0, 3.4)   # h5: was (-9.6, 1.6), its collider blocked the north half of the middle bridge's east mouth (walk 3.7 -> 1.5)
+    matkas(-2.8, -8.6); matkas(-10.0, 3.4)   # h5: was (-9.6, 1.6), its collider blocked the north half of the middle bridge's east mouth (walk 3.7 -> 1.5)
     wall(-6.4, -9.2, -3.6, -8.9, 0.6)
     bench(1.1, 1.3, math.pi); bench(-2.0, -2.6, 0.0)
     lamp(0.1, 0.6); lamp(2.4, 0.6); lamp(-11.0, -3.4)
@@ -1727,7 +1728,7 @@ def build_travel():
 
 def build_brands():
     S['paths'] = [[(-HX, WEST_Y), (-9.6, -0.6), (9.0, -0.6), (9.0, -4.0), (HX, -4.0)], [(-7.4, -0.6), (-7.4, 2.0)], [(0.4, -0.6), (0.4, 1.4)],
-                  [(8.3, -0.6), (8.3, 2.2)], [(-6.0, -0.6), (-6.0, -6.0), (2.0, -6.0), (2.0, -0.6)]]
+                  [(8.3, -0.6), (8.3, 2.2)], [(-6.0, -0.6), (-6.0, -4.5), (-4.5, -6.0), (0.5, -6.0), (2.0, -4.5), (2.0, -0.6)]]
     kit_shop('starbucks', 'kenney-city-kit-commercial/x/Models/GLB format/building-c.glb', -7.4, 5.6, 5.8, mat('sb_green', '#1E6B4A'), CAP, recol=shop_recol('#B9604A', '#9E5040'))
     mcd_shop(0.4, 5.2)
     kit_shop('nike', 'kenney-city-kit-commercial/x/Models/GLB format/building-h.glb', 8.3, 5.6, 5.6, mat('nk_black', '#222222'), WHITE_P, recol=shop_recol('#E6DACB', '#CFC2B2', frame='#3E4246'))
