@@ -197,7 +197,7 @@ G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge'
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
 LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
 NEEM = mat('leaf_neem', '#7FAE4A'); PINE = mat('leaf_pine', '#41693A'); BARK = mat('bark', '#6B4A33')
-POST = mat('post', '#2F3B3A'); GLOW = mat('lamp_glow', '#FFD9A0', emit=6.0); WIN = mat('win_glow', '#FFCF8A', emit=1.5)
+POST = mat('post', '#2F3B3A'); GLOW = mat('lamp_glow', '#FFE0AE', emit=8.5); WIN = mat('win_glow', '#FFCF8A', emit=1.5)
 WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#7A4A32'); POT2 = mat('pot_neck', '#5E3826'); MARI = mat('marigold', '#F29A1E')
 MARI2 = mat('marigold2', '#F6C531'); AWN = mat('awning', '#C8473A'); AWN2 = mat('awning2', '#F4EBDD'); TEAL = mat('teal', '#2F7F7A')
 BRASS = mat('brass', '#C99A3A'); BLACK = mat('black', '#262626'); WHITE_P = mat('white_paint', '#F4EFE6'); RICK = mat('rick_yellow', '#F2C230')
@@ -247,6 +247,19 @@ def lamp(x, y):   # s2: his path lamps are short (1.6-2.4 m) iron posts with a s
         *[box('lf', (x + dx, y + dy, TOP + 2.2), (0.03, 0.03, 0.3), POST, bevel=0.0) for dx, dy in ((0.1, 0.1), (-0.1, 0.1), (0.1, -0.1), (-0.1, -0.1))],
         cyl('lcap', (x, y, TOP + 2.34), 0.17, 0.1, POST, 8, r2=0.03), ball('lknob', (x, y, TOP + 2.47), 0.04, POST, sub=1))
     spot(x, y, 0.4); collide((x, y, TOP + 1.1), (0.25, 0.25, 2.2)); S['marks'].setdefault('lamps', []).append([x, y, TOP + 2.2])
+
+
+LP_GOLD = mat('lp_gold', '#C9A24A')
+def lamp2(x, y):   # i5: heritage cast-iron double lamp (Kolkata / Mumbai Fort style) for the brands town: fluted post, gold collars, crossarm, two hung lanterns
+    add(box('lq', (x, y, TOP + 0.1), (0.42, 0.42, 0.2), POST, bevel=0.03), cyl('lq', (x, y, TOP + 0.2), 0.16, 0.26, POST, 8, r2=0.09),
+        cyl('lq', (x, y, TOP + 0.46), 0.06, 1.9, POST, 8), cyl('lq_g', (x, y, TOP + 0.48), 0.1, 0.06, LP_GOLD, 8), cyl('lq_g', (x, y, TOP + 1.4), 0.085, 0.05, LP_GOLD, 8),
+        box('lq', (x, y, TOP + 2.32), (1.0, 0.06, 0.06), POST, bevel=0.0), cyl('lq', (x, y, TOP + 2.3), 0.1, 0.12, POST, 8), cyl('lq_f', (x, y, TOP + 2.42), 0.04, 0.34, POST, 6, r2=0.0))
+    for sx in (-0.45, 0.45):
+        add(box('lq', (x + sx, y, TOP + 2.26), (0.03, 0.03, 0.12), POST, bevel=0.0), box('lh', (x + sx, y, TOP + 2.02), (0.2, 0.2, 0.26), GLOW, bevel=0.01),
+            cyl('lq', (x + sx, y, TOP + 1.86), 0.09, 0.04, POST, 8), frustum('lq', (x + sx, y, TOP + 2.15), (0.3, 0.3), (0.06, 0.06), 0.1, POST),
+            cyl('lq_g', (x + sx, y, TOP + 1.82), 0.03, 0.05, LP_GOLD, 6))
+        S['marks'].setdefault('lamps', []).append([x + sx, y, TOP + 2.02])
+    spot(x, y, 0.5); collide((x, y, TOP + 1.1), (0.3, 0.3, 2.2))
 
 
 TAXI_Y = mat('taxi_yellow', '#F4B41C'); CHROME = mat('chrome', '#D0D4D4', rough=0.35); TGLASS = mat('taxi_glass', '#607478', soft=True); TGLOSS = mat('taxi_gloss', '#262626')   # f1: own glb primitive (exports as taxi_gloss.001), the page makes it glossy
@@ -1017,7 +1030,7 @@ def stone_lantern(x, y, k=0.85):
         box('slbox', (x, y, TOP + 1.41 * k), (0.58 * k, 0.58 * k, 0.5 * k), CAP, bevel=0.03),
         box('lamp_glow', (x, y, TOP + 1.43 * k), (0.62 * k, 0.3 * k, 0.26 * k), GLOW, bevel=0.0), box('lamp_glow', (x, y, TOP + 1.43 * k), (0.3 * k, 0.62 * k, 0.26 * k), GLOW, bevel=0.0),
         frustum('slroof', (x, y, TOP + 1.66 * k), (1.18 * k, 1.18 * k), (0.26 * k, 0.26 * k), 0.42 * k, LR), ball('slfin', (x, y, TOP + 2.14 * k), 0.12 * k, LR, sub=1))
-    spot(x, y, 0.8 * k); collide((x, y, TOP + 1.1 * k), (1.0 * k, 1.0 * k, 2.2 * k))
+    spot(x, y, 0.8 * k); collide((x, y, TOP + 1.1 * k), (1.0 * k, 1.0 * k, 2.2 * k)); S['marks'].setdefault('lamps', []).append([x, y, TOP + 1.43 * k])   # i5: halo on the studio lantern style
 
 
 def plaza_square(x0, y0, x1, y1):
@@ -1420,7 +1433,7 @@ def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -
 
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
 # s1: clear walking lines (user 30 Dec: "no blockage in his walking path"): any standing prop whose footprint reaches the 2 m path band (+0.3 m) is not placed
-CLEAR_R = {'lamp': 0.15, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.65, 'vada_cart': 0.75, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
+CLEAR_R = {'lamp': 0.15, 'lamp2': 0.3, 'bollard': 0.15, 'potted': 0.35, 'tulsi': 0.45, 'planter': 0.55, 'bench': 0.65, 'vada_cart': 0.75, 'signboard': 0.4, 'rickshaw': 1.2, 'scooter': 0.8, 'chai_stall': 1.5,
            'cart': 0.9, 'taxi': 0.95, 'bin_': 0.2, 'hydrant': 0.15, 'cricket': 0.5, 'crates': 0.5, 'stone_lantern': 0.43, 'matkas': 0.95, 'grassbed': 0.85, 'tree': 0.5, 'feature_tree': 0.25, 'pine': 0.5, 'banyan': 0.8, 'clock_tower': 1.0, 'shikhara': 1.0, 'lamp_tower': 1.0}   # real footprint half-widths
 
 
@@ -1675,7 +1688,7 @@ def build_brands():
     lawn(5.6, -9.0, 10.6, -6.2, trees=2, leafs=[LEAF[2], LEAF[0]])
     kit_tree(-10.4, -8.4, '#EE9FBA', 'tree_oak.glb', 3.2); kit_tree(-10.6, 2.6, '#D8673A', 'tree_default.glb', 3.0)
     matkas(-8.6, -6.2)
-    lamp(-3.2, 1.6); lamp(2.6, -2.0); lamp(-8.9, -3.0)
+    lamp2(-3.2, 1.6); lamp2(2.6, -2.0); lamp2(-8.9, -3.0)   # i5: brands town = heritage double lamps
     crates(6.6, -3.6)
     hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -7.6), (5.5, -2.6), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0); bin_(-3.0, -2.2); hydrant(6.0, -2.2)   # s2: no pier
     put_first(vada_cart, 0.75, [(-4.2, -2.4), (6.9, -2.4), (-8.0, -7.4)])   # b1: kerbside food stall
@@ -1787,18 +1800,36 @@ for (a, _, ax, ay), (b, _, bx, by) in zip(ISLANDS, ISLANDS[1:]):
     S = new_state(); before = set(bpy.data.objects)
     y = ay + EAST_Y; x0, x1 = ax + HX - 0.6, bx - HX + 0.6; L = x1 - x0; n = 10; rise = 0.55
     zf = lambda t: TOP + 0.08 + rise * math.sin(math.pi * t)
+    JOINT = mat('b_joint', '#A89880')   # i5: dark mortar between voussoirs and parapet blocks, like his stone arch bridge
     for i in range(n):
         t = (i + 0.5) / n; xx = x0 + L * t; slope = rise * math.pi / L * math.cos(math.pi * t); tl = -math.atan(slope)
-        add(box('bdeck', (xx, y, zf(t) - 0.2), (L / n + 0.03, 3.0, 0.44), STONE if i % 2 else STONE2, tilt=tl, bevel=0.03),
-            box('bpave', (xx, y, zf(t) + 0.03), (L / n + 0.03, 2.5, 0.04), PAVE[i % 3], tilt=tl, bevel=0.0))
+        add(box2('bdeck', (xx, y, zf(t) - 0.2), (L / n + 0.03, 3.0, 0.44), S_LOW if i % 2 else S_SIDE, S_TOP, tilt=tl, bevel=0.03),
+            box('bpave', (xx, y, zf(t) + 0.03), (L / n - 0.03, 1.7, 0.04), PAVE[i % 3], tilt=tl, bevel=0.0))   # i5: shorter slabs show dark joints
+        for sy in (-1.05, 1.05):   # i5: camber: side slabs 1.5 cm lower than the crown
+            add(box('bpave', (xx, y + sy, zf(t) + 0.015), (L / n - 0.03, 0.4, 0.04), PAVE[(i + 1) % 3], tilt=tl, bevel=0.0))
         for sy in (-1.35, 1.35):
-            add(box('bpar', (xx, y + sy, zf(t) + 0.32), (L / n + 0.03, 0.3, 0.62), CAP if i % 2 else KERB, tilt=tl, bevel=0.03))
-    for t in (0.0, 1.0):   # pillars with ball caps at both ends
+            add(box2('bpar', (xx, y + sy, zf(t) + 0.32), (L / n + 0.03, 0.3, 0.62), S_SIDE if i % 2 else S_ALT, S_TOP, tilt=tl, bevel=0.03),
+                box2('bcope', (xx, y + sy, zf(t) + 0.66), (L / n + 0.03, 0.42, 0.08), S_TOP, S_TOP, tilt=tl, bevel=0.02))
+            if i:
+                tj = i / n; add(box('bjoint', (x0 + L * tj, y + sy, zf(tj) + 0.32), (0.035, 0.32, 0.6), JOINT, tilt=-math.atan(rise * math.pi / L * math.cos(math.pi * tj)), bevel=0.0))
+    for t in (0.0, 1.0):   # i5: end posts: plinth, two-tone shaft, cap slab, ball finial
         for sy in (-1.35, 1.35):
-            add(box('bpil', (x0 + L * t, y + sy, TOP + 0.55), (0.5, 0.5, 1.1), CAP, bevel=0.05), ball('bball', (x0 + L * t, y + sy, TOP + 1.22), 0.2, CAP, sub=1))
-    for t in (0.22, 0.78):   # two arched piers into the water
-        add(box('bpier', (x0 + L * t, y, -0.3), (0.9, 2.9, 1.6), STONE2, bevel=0.06))
-    add(box('bkeel', (x0 + L / 2, y, zf(0.5) - 0.5), (1.4, 3.0, 0.3), STONE2, bevel=0.03))
+            px = x0 + L * t
+            add(box2('bpil', (px, y + sy, TOP + 0.1), (0.62, 0.62, 0.2), S_LOW, S_TOP, bevel=0.03), box2('bpil', (px, y + sy, TOP + 0.6), (0.5, 0.5, 1.0), S_SIDE, S_TOP, bevel=0.04),
+                box2('bpil', (px, y + sy, TOP + 1.15), (0.64, 0.64, 0.1), S_ALT, S_TOP, bevel=0.03), ball('bball', (px, y + sy, TOP + 1.36), 0.18, S_TOP, sub=1))
+    for t in (0.22, 0.78):   # piers now rise to the deck so the arch springs from them
+        add(box2('bpier', (x0 + L * t, y, -0.1), (0.9, 2.9, 2.2), S_LOW, S_TOP, bevel=0.06))
+    pa, pb = x0 + L * 0.22 + 0.45, x0 + L * 0.78 - 0.45; c = (pb - pa) / 2; h = 0.55; R = (c * c + h * h) / (2 * h); zc = 0.5 + h - R; cx = (pa + pb) / 2
+    th = math.asin(c / R); nv = 11
+    for j in range(nv):   # i5: segmental arch of 11 voussoirs (keystone in S_TOP) on both faces + a dark barrel soffit
+        a_ = -th + 2 * th * (j + 0.5) / nv; rm = R + 0.15; bx, bz = cx + rm * math.sin(a_), zc + rm * math.cos(a_); tw = 2 * th / nv * rm - 0.035
+        for sy in (-1.5, 1.5):
+            add(box2('bvous', (bx, y + sy, bz), (tw, 0.12, 0.3), S_TOP if j == nv // 2 else (S_SIDE if j % 2 else S_ALT), S_TOP, tilt=a_, bevel=0.015))
+        add(box('bsoff', (cx + R * math.sin(a_), y, zc + R * math.cos(a_) + 0.03), (tw + 0.04, 2.9, 0.06), JOINT, tilt=a_, bevel=0.0))
+    for sx in (pa + 0.3, pb - 0.3):   # spandrel blocks fill the haunches under the deck
+        for sy in (-1.48, 1.48):
+            add(box2('bspan', (sx, y + sy, 0.92), (0.6, 0.06, 0.36), S_SIDE, S_TOP, bevel=0.02))
+    add(box('bkeel', (x0 + L / 2, y, zf(0.5) - 0.5), (1.4, 2.7, 0.3), STONE2, bevel=0.03))
     new = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
     for o in new:
         write_albedo(o)
