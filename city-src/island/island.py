@@ -172,7 +172,7 @@ JOINT = mat('joint', '#D6C4A6')   # t4: joint close to the slab colour (his join
 JOINT_OLD = None  #   # tiles: darker, only a 4 cm groove floor now   # r14: #998B73 read 0.58, linear fit to his 0.61; r13: #C9B797 read 0.73 vs his 0.61; paving joints (core shows through the gaps); r9 a touch darker for joint/slab ~0.72 (r8 #D3C2A4 read 0.78)
 PATHM = mat('path', '#CDB894')
 # tiles: per-slab value jitter +-7% plus ~8% darker accent slabs (auditor t1: +-3% read as one beige) (his paving colour varies per tile on top of the AO); r13 base: warmer, toward his (210,180,145)
-PAVE = [mat('pave%d' % (i + 1), h) for i, h in enumerate(('#DFC8AB', '#D9C0A1', '#E4CEB3'))] + [mat('tile%d%s' % (i + 1, k), '#%02X%02X%02X' % tuple(round(min(255, int(h[j:j + 2], 16) * f)) for j in (1, 3, 5)), soft=True) for k, f in (('', 1.0), ('d', 0.97), ('l', 1.03), ('a', 0.93)) for i, h in enumerate(('#F3E6C7', '#F2E5C6', '#F4E7C9'))]   # t4b: ONE cream hue, red -5% (ours read R/B 1.50 vs his 1.43), +-3% slab shade + 8% slabs 7% darker (t4 read flat vs his variation)   # PAVE[0..2] = old three (bridges/terraces); PAVE[3..14] = slabs. t3 'clean premium': pale cream (his read 211,183,148 vs ours 194,165,132), +-3% jitter, accents only a hair darker, soft AO (no grime)
+PAVE = [mat('pave%d' % (i + 1), h) for i, h in enumerate(('#DFC8AB', '#D9C0A1', '#E4CEB3'))] + [mat('tile%d' % (i + 1), h, soft=True) for i, h in enumerate(('#F3E6C7', '#FFF3D6', '#CDBFA4'))]   # t6b: dark slab greyer/darker (his dark slabs read stronger); t6: his plaza = bevelled cream grid + single off-colour slabs: base 75% / light 13% / dark 12% (his flat-slab colours #DDD3C4 / #B9AD9B mapped x1.15 through our light); PAVE[0..2] = bridges/terraces
 PATHV = [mat('path%s' % k, '#%02X%02X%02X' % tuple(round(int('CDB894'[j:j + 2], 16) * f) for j in (0, 2, 4))) for k, f in (('', 1.0), ('d', 0.94), ('l', 1.06))]
 G1, G2, EDGE = mat('lawn1', '#7E9A4C'), mat('lawn2', '#8BA65B'), mat('lawn_edge', '#C2AD8A'); HEDGE = mat('hedge', '#5E7D3E')
 TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
@@ -1104,7 +1104,7 @@ def tile(bm, x0, y0, x1, y1, z, mi, b=0.03):
 
 
 def shell(iid):
-    bm = bmesh.new(); T_, G_ = 1.25, 0.012   # t4: measured his slab ~1.4x our 0.85 m on the t3b phone crop, hero-height corrected -> 1.25 m   # t3b: 0.85 m grid, 3 cm grooves (0.6 read 0.7x his, grooves too busy) (his slab ~ hero shoulder width; 1.2 m read 2x his); was his ~0.9-1.2 m slabs in 1x1/2x1/1x2/2x2 mixes, 6 cm grooves (was 1.4 m flat quads, 6 cm printed lines); paths = 0.55 m setts
+    bm = bmesh.new(); T_, G_ = 1.05, 0.012   # t6b: ours read 1.2x his slab on the t6 phone crop   # t4: measured his slab ~1.4x our 0.85 m on the t3b phone crop, hero-height corrected -> 1.25 m   # t3b: 0.85 m grid, 3 cm grooves (0.6 read 0.7x his, grooves too busy) (his slab ~ hero shoulder width; 1.2 m read 2x his); was his ~0.9-1.2 m slabs in 1x1/2x1/1x2/2x2 mixes, 6 cm grooves (was 1.4 m flat quads, 6 cm printed lines); paths = 0.55 m setts
     tr = random.Random(sum(map(ord, iid)))   # own stream: the global rnd would move every prop placed after the shell
     hole = lambda cx_, cy_: any(a - 0.05 < cx_ < b + 0.05 and e - 0.05 < cy_ < f + 0.05 for a, e, b, f in S['holes'])
     onpath = lambda x, y: iid != 'studio' and any(seg_dist((x, y), a, b) < 1.0 for pl in S['paths'] for a, b in zip(pl, pl[1:]))
@@ -1117,7 +1117,7 @@ def shell(iid):
         (ax_, ay_), (bx_, by_) = cs
         if bx_ - ax_ < 0.22 or by_ - ay_ < 0.22 or not all(inside_rr(a, b, HX - 0.5, HY - 0.5, RC - 0.5) for a in (ax_, bx_) for b in (ay_, by_)) or any(hole(a, b) for a, b in (((ax_ + bx_) / 2, (ay_ + by_) / 2), (ax_ + 0.1, ay_ + 0.1), (bx_ - 0.1, ay_ + 0.1), (ax_ + 0.1, by_ - 0.1), (bx_ - 0.1, by_ - 0.1))):
             return
-        mi_ = (len(PAVE) + tr.randrange(len(PATHV))) if path else 3 + (tr.randrange(9, 12) if tr.random() < 0.08 else tr.randrange(9))
+        mi_ = (len(PAVE) + tr.randrange(len(PATHV))) if path else 3 + (lambda u: 0 if u < 0.72 else 1 if u < 0.84 else 2)(tr.random())
         tile(bm, ax_, ay_, bx_, by_, TOP + tr.uniform(-0.002, 0.002), mi_, 0.02 if path else 0.03); n_ += 1
     for ix in range(nx):
         for iy in range(ny):
@@ -1129,7 +1129,7 @@ def shell(iid):
                 continue
             free = lambda cells: all(0 <= i < nx and 0 <= j < ny and (i, j) not in used and not onpath(-HX + i * T_, -HY + j * T_ + T_ / 2) for i, j in cells)
             w_, h_ = 1, 1   # t3: orderly like his: mostly 1x1, 2x2 on a staggered 5-cell lattice, 2x1 runs on a diagonal rhythm (was random 12/25/18%)
-            for (cw, ch), hit in (((2, 2), ix % 5 == 0 and iy % 5 == (2 * (ix // 5)) % 5),):   # t4: no 2x1/1x2 runs (read as brick)
+            for (cw, ch), hit in (((2, 1), tr.random() < 0.08), ((1, 2), tr.random() < 0.06)):   # t6: his plaza: a few single 2x1 / 1x2 rectangles, no 2x2   # t4: no 2x1/1x2 runs (read as brick)
                 if hit and free([(ix + u, iy + v) for u in range(cw) for v in range(ch)][1:]):
                     w_, h_ = cw, ch; break
             used.update((ix + u, iy + v) for u in range(w_) for v in range(h_))
