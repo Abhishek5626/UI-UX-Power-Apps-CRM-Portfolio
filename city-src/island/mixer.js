@@ -18,7 +18,8 @@ const SLOTS = [
     ['Instagram', 'Left drawer, full height'],
     ['OpenTable', 'Floating card above the bottom'],
     ['ours, Google Maps', 'Dropdowns under their button'],
-    ['Instagram pin', 'Both menus from the top-left corner']]],
+    ['Instagram pin', 'Both menus from the top-left corner'],
+    ['yours, desktop', 'Centre card rising from the bottom, like panel and passport']]],
   ['panel', 'Panel', [
     ['AllTrails', 'Bottom sheet with handle'],
     ['ours, Dott', 'Side card on desktop, full screen on phone'],
@@ -62,8 +63,9 @@ const STATES = [
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // same as DEFAULT in src/ui/mix/load.js (not imported: load.js would restyle this page). 0 = ours.
 const DEF = { nav: 2, chip: 2, menu: 1, panel: 4, toast: 3, pass: 4, zoom: 1, icon: 3, skin: 'a' };
+const DEFD = { ...DEF, nav: 1, menu: 6, panel: 1, toast: 1, pass: 1 };   // 30 Dec desktop picks
 const KEY = 'hud.mixer.', $ = id => document.getElementById(id), keys = SLOTS.map(([k]) => k);
-const saved = d => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY + d)) }; } catch { return { ...DEF }; } };
+const saved = d => { const b = d === 'desk' ? DEFD : DEF; try { return { ...b, ...JSON.parse(localStorage.getItem(KEY + d)) }; } catch { return { ...b }; } };
 const st = { s: localStorage.getItem(KEY + 's') || 'play', dev: localStorage.getItem(KEY + 'dev') === 'desk' ? 'desk' : 'phone', picks: { phone: saved('phone'), desk: saved('desk') } };
 const val = (d, k) => st.picks[d][k] || 0;
 // every phone slot, then d_<slot> only where desktop differs (desktop falls back to the phone value)
