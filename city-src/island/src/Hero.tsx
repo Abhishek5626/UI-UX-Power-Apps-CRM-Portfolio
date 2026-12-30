@@ -72,7 +72,7 @@ export function Hero() {
     // --- mount / dismount (his NO / PO): roll straight off at >= 2.2 m/s, step off keeping 0.55 of the board speed
     if (riding !== mm.was) {
       mm.was = riding; const sp = len(h.vx, h.vy);
-      if (riding) { if (sp > 0.3 * BODY) h.yaw = Math.atan2(h.vx, h.vy); const b = Math.max(sp, 2.2 * BODY); h.vx = Math.sin(h.yaw) * b; h.vy = Math.cos(h.yaw) * b; mm.push = 0; mm.mT = 0; mm.dT = DISMOUNT; acts.jump_up?.reset().play(); SND.land(3); }
+      if (riding) { if (sp > 0.3 * BODY) h.yaw = Math.atan2(h.vx, h.vy); const b = Math.max(sp, 2.2 * BODY); h.vx = Math.sin(h.yaw) * b; h.vy = Math.cos(h.yaw) * b; mm.push = 0; mm.mT = 0; mm.dT = DISMOUNT; acts.jump_up?.reset().play(); SND.play('pop'); }
       else { h.vx = Math.sin(h.yaw) * sp * 0.55; h.vy = Math.cos(h.yaw) * sp * 0.55; mm.dT = 0; mm.mT = MOUNT; }
     }
     mm.mT += dt; mm.dT += dt;
@@ -132,7 +132,7 @@ export function Hero() {
       let tx = h.vx - vn * nx, ty = h.vy - vn * ny; if (len(tx, ty) < 0.05 * sp) { tx = -ny * sp; ty = nx * sp; }   // dead-on: go round the left
       const k = CL(1 - (d - R) / (0.6 * BODY), 0, 1), tl = len(tx, ty), bx = tx / tl * sp, by = ty / tl * sp;
       h.vx += (bx - h.vx) * k; h.vy += (by - h.vy) * k; const nl = len(h.vx, h.vy) || 1; h.vx *= sp / nl; h.vy *= sp / nl;   // bend, never brake
-      if (riding) h.yaw += CL(wrap(Math.atan2(h.vx, h.vy) - h.yaw), -8 * dt, 8 * dt);
+      // no yaw bend here on the board: it fought the steering (-8 vs +5 rad/s) = scooter pinned on a post and a twitch on mount; the bump rule below turns it to the real movement
     }
     let dx = h.vx * dt, dy = h.vy * dt;
     const step = (x: number, y: number) => { const f = floorAt(x, y); return f !== null && f <= h.z + 0.3 + (h.grounded ? 0 : 1); };   // autostep 0.3
@@ -147,6 +147,7 @@ export function Hero() {
     if (G.path && h.speed < 0.15 * BODY) { mm.stuck += dt; if (mm.stuck > 1.2) { const end = G.path[G.path.length - 1]; mm.stuck = 0; G.path = mm.replanned ? null : findPath([h.x, h.y], [end[0], end[1]]); mm.replanned = !!G.path; } }
     else { mm.stuck = 0; if (!G.path) mm.replanned = false; }
     G.island = islandAt(h.x, h.y).n;
+    SND.amb(WORLD.islands[G.island]?.id);
     // --- vertical: jump buffer 0.13, coyote 0.1, gravity 22 up / 38 down, jump cut 0.45, snap 0.35
     const floor = floorAt(h.x, h.y) ?? h.z;
     h.buf = Math.max(0, h.buf - dt); h.air += dt;

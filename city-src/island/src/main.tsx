@@ -25,14 +25,16 @@ ui.subscribe((s: any, p: any) => {
   if (s.dusk && !p.dusk) SND.play('bell');
 });
 function doAct() {
-  const s = ui.getState(), x = s.prox; if (!x) return;
+  const s = ui.getState(), x = s.prox; if (!x) { if (s.ride || G.shift) A.play('horn', { gap: 0.6 }); return; }   // E on the scooter with nothing near = horn
   if (x.id === 'dog') { petDog(); return; }
   if (['starbucks', 'nike', 'mcdonalds'].includes(x.id)) { const l = s.content?.sections?.loves; s.postcard({ id: x.id, title: PLACES().find((p: any) => p.id === x.id)?.name || x.id, where: 'Places I love', lines: l?.body ? [l.body] : [] }); return; }
   s.openPanel(x.id);
 }
 // sound: AudioContext starts on the first gesture (browsers need one); both contexts suspend while the tab is hidden
-const unlock = () => { A.unlock(); SND.unlock(); if (ui.getState().sound) { A.setOn(true); SND.setOn(true); } removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); };
-addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+// iPhone Safari only lets resume() start audio inside touchend/click, not always pointerdown: keep listening until the context runs
+const GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'];
+const unlock = () => { A.unlock(); const c = SND.unlock(); if (ui.getState().sound) { A.setOn(true); SND.setOn(true); } if (c?.state === 'running') GESTURES.forEach(n => removeEventListener(n, unlock)); };
+GESTURES.forEach(n => addEventListener(n, unlock));
 // desktop keys: WASD / arrows walk, Shift rides, Space jumps (held = full height), E = whatever is near
 const typing = (e: KeyboardEvent) => (e.target as HTMLElement)?.closest?.('input,textarea,[contenteditable]');
 addEventListener('keydown', e => {

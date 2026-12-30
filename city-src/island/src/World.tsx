@@ -242,7 +242,7 @@ function Pins() {
 function Pin({ p }: { p: any }) {
   const ref = useRef<THREE.Group>(null!), [hov, setHov] = useState(false), pin = p.box.pin || [p.xy[0], p.xy[1], (p.box.z ?? WORLD.islands[0].top) + p.box.h + 1.6], base = pin[2];
   useFrame((_, dt) => { ref.current.position.y += (base + (hov ? 0.35 : 0) - ref.current.position.y) * Math.min(1, dt * 8); });
-  const go = (e?: any) => { e?.stopPropagation(); A.play('tap'); openPlace(p.id); };
+  const go = (e?: any) => { e?.stopPropagation(); A.play('pin'); openPlace(p.id); };
   return <group ref={ref} position={T(pin[0], pin[1], base)} onClick={go} onPointerOver={() => { setHov(true); G.hov = placeAt(p.box.x ?? p.xy[0], p.box.y ?? p.xy[1]); }} onPointerOut={() => { setHov(false); G.hov = -1; }}>
     <mesh castShadow><sphereGeometry args={[0.55, 20, 14]} /><meshStandardMaterial color="#d4473a" roughness={0.6} /></mesh>
     <mesh position={[0, -0.62, 0]} rotation-x={Math.PI}><coneGeometry args={[0.42, 0.9, 16]} /><meshStandardMaterial color="#d4473a" roughness={0.6} /></mesh>
