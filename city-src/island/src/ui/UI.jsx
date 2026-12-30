@@ -265,7 +265,7 @@ function Passport() {
   const s = slots(c), p = S().progress(), ref = useRef(null);
   useEffect(() => { ref.current?.focus(); }, []);
   return <div className="u-scrim u-scrim--pass" onClick={e => e.target === e.currentTarget && S().set({ sheet: null })}>
-    <section className="u-card u-pass" role="dialog" aria-modal="true" aria-labelledby="u-pass-t">
+    <section className="u-card u-pass" role="dialog" aria-modal="true" aria-labelledby="u-pass-t"><Grab />
       <header className="u-pass__h"><h2 id="u-pass-t" className="u-h1">Stamps</h2>
         <button ref={ref} type="button" className="u-x" aria-label="Close" onClick={() => S().set({ sheet: null })}><Ico k="close" size={18} /></button></header>
       <p className="u-body">{p.done} of {p.total} found. Open my work at the coral pins, and catch the postcards over places I love.</p>

@@ -17,8 +17,18 @@ const rapierWasmFile = {
 };
 // The pages fetch /src/content/site-content.json at runtime; dev serves it from the repo, so copy it into static builds at the same path.
 const siteContent = { name: 'site-content', apply: 'build', generateBundle() { this.emitFile({ type: 'asset', fileName: 'src/content/site-content.json', source: readFileSync(new URL('../../src/content/site-content.json', import.meta.url)) }); } };
+// First-view fetches start with the HTML instead of after the 1.2 MB bundle runs: rapier wasm (hashed), hero + scooter, the start island and its json.
+// crossorigin so fetch()/three's FileLoader (mode cors, same-origin credentials) reuse the preloaded response.
+const preloads = { name: 'first-view-preloads', apply: 'build', transformIndexHtml: { order: 'post', handler(html, ctx) {
+  if (!ctx.filename.endsWith('index.html') || /mixer|preview/.test(ctx.filename)) return html;
+  const j = JSON.parse(readFileSync(new URL('./assets/island.json', import.meta.url), 'utf8'));
+  const isl = j.islands.find(i => i.id === j.start || i.glb.includes(j.start)) || j.islands[0];
+  const wasm = Object.keys(ctx.bundle || {}).find(f => /rapier_wasm3d_bg.*\.wasm$/.test(f));
+  const urls = ['/city-src/island/assets/island.json', '/src/content/site-content.json', '/city-src/island/' + isl.glb, '/city-src/island/assets/chars/hero.glb', '/city-src/island/assets/chars/scooter.glb', wasm && '/' + wasm].filter(Boolean);
+  return { html, tags: urls.map(href => ({ tag: 'link', attrs: { rel: 'preload', as: 'fetch', href, crossorigin: '' }, injectTo: 'head-prepend' })) };
+} } };
 export default defineConfig({
-  root, plugins: [react(), rapierWasmFile, siteContent], cacheDir: 'node_modules/.vite-island',
+  root, plugins: [react(), rapierWasmFile, siteContent, preloads], cacheDir: 'node_modules/.vite-island',
   resolve: { dedupe: ['react', 'react-dom', 'three'] },
   optimizeDeps: { entries: ['city-src/island/index.html'], include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', '@react-three/fiber', '@react-three/drei', '@react-three/rapier', 'zustand', 'three'] },
   server: { port: 5207, strictPort: true, host: '127.0.0.1' },

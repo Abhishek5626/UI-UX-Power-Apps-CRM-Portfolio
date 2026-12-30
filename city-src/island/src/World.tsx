@@ -512,7 +512,7 @@ export default function World() {
         <Ready />
       </Suspense>
     </Physics></Suspense>
-    <Safe f={null}><Suspense fallback={null}><Dog /></Suspense></Safe>
+    <Later><Safe f={null}><Suspense fallback={null}><Dog /></Suspense></Safe></Later>
     <Later><Safe f={null}><Suspense fallback={null}><Birds /></Suspense></Safe></Later>
     <Probe />
     <Cutout />
