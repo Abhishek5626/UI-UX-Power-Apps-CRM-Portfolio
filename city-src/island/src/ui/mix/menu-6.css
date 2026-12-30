@@ -8,9 +8,12 @@ html .u-root.is-desk .is-out > .u-menu { animation: m1p-down .25s var(--u-ease) 
 @keyframes m1-down { to { transform: translateY(100%); } }
 @keyframes m1p-up { from { transform: translateY(100%); } }
 @keyframes m1p-down { to { transform: translateY(100%); } }
-/* Desktop (approved 30 Dec): true middle of the screen, 82vh cap, 4 round corners, no handle, scale/fade .96 -> 1 in 220 ms. Same in panel-1 and pass-1. */
-html .u-root.is-desk .u-menu { top: 50%; bottom: auto; translate: -50% -50%; max-height: 82vh; overflow: auto; padding: 24px; border-radius: 24px; animation: dk-mid-in .22s var(--u-ease) both; }
+/* Desktop (user 30 Dec, replaces the centred card): right side panel like panel 4, slides in from the right edge in 280 ms ease-out and back out (150 ms, the menu's unmount time). 24 gap right and bottom, top under the top bar. */
+html .u-root.is-desk .u-menu { top: calc(var(--m-topy) + 4px); right: var(--u-pad); bottom: var(--u-pad); left: auto; width: 420px; max-height: none; translate: none; overflow: auto; padding: 24px; border-radius: 24px; animation: dk-r-in .28s var(--dk-ease, cubic-bezier(.22, 1, .36, 1)) both; }
 html .u-root.is-desk .u-menu::before { content: none; }
-html .u-root.is-desk .is-out > .u-menu { animation: dk-mid-out .22s var(--u-ease) both; }
-@keyframes dk-mid-in { from { opacity: 0; transform: scale(.96); } }
-@keyframes dk-mid-out { to { opacity: 0; transform: scale(.96); } }
+html .u-root.is-desk .is-out > .u-menu { animation: dk-r-out .15s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes dk-r-in { from { transform: translateX(calc(100% + 32px)); } }
+@keyframes dk-r-out { to { transform: translateX(calc(100% + 32px)); } }
+/* the right stacks step left beside an open right panel */
+html .u-root.is-desk :is(.u-cam, .u-acts) { transition: translate .28s var(--dk-ease, cubic-bezier(.22, 1, .36, 1)); }
+html .u-root.is-desk:has(.u-menu:not(.is-out > *), .u-panel:not(.is-out > *)) :is(.u-cam, .u-acts) { translate: -436px 0; }

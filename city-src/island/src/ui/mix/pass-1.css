@@ -3,9 +3,12 @@
 .u-root.is-phone .u-pass { inset: 14% 0 0; border-radius: 24px 24px 0 0; padding-top: 28px; }
 .u-root.is-desk .u-scrim--pass .u-pass { top: auto; bottom: 0; left: 50%; width: 560px; height: 70%; translate: -50% 0; border-radius: 24px 24px 0 0; padding-top: 28px; animation-name: mp1-up; }
 @keyframes mp1-up { from { transform: translateY(100%); } }
-/* Desktop: centred card, see menu-6. */
-html .u-root.is-desk .u-scrim--pass .u-pass { top: 50%; bottom: auto; height: auto; max-height: 82vh; translate: -50% -50%; border-radius: 24px; padding-top: 24px; animation: dk-mid-in .22s var(--u-ease) both; }
+/* Desktop (user 30 Dec, replaces the centred card): left side panel, mirror of the right panels; below the name chip, 24 gap left and bottom, 420 wide; slides in from the left edge 280 ms ease-out, out in 200 ms (the passport's unmount time). No backdrop (ui.css). */
+html .u-root.is-desk .u-scrim--pass .u-pass { top: calc(var(--m-topy) + 4px); left: var(--u-pad); bottom: var(--u-pad); right: auto; width: 420px; height: auto; max-height: none; translate: none; border-radius: 24px; padding-top: 24px; animation: dk-l-in .28s var(--dk-ease, cubic-bezier(.22, 1, .36, 1)) both; }
 html .u-root.is-desk .u-scrim--pass .u-pass::before { content: none; }
-html .u-root.is-desk .is-out .u-scrim--pass .u-pass { animation: dk-mid-out .22s var(--u-ease) both; }
-@keyframes dk-mid-in { from { opacity: 0; transform: scale(.96); } }
-@keyframes dk-mid-out { to { opacity: 0; transform: scale(.96); } }
+html .u-root.is-desk .is-out .u-scrim--pass .u-pass, html .u-root.is-desk .is-out.u-scrim--pass .u-pass { animation: dk-l-out .2s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes dk-l-in { from { transform: translateX(calc(-100% - 32px)); } }
+@keyframes dk-l-out { to { transform: translateX(calc(-100% - 32px)); } }
+/* left stacks step right beside the open passport */
+html .u-root.is-desk :is(.u-joy, .u-help) { transition: translate .28s var(--dk-ease, cubic-bezier(.22, 1, .36, 1)); }
+html .u-root.is-desk:has(.u-scrim--pass:not(.is-out *)) :is(.u-joy, .u-help) { translate: 436px 0; }
