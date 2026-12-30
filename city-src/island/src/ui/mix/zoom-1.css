@@ -1,2 +1,2 @@
 /* zoom 1 Column bottom right (ours, as ui.css). Desktop only: phones use pinch. */
-.u-root .u-cam { gap: 14px; }   /* +6 (8 -> 14): the clay rings were touching (user 30 Dec) */
+.u-root .u-cam { gap: 18px; }   /* +10 (8 -> 18), its outer clay ring needs more room than the nav stack: the clay rings were touching (user 30 Dec) */
