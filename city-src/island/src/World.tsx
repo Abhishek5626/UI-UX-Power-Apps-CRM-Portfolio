@@ -17,6 +17,8 @@ const uTime = { value: 0 }, uDusk = { value: 0 };
 // sky all round and below (CSS behind the transparent canvas): a touch deeper blue at top and bottom, warm light band through the middle
 const SKY = [['#b9d3ea', '#f6ede2', '#bdd5ea'], ['#c9b8d6', '#f3d2bf', '#aeb3d6']].map(r => r.map(h => new THREE.Color(h)));
 const sky = [0, 1, 2].map(() => new THREE.Color());
+const uTip = { value: new THREE.Vector3() };   // underside tip shift: low sky now minus the day low sky the UNDER colours were picked for
+const DUSK_Q = new URLSearchParams(location.search).get('dusk');   // ?dusk=0..1 forces the dusk value (shots, probes)
 
 // ---------------------------------------------------------------- light: hemi 1.45, sun 2.5 (tight ortho box), cool fill, dusk palette
 const L = { hemiSky: ['#fbf6ee', '#f7d6c6'], sun: ['#fff0dc', '#ffbe94'], fill: ['#b7c6e6', '#9aa2e2'] };
@@ -32,14 +34,14 @@ function Lights() {
     // shadow map: every frame while the hero walks or the camera glides, else every 3rd frame (dog, birds move slowly)
     gl.shadowMap.autoUpdate = false; fr.current++;
     if (G.hero.speed > 0.01 || !G.hero.grounded || G.glide || fr.current % 3 === 0) gl.shadowMap.needsUpdate = true;
-    const want = useUI.getState().dusk ? 1 : 0, was = k.current;
+    const want = DUSK_Q !== null ? +DUSK_Q : useUI.getState().dusk ? 1 : 0, was = k.current;
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
     const e = 0.25 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.9; for (const m of GLOWS) m.emissiveIntensity = e;   // his: 0.25 + glow*dusk, so windows/signs glow by day too
     hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.45 - 0.45 * d;
     sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 1.3 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);
     if (Math.abs(was - d) > 1e-4 || fr.current === 1) {
-      sky.forEach((c, q) => c.lerpColors(SKY[0][q], SKY[1][q], d));
+      sky.forEach((c, q) => c.lerpColors(SKY[0][q], SKY[1][q], d)); uTip.value.set(sky[2].r - SKY[0][2].r, sky[2].g - SKY[0][2].g, sky[2].b - SKY[0][2].b);
       document.body.style.background = `linear-gradient(#${sky[0].getHexString()}, #${sky[1].getHexString()} 50%, #${sky[2].getHexString()})`;
     }
     // shadow box sits on the island the hero is on (the reference's +-32 x +-22 m box follows the player)
@@ -84,10 +86,15 @@ function underGeo(i: (typeof WORLD.islands)[number], seed: number) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   g.computeVertexNormals(); return g;   // non-indexed: flat facets
 }
+function tipShader(s: THREE.WebGLProgramParametersWithUniforms) {   // lower rings follow the sky's low colour as dusk comes in
+  s.uniforms.uTip = uTip;
+  s.vertexShader = 'varying float vUw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vUw = smoothstep(-1.6, -5.6, position.y);');
+  s.fragmentShader = 'uniform vec3 uTip;\nvarying float vUw;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = max(diffuseColor.rgb + uTip * vUw, 0.0);');
+}
 function Undersides() {
   const geos = useMemo(() => WORLD.islands.map((i, n) => underGeo(i, 11 + n * 977)), []);
   return <>{WORLD.islands.map((i, n) => <mesh key={n} geometry={geos[n]} position={[i.c[0], 0, -i.c[1]]} receiveShadow>
-    <meshStandardMaterial vertexColors roughness={1} side={THREE.DoubleSide} />
+    <meshStandardMaterial vertexColors roughness={1} side={THREE.DoubleSide} onBeforeCompile={tipShader} />
   </mesh>)}</>;
 }
 
