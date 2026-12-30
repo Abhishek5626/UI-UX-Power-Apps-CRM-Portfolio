@@ -31,7 +31,7 @@ function Lights() {
     if (G.hero.speed > 0.01 || !G.hero.grounded || G.glide || fr.current % 3 === 0) gl.shadowMap.needsUpdate = true;
     const want = useUI.getState().dusk ? 1 : 0, was = k.current;
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
-    const e = THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 1.15; for (const m of GLOWS) m.emissiveIntensity = e;   // their dusk curve
+    const e = 0.25 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.9; for (const m of GLOWS) m.emissiveIntensity = e;   // his: 0.25 + glow*dusk, so windows/signs glow by day too
     hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.45 - 0.45 * d;
     sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 1.3 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);
