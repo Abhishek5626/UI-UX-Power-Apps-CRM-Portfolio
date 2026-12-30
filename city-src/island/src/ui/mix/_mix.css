@@ -30,7 +30,10 @@ html.m-nav-3 .u-root .u-drop--r { top: auto; bottom: calc(var(--u-bot) + var(--m
 .u-root .u-stamp b { font-size: 12px; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; }
 .u-root .u-stamp small { font-size: 10px; font-weight: 600; letter-spacing: .08em; }
 /* brand stops: my order card, photo left, text right */
-.u-root .u-order { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 12px; border-radius: 20px; background: var(--u-soft); }
+.u-root .u-orders { list-style: none; margin: 10px 0 0; padding: 4px 12px; border-radius: 20px; background: var(--u-soft); }
+.u-root .u-order { display: flex; gap: 14px; align-items: center; padding: 12px 0; min-width: 0; }
+.u-root .u-order + .u-order { border-top: 1px solid color-mix(in srgb, var(--u-ink) 10%, transparent); }
+.u-root .u-order > div { min-width: 0; overflow-wrap: anywhere; }
 .u-root .u-order img { flex: none; width: 92px; height: 92px; border-radius: 16px; object-fit: cover; }
 .u-root .u-order b { display: block; font-size: 16px; color: var(--u-ink); }
 .u-root .u-order span { display: block; font-size: 13px; color: var(--u-ink2); margin-top: 2px; }

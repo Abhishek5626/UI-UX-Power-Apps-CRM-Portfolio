@@ -184,25 +184,41 @@
     },
     "order-mcdonalds": {
       "title": "My order",
-      "order": {
-        "_todo": "PLACEHOLDER: tell us your real McDonald's order",
-        "img": "/city-src/island/assets/food/burger.webp",
-        "alt": "A burger",
-        "name": "McAloo Tikki burger",
-        "sub": "My usual: extra cheese, no onion",
-        "note": "With medium fries and a Coke."
-      }
+      "orders": [
+        {
+          "img": "/city-src/island/assets/food/aloo-tikki.webp",
+          "alt": "An aloo tikki burger",
+          "name": "McAloo Tikki",
+          "sub": "My usual, every time",
+          "note": "Crispy potato patty, soft bun. Never gets old."
+        },
+        {
+          "img": "/city-src/island/assets/food/puff.webp",
+          "alt": "A flaky veg puff",
+          "name": "McPuff",
+          "sub": "Always on the side",
+          "note": "Flaky, hot, and gone in three bites."
+        }
+      ]
     },
     "order-starbucks": {
       "title": "My order",
-      "order": {
-        "_todo": "PLACEHOLDER: tell us your real Starbucks order",
-        "img": "/city-src/island/assets/food/iced-coffee.webp",
-        "alt": "An iced coffee",
-        "name": "Iced caramel macchiato",
-        "sub": "Tall, less ice, oat milk",
-        "note": "My long-work-day order."
-      }
+      "orders": [
+        {
+          "img": "/city-src/island/assets/food/latte.webp",
+          "alt": "A latte in a cup",
+          "name": "Tall Latte",
+          "sub": "My work-day fuel",
+          "note": "Simple, warm, and just the right size."
+        },
+        {
+          "img": "/city-src/island/assets/food/tiramisu.webp",
+          "alt": "A slice of tiramisu",
+          "name": "Tiramisu Cake",
+          "sub": "The little treat",
+          "note": "Soft, coffee-soaked, and worth the walk."
+        }
+      ]
     }
   },
   "places": {

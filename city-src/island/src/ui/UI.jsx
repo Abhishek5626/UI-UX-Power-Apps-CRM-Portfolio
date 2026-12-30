@@ -237,8 +237,8 @@ function Section({ s, c, focus }) {
         : <><circle cx="50" cy="50" r="46" /><circle cx="50" cy="50" r="38" strokeDasharray="3 3" /></>}</svg>
       <b>{t.city}</b><small>{t.date}</small>
     </li>)}</ul>}
-    {s.order && <div className="u-order"><img src={s.order.img} alt={s.order.alt} width="92" height="92" />
-      <div><b>{s.order.name}</b><span>{s.order.sub}</span><p>{s.order.note}</p></div></div>}
+    {s.orders && <ul className="u-orders">{s.orders.map(o => <li key={o.name} className="u-order"><img src={o.img} alt={o.alt} width="92" height="92" loading="lazy" />
+      <div><b>{o.name}</b><span>{o.sub}</span><p>{o.note}</p></div></li>)}</ul>}
     {s.ways && <ul className="u-ways">{s.ways.map(w => <li key={w}>{w}</li>)}</ul>}
     {s.cta && <a className="u-btn u-btn--main" href={c.booking} target="_blank" rel="noreferrer">{s.cta}</a>}
   </section>;
