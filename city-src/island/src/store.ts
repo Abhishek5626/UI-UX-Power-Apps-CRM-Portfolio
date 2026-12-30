@@ -63,7 +63,9 @@ export function setWorld(j: any) {
     : [{ id: 'studio', name: 'My Studio', c: [0, 0], plinth: j.plinth, top, glb: base + 'assets/island.glb' }];
   const walk = j.walk || [];
   const paths: Path[] = [
-    ...(j.bridges || []).map((b: any) => ({ pts: b.path, w: b.width })),
+    // 31 Dec: bridge floors run 1.2 m into each island and 0.6 m wider, so a board turning off a bridge mouth never drops into the thin no-floor strip at the kerb gap
+    ...(j.bridges || []).map((b: any) => { const p = b.path, a = p[0], z = p[p.length - 1], dx = z[0] - a[0], dy = z[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l * 1.2, uy = dy / l * 1.2;
+      return { pts: [[a[0] - ux, a[1] - uy, a[2]], ...p, [z[0] + ux, z[1] + uy, z[2]]], w: b.width + 0.6 }; }),
     ...walk.filter((w: any) => w.path).map((w: any) => ({ pts: w.path, w: w.width })),
     ...(j.ramps || []).filter((r: any) => r.path).map((r: any) => ({ pts: r.path, w: r.width })),
   ];
