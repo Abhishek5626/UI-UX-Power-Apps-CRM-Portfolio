@@ -16,3 +16,5 @@ html.m-nav-3 .u-root .u-drop--r { top: auto; bottom: calc(var(--u-bot) + var(--m
 .u-root .u-toast { top: calc(var(--m-topy) + 8px); }
 /* drag handle used by the sheet options */
 .u-root .m-h::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+/* the panel's inline Open link is 19px tall: pad its hit area to 44px without moving the layout */
+.u-root .u-panel .u-link { padding-block: 13px; margin-block: -13px; }

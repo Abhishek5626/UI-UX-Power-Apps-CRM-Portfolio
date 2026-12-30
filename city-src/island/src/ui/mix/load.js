@@ -2,14 +2,15 @@
 // Desktop (is-desk, same test as the store's isPhone) reads d_<slot> first, e.g. d_nav=4&d_panel=3, then the phone value, then DEFAULT.
 // Each slot file only styles its own containers; slots talk through --m-* vars set in _mix.css. ?layout pages get no defaults.
 import { isPhone } from '../store.js';
-export const SLOTS = { nav: 5, chip: 5, menu: 5, panel: 5, toast: 3, pass: 5, ctrl: 3, zoom: 4, icon: 3 };
-// the user's picked HUD (30 Dec 2026), phone and desktop alike until a d_ pick says otherwise
-export const DEFAULT = { nav: 2, chip: 2, menu: 1, panel: 4, toast: 3, pass: 4, zoom: 1, icon: 3, skin: 'a' };
+export const SLOTS = { nav: 5, chip: 5, menu: 6, panel: 5, toast: 3, pass: 5, ctrl: 3, zoom: 4, icon: 3 };
+// the user's picked HUD (30 Dec 2026); ctrl 0 = ours. Desktop: pill tabs, and menu, panel + passport all rise from the bottom centre
+export const DEFAULT = { nav: 2, chip: 2, menu: 1, panel: 4, toast: 3, pass: 4, ctrl: 0, zoom: 1, icon: 3, skin: 'a' };
+export const DESK = { ...DEFAULT, nav: 1, menu: 6, panel: 1, toast: 1, pass: 1 };
 const css = import.meta.glob('./*.css'), Q = new URLSearchParams(location.search), h = document.documentElement, old = Q.has('layout');
 const num = (k, n, p) => { const v = Q.get(p + k); return v !== null && v !== '' && +v >= 0 && +v <= n ? +v : undefined; };
 export function picks(desk) {
   const pick = {};
-  for (const [k, n] of Object.entries(SLOTS)) { const v = (desk ? num(k, n, 'd_') : undefined) ?? num(k, n, '') ?? (old ? 0 : DEFAULT[k] ?? 0); if (v) pick[k] = v; }
+  for (const [k, n] of Object.entries(SLOTS)) { const v = (desk ? num(k, n, 'd_') : undefined) ?? num(k, n, '') ?? (old ? 0 : (desk ? DESK : DEFAULT)[k] ?? 0); if (v) pick[k] = v; }
   // the full-width top bar holds the name, so nav=4 merges the chip; "in the bar" (chip=4) needs a bar (nav 3 or 4), else it is the corner pill
   if (pick.nav === 4) pick.chip = 4;
   if (pick.chip === 4 && pick.nav !== 3 && pick.nav !== 4) pick.chip = 2;

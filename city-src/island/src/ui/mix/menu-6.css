@@ -1,0 +1,10 @@
+/* menu 6 Phone: bottom sheets as menu 1. Desktop: the menu opens from the bottom centre like panel 1 and passport 1 (560 wide, handle, 24 top corners, slide up). Work stays a dropdown on desktop. */
+.u-root.is-phone .u-menu::before, .u-root.is-phone .u-drop--r::before, .u-root.is-desk .u-menu::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+html .u-root.is-phone .u-drop { z-index: 5; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 78%; padding: 28px var(--u-pad) calc(var(--u-bot) + 8px); border-radius: 24px 24px 0 0; animation: m1-up .3s var(--u-ease) both; }
+html .u-root.is-desk .u-menu { z-index: 5; top: auto; right: auto; left: 50%; bottom: 0; width: 560px; max-height: 64%; translate: -50% 0; padding: 28px 24px 24px; border-radius: 24px 24px 0 0; animation: m1p-up .34s var(--u-ease) both; }
+.u-root.is-phone .is-out > .u-drop { animation: m1-down .25s var(--u-ease) both; }
+html .u-root.is-desk .is-out > .u-menu { animation: m1p-down .25s var(--u-ease) both; }
+@keyframes m1-up { from { transform: translateY(100%); } }
+@keyframes m1-down { to { transform: translateY(100%); } }
+@keyframes m1p-up { from { transform: translateY(100%); } }
+@keyframes m1p-down { to { transform: translateY(100%); } }
