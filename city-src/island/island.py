@@ -265,11 +265,14 @@ def lamp2(x, y):   # i5: heritage cast-iron double lamp (Kolkata / Mumbai Fort s
 TAXI_Y = mat('taxi_yellow', '#F4B41C'); CHROME = mat('chrome', '#D0D4D4', rough=0.35); TGLASS = mat('taxi_glass', '#607478', soft=True); TGLOSS = mat('taxi_gloss', '#262626')   # f1: own glb primitive (exports as taxi_gloss.001), the page makes it glossy
 
 
-def taxi(x, y, rz=0.0):   # s2: his NYC cab -> a Mumbai kaali-peeli Padmini: black body, yellow roof, chrome bumpers, TAXI roof sign
+TK = 1.3   # l1: 1.8 m cab read as a toy next to the 1.75 m hero (user saw no taxis); Padmini ~3.6 m, ours 2.3 m
+def taxi(x, y, rz=None):   # s2: his NYC cab -> a Mumbai kaali-peeli Padmini: black body, yellow roof, chrome bumpers, TAXI roof sign
     if not free(x, y, 1.0):
         log('taxi skipped', x, y); return
+    if rz is None:   # l1: park parallel to the nearest path, kerbside
+        a_, b_ = min(((p_, q_) for pl in S['paths'] for p_, q_ in zip(pl, pl[1:])), key=lambda q: seg_dist((x, y), *q)); rz = math.atan2(b_[1] - a_[1], b_[0] - a_[0])
     c, s_ = math.cos(rz), math.sin(rz); at = lambda u, v, z: (x + u * c - v * s_, y + u * s_ + v * c, TOP + z)
-    L, W = 1.8, 0.82
+    L, W = 1.8, 0.82; n0 = len(S['parts'])
     add(box2('tx_body', at(0, 0, 0.36), (L, W, 0.36), TGLOSS, TGLOSS, rz=rz, bevel=0.1, seg=2),
         box('tx_cab', at(-0.08, 0, 0.66), (0.98, W - 0.1, 0.3), TGLASS, rz=rz, bevel=0.06, seg=2),
         box('tx_roof', at(-0.08, 0, 0.82), (0.9, W - 0.16, 0.05), TAXI_Y, rz=rz, bevel=0.03),
@@ -279,7 +282,11 @@ def taxi(x, y, rz=0.0):   # s2: his NYC cab -> a Mumbai kaali-peeli Padmini: bla
         box('tx_grille', at(L / 2 + 0.01, 0, 0.38), (0.03, 0.4, 0.12), CHROME, rz=rz, bevel=0.0),
         *[ball('tx_hl', at(L / 2 + 0.01, v, 0.4), 0.06, WHITE_P, sub=1) for v in (-0.28, 0.28)],
         *[wheel(at(u, v, 0.17), 0.17, 0.12, rz, TYRE) for u in (-0.55, 0.55) for v in (-W / 2, W / 2)])
-    spot(x, y, 1.0); collide((x, y, TOP + 0.45), (L, W, 0.9), rz)
+    M_ = Matrix.Translation((x, y, TOP)) @ Matrix.Scale(TK, 4) @ Matrix.Translation((-x, -y, -TOP))
+    for o in S['parts'][n0:]:
+        if o.data.users > 1: o.data = o.data.copy()
+        o.data.transform(o.matrix_world); o.matrix_world = Matrix(); o.data.transform(M_)
+    spot(x, y, 1.0 * TK); collide((x, y, TOP + 0.45 * TK), (L * TK, W * TK, 0.9 * TK), rz); log('taxi at', round(x, 1), round(y, 1), 'rz', round(rz, 2))
 
 
 def bin_(x, y):   # his green litter bin -> ours green municipal bin
@@ -296,6 +303,7 @@ def hydrant(x, y):
 def bench(x, y, rz=0.0, z=TOP):
     R_ = Matrix.Rotation(rz, 3, 'Z')
     at = lambda dx, dy, dz: Vector((x, y, z)) + R_ @ Vector((dx, dy, dz))
+    S.setdefault('benches', []).append((x, y, rz))   # l1: sitters
     BW = mat('bench_wood', '#8A5A3C')   # b1: his Seoul bench = stone legs #D4C8B8 + dark wood slats, 0.94-1.18 m long (ours x1.18)
     add(*[box('bs', at(0, v, 0.46), (1.25, 0.2, 0.06), BW, rz, 0.02) for v in (-0.11, 0.11)],
         *[box('bb', at(0, 0.24, zz), (1.25, 0.05, 0.11), BW, rz, 0.02) for zz in (0.68, 0.84)],
@@ -1323,6 +1331,8 @@ def place(key, x, y, ext, cap, zs, z=TOP, rz=0.0):
     s = ext / max(hi.x - lo.x, hi.y - lo.y)
     o.data.transform(Matrix.Translation((x, y, z - 0.04)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((s, s, s * zs, 1)) @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
     sz = Vector(((hi.x - lo.x) * s, (hi.y - lo.y) * s, (hi.z - lo.z) * s * zs))
+    if abs(math.sin(rz)) > 0.7:   # l1: quarter turn swaps the footprint (collider + mark stay axis-aligned)
+        sz = Vector((sz.y, sz.x, sz.z))
     log('place', key, 'tris %d -> %d' % (tris, sum(len(p.vertices) - 2 for p in o.data.polygons)), 'size %.1f x %.1f x %.1f' % tuple(sz))
     add(o); spot(x, y, max(sz.x, sz.y) / 2 * 0.95)
     collide((x, y, z + sz.z / 2), (sz.x * 0.92, sz.y * 0.92, sz.z))
@@ -1485,7 +1495,7 @@ def vada_cart(x, y, rz=0.0):   # b1: his NYC hot-dog cart (1.24 x 1.67 x 1.08) -
         *[box('vc_umb', at(-0.05 + 0.33 * math.cos(a), 0.3 + 0.33 * math.sin(a), 1.68), (0.62, 0.36, 0.04), UMB[i % 2], rz=rz + a, bevel=0.0, tilt=0.38) for i, a in enumerate(np.linspace(0, 2 * math.pi, 8, endpoint=False))],
         ball('vc_knob', at(-0.05, 0.3, 1.82), 0.04, POST, sub=1))
     spot(x, y, 0.8); collide((x, y, TOP + 0.85), (1.3, 0.85, 1.7), rz); S['marks']['steam'] = at(0.3, -0.08, 0)[:2]   # e1: the page's Steam puffs rise from the kadhai (World.tsx); no baked puffs
-    log('vada cart at', round(x, 1), round(y, 1))
+    log('vada cart at', round(x, 1), round(y, 1)); S['vada'] = (x, y)
 
 
 # ---------------------------------------------------------------- the four islands (local coords: x east, y north; camera looks north)
@@ -1666,6 +1676,7 @@ def build_studio():
     put_first(deepstambh, 0.85, [(-10.0, -2.4), (-10.2, -4.8), (-9.6, 1.0)]); pigeons([(-2.0, -5.5, 0.6), (-1.3, -5.0, 2.4), (1.1, -5.9, -1.0)])   # h5 gaps 2+3: landmark + plaza birds
     put_first(matkas, 0.95, [(-8.4, -5.6), (-1.6, -6.9), (1.2, -7.3), (-2.6, -7.4)], 4)   # h6: west of the plaza square ((6.8,-1.6) blocked the KeyS walk from the spawn); the plaza front row is the name board span (fountain took the rest); h2: his onggi cluster -> a group of 4 matkas
     put_first(bench, 0.65, [(5.6, -3.4), (1.6, -3.4), (6.5, -6.6)], 0.0)   # b1: his 4 benches sit beside paths, back to the plaza
+    put_first(taxi, 0.95, [(9.6, -2.2), (-4.4, -1.4)]); lively('studio')   # l1: a cab + chai drinkers on the start island
     signboard(-7.4, -8.6, 0.0, BOARD[0])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
     lawn(-11.4, -8.4, -9.4, -3.2, trees=0); lawn(-11.4, -3.2, -6.2, -0.75, trees=0)   # r14: x1 -7.1 -> -6.2 (steps moved east);   # r13: front-left lawn bed under the terrace = the green mass his phone frame shows left of the palace
     for gx in np.arange(-10.6, -6.7, 0.75):   # lush: tall tufts across the bed, not only its edges
@@ -1697,9 +1708,9 @@ def build_work():
     lawn(8.9, 0.9, 11.4, 8.8, trees=1, leafs=[LEAF[0], LEAF[2]])   # h6 gap 4: broad east-side lawn (was 9.2..11.3 x 2.4..8.2)
     lawn(-11.3, -9.0, -10.0, -7.0, trees=0)   # h6: SW lawn 1.1 -> 2.0 m deep
     kit_tree(-10.8, -3.0, '#D8673A', 'tree_oak.glb', 3.4)
-    bench(5.4, -3.0, 0.0)
+    put_first(bench, 0.65, [(5.4, -3.0)], 0.0)
     signboard(-10.6, -4.6, 0.0, BOARD[1]); lamp(-7.6, -3.6); lamp(7.3, 0.2); lamp(-1.2, 0.2)
-    bench(7.0, -8.0, 0.0); scooter(-1.6, -3.8, 0.3, SCOOT[3])
+    put_first(bench, 0.65, [(7.0, -8.0)], 0.0); scooter(-1.6, -3.8, 0.3, SCOOT[3]); lively('work')
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7), (HX, EAST_Y, 1.7)]
 
 
@@ -1710,19 +1721,20 @@ def build_travel():
     globe_landmark(-4.6, 5.4)
     taxi(4.5, -3.0)   # s2
     travel_kiosk(0.5, 6.4)
-    place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:], rz=0.6)   # r6: door turned toward the camera (was side-on, camera-left)
+    place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:], rz=math.pi / 2)   # l1: square to the grid like the other shops, door to the camera (rz 0 = door west/camera-left; r6 had 0.6 = tilted)
     rangoli(1.1, 3.6, 0.5)
     fence([(2.0, -9.0), (2.0, -3.6), (6.0, -3.6)], m=WHITE_P)   # drive: was to x 8, the westbound bridge turn overshot into it
     lawn(2.4, -8.9, 6.0, -4.0, trees=2, leafs=[LEAF[3], LEAF[1], LEAF[2]])
     banyan(-6.6, -2.6, 0.7)
     matkas(-2.8, -8.6); matkas(-10.0, 3.4)   # h5: was (-9.6, 1.6), its collider blocked the north half of the middle bridge's east mouth (walk 3.7 -> 1.5)
     wall(-6.4, -9.2, -3.6, -8.9, 0.6)
-    bench(1.1, 1.3, math.pi); bench(-2.0, -2.6, 0.0)
+    put_first(bench, 0.65, [(1.1, 1.3)], math.pi); put_first(bench, 0.65, [(-2.0, -2.6)], 0.0)
     lamp(0.1, 0.6); lamp(2.4, 0.6); lamp(-11.0, -3.4)
     scooter(9.6, 0.9, 0.0, SCOOT[0])
     signboard(-9.0, -2.6, 0.0, BOARD[2]); cart(-3.0, -2.4, 0.3)
     kit_tree(-10.9, 5.5, '#EE9FBA', 'tree_oak.glb', 3.3)
     st_ = rnd.getstate(); lawn(-11.3, -7.4, -7.2, -3.9, trees=0); rnd.setstate(st_)   # h6 gap 4: broad west lawn behind the front row (name board), 1.7 m off the (-6,-5) path end; rnd kept so later scatter does not shift
+    lively('travel')
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7), (HX, EAST_Y, 1.7)]
 
 
@@ -1743,8 +1755,96 @@ def build_brands():
     lamp2(-3.2, 1.6); lamp2(2.6, -2.0); lamp2(-8.9, -3.0)   # i5: brands town = heritage double lamps
     hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -7.6), (5.5, -2.6), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0)   # s2: no pier
     put_first(vada_cart, 0.75, [(-4.2, -2.4), (6.9, -2.4), (-8.0, -7.4)])   # b1: kerbside food stall
-    put_first(bench, 0.65, [(-8.0, -2.3), (4.0, -7.6), (-3.0, -7.6)], math.pi)
+    put_first(bench, 0.65, [(-8.0, -2.3), (4.0, -7.6), (-3.0, -7.6)], math.pi); lively('brands')
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7)]
+
+
+# ---------------------------------------------------------------- l1: town people (elements/people.py = the set behind the Say Hello bench woman + mailbox man)
+sys.path.insert(0, os.path.join(CITY, 'elements'))
+import people as PPL
+PPL.clay = lambda name, hexc, *a, **k: mat('pp_' + hexc.lower().lstrip('#'), hexc)   # flat island colours, shared by everyone (no clay node trees in the glb)
+P_SKIN = ['#8C5A3C', '#B97F5C', '#6E4A34', '#C08A66', '#9A6446', '#A8704E']   # Indian city mix
+P_TOP = ['#E08A2E', '#2E6FA8', '#F2EADB', '#3D8B5A', '#8E3B6B', '#D9534F', '#E9C46A', '#5A34B4']
+P_LEG = ['#2F3A56', '#E8E0D0', '#4A4038', '#30467A']
+P_N = [0]
+P_TRIS = 650   # per figure after decimate (glb budget: each island <= 1 MB)
+STAND = [('C', 0, {}), ('D', 15, {}), ('A', -10, dict(pose='stand', arms=('hang', 'cup'))), ('B', 20, dict(pose='stand', arms=('hang', 'strap'))),
+         ('C', -25, dict(hair='short', fem=False, top='shirt', open=False, hem=0.45, beard=True))]
+SIT = [{}, dict(hair='short', fem=False, bun=False, beard=True), dict(hair='bob', bun=False), dict(hair='short', fem=False, bun=False, glasses=True)]
+
+
+def person(x, y, h, spec='C', sit=False, **over):
+    i = P_N[0]; P_N[0] += 1
+    over = dict(dict(skin=P_SKIN[i % 6], top_col=P_TOP[(i * 3) % 8], legs_col=P_LEG[i % 4], name='pp%d' % i), **over)
+    if sit:
+        over.setdefault('seat_h', 0.46)
+    before = set(bpy.data.objects)
+    PPL.make_person(spec, (x, y, TOP), h, 1.62, **over)
+    bpy.context.view_layer.update()
+    new = [o for o in bpy.data.objects if o not in before]; ms = [o for o in new if o.type == 'MESH']
+    for o in ms:
+        apply_mods(o); o.data.transform(o.matrix_world); o.parent = None; o.matrix_world = Matrix()
+    for o in new:
+        if o.type != 'MESH':
+            bpy.data.objects.remove(o)
+    T = sum(tris(o) for o in ms)
+    for o in ms:
+        if T > P_TRIS:
+            d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = max(0.002, P_TRIS / T); apply_mods(o)   # 0.02 floor left 3.8k tris a figure (studio glb 1.08 MB)
+    add(*ms); log('person', spec, 'sit' if sit else 'stand', round(x, 1), round(y, 1), 'tris %d -> %d' % (T, sum(tris(o) for o in ms)))
+    spot(x, y, 0.35)
+    if not sit:
+        collide((x, y, TOP + 0.8), (0.4, 0.4, 1.6))
+
+
+def face(p, t):   # heading 0 faces -Y
+    return math.degrees(math.atan2(t[1] - p[1], t[0] - p[0])) + 90
+
+
+def p_ok(x, y):   # off every walk/ride line (1.4 m band + body), not in a building or on a prop
+    return (near_path(x, y) >= 1.75 and inside_rr(x, y, HX - 1.3, HY - 1.3, RC)
+            and not any(math.hypot(x - a, y - b) < c + 0.4 for a, b, c in S['spots'] if c < 1.6)
+            and not any(abs(x - c[0]) < c[3] + 0.3 and abs(y - c[1]) < c[4] + 0.3 for c in S['col']))
+
+
+def group(c, n, look, R=2.4):
+    g_ = sorted(((c[0] + dx, c[1] + dy) for dx in np.arange(-R, R + 0.01, 0.4) for dy in np.arange(-R, R + 0.01, 0.4)), key=lambda q: math.dist(q, c)); k = 0
+    for x, y in g_:
+        if k >= n:
+            break
+        if p_ok(x, y):
+            sp, yaw, ov = STAND[P_N[0] % len(STAND)]
+            person(x, y, face((x, y), look) + yaw, sp, **ov); k += 1
+    if k < n:
+        log('people short', [round(v, 1) for v in c], k, 'of', n)
+    return k
+
+
+def lively(iid):
+    bs = S.pop('benches', [])
+    if iid in ('work', 'travel', 'brands'):
+        for i, (bx, by, brz) in enumerate(bs[:2]):
+            c, s_ = math.cos(brz), math.sin(brz)
+            for dx in ((-0.3, 0.32) if (iid == 'travel' and i == 0) else (-0.28,)):
+                person(bx + dx * c + 0.02 * s_, by + dx * s_ - 0.02 * c, math.degrees(brz), 'F', True, **SIT[P_N[0] % len(SIT)])
+    if iid == 'studio':
+        group((8.2 - 1.8, -8.6 + 0.3), 2, (8.2, -8.6))   # chai stall
+    if iid == 'brands':
+        for key, sides in (('mcdonalds', (2, 1)), ('starbucks', (2, 1))):
+            m = S['marks'].get(key)
+            if not m:
+                log('people: no mark', key); continue
+            door = (m[0], m[1] - m[3] / 2)
+            left = 0   # a side with no free spot (Starbucks east: path branch + lamp) hands its people to the next side, then the front
+            for c_, n_ in (((m[0] + 2.4, door[1] - 0.8), sides[0]), ((m[0] - 2.4, door[1] - 0.8), sides[1]), ((m[0], door[1] - 2.2), 0)):
+                left = n_ + left - group(c_, n_ + left, door)
+        if S.get('vada'):
+            v = S.pop('vada'); n_ = 2 - group((v[0] + 0.3, v[1] - 1.4), 2, v)
+            m = S['marks'].get('starbucks')
+            if n_ and m:   # vada kerb has no free spot: its 2 stand at Starbucks west, then the front
+                door = (m[0], m[1] - m[3] / 2)
+                for c_ in ((m[0] - 2.4, door[1] - 0.8), (m[0], door[1] - 2.2), (m[0] - 3.6, door[1] - 2.0)):
+                    n_ -= group(c_, n_, door)
 
 
 BUILD = {'studio': build_studio, 'work': build_work, 'travel': build_travel, 'brands': build_brands}
