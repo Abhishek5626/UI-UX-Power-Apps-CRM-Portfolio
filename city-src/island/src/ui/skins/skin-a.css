@@ -19,3 +19,6 @@
   --k-joy-sh: inset 0 6px 14px rgba(70, 115, 98, .32), inset 0 -3px 0 rgba(255, 255, 255, .7), 0 0 0 5px #f7f1e5, 0 0 0 6px rgba(104, 156, 136, .3), 0 5px 0 6px #c2d9cd, 0 14px 22px 4px rgba(60, 100, 88, .2); }
 .u-root .u-joy { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .u-root .u-round--l { --k-jump: radial-gradient(circle at 50% 28%, #fff4f0, #f9dcd9 80%); }
+/* primary buttons black (user 31 Dec, overrides the old no-black note); the 3D sink stays from _mix.css :active */
+.u-root .u-btn--main { background: #111 !important; color: #fff !important; box-shadow: 0 4px 0 #000, 0 10px 20px rgba(0, 0, 0, .22); }
+.u-root .u-btn--main:active, .u-root .u-btn--main[data-down] { box-shadow: 0 1px 0 #000, 0 4px 10px rgba(0, 0, 0, .18); }

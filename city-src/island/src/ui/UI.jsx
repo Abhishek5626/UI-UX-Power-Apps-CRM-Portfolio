@@ -231,6 +231,14 @@ function Section({ s, c, focus }) {
       {it.feats && <ul className="u-feats">{it.feats.map(f => <li key={f}>{f}</li>)}</ul>}
       {it.link && <a className="u-link" href={href(it.link)} target={it.link.startsWith('http') ? '_blank' : undefined} rel="noreferrer">Open <Ico k="arrow" size={14} /></a>}
     </li>)}</ul>}
+    {s.stamps && <ul className="u-stamps">{s.stamps.map((t, i) => <li key={i} className="u-stamp" style={{ '--ink': t.ink, rotate: (i * 37 % 11) - 5 + 'deg' }}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">{t.shape === 'rect'
+        ? <><rect x="4" y="16" width="92" height="68" rx="6" /><rect x="11" y="23" width="78" height="54" rx="3" strokeDasharray="3 3" /></>
+        : <><circle cx="50" cy="50" r="46" /><circle cx="50" cy="50" r="38" strokeDasharray="3 3" /></>}</svg>
+      <b>{t.city}</b><small>{t.date}</small>
+    </li>)}</ul>}
+    {s.order && <div className="u-order"><img src={s.order.img} alt={s.order.alt} width="92" height="92" />
+      <div><b>{s.order.name}</b><span>{s.order.sub}</span><p>{s.order.note}</p></div></div>}
     {s.ways && <ul className="u-ways">{s.ways.map(w => <li key={w}>{w}</li>)}</ul>}
     {s.cta && <a className="u-btn u-btn--main" href={c.booking} target="_blank" rel="noreferrer">{s.cta}</a>}
   </section>;
@@ -242,7 +250,7 @@ function Panel({ id }) {
   if (!c) return null;
   const order = Object.keys(c.places), n = order.indexOf(id), p = c.places[id];
   const go = d => { tap(); S().openPanel(order[(n + d + order.length) % order.length]); };
-  return <aside className="u-panel" role="dialog" aria-modal="false" aria-labelledby="u-panel-t">
+  return <aside className={"u-panel u-panel--" + id} role="dialog" aria-modal="false" aria-labelledby="u-panel-t">
     <header className="u-panel__h">
       <div><small className="u-kicker">Place {n + 1} of {order.length}</small><h2 id="u-panel-t" className="u-h1">{placeName(id)}</h2></div>
       <button ref={ref} type="button" className="u-x" aria-label="Close" onClick={() => S().closePanel()}><Ico k="close" size={18} /></button>

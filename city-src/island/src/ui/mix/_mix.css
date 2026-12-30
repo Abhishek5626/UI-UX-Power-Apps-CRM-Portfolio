@@ -22,3 +22,21 @@ html.m-nav-3 .u-root .u-drop--r { top: auto; bottom: calc(var(--u-bot) + var(--m
 /* pressed: every HUD button sinks 3px while the finger or mouse is down ([data-down] set in UI.jsx; translate keeps each slot's scale) */
 .u-root button:active, .u-root button[data-down] { translate: 0 3px; }
 .u-root .u-grab { display: none; }
+
+/* travel: passport stamps, our own SVG (31 Dec). Ink colour per stamp from site-content, slight tilt set inline */
+.u-root .u-stamps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.u-root .u-stamp { position: relative; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink); text-align: center; padding: 18px; opacity: .88; }
+.u-root .u-stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3; }
+.u-root .u-stamp b { font-size: 12px; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; }
+.u-root .u-stamp small { font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+/* brand stops: my order card, photo left, text right */
+.u-root .u-order { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 12px; border-radius: 20px; background: var(--u-soft); }
+.u-root .u-order img { flex: none; width: 92px; height: 92px; border-radius: 16px; object-fit: cover; }
+.u-root .u-order b { display: block; font-size: 16px; color: var(--u-ink); }
+.u-root .u-order span { display: block; font-size: 13px; color: var(--u-ink2); margin-top: 2px; }
+.u-root .u-order p { font-size: 13px; color: var(--u-ink); margin: 6px 0 0; }
+/* phone postcard: a bottom sheet, same rise as the panels (user 30 Dec) */
+.u-root.is-phone .u-post { left: 0; right: 0; bottom: 0; border-radius: 24px 24px 0 0; padding: 30px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); z-index: 5; animation: m-sheet-up .3s cubic-bezier(.22, 1, .36, 1) both; }
+.u-root.is-phone .u-post::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--l-handle); }
+.u-root.is-phone .u-post .u-x { width: 44px; height: 44px; top: 14px; right: 10px; }
+@keyframes m-sheet-up { from { transform: translateY(100%); } }

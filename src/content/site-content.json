@@ -1,202 +1,257 @@
 {
- "_note": "ONE content source for both modes (28 Dec). Classic = the studio page (src/studio/*), City = city-src/rt cards. Text copied read-only from src/studio (ServicesStudio SERVICES/PROCESS, PricingStudio PLANS, AboutStudio LINES, ContactStudio, StudioPage offer). The studio page does not read this file yet: that switch belongs to the session that owns src/studio. Prices are placeholders there too. 'classic' = CSS selector of that section on the live studio page (v27), measured 28 Dec; the toggle scrolls there. Both views belong to ONE agency site (the main portfolio only links in). classicBase '' = same site origin as the city view; set it once the agency site has its own host.",
- "owner": "Abhishek",
- "booking": "https://cal.com/abhishek-kashid-nqthrz/15min",
- "classicBase": "",
- "classicRoute": "#/studio",
- "sections": {
-  "services": {
-   "classic": "#sf-h",
-   "title": "Services I Offer",
-   "items": [
-    {
-     "name": "Business & Product Design",
-     "desc": "From idea to a clear product plan",
-     "out": "product brief + first flows in Figma"
+  "_note": "ONE content source for both modes (28 Dec). Classic = the studio page (src/studio/*), City = city-src/rt cards. Text copied read-only from src/studio (ServicesStudio SERVICES/PROCESS, PricingStudio PLANS, AboutStudio LINES, ContactStudio, StudioPage offer). The studio page does not read this file yet: that switch belongs to the session that owns src/studio. Prices are placeholders there too. 'classic' = CSS selector of that section on the live studio page (v27), measured 28 Dec; the toggle scrolls there. Both views belong to ONE agency site (the main portfolio only links in). classicBase '' = same site origin as the city view; set it once the agency site has its own host.",
+  "owner": "Abhishek",
+  "booking": "https://cal.com/abhishek-kashid-nqthrz/15min",
+  "classicBase": "",
+  "classicRoute": "#/studio",
+  "sections": {
+    "services": {
+      "classic": "#sf-h",
+      "title": "Services I Offer",
+      "items": [
+        {
+          "name": "Business & Product Design",
+          "desc": "From idea to a clear product plan",
+          "out": "product brief + first flows in Figma"
+        },
+        {
+          "name": "UI/UX Design",
+          "desc": "Screens people understand first time",
+          "out": "Figma file + clickable prototype"
+        },
+        {
+          "name": "AI Experience Design",
+          "desc": "AI features people can trust"
+        },
+        {
+          "name": "Design Engineering",
+          "desc": "Designs built into a real front end"
+        },
+        {
+          "name": "Design Operations & AI Enablement",
+          "desc": "Systems and AI skills for your team"
+        }
+      ]
     },
-    {
-     "name": "UI/UX Design",
-     "desc": "Screens people understand first time",
-     "out": "Figma file + clickable prototype"
+    "process": {
+      "classic": "#hw-h",
+      "title": "How I Work",
+      "items": [
+        {
+          "name": "Research",
+          "desc": "Find where the time goes",
+          "out": "a map of lost time and the checks worth keeping"
+        },
+        {
+          "name": "Decision rules",
+          "desc": "Agree what happens, and when",
+          "out": "approval rules and test cases for each outcome"
+        },
+        {
+          "name": "Code and test",
+          "desc": "A working prototype, tested",
+          "out": "what reviewers caught and what they missed"
+        },
+        {
+          "name": "Production UI",
+          "desc": "Finished screens, an optional add-on",
+          "out": "Figma screens for all 4 states + interaction notes"
+        }
+      ]
     },
-    {
-     "name": "AI Experience Design",
-     "desc": "AI features people can trust"
+    "plans": {
+      "classic": "#pr-h",
+      "title": "Plans",
+      "body": "One project at a fixed price, or design and code every month.",
+      "items": [
+        {
+          "name": "One project",
+          "sub": "Fixed scope, fixed price",
+          "price": "$0,000",
+          "unit": "/ project",
+          "cta": "Start a project",
+          "feats": [
+            "One flow, page or site, scoped up front",
+            "Designed in Figma",
+            "Built in front-end code if you need it",
+            "Figma files and code are yours",
+            "You work with me directly"
+          ]
+        },
+        {
+          "name": "Subscription",
+          "sub": "Design and code, every month",
+          "price": "$0,000",
+          "unit": "/ month",
+          "cta": "Start a subscription",
+          "feats": [
+            "Unlimited requests in your queue",
+            "One or two active requests at a time",
+            "Design and front-end code",
+            "A design system kept up to date",
+            "AI skills set up for your team",
+            "Pause or stop any month"
+          ]
+        }
+      ]
     },
-    {
-     "name": "Design Engineering",
-     "desc": "Designs built into a real front end"
+    "work": {
+      "classic": ".st-workwrap",
+      "title": "Recent Work",
+      "body": "A few of the products I've designed and built.",
+      "items": [
+        {
+          "name": "Website",
+          "desc": "A redesigned site that says what you do in one read, built and ready to launch.",
+          "link": "#/case-study-20",
+          "img": "/case-study-20/home.webp"
+        },
+        {
+          "name": "Product UI",
+          "desc": "The screens your customers use every day, made clear and consistent.",
+          "link": "#/case-study-18",
+          "img": "/case-study-18/alerts.webp"
+        },
+        {
+          "name": "Design system",
+          "desc": "Colours, type, spacing and components your team can keep building with.",
+          "link": "#/case-study-21",
+          "img": "/case-study-21/onboarding.webp"
+        },
+        {
+          "name": "Working prototype",
+          "desc": "A clickable build on Vercel, so you can test with real people before you commit.",
+          "link": "#/case-study-19",
+          "img": "/case-study-19/shot-patients.webp"
+        }
+      ]
     },
-    {
-     "name": "Design Operations & AI Enablement",
-     "desc": "Systems and AI skills for your team"
+    "about": {
+      "classic": "#about",
+      "title": "About me",
+      "lines": [
+        "I'm Abhishek, a UX/UI designer and design engineer.",
+        "I worked at KPMG, and now design and build products as a freelancer and contractor.",
+        "Tell me what you're building."
+      ]
+    },
+    "contact": {
+      "classic": "#contact",
+      "title": "Text, call or meet with me",
+      "body": "The call is fifteen minutes.",
+      "cta": "Book a 15-minute call",
+      "ways": [
+        "Chat",
+        "Email",
+        "Video call",
+        "Phone"
+      ]
+    },
+    "loves": {
+      "classic": null,
+      "title": "Places I love",
+      "body": "Brand stops in the city: the places that are part of my days."
+    },
+    "stamps": {
+      "_todo": "PLACEHOLDER stamps (island names). Replace with the cities you have travelled to: city, date, ink colour, shape round|rect.",
+      "title": "My stamps",
+      "stamps": [
+        {
+          "city": "My Studio",
+          "date": "JAN 2026",
+          "ink": "#2f5d8a",
+          "shape": "round"
+        },
+        {
+          "city": "My Work",
+          "date": "MAR 2026",
+          "ink": "#b8413a",
+          "shape": "rect"
+        },
+        {
+          "city": "Places I love",
+          "date": "JUN 2026",
+          "ink": "#3d7a4f",
+          "shape": "round"
+        },
+        {
+          "city": "Say Hello",
+          "date": "DEC 2026",
+          "ink": "#7a4b8c",
+          "shape": "rect"
+        }
+      ]
+    },
+    "order-mcdonalds": {
+      "title": "My order",
+      "order": {
+        "_todo": "PLACEHOLDER: tell us your real McDonald's order",
+        "img": "/city-src/island/assets/food/burger.webp",
+        "alt": "A burger",
+        "name": "McAloo Tikki burger",
+        "sub": "My usual: extra cheese, no onion",
+        "note": "With medium fries and a Coke."
+      }
+    },
+    "order-starbucks": {
+      "title": "My order",
+      "order": {
+        "_todo": "PLACEHOLDER: tell us your real Starbucks order",
+        "img": "/city-src/island/assets/food/iced-coffee.webp",
+        "alt": "An iced coffee",
+        "name": "Iced caramel macchiato",
+        "sub": "Tall, less ice, oat milk",
+        "note": "My long-work-day order."
+      }
     }
-   ]
   },
-  "process": {
-   "classic": "#hw-h",
-   "title": "How I Work",
-   "items": [
-    {
-     "name": "Research",
-     "desc": "Find where the time goes",
-     "out": "a map of lost time and the checks worth keeping"
+  "places": {
+    "my-studio": {
+      "sections": [
+        "services",
+        "plans",
+        "process"
+      ],
+      "classic": "#sf-h"
     },
-    {
-     "name": "Decision rules",
-     "desc": "Agree what happens, and when",
-     "out": "approval rules and test cases for each outcome"
+    "my-work": {
+      "sections": [
+        "work"
+      ],
+      "classic": ".st-workwrap"
     },
-    {
-     "name": "Code and test",
-     "desc": "A working prototype, tested",
-     "out": "what reviewers caught and what they missed"
+    "say-hello": {
+      "sections": [
+        "contact"
+      ],
+      "classic": "#contact"
     },
-    {
-     "name": "Production UI",
-     "desc": "Finished screens, an optional add-on",
-     "out": "Figma screens for all 4 states + interaction notes"
+    "travel": {
+      "sections": [
+        "about",
+        "stamps"
+      ],
+      "classic": "#about"
+    },
+    "starbucks": {
+      "sections": [
+        "order-starbucks",
+        "loves"
+      ],
+      "classic": null
+    },
+    "nike": {
+      "sections": [
+        "loves"
+      ],
+      "classic": null
+    },
+    "mcdonalds": {
+      "sections": [
+        "order-mcdonalds",
+        "loves"
+      ],
+      "classic": null
     }
-   ]
-  },
-  "plans": {
-   "classic": "#pr-h",
-   "title": "Plans",
-   "body": "One project at a fixed price, or design and code every month.",
-   "items": [
-    {
-     "name": "One project",
-     "sub": "Fixed scope, fixed price",
-     "price": "$0,000",
-     "unit": "/ project",
-     "cta": "Start a project",
-     "feats": [
-      "One flow, page or site, scoped up front",
-      "Designed in Figma",
-      "Built in front-end code if you need it",
-      "Figma files and code are yours",
-      "You work with me directly"
-     ]
-    },
-    {
-     "name": "Subscription",
-     "sub": "Design and code, every month",
-     "price": "$0,000",
-     "unit": "/ month",
-     "cta": "Start a subscription",
-     "feats": [
-      "Unlimited requests in your queue",
-      "One or two active requests at a time",
-      "Design and front-end code",
-      "A design system kept up to date",
-      "AI skills set up for your team",
-      "Pause or stop any month"
-     ]
-    }
-   ]
-  },
-  "work": {
-   "classic": ".st-workwrap",
-   "title": "Recent Work",
-   "body": "A few of the products I've designed and built.",
-   "items": [
-    {
-     "name": "Website",
-     "desc": "A redesigned site that says what you do in one read, built and ready to launch.",
-     "link": "#/case-study-20",
-     "img": "/case-study-20/home.webp"
-    },
-    {
-     "name": "Product UI",
-     "desc": "The screens your customers use every day, made clear and consistent.",
-     "link": "#/case-study-18",
-     "img": "/case-study-18/alerts.webp"
-    },
-    {
-     "name": "Design system",
-     "desc": "Colours, type, spacing and components your team can keep building with.",
-     "link": "#/case-study-21",
-     "img": "/case-study-21/onboarding.webp"
-    },
-    {
-     "name": "Working prototype",
-     "desc": "A clickable build on Vercel, so you can test with real people before you commit.",
-     "link": "#/case-study-19",
-     "img": "/case-study-19/shot-patients.webp"
-    }
-   ]
-  },
-  "about": {
-   "classic": "#about",
-   "title": "About me",
-   "lines": [
-    "I'm Abhishek, a UX/UI designer and design engineer.",
-    "I worked at KPMG, and now design and build products as a freelancer and contractor.",
-    "Tell me what you're building."
-   ]
-  },
-  "contact": {
-   "classic": "#contact",
-   "title": "Text, call or meet with me",
-   "body": "The call is fifteen minutes.",
-   "cta": "Book a 15-minute call",
-   "ways": [
-    "Chat",
-    "Email",
-    "Video call",
-    "Phone"
-   ]
-  },
-  "loves": {
-   "classic": null,
-   "title": "Places I love",
-   "body": "Brand stops in the city: the places that are part of my days."
   }
- },
- "places": {
-  "my-studio": {
-   "sections": [
-    "services",
-    "plans",
-    "process"
-   ],
-   "classic": "#sf-h"
-  },
-  "my-work": {
-   "sections": [
-    "work"
-   ],
-   "classic": ".st-workwrap"
-  },
-  "say-hello": {
-   "sections": [
-    "contact"
-   ],
-   "classic": "#contact"
-  },
-  "travel": {
-   "sections": [
-    "about"
-   ],
-   "classic": "#about"
-  },
-  "starbucks": {
-   "sections": [
-    "loves"
-   ],
-   "classic": null
-  },
-  "nike": {
-   "sections": [
-    "loves"
-   ],
-   "classic": null
-  },
-  "mcdonalds": {
-   "sections": [
-    "loves"
-   ],
-   "classic": null
-  }
- }
 }
