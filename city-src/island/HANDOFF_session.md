@@ -56,3 +56,16 @@ Crop boxes used for tile pairs: ours_m2 (150,640,570,1040), ours_d2 (720,560,192
 - Look blocked: setting __rt.G.glide to the steam spot does not move the camera at the welcome card (hero stays at spawn -39.6, 8.1; cart is ~77 m east). Shots final/parity/raw_bld/e1/steam/pair.jpg show spawn only. Next: click 'Look around' / dismiss the card first, then glide, or walk the hero there; then shoot, commit item 1 (island.py, src/World.tsx, assets/isl_*.glb, island.glb, island.json).
 - Look script: C:/Users/Kuki/AppData/Local/Temp/claude/s/485567458213/scratchpad/e1look.sh (fix: REP uses geometry.index -> use attributes.position.count/3).
 - Items 2 (taxi_gloss: third export material by name in the bake loop at 'PALM/GLOWM', World.tsx roughness 0.35 metalness 0.1) and 3 (zoomed-out lawns/trees sheet e1/sheet.jpg + 5 gaps) NOT started.
+
+## 30 Dec, f1 helper (steam seen, glossy taxis, zoomed-out gaps)
+- Why __rt.G.glide "did nothing": with G.view 'hero' + G.follow, the glide finishes and the follow branch (World.tsx ~402) snaps back to the hero. Aim for shots: `G.view="world"; G.follow=false; G.glide={t:[x, groundZ+0.8, -y], dist:14, ms:1}` then wait 5 s. Our page has no welcome card / 'Look around' any more (buttons: About, Work, Contact, Zoom in/out, See all the islands, Back to me).
+- Steam SEEN: final/parity/raw_bld/f1/steam_a.jpg + steam_b.jpg (0.7 s apart): 1164 px change in the cart crop (600,250,820,450), 0 px in a static corner -> puffs move.
+- Taxi gloss: island.py TGLOSS mat 'taxi_gloss' (exports as 'taxi_gloss.001', bake loop slot 2 GLSM rough 0.35 so palette/dedup keep it apart); World.tsx IslandModel: name startsWith('taxi_gloss') -> roughness 0.35, metalness 0.1 (3 meshes found live). Shot f1/taxi.jpg (camera 6 m dist; the highlight is small at this zoom, judge closer if needed).
+- glb: brands 0.65, studio 0.92, travel 0.85, work 0.76 MB. moveprobe walk 3.7, ride max 13.3, fps 144; legs lift 0.462.
+- Sheet f1/sheet.jpg = his zoomed out | ours zoomed out. His 'Look around' click did not close his welcome card, so his zoom-outs barely moved; reshoot with 'Esc' or 'See my work' if a wider his view is needed.
+- 5 biggest look gaps (zoomed out):
+  1. Ground: his world sits on deep teal water filling the frame; ours floats in pale empty sky -> the world reads small. Add a dark ground/sea-of-clouds plane or a richer sky gradient under the chain.
+  2. Massing: his is one tight landmass, ~70% of frame is world; ours is 4 islands strung corner to corner with long bridges, ~40% empty. Tighten island spacing / fit the zoom-out to the chain.
+  3. Landmarks: his hero buildings (palace, towers) stand 2-3x taller than the rest; ours are all low and similar. Give each island one tall landmark.
+  4. Colour: his greens, reds and water are saturated and dark against light; ours is beige paving with low contrast. Darken/warm paving tiles, more and darker greenery.
+  5. Edges: his shores have water, docks and green banks; ours end in uniform stone kerbs + rock. Add greenery spill, steps, a few varied edge pieces per island.
