@@ -159,6 +159,7 @@ function IslandModel({ n }: { n: number }) {
     o.material = new THREE.MeshStandardMaterial({ map: old.map || null, color: old.map ? '#ffffff' : old.color, vertexColors: true, roughness: 0.9, metalness: 0 });
     o.castShadow = o.receiveShadow = true;
     if (old.name === 'GlowMaterial') { hasGlow = true; o.material.emissive = new THREE.Color('#ffc778'); o.material.emissiveIntensity = 0; GLOWS.push(o.material); o.castShadow = false; }
+    else if (old.name.startsWith('taxi_gloss')) { o.material.roughness = 0.35; o.material.metalness = 0.1; }   // f1: taxi body catches the sun
     else if (o.name.startsWith('trees')) sway(o.material); else if (st && !WORLD.colliders.length) glow(o.material);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
     if (st || o.name.startsWith('trees')) cutout(o.material);   // all scenery; the ground is safe via the feet test in cut.ts
     if (o.name.startsWith('boat')) o.visible = false;   // no sea to float on any more

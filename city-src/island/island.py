@@ -240,7 +240,7 @@ def lamp(x, y):   # s2: his path lamps are short (1.6-2.4 m) iron posts with a s
     spot(x, y, 0.4); collide((x, y, TOP + 1.1), (0.25, 0.25, 2.2)); S['marks'].setdefault('lamps', []).append([x, y, TOP + 2.2])
 
 
-TAXI_Y = mat('taxi_yellow', '#F4B41C'); CHROME = mat('chrome', '#D0D4D4', rough=0.35); TGLASS = mat('taxi_glass', '#607478', soft=True)
+TAXI_Y = mat('taxi_yellow', '#F4B41C'); CHROME = mat('chrome', '#D0D4D4', rough=0.35); TGLASS = mat('taxi_glass', '#607478', soft=True); TGLOSS = mat('taxi_gloss', '#262626')   # f1: own glb primitive (exports as taxi_gloss.001), the page makes it glossy
 
 
 def taxi(x, y, rz=0.0):   # s2: his NYC cab -> a Mumbai kaali-peeli Padmini: black body, yellow roof, chrome bumpers, TAXI roof sign
@@ -248,7 +248,7 @@ def taxi(x, y, rz=0.0):   # s2: his NYC cab -> a Mumbai kaali-peeli Padmini: bla
         log('taxi skipped', x, y); return
     c, s_ = math.cos(rz), math.sin(rz); at = lambda u, v, z: (x + u * c - v * s_, y + u * s_ + v * c, TOP + z)
     L, W = 1.8, 0.82
-    add(box2('tx_body', at(0, 0, 0.36), (L, W, 0.36), BLACK, BLACK, rz=rz, bevel=0.1, seg=2),
+    add(box2('tx_body', at(0, 0, 0.36), (L, W, 0.36), TGLOSS, TGLOSS, rz=rz, bevel=0.1, seg=2),
         box('tx_cab', at(-0.08, 0, 0.66), (0.98, W - 0.1, 0.3), TGLASS, rz=rz, bevel=0.06, seg=2),
         box('tx_roof', at(-0.08, 0, 0.82), (0.9, W - 0.16, 0.05), TAXI_Y, rz=rz, bevel=0.03),
         box('tx_pillar', at(-0.08, 0, 0.66), (0.08, W - 0.08, 0.3), BLACK, rz=rz, bevel=0.0),
@@ -1718,6 +1718,7 @@ bpy.ops.object.bake(type='AO', target='VERTEX_COLORS', use_clear=True)
 log('bake AO', len(VC), 'objects %.0fs' % (time.time() - t))
 
 PALM = bpy.data.materials.new('PaletteMaterial')
+GLSM = bpy.data.materials.new('taxi_gloss'); GLSM.use_nodes = True; GLSM.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.35   # f1: differs from PALM so shrink dedup keeps it apart
 GLOWM = bpy.data.materials.new('GlowMaterial'); GLOWM.use_nodes = True   # lamps + windows: the page lights these at dusk
 gb = GLOWM.node_tree.nodes['Principled BSDF']; gb.inputs['Emission Color'].default_value = hexc('#FFCF8A'); gb.inputs['Emission Strength'].default_value = 0.25
 glow_faces = 0
@@ -1730,11 +1731,11 @@ for o in VC:
     me.color_attributes.remove(me.color_attributes['alb'])
     a = me.color_attributes['ao']; a.data.foreach_set('color', col.ravel()); a.name = 'Color'
     me.color_attributes.active_color = me.color_attributes['Color']
-    isglow = [bool(m and 'glow' in m.name.lower()) for m in me.materials] or [False]
+    kind = [(2 if 'taxi_gloss' in m.name else 1 if 'glow' in m.name.lower() else 0) if m else 0 for m in me.materials] or [0]   # 0 palette, 1 glow, 2 taxi gloss
     mi = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi)
-    flag = np.array(isglow, bool)[np.clip(mi, 0, len(isglow) - 1)]
-    me.materials.clear(); me.materials.append(PALM); me.materials.append(GLOWM)
-    me.polygons.foreach_set('material_index', flag.astype(np.int32)); glow_faces += int(flag.sum())
+    km = np.array(kind, np.int32)[np.clip(mi, 0, len(kind) - 1)]; flag = km == 1
+    me.materials.clear(); me.materials.append(PALM); me.materials.append(GLOWM); me.materials.append(GLSM)
+    me.polygons.foreach_set('material_index', km); glow_faces += int(flag.sum())
     lt = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_total', lt); lf = np.repeat(flag, lt)
     if lf.any():   # bld r5: lit panes/lamp heads skip the AO darkening, so they read as glowing swatches
         col[lf, :3] = alb[lf, :3]; a.data.foreach_set('color', col.ravel())
