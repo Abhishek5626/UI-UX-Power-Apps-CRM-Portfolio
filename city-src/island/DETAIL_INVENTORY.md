@@ -36,20 +36,32 @@ Every his element uses **3-7 swatches**, and the split follows the face directio
 | 18 | Clouds | InstancedMesh 4 x 1.26k, 4.0 x 1.36 x 1.49, #FBF7F0 emissive same 0.25 | 48 x 80 tris, #FFFFFF emissive #EFE8DC 0.45 | ours brighter + low-poly | 1.26k-tri lumpy clouds, colour #FBF7F0, emissive 0.25 |
 | 19 | Water | plane 260 x 260, #6B97A1 | plane 700, #FFFFFF (shader/other colour not read) | check | not checked: our water colour path |
 
-## Ranked build order (one builder pass each, most visible first)
-1. Plinth + steps two-tone: tops #F4ECE4, kerb tops #DCD4C4, all vertical faces #D4C8B8, bottom course #B8AC9C; AO on vertical faces only (row 1).
-2. Paving rows per HANDOFF_tiles step 2 (row 2).
-3. Hall: split into roof / soffit / columns / bracket bands / stone base swatches (row 6).
-4. Small buildings: wall / base course / cornice / sill / frame / glass swatches, glass lit (rows 7-8).
-5. Lawn two-tone blobs + 370 grass tufts + 35 flowers, wind shader (rows 3-5).
-6. Trees: light-top / dark-side canopy, trunk #885844 (rows 11-12).
-7. Stone lanterns x4 replacing red balls + pools (row 13).
-8. Sign / banner landmark (row 10).
-9. Bench, potted bushes, dock (rows 14-16).
-10. Clouds + bird accents (rows 17-18).
+## PART 2 (30 Dec): per-triangle pass on his `island-seoul` (48.6k tris)
+Method: `probe/inventory/p2/tri.js` (every triangle: centroid, normal, area, palette colour, vc) -> `p2/his_tri.json`; `p2/vtx.js` (full vertices inside `window.__BOX`) for one post (`p2/v_post.json`) and one rim stretch (`p2/v_rim.json`); analysers `p2/an1.py` (UP levels), `an2.py` (level clusters), `an3.py` (faces by height + direction), `an4.py` (per-tri boxes). His island centre x -17.5, z 0, top y 0. Ours = his x 2.062 (ours in brackets).
 
-## NOT done in this pass (next helper)
-- Step 3 crops: no `final/parity/detail/<element>.jpg` made yet (phone 390x844 + desktop 1440x900, his left / ours right). Use `tools/bldpair.sh <tag>` then crop the 12 elements above.
-- Stair treads / risers / cheek walls, railings / balustrades and kerb stone sizes inside `island-seoul` were NOT separated spatially (it is one merged mesh). Next step: extend `probe/inventory/dump.js` to write per-triangle samples (centroid, ny, area, colour) for `island-seoul` and `seoul-hall`, then find stairs as stacked UP levels with SIDE faces between and record tread depth, riser height, cheek colour.
-- Ours per element: our zone is one merged mesh, so our column is zone-level colours only; same per-triangle pass needed on `static_studio`.
-- Water colour on ours, his railings (none found as a separate mesh on island 1).
+| # | Element | His (measured, his m) | Build note (ours) |
+|---|---|---|---|
+| 20 | Stairs (hall approach, east side) | Block steps, NOT one sloped texture. Flight 1: tread y 0.135, depth 0.50, width 1.44, riser 0.135, then 0.115 riser onto lower terrace (y 0.25). Flight 2 the same onto upper terrace (tread 0.41, top 0.53). Tread top #D4C8B8 vc 1.0 (no AO), riser #D4C8B8 vc 0.78, landing/terrace top #DCD4C4, ground #F4ECE4. Cheek walls: thin strip, top #DCD4C4 at z +-0.75. No nosing overhang; edges chamfered ~0.01 | Tread depth 1.03, riser 0.28 / 0.24, width 2.97. Tread one swatch darker than landing (#D4C8B8 vs #DCD4C4), riser same swatch but AO 0.78, so the split reads by light. Cheek top #DCD4C4 at +-1.55 from centre, chamfer 0.02 |
+| 21 | Two-tier terraces | Lower terrace top y 0.25 (~6.5 m square, area 42.4), upper y 0.53 (~5.1 m, area 25.8), both #DCD4C4 vc 1.0; terrace side wall #DCD4C4 vc 0.9 | Tiers 0.52 and 1.09 high, 13.4 and 10.5 square |
+| 22 | Terrace edge coping | Base kerb blocks 0.48 long x 0.11 deep x 0.13 tall #D4C8B8 (vc 0.4-0.9, darker low); wall-top coping stones 0.96 long x 0.12 deep, 0.02 proud lip, #B8AC9C | Kerb blocks 0.99 x 0.23 x 0.27; coping 1.98 long x 0.25 deep, 0.04 proud, #B8AC9C |
+| 23 | Balustrade (both terraces) | Korean stone rail, posts + 3 rails, no balusters. Base rail #B8AC9C 0.06 tall x 0.12 deep (top +0.09 above terrace). Posts #D4C8B8 0.07 square, chamfered (octagon), y +0.06..+0.41, domed cap; spacing 1.94 (x -22.91 / -20.97 / -19.03 / -17.09). Mid rail #D4C8B8 0.03 x 0.04 at +0.17..+0.20. Top rail #D4C8B8 0.04 x 0.06 at +0.30..+0.34. Rails run the full side (5.82) | Base rail 0.12 x 0.25 #B8AC9C; posts 0.14 sq octagon, 0.72 tall + dome, every 4.0; mid rail 0.06 x 0.08 at 0.35-0.41; top rail 0.08 x 0.12 at 0.62-0.70; all #D4C8B8 except base rail. Gap at stair openings |
+| 24 | Plinth rim / kerb stones | Wall = separate chamfered blocks in courses. Cap course 0.10 tall, 0.30 deep, chamfer 0.02, mostly #D4C8B8 85% / #DCD4C4 14%. Body courses 0.17 tall (y -0.10..-0.27, -0.28..-0.44, -0.44..-0.62), blocks 0.64-0.75 long, joints 0.04-0.05 recessed 0.02, running bond (next course offset 0.1-0.4), each block a random swatch (#DCD4C4 / #D4C8B8 / #B8AC9C, plus #F4ECE4 faces), moss #6C8C50 ~8% on course 3. Face vc 0.75-0.80; ledge under the cap vc 0.22 | Cap 0.21 tall, 0.62 deep, chamfer 0.04; 3 body courses 0.35 tall, blocks 1.3-1.55 long, joints 0.09 recessed 0.04, running bond, per-block random swatch, moss blobs #6C8C50 on the middle course, dark AO line under the cap. Total wall 1.28 |
+| 25 | Ours (static_studio = mesh `acf`, 37.2k tris) | Dumped to `p2/ours_tri.json` (bb x -57.9..-26.2, y -1.1..11.6, z -21.4..5.8) but NOT analysed yet | next helper: run `python p2/an1.py p2/ours_tri.json` and an2/an3 on our stair + rim spots |
+
+## Ranked build order (one builder pass each, most visible first)
+1. Plinth rim as real block courses (row 24) + two-tone top (row 1): cap course, 3 running-bond courses, per-block swatch, recessed joints, moss, AO under cap.
+2. Stairs as block steps with tread/landing split + cheek walls (row 20), terraces two tiers (row 21).
+3. Terrace coping + balustrade posts/3 rails (rows 22-23).
+4. Paving rows per HANDOFF_tiles step 2 (row 2).
+5. Hall: roof / soffit / columns / bracket bands / stone base swatches (row 6).
+6. Small buildings: wall / base course / cornice / sill / frame / glass, glass lit (rows 7-8).
+7. Lawn two-tone blobs + 370 grass tufts + 35 flowers, wind shader (rows 3-5).
+8. Trees: light-top / dark-side canopy, trunk #885844 (rows 11-12).
+9. Stone lanterns x4 replacing red balls + pools (row 13).
+10. Sign / banner (row 10); then bench, bushes, dock (14-16); clouds + bird accents (17-18).
+
+## NOT done (next helper)
+- Our per-triangle analysis (row 25): data saved, analysis not run.
+- The 12 side-by-side crops `final/parity/detail/<element>.jpg` (phone 390x844 + desktop 1440x900): NOT made. Use `tools/bldpair.sh <tag>`, then crop; to frame a spot set our `__rt.G.hero.x/y`.
+- Hall stone base / wall copings of buildings (`seoul-hall` data is in his_tri.json, levels printed by an1.py: base #D4C8B8 at y 0.64, gold #D8A848 sill at 0.94) not written up as rows.
+- Water colour on ours.
