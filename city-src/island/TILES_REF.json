@@ -1,0 +1,40 @@
+{
+  "source": "danielyesung.com three.js scene, measured 30 Dec in muted headless Chrome (Object.prototype isScene setter hook -> traverse); numbers only, no files kept",
+  "hero_height_his_m": 1.443,
+  "hero_height_ours_m": 2.975,
+  "scale_his_to_ours": 2.062,
+  "meshes": {
+    "island-seoul": "48.6k tris plinth: plain cream top #F3EDE3 (no tiles), kerb stones ~0.28 m round the rim, hall terrace; vertex-colour AO only on sides/steps (top vc = 1.0)",
+    "island-seoul-flat": "17.1k tris, NO vertex colours: the actual paving slabs + grass blobs + stepping stones, sitting on the plinth top"
+  },
+  "patch_where_hero_stands": "x -17.4..-11.5, z -3.4..3.6 (his units); the rest of his island top is unpaved cream",
+  "layout": {
+    "rule": "rows (courses) running along one axis; random slab lengths inside each row (ashlar, joints never aligned between rows), except one 3-row feature band with aligned joints (light/base/light colours)",
+    "slabs_per_row": 8,
+    "slab_length_m_his": {"p10": 0.42, "median": 0.63, "p90": 0.88, "min": 0.40, "max": 0.91},
+    "row_depth_m_his": [0.57, 0.34, 0.48, 0.37, 0.52, 0.19, 0.48, 0.46, 0.48, 0.36, 0.44, 0.48, 0.35, 0.52, 0.33],
+    "aspect_long_over_short_hist": {"1-1.15": 20, "1.15-1.4": 30, "1.4-1.7": 22, "1.7-2.2": 16, "2.2-3": 21, ">3": 32},
+    "rectangularity_median": 0.987,
+    "joint_m_his": {"along_row_median": 0.043, "between_rows_median": 0.042},
+    "joint_colour": "#F3EDE3 (the plinth top shows through: joints are LIGHTER than slabs, no AO)"
+  },
+  "slab_profile": {
+    "shape": "plain box, vertical sides, NO bevel/chamfer",
+    "thickness_m_his": 0.03,
+    "top_above_ground_m_his": {"0.01": 0.74, "0.02": 0.16, "0.04": 0.11}
+  },
+  "colours": {
+    "base #D3C8B6 (211,200,182)": {"count_share": 0.58, "area_share": 0.58},
+    "light #DDD3C4 (221,211,196)": {"count_share": 0.33, "area_share": 0.33},
+    "dark #B9AD9B (185,173,155)": {"count_share": 0.09, "area_share": 0.09},
+    "note": "flat palette colours (32x4 palette texture), no per-slab jitter, no vertex AO on the paving"
+  },
+  "ours_target_after_scale": {
+    "slab_length_m": [0.82, 1.88],
+    "slab_length_median_m": 1.30,
+    "row_depth_m": "his list x 2.062 (median 0.93, min 0.39, max 1.18)",
+    "joint_m": 0.089,
+    "slab_thickness_m": 0.06,
+    "top_above_joint_plane_m": {"0.02": 0.74, "0.04": 0.16, "0.08": 0.11}
+  }
+}
