@@ -3,6 +3,8 @@
 .u-root .u-nav, .u-root.is-phone .u-nav { flex-direction: column; height: auto; padding: 0; gap: 16px;   /* +6: the clay rings were touching (user 30 Dec) */ background: transparent !important; box-shadow: none !important; }
 .u-root .u-nav button, .u-root.is-phone .u-nav button { width: 48px; height: 48px; padding: 0; font-size: 0; border-radius: 50%; display: grid; place-items: center;
   background: var(--k-face, var(--u-card)) !important; box-shadow: var(--k-up, var(--u-shadow)); }
+/* pressed: nav-2 rings are round clay buttons, so they take the round press shadow (the line above outranks _base.css's well press on phones) */
+.u-root .u-nav button:is(:active, [data-down]), .u-root.is-phone .u-nav button:is(:active, [data-down]) { box-shadow: var(--k-down, var(--u-shadow)); }
 .u-root .u-nav button.is-on { background: var(--k-hot, var(--u-soft)) !important; color: var(--k-hot-ink, inherit); }
 .u-root .u-nav button:not(.u-nav__ico)::before { content: ''; }
 .u-root.is-phone .u-nav .u-nav__ico { display: grid; }
