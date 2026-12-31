@@ -51,3 +51,7 @@
 html[data-leaving="classic"] .view-wipe { transform: none; }
 html[data-leaving="classic"] .isl-root { transform: scale(.96); opacity: .6; transition: transform 460ms cubic-bezier(.4, 0, .2, 1), opacity 460ms ease; }
 @media (prefers-reduced-motion: reduce) { .view-wipe { transform: none; opacity: 0; transition: opacity 160ms linear; } html[data-leaving="classic"] .view-wipe { opacity: 1; } html[data-leaving="classic"] .isl-root { transform: none; } }
+/* d31: 3D | Classic switch sits where the agency page has it - bottom centre - and the phone controls move up above it */
+.u-root.u-root .u-views, .u-root.u-root.is-phone .u-views { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
+.u-root.u-root.is-phone .u-joy, .u-root.u-root.is-phone .u-acts { bottom: calc(var(--u-bot) + 8px + var(--m-lift, 0px) + 68px); }
+.u-root.u-root.is-desk .u-cam, .u-root.u-root.is-desk .u-deskl { margin-bottom: 0; }
