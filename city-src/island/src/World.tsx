@@ -5,7 +5,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Ico } from './ui/icons';
 import './pins.css';
-import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance } from '@react-three/drei';
+import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance, Text } from '@react-three/drei';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
@@ -178,6 +178,18 @@ function IslandModel({ n }: { n: number }) {
     if (o.name.startsWith('boat')) o.visible = false;   // no sea to float on any more
     old.dispose();
   }), [g]);
+  // d31: town people are own nodes (pp_sit_N / pp_stand_N, origin at the feet): a slow breath, a little sway and now and then a look around, each out of step
+  const ppl = useMemo(() => { const l: { o: THREE.Object3D; ry: number; sy: number; sit: boolean; ph: number }[] = [];
+    g.scene.traverse((o: any) => { if (/^pp_(sit|stand)_\d+$/.test(o.name)) l.push({ o, ry: o.rotation.y, sy: o.scale.y, sit: o.name.startsWith('pp_sit'), ph: (+o.name.split('_')[2] * 2.399) % 6.283 }); }); return l; }, [g]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    for (const p of ppl) {
+      const look = Math.sin(t * 0.23 + p.ph) * Math.sin(t * 0.11 + p.ph * 1.7);   // slow, uneven head-and-shoulders turn
+      p.o.rotation.y = p.ry + (p.sit ? 0.16 : 0.32) * look + 0.035 * Math.sin(t * 0.9 + p.ph);
+      p.o.rotation.z = (p.sit ? 0.025 : 0.018) * Math.sin(t * 0.7 + p.ph);   // weight shift
+      p.o.scale.y = p.sy * (1 + 0.012 * Math.sin(t * 1.6 + p.ph));   // breath
+    }
+  });
   useEffect(() => { useUI.getState().set({ loaded: useUI.getState().loaded + 1 }); }, []);
   return <primitive object={g.scene} onPointerMove={(e: any) => { G.hov = placeAt(e.point.x, -e.point.z); }} onPointerOut={() => { G.hov = -1; }} onClick={(e: any) => {
     e.stopPropagation(); if (e.delta > 8) return;
@@ -255,6 +267,29 @@ function Strings() {
       {bulbs.map((p, k) => <Instance key={k} position={p as any} />)}</Instances>
     <points geometry={pts} material={halo} renderOrder={6} />
   </>;
+}
+
+
+// ---------------------------------------------------------------- d31: his place banners - rooftop signs on the front edge, slab boards + neon script (fonts: OFL, Latin subset ~15-27 KB)
+const FONT = { slab: '/city-src/island/assets/fonts/AlfaSlabOne.woff', neon: '/city-src/island/assets/fonts/Pacifico.woff' };
+const BANNERS: Record<string, { t: string; f: 'slab' | 'neon'; bg?: string; fg: string }> = {
+  my_studio: { t: 'My Studio', f: 'neon', fg: '#ffd37a' }, home: { t: 'HOME', f: 'slab', bg: '#b8413a', fg: '#fff4e2' },
+  my_work: { t: 'MY WORK', f: 'slab', bg: '#22594f', fg: '#ffe7b0' }, how_i_work: { t: 'How I Work', f: 'neon', fg: '#ff9d7a' },
+  travel: { t: 'TRAVEL', f: 'slab', bg: '#2f4a7a', fg: '#fff4e2' }, say_hello: { t: 'Say Hello!', f: 'neon', fg: '#ffd37a' },
+};
+function Banners() {
+  const places = (WORLD as any).places || {};
+  return <>{Object.entries(BANNERS).map(([id, b]) => {
+    const p = places[id]; if (!p) return null;
+    const w = Math.min(p.w * 0.82, 6.4), neon = b.f === 'neon', fs = neon ? Math.min(1.15, w / (b.t.length * 0.5)) : Math.min(0.95, w / (b.t.length * 0.72));
+    return <group key={id} position={T(p.x, p.y - p.d / 2 + 0.45, p.z + p.h + 0.72)}>
+      {!neon && <RoundedBox args={[w, 1.25, 0.16]} radius={0.06} smoothness={2} castShadow><meshStandardMaterial color={b.bg} roughness={0.7} /></RoundedBox>}
+      {neon && <mesh position={[0, -0.05, -0.04]}><boxGeometry args={[w * 0.92, 0.06, 0.06]} /><meshStandardMaterial color="#3a2f28" /></mesh>}
+      <Text font={FONT[b.f]} fontSize={fs} anchorX="center" anchorY="middle" position={[0, neon ? 0.12 : 0.02, 0.1]} outlineWidth={neon ? fs * 0.06 : 0} outlineColor={b.fg} outlineOpacity={0.35} outlineBlur={neon ? fs * 0.25 : 0}>
+        {b.t}<meshBasicMaterial color={b.fg} toneMapped={false} />
+      </Text>
+    </group>;
+  })}</>;
 }
 
 // ---------------------------------------------------------------- vada-cart steam (his NYC street steam): 10 soft puffs rise 1.2-1.8 m and fade, one instanced draw, 80 tris each, no post pass
@@ -573,7 +608,7 @@ export default function World() {
       <Colliders />
       <Suspense fallback={null}>
         <Safe f={null}><Hero /></Safe>
-        <Pins />
+        <Pins /><Banners />
         <Ready />
       </Suspense>
     </Physics></Suspense>
