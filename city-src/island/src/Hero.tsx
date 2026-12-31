@@ -120,6 +120,11 @@ export function Hero() {
         const err = Math.atan2(Math.sin(Math.atan2(dirx, diry) - h.yaw), Math.cos(Math.atan2(dirx, diry) - h.yaw));
         const top = riding ? P.board : P.walk;
         cap = Math.min(THREE.MathUtils.clamp(Math.cos(err), 0.15, 1), Math.sqrt(2 * (riding ? P.boardBrake : P.footBrake) * rest) / top);
+        if (riding && p[2]) {   // d31: brake BEFORE a corner (was after): corner speed from the turn angle, eased in over the distance to it, so the board doesn't swing wide onto a kerb edge
+          const ax = wp[0] - h.x, ay = wp[1] - h.y, bx = p[2][0] - wp[0], by = p[2][1] - wp[1], la = len(ax, ay) || 1, lb = len(bx, by) || 1;
+          const turn = Math.acos(THREE.MathUtils.clamp((ax * bx + ay * by) / (la * lb), -1, 1)), vc = top * THREE.MathUtils.clamp(1 - turn / 1.9, 0.32, 1);
+          cap = Math.min(cap, Math.sqrt(vc * vc + 2 * P.boardBrake * la) / top);
+        }
         mag = 1;
       }
     }

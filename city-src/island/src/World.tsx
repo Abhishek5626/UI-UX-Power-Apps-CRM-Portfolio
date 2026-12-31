@@ -331,18 +331,18 @@ function Strings() {
 
 // ---------------------------------------------------------------- d31: his place banners - rooftop signs on the front edge, slab boards + neon script (fonts: OFL, Latin subset ~15-27 KB)
 const FONT = { slab: '/city-src/island/assets/fonts/AlfaSlabOne.woff', neon: '/city-src/island/assets/fonts/Pacifico.woff' };
-const BANNERS: Record<string, { t: string; f: 'slab' | 'neon'; bg?: string; fg: string }> = {
+const BANNERS: Record<string, { t: string; f: 'slab' | 'neon'; bg?: string; fg: string; dx?: number }> = {
   my_studio: { t: 'My Studio', f: 'neon', fg: '#ffd37a' }, home: { t: 'HOME', f: 'slab', bg: '#b8413a', fg: '#fff4e2' },
   my_work: { t: 'MY WORK', f: 'slab', bg: '#22594f', fg: '#ffe7b0' }, how_i_work: { t: 'How I Work', f: 'neon', fg: '#ff9d7a' },
   travel: { t: 'TRAVEL', f: 'slab', bg: '#2f4a7a', fg: '#fff4e2' }, say_hello: { t: 'Say Hello!', f: 'neon', fg: '#ffd37a' },
-  minh_hien: { t: "MINH HIEN'S", f: 'slab', bg: '#b8413a', fg: '#fff4e2' },   // d31: board, not thin neon (the neon was unreadable)
+  minh_hien: { t: "MINH HIEN'S", f: 'slab', bg: '#b8413a', fg: '#fff4e2', dx: 0.55 },   // dx: clear of the Vietnam flag on the west parapet   // d31: board, not thin neon (the neon was unreadable)
 };
 function Banners() {
   const places = (WORLD as any).places || {};
   return <>{Object.entries(BANNERS).map(([id, b]) => {
     const p = places[id]; if (!p) return null;
-    const w = Math.max(3.6, Math.min(p.w * 0.82, 6.4)), neon = b.f === 'neon', fs = neon ? Math.min(1.15, w / (b.t.length * 0.5)) : Math.min(0.95, w / (b.t.length * 0.72));
-    return <group key={id} position={T(p.x, p.y - p.d / 2 + 0.45, p.z + p.h + 0.72)}>
+    const w = Math.max(3.2, Math.min(p.w * 0.82, 6.4)), neon = b.f === 'neon', fs = neon ? Math.min(1.15, w / (b.t.length * 0.5)) : Math.min(0.95, w / (b.t.length * 0.72));
+    return <group key={id} position={T(p.x + (b.dx || 0), p.y - p.d / 2 + 0.45, p.z + p.h + 0.72)}>
       {!neon && <RoundedBox args={[w, 1.25, 0.16]} radius={0.06} smoothness={2} castShadow><meshStandardMaterial color={b.bg} roughness={0.7} /></RoundedBox>}
       {neon && <mesh position={[0, -0.05, -0.04]}><boxGeometry args={[w * 0.92, 0.06, 0.06]} /><meshStandardMaterial color="#3a2f28" /></mesh>}
       <Text font={FONT[b.f]} fontSize={fs} anchorX="center" anchorY="middle" position={[0, neon ? 0.12 : 0.02, 0.1]} outlineWidth={neon ? fs * 0.06 : 0} outlineColor={b.fg} outlineOpacity={0.35} outlineBlur={neon ? fs * 0.25 : 0}>
