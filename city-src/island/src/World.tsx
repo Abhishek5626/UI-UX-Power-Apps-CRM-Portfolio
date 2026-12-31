@@ -40,7 +40,7 @@ function Lights() {
   useFrame((_, dt) => {
     // shadow map: every frame while the hero walks or the camera glides, else every 3rd frame (dog, birds move slowly)
     gl.shadowMap.autoUpdate = false; fr.current++;
-    if (G.hero.speed > 0.01 || !G.hero.grounded || G.glide || fr.current % 3 === 0) gl.shadowMap.needsUpdate = true;
+    if (fr.current % (G.hero.speed > 0.01 || !G.hero.grounded || G.glide ? (PHONE ? 2 : 1) : 3) === 0) gl.shadowMap.needsUpdate = true;   // phones: every 2nd frame while moving
     const us = useUI.getState(), want = DUSK_Q !== null ? +DUSK_Q : us.phase === 'loading' ? 0 : us.dusk ? 1 : EVE, was = k.current;   // d31: light clay loading, night after
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
     const e = 0.7 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.5;   // d31: HDR emissive, lit by default (his night), so windows/lamps pass the bloom threshold
@@ -355,16 +355,25 @@ function Banners() {
 
 // ---------------------------------------------------------------- d31: real bloom like his (lamps, bulbs, lit windows glow and spill). HDR half-float chain, threshold above sunlit paving so only emissive parts bloom; half-res bloom keeps phones smooth
 const BLOOM_OFF = new URLSearchParams(location.search).get('bloom') === '0';
-function Bloom() {
+// perf: the canvas has antialias off when this runs (the composer only draws one full-screen quad to it), so the RT's MSAA is the only AA;
+// the CSS colour grade (saturate 1.08, contrast 1.04, sepia 0.05) is folded into the output pass instead of a compositor filter on the canvas
+const GRADE = `
+  vec3 g = clamp(mat3(1.06296, -0.01704, -0.01704, -0.05720, 1.02280, -0.05720, -0.00576, -0.00576, 1.07424) * gl_FragColor.rgb, 0.0, 1.0);
+  g = clamp(g * 1.04 - 0.02 * gl_FragColor.a, 0.0, 1.0);
+  gl_FragColor.rgb = mat3(0.96965, 0.01745, 0.01360, 0.03845, 0.98430, 0.02670, 0.00945, 0.00840, 0.95655) * g;
+}`;
+function Bloom({ on }: { on: boolean }) {
   const { gl, scene, camera, size } = useThree();
   const comp = useMemo(() => {
     const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
     const c = new EffectComposer(gl, rt); c.addPass(new RenderPass(scene, camera));
-    const b = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.25, 1.25); c.addPass(b); c.addPass(new OutputPass());
+    const b = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.25, 1.25), o = new OutputPass();
+    o.material.fragmentShader = o.material.fragmentShader.replace(/\}\s*$/, GRADE);
+    c.addPass(b); c.addPass(o);
     return { c, b };
   }, [gl, scene, camera]);
-  useEffect(() => { const pr = gl.getPixelRatio(); comp.c.setPixelRatio(pr); comp.c.setSize(size.width, size.height); comp.b.resolution.set(size.width * pr * 0.5, size.height * pr * 0.5); }, [comp, size, gl]);
-  useFrame(() => { comp.b.strength = 0.16 + 0.14 * uDusk.value; comp.c.render(); }, 1);   // d31: softer, so things around lights stay readable
+  useEffect(() => { const pr = gl.getPixelRatio(); comp.c.setPixelRatio(pr); comp.c.setSize(size.width, size.height); }, [comp, size, gl, gl.getPixelRatio()]);
+  useFrame(() => { comp.b.enabled = on; comp.b.strength = 0.16 + 0.14 * uDusk.value; comp.c.render(); }, 1);   // d31: softer, so things around lights stay readable
   return null;
 }
 
@@ -372,20 +381,25 @@ function Bloom() {
 // d31: floating dust motes (his air sparkle): 260 soft warm points drifting in a box that follows the hero, wrap at the edges; one draw call
 function Dust() {
   const N = 260, B = [36, 9, 26];
-  const { geo, mat, seed } = useMemo(() => {
+  const mat = useMemo(() => {
+    const mat = new THREE.PointsMaterial({ map: glowTex('rgba(255,240,210,1)', 'rgba(255,220,170,0.35)'), size: 0.16, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 });
+    // perf: the drift used to be integrated in JS for 260 points every frame + a buffer upload; this is the same motion in closed form
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uTime = uTime;
+      sh.vertexShader = 'uniform float uTime;\nattribute float aSeed;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      transformed.x = mod(position.x + 0.12 * uTime - 0.26667 * cos(0.3 * uTime + aSeed) + ${B[0] / 2}.0, ${B[0]}.0) - ${B[0] / 2}.0;
+      transformed.y -= 0.083333 * cos(0.6 * uTime + aSeed); transformed.z += 0.15 * sin(0.4 * uTime + aSeed);`);
+    };
+    return mat;
+  }, []);
+  const geo = useMemo(() => {
     const p = new Float32Array(N * 3), seed = new Float32Array(N);
     for (let i = 0; i < N; i++) { p[i * 3] = (Math.random() - 0.5) * B[0]; p[i * 3 + 1] = Math.random() * B[1]; p[i * 3 + 2] = (Math.random() - 0.5) * B[2]; seed[i] = Math.random() * 6.28; }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    const mat = new THREE.PointsMaterial({ map: glowTex('rgba(255,240,210,1)', 'rgba(255,220,170,0.35)'), size: 0.16, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 });
-    return { geo, mat, seed };
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+    return geo;
   }, []);
   const ref = useRef<THREE.Points>(null!);
-  useFrame(({ clock }, dt) => {
-    if (RM.matches) return;
-    const t = clock.elapsedTime, a = geo.attributes.position as THREE.BufferAttribute, p = a.array as Float32Array;
-    for (let i = 0; i < N; i++) { const s = seed[i]; p[i * 3] += (0.12 + 0.08 * Math.sin(t * 0.3 + s)) * dt; p[i * 3 + 1] += 0.05 * Math.sin(t * 0.6 + s) * dt; p[i * 3 + 2] += 0.06 * Math.cos(t * 0.4 + s) * dt;
-      if (p[i * 3] > B[0] / 2) p[i * 3] -= B[0]; }
-    a.needsUpdate = true;
+  useFrame(() => {
     ref.current.position.set(G.hero.x, WORLD.islands[0].top + 0.3, -G.hero.y);
     mat.opacity = 0.32 + 0.3 * uDusk.value;
   });
@@ -637,10 +651,10 @@ function Stats({ dpr }: { dpr: number }) {
 }
 function Ready() {   // the first island + hero are in: fly from the clay chain down to the hero, then the welcome card
   // d31: his loading - wait for every island to arrive and fill with colour (sweep ~1.9 s), but never longer than 12 s on a slow phone
-  const all = useUI((s: any) => s.loaded >= WORLD.islands.length && !!s.content), one = useUI((s: any) => s.loaded >= 1 && !!s.content);
+  const one = useUI((s: any) => s.loaded >= 1 && !!s.content), all = one;   // d31 perf: wait for the start island's fill only
   const [late, setLate] = useState(false), [filled, setFilled] = useState(false);
   useEffect(() => { const t = setTimeout(() => setLate(true), 12000); return () => clearTimeout(t); }, []);
-  useEffect(() => { if (!all) return; const t = setTimeout(() => setFilled(true), 2100 + 650 * (WORLD.islands.length - 1)); return () => clearTimeout(t); }, [all]);
+  useEffect(() => { if (!all) return; const t = setTimeout(() => setFilled(true), 2100); return () => clearTimeout(t); }, [all]);
   const go = filled || (late && one);
   useEffect(() => {
     const ui = useUI.getState();
@@ -690,20 +704,21 @@ function ClayFailed({ n }: { n: number }) {   // still counts as loaded, so the 
 // island by island: the hero's island first, the rest after the first view is up (clay until then; on a throttled phone the far
 // islands' fetch + decode before ready cost ~10 s of the first view)
 function Islands() {
-  const first = useUI((s: any) => s.phase !== 'loading' || s.loaded >= 1);   // d31: the rest follow as soon as the start island is in (his chain fills during loading)
+  const first = useUI((s: any) => s.phase !== 'loading');   // d31 perf: the other islands load after the first view (a throttled phone choked on 4 at once); each still fills clay -> colour as it lands   // d31: the rest follow as soon as the start island is in (his chain fills during loading)
   return <>{WORLD.islands.map((_, n) => <Safe key={n} f={<ClayFailed n={n} />}><Suspense fallback={<Clay n={n} />}>{n === WORLD.start || first ? <IslandModel n={n} /> : <Clay n={n} />}</Suspense></Safe>)}</>;
 }
 
 function Later({ children }: { children: any }) { return useUI((s: any) => s.phase !== 'loading') ? children : null; }   // not needed for the first view
 
 export default function World() {
-  const [dpr, setDpr] = useState(Math.min(devicePixelRatio, 2));
-  return <Canvas shadows="percentage" dpr={dpr} style={{ filter: "saturate(1.08) contrast(1.04) sepia(0.05)" }}   /* reel 2 tip 12: a light warm colour grade, CSS only, no extra GPU pass */ gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+  // phones start at 1.5 (a 3x screen at 3 costs 4x the fill of 1.5); PerformanceMonitor steps DPR down to 1, then drops the bloom glow
+  const cap = Math.min(devicePixelRatio, 2), [dpr, setDpr] = useState(PHONE ? Math.min(cap, 1.5) : cap), [glow, setGlow] = useState(true);
+  return <Canvas shadows="percentage" dpr={dpr} style={BLOOM_OFF ? { filter: "saturate(1.08) contrast(1.04) sepia(0.05)" } : undefined}   /* reel 2 tip 12: a light warm colour grade; with the composer it is done in its output pass (GRADE) */ gl={{ antialias: BLOOM_OFF, alpha: true, powerPreference: 'high-performance' }}
     orthographic camera={{ near: 1, far: 900, position: [0, 80, 80], zoom: 20 }}
     onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.2; }}>
-    <PerformanceMonitor flipflops={2} onDecline={() => setDpr(d => Math.max(1, d - 0.25))} />
+    <PerformanceMonitor flipflops={2} onDecline={() => dpr > 1 ? setDpr(d => Math.max(1, d - 0.25)) : setGlow(false)} onIncline={() => setDpr(d => Math.min(cap, d + 0.25))} />
     <Stats dpr={dpr} />
-    {!BLOOM_OFF && <Bloom />}
+    {!BLOOM_OFF && <Bloom on={glow} />}
     <Lights />
     <SkyClick />
     <Undersides />
