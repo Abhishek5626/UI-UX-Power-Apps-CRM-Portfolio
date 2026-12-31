@@ -25,6 +25,7 @@ const allProjects = [
   'case-study-22',
   'case-study-23',
   'case-study-26',
+  'case-study-25',
 ] as const
 
 export type ProjectId = (typeof allProjects)[number]
@@ -58,6 +59,7 @@ export const projectTitles: Record<ProjectId, string> = {
   'case-study-22': 'Veer',
   'case-study-23': 'Upskill',
   'case-study-26': 'Wealth platform',
+  'case-study-25': 'DataBraid',
 }
 
 type DrawerHistoryState = {
