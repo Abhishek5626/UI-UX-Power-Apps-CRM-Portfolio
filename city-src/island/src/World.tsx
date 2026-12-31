@@ -39,7 +39,7 @@ function Lights() {
     if (G.hero.speed > 0.01 || !G.hero.grounded || G.glide || fr.current % 3 === 0) gl.shadowMap.needsUpdate = true;
     const want = DUSK_Q !== null ? +DUSK_Q : useUI.getState().dusk ? 1 : EVE, was = k.current;
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
-    const e = 0.6 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.6;   // d31: lit by default (his evening) for (const m of GLOWS) m.emissiveIntensity = e;   // his: 0.25 + glow*dusk, so windows/signs glow by day too
+    const e = 1.1 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.7;   // d31: lit by default (his evening) for (const m of GLOWS) m.emissiveIntensity = e;   // his: 0.25 + glow*dusk, so windows/signs glow by day too
     hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.15 - 0.3 * d;   // l1: less sky fill so cast shadows read darker
     sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 1.3 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);

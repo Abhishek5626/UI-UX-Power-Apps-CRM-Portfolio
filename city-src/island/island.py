@@ -198,6 +198,11 @@ TUFT = [mat('tuft1', '#6F8A3E'), mat('tuft2', '#93A96A')]
 LEAF = [mat('leaf_g1', '#5F8A45'), mat('leaf_g2', '#86A456'), mat('leaf_au', '#E8A12A'), mat('leaf_pk', '#EC94B0'), mat('leaf_g3', '#4F7244')]
 NEEM = mat('leaf_neem', '#7FAE4A'); PINE = mat('leaf_pine', '#41693A'); BARK = mat('bark', '#6B4A33')
 POST = mat('post', '#2F3B3A'); GLOW = mat('lamp_glow', '#FFE0AE', emit=8.5); WIN = mat('win_glow', '#FFCF8A', emit=1.5)
+WIN_DK = mat('win_dark', '#34435C', soft=True); _wrnd = random.Random(3107)   # d31w: dark navy glass for the unlit half of the windows
+
+
+def WINP():   # d31w: one whole window lit or dark, fixed seed (build order is fixed, so the pick is too)
+    return WIN if _wrnd.random() < 0.5 else WIN_DK
 WOOD = mat('wood', '#9A6A43'); SEAT = mat('seat', '#B5552F'); POT = mat('pot', '#7A4A32'); POT2 = mat('pot_neck', '#5E3826'); MARI = mat('marigold', '#F29A1E')
 MARI2 = mat('marigold2', '#F6C531'); AWN = mat('awning', '#C8473A'); AWN2 = mat('awning2', '#F4EBDD'); TEAL = mat('teal', '#2F7F7A')
 BRASS = mat('brass', '#C99A3A'); BLACK = mat('black', '#262626'); WHITE_P = mat('white_paint', '#F4EFE6'); RICK = mat('rick_yellow', '#F2C230')
@@ -265,19 +270,24 @@ def lamp2(x, y):   # i5: heritage cast-iron double lamp (Kolkata / Mumbai Fort s
 TAXI_Y = mat('taxi_yellow', '#F4B41C'); CHROME = mat('chrome', '#D0D4D4', rough=0.35); TGLASS = mat('taxi_glass', '#607478', soft=True); TGLOSS = mat('taxi_gloss', '#262626')   # f1: own glb primitive (exports as taxi_gloss.001), the page makes it glossy
 
 
-TK = 1.3   # l1: 1.8 m cab read as a toy next to the 1.75 m hero (user saw no taxis); Padmini ~3.6 m, ours 2.3 m
+TK = 1.45   # d31: 1.3 -> 1.45; l1: 1.8 m cab read as a toy next to the 1.75 m hero (user saw no taxis); Padmini ~3.6 m, ours 2.3 m
 def taxi(x, y, rz=None):   # s2: his NYC cab -> a Mumbai kaali-peeli Padmini: black body, yellow roof, chrome bumpers, TAXI roof sign
     if not free(x, y, 1.0):
-        log('taxi skipped', x, y); return
+        log('taxi skipped', x, y); return False
+    for o in S['trees']:   # d31: a crown south of the cab (camera side) hid 3 of 4 taxis from the default view
+        vs = o.data.vertices; tx, ty = sum(v.co.x for v in vs) / len(vs), sum(v.co.y for v in vs) / len(vs)
+        if abs(tx - x) < 2.6 and -4.8 < ty - y < 1.2:
+            log('taxi under a tree', round(x, 1), round(y, 1)); return False
     if rz is None:   # l1: park parallel to the nearest path, kerbside
         a_, b_ = min(((p_, q_) for pl in S['paths'] for p_, q_ in zip(pl, pl[1:])), key=lambda q: seg_dist((x, y), *q)); rz = math.atan2(b_[1] - a_[1], b_[0] - a_[0])
     c, s_ = math.cos(rz), math.sin(rz); at = lambda u, v, z: (x + u * c - v * s_, y + u * s_ + v * c, TOP + z)
     L, W = 1.8, 0.82; n0 = len(S['parts'])
-    add(box2('tx_body', at(0, 0, 0.36), (L, W, 0.36), TGLOSS, TGLOSS, rz=rz, bevel=0.1, seg=2),
+    add(box2('tx_body', at(0, 0, 0.36), (L, W, 0.36), TGLOSS, TAXI_Y,   # d31: hood + boot yellow (from the high camera the all-black body did not read as a taxi)
+        rz=rz, bevel=0.1, seg=2),
         box('tx_cab', at(-0.08, 0, 0.66), (0.98, W - 0.1, 0.3), TGLASS, rz=rz, bevel=0.06, seg=2),
         box('tx_roof', at(-0.08, 0, 0.82), (0.9, W - 0.16, 0.05), TAXI_Y, rz=rz, bevel=0.03),
         box('tx_pillar', at(-0.08, 0, 0.66), (0.08, W - 0.08, 0.3), BLACK, rz=rz, bevel=0.0),
-        box('tx_sign', at(-0.08, 0, 0.9), (0.12, 0.34, 0.1), TAXI_Y, rz=rz, bevel=0.02),
+        box('tx_sign', at(-0.08, 0, 0.92), (0.16, 0.5, 0.14), TAXI_Y, rz=rz, bevel=0.02),
         box('tx_bf', at(L / 2, 0, 0.24), (0.06, W + 0.04, 0.08), CHROME, rz=rz, bevel=0.02), box('tx_bb', at(-L / 2, 0, 0.24), (0.06, W + 0.04, 0.08), CHROME, rz=rz, bevel=0.02),
         box('tx_grille', at(L / 2 + 0.01, 0, 0.38), (0.03, 0.4, 0.12), CHROME, rz=rz, bevel=0.0),
         *[ball('tx_hl', at(L / 2 + 0.01, v, 0.4), 0.06, WHITE_P, sub=1) for v in (-0.28, 0.28)],
@@ -636,7 +646,7 @@ def window(x, y, z, w_, h_, face):
     """Recessed window on a wall face: proud frame, inset glowing pane, small chajja (sunshade) above. face: 'S','E','W','N'."""
     nx, ny = {'S': (0, -1), 'N': (0, 1), 'E': (1, 0), 'W': (-1, 0)}[face]; rz = 0 if ny else math.pi / 2
     add(box('wf', (x + nx * 0.05, y + ny * 0.05, z), (w_ + 0.2, 0.1, h_ + 0.2), WHITE_P, rz, 0.02),
-        box('win_glow', (x + nx * 0.07, y + ny * 0.07, z), (w_, 0.08, h_), WIN, rz, 0.0),
+        box('win_glow', (x + nx * 0.07, y + ny * 0.07, z), (w_, 0.08, h_), WINP(), rz, 0.0),   # d31w: lit or dark per window
         box('wmul', (x + nx * 0.1, y + ny * 0.1, z), (0.05, 0.05, h_), WHITE_P, rz, 0.0),
         box('chajja', (x + nx * 0.25, y + ny * 0.25, z + h_ / 2 + 0.2), (w_ + 0.5, 0.5, 0.08), GREY, rz, 0.02))
 
@@ -818,7 +828,7 @@ def how_i_work(x, y):
         add(box('saw', (cx + 0.2, y, TOP + H + 0.55), (W / 3 * 1.08, D + 0.1, 0.14), GREY, tilt=-0.55, bevel=0.02),
             box('saw_glow', (cx - W / 6 + 0.15, y, TOP + H + 0.55), (0.1, D - 0.3, 1.0), WIN, bevel=0.0))
     f = y - D / 2
-    add(box('wf', (x + 0.8, f - 0.05, TOP + 1.7), (3.2, 0.12, 2.0), POST, bevel=0.03), box('win_glow', (x + 0.8, f - 0.08, TOP + 1.7), (2.9, 0.08, 1.7), WIN, bevel=0.0),
+    add(box('wf', (x + 0.8, f - 0.05, TOP + 1.7), (3.2, 0.12, 2.0), POST, bevel=0.03), box('win_glow', (x + 0.8, f - 0.08, TOP + 1.7), (2.9, 0.08, 1.7), WINP(), bevel=0.0),   # d31w: lit or dark per window
         *[box('wm', (x + 0.8 + dx, f - 0.12, TOP + 1.7), (0.06, 0.06, 1.7), POST, bevel=0.0) for dx in (-0.5, 0.5)],
         box('door', (x - 1.9, f - 0.04, TOP + 1.1), (1.1, 0.1, 2.1), TEAL, bevel=0.02), box('canopy', (x - 1.9, f - 0.4, TOP + 2.35), (1.6, 0.8, 0.1), AWN, bevel=0.02),
         box('sign', (x + 0.8, f - 0.08, TOP + 3.05), (3.0, 0.1, 0.5), mat('bd_cream', '#F4EBDD'), bevel=0.03),
@@ -893,14 +903,14 @@ def studio_hall(x, y, z):
     fy = y + 0.3 - (D - 0.6) / 2
     for wx in (-4.2, -2.3, 2.3, 4.2):   # tall recessed lattice windows: deep timber frame, inset glow, white mullion
         add(box('hwf', (x + wx, fy - 0.1, zb + 2.9), (1.4, 0.3, 2.8), TIMBER, bevel=0.04),
-            box('win_glow', (x + wx, fy - 0.12, zb + 2.9), (1.0, 0.3, 2.4), WIN, bevel=0.0),
+            box('win_glow', (x + wx, fy - 0.12, zb + 2.9), (1.0, 0.3, 2.4), WINP(), bevel=0.0),   # d31w: lit or dark per window
             box('hmul', (x + wx, fy - 0.28, zb + 2.9), (0.08, 0.06, 2.4), TIMBER, bevel=0.0),
             box('hmul', (x + wx, fy - 0.28, zb + 2.9), (1.0, 0.06, 0.08), TIMBER, bevel=0.0))
     add(box('hdoorf', (x, fy - 0.1, zb + 1.8), (2.6, 0.3, 3.6), TIMBER, bevel=0.05), box('hdoor', (x, fy - 0.12, zb + 1.7), (2.1, 0.3, 3.3), PILLAR, bevel=0.03),
         box('hknob', (x, fy - 0.3, zb + 1.7), (0.1, 0.06, 3.0), BRASS, bevel=0.0))
     for side in (-1, 1):
         add(box('hwf', (x + side * (W - 0.8) / 2 + side * 0.1, y + 0.3, zb + 2.9), (0.3, 1.6, 2.6), TIMBER, bevel=0.04),
-            box('win_glow', (x + side * (W - 0.8) / 2 + side * 0.12, y + 0.3, zb + 2.9), (0.3, 1.2, 2.2), WIN, bevel=0.0))
+            box('win_glow', (x + side * (W - 0.8) / 2 + side * 0.12, y + 0.3, zb + 2.9), (0.3, 1.2, 2.2), WINP(), bevel=0.0))   # d31w: lit or dark per window
     cols = [(x - W / 2 + 0.2 + i * (W - 0.4) / 7, y - D / 2 - 0.9) for i in range(8)] + [(x + s_ * (W / 2 - 0.2), y - D / 2 + 1.4 + k * 2.2) for s_ in (-1, 1) for k in range(3)]
     for cx_, cy_ in cols:   # red round pillars on stone bases
         add(box('pbase', (cx_, cy_, zb + 0.15), (0.7, 0.7, 0.3), CAP, bevel=0.05), cyl('pillar', (cx_, cy_, zb + 0.3), 0.26, H - 0.3, PILLAR, n=12))
@@ -1117,10 +1127,75 @@ def shop_recol(wall, wall_dk, trim='#EFE0C4', sill='#FFF4E8', frame='#738A8F', g
     return {'#60667D': wall, '#5A6078': wall_dk, '#737990': trim, '#C9C9DD': trim, '#E8E8F0': sill, '#3D3F4B': frame, '#4E5160': frame, '#7DA6E1': glass}
 
 
+def kit_windows(o, rel, seed):
+    """d31w: his windows are big (40-50% of the bay), dark-framed, half lit warm cream, half dark navy. Kenney glass panes are ~0.7 x 0.35 m
+    and recessed: replace each pane with a bigger proud pane + dark frame + mullion, lit panes on the glow material (index 1)."""
+    src = K.load(rel); sa = src.color_attributes['alb']; sb = np.empty(len(src.loops) * 4, np.float32); sa.data.foreach_get('color', sb); sb = sb.reshape(-1, 4)
+    sls = np.empty(len(src.polygons), np.int32); src.polygons.foreach_get('loop_start', sls); slt = np.empty(len(src.polygons), np.int32); src.polygons.foreach_get('loop_total', slt)
+    fc = np.array([sb[a_:a_ + b_, :3].mean(0) for a_, b_ in zip(sls, slt)])
+    g = (fc[:, 2] > 2 * fc[:, 0]) & (fc[:, 2] > 1.4 * fc[:, 1])   # Kenney commercial glass #7DA6E1 / #86ADE4 (face order kept by K.place)
+    me = o.data; bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); lay = bm.loops.layers.float_color['alb']
+    seen, wins = set(), []
+    for f in bm.faces:
+        if not g[f.index] or f.index in seen or abs(f.normal.z) > 0.3:
+            continue
+        st, grp = [f], []; seen.add(f.index)
+        while st:
+            q = st.pop(); grp.append(q)
+            for e in q.edges:
+                for h in e.link_faces:
+                    if g[h.index] and h.index not in seen and h.normal.dot(f.normal) > 0.95:
+                        seen.add(h.index); st.append(h)
+        n = f.normal.copy(); n.z = 0; n.normalize(); t = Vector((0, 0, 1)).cross(n)
+        vs = [v.co for q in grp for v in q.verts]; ts = [v.dot(t) for v in vs]; zs = [v.z for v in vs]
+        wins.append({'f': grp, 'n': n, 't': t, 'd': vs[0].dot(n), 'tc': (min(ts) + max(ts)) / 2, 'zc': (min(zs) + max(zs)) / 2,
+                     'hw': (max(ts) - min(ts)) / 2, 'hh': (max(zs) - min(zs)) / 2})
+    if not wins:
+        bm.free(); return 0
+    zt = max(v.co.z for v in bm.verts); other = [q for q in bm.faces if not g[q.index] and abs(q.normal.z) < 0.3]
+    for w in wins:   # grow toward 1.5 x wide / 2.2 x tall, keeping >= 0.5 m (h) / 0.45 m (v) of wall to the neighbours on the same face
+        same = [u for u in wins if u is not w and u['n'].dot(w['n']) > 0.95 and abs(u['d'] - w['d']) < 0.3]
+        gh = min([abs(u['tc'] - w['tc']) - w['hw'] - u['hw'] for u in same if abs(u['zc'] - w['zc']) < w['hh'] + u['hh']] or [9])
+        gv = min([abs(u['zc'] - w['zc']) - w['hh'] - u['hh'] for u in same if abs(u['tc'] - w['tc']) < w['hw'] + u['hw']] or [9])
+        w['HW'] = max(w['hw'], min(w['hw'] * 1.5, w['hw'] + (gh - 0.5) / 2)); w['HH'] = max(w['hh'], min(w['hh'] * 2.2, w['hh'] + (gv - 0.45) / 2, zt - 0.35 - w['zc']))
+        dw = []
+        for q in other:   # any same-facing wall face whose extent overlaps the new rect (centres miss big wall slabs)
+            if q.normal.dot(w['n']) > 0.95:
+                qt = [v.co.dot(w['t']) for v in q.verts]; qz = [v.co.z for v in q.verts]; qd = q.verts[0].co.dot(w['n'])
+                if min(qt) < w['tc'] + w['HW'] + 0.1 and max(qt) > w['tc'] - w['HW'] - 0.1 and min(qz) < w['zc'] + w['HH'] + 0.1 and max(qz) > w['zc'] - w['HH'] - 0.1 and qd < w['d'] + 0.6:
+                    dw.append(qd)
+        w['D'] = max([w['d']] + dw)   # outermost wall plane over the new rect, so the pane sits proud of it
+    lin = lambda h: K._lin(np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32))
+    FR, LIT, DK = lin('#2A2522'), lin('#F5D39A'), lin('#2A3A55')
+    def quad(w, hw, hh, dz_, off, col, a_, mi, tc=None):
+        c = w['t'] * (w['tc'] if tc is None else tc) + w['n'] * (w['D'] + off); c.z = w['zc'] + dz_
+        vv = [bm.verts.new(c + w['t'] * sx * hw + Vector((0, 0, sz * hh))) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        q = bm.faces.new(vv)
+        q.normal_update()
+        if q.normal.dot(w['n']) < 0:
+            q.normal_flip()
+        q.material_index = mi
+        for l_ in q.loops:
+            l_[lay] = (float(col[0]), float(col[1]), float(col[2]), a_)
+    wr = random.Random(seed); lit = 0
+    for w in wins:
+        on = wr.random() < 0.5; lit += on
+        quad(w, w['HW'] + 0.09, w['HH'] + 0.09, 0, 0.025, FR, 1.0, 0)   # d31w: thick dark frame
+        quad(w, w['HW'], w['HH'], 0, 0.045, LIT if on else DK, 0.5, 1 if on else 0)   # d31w: pane (soft AO)
+        quad(w, 0.035, w['HH'], 0, 0.055, FR, 1.0, 0)   # d31w: centre mullion
+        if w['HH'] > 0.3:
+            quad(w, w['HW'], 0.03, w['HH'] * 0.35, 0.055, FR, 1.0, 0)   # d31w: transom
+    bmesh.ops.delete(bm, geom=[q for w in wins for q in w['f']], context='FACES_ONLY')   # recessed originals sit hidden behind the new pane
+    bm.to_mesh(me); bm.free()
+    me.materials.clear(); me.materials.append(WHITE_P); me.materials.append(WIN)   # d31w: index 0 palette (kit colour stays in 'alb'), 1 = page-lit glow
+    log('kit windows', o.name, len(wins), 'lit', lit, 'pane %.2f x %.2f m' % (2 * wins[0]['HW'], 2 * wins[0]['HH']))
+    return len(wins)
+
+
 def kit_shop(key, rel, x, y, w_, sign, bar, recol=None, z=TOP):
     """Brand shop from a Kenney City Kit Commercial building (CC0), scaled to w_ m wide, front to the south, with our own fascia sign."""
     me = K.load(rel); lo, hi = me['lo'], me['hi']; s = w_ / max(hi[0] - lo[0], hi[1] - lo[1])
-    o = K.place(rel, x - (lo[0] + hi[0]) / 2 * s, y - (lo[1] + hi[1]) / 2 * s, z - lo[2] * s, 0.0, s, recol=recol); side_lift(o); add(o)
+    o = K.place(rel, x - (lo[0] + hi[0]) / 2 * s, y - (lo[1] + hi[1]) / 2 * s, z - lo[2] * s, 0.0, s, recol=recol); side_lift(o); kit_windows(o, rel, 31 + sum(map(ord, key))); add(o)   # d31w: big lit/dark windows
     W, D, H = (hi[0] - lo[0]) * s, (hi[1] - lo[1]) * s, (hi[2] - lo[2]) * s
     f = y - D / 2
     zs = z + min(3.2, H * 0.62); add(box('sign', (x, f - 0.14, zs), (W * 0.62, 0.16, 0.62), sign, bevel=0.04))
@@ -1164,7 +1239,7 @@ def travel_kiosk(x, y):
     """Travel kiosk: teal booth, glowing ticket window, striped awning, sign, suitcases, an arrow signpost."""
     add(box('kb', (x, y, TOP + 1.3), (2.8, 2.2, 2.6), TEAL, bevel=0.08), box('kband', (x, y, TOP + 0.2), (2.9, 2.3, 0.4), CAP, bevel=0.04),
         box('kroof', (x, y, TOP + 2.72), (3.3, 2.7, 0.24), WHITE_P, bevel=0.06),
-        box('kwf', (x, y - 1.12, TOP + 1.55), (1.8, 0.2, 1.1), WHITE_P, bevel=0.03), box('win_glow', (x, y - 1.14, TOP + 1.55), (1.5, 0.2, 0.85), WIN, bevel=0.0),
+        box('kwf', (x, y - 1.12, TOP + 1.55), (1.8, 0.2, 1.1), WHITE_P, bevel=0.03), box('win_glow', (x, y - 1.14, TOP + 1.55), (1.5, 0.2, 0.85), WINP(), bevel=0.0),   # d31w: lit or dark per window
         box('kcount', (x, y - 1.35, TOP + 1.0), (2.0, 0.5, 0.1), WOOD, bevel=0.03),
         box('ksign', (x, y - 1.0, TOP + 3.25), (2.6, 0.16, 0.7), BOARD[2], bevel=0.05), box('ksbar', (x, y - 1.1, TOP + 3.25), (1.9, 0.06, 0.16), BOARD[1], bevel=0.0))
     for i in range(6):
@@ -1194,7 +1269,7 @@ def mcd_shop(x, y):
     add(box('mb', (x, y, TOP + H / 2), (W, D, H), MCRED, bevel=0.1), box('mbase', (x, y, TOP + 0.2), (W + 0.12, D + 0.12, 0.4), STONE2, bevel=0.04))
     f = y - D / 2
     for wx in (-2.6, 2.6):   # deep-set shop windows
-        add(box('mwf', (x + wx, f - 0.12, TOP + 1.9), (2.6, 0.3, 2.0), WHITE_P, bevel=0.05), box('win_glow', (x + wx, f - 0.14, TOP + 1.9), (2.2, 0.3, 1.6), WIN, bevel=0.0),
+        add(box('mwf', (x + wx, f - 0.12, TOP + 1.9), (2.6, 0.3, 2.0), WHITE_P, bevel=0.05), box('win_glow', (x + wx, f - 0.14, TOP + 1.9), (2.2, 0.3, 1.6), WINP(), bevel=0.0),   # d31w: lit or dark per window
             box('mmul', (x + wx, f - 0.3, TOP + 1.9), (0.08, 0.06, 1.6), WHITE_P, bevel=0.0))
     add(box('mdf', (x, f - 0.12, TOP + 1.4), (1.8, 0.3, 2.7), WHITE_P, bevel=0.05), box('win_glow', (x, f - 0.14, TOP + 1.35), (1.4, 0.3, 2.4), WIN, bevel=0.0))
     for i in range(7):   # red/white striped awning over the windows
@@ -1597,12 +1672,12 @@ def near_path(x, y):
 
 def put_first(fn, r, cands, *a):   # first candidate that clears the path band and other props
     for x, y in cands:
-        if near_path(x, y) >= 1.4 + r and free(x, y, r + 0.1):
-            return fn(x, y, *a)
+        if near_path(x, y) >= 1.4 + r and free(x, y, r + 0.1) and (k_ := fn(x, y, *a)) is not False:
+            return k_
     g_ = sorted(((xx, yy) for xx in np.arange(-HX + 2, HX - 2, 0.5) for yy in np.arange(-HY + 2, HY - 2, 0.5)), key=lambda q: math.dist(q, cands[0]))
     for x, y in g_:
-        if near_path(x, y) >= 1.4 + r and near_path(x, y) < 3.1 + r and free(x, y, r + 0.1):   # still kerbside: within a lane of a path
-            log('put_first grid', round(x, 1), round(y, 1)); return fn(x, y, *a)
+        if near_path(x, y) >= 1.4 + r and near_path(x, y) < 3.1 + r and free(x, y, r + 0.1) and (k_ := fn(x, y, *a)) is not False:   # still kerbside: within a lane of a path
+            log('put_first grid', round(x, 1), round(y, 1)); return k_
     log('put_first skipped', [why(x, y, r) for x, y in cands])
 
 
@@ -1676,7 +1751,7 @@ def build_studio():
     put_first(deepstambh, 0.85, [(-10.0, -2.4), (-10.2, -4.8), (-9.6, 1.0)]); pigeons([(-2.0, -5.5, 0.6), (-1.3, -5.0, 2.4), (1.1, -5.9, -1.0)])   # h5 gaps 2+3: landmark + plaza birds
     put_first(matkas, 0.95, [(-8.4, -5.6), (-1.6, -6.9), (1.2, -7.3), (-2.6, -7.4)], 4)   # h6: west of the plaza square ((6.8,-1.6) blocked the KeyS walk from the spawn); the plaza front row is the name board span (fountain took the rest); h2: his onggi cluster -> a group of 4 matkas
     put_first(bench, 0.65, [(5.6, -3.4), (1.6, -3.4), (6.5, -6.6)], 0.0)   # b1: his 4 benches sit beside paths, back to the plaza
-    put_first(taxi, 0.95, [(9.6, -2.2), (-4.4, -1.4)]); lively('studio')   # l1: a cab + chai drinkers on the start island
+    S.setdefault('taxi_req', []).append([(9.6, -2.2), (-4.4, -1.4)]); lively('studio')   # l1: a cab + chai drinkers on the start island
     signboard(-7.4, -8.6, 0.0, BOARD[0])   # s3: (4.5,-2.2) sat 1.7 m from the spawn; bin_(0.5, -6.6); hydrant(6.2, -6.6)   # s2: no pier (islands float in the sky now)
     lawn(-11.4, -8.4, -9.4, -3.2, trees=0); lawn(-11.4, -3.2, -6.2, -0.75, trees=0)   # r14: x1 -7.1 -> -6.2 (steps moved east);   # r13: front-left lawn bed under the terrace = the green mass his phone frame shows left of the palace
     for gx in np.arange(-10.6, -6.7, 0.75):   # lush: tall tufts across the bed, not only its edges
@@ -1695,10 +1770,10 @@ def build_studio():
 
 
 def build_work():
-    S['paths'] = [[(-HX, WEST_Y), (-10.4, 0.4), (-9.0, -1.0), (6.8, -1.0), (8.9, -3.0), (10.0, -5.2), (11.0, EAST_Y), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
+    # d31: gentler westbound turn off the bridge (scooter cut the old 1 m corner into the pond rim), same shape as travel
+    S['paths'] = [[(-HX, WEST_Y), (-10.4, 0.4), (-9.0, -1.0), (6.8, -1.0), (8.6, -2.8), (9.3, -5.0), (10.0, -6.1), (HX, EAST_Y)], [(3.3, -1.0), (3.3, -0.3)],
                   [(-9.0, -1.0), (-9.0, -4.0), (-7.0, -6.0), (-3.4, -6.0)], [(7.4, -6.0), (9.9, -6.0)]]
     zt = terrace(-2.0, 0.6, 8.6, 9.2, 0.45, step_x=3.3, step_w=3.0)
-    taxi(2.0, -3.5)   # s2
     kit_shop('my_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-n.glb', 3.3, 5.1, 7.0, BOARD[0], CAP, recol=shop_recol('#A14E3C', '#8C4434'), z=zt)   # r10: 9.0 -> 7.0 m (0.78x, hero buildings ~25% too big vs the hero); r3: bold kit hero
     kit_shop('how_i_work', 'kenney-city-kit-commercial/x/Models/GLB format/building-k.glb', -7.4, 5.8, 6.4, BOARD[1], CAP, recol=shop_recol('#F8DDCF', '#E6C8B8'))
     potted(-10.4, 3.4, s=1.1)
@@ -1710,7 +1785,7 @@ def build_work():
     kit_tree(-10.8, -3.0, '#D8673A', 'tree_oak.glb', 3.4)
     put_first(bench, 0.65, [(5.4, -3.0)], 0.0)
     signboard(-10.6, -4.6, 0.0, BOARD[1]); lamp(-7.6, -3.6); lamp(7.3, 0.2); lamp(-1.2, 0.2)
-    put_first(bench, 0.65, [(7.0, -8.0)], 0.0); scooter(-1.6, -3.8, 0.3, SCOOT[3]); lively('work')
+    put_first(bench, 0.65, [(7.0, -8.0)], 0.0); scooter(-1.6, -3.8, 0.3, SCOOT[3]); S.setdefault('taxi_req', []).append([(2.0, -3.5), (0.5, -3.4), (-1.0, -3.4)]); lively('work')   # d31: placed after the lawns/trees so the canopy test sees them
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7), (HX, EAST_Y, 1.7)]
 
 
@@ -1719,7 +1794,6 @@ def build_travel():
                   [(0.5, -0.6), (0.5, -3.2), (-1.3, -5.0), (-6.0, -5.0)]]
     # drive: east diagonal = 4 turns <= 31 deg, none past the bridge end (x 10.8), so the 3.4 m turn radius fits
     globe_landmark(-4.6, 5.4)
-    taxi(4.5, -3.0)   # s2
     travel_kiosk(0.5, 6.4)
     place('say_hello', 6.4, 5.4, *PLACES['say_hello'][3:], rz=math.pi / 2)   # l1: square to the grid like the other shops, door to the camera (rz 0 = door west/camera-left; r6 had 0.6 = tilted)
     rangoli(1.1, 3.6, 0.5)
@@ -1734,7 +1808,7 @@ def build_travel():
     signboard(-9.0, -2.6, 0.0, BOARD[2]); cart(-3.0, -2.4, 0.3)
     kit_tree(-10.9, 5.5, '#EE9FBA', 'tree_oak.glb', 3.3)
     st_ = rnd.getstate(); lawn(-11.3, -7.4, -7.2, -3.9, trees=0); rnd.setstate(st_)   # h6 gap 4: broad west lawn behind the front row (name board), 1.7 m off the (-6,-5) path end; rnd kept so later scatter does not shift
-    lively('travel')
+    S.setdefault('taxi_req', []).append([(4.5, -3.0), (2.5, -3.0), (6.0, 1.2)]); lively('travel')   # d31: after the trees
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7), (HX, EAST_Y, 1.7)]
 
 
@@ -1753,9 +1827,9 @@ def build_brands():
     kit_tree(-10.4, -8.4, '#EE9FBA', 'tree_oak.glb', 3.2); kit_tree(-10.6, 2.6, '#D8673A', 'tree_default.glb', 3.0)
     matkas(-8.6, -6.2)
     lamp2(-3.2, 1.6); lamp2(2.6, -2.0); lamp2(-8.9, -3.0)   # i5: brands town = heritage double lamps
-    hedge(-6.6, -9.2, -4.0, -8.6); put_first(taxi, 0.95, [(3.5, -7.6), (5.5, -2.6), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0)   # s2: no pier
+    hedge(-6.6, -9.2, -4.0, -8.6); S.setdefault('taxi_req', []).append([(3.5, -7.6), (5.5, -2.6), (-3.0, -8.2)]); shamiana([(-2.0, -3.3)], w=4.2, d=3.0)   # s2: no pier
     put_first(vada_cart, 0.75, [(-4.2, -2.4), (6.9, -2.4), (-8.0, -7.4)])   # b1: kerbside food stall
-    put_first(bench, 0.65, [(-8.0, -2.3), (4.0, -7.6), (-3.0, -7.6)], math.pi); lively('brands')
+    put_first(bench, 0.65, [(-8.0, -2.3), (4.0, -7.6), (-3.0, -7.6)], math.pi); put_first(bench, 0.65, [(-3.0, -7.6), (0.8, -7.6), (6.5, -7.4)], math.pi); lively('brands')   # d31: 2nd brands bench (lively seats 2 benches)
     S['skip_kerb'] += [(-HX, WEST_Y, 1.7)]
 
 
@@ -1779,7 +1853,7 @@ def person(x, y, h, spec='C', sit=False, **over):
     if sit:
         over.setdefault('seat_h', 0.46)
     before = set(bpy.data.objects)
-    PPL.make_person(spec, (x, y, TOP), h, 1.62, **over)
+    PPL.make_person(spec, (x, y, TOP), h, 1.75, **over)   # d31: same height as the hero (1.75 m)
     bpy.context.view_layer.update()
     new = [o for o in bpy.data.objects if o not in before]; ms = [o for o in new if o.type == 'MESH']
     for o in ms:
@@ -1791,7 +1865,8 @@ def person(x, y, h, spec='C', sit=False, **over):
     for o in ms:
         if T > P_TRIS:
             d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = max(0.002, P_TRIS / T); apply_mods(o)   # 0.02 floor left 3.8k tris a figure (studio glb 1.08 MB)
-    add(*ms); log('person', spec, 'sit' if sit else 'stand', round(x, 1), round(y, 1), 'tris %d -> %d' % (T, sum(tris(o) for o in ms)))
+    o_ = join(ms, 'pp_%s_%d' % ('sit' if sit else 'stand', i)); S.setdefault('ppl', []).append(o_); add(o_)   # d31: own node, so the page can make it breathe / sway
+    log('person', spec, 'sit' if sit else 'stand', round(x, 1), round(y, 1), 'tris %d -> %d' % (T, tris(o_)))
     spot(x, y, 0.35)
     if not sit:
         collide((x, y, TOP + 0.8), (0.4, 0.4, 1.6))
@@ -1843,7 +1918,7 @@ def lively(iid):
             m = S['marks'].get('starbucks')
             if n_ and m:   # vada kerb has no free spot: its 2 stand at Starbucks west, then the front
                 door = (m[0], m[1] - m[3] / 2)
-                for c_ in ((m[0] - 2.4, door[1] - 0.8), (m[0], door[1] - 2.2), (m[0] - 3.6, door[1] - 2.0)):
+                for c_ in ((m[0] - 2.4, door[1] - 0.8), (m[0], door[1] - 2.2), (m[0] - 3.6, door[1] - 2.0), (m[0] + 1.4, door[1] - 2.6), (m[0] - 1.4, door[1] - 3.0)):   # d31: 2 more front spots
                     n_ -= group(c_, n_, door)
 
 
@@ -1894,6 +1969,8 @@ for iid, name, cx, cy in ISLANDS:
     verge()
     edge_tufts()
     fill_empty = fill(iid) if iid != 'studio' else 0
+    for c_ in S.pop('taxi_req', []):   # d31: cabs go in after every tree pass, so the canopy test sees all trees
+        put_first(taxi, 0.95, c_)
     flowers()
     shell(iid)
     new = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
@@ -1901,9 +1978,12 @@ for iid, name, cx, cy in ISLANDS:
         o.data.transform(Matrix.Translation((cx, cy, 0)))
     for o in new:
         write_albedo(o)
-    trees_ = [o for o in S['trees']]
-    stat = [o for o in new if o not in set(trees_)]
+    trees_ = [o for o in S['trees']]; ppl = [o for o in S.pop('ppl', []) if o.name in bpy.data.objects]
+    stat = [o for o in new if o not in set(trees_) and o not in set(ppl)]
     JOINED[iid] = {'static': join(stat, 'static_' + iid), 'trees': join(trees_, 'trees_' + iid)}
+    for o in ppl:   # d31: origin at the feet so the page can turn / bob each figure in place
+        vs = [v.co for v in o.data.vertices]; f = Vector((sum(v.x for v in vs) / len(vs), sum(v.y for v in vs) / len(vs), min(v.z for v in vs)))
+        o.data.transform(Matrix.Translation(-f)); o.location = f; JOINED[iid][o.name] = o
     W = lambda x, y: [round(x + cx, 3), round(y + cy, 3)]
     for k, v in S['marks'].items():
         if k in PLACES:
