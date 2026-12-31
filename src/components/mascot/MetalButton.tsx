@@ -31,6 +31,7 @@ export function MetalButton({ children, className, ref, from, paused = false, ..
   const [on, setOn] = useState(false)
   const pausedRef = useRef(paused)
   pausedRef.current = paused
+  const wakeRef = useRef<() => void>(undefined)
 
   useEffect(() => {
     const button = buttonRef.current
@@ -88,20 +89,25 @@ export function MetalButton({ children, className, ref, from, paused = false, ..
     let last = 0
     let drawn = false
     const tick = (t: number) => {
+      // Paused: the loop stops; the `paused` effect below starts it again.
+      if (pausedRef.current) { frame = 0; return }
       frame = requestAnimationFrame(tick)
-      if (t - last < 1000 / FPS || pausedRef.current) return
+      if (t - last < 1000 / FPS) return
       last = t
       if (!draw()) return
       if (!drawn) setOn((drawn = true))
       if (still) cancelAnimationFrame(frame) // one still frame of chrome
     }
     frame = requestAnimationFrame(tick)
+    wakeRef.current = () => { if (!frame && !(still && drawn)) frame = requestAnimationFrame(tick) }
     return () => {
       cancelAnimationFrame(frame)
+      wakeRef.current = undefined
       resize.disconnect()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `from` is a stable ref
   }, [])
+  useEffect(() => { if (!paused) wakeRef.current?.() }, [paused])
 
   return (
     <>

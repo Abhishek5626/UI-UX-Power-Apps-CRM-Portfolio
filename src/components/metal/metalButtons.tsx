@@ -100,7 +100,7 @@ export function startMetalButtons() {
       hc.globalCompositeOperation = 'copy'
       hc.drawImage(m.ring, 0, 0)
     }
-    el.classList.add('is-metal')
+    if (!el.classList.contains('is-metal')) el.classList.add('is-metal')
   }
 
   let frame = 0

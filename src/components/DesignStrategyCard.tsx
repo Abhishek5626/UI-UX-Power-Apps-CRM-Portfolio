@@ -328,6 +328,7 @@ export function DesignStrategyCard() {
     let spinFrame = 0
     let spinGen = 0
     let sweepFrame = 0
+    let sweepWait = 0
     let sweepButton: HTMLButtonElement | null = null
     let sweepElapsed = 0
     let sweepLast = 0
@@ -476,6 +477,8 @@ export function DesignStrategyCard() {
       if (sweepButton === button) {
         sweepButton = null
         cancelAnimationFrame(sweepFrame)
+        clearTimeout(sweepWait)
+        sweepFrame = sweepWait = 0
       }
     }
 
@@ -495,14 +498,22 @@ export function DesignStrategyCard() {
         sweepWritten = now
         sweepButton.style.backgroundPosition = `${(100 - 100 * progress).toFixed(1)}% center`
       }
-      if (progress < 1) sweepFrame = requestAnimationFrame(sweepTick)
-      else clearSweep(sweepButton)
+      sweepFrame = 0
+      if (progress >= 1) clearSweep(sweepButton)
+      // Held: no rAF spin. Offscreen/pointer holds restart from setSweepPaused; pan/sheet holds re-check every 100 ms.
+      else if (!held) sweepFrame = requestAnimationFrame(sweepTick)
+      else if (!sweepPaused) sweepWait = window.setTimeout(() => {
+        sweepWait = 0
+        sweepLast = performance.now()
+        sweepFrame = requestAnimationFrame(sweepTick)
+      }, 100)
     }
 
     const setSweepPaused = (paused: boolean) => {
       if (sweepPaused === paused) return
       sweepPaused = paused
       sweepLast = performance.now()
+      if (!paused && sweepButton && !sweepFrame && !sweepWait) sweepFrame = requestAnimationFrame(sweepTick)
     }
 
     const startSweep = (button: HTMLButtonElement) => {
@@ -521,6 +532,8 @@ export function DesignStrategyCard() {
       sweepElapsed = 0
       sweepPaused = offscreen
       sweepLast = performance.now()
+      clearTimeout(sweepWait)
+      sweepWait = 0
       sweepFrame = requestAnimationFrame(sweepTick)
     }
 
@@ -1017,6 +1030,7 @@ export function DesignStrategyCard() {
       cancelAnimationFrame(spinFrame)
       cancelAnimationFrame(nudgeFrame)
       cancelAnimationFrame(sweepFrame)
+      clearTimeout(sweepWait)
       cancelAnimationFrame(timerFrame)
       for (const timer of timers) window.clearTimeout(timer)
       observer.disconnect()
