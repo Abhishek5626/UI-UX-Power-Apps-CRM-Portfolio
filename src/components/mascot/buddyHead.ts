@@ -815,6 +815,20 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
   }
   let disposed = false
   let paused = false
+  let offscreen = false
+  // Off-screen heads stop drawing: three heads drawing every frame cost ~1 s of each 3 s on a phone.
+  const run = () => {
+    if (disposed || paused || offscreen || !compiled || !host.isConnected) renderer.setAnimationLoop(null)
+    else {
+      last = performance.now()
+      renderer.setAnimationLoop(frame)
+    }
+  }
+  const seen = new IntersectionObserver((es) => {
+    offscreen = !es[es.length - 1].isIntersecting
+    run()
+  })
+  seen.observe(renderer.domElement)
   const attach = (to: HTMLElement) => {
     host = to
     host.append(renderer.domElement)
@@ -824,9 +838,7 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     void warmUp().then(() => {
       if (disposed) return
       compiled = true
-      if (paused) return
-      last = performance.now()
-      renderer.setAnimationLoop(frame)
+      run()
     })
   }
   if (seat) attach(seat)
@@ -838,11 +850,7 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     attach,
     pause(on) {
       paused = on
-      if (on) renderer.setAnimationLoop(null)
-      else if (host.isConnected && compiled) {
-        last = performance.now()
-        renderer.setAnimationLoop(frame)
-      }
+      run()
     },
     get outfit() {
       return outfit
@@ -904,6 +912,7 @@ export function mountHead(seat: HTMLElement | null, env: () => HTMLCanvasElement
     dispose() {
       disposed = true
       renderer.setAnimationLoop(null)
+      seen.disconnect()
       removeEventListener('pointermove', onMove)
       sizer.disconnect()
       scene.traverse((o) => {
