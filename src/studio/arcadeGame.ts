@@ -308,7 +308,7 @@ type Walker = { x: number; y: number; dir: number; path: number[][]; t: number; 
 const FLAG_IDS = ['thailand', 'vietnam', 'azerbaijan', 'india', 'russia']
 const CHAT = {
   person: ['Lovely day for a walk.', 'The flags are west, past the crosswalk.', 'Wait for the green light. Drivers here shout.', 'The dog loves snacks. Just saying.', 'LinkedIn is the blue tower to the east.', 'The post office up north takes project briefs.', 'Nice hoodie.', 'Five flags so far. I wonder where he goes next.', 'The fountain is my favourite spot.'],
-  glint: ['I am Glint. I live on this page.', 'Psst. Keep tapping me on the page above.', 'Just out for a float.', 'Beep.'],
+  glint: ['I am Ann. I live on this page.', 'Psst. Keep tapping me on the page above.', 'Just out for a float.', 'Beep.'],
 }
 const BF: [number, number, string][] = [[6, 17.5, '#fff'], [8, 23, '#ffd257'], [28, 17, '#f58ac0'], [33, 21, '#fff'], [52, 23.5, '#ffd257'], [6, 31, '#f58ac0'], [30, 1, '#fff'], [40, 37, '#ffd257']]
 export function createGame(cv: Cv, labels: HTMLElement, hooks: { say: (s: Spot | null) => void; moved: () => void; muted: () => boolean; stamps: (n: number) => void }) {

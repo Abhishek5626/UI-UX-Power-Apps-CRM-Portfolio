@@ -73,7 +73,7 @@ const STACK: { name: string; cls: string; face: ReactNode; ghost: ReactNode }[] 
   { name: 'Figma', cls: 'is-figma', face: <FigmaMark />, ghost: <FigmaMark mono /> },
   { name: 'GitHub', cls: 'is-github', face: <Mark d={GITHUB} />, ghost: <Mark d={GITHUB} /> },
   { name: 'ChatGPT', cls: 'is-gpt', face: <Mark d={OPENAI} />, ghost: <Mark d={OPENAI} /> },
-  { name: 'Glint', cls: 'is-glint', face: null, ghost: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="9" cy="11" r="1.2" fill="currentColor" /><circle cx="15" cy="11" r="1.2" fill="currentColor" /><path d="M9.5 14.5q2.5 2 5 0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg> },
+  { name: 'Ann', cls: 'is-glint', face: null, ghost: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="9" cy="11" r="1.2" fill="currentColor" /><circle cx="15" cy="11" r="1.2" fill="currentColor" /><path d="M9.5 14.5q2.5 2 5 0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg> },
 ]
 
 type Rect4 = { x: number; y: number; w: number; h: number }

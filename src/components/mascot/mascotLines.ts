@@ -3,7 +3,7 @@
  * Draft for the user's review (19 Dec 2026): every line must stay true, and project names stay the NDA names.
  * The voice comes later; each line will get a recording and word timings, like adamperlis.com's guide.
  */
-export const MASCOT_NAME = 'Glint'
+export const MASCOT_NAME = 'Ann'
 
 /** Hatched: a quick hello centre stage (like Buddy's "Oh! Hi!"), then the rest once he's in his seat. */
 export const helloLine = `Oh! Hi! I'm ${MASCOT_NAME}.`

@@ -1,6 +1,6 @@
 // Island overlay: every screen over the 3D scene. Reference structure (danielyesung.com), our words, our rules.
 // Mount once: <UI /> (it reads/writes the `ui` store in ./store.js). Needs ./ui.css.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ui, useUI, slots, placeName, isPhone } from './store';
 import { Ico, ACT_ICON, WORK_ICON } from './icons';
 import './ui.css';
@@ -147,10 +147,13 @@ export default function UI() {
 
 // ---------------------------------------------------------------- 1 loading: the scene shows the clay chain; we add one line + progress
 function Loading() {
+  const [annD] = useState(() => -(Date.now() % 5200) + 'ms');
+  useLayoutEffect(() => { window.__annSync?.(); }, []);
   const [l, t] = [useUI(s => s.loaded), useUI(s => s.total)], pct = Math.round(t ? Math.min(1, l / t) * 100 : 0);
   return <div className="u-load" role="status" aria-live="polite">
+    <span className="ann" aria-hidden="true" style={{ '--ann-d': annD }}><b><i /></b></span>
     <p className="u-load__name">{useUI(s => s.content)?.owner || 'Abhishek'}</p>
-    <p className="u-load__t">Laying the stones for my little islands</p>
+    <p className="u-load__t">Ann is taking you to the islands</p>
     <div className="u-load__bar" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
     <p className="u-load__n">{pct}%</p>
   </div>;
@@ -212,7 +215,8 @@ function goClassic(e) {
   try { sessionStorage.setItem('view-swap', 'classic'); } catch { /* private mode: no cover, plain load */ }
   let dark = false; try { dark = localStorage.getItem('project-view-theme') === 'dark'; } catch { /* default light */ }
   const w = document.createElement('div'); w.className = 'view-wipe' + (dark ? ' is-dark' : ''); w.setAttribute('aria-hidden', 'true');
-  document.body.append(w);
+  w.innerHTML = '<div class="view-wipe__in"><span class="ann" style="--ann-d:' + -(Date.now() % 5200) + 'ms"><b><i></i></b></span><p>Back to the studio</p></div>';
+  document.body.append(w); window.__annSync?.();
   requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.leaving = 'classic'; }));
   setTimeout(() => { location.href = CLASSIC_URL; }, reduce ? 0 : 460);
 }

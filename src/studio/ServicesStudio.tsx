@@ -157,7 +157,7 @@ export function ServicesStudio({ uid = 'sv', title = 'Services I Offer', items =
         <div className="sv-stage" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${sel}`} style={{ order: sel * 2 + 1 }}
           onTouchStart={e => { sx.current = e.touches[0].clientX }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - sx.current; if (Math.abs(d) > 60) pick((sel + (d < 0 ? 1 : -1) + items.length) % items.length) }}>
           <div className="sv-term">
-            <div className="sv-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sv-title"><i className="sv-live" data-busy={busy} />agent<i className="sv-sep" /><Ft name="Glint/" />~/Glint — zsh</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
+            <div className="sv-bar"><span className="sv-dots" aria-hidden="true"><i /><i /><i /></span><span className="sv-title"><i className="sv-live" data-busy={busy} />agent<i className="sv-sep" /><Ft name="Ann/" />~/Ann — zsh</span><span className="sv-dots is-ghost" aria-hidden="true" /></div>
             {/* Screen readers get the whole script at once; the typed copy is visual. */}
             <p className="sv-sr">{`${cmdOf(items[sel].name)}. Loading skills ${s.skills.join(', ')}. ${s.steps.join('. ')}. Files: ${s.files.join(', ')}. Output: ${s.out}.`}</p>
             <div className="sv-out" aria-hidden="true" key={sel}>

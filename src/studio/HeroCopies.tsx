@@ -174,7 +174,7 @@ export function HeroMix({ n, glint }: { n: number; glint: (size: number) => Reac
       <Nav cls="is-pill" end={<><a href="#contact">Free audit</a><a className="hc-btn" href="#contact">Book a call</a></>} />
       <div className="hc-center">
         <div className="hm-core">{glint(240)}<i className="hm-ring" aria-hidden="true" /></div>
-        <Bubble cls="is-top">Hi, I’m Glint. I’ll walk you through how Abhishek works.</Bubble>
+        <Bubble cls="is-top">Hi, I’m Ann. I’ll walk you through how Abhishek works.</Bubble>
         <span className="hc-chip"><b>✦</b> Taking <Ph>N</Ph> clients for <Ph>MONTH</Ph></span>
         {HM_H1()}<p>{SUB}</p>{HM_CTA()}
       </div>
@@ -198,7 +198,7 @@ export function HeroMix({ n, glint }: { n: number; glint: (size: number) => Reac
       <div className="hc-gridlines" aria-hidden="true"><i /><i /></div>
       <Nav cls="" end={<a className="hc-btn is-dark" href="#contact">Book a call</a>} />
       <div className="hc-center">
-        <div className="hm-cell">{glint(200)}<span className="hm-tag">[ GLINT ]</span></div>
+        <div className="hm-cell">{glint(200)}<span className="hm-tag">[ ANN ]</span></div>
         <Bubble cls="is-top is-dark">Paste your site. I’ll get Abhishek to look at it.</Bubble>
         <span className="hc-chip">Taking <Ph>N</Ph> clients for <Ph>MONTH</Ph> ›</span>
         <h1>Senior design <Tile d={PEN} cls="is-fire" /> and real code <Tile d={CODE} cls="is-fire" /> <em>from one person</em></h1>
@@ -212,7 +212,7 @@ export function HeroMix({ n, glint }: { n: number; glint: (size: number) => Reac
       <Nav cls="is-centre" end={<><a href="#contact">Free audit</a><a className="hc-btn" href="#contact">Book a call</a></>} />
       <div className="hc-blueprint" aria-hidden="true" />
       <div className="hm-canvas">
-        <div className="hm-select">{glint(220)}<i /><i /><i /><i /><span className="hm-size">Glint · 220 × 220</span></div>
+        <div className="hm-select">{glint(220)}<i /><i /><i /><i /><span className="hm-size">Ann · 220 × 220</span></div>
         <Bubble cls="is-right">Yes, he designed me too. Scroll and I’ll show you the rest.</Bubble>
       </div>
       <div className="hc-center">

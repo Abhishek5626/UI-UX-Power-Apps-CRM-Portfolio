@@ -81,7 +81,7 @@ export function ServicesFlow() {
   const flat = (e: React.PointerEvent<HTMLDivElement>) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry') }
   const slab = { onPointerMove: tilt, onPointerLeave: flat, onClick: () => pick(sel), title: 'Run again' }
   const pick = (i: number) => { auto.current = false; started.current = true; if (i === sel) setAgain(a => a + 1); else setSel(i) }
-  const status = ph < 0 ? 'Ready' : ph === 0 ? 'Reading your brief' : ph <= 4 ? 'Glint is working' : ph === 5 ? 'Abhishek reviews' : 'Sent to your project'
+  const status = ph < 0 ? 'Ready' : ph === 0 ? 'Reading your brief' : ph <= 4 ? 'Ann is working' : ph === 5 ? 'Abhishek reviews' : 'Sent to your project'
   const inOn = ph >= 0 && ph <= 4, midOn = ph === 5, outOn = ph === 6
 
   return (
@@ -127,7 +127,7 @@ export function ServicesFlow() {
           </div>
 
           <div className="sf-core">
-            <div className={`sf-box is-ai${inOn ? ' is-lit' : ''}`} {...slab}>{inOn && <Sparks />}<div className="sf-slab"><span><i className="sf-seat" data-glint-stop="" /></span></div><em>Glint · AI</em></div>
+            <div className={`sf-box is-ai${inOn ? ' is-lit' : ''}`} {...slab}>{inOn && <Sparks />}<div className="sf-slab"><span><i className="sf-seat" data-glint-stop="" /></span></div><em>Ann · AI</em></div>
             <div className={`sf-box is-me${midOn ? ' is-lit' : ''}`} {...slab}>{midOn && <Sparks />}<div className="sf-slab"><span><img className="sf-photo" src={ME} alt="" loading="lazy" /></span></div><em>Abhishek</em></div>
             <p className="sf-status" data-done={ph >= 6} data-busy={ph >= 0 && ph < 6} aria-live="polite"><i />{status}<span className="sf-pips" aria-hidden="true"><b data-on={ph >= 1} /><b data-on={ph >= 5} /><b data-on={ph >= 6} /></span></p>
           </div>
@@ -139,7 +139,7 @@ export function ServicesFlow() {
               <p className="sf-sec">Channels</p>
               <p className="sf-item is-cur"><i>#</i>your-project</p><p className="sf-item"><i>#</i>design</p><p className="sf-item"><i>#</i>launch</p>
               <p className="sf-sec">Apps</p>
-              <p className="sf-item"><i className="sf-app"><Sparkle /></i>Glint</p>
+              <p className="sf-item"><i className="sf-app"><Sparkle /></i>Ann</p>
             </div>
             <div className="sf-main">
               <div className="sf-bar"><b><i>#</i>your-project</b><span>3 members</span></div>
@@ -151,7 +151,7 @@ export function ServicesFlow() {
               <div className="sf-feed" key={`f${sel}-${again}`}>
                 {ph >= 1 && <div className="sf-msg is-ai">
                   <span className="sf-av"><Sparkle /></span>
-                  <div><p className="sf-who"><b>Glint</b><i>APP</i><time>9:01</time></p><p className="sf-what"><strong>{s.name}</strong></p>
+                  <div><p className="sf-who"><b>Ann</b><i>APP</i><time>9:01</time></p><p className="sf-what"><strong>{s.name}</strong></p>
                     <ul>{s.steps.map((t, k) => <li key={t} className={ph >= k + 2 || ph >= 5 ? 'is-done' : ph === k + 1 ? 'is-now' : ''}><Tick on={ph >= k + 2 || ph >= 5} />{t}</li>)}</ul></div>
                 </div>}
                 {ph >= 6 && <div className="sf-msg is-me">

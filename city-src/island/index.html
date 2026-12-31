@@ -23,14 +23,28 @@ html[data-arrive="in"] .view-cover { opacity: 0; transition: opacity 480ms cubic
   text-align: center; color: #6f5d4f; font: 500 15px/1.15 Inter, system-ui, sans-serif; }
 @media (hover: hover) and (min-width: 700px) { .view-cover__load { bottom: calc(24px + 12%); } }
 .view-cover__load p { margin: 0 0 14px; }
-.view-cover__load p:first-child { margin-bottom: 4px; font-size: 17px; font-weight: 650; color: #2c2825; }
-.view-cover__load i { display: block; height: 4px; margin-bottom: 30px; border-radius: 4px; background: rgba(111, 93, 79, .16); }
+.view-cover__load p:first-of-type { margin-bottom: 4px; font-size: 17px; font-weight: 650; color: #2c2825; }
+.view-cover__load > i { display: block; height: 4px; margin-bottom: 30px; border-radius: 4px; background: rgba(111, 93, 79, .16); }
 @media (prefers-reduced-motion: reduce) { html[data-arrive="in"] .view-cover { transition-duration: 160ms; } }
+/* Ann, the site's guide (31 Dec), on the covers and the loading line: the same SVG sprite as src/components/view-links.css. */
+:root {
+  --ann-orb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='.45' y1='0' x2='.55' y2='1'%3E%3Cstop offset='0' stop-color='%23f2c8ea'/%3E%3Cstop offset='.42' stop-color='%23d6bdf0'/%3E%3Cstop offset='.64' stop-color='%23c0b6f2'/%3E%3Cstop offset='1' stop-color='%23a9c2f0'/%3E%3C/linearGradient%3E%3CradialGradient id='h' cx='.38' cy='.26' r='.5'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='28' cy='28.5' rx='26' ry='27' fill='url(%23g)'/%3E%3Cellipse cx='28' cy='28.5' rx='26' ry='27' fill='url(%23h)'/%3E%3Cpath d='M23.5 35.5q4.5 3.6 9 0' fill='none' stroke='%232b2540' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --ann-eyes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cg fill='%232b2540'%3E%3Cellipse cx='22' cy='27' rx='2.4' ry='3.4'/%3E%3Cellipse cx='34' cy='27' rx='2.4' ry='3.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+.ann { position: relative; display: block; width: 56px; height: 56px; margin: 0 auto 14px; }
+.ann b, .ann b i { position: absolute; inset: 0; background: var(--ann-orb) center / 100% 100% no-repeat; animation: ann-float 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; animation-delay: var(--ann-d, 0s); will-change: transform; }
+.ann b i { background-image: var(--ann-eyes); transform-origin: 50% 48%; animation: ann-blink 3.6s linear infinite; }
+@keyframes ann-float { from { transform: translateY(1px) rotate(-3deg); } to { transform: translateY(-4px) rotate(3deg); } }
+@keyframes ann-blink { 0%, 90%, 100% { transform: none; } 94% { transform: scaleY(.1); } }
+@media (prefers-reduced-motion: reduce) { .ann b, .ann b i { animation: none; } }
 </style>
-<script>try { if (sessionStorage.getItem('view-swap') === 'city') { sessionStorage.removeItem('view-swap'); document.documentElement.dataset.arrive = 'city'; } } catch (e) {}</script>
+<script>document.documentElement.style.setProperty('--ann-d', -(Date.now() % 5200) + 'ms');
+window.__annSync = function () { try { document.getAnimations().forEach(function (a) { if (a.animationName === 'ann-float') a.currentTime = Date.now() % 5200 + a.effect.getTiming().delay; }); } catch (e) {} };
+try { if (sessionStorage.getItem('view-swap') === 'city') { sessionStorage.removeItem('view-swap'); document.documentElement.dataset.arrive = 'city'; } } catch (e) {}</script>
 </head>
 <body>
-<div class="view-cover" aria-hidden="true"><div class="view-cover__load"><p>Abhishek</p><p>Laying the stones for my little islands</p><i></i></div></div>
+<div class="view-cover" aria-hidden="true"><div class="view-cover__load"><span class="ann"><b><i></i></b></span><p>Abhishek</p><p>Ann is taking you to the islands</p><i></i></div></div>
+<script>window.__annSync();</script>
 <div id="root" class="isl-root" aria-label="Islands in 3D. Drag to look around, tap to walk."></div>
 <script src="../web/config.js"></script>
 <script src="../web/core.js"></script>

@@ -15,12 +15,16 @@
         }
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
+        // Ann floats on one shared clock (Date.now) in both views, so her hand-off between the two covers has no jump.
+        window.__annSync = function () { try { document.getAnimations().forEach(function (a) { if (a.animationName === 'ann-float') a.currentTime = Date.now() % 5200 + a.effect.getTiming().delay; }); } catch (e) {} };
 
         // Coming back from the 3D islands: a cream cover from the first paint until the agency page has drawn (ViewLinks lifts it).
         try {
           if (sessionStorage.getItem("view-swap") === "classic") {
             sessionStorage.removeItem("view-swap");
             document.documentElement.dataset.arrive = "classic";
+            document.documentElement.style.setProperty("--ann-d", -(Date.now() % 5200) + "ms");
+            document.addEventListener("DOMContentLoaded", window.__annSync);
             setTimeout(function () { if (document.documentElement.dataset.arrive === "classic") document.documentElement.dataset.arrive = "in"; }, 8000);
           }
         } catch (error) {}

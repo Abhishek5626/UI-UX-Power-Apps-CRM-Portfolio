@@ -78,7 +78,7 @@ function FooterGame() {
   const s = at >= 0 ? STOPS[at] : null
   return (
     <div className="fg">
-      <div className="fg-head"><h2>Walk Glint around</h2><p>Tap a place and he will take you there.</p></div>
+      <div className="fg-head"><h2>Walk Ann around</h2><p>Tap a place and he will take you there.</p></div>
       <div className="fg-map" ref={map} onClick={e => { if (!(e.target as Element).closest('.fg-stop, a, .fg-say button')) setAt(-1) }}>{/* a tap on the map or the bubble puts the bubble away, so it never blocks a stop */}
         <span className="fg-zone fg-zone-a">Places I have been</span><span className="fg-zone fg-zone-b">Work with me</span>
         {STOPS.map((st, i) => (

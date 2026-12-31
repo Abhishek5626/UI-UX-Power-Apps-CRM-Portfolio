@@ -52,8 +52,9 @@ function goCity(e: MouseEvent<HTMLAnchorElement>) {
   const cover = document.createElement('div')
   cover.className = 'view-cover'
   cover.setAttribute('aria-hidden', 'true')
-  cover.innerHTML = '<div class="view-cover__load"><p>Abhishek</p><p>Laying the stones for my little islands</p><i></i></div>'
+  cover.innerHTML = '<div class="view-cover__load"><span class="ann" style="--ann-d:' + -(Date.now() % 5200) + 'ms"><b><i></i></b></span><p>Abhishek</p><p>Ann is taking you to the islands</p><i></i></div>'
   document.body.append(cover)
+  ;(window as unknown as { __annSync?: () => void }).__annSync?.()
   requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.leaving = 'city' }))
   setTimeout(() => { location.href = CITY_URL }, reduce ? 0 : 440)
 }
