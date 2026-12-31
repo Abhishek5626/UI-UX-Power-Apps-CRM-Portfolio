@@ -121,7 +121,15 @@ function ProjectCardVideo({ src, covered }: { src: string; covered: boolean }) {
     })
     if (baked) sizer.observe(canvas)
 
+    let drawnAt = -Infinity
     const draw = () => {
+      // Copying a video frame into the canvas costs ~1 ms on the main thread; under the 10px blur 15 fps reads the same.
+      const now = performance.now()
+      if (now - drawnAt < 60) {
+        frame = video.requestVideoFrameCallback(draw)
+        return
+      }
+      drawnAt = now
       if (!baked) {
         // 64px wide is plenty under a 10px blur; the canvas keeps the video's ratio so object-fit crops alike.
         if (video.videoWidth && canvas.height !== Math.round((64 * video.videoHeight) / video.videoWidth)) {

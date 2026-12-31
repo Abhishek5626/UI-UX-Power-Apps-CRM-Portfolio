@@ -63,18 +63,21 @@ export function Specks() {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     const uT = gl.getUniformLocation(pr, 'uT'), uS = gl.getUniformLocation(pr, 'uS'), uV = gl.getUniformLocation(pr, 'uV'), uPx = gl.getUniformLocation(pr, 'uPx'), uD = gl.getUniformLocation(pr, 'uD')
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let raf = 0, last = scrollY, vel = 0
+    let raf = 0, last = scrollY, vel = 0, cw = c.clientWidth, ch = c.clientHeight
+    // Size from a ResizeObserver: reading clientWidth every frame forced a style + layout pass mid-scroll.
+    const sizer = new ResizeObserver(([e]) => { cw = e.contentRect.width; ch = e.contentRect.height })
+    sizer.observe(c)
+    c.dataset.ok = 'true'
     const draw = (now: number) => {
-      const px = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * px), h = Math.round(c.clientHeight * px)
+      const px = Math.min(2, devicePixelRatio || 1), w = Math.round(cw * px), h = Math.round(ch * px)
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h) }
       gl.uniform1f(uT, still ? 20 : now / 1000); vel += ((scrollY - last) / innerHeight - vel) * .12; last = scrollY; gl.uniform1f(uV, still ? 0 : vel); gl.uniform1f(uS, scrollY / innerHeight); gl.uniform1f(uPx, px); gl.uniform1f(uD, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, n)
-      c.dataset.ok = 'true'
       if (!still && !document.hidden) raf = requestAnimationFrame(draw)
     }
     const wake = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw) }
     wake(); document.addEventListener('visibilitychange', wake); if (still) addEventListener('scroll', wake, { passive: true })
-    return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', wake); removeEventListener('scroll', wake) }
+    return () => { cancelAnimationFrame(raf); sizer.disconnect(); document.removeEventListener('visibilitychange', wake); removeEventListener('scroll', wake) }
   }, [])
   return <div className="st-specks" aria-hidden="true"><canvas ref={ref} /></div>
 }
