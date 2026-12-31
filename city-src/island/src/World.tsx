@@ -511,19 +511,27 @@ function Pins() {
   return <>{PLACES().map((p: any) => <Pin key={p.id} p={p} />)}</>;
 }
 const PIN_ICON: Record<string, string> = { 'my-studio': 'layout', 'my-work': 'layers', 'say-hello': 'mail', travel: 'passport', 'minh-hien': 'pin' };
+const PV = new THREE.Vector3(), PIN_OUT = new WeakMap<object, [number, number]>();
+// perf: drei Html already writes one transform per pin per frame; the bob rides in it (was a 2nd style write on the button), and a pin
+// that stays off screen keeps its last value, so drei writes nothing for it (the first off-screen frame still writes the true spot)
+function pos(o: THREE.Object3D, cam: THREE.Camera, sz: { width: number; height: number }): [number, number] {
+  PV.setFromMatrixPosition(o.matrixWorld).project(cam);
+  const x = (PV.x + 1) * sz.width / 2, y = (1 - PV.y) * sz.height / 2, last = PIN_OUT.get(o);
+  if (x < -160 || x > sz.width + 160 || y < -160 || y > sz.height + 160) { if (last) return last; PIN_OUT.set(o, [x, y]); return [x, y]; }
+  PIN_OUT.delete(o);
+  return [x, RM.matches ? y : y - 3.5 + 3.5 * Math.cos(performance.now() * 0.002244)];
+}
 function Pin({ p }: { p: any }) {
   // d31: his pins = a small square badge that floats (bob) and grows as you walk up to the door
   const el = useRef<HTMLButtonElement>(null!), k = useRef(0), [hov, setHov] = useState(false), pin = p.box.pin || [p.xy[0], p.xy[1], (p.box.z ?? WORLD.islands[0].top) + p.box.h + 1.6];
   useFrame((_, dt) => {
     const h = G.hero, d = Math.hypot(h.x - p.door[0], h.y - p.door[1]), want = hov || (G.view === 'hero' && d < 7) ? 1 : 0;
-    // perf: the float used to be a CSS keyframe animation; Chrome re-ran style for it on the main thread every frame (15 ms/frame), so it is driven here
-    if (el.current && !RM.matches) el.current.style.transform = `translateY(${(-3.5 + 3.5 * Math.cos(performance.now() * 0.002244)).toFixed(2)}px)`;
     const n = k.current + (want - k.current) * Math.min(1, dt * 6); if (Math.abs(n - k.current) < 0.002) return;
     k.current = n; el.current?.style.setProperty('--k', n.toFixed(3));
   });
   const go = (e?: any) => { e?.stopPropagation(); A.play('pin'); openPlace(p.id); }, card = LOVES.includes(p.id);
   return <group position={T(pin[0], pin[1], pin[2])}>
-    <Html center zIndexRange={[2, 0]}>
+    <Html center zIndexRange={[2, 0]} calculatePosition={pos}>
       <button type="button" ref={el} className={'pin3' + (card ? '' : ' pin3--work')} aria-label={(card ? 'Read the postcard: ' : 'Open ') + p.name} onClick={go}
         onPointerOver={() => { setHov(true); G.hov = placeAt(p.box.x ?? p.xy[0], p.box.y ?? p.xy[1]); }} onPointerOut={() => { setHov(false); G.hov = -1; }}>
         <Ico k={card ? 'stamp' : PIN_ICON[p.id] || 'door'} size={18} /><span className="pin3__t">{p.name}</span>
