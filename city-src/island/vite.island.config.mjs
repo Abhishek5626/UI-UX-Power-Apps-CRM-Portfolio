@@ -27,10 +27,11 @@ const preloads = { name: 'first-view-preloads', apply: 'build', transformIndexHt
   const urls = ['/city-src/island/assets/island.json', '/src/content/site-content.json', '/city-src/island/' + isl.glb, '/city-src/island/assets/chars/hero.glb', '/city-src/island/assets/chars/scooter.glb', wasm && '/' + wasm].filter(Boolean);
   return { html, tags: urls.map(href => ({ tag: 'link', attrs: { rel: 'preload', as: 'fetch', href, crossorigin: '' }, injectTo: 'head-prepend' })) };
 } } };
+// ISL_OUT=dist (npm run build): islands page only, added into the main build without emptying it.
 export default defineConfig({
   root, plugins: [react(), rapierWasmFile, siteContent, preloads], cacheDir: 'node_modules/.vite-island',
   resolve: { dedupe: ['react', 'react-dom', 'three'] },
   optimizeDeps: { entries: ['city-src/island/index.html'], include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', '@react-three/fiber', '@react-three/drei', '@react-three/rapier', 'zustand', 'three'] },
   server: { port: 5207, strictPort: true, host: '127.0.0.1' },
-  build: { assetsInlineLimit: 0, outDir: process.env.ISL_OUT || 'dist-island', emptyOutDir: true, rollupOptions: { input: ['./index.html', './mixer.html', './ui-preview.html'].map(f => fileURLToPath(new URL(f, import.meta.url))) } },
+  build: { assetsInlineLimit: 0, outDir: process.env.ISL_OUT || 'dist-island', emptyOutDir: !process.env.ISL_OUT, rollupOptions: { input: (process.env.ISL_OUT ? ['./index.html'] : ['./index.html', './mixer.html', './ui-preview.html']).map(f => fileURLToPath(new URL(f, import.meta.url))) } },
 });

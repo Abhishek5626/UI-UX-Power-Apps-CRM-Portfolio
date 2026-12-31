@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "tsc -b && vite build && node scripts/check-pan-css.mjs",
+    "build": "tsc -b && vite build && node scripts/check-pan-css.mjs && node scripts/build-islands.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

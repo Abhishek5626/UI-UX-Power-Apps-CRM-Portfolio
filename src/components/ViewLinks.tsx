@@ -21,7 +21,6 @@ export function ViewLinks() {
     addEventListener('resize', place)
     return () => { mo.disconnect(); removeEventListener('resize', place) }
   }, [])
-  if (!import.meta.env.DEV) return null
   return (
     <nav className="view-links" aria-label="Other views" style={{ left }}>
       <a className="glass-control" href={CITY_URL}>3D view city</a>
@@ -77,9 +76,9 @@ export function ViewToggle() {
     const t = setTimeout(() => { delete root.dataset.arrive }, 520)
     return () => clearTimeout(t)
   }, [])
-  if (!import.meta.env.DEV) return null
   return (
     <nav className="view-toggle glass-control" aria-label="Switch view">
+      <span className="view-ring" aria-hidden="true"><i /></span>
       <a href={CITY_URL} onClick={goCity} onPointerEnter={preCity} onFocus={preCity} onTouchStart={preCity}><Icon d={ICON.city} />3D</a>
       <a href={STUDIO_URL} aria-current="page"><Icon d={ICON.classic} />Classic</a>
     </nav>
@@ -108,7 +107,6 @@ export function SiteSwitch({ studio = false }: { studio?: boolean }) {
     if (away) root.dataset.studioBar = 'views'
     return () => { delete root.dataset.studioBar }
   }, [studio, away])
-  if (!import.meta.env.DEV) return null
   return (
     <nav className={`site-switch glass-control${away ? ' is-away' : ''}`} aria-label="Portfolio or design agency">
       <a href="/#/" aria-current={studio ? undefined : 'page'}>Portfolio</a>

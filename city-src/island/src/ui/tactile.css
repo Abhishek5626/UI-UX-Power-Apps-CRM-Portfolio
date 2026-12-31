@@ -55,3 +55,12 @@ html[data-leaving="classic"] .isl-root { transform: scale(.96); opacity: .6; tra
 .u-root.u-root .u-views, .u-root.u-root.is-phone .u-views { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
 .u-root.u-root.is-phone .u-joy, .u-root.u-root.is-phone .u-acts { bottom: calc(var(--u-bot) + 8px + var(--m-lift, 0px) + 68px); }
 .u-root.u-root.is-desk .u-cam, .u-root.u-root.is-desk .u-deskl { margin-bottom: 0; }
+
+/* Rotating gradient stroke (user, 31 Dec): a ring-masked span whose oversized conic square spins with transform only (compositor, no style recalc). */
+.u-root .view-ring { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; overflow: hidden; pointer-events: none; z-index: 1;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.u-root .view-ring i { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; translate: -50% -50%; opacity: .85; will-change: transform;
+  background: conic-gradient(#00c950, #7cc4ff, #c79bff, #ff9ec4, #ffd27a, #00c950); animation: view-ring-spin 6s linear infinite; }
+@keyframes view-ring-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .u-root .view-ring i { animation: none; } }
+.u-root .u-views { isolation: isolate; }

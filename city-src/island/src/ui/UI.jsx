@@ -220,6 +220,7 @@ function goClassic(e) {
 addEventListener('pageshow', e => { if (!e.persisted) return; delete document.documentElement.dataset.leaving; document.querySelectorAll('.view-wipe').forEach(n => n.remove()); });
 function Views() {
   return <nav className="u-views" aria-label="Switch view">
+    <span className="view-ring" aria-hidden="true"><i /></span>
     <a href="./index.html" aria-current="page" onClick={e => e.preventDefault()}><ViewIco d={VIEW_ICO.city} />3D</a>
     <a href={CLASSIC_URL} title="One-man design agency" onClick={goClassic} onPointerEnter={preClassic} onFocus={preClassic} onTouchStart={preClassic}><ViewIco d={VIEW_ICO.classic} />Classic</a>
   </nav>;
