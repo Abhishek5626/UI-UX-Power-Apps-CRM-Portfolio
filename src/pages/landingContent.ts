@@ -418,6 +418,16 @@ export const landingCards = {
     showcaseTone: 'light',
     videoSrc: '/project-assets/wealth.mp4',
   },
+  databraid: {
+    id: 'databraid',
+    label: 'DataBraid',
+    summary: 'Every carrier portal in one workspace',
+    href: '/case-study-25',
+    badges: ['Redesign proposal', 'Insurance brokerage', 'Marketing website', 'Broker review', 'Design system'],
+    surfacePadding: 14,
+    showcaseTone: 'dark',
+    videoSrc: '/project-assets/databraid.mp4',
+  },
 } as const satisfies Record<string, LandingCardContent>
 
 /**
@@ -449,6 +459,7 @@ export type ProjectCardKey =
   | 'veer'
   | 'upskill'
   | 'wealth'
+  | 'databraid'
 
 export const allProjectsContent: {
   title: string
@@ -467,6 +478,7 @@ export const allProjectsContent: {
         { label: 'SaaS', projects: ['titleColumnBottom', 'keel'] },
         { label: 'AI', projects: ['agenticAi', 'quikAssistant', 'agentControlRoom', 'clinicCopilot'] },
         { label: 'Client projects', projects: ['agentControlRoom', 'clinicCopilot', 'keel', 'lilt', 'veer', 'upskill', 'wealth'] },
+        { label: 'Redesigns', projects: ['databraid'] },
       ],
     },
     { label: 'Power Apps', filters: [

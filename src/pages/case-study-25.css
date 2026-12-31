@@ -1,0 +1,37 @@
+/* Case study 25, DataBraid. Accent = the redesign's Thatch red --accent #D9000D (white text 5.13:1), hover a step darker. */
+.vx[data-p=databraid] { --ac: #D9000D; --ac-soft: #FDE6E7; --ac-ink: #B3000B; }
+.vx[data-p=databraid] button { text-align: left; }
+/* Part crops are wide strips: show each whole on a soft tile instead of cover-cropping it. */
+.vx-inspiration[data-p=databraid] .x03.wide .x03-ph { height: 140px; padding: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%); display: grid; place-items: center; box-sizing: border-box; }
+.vx-inspiration[data-p=databraid] .x03.wide .x03-ph img { width: 100%; height: 100%; object-fit: contain; object-position: center; } /* crop sits on white like a sample card: even rows, no grey band, nothing cut */
+/* Tall phone captures: scroll inside the frame rather than cropping the shot. */
+.vx-inspiration[data-p=databraid] .x03-prod .a-win { max-height: 560px; overflow-y: auto; }
+.vx-screens[data-p=databraid] .a-phone { max-height: 640px; overflow-y: auto; }
+/* The old site is 1,600 px tall: show its top. */
+.vx-problem[data-p=databraid] .x02 .a-frame { max-height: 520px; overflow: hidden; }
+.vx-problem[data-p=databraid] .x02 .a-frame img { display: block; width: 100%; height: auto; }
+/* Four jobs, not five. */
+@media (min-width: 1200px) { .vx-problem[data-p=databraid] .x14 .steps { grid-template-columns: repeat(4, 1fr); } }
+
+/* Hero: the phone capture on phones, the desktop capture above */
+.cs25-narrow { display: none !important; }
+@media (max-width: 767px) { .cs25-wide { display: none !important; } .cs25-narrow { display: block !important; height: auto !important; max-height: 560px; object-fit: cover !important; object-position: top !important; } .v10-open .shot:has(> .cs25-narrow) { height: auto; } /* phone: window hugs the shot, no grey bands */ }
+.vx-problem[data-p=databraid] .x02 .ups { flex-wrap: wrap; }
+/* Persona: the image slot showed the old site as a sliver; this reader has no picture. */
+.vx-profile[data-p=databraid] .x12 .crop { display: none; }
+/* Job cards: body text on the tinted panel needs the darker grey to pass 4.5:1. */
+.vx.vx-problem[data-p=databraid] .x14 .a-panel.on p.a-small { color: #52524D; }
+/* Borrowed: section tabs wrap on narrow screens instead of running off the edge. */
+.vx-inspiration[data-p=databraid] .x03-hd { flex-wrap: wrap; gap: var(--s3); }
+.vx-inspiration[data-p=databraid] .x03-hd > .a-row { flex-wrap: wrap; min-width: 0; }
+.vx-inspiration[data-p=databraid] .a-seg { flex-wrap: wrap; max-width: 100%; border-radius: 20px; }
+/* The call: the layout sketches say little at phone size. */
+@media (max-width: 760px) { .vx-compared[data-p=databraid] .c09-sk { display: none; } }
+/* Show every part at once (the shared layout scrolls them sideways with no hint). */
+.vx-inspiration[data-p=databraid] .x03.wide .x03-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); overflow: visible; }
+/* Phones: the shared rule turns the tabs into a hidden sideways scroller; wrap them so all five stay in view. */
+@media (max-width: 767px) {
+  .project-drawer .cs-content .vx-inspiration[data-p=databraid] .x03-hd .a-seg { flex-wrap: wrap !important; overflow-x: visible; border-radius: 20px !important; }
+}
+/* phone: decision shots hug their frame, no grey bands */
+@media (max-width: 767px) { body .vx[data-p=databraid] .x07 .fit, body .vx[data-p=databraid] .x07 .fit .a-frame { height: auto; } body .vx[data-p=databraid] .x07 .fit img { height: auto; width: 100%; } }

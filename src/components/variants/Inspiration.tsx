@@ -4,7 +4,7 @@ import { Ico, Marked, Seg, Vx, Win, onKey, type Img } from './parts.tsx'
 /** Inspiration & references. inspiration-03: screen switcher, each reference beside the part it became.
  *  inspiration-16: one board image, then the sources as numbered rows. */
 
-export type Ref = { src: string; app: string; take: string; part: string }
+export type Ref = { src: string; app: string; take: string; part: string; alt?: string }
 export type Screen = { key: string; label: string; icon: string; image: Img; refs: Ref[] }
 
 export function InspirationV03({ title, small, source, product, screens, p }: { title: string; small: string; source: string; product: string; screens: Screen[]; p?: string }) {
@@ -45,10 +45,10 @@ export function InspirationV03({ title, small, source, product, screens, p }: { 
                   <Ico n={s.icon} />
                 </span>
                 <span className="a-label">
-                  {product} · {s.label}
+                  {product ? `${product} · ${s.label}` : s.label}
                 </span>
               </div>
-              <Win label={`${product} · ${s.label}`}>
+              <Win label={product ? `${product} · ${s.label}` : s.label}>
                 <img src={s.image.src} alt={s.image.alt} loading="lazy" />
               </Win>
             </div>
@@ -56,7 +56,7 @@ export function InspirationV03({ title, small, source, product, screens, p }: { 
               {s.refs.map((r) => (
                 <div className="a-panel x03-t" key={r.src}>
                   <div className="a-frame x03-ph">
-                    <img src={r.src} alt={`${r.app} screen`} loading="lazy" />
+                    <img src={r.src} alt={r.alt ?? `${r.app} screen`} loading="lazy" />
                   </div>
                   <div className="a-stack">
                     <span className="a-title">{r.app}</span>
@@ -107,7 +107,7 @@ export function InspirationV16({ image, imageLabel, count, countLabel, label, ro
             </div>
           </div>
           {rows.map((r, k) => (
-            <div className="x16-r" key={r.app}>
+            <div className="x16-r" key={`${r.app}-${k}`}>
               <span className="x16-n">{k + 1}</span>
               <div className="a-frame x16-th">
                 <img src={r.src} alt={r.app} loading="lazy" />
