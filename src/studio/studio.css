@@ -573,3 +573,11 @@ html:not([data-theme="dark"]) .studio {
 .st-work { display: block; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); height: 100svh; border: 0; -webkit-mask-image: linear-gradient(#0000, #000 30%); mask-image: linear-gradient(#0000, #000 30%); margin-top: -56px; } /* full-bleed out of the 1120 frame */
 /* Phone fps: looping animations rest while their section is off screen (StudioPage sets .st-off). The flying mascot lives in the hero but is seen everywhere. */
 .st-off :not(.hs-tiles, .hs-tiles *), .st-off :not(.hs-tiles *)::before, .st-off :not(.hs-tiles *)::after { animation-play-state: paused !important; }
+/* Sections below the hero skip style, layout and paint while off screen. Sizes = each section's measured content height (phone, then desktop); auto keeps the real size once drawn. */
+.st-frame > :is(.sf, .sf + .sv, .st-workwrap, .pr, .ab, .tm, .ct, .ft) { content-visibility: auto; }
+.st-frame > .sf { contain-intrinsic-size: auto 980px; } .st-frame > .sf + .sv { contain-intrinsic-size: auto 1000px; } .st-frame > .st-workwrap { contain-intrinsic-size: auto 844px; } .st-frame > .pr { contain-intrinsic-size: auto 1021px; }
+.st-frame > .ab { contain-intrinsic-size: auto 668px; } .st-frame > .tm { contain-intrinsic-size: auto 520px; } .st-frame > .ct { contain-intrinsic-size: auto 1276px; } .st-frame > .ft { contain-intrinsic-size: auto 545px; }
+@media (min-width: 768px) {
+  .st-frame > .sf { contain-intrinsic-size: auto 834px; } .st-frame > .sf + .sv { contain-intrinsic-size: auto 779px; } .st-frame > .st-workwrap { contain-intrinsic-size: auto 900px; } .st-frame > .pr { contain-intrinsic-size: auto 584px; }
+  .st-frame > .ab { contain-intrinsic-size: auto 660px; } .st-frame > .tm { contain-intrinsic-size: auto 504px; } .st-frame > .ct { contain-intrinsic-size: auto 680px; } .st-frame > .ft { contain-intrinsic-size: auto 304px; }
+}
