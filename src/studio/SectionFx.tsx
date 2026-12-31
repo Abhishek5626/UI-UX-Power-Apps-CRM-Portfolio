@@ -92,28 +92,30 @@ export function SectionFx() {
     const U = (n: string) => gl.getUniformLocation(pr, n), uR = U('r'), uT = U('t'), uK = U('k'), uM = U('m'), uD = U('d')
     const items = BG.flatMap(([q, m]) => {
       const host = document.querySelector(`.st-frame ${q}`), cv = document.createElement('canvas'), ctx = cv.getContext('2d'); if (!host || !ctx) return []
-      cv.className = 'st-bg'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv); return [{ cv, ctx, m, on: false, t0: 0 }]
+      cv.className = 'st-bg'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv); return [{ cv, ctx, m, on: false, t0: 0, cw: 0, ch: 0 }]
     })
     let raf = 0
+    // Sizes come from a ResizeObserver: reading clientWidth in the frame loop forced a restyle per canvas per frame.
+    const ro = new ResizeObserver(es => { es.forEach(e => { const it = items.find(i => i.cv === e.target); if (it) { it.cw = e.contentRect.width; it.ch = e.contentRect.height } }); if (!raf) raf = requestAnimationFrame(frame) })
+    items.forEach(it => ro.observe(it.cv))
     const frame = (now: number) => {
       raf = 0; let any = false
       for (const it of items) {
         if (!it.on) continue
         any = true
-        const w = Math.max(2, Math.round(it.cv.clientWidth / 2)), h = Math.max(2, Math.round(it.cv.clientHeight / 2)) // half the CSS pixels: these are soft gradients
+        const w = Math.max(2, Math.round(it.cw / 2)), h = Math.max(2, Math.round(it.ch / 2)) // half the CSS pixels: these are soft gradients
         if (it.cv.width !== w || it.cv.height !== h) { it.cv.width = w; it.cv.height = h }
         if (glc.width < w || glc.height < h) { glc.width = Math.max(glc.width, w); glc.height = Math.max(glc.height, h) }
         const k = still ? 1 : Math.min(1, (now - it.t0) / 1800)
         gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, still ? 20 : now / 1000 * 1.3 /* user, 24 Dec: 2.5 was too fast */); gl.uniform1f(uK, k * k * (3 - 2 * k)); gl.uniform1f(uM, it.m); gl.uniform1f(uD, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
         gl.drawArrays(gl.TRIANGLES, 0, 3); it.ctx.drawImage(glc, 0, glc.height - h, w, h, 0, 0, w, h)
-        it.cv.dataset.f = String(+(it.cv.dataset.f || 0) + 1)
       }
       if (any && !still) raf = requestAnimationFrame(frame)
     }
     const io = new IntersectionObserver(es => { es.forEach(e => { const it = items.find(i => i.cv === e.target); if (it) { it.on = e.isIntersecting; if (it.on && !it.t0) it.t0 = performance.now() } }); if (!raf) raf = requestAnimationFrame(frame) })
     items.forEach(it => io.observe(it.cv))
     const mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(frame) }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }) // theme switch: redraw even when the loop is resting
-    return () => { mo.disconnect(); io.disconnect(); cancelAnimationFrame(raf); items.forEach(it => it.cv.remove()) }
+    return () => { mo.disconnect(); io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); items.forEach(it => it.cv.remove()) }
   }, [])
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
