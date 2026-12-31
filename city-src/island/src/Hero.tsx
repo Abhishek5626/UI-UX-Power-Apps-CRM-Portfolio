@@ -39,7 +39,7 @@ const damp = THREE.MathUtils.damp;
 export const P = {
   walk: 1.9, footAccel: 7, footBrake: 11, footMaxAccel: 15, pivotBrake: 16, turn: 15, airAccel: 2.6, airMaxAccel: 6,
   jumpHeight: 0.85, gravity: 22, fallGravity: 38, maxFall: 18, jumpCut: 0.45, minJumpTime: 0.08, coyote: 0.1, buffer: 0.13,
-  board: 7.2, boardAccel: 1.8, boardPush: 2, pushEvery: 0.7, boardFriction: 0.9, boardBrake: 7, boardTurnSlow: 5, boardTurnFast: 2.1, ollie: 0.55,
+  board: 5.2, boardAccel: 1.6, boardPush: 2, pushEvery: 0.7, boardFriction: 0.9, boardBrake: 7, boardTurnSlow: 5, boardTurnFast: 2.1, ollie: 0.55,
   stepEvery: 0.42, arriveSwitch: 0.35, arriveLast: 0.06,
 };
 // their numbers are for their hero; ours is BODY x taller on screen-equal zoom (HS cast x 1.15, World.tsx zoomRange), so every
@@ -86,6 +86,8 @@ export function Hero() {
   const wgt = useRef<Record<string, number>>({ idle: 1 }), one = useRef({ name: '', t: 0 }), m = useRef({ push: 0, stepD: 0, foot: 0, t: 0, stuck: 0, replanned: false, was: false, mT: 1, dT: 1, ly: 0, lf: 0, pitch: 0, roll: 0, sq: 0, sqV: 0, wr: 0.1 });
   const arms = useMemo(() => GRIPS.map(([x, s]) => [x, ...['upperarm_', 'lowerarm_', 'hand_'].map(b => g.scene.getObjectByName(b + s)!)] as const), [g]);
   const spine = useMemo(() => ['spine_01', 'spine_02'].map(n => g.scene.getObjectByName(n)!), [g]);
+  // d31: bind-pose copies of every bone the seated lean / grip IK touches; restored before each mixer.update so the extra rotation never piles up frame on frame (rider fell flat in turns)
+  const rest = useMemo(() => [...spine, ...arms.flatMap(([, u, l, h]) => [u, l, h])].map(b => [b, b.quaternion.clone()] as const), [spine, arms]);
   const wheels = useMemo(() => ['wheel_F', 'wheel_R'].map(n => sc.scene.getObjectByName(n)).filter(Boolean) as THREE.Object3D[], [sc]), poof = useRef<THREE.InstancedMesh>(null!);
   useEffect(() => { sc.scene.updateMatrixWorld(true); if (wheels[0]) { const b = new THREE.Box3().setFromObject(wheels[0]); m.current.wr = Math.max(0.02, (b.max.y - b.min.y) / 2); } }, [sc, wheels]);
   useEffect(() => { for (const s of [g.scene, sc.scene]) s.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); }, [g, sc]);
@@ -215,6 +217,7 @@ export function Hero() {
       const w = damp(wgt.current[n] ?? 0, tgt[n] ?? 0, n.startsWith('ride') ? 14 : n === 'fall' || n === 'jump_up' ? 12 : 10, dt);   /* his blends: board 14, air 12, rest 10 */ wgt.current[n] = w; a.setEffectiveWeight(w);
       if (n === 'walk' || n === 'run') a.timeScale = Math.max(0.3, gs / CLIP_V[n]);
     }
+    for (const [b, q] of rest) b.quaternion.copy(q);
     mixer.update(dt);
     // --- scooter (his WH()): pops in under the feet, ease-out cubic; on dismount stays put, arcs up, flips, shrinks, then a dust poof
     const sg = scoot.current, me = 1 - (1 - CL(mm.mT / MOUNT, 0, 1)) ** 3, f = CL(mm.dT / DISMOUNT, 0, 1);
@@ -269,14 +272,42 @@ export function Dog() {
   const acts = useMemo(() => Object.fromEntries(g.animations.map(c => { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'idle' ? 1 : 0); return [c.name, a]; })), [g, mixer]);
   const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries(acts), [acts]);
   useEffect(() => { g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); }, [g]);
+  const P = useRef<[number, number]>([D[0], D[1]]);
   useFrame((_, dt) => {
     G.dogPet = Math.max(0, G.dogPet - dt);
-    const want = G.dogPet > 0 ? 'happy' : len(G.hero.x - D[0], G.hero.y - D[1]) < 4 ? 'wag' : 'idle';
-    for (const [n, a] of ent) { const v = damp(w.current[n] ?? (n === 'idle' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; a.setEffectiveWeight(v); }
+    // d31: the dog trots up to you when you are near its plaza (<= 11 m from its spot), stops ~1.4 m off, wanders home when you leave
+    const p = P.current, hx = G.hero.x, hy = G.hero.y, near = len(hx - D[0], hy - D[1]) < 11;
+    const tx = near ? hx : D[0], ty = near ? hy : D[1], dx = tx - p[0], dy = ty - p[1], d = len(dx, dy), stop = near ? 1.4 : 0.05;
+    let v = 0;
+    if (d > stop) { v = Math.min(near ? 3.2 : 1.6, (d - stop) * 2.2); const nx = p[0] + dx / d * v * dt, ny = p[1] + dy / d * v * dt; if (floorAt(nx, ny) != null) { p[0] = nx; p[1] = ny; } }
+    (G as any).dog = p;
+    const want = G.dogPet > 0 ? 'happy' : v > 0.25 ? 'walk' : near ? 'wag' : 'idle';
+    for (const [n, a] of ent) { const k = damp(w.current[n] ?? (n === 'idle' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = k; a.setEffectiveWeight(k); if (n === 'walk') a.timeScale = Math.max(0.6, v / 1.4); }
     mixer.update(dt);
-    if (len(G.hero.x - D[0], G.hero.y - D[1]) < 6) { const yaw = Math.atan2(G.hero.x - D[0], D[1] - G.hero.y); /* game y = -three z: same mirror fix as the hero */ ref.current.rotation.y += Math.atan2(Math.sin(yaw - ref.current.rotation.y), Math.cos(yaw - ref.current.rotation.y)) * Math.min(1, dt * 3); }
+    const g = ref.current, z = floorAt(p[0], p[1]); g.position.set(p[0], z ?? g.position.y, -p[1]);
+    const yaw = v > 0.25 ? Math.atan2(dx, -dy) : Math.atan2(hx - p[0], p[1] - hy);   // model forward +Z; game y = -three z
+    if (near || v > 0.25) g.rotation.y += Math.atan2(Math.sin(yaw - g.rotation.y), Math.cos(yaw - g.rotation.y)) * Math.min(1, dt * 6);
   });
   return <group ref={ref} position={T(D[0], D[1], floorAt(D[0], D[1]) ?? WORLD.islands[0].top)}><primitive object={g.scene} scale={ANIMAL_S} /></group>;
+}
+
+// d31: Minh Hien's small dog - sits at her door (world x, y), wags and turns to the hero when he is near; no walking off
+export function SmallDog({ at }: { at: [number, number] }) {
+  const g = useGLTF(CH + 'dog.glb', false, true), obj = useMemo(() => skClone(g.scene), [g]), ref = useRef<THREE.Group>(null!);
+  const mixer = useMemo(() => new THREE.AnimationMixer(obj), [obj]);
+  const acts = useMemo(() => Object.fromEntries(g.animations.map(c => { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'sit' ? 1 : 0); return [c.name, a]; })), [g, mixer]);
+  const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries(acts), [acts]), bark = useRef(false);
+  useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); }, [obj]);
+  useFrame((_, dt) => {
+    const P2 = G as any; P2.dog2Pet = Math.max(0, (P2.dog2Pet || 0) - dt);
+    const d = len(G.hero.x - at[0], G.hero.y - at[1]), want = P2.dog2Pet > 0 ? 'happy' : d < 5 ? 'wag' : 'sit';
+    if (d < 4.5 && !bark.current) { bark.current = true; A.play('bark', { vol: 0.28, gap: 1 }); setTimeout(() => A.play('bark', { vol: 0.22, gap: 0.4 }), 450); }   // d31: a little hello when you reach her door
+    if (d > 7) bark.current = false;
+    for (const [n, a] of ent) { const v = damp(w.current[n] ?? (n === 'sit' ? 1 : 0), n === want ? 1 : 0, 8, dt); w.current[n] = v; a.setEffectiveWeight(v); }
+    mixer.update(dt);
+    { const yaw = d < 8 ? Math.atan2(G.hero.x - at[0], at[1] - G.hero.y) : 0; ref.current.rotation.y += Math.atan2(Math.sin(yaw - ref.current.rotation.y), Math.cos(yaw - ref.current.rotation.y)) * Math.min(1, dt * 4); }
+  });
+  return <group ref={ref} position={T(at[0], at[1], floorAt(at[0], at[1]) ?? WORLD.islands[0].top)}><primitive object={obj} scale={ANIMAL_S * 0.62} /></group>;
 }
 
 const FLOCKS = [{ kind: 'pigeon', n: 3 }, { kind: 'myna', n: 2 }, { kind: 'crow', n: 1 }];

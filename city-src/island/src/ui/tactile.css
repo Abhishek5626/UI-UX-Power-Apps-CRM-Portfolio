@@ -1,9 +1,9 @@
 /* d31: the door action ("Read the postcard", "Open My Work") is a dark tactile pill like his "Read the memory": full words, a lip that presses in */
-.u-root .u-acts .u-round.u-round--ctx { width: auto; min-width: 0; height: 54px; bottom: 102px; padding: 0 22px; border-radius: 18px; flex-direction: row; gap: 8px;
-  background: #2a2522 !important; color: #fff; font: 700 16px/1 Inter, system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap;
-  box-shadow: 0 4px 0 #0f0c0b, 0 12px 24px rgba(20, 14, 10, .28); transition: transform .12s ease, box-shadow .12s ease; }
+.u-root .u-acts .u-round.u-round--ctx { width: auto; min-width: 0; height: 52px; bottom: 120px; padding: 0 22px; border-radius: 18px; flex-direction: row; gap: 8px;
+  background: var(--k-face, #fffaf2) !important; color: #2c2825 !important; font: 700 16px/1 Inter, system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap;
+  box-shadow: 0 3px 0 #e2d4bc, 0 10px 22px rgba(40, 28, 18, .2); transition: transform .12s ease, box-shadow .12s ease; }
 .u-root .u-acts .u-round.u-round--ctx .u-ico { display: none; }
-.u-root .u-acts .u-round.u-round--ctx:is(:active, [data-down]) { transform: translateY(3px); box-shadow: 0 1px 0 #0f0c0b, 0 6px 14px rgba(20, 14, 10, .24); }
+.u-root .u-acts .u-round.u-round--ctx:is(:active, [data-down]) { transform: translateY(3px); box-shadow: 0 1px 0 #e2d4bc, 0 5px 12px rgba(40, 28, 18, .18); }
 /* d31: passport = 2 x 5 grid of stamp cards like his (beige card, stamp art, place name under it; empty slots dashed with ?) */
 .u-root.u-root .u-stamps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .u-root.u-root .u-stamp { aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 12px 14px; border-radius: 20px;
@@ -17,3 +17,23 @@
 .u-root.u-root .u-stamp__art small { font-size: 9px; font-weight: 700; letter-spacing: .08em; }
 .u-root.u-root .u-stamp__l { font-size: 14px; font-weight: 600; line-height: 1.2; }
 .u-root.u-root .u-stamp.is-empty .u-stamp__l { color: #8a7d6d; font-weight: 500; }
+.u-root.u-root { z-index: 30; isolation: isolate; }   /* d31: HUD always above the scene pins (drei Html) */
+.u-root .u-nav :is(button, a) > .u-ico { transform: translateY(1.5px); }   /* d31: the 3 px bottom lip makes the circle read 51 px tall: centre the icon on the visible button */
+.u-root .u-nav button:not(.u-nav__ico)::before { transform: translateY(1.5px); }   /* d31: same lip offset for the mask icons (About, Work, Contact) */
+/* d31: How I Work sub tabs - 4 tabs fit the phone sheet: scroll sideways if they ever overflow, no wrap */
+.u-root .u-panel .u-seg { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.u-root .u-panel .u-seg::-webkit-scrollbar { display: none; }
+.u-root .u-panel .u-seg [role=tab] { flex: 0 0 auto; white-space: nowrap; padding-inline: 12px; }
+/* d31: tab switcher - 4 equal tabs inside a 4 px track, same gap everywhere, no scrolling */
+.u-root.u-root .u-panel .u-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; padding: 4px; gap: 4px; }
+.u-root.u-root .u-panel .u-seg [role=tab] { min-width: 0; padding: 0 4px; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+/* d31: sheet footer buttons - the chevron side gets half the padding, so icon + label read centred in the pill */
+.u-root.u-root .u-panel .u-btn--s:has(> .u-ico:first-child) { padding-left: 12px; padding-right: 18px; gap: 4px; }
+.u-root.u-root .u-panel .u-btn--s:has(> .u-ico:last-child) { padding-left: 18px; padding-right: 12px; gap: 4px; }
+/* d31: phone sheets cover half the screen (the scene stays visible); the body scrolls inside */
+.u-root.u-root.is-phone .u-panel { max-height: 52vh; max-height: 52dvh; }
+.u-root .u-items video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 12px; background: #eee6da; }
+.u-root.u-root .u-acts .u-round.u-round--ctx span { color: #2c2825 !important; }
+/* d31: sheet opens at half height; drag the handle up to grow it to nearly full, down to go back / close */
+.u-root.u-root.is-phone .u-panel { transition: max-height .32s cubic-bezier(.22, 1, .36, 1); }
+.u-root.u-root.is-phone .u-panel.is-full { max-height: 92vh; max-height: 92dvh; }

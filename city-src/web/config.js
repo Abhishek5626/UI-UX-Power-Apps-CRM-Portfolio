@@ -32,6 +32,8 @@ window.CITY_CONFIG = {
     { id: 'mimis-poha', name: "Mimi's Poha", kind: 'Food stall', xy: [-48, 56.45], built: false },
     { id: 'mcdonalds', name: "McDonald's", kind: 'Food stop', xy: [-12, 56.45], built: true, pinPx: [1457.7, 584.3],
       story: 'Late-night fries after a long design review.', link: null },
+    { id: 'minh-hien', name: "Minh Hien's House", kind: 'Someone special', xy: [-24, 56.45], built: true, island: true,   // d31: island-only place (the island page reads it from island.json)
+      story: 'Someone very special to me stays here.', link: null },
     { id: 'travel', name: 'Travel', kind: 'Places I have been', xy: [24, 56.45], built: true, pinPx: [1824.8, 779.4],
       story: 'Trips, streets and cities that quietly shape how I design.', link: null },
     { id: 'say-hello', name: 'Say Hello', kind: 'Contact', xy: [60, 56.45], built: true, pinPx: [2190.4, 999.7],

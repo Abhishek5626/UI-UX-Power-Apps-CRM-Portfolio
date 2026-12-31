@@ -54,7 +54,7 @@ type Path = { pts: number[][]; w: number };
 export let WORLD: {
   islands: Island[]; paths: Path[]; boxes: { x0: number; x1: number; y0: number; y1: number; z: number }[];
   ramps: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; up: string }[];
-  colliders: number[][]; places: any; trees: number[][]; pier: boolean; dog: [number, number]; start: number; nBridges: number; spots: any; cam: number[] | null;
+  colliders: number[][]; places: any; trees: number[][]; pier: boolean; dog: [number, number]; start: number; nBridges: number; spots: any; cam: number[] | null; taxis?: any[];
 } = null as any;
 export function setWorld(j: any) {
   const base = '/city-src/island/', top = j.top ?? 1;
@@ -75,7 +75,7 @@ export function setWorld(j: any) {
   const start = Math.max(0, islands.findIndex(i => i.id === j.start));
   const d = j.spots && j.spots.dog;
   WORLD = { islands, paths, boxes, ramps, colliders: j.colliders || [], places: j.places || {}, trees: j.trees || [], lamps: (j.lamps || []) as number[][], pier: !j.islands,
-    dog: d ? [d.x ?? d[0], d.y ?? d[1]] : [5.5, -4.5], start, nBridges: (j.bridges || []).length, spots: j.spots || {}, cam: j.camera?.dir || null };
+    dog: d ? [d.x ?? d[0], d.y ?? d[1]] : [5.5, -4.5], start, nBridges: (j.bridges || []).length, spots: j.spots || {}, cam: j.camera?.dir || null, taxis: j.taxis || [] };   // d31: taxis [{name, x, y, rz, lane}]
 }
 const sdBox = (x: number, y: number, hx: number, hy: number, r: number) => {
   const qx = Math.abs(x) - hx + r, qy = Math.abs(y) - hy + r;

@@ -3,13 +3,17 @@
 import * as THREE from 'three';
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Ico } from './ui/icons';
 import './pins.css';
 import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance, Text } from '@react-three/drei';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
-import { Hero, Dog, Birds, HS } from './Hero';
+import { Hero, Dog, SmallDog, Birds, HS } from './Hero';
 // hero + scooter fetch at start, not after rapier's wasm init and then one after the other (Hero suspends on each in turn)
 ['hero', 'scooter'].forEach(c => useGLTF.preload('/city-src/island/assets/chars/' + c + '.glb', false, true));   // one url each: an array is a different cache key from Hero's useGLTF(url) = double fetch
 import { Cutout, cutout, placeAt } from './cut';
@@ -17,33 +21,34 @@ import { Cutout, cutout, placeAt } from './cut';
 const W = window as any;
 const uTime = { value: 0 }, uDusk = { value: 0 };
 // sky all round and below (CSS behind the transparent canvas): a touch deeper blue at top and bottom, warm light band through the middle
-const SKY = [['#b9d3ea', '#f6ede2', '#bdd5ea'], ['#c9b8d6', '#f3d2bf', '#aeb3d6']].map(r => r.map(h => new THREE.Color(h)));
+const SKY = [['#b9d3ea', '#f6ede2', '#bdd5ea'], ['#2c4652', '#4f6a72', '#2a4250']].map(r => r.map(h => new THREE.Color(h)));   // d31: night = his deep blue-teal evening, so lamps and windows carry the scene
 const sky = [0, 1, 2].map(() => new THREE.Color());
 const uTip = { value: new THREE.Vector3() };   // underside tip shift: low sky now minus the day low sky the UNDER colours were picked for
 const DUSK_Q = new URLSearchParams(location.search).get('dusk');   // ?dusk=0..1 forces the dusk value (shots, probes)
 
 // ---------------------------------------------------------------- light: hemi 1.45, sun 2.5 (tight ortho box), cool fill, dusk palette
-const L = { hemiSky: ['#fbf6ee', '#f7d6c6'], sun: ['#fff0dc', '#ffbe94'], fill: ['#b7c6e6', '#9aa2e2'] };
-const EVE = 0.32;   // d31: default = his warm evening (lights on, golden sun); the night toggle still goes to 1
+const L = { hemiSky: ['#fbf6ee', '#e9cdbb'], sun: ['#fff0dc', '#ffc08e'], fill: ['#b7c6e6', '#9aa6d8'] };   // d31: his night = warm-lit town under a dark teal sky, not a dim scene
+const EVE = 0.9;   // d31: default = his warm evening (lights on, golden sun); the night toggle still goes to 1
 const SUN_DIR = new THREE.Vector3(-7, 26, 16).normalize();   // l1: his sun (-7,26,16), 56 deg up: short, dark shadows and a lit plaza
 function Lights() {
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!), fill = useRef<THREE.DirectionalLight>(null!);
   const { scene } = useThree();
   const c = useMemo(() => Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v.map(h => new THREE.Color(h))])), []);
   useEffect(() => { scene.add(sun.current.target); }, [scene]);
-  let k = useRef(EVE), fr = useRef(0);
+  let k = useRef(0), fr = useRef(0);
   const gl = useThree(s => s.gl);
   useFrame((_, dt) => {
     // shadow map: every frame while the hero walks or the camera glides, else every 3rd frame (dog, birds move slowly)
     gl.shadowMap.autoUpdate = false; fr.current++;
     if (G.hero.speed > 0.01 || !G.hero.grounded || G.glide || fr.current % 3 === 0) gl.shadowMap.needsUpdate = true;
-    const want = DUSK_Q !== null ? +DUSK_Q : useUI.getState().dusk ? 1 : EVE, was = k.current;
+    const us = useUI.getState(), want = DUSK_Q !== null ? +DUSK_Q : us.phase === 'loading' ? 0 : us.dusk ? 1 : EVE, was = k.current;   // d31: light clay loading, night after
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
-    const e = 1.1 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.7;   // d31: lit by default (his evening) for (const m of GLOWS) m.emissiveIntensity = e;   // his: 0.25 + glow*dusk, so windows/signs glow by day too
-    hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.15 - 0.3 * d;   // l1: less sky fill so cast shadows read darker
-    sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 1.3 * d;
+    const e = 0.7 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.5;   // d31: HDR emissive, lit by default (his night), so windows/lamps pass the bloom threshold
+    for (const m of GLOWS) m.emissiveIntensity = e;
+    hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.15 - 0.2 * d;   // l1: less sky fill so cast shadows read darker
+    sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 0.75 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);
-    if (Math.abs(was - d) > 1e-4 || fr.current === 1) {
+    if (Math.abs(was - d) > 1e-4 || fr.current % 60 === 1) {   // d31: repaint the sky now and then (the loader reset it, so a still night kept the day sky)
       sky.forEach((c, q) => c.lerpColors(SKY[0][q], SKY[1][q], d)); uTip.value.set(sky[2].r - SKY[0][2].r, sky[2].g - SKY[0][2].g, sky[2].b - SKY[0][2].b);
       document.body.style.background = `linear-gradient(#${sky[0].getHexString()}, #${sky[1].getHexString()} 50%, #${sky[2].getHexString()})`;
     }
@@ -131,7 +136,7 @@ function Clouds() {
   });
   return <instancedMesh ref={ref} args={[undefined, undefined, cl.c.length * PUFF.length]} frustumCulled={false}>
     <icosahedronGeometry args={[1, 2]} />
-    <meshStandardMaterial color="#ffffff" emissive="#efe8dc" emissiveIntensity={0.45} roughness={1} />
+    <meshStandardMaterial color="#ffffff" emissive="#efe8dc" emissiveIntensity={0.12} roughness={1} />
   </instancedMesh>;
 }
 
@@ -164,6 +169,32 @@ function glow(m: THREE.MeshStandardMaterial) {   // dusk: warm window/lamp-yello
 }
 const GLOWS: THREE.MeshStandardMaterial[] = [];   // GlowMaterial (lamp heads, windows) from the chain glbs: emissive at dusk
 let hasGlow = false;
+// d31: point + game heading at arc length s along polyline P (cum = running lengths)
+function at(P: number[][], cum: number[], s: number): [number, number, number] {
+  let k = 1; while (k < cum.length - 1 && cum[k] < s) k++;
+  const a = P[k - 1], b = P[k], f = (s - cum[k - 1]) / Math.max(1e-6, cum[k] - cum[k - 1]);
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0])];
+}
+// d31: his loading reveal - every island first shows as plain clay, then colour + texture sweeps across it from its west end, island by island
+const FILL = [0, 1, 2, 3, 4, 5].map(() => ({ r: { value: -5 }, o: { value: new THREE.Vector2() }, t0: 1e12 }));
+const CLAY = new THREE.Color('#e9dccb');
+function fillWrap(m: THREE.MeshStandardMaterial, n: number) {
+  const prev = m.onBeforeCompile, F = FILL[n], isl = WORLD.islands[n];
+  F.o.value.set(isl.c[0] - isl.plinth[0], -isl.c[1]);
+  m.onBeforeCompile = (sh: any, r: any) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uFillR = F.r; sh.uniforms.uFillO = F.o; sh.uniforms.uClay = { value: CLAY };
+    sh.vertexShader = 'varying vec3 vFillW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vFillW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float uFillR; uniform vec2 uFillO; uniform vec3 uClay; varying vec3 vFillW;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  float dFill = smoothstep(uFillR - 3.0, uFillR, length(vFillW.xz - uFillO));\n  diffuseColor.rgb = mix(diffuseColor.rgb, uClay, dFill);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= 1.0 - dFill;');
+  };
+  m.needsUpdate = true;
+}
+function FillDriver() {
+  useFrame(() => { const t = performance.now(); for (const F of FILL) { if (F.t0 > 1e11) continue; const k = Math.min(1, Math.max(0, (t - F.t0) / 1700)); F.r.value = -5 + k * k * (3 - 2 * k) * 70; } });
+  return null;
+}
 function IslandModel({ n }: { n: number }) {
   const g = useGLTF(WORLD.islands[n].glb, false, true);
   useMemo(() => g.scene.traverse((o: any) => {
@@ -171,16 +202,42 @@ function IslandModel({ n }: { n: number }) {
     const old = o.material, st = o.name.startsWith('static') || !!o.parent?.name.startsWith('static');   // multi-primitive glb meshes are children of the static_* group
     o.material = new THREE.MeshStandardMaterial({ map: old.map || null, color: old.map ? '#ffffff' : old.color, vertexColors: true, roughness: 0.9, metalness: 0 });
     o.castShadow = o.receiveShadow = true;
-    if (old.name === 'GlowMaterial') { hasGlow = true; o.material.emissive = new THREE.Color('#ffc778'); o.material.emissiveIntensity = 0; GLOWS.push(o.material); o.castShadow = false; }
+    if (old.name === 'GlowMaterial') { hasGlow = true; o.material.emissive = new THREE.Color('#ffffff'); o.material.emissiveIntensity = 0; o.material.onBeforeCompile = (sh: any) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= vColor.rgb * vec3(1.0, 0.97, 0.9) * mix(1.0, 2.6, step(vColor.b, 0.1) * step(0.55, vColor.r)) * mix(1.0, 0.75, step(0.86, min(vColor.r, min(vColor.g, vColor.b))));'); }; GLOWS.push(o.material); o.castShadow = false; }
     else if (old.name.startsWith('taxi_gloss')) { o.material.roughness = 0.35; o.material.metalness = 0.1; }   // f1: taxi body catches the sun
     else if (o.name.startsWith('trees')) sway(o.material); else if (st && !WORLD.colliders.length) glow(o.material);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
     if (st || o.name.startsWith('trees')) cutout(o.material);   // all scenery; the ground is safe via the feet test in cut.ts
     if (o.name.startsWith('boat')) o.visible = false;   // no sea to float on any more
     old.dispose();
+    fillWrap(o.material, n);
   }), [g]);
+  useEffect(() => { FILL[n].t0 = performance.now() + 200 + (n === WORLD.start ? 0 : 450 * n); }, [n]);
   // d31: town people are own nodes (pp_sit_N / pp_stand_N, origin at the feet): a slow breath, a little sway and now and then a look around, each out of step
   const ppl = useMemo(() => { const l: { o: THREE.Object3D; ry: number; sy: number; sit: boolean; ph: number }[] = [];
     g.scene.traverse((o: any) => { if (/^pp_(sit|stand)_\d+$/.test(o.name)) l.push({ o, ry: o.rotation.y, sy: o.scale.y, sit: o.name.startsWith('pp_sit'), ph: (+o.name.split('_')[2] * 2.399) % 6.283 }); }); return l; }, [g]);
+  // d31: taxis drive slowly up and down their kerb lane (island.json taxis[].lane), turn round at each end, wait for the hero
+  // d31: taxis drive their lane (island.json taxis[].lane = polyline [[x,y],..], loop: true for a road loop): ease off at corners and lane ends, stop for the hero
+  const cabs = useMemo(() => { const l: any[] = []; g.scene.traverse((o: any) => { const d = (WORLD.taxis || []).find((t: any) => t.name === o.name); if (!d || !d.lane || d.lane.length < 2) return;
+    if (!d.loop) return;   // d31: only cabs on a real road loop drive; kerbside cabs stay parked
+    const P: number[][] = [...d.lane, d.lane[0]], cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
+    const L = cum[cum.length - 1]; if (L < 3) return;
+    let s0 = 0, bd = 1e9; for (let k = 0; k < 200; k++) { const q = at(P, cum, L * k / 200); const dd = Math.hypot(q[0] - d.x, q[1] - d.y); if (dd < bd) { bd = dd; s0 = L * k / 200; } }
+    l.push({ o, P, cum, L, loop: !!d.loop, s: s0, dir: 1, wait: 0, v: 0, rz: d.rz || 0, yaw: 0, y0: o.position.y }); }); return l; }, [g]);
+  useEffect(() => { const w = window as any; w.__dbg = w.__dbg || { cabs: [] }; w.__dbg.cabs.push(...cabs); }, [cabs]);
+  useFrame((_, dt) => {
+    for (const c of cabs) {
+      const p = at(c.P, c.cum, c.s), ahead = at(c.P, c.cum, c.loop ? (c.s + 3 * c.dir + c.L) % c.L : THREE.MathUtils.clamp(c.s + 3 * c.dir, 0, c.L));
+      const block = Math.hypot(G.hero.x - (p[0] + ahead[0]) / 2, G.hero.y - (p[1] + ahead[1]) / 2) < 2.6, turn = Math.abs(Math.atan2(Math.sin(ahead[2] - p[2]), Math.cos(ahead[2] - p[2])));
+      if (c.wait > 0) { c.wait -= dt; c.v = 0; }
+      else {
+        const end = c.loop ? 99 : c.dir > 0 ? c.L - c.s : c.s, want = block ? 0 : Math.min(4.2 - 2.6 * Math.min(1, turn / 1.2), end * 0.9 + 0.3);
+        c.v += (want - c.v) * Math.min(1, dt * 2.2); c.s += c.v * c.dir * dt;
+        if (c.loop) c.s = (c.s + c.L) % c.L; else { c.s = THREE.MathUtils.clamp(c.s, 0, c.L); if (end < 0.05 && !block) { c.dir = -c.dir; c.wait = 2.5; } }
+      }
+      const yaw = (c.dir > 0 ? p[2] : p[2] + Math.PI) - c.rz;   // mesh is baked facing game angle rz (its +X)
+      c.yaw += Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw)) * Math.min(1, dt * (c.wait > 0 ? 1.6 : 5));
+      c.o.position.set(p[0], c.y0, -p[1]); c.o.rotation.y = c.yaw;
+    }
+  });
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     for (const p of ppl) {
@@ -235,7 +292,7 @@ function Pools() {
     if (!ref.current) return; const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
     L.forEach((p, i) => ref.current.setMatrixAt(i, m.compose(v.set(...T(p[0], p[1], groundZ(p[0], p[1]) + 0.05)), q, sc))); ref.current.instanceMatrix.needsUpdate = true;
   }, [L]);
-  useFrame(() => { mat.opacity = 0.34 + 0.5 * THREE.MathUtils.smoothstep(uDusk.value, 0.2, 0.9); });
+  useFrame(() => { mat.opacity = 0.22 + 0.3 * THREE.MathUtils.smoothstep(uDusk.value, 0.2, 0.9); });
   if (!L.length) return null;
   return <instancedMesh ref={ref} args={[undefined, undefined, L.length]} material={mat} frustumCulled={false} renderOrder={4}><planeGeometry args={[5.5, 5.5]} /></instancedMesh>;
 }
@@ -244,7 +301,9 @@ function Strings() {
     const L: number[][] = ((WORLD as any).lamps || []).filter((l: number[]) => l[2] < 5), used = new Set<number>(), per: Record<number, number> = {}, bulbs: number[][] = [], wires: number[] = [];
     const isl = (p: number[]) => WORLD.islands.reduce((b: number, i: any, n: number) => Math.hypot(p[0] - i.c[0], p[1] - i.c[1]) < Math.hypot(p[0] - WORLD.islands[b].c[0], p[1] - WORLD.islands[b].c[1]) ? n : b, 0);
     const pairs: [number, number, number][] = [];
-    L.forEach((a, i) => L.forEach((b, j) => { if (j <= i || isl(a) !== isl(b)) return; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 4 && d < 11) pairs.push([d, i, j]); }));
+    L.forEach((a, i) => L.forEach((b, j) => { if (j <= i || isl(a) !== isl(b)) return; const d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      if (Math.hypot(mx - 35.4, my + 7.4) < 5) return;   // d31: keep Minh Hien's shop sign clear
+      if (d > 4 && d < 11) pairs.push([d, i, j]); }));
     pairs.sort((a, b) => a[0] - b[0]);
     for (const [d, i, j] of pairs) {
       const n = isl(L[i]); if (used.has(i) || used.has(j) || (per[n] || 0) >= 2) continue; used.add(i); used.add(j); per[n] = (per[n] || 0) + 1;
@@ -263,7 +322,7 @@ function Strings() {
   if (!bulbs.length) return null;
   return <>
     <lineSegments geometry={wire}><lineBasicMaterial color="#3a2f28" /></lineSegments>
-    <Instances limit={bulbs.length}><sphereGeometry args={[0.085, 8, 6]} /><meshBasicMaterial color="#ffe6b0" toneMapped={false} />
+    <Instances limit={bulbs.length}><sphereGeometry args={[0.085, 8, 6]} /><meshBasicMaterial color={[3.2, 2.6, 1.6]} toneMapped={false} />
       {bulbs.map((p, k) => <Instance key={k} position={p as any} />)}</Instances>
     <points geometry={pts} material={halo} renderOrder={6} />
   </>;
@@ -276,20 +335,61 @@ const BANNERS: Record<string, { t: string; f: 'slab' | 'neon'; bg?: string; fg: 
   my_studio: { t: 'My Studio', f: 'neon', fg: '#ffd37a' }, home: { t: 'HOME', f: 'slab', bg: '#b8413a', fg: '#fff4e2' },
   my_work: { t: 'MY WORK', f: 'slab', bg: '#22594f', fg: '#ffe7b0' }, how_i_work: { t: 'How I Work', f: 'neon', fg: '#ff9d7a' },
   travel: { t: 'TRAVEL', f: 'slab', bg: '#2f4a7a', fg: '#fff4e2' }, say_hello: { t: 'Say Hello!', f: 'neon', fg: '#ffd37a' },
+  minh_hien: { t: "MINH HIEN'S", f: 'slab', bg: '#b8413a', fg: '#fff4e2' },   // d31: board, not thin neon (the neon was unreadable)
 };
 function Banners() {
   const places = (WORLD as any).places || {};
   return <>{Object.entries(BANNERS).map(([id, b]) => {
     const p = places[id]; if (!p) return null;
-    const w = Math.min(p.w * 0.82, 6.4), neon = b.f === 'neon', fs = neon ? Math.min(1.15, w / (b.t.length * 0.5)) : Math.min(0.95, w / (b.t.length * 0.72));
+    const w = Math.max(3.6, Math.min(p.w * 0.82, 6.4)), neon = b.f === 'neon', fs = neon ? Math.min(1.15, w / (b.t.length * 0.5)) : Math.min(0.95, w / (b.t.length * 0.72));
     return <group key={id} position={T(p.x, p.y - p.d / 2 + 0.45, p.z + p.h + 0.72)}>
       {!neon && <RoundedBox args={[w, 1.25, 0.16]} radius={0.06} smoothness={2} castShadow><meshStandardMaterial color={b.bg} roughness={0.7} /></RoundedBox>}
       {neon && <mesh position={[0, -0.05, -0.04]}><boxGeometry args={[w * 0.92, 0.06, 0.06]} /><meshStandardMaterial color="#3a2f28" /></mesh>}
       <Text font={FONT[b.f]} fontSize={fs} anchorX="center" anchorY="middle" position={[0, neon ? 0.12 : 0.02, 0.1]} outlineWidth={neon ? fs * 0.06 : 0} outlineColor={b.fg} outlineOpacity={0.35} outlineBlur={neon ? fs * 0.25 : 0}>
-        {b.t}<meshBasicMaterial color={b.fg} toneMapped={false} />
+        {b.t}<meshBasicMaterial color={neon ? new THREE.Color(b.fg).multiplyScalar(1.5) : b.fg} toneMapped={false} />
       </Text>
     </group>;
   })}</>;
+}
+
+
+// ---------------------------------------------------------------- d31: real bloom like his (lamps, bulbs, lit windows glow and spill). HDR half-float chain, threshold above sunlit paving so only emissive parts bloom; half-res bloom keeps phones smooth
+const BLOOM_OFF = new URLSearchParams(location.search).get('bloom') === '0';
+function Bloom() {
+  const { gl, scene, camera, size } = useThree();
+  const comp = useMemo(() => {
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    const c = new EffectComposer(gl, rt); c.addPass(new RenderPass(scene, camera));
+    const b = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.25, 1.25); c.addPass(b); c.addPass(new OutputPass());
+    return { c, b };
+  }, [gl, scene, camera]);
+  useEffect(() => { const pr = gl.getPixelRatio(); comp.c.setPixelRatio(pr); comp.c.setSize(size.width, size.height); comp.b.resolution.set(size.width * pr * 0.5, size.height * pr * 0.5); }, [comp, size, gl]);
+  useFrame(() => { comp.b.strength = 0.16 + 0.14 * uDusk.value; comp.c.render(); }, 1);   // d31: softer, so things around lights stay readable
+  return null;
+}
+
+
+// d31: floating dust motes (his air sparkle): 260 soft warm points drifting in a box that follows the hero, wrap at the edges; one draw call
+function Dust() {
+  const N = 260, B = [36, 9, 26];
+  const { geo, mat, seed } = useMemo(() => {
+    const p = new Float32Array(N * 3), seed = new Float32Array(N);
+    for (let i = 0; i < N; i++) { p[i * 3] = (Math.random() - 0.5) * B[0]; p[i * 3 + 1] = Math.random() * B[1]; p[i * 3 + 2] = (Math.random() - 0.5) * B[2]; seed[i] = Math.random() * 6.28; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    const mat = new THREE.PointsMaterial({ map: glowTex('rgba(255,240,210,1)', 'rgba(255,220,170,0.35)'), size: 0.16, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 });
+    return { geo, mat, seed };
+  }, []);
+  const ref = useRef<THREE.Points>(null!);
+  useFrame(({ clock }, dt) => {
+    if (RM.matches) return;
+    const t = clock.elapsedTime, a = geo.attributes.position as THREE.BufferAttribute, p = a.array as Float32Array;
+    for (let i = 0; i < N; i++) { const s = seed[i]; p[i * 3] += (0.12 + 0.08 * Math.sin(t * 0.3 + s)) * dt; p[i * 3 + 1] += 0.05 * Math.sin(t * 0.6 + s) * dt; p[i * 3 + 2] += 0.06 * Math.cos(t * 0.4 + s) * dt;
+      if (p[i * 3] > B[0] / 2) p[i * 3] -= B[0]; }
+    a.needsUpdate = true;
+    ref.current.position.set(G.hero.x, WORLD.islands[0].top + 0.3, -G.hero.y);
+    mat.opacity = 0.32 + 0.3 * uDusk.value;
+  });
+  return <points ref={ref} geometry={geo} material={mat} frustumCulled={false} renderOrder={7} />;
 }
 
 // ---------------------------------------------------------------- vada-cart steam (his NYC street steam): 10 soft puffs rise 1.2-1.8 m and fade, one instanced draw, 80 tris each, no post pass
@@ -360,17 +460,18 @@ function Probe() {
     const xy: [number, number] = [Math.round((v.x + 1) / 2 * size.width), Math.round((1 - v.y) / 2 * size.height)], o = ui.heroXY;
     if (!o || Math.abs(o[0] - xy[0]) + Math.abs(o[1] - xy[1]) > 2) ui.set({ heroXY: xy });
     let best: any = null, bd = G.view === 'hero' ? 2.6 : -1;   // dog distance - 1: its collider keeps you ~1 m further off; world view: no pill (camera is on other islands)
-    const dd = Math.hypot(h.x - WORLD.dog[0], h.y - WORLD.dog[1]) - 1; if (dd < bd) { bd = dd; best = { id: 'dog', verb: 'Pet the dog' }; }
-    for (const p of PLACES()) { const d = Math.hypot(h.x - p.door[0], h.y - p.door[1]); if (d < bd) { bd = d; best = { id: p.id, verb: LOVES.includes(p.id) ? 'Read the postcard' : 'Open ' + p.name }; } }
+    const DG = (G as any).dog || WORLD.dog, dd = Math.hypot(h.x - DG[0], h.y - DG[1]) - 0.4; if (dd < bd) { bd = dd; best = { id: 'dog', verb: 'Pet the dog' }; } const d2 = Math.hypot(h.x - 36.6, h.y + 7.9) - 0.3; if (d2 < bd) { bd = d2; best = { id: 'dog2', verb: 'Pet her dog' }; }
+    for (const p of PLACES()) { const d = Math.hypot(h.x - p.door[0], h.y - p.door[1]); if (d < bd) { bd = d; best = { id: p.id, verb: p.id === 'minh-hien' ? 'Say hello to Minh Hien' : ui.content?.sections?.['order-' + p.id] ? 'See my order' : LOVES.includes(p.id) ? 'Read the postcard' : 'Open ' + p.name }; } }
     if ((best && best.id) !== (ui.prox && ui.prox.id)) ui.set({ prox: best });
   });
   return null;
 }
 // ---------------------------------------------------------------- pins over places (hover lift, tap -> travel + card)
 function Pins() {
+  if (useUI((s: any) => s.phase === 'loading')) return null;   // d31: his loading shows the clay chain only
   return <>{PLACES().map((p: any) => <Pin key={p.id} p={p} />)}</>;
 }
-const PIN_ICON: Record<string, string> = { 'my-studio': 'layout', 'my-work': 'layers', 'say-hello': 'mail', travel: 'passport' };
+const PIN_ICON: Record<string, string> = { 'my-studio': 'layout', 'my-work': 'layers', 'say-hello': 'mail', travel: 'passport', 'minh-hien': 'pin' };
 function Pin({ p }: { p: any }) {
   // d31: his pins = a small square badge that floats (bob) and grows as you walk up to the door
   const el = useRef<HTMLButtonElement>(null!), k = useRef(0), [hov, setHov] = useState(false), pin = p.box.pin || [p.xy[0], p.xy[1], (p.box.z ?? WORLD.islands[0].top) + p.box.h + 1.6];
@@ -381,7 +482,7 @@ function Pin({ p }: { p: any }) {
   });
   const go = (e?: any) => { e?.stopPropagation(); A.play('pin'); openPlace(p.id); }, card = LOVES.includes(p.id);
   return <group position={T(pin[0], pin[1], pin[2])}>
-    <Html center zIndexRange={[5, 0]}>
+    <Html center zIndexRange={[2, 0]}>
       <button type="button" ref={el} className={'pin3' + (card ? '' : ' pin3--work')} aria-label={(card ? 'Read the postcard: ' : 'Open ') + p.name} onClick={go}
         onPointerOver={() => { setHov(true); G.hov = placeAt(p.box.x ?? p.xy[0], p.box.y ?? p.xy[1]); }} onPointerOut={() => { setHov(false); G.hov = -1; }}>
         <Ico k={card ? 'stamp' : PIN_ICON[p.id] || 'door'} size={18} /><span className="pin3__t">{p.name}</span>
@@ -533,7 +634,12 @@ function Stats({ dpr }: { dpr: number }) {
   return null;
 }
 function Ready() {   // the first island + hero are in: fly from the clay chain down to the hero, then the welcome card
-  const go = useUI((s: any) => s.loaded >= 1 && !!s.content);
+  // d31: his loading - wait for every island to arrive and fill with colour (sweep ~1.9 s), but never longer than 12 s on a slow phone
+  const all = useUI((s: any) => s.loaded >= WORLD.islands.length && !!s.content), one = useUI((s: any) => s.loaded >= 1 && !!s.content);
+  const [late, setLate] = useState(false), [filled, setFilled] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLate(true), 12000); return () => clearTimeout(t); }, []);
+  useEffect(() => { if (!all) return; const t = setTimeout(() => setFilled(true), 2100 + 650 * (WORLD.islands.length - 1)); return () => clearTimeout(t); }, [all]);
+  const go = filled || (late && one);
   useEffect(() => {
     const ui = useUI.getState();
     if (!go || ui.phase !== 'loading') return;
@@ -582,7 +688,7 @@ function ClayFailed({ n }: { n: number }) {   // still counts as loaded, so the 
 // island by island: the hero's island first, the rest after the first view is up (clay until then; on a throttled phone the far
 // islands' fetch + decode before ready cost ~10 s of the first view)
 function Islands() {
-  const first = useUI((s: any) => s.phase !== 'loading');
+  const first = useUI((s: any) => s.phase !== 'loading' || s.loaded >= 1);   // d31: the rest follow as soon as the start island is in (his chain fills during loading)
   return <>{WORLD.islands.map((_, n) => <Safe key={n} f={<ClayFailed n={n} />}><Suspense fallback={<Clay n={n} />}>{n === WORLD.start || first ? <IslandModel n={n} /> : <Clay n={n} />}</Suspense></Safe>)}</>;
 }
 
@@ -595,11 +701,12 @@ export default function World() {
     onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.2; }}>
     <PerformanceMonitor flipflops={2} onDecline={() => setDpr(d => Math.max(1, d - 0.25))} />
     <Stats dpr={dpr} />
+    {!BLOOM_OFF && <Bloom />}
     <Lights />
     <SkyClick />
     <Undersides />
     <Clouds />
-    <Halos /><Pools /><Strings />
+    <Halos /><Pools /><Strings /><Dust /><FillDriver />
     <Steam />
     <CameraRig />
     <Chips />
@@ -612,7 +719,7 @@ export default function World() {
         <Ready />
       </Suspense>
     </Physics></Suspense>
-    <Later><Safe f={null}><Suspense fallback={null}><Dog /></Suspense></Safe></Later>
+    <Later><Safe f={null}><Suspense fallback={null}><Dog /><SmallDog at={[36.6, -7.9]} /></Suspense></Safe></Later>
     <Later><Safe f={null}><Suspense fallback={null}><Birds /></Suspense></Safe></Later>
     <Probe />
     <Cutout />

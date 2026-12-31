@@ -35,7 +35,7 @@ export function slots(content) {
   const places = Object.keys(content.places || {}).filter(id => id !== 'my-work').map(id => ({ id, name: placeName(id) }));
   return { work, places };
 }
-const NAMES = { 'my-studio': 'My Studio', 'my-work': 'My Work', 'say-hello': 'Say Hello', travel: 'Travel', starbucks: 'Starbucks', nike: 'Nike', mcdonalds: "McDonald's", home: 'Home', 'how-i-work': 'How I Work', arcade: 'Arcade', 'mimis-poha': "Mimi's Poha" };
+const NAMES = { 'my-studio': 'My Studio', 'my-work': 'My Work', 'say-hello': 'Say Hello', travel: 'Travel', starbucks: 'Starbucks', nike: 'Nike', mcdonalds: "McDonald's", home: 'Home', 'how-i-work': 'How I Work', arcade: 'Arcade', 'mimis-poha': "Mimi's Poha", 'minh-hien': "Minh Hien's House" };
 export const placeName = id => NAMES[id] || id.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
 
 let toastT = 0;

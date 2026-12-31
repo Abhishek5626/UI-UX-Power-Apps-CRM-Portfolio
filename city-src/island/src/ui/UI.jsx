@@ -5,6 +5,8 @@ import { ui, useUI, slots, placeName, isPhone } from './store';
 import { Ico, ACT_ICON, WORK_ICON } from './icons';
 import './ui.css';
 import './tactile.css';
+import { howIWorkContent as HIW } from '../../../../src/components/howIWorkContent.ts';
+
 
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* needs a gesture */ } };
 const S = () => ui.getState();
@@ -24,6 +26,88 @@ function Grab() {
     g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
   };
   return useUI(s => s.phone) ? <span className="u-grab" aria-hidden="true" onPointerDown={down} /> : null;
+}
+// phone place sheet: drag down from the handle/header, or from the body when it is scrolled to the top, to close.
+// Follows the finger; closes past 25% of its height or on a fast flick (> .5 px/ms), else springs back.
+function useSheetDrag(box, phone, c) {
+  useEffect(() => {
+    const el = box.current; if (!el || !phone) return;
+    let y0 = 0, dy = 0, on = false, ly = 0, lt = 0, v = 0;
+    const start = y => { y0 = ly = y; lt = performance.now(); dy = v = 0; on = false; };
+    const move = y => {
+      const t = performance.now(); v = (y - ly) / Math.max(1, t - lt); ly = y; lt = t; dy = y - y0;   // d31: up = grow to full, down = shrink/close
+      if (!on && Math.abs(dy) < 4) return false;
+      if (!on) { on = true; el.style.animation = 'none'; el.style.transition = 'none'; }
+      el.style.transform = `translateY(${Math.max(0, dy)}px)`; return true;
+    };
+    const end = () => {
+      if (!on) return; on = false;
+      el.style.transition = 'transform .26s cubic-bezier(.22, 1, .36, 1)';
+      const full = el.classList.contains('is-full');
+      if (dy < -30 || v < -0.4) { el.classList.add('is-full'); el.style.transform = ''; return; }
+      if (full && (dy > 40 || v > 0.4)) { el.classList.remove('is-full'); el.style.transform = ''; return; }
+      const go = dy > el.offsetHeight * 0.25 || v > 0.5;
+      el.style.transform = go ? 'translateY(100%)' : '';
+      const eat = e => { e.stopPropagation(); e.preventDefault(); };
+      addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 0);
+      if (go) { el.classList.add('is-gone'); tap(); setTimeout(() => S().closePanel(), 240); }
+    };
+    const pd = e => {
+      if (e.pointerType === 'touch' || e.button || !(e.target === el || e.target.closest('.u-panel__h'))) return;   // d31: touch goes through ts() (iOS pans the handle before pointer drags start)
+      const id = e.pointerId; start(e.clientY);
+      const pm = ev => { if (ev.pointerId === id && move(ev.clientY) && !el.hasPointerCapture(id)) el.setPointerCapture(id); };
+      const pu = ev => { if (ev.pointerId !== id) return; el.removeEventListener('pointermove', pm); el.removeEventListener('pointerup', pu); el.removeEventListener('pointercancel', pu); end(); };
+      el.addEventListener('pointermove', pm); el.addEventListener('pointerup', pu); el.addEventListener('pointercancel', pu);
+    };
+    const ts = e => {
+      const hd = e.target === el || !!e.target.closest('.u-panel__h'), b = e.target.closest('.u-panel__b');
+      if (e.touches.length > 1 || !(hd || (b && b.scrollTop <= 0))) return;
+      start(e.touches[0].clientY); let live = true;
+      const tm = ev => { if (!live) return; const y = ev.touches[0].clientY;
+        if (!on && !hd && (y < y0 || (b && b.scrollTop > 0))) { live = false; return; }
+        if (y > y0 || hd) { if (ev.cancelable) ev.preventDefault(); move(y); } };
+      const te = () => { el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); if (live) end(); };
+      el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te); el.addEventListener('touchcancel', te);
+    };
+    el.addEventListener('pointerdown', pd); el.addEventListener('touchstart', ts, { passive: true });
+    return () => { el.removeEventListener('pointerdown', pd); el.removeEventListener('touchstart', ts); };
+  }, [phone, c]);
+}
+const tall = e => { const m = e.currentTarget; if (m.naturalHeight > m.naturalWidth) m.classList.add('is-tall'); };
+// the studio site's plan icons (src/studio/PricingStudio.tsx PlanIcon): cube for one project, flame for the subscription
+const Fire = () => <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><defs>
+  <linearGradient id="u-fire-o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#e8590c" /><stop offset=".6" stopColor="#f59f00" /><stop offset="1" stopColor="#ffd43b" /></linearGradient>
+  <linearGradient id="u-fire-i" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffd43b" /><stop offset="1" stopColor="#fff3bf" /></linearGradient></defs>
+  <path fill="url(#u-fire-o)" d="M12 2.5c.6 3.1 3 4.6 4.6 7 1.3 1.9 1.9 3.6 1.9 5.4A6.5 6.5 0 0 1 12 21.5a6.5 6.5 0 0 1-6.5-6.6c0-2.3 1.2-4.2 2.6-5.6.2 1.5.9 2.6 2 3.1-.4-3.5.6-6.6 1.9-9.9Z" />
+  <path fill="url(#u-fire-i)" d="M12 11.3c.4 1.6 1.6 2.4 2.3 3.6.5.8.7 1.5.7 2.2a3 3 0 0 1-6 0c0-1.1.5-2 1.2-2.7.2.6.5 1 1 1.2-.1-1.6.2-2.9.8-4.3Z" /></svg>;
+// How I Work sheet: the studio site's How I Work tabs (src/components/howIWorkContent.ts) as segmented sub tabs
+const HW_TABS = ['process', 'method', 'bestWhere', 'certificates'];
+const HW_SHORT = { process: 'Approach', method: 'Process', bestWhere: 'Best fit', certificates: 'Certs' };   // d31: short labels so all four tabs fit the phone sheet with even padding
+function HowTabs() {
+  const [on, setOn] = useState(0), [f, setF] = useState(0), refs = useRef([]);
+  const key = e => {
+    const n = { ArrowRight: on + 1, ArrowLeft: on - 1, Home: 0, End: HW_TABS.length - 1 }[e.key]; if (n == null) return;
+    e.preventDefault(); const x = (n + HW_TABS.length) % HW_TABS.length; setOn(x); refs.current[x]?.focus();
+  };
+  const T = HIW[HW_TABS[on]], cert = HIW.certificates, isCert = HW_TABS[on] === 'certificates';
+  return <>
+    <div className="u-seg" role="tablist" aria-label="How I work">{HW_TABS.map((t, i) => <button key={t} ref={n => { refs.current[i] = n; }} type="button" role="tab" id={'u-hw-t' + i}
+      aria-selected={i === on} aria-controls="u-hw-p" tabIndex={i === on ? 0 : -1} onClick={() => { tap(); setOn(i); }} onKeyDown={key}>{HW_SHORT[t] || HIW[t].tab}</button>)}</div>
+    <div className="u-hw" role="tabpanel" id="u-hw-p" aria-labelledby={'u-hw-t' + on} tabIndex={0} key={on}>
+      <h3 className="u-h2">{T.heading}</h3>{T.summary && <p className="u-body">{T.summary}</p>}
+      {T.items && !isCert && <ul className="u-items">{T.items.map(x => <li key={x.id}><small className="u-tag">{x.id}</small><b>{x.title}</b><small>{x.body}</small></li>)}</ul>}
+      {T.steps && <ol className="u-items u-steps">{T.steps.map(s => <li key={s.title}><b>{s.title}</b><small className="u-out">{s.shift} · {s.timing}</small><small>{s.body}</small>
+        <small><b className="u-mini">{T.aiHeading}</b>{s.ai}</small><b className="u-mini">{T.getHeading}</b>
+        <ul className="u-feats">{s.get.map(g => <li key={g}><Ico k="check" size={20} />{g}</li>)}</ul></li>)}</ol>}
+      {isCert && <>
+        {cert.filters.length > 2 && <div className="u-chips" role="group" aria-label="Certificate area">{cert.filters.map((x, i) => <button key={x} type="button" aria-pressed={i === f} onClick={() => setF(i)}>{x}</button>)}</div>}
+        <ul className="u-items">{cert.items.filter(x => !f || x.area === cert.filters[f]).map(x => <li key={x.id}>
+          <div className="u-plan__id">{x.logo ? <img className="u-logo" src={x.logo} alt="" /> : <span className="u-plan__ic"><Ico k="stamp" size={24} /></span>}<div><b>{x.name}</b><small>{x.issuer}</small></div></div>
+          {x.score && <small>{cert.passed} {x.score}</small>}
+          <small><b className="u-mini">{x.benefit.title}</b>{x.benefit.body}</small></li>)}</ul>
+      </>}
+    </div>
+  </>;
 }
 // keeps a closing overlay on screen for its exit animation (.is-out in ui.css), then unmounts it
 function Leave({ on, ms, children }) {
@@ -195,7 +279,7 @@ function DeskControls() {
 // ---------------------------------------------------------------- 6 proximity pill, toast, postcard, place panel, stamps, complete
 function Prox() {
   const [prox, xy, phone] = [useUI(s => s.prox), useUI(s => s.heroXY), useUI(s => s.phone)];
-  if (!prox) return null;
+  if (!prox || phone) return null;   // d31: phones show the dark door button instead (the pill doubled it)
   const style = !phone && xy ? { left: xy[0], top: xy[1] } : undefined;
   return <div className={'u-prox' + (style ? ' is-anchored' : '')} style={style} role="status">
     {!phone && <kbd>{prox.key || 'E'}</kbd>}<span>{prox.verb}</span>
@@ -221,15 +305,18 @@ function Postcard() {
 function Section({ s, c, focus }) {
   const href = l => (l?.startsWith('#') ? (c.classicBase || '/') + l : l);
   return <section className="u-sec">
-    <h3 className="u-h2">{s.title}</h3>
+    {s.title && <h3 className="u-h2">{s.title}</h3>}
     {s.body && <p className="u-body">{s.body}</p>}
     {(s.lines || []).map((l, i) => <p key={i} className="u-body">{l}</p>)}
+    {s.hiw && <HowTabs />}
     {s.items && <ul className="u-items">{s.items.map((it, i) => <li key={i} className={i === focus ? 'is-focus' : ''}>
-      {it.img && <img src={it.img} alt="" loading="lazy" />}
-      <b>{it.name}</b>{(it.desc || it.sub) && <small>{it.desc || it.sub}</small>}
+      {it.video ? <video ref={v => { if (v && !v.dataset.go) { v.dataset.go = 1; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.play().catch(() => {}); } }} src={it.video} poster={it.img} muted loop playsInline autoPlay preload="auto" aria-hidden="true" /> : it.img && <img src={it.img} alt="" loading="lazy" onLoad={tall} />}
+      {it.feats ? <div className="u-plan__id"><span className="u-plan__ic">{i ? <Fire /> : <Ico k="cube" size={26} />}</span><div><b>{it.name}</b><small>{it.sub}</small></div></div>
+        : <><b>{it.name}</b>{(it.desc || it.sub) && <small>{it.desc || it.sub}</small>}</>}
       {it.out && <small className="u-out">You get {it.out}</small>}
       {it.price && <p className="u-price">{it.price} <small>{it.unit}</small></p>}
-      {it.feats && <ul className="u-feats">{it.feats.map(f => <li key={f}>{f}</li>)}</ul>}
+      {it.feats && <ul className="u-feats">{it.feats.map(f => <li key={f}><Ico k="check" size={20} />{f}</li>)}</ul>}
+      {it.cta && <a className={'u-btn u-plan__cta ' + (i ? 'u-btn--main' : 'u-btn--soft')} href={c.booking} target="_blank" rel="noreferrer">{it.cta}</a>}
       {it.link && <a className="u-link" href={href(it.link)} target={it.link.startsWith('http') ? '_blank' : undefined} rel="noreferrer">Open <Ico k="arrow" size={14} /></a>}
     </li>)}</ul>}
     {s.stamps && <ul className="u-stamps">{Array.from({ length: 10 }, (_, i) => s.stamps[i] || { empty: true }).map((t, i) => <li key={i} className={'u-stamp' + (t.empty ? ' is-empty' : '')}>
@@ -249,12 +336,13 @@ function Section({ s, c, focus }) {
 }
 function Panel({ id }) {
   const [c, wi] = [useUI(s => s.content), useUI(s => s.workIndex)];
-  const ref = useRef(null);
+  const ref = useRef(null), box = useRef(null), phone = useUI(s => s.phone);
   useEffect(() => { ref.current?.focus(); }, [id]);
+  useSheetDrag(box, phone, c);
   if (!c) return null;
   const order = Object.keys(c.places), n = order.indexOf(id), p = c.places[id];
   const go = d => { tap(); S().openPanel(order[(n + d + order.length) % order.length]); };
-  return <aside className={"u-panel u-panel--" + id} role="dialog" aria-modal="false" aria-labelledby="u-panel-t">
+  return <aside ref={box} className={"u-panel u-panel--" + id} role="dialog" aria-modal="false" aria-labelledby="u-panel-t">
     <header className="u-panel__h">
       <div><small className="u-kicker">Place {n + 1} of {order.length}</small><h2 id="u-panel-t" className="u-h1">{placeName(id)}</h2></div>
       <button ref={ref} type="button" className="u-x" aria-label="Close" onClick={() => S().closePanel()}><Ico k="close" size={18} /></button>

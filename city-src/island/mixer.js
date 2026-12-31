@@ -42,6 +42,12 @@ const SLOTS = [
     ['OpenTable', 'Floating centred card'],
     ['Google Maps', 'Sheet under the top bar, right card on desktop'],
     ['Instagram pin', 'Inset card, even margins']]],
+  ['card', 'Card fill (place sheet)', [
+    ['old', 'Pale mint, the skin fill'],
+    ['warm white', '#FFFDF8 with a hairline border'],
+    ['soft sand', '#F3ECE2'],
+    ['cool grey', '#EEF0F2'],
+    ['white card', 'White, 1px #E6DED2 border, soft shadow']]],
   ['ctrl', 'Controls', [
     ['ours', 'Joystick left, Ride and Jump in an arc'],
     ['R05, R10', 'Ride and Jump side by side'],
@@ -69,7 +75,7 @@ const STATES = [
 ];
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // same as DEFAULT in src/ui/mix/load.js (not imported: load.js would restyle this page). 0 = ours.
-const DEF = { nav: 2, chip: 2, menu: 1, panel: 4, toast: 3, pass: 4, zoom: 1, icon: 3, sb: 3, skin: 'a' };
+const DEF = { nav: 2, chip: 2, menu: 1, panel: 4, card: 5, toast: 3, pass: 4, zoom: 1, icon: 3, sb: 3, skin: 'a' };
 const DEFD = { ...DEF, nav: 1, menu: 6, panel: 1, toast: 1, pass: 1 };   // 30 Dec desktop picks
 const KEY = 'hud.mixer.', $ = id => document.getElementById(id), keys = SLOTS.map(([k]) => k);
 const saved = d => { const b = d === 'desk' ? DEFD : DEF; try { return { ...b, ...JSON.parse(localStorage.getItem(KEY + d)) }; } catch { return { ...b }; } };

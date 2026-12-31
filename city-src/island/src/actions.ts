@@ -2,7 +2,7 @@
 import { C, K, A, G, T, WORLD, useUI, PHONE, task } from './store';
 import { findPath } from './path';
 
-const KEY: Record<string, string> = { 'my-studio': 'my_studio', 'my-work': 'my_work', 'say-hello': 'say_hello', travel: 'travel', nike: 'nike', starbucks: 'starbucks', mcdonalds: 'mcdonalds', home: 'home', 'how-i-work': 'how_i_work' };
+const KEY: Record<string, string> = { 'my-studio': 'my_studio', 'my-work': 'my_work', 'say-hello': 'say_hello', travel: 'travel', nike: 'nike', starbucks: 'starbucks', mcdonalds: 'mcdonalds', home: 'home', 'how-i-work': 'how_i_work', 'minh-hien': 'minh_hien' };
 export function placesFromWorld() {
   for (const p of C.places) {
     const b = WORLD.places[KEY[p.id]];

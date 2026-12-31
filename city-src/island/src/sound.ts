@@ -29,13 +29,18 @@ let roll: Loop | null = null, wind: Loop | null = null, music: Loop | null = nul
 const BED: Record<string, string> = { studio: 'meadow', work: 'meadow', travel: 'meadow', brands: 'town' };
 const beds: Record<string, Loop> = {}; let bedOn = '', isl = '';
 
+// d31: fetch the music + beds while the page loads, so the first tap only has to decode them
+const PRE: Record<string, Promise<ArrayBuffer>> = {};
+for (const k of ['music', 'meadow']) for (const u of (FILES as any)[k] || []) PRE[u] = fetch(u).then(r => r.arrayBuffer());
 async function load() {
   if (loading || !ctx) return; loading = true;
-  const jobs = Object.entries(FILES).flatMap(([k, us]) => us.map((u, i) => [k, u, i] as const));
-  for (let i = 0; i < jobs.length; i += 4) await Promise.all(jobs.slice(i, i + 4).map(async ([k, u, n]) => {
-    try { const b = await ctx!.decodeAudioData(await (await fetch(u)).arrayBuffer()); (BUF[k] ||= [])[n] = b; } catch (e) { console.warn('sound', u, e); }
-  }));
+  // d31: music + ambience beds first, start them at once, then the one-shot sounds (music used to wait for all 27 files)
+  const FIRST = ['music', 'meadow'], all = Object.entries(FILES).flatMap(([k, us]) => us.map((u, i) => [k, u, i] as const));
+  const get = async ([k, u, n]: readonly [string, string, number]) => { try { const b = await ctx!.decodeAudioData(await (PRE[u] || fetch(u).then(r => r.arrayBuffer()))); (BUF[k] ||= [])[n] = b; } catch (e) { console.warn('sound', u, e); } };
+  await Promise.all(all.filter(j => FIRST.includes(j[0])).map(get));
   if (on) startLoops();
+  const rest = all.filter(j => !FIRST.includes(j[0]));
+  for (let i = 0; i < rest.length; i += 6) await Promise.all(rest.slice(i, i + 6).map(get));
 }
 function ensure() {
   if (!ctx) {

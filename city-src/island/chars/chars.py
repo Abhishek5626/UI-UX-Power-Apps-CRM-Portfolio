@@ -39,13 +39,19 @@ def rollq(d):   # about world Y: a down-pointing bone swings toward -X (the char
 class Asset:
     def __init__(s, name):
         s.name, s.V, s.F, s.FC, s.FS, s.VB = name, [], [], [], [], []
+        s.FM, s.mats, s.mi = [], ['PaletteMaterial'], 0      # per-face material slot; mat(name) switches (names with 'Glow' emit)
+
+    def mat(s, name='PaletteMaterial', emit=None):
+        if name not in s.mats:
+            s.mats.append(name); s.emit = dict(getattr(s, 'emit', {}), **{name: emit})
+        s.mi = s.mats.index(name)
 
     def _add(s, bm, M, col, bone, smooth):
         bm.verts.index_update(); o = len(s.V)
         for v in bm.verts:
             s.V.append(tuple(M @ v.co)); s.VB.append(bone)
         for f in bm.faces:
-            s.F.append([o + v.index for v in f.verts]); s.FC.append(lin(col)); s.FS.append(smooth)
+            s.F.append([o + v.index for v in f.verts]); s.FC.append(lin(col)); s.FS.append(smooth); s.FM.append(s.mi)
         bm.free()
 
     def ball(s, c, r, col, bone, rot=None, u=16, v=10):
@@ -101,13 +107,18 @@ class Asset:
         for b in set(s.VB):
             g = ob.vertex_groups.new(name=b)
             g.add([i for i, vb in enumerate(s.VB) if vb == b], 1.0, 'REPLACE')
-        m = bpy.data.materials.get('PaletteMaterial') or bpy.data.materials.new('PaletteMaterial')
-        m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']
-        if not any(n.type == 'VERTEX_COLOR' for n in nt.nodes):
-            ca = nt.nodes.new('ShaderNodeVertexColor'); ca.layer_name = 'Color'
-            nt.links.new(ca.outputs['Color'], bs.inputs['Base Color'])
-        bs.inputs['Roughness'].default_value = 0.9; bs.inputs['Metallic'].default_value = 0.0
-        me.materials.append(m)
+        me.polygons.foreach_set('material_index', s.FM)
+        for name in s.mats:
+            m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+            m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']
+            if not any(n.type == 'VERTEX_COLOR' for n in nt.nodes):
+                ca = nt.nodes.new('ShaderNodeVertexColor'); ca.layer_name = 'Color'
+                nt.links.new(ca.outputs['Color'], bs.inputs['Base Color'])
+            bs.inputs['Roughness'].default_value = 0.9; bs.inputs['Metallic'].default_value = 0.0
+            e = getattr(s, 'emit', {}).get(name)
+            if e:      # glTF emissiveFactor: lamp lit by day too (DRL look)
+                bs.inputs['Emission Color'].default_value = (*lin(e[0]), 1); bs.inputs['Emission Strength'].default_value = e[1]
+            me.materials.append(m)
         # AO bake into vertex colour (this asset alone), COLOR_0 = albedo x (0.32 + 0.68 AO)
         sc = bpy.context.scene
         others = [o for o in sc.collection.objects if o.type == 'MESH' and o is not ob]
@@ -499,29 +510,89 @@ KS = dict(scooter=SC_K, auto=1.15, dog=1.35, pigeon=1.3, myna=1.3, crow=1.3, cat
 
 
 def scooter():
+    """Red Activa/Vespa-style: curved apron + leg shield, rounded rear cowl, seamed seat + grab rail, chrome trims, glowing lamps.
+    Fixed for the rider IK (Hero.tsx GRIP_*, chars2.py SEAT_TOP): grips x +-0.25 / y -0.30 / z 0.76, seat top 0.54, deck 0.17, wheels."""
     A = Asset('scooter'); RED, RED_D, CREAM, DARK, GREY, TYRE = '#C8463A', '#A33A31', '#EFE6D6', '#2B2A2C', '#9A9A9E', '#252427'
+    CHR, RIM, AMB, T = '#D3D6DB', '#4A4B50', '#F09A2A', RIDE_T
     yF, yR = -0.52, 0.42
+
+    def rod(p0, p1, r, col, bone, seg=6):
+        p0, p1 = Vector(p0), Vector(p1); A.cyl((p0 + p1) / 2, r, (p1 - p0).length, col, bone, axis=p1 - p0, seg=seg)
+
+    def arc(c, r0, r1, w, a0, a1, col, bone, n=10):      # fender shell around a wheel: angles from the top, + = forward (-Y)
+        bm = bmesh.new(); V = []
+        for i in range(n + 1):
+            t = R(a0 + (a1 - a0) * i / n)
+            V.append([bm.verts.new((x, c[1] - r * math.sin(t), c[2] + r * math.cos(t))) for x in (-w / 2, w / 2) for r in (r0, r1)])
+        for i in range(n):
+            q, k = V[i], V[i + 1]
+            for f in ((q[1], k[1], k[3], q[3]), (q[2], k[2], k[0], q[0]), (q[0], k[0], k[1], q[1]), (q[3], k[3], k[2], q[2])):
+                bm.faces.new(f)
+        bm.faces.new((V[0][0], V[0][1], V[0][3], V[0][2])); bm.faces.new((V[n][2], V[n][3], V[n][1], V[n][0]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); A._add(bm, Matrix(), col, bone, False)
+
     for y, b in ((yF, 'wheel_F'), (yR, 'wheel_R')):
-        A.cyl((0, y, SC_R), SC_R, 0.085, TYRE, b, axis=X_, seg=20, bev=0.02)
-        A.cyl((0, y, SC_R), 0.07, 0.092, GREY, b, axis=X_, seg=12)
-        A.box((0, y, SC_R), (0.094, 0.02, 0.1), '#7C7C80', b, bev=0.004)            # spoke bar: shows the spin
-    A.box((0, 0.22, 0.345), (0.38, 0.60, 0.26), RED, 'body', bev=0.10, seg=3)       # rear body over the rear wheel
-    A.box((0, 0.38, 0.27), (0.12, 0.2, 0.08), DARK, 'body', bev=0.02)               # engine
-    A.box((0, 0.12, RIDE_T['hip_z'] - 0.06), (0.32, 0.48, 0.07), DARK, 'body', bev=0.03, seg=3)   # seat
-    A.box((0, 0.47, 0.41), (0.2, 0.05, 0.05), '#E0703A', 'body', bev=0.015)         # tail light
-    A.box((0, -0.18, RIDE_T['deck_z'] - 0.03), (0.30, 0.42, 0.06), DARK, 'body', bev=0.02)    # floorboard
-    A.box((0, -0.40, 0.44), (0.42, 0.15, 0.56), RED, 'body', bev=0.06, seg=3, rot=Quaternion(X_, R(-12)))   # leg shield
-    A.box((0, -0.47, 0.50), (0.16, 0.04, 0.30), RED_D, 'body', bev=0.015, rot=Quaternion(X_, R(-12)))   # front badge strip
-    A.box((0, yF, SC_R + 0.12), (0.12, 0.26, 0.06), RED_D, 'steer', bev=0.025)      # mudguard
-    A.cap((0, -0.44, 0.24), (0, -0.37, RIDE_T['grip_z']), 0.03, GREY, 'steer')        # column
-    A.box((0, -0.36, RIDE_T['grip_z'] + 0.02), (0.22, 0.10, 0.08), RED, 'steer', bev=0.03)    # handlebar cowl
-    A.ball((0, -0.42, RIDE_T['grip_z'] + 0.025), (0.05, 0.03, 0.04), CREAM, 'steer', u=12, v=8)   # headlight
-    A.cyl((0, -RIDE_T['grip_s'], RIDE_T['grip_z']), 0.018, 0.56, DARK, 'steer', axis=X_, seg=10)
+        A.cyl((0, y, SC_R), SC_R, 0.085, TYRE, b, axis=X_, seg=18, bev=0.02)
+        for x in (-0.022, 0.022):                                                    # tread rings
+            A.cyl((x, y, SC_R), SC_R + 0.0015, 0.007, '#3D3C40', b, axis=X_, seg=18)
+        A.cyl((0, y, SC_R), 0.078, 0.089, RIM, b, axis=X_, seg=14)                   # alloy rim
+        for a in (0, 60, 120):                                                       # 6 alloy spokes: shows the spin
+            A.box((0, y, SC_R), (0.093, 0.014, 0.15), '#A9ADB3', b, bev=0, rot=Quaternion(X_, R(a)))
+        A.cyl((0, y, SC_R), 0.028, 0.098, CHR, b, axis=X_, seg=8)                    # hub
+    # rear body: rounded cowl over the rear wheel, side skirts, tail
+    A.ball((0, 0.24, 0.37), (0.19, 0.33, 0.15), RED, 'body', u=16, v=10)
+    A.box((0, 0.20, 0.285), (0.34, 0.50, 0.13), RED, 'body', bev=0.05, seg=2)
+    A.ball((0, 0.50, 0.40), (0.13, 0.085, 0.085), RED, 'body', u=12, v=8)
     for sg in (1, -1):
-        A.cyl((sg * 0.25, -RIDE_T['grip_s'], RIDE_T['grip_z']), 0.026, 0.08, '#151515', 'steer', axis=X_, seg=10)
-        A.cap((sg * 0.18, -0.34, RIDE_T['grip_z'] + 0.02), (sg * 0.22, -0.33, RIDE_T['grip_z'] + 0.16), 0.008, GREY, 'steer', u=6)
-        A.ball((sg * 0.225, -0.335, RIDE_T['grip_z'] + 0.17), (0.03, 0.01, 0.022), GREY, 'steer', u=8, v=6)
+        rod((sg * 0.186, -0.02, 0.33), (sg * 0.172, 0.50, 0.37), 0.006, CHR, 'body')   # chrome side trim
+        rod((sg * 0.152, -0.39, 0.168), (sg * 0.152, 0.02, 0.168), 0.006, CHR, 'body')  # floorboard edge trim
+    A.box((0, 0.38, 0.25), (0.12, 0.2, 0.08), DARK, 'body', bev=0.02)                 # engine
+    rod((-0.12, 0.26, 0.19), (-0.12, 0.52, 0.23), 0.026, '#8B8D92', 'body', seg=10)  # exhaust
+    A.cyl((-0.12, 0.535, 0.232), 0.016, 0.03, DARK, 'body', axis=(0, 1, 0.15), seg=8)
+    # seat with piping seam, chrome grab rail
+    A.box((0, 0.12, T['hip_z'] - 0.06), (0.30, 0.48, 0.07), DARK, 'body', bev=0.03, seg=2)
+    A.box((0, 0.12, T['hip_z'] - 0.077), (0.306, 0.486, 0.008), '#57545A', 'body', bev=0)
+    for sg in (1, -1):
+        rod((sg * 0.135, 0.30, 0.49), (sg * 0.125, 0.47, 0.50), 0.011, CHR, 'body')
+    rod((0.125, 0.47, 0.50), (-0.125, 0.47, 0.50), 0.011, CHR, 'body')
+    # tail: glowing lamp, amber indicators, number plate
+    A.mat('TailGlow', ('#E0301E', 0.7)); A.box((0, 0.578, 0.425), (0.16, 0.03, 0.05), '#E23A2E', 'body', bev=0.012)
+    A.mat('IndicatorGlow', ('#F09A2A', 0.35))
+    for sg in (1, -1):
+        A.ball((sg * 0.105, 0.565, 0.40), (0.022, 0.016, 0.016), AMB, 'body', u=6, v=4)
+    A.mat(); A.box((0, 0.582, 0.335), (0.14, 0.01, 0.07), '#ECE6D2', 'body', bev=0)
+    # floorboard + ribbed rubber mat
+    A.box((0, -0.18, T['deck_z'] - 0.03), (0.30, 0.42, 0.06), DARK, 'body', bev=0.02)
+    for i in range(6):
+        A.box((0, -0.355 + i * 0.066, T['deck_z'] + 0.0015), (0.24, 0.02, 0.006), '#47464A', 'body', bev=0)
+    # leg shield (inner) + curved front apron, chrome badge strip
+    tilt = Quaternion(X_, R(-12))
+    A.box((0, -0.385, 0.44), (0.40, 0.06, 0.54), '#3A393D', 'body', bev=0.03, seg=2, rot=tilt)
+    A.ball((0, -0.43, 0.43), (0.21, 0.075, 0.30), RED, 'body', rot=tilt, u=16, v=10)
+    A.box((0, -0.488, 0.47), (0.05, 0.02, 0.17), CHR, 'body', bev=0.008, rot=tilt)
+    A.box((0, -0.49, 0.30), (0.09, 0.02, 0.05), '#26252A', 'body', bev=0.01, rot=tilt)   # horn grille
+    # front: mudguard shell, fork, column
+    arc((0, yF, SC_R), SC_R + 0.012, SC_R + 0.032, 0.11, -40, 75, RED, 'steer')
     A.cap((0, yF, SC_R), (0, -0.44, 0.24), 0.02, GREY, 'steer')                    # fork
+    A.cap((0, -0.44, 0.24), (0, -0.37, T['grip_z']), 0.03, GREY, 'steer')           # column
+    # handlebar cowl with headlight, speedo, indicators
+    A.ball((0, -0.36, T['grip_z'] + 0.03), (0.13, 0.09, 0.06), RED, 'steer', u=14, v=8)
+    A.cyl((0, -0.437, T['grip_z'] + 0.03), 0.064, 0.02, CHR, 'steer', axis=(0, 1, 0), seg=14)
+    A.mat('HeadlightGlow', ('#FFF1D2', 0.9))
+    A.ball((0, -0.448, T['grip_z'] + 0.03), (0.055, 0.022, 0.04), '#FFF6E2', 'steer', u=12, v=6)
+    A.mat('IndicatorGlow')
+    for sg in (1, -1):
+        A.ball((sg * 0.125, -0.41, T['grip_z'] + 0.03), (0.024, 0.018, 0.016), AMB, 'steer', u=6, v=4)
+    A.mat(); A.cyl((0, -0.32, T['grip_z'] + 0.087), 0.032, 0.012, '#1C1C1F', 'steer', axis=Z_, seg=12)   # speedo
+    # handlebar: bar, grips (same place), bar ends, levers, chrome mirrors
+    A.cyl((0, -T['grip_s'], T['grip_z']), 0.018, 0.56, DARK, 'steer', axis=X_, seg=10)
+    for sg in (1, -1):
+        A.cyl((sg * 0.25, -T['grip_s'], T['grip_z']), 0.026, 0.08, '#151515', 'steer', axis=X_, seg=10)
+        A.cyl((sg * 0.295, -T['grip_s'], T['grip_z']), 0.02, 0.012, CHR, 'steer', axis=X_, seg=8)
+        rod((sg * 0.19, -0.33, T['grip_z'] + 0.012), (sg * 0.28, -0.35, T['grip_z'] + 0.004), 0.006, CHR, 'steer')
+        rod((sg * 0.18, -0.34, T['grip_z'] + 0.03), (sg * 0.22, -0.33, T['grip_z'] + 0.16), 0.008, CHR, 'steer')
+        A.ball((sg * 0.225, -0.335, T['grip_z'] + 0.17), (0.034, 0.012, 0.024), CHR, 'steer', u=10, v=6)
+        A.ball((sg * 0.225, -0.322, T['grip_z'] + 0.17), (0.029, 0.004, 0.019), '#5E6A75', 'steer', u=8, v=4)   # mirror glass
     rig = Rig('scooter_rig', [('body', None, (0, 0, 0.30), (0, 0.3, 0.30)),
                               ('steer', 'body', (0, -0.44, 0.24), (0, -0.37, RIDE_T['grip_z'])),
                               ('wheel_F', 'steer', (0, yF, SC_R), (0, yF, SC_R + 0.1)),
@@ -945,6 +1016,8 @@ def main():
     A, rig = scooter(); ob = A.build(rig, 0.25)
     rig.action('drive', 30, wheels_spin(rig, ['wheel_F', 'wheel_R']))
     finish('scooter', rig, ob, dict(wheel_radius_m=SC_R, metres_per_drive_loop=round(2 * math.pi * SC_R, 4), ride_layout=RIDE))
+    if os.environ.get('ONLY') == 'scooter':      # rebuild the scooter alone (raw hero/dog come from chars2.py)
+        print('REPORT', json.dumps({k: (v['tris'], v['raw_bytes'], v['bbox'], v['materials']) for k, v in rep.items()})); return
 
     A, rig, wr = auto(); ob = A.build(rig, 0.4)
     rig.action('drive', 30, wheels_spin(rig, ['wheel_F', 'wheel_RL', 'wheel_RR'], body_bob=0.006))

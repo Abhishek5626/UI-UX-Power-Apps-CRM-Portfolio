@@ -15,3 +15,7 @@ html .u-root.is-desk .is-out > .u-panel { animation: dk-r-out .25s cubic-bezier(
 .u-root.is-phone .u-panel--say-hello .u-sec .u-btn--main { margin-top: 12px; width: 100%; }
 .u-root.is-phone .u-panel .u-panel__f { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
 .u-root.is-desk .u-panel--say-hello { bottom: auto; }   /* desktop: right card hugs its content too */
+/* drag-to-close (UI.jsx useSheetDrag, user 31 Dec): the header strip owns the gesture; a drag-closed sheet leaves downward */
+.u-root.is-phone .u-panel__h { touch-action: none; }
+.u-root.is-phone .u-panel .u-panel__b { overscroll-behavior-y: contain; }
+.u-root.is-phone .is-out > .u-panel.is-gone { animation: none !important; transform: translateY(100%); }

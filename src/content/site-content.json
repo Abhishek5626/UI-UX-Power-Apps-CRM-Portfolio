@@ -110,7 +110,8 @@
           "name": "Product UI",
           "desc": "The screens your customers use every day, made clear and consistent.",
           "link": "#/case-study-18",
-          "img": "/case-study-18/alerts.webp"
+          "img": "/case-study-18/alerts.webp",
+          "video": "/case-study-18/alert-open.mp4"
         },
         {
           "name": "Design system",
@@ -122,7 +123,8 @@
           "name": "Working prototype",
           "desc": "A clickable build on Vercel, so you can test with real people before you commit.",
           "link": "#/case-study-19",
-          "img": "/case-study-19/shot-patients.webp"
+          "img": "/case-study-19/shot-patients.webp",
+          "video": "/work-section/films/clinic.mp4"
         }
       ]
     },
@@ -153,34 +155,48 @@
       "body": "Brand stops in the city: the places that are part of my days."
     },
     "stamps": {
-      "_todo": "PLACEHOLDER stamps (island names). Replace with the cities you have travelled to: city, date, ink colour, shape round|rect.",
-      "title": "My stamps",
+      "title": "My passport",
       "stamps": [
         {
-          "city": "My Studio",
-          "date": "JAN 2026",
-          "ink": "#2f5d8a",
+          "city": "Vietnam",
+          "place": "Vietnam",
+          "date": "",
+          "ink": "#b8413a",
           "shape": "round"
         },
         {
-          "city": "My Work",
-          "date": "MAR 2026",
-          "ink": "#b8413a",
+          "city": "Russia",
+          "place": "Russia",
+          "date": "",
+          "ink": "#2f5d8a",
           "shape": "rect"
         },
         {
-          "city": "Places I love",
-          "date": "JUN 2026",
+          "city": "India",
+          "place": "India",
+          "date": "",
           "ink": "#3d7a4f",
           "shape": "round"
         },
         {
-          "city": "Say Hello",
-          "date": "DEC 2026",
+          "city": "Thailand",
+          "place": "Thailand",
+          "date": "",
           "ink": "#7a4b8c",
           "shape": "rect"
+        },
+        {
+          "city": "Azerbaijan",
+          "place": "Azerbaijan",
+          "date": "",
+          "ink": "#a0662a",
+          "shape": "round"
         }
       ]
+    },
+    "how-i-work": {
+      "classic": "#hw-h",
+      "hiw": true
     },
     "order-mcdonalds": {
       "title": "My order",
@@ -219,6 +235,13 @@
           "note": "Soft, coffee-soaked, and worth the walk."
         }
       ]
+    },
+    "minh-hien": {
+      "title": "Minh Hien's House",
+      "lines": [
+        "Someone very special to me stays here 💩",
+        "Bát Khối, Long Biên, Hà Nội"
+      ]
     }
   },
   "places": {
@@ -236,6 +259,12 @@
       ],
       "classic": ".st-workwrap"
     },
+    "how-i-work": {
+      "sections": [
+        "how-i-work"
+      ],
+      "classic": "#hw-h"
+    },
     "say-hello": {
       "sections": [
         "contact"
@@ -244,7 +273,6 @@
     },
     "travel": {
       "sections": [
-        "about",
         "stamps"
       ],
       "classic": "#about"
@@ -266,6 +294,12 @@
       "sections": [
         "order-mcdonalds",
         "loves"
+      ],
+      "classic": null
+    },
+    "minh-hien": {
+      "sections": [
+        "minh-hien"
       ],
       "classic": null
     }

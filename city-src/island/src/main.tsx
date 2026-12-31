@@ -31,6 +31,8 @@ ui.subscribe((s: any, p: any) => {
 function doAct() {
   const s = ui.getState(), x = s.prox; if (!x) { if (s.ride || G.shift) A.play('horn', { gap: 0.6 }); return; }   // E on the scooter with nothing near = horn
   if (x.id === 'dog') { petDog(); return; }
+  if (x.id === 'dog2') { (G as any).dog2Pet = 2.4; G.oneShot = 'pet'; A.play('bark', { vol: 0.3, gap: 0.6 }); return; }   // d31: Minh Hien's small dog
+  if (s.content?.sections?.['order-' + x.id]) { s.openPanel(x.id); return; }   // d31: McD + Starbucks open the place sheet with my order, not the small postcard
   if (['starbucks', 'nike', 'mcdonalds'].includes(x.id)) { const l = s.content?.sections?.loves; s.postcard({ id: x.id, title: PLACES().find((p: any) => p.id === x.id)?.name || x.id, where: 'Places I love', lines: l?.body ? [l.body] : [] }); return; }
   s.openPanel(x.id);
 }

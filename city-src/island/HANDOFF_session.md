@@ -181,3 +181,15 @@ ours walk [[0.05,0],[0.1,0],[0.15,1.207],[0.2,1.337],[0.3,1.709],[0.45,2.544],[0
 - Bridge floors extended 1.2 m into each island + 0.6 m wider (store.ts, ecdc58a): scooter crossed work<->travel bridge 6/6 runs (3 west, 3 east). Full westbound tour script not re-run.
 - Live on Wi-Fi: ecdc58a. Lively pass 3d4307d (15 people, 4 taxis 1.3x, Say Hello squared), rider seated with hand IK (bc3fe44), phone sheets hug content, desktop side panels, real orders.
 - Open: 1 Starbucks person + 1 brands bench short; Say Hello/brands-taxi close-up shots not retaken; full tour_back re-run.
+
+## 31 Dec ~11:30 state (City)
+- Committed+pushed: 68dcbae (studio-page). Uncommitted since (user: no commit/push until asked): tiles rows (d31t), path strip + detailed taxi nodes (d31p/d31b), glow-by-albedo, name boards Alfa Slab caps, night default (EVE 0.9, warm light, teal sky), bloom (UnrealBloom, ?bloom=0 off), dog walks to hero, taxi loop driver (World.tsx at()/cabs, island.json taxis[].lane/loop), rider bone reset (Hero.tsx rest), phone Prox pill hidden, HUD z 30, Minh Hien's House content (site-content.json places/sections 'minh-hien', NAMES, KEY, banner, pin).
+- Running: helper on brands roads + taxi loop + walkway recolour (STATE_road.md in scratchpad/d31).
+- Next: Minh Hien's House (small Vietnamese tube house on brands, place mark 'minh_hien' in PLACES), detailed glowing McD arches + Starbucks round sign (LED glow material name with 'glow').
+- Phone link: tunnel to dev 5207 (scratchpad/tun5207.log).
+- Lesson: never append a '// comment' in a replace when the original line continues (it broke glow, sky, dog pill).
+- WHEN BLENDER WORK IS DONE: delete C:/Users/Kuki/Downloads/2027 Plan/control-desk/locks/ram_hold.lock (RAM hold for other sessions, user 31 Dec)
+## 31 Dec 15:20 Blender done
+- Baked + gated: brands road ring + 2 loop taxis, real McD/Starbucks logos (glow by vertex colour), shop facades, Minh Hien's 2-storey house (+scooter, small dog in page), people at hero page height (1.75*1.7), detailed parked + ride scooters (chars.py ONLY=scooter via scratchpad/sc_run.sh), sidewalk unblock, corner floors, brands west bridge floor patch (# d31w2) - tour_back 3/3 + eastbound 3/3 finish.
+- ram_hold.lock deleted (Blender done). Nothing committed since 68dcbae (user: commit/push only when asked).
+- Open: scooter slows to ~1.4 m/s at brands west turn (needs pre-turn braking in Hero.tsx); rare stop at work/travel bridge mouth (-4.4,-4.5); lighthouse + brands name board dropped (no room); 40-route drive script broken (drive9502b.sh long waits).
