@@ -20,6 +20,6 @@ export function startVideoUnlock() {
       video.play().then(() => { if (!onScreen) video.pause() }, () => unlocked.delete(video))
     })
   }
+  // Touch only: on a mouse every click played and paused each film, a 100–200 ms stall per click (22 Dec).
   document.addEventListener('touchend', onTap, { capture: true, passive: true })
-  document.addEventListener('click', onTap, { capture: true, passive: true })
 }

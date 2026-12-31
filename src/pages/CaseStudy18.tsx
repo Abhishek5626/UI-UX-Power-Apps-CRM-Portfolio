@@ -101,7 +101,7 @@ const TRUST = [
   { icon: 'grid', title: 'Keyboard first', text: 'Reviewers clear many runs a day. A approves, E edits, J and K move through the queue, 1 to 3 set the verdict and holding X rejects, so the hands never leave the keyboard.', alt: 'Keys in the review queue', file: '' },
 ]
 const KEYS: [string, string][] = [['A', 'approves'], ['E', 'edits'], ['J K', 'move through the queue'], ['1–3', 'set the verdict'], ['hold X', 'rejects']]
-const ON_PHONE = 'The top bar keeps only icons, panels stack, and the review actions stay pinned at the bottom of the screen within thumb reach.'
+const ON_PHONE = 'The sidebar becomes a side menu behind a menu button, panels stack, and the review actions stay pinned at the bottom of the screen within thumb reach.'
 const ALERTS_ALT = 'Alerts page: two alerts firing, a 30-day chart of failed runs with three red spikes, and the alerts table'
 
 const sections: Section[] = [
@@ -206,14 +206,14 @@ const sections: Section[] = [
     id: 'ac-system',
     label: '07 Design system',
     title: 'A quiet system for a dense tool',
-    lead: 'People work in this tool all day, so the interface stays calm: one frosted sage panel on warm light, orange for the one main action on a screen, and colour saved for status and data.',
+    lead: 'People work in this tool all day, so the interface stays calm: a warm neutral base, one violet accent for actions, and colour saved for status.',
     blocks: [
-      { title: 'Foundations', icon: 'palette', text: '22 colour tokens, 14 text styles in Manrope, a spacing scale from 2 to 32 and five corner radii (8 to 22, and pills). Token names match the Figma variables, and the prototype uses the same names in CSS, so design and code stay in step. Click a colour to copy it, or type your own words into the type scale.', ratios: AUTO, figure: (
+      { title: 'Foundations', icon: 'palette', text: '22 colour tokens, 14 text styles in Inter, a spacing scale from 2 to 32 and five corner radii (6 to 16, and pills). Token names match the Figma variables, and the prototype uses the same names in CSS, so design and code stay in step. Click a colour to copy it, or type your own words into the type scale.', ratios: AUTO, figure: (
         <SystemV15 title="Same names in Figma and CSS" text="Token names match the Figma variables, so design and code stay in step."
           kpis={[
             { icon: 'palette', label: 'Colour tokens', value: String(colors.length), unit: 'tokens', viz: Viz.swatches(data.tokens.colors.map((g) => g.items[0].hex)), foot: `${data.tokens.colors.length} groups` },
             { icon: 'ruler', label: 'Spacing scale', value: String(data.tokens.space.length), unit: 'steps', viz: Viz.spacing(data.tokens.space), foot: '2 to 32 px' },
-            { icon: 'shapes', label: 'Corner radii', value: String(data.tokens.radius.length), unit: 'radii', viz: Viz.radii(data.tokens.radius.map((r) => Math.min(r.px, 16))), foot: '8 to 22, and pills' },
+            { icon: 'shapes', label: 'Corner radii', value: String(data.tokens.radius.length), unit: 'radii', viz: Viz.radii(data.tokens.radius.map((r) => Math.min(r.px, 16))), foot: '6 to 16, and pills' },
             { icon: 'type', label: 'Typeface', value: 'Aa', unit: data.tokens.fonts.body, viz: Viz.sizes([...new Set(data.tokens.type.map((t) => t.size))].sort((a, b) => a - b)), foot: `${data.tokens.type.length} text styles` },
           ]}
           tokens={['surface/page', 'text/primary', 'accent/default', 'accent/hover', 'status/failed/fg', 'status/firing-row'].map((n) => ({ name: n, css: `var(${token(n).var})`, value: token(n).hex }))} />
@@ -245,7 +245,7 @@ export function CaseStudy18() {
       summary="AI agents rarely crash; they return confident, wrong answers, and teams hear about it from a customer. Agent Control Room takes a non-engineer from the alert, to the step that failed, to a review where they check the answer and approve the fix."
       meta={['Freelance client project, NDA', '2025–2026, AI operations']}
       prototype={PROTOTYPE}
-      theme={{ '--cs-next': '#C2540C', '--cs-next-hover': '#A9480A' } as CSSProperties}
+      theme={{ '--cs-next': '#5B5BD6', '--cs-next-hover': '#4B4BC4' } as CSSProperties}
       hero={shot('review-flag', 'The review queue: an agent answer split into claims, with a flagged refund total open to show the correct sum')}
       role="Solo product designer on a freelance client project under NDA, with the visuals rebuilt for this portfolio: research, flows, UI, the design system in Figma, and the coded prototype."
       v10={{ p: 'acr', heroLabel: 'Agent Control Room · Review queue', tools: [{ logo: 'figma', label: 'Figma' }, { label: 'Mobbin' }, { logo: 'claude', label: 'Claude Code' }],
@@ -270,12 +270,12 @@ export function CaseStudy18() {
               { icon: 'redo', label: 'Repeat failures after feedback', value: '−30%' },
             ]} />
         ),
-        demo: 'The prototype runs the whole story: open the firing alert, read the failed step, fix the refund total and approve. An orange ring shows the next step.',
+        demo: 'The prototype runs the whole story: open the firing alert, read the failed step, fix the refund total and approve. A purple ring shows the next step.',
         compromises: 'Users, agents and data are renamed under NDA, so the data here is realistic but invented, and the story follows one persona. The runs list, agent settings and alert rules are left out of this case study to go deep on the path that builds trust. The prototype is hand-coded, not connected to real agents.',
         next: 'A moderated test with five operations leads: time to find the failed step, whether they catch a planted wrong total, and whether hold-to-reject feels safe or slow. Then a pilot with one team, measuring the targets above and how often the agent repeats a corrected mistake.',
         figures: {
           demo: (
-            <TimelineV14 title="The whole story, in the prototype" small="An orange ring shows the next step." stops={[
+            <TimelineV14 title="The whole story, in the prototype" small="A purple ring shows the next step." stops={[
               { title: 'Open the firing alert', icon: 'alert', image: img('alerts', ALERTS_ALT), screen: 'Alerts', win: 'Agent Control Room · Alerts' },
               { title: 'Read the failed step', icon: 'search', image: img('trace', 'Run trace: the run as a timeline and a list of steps, with the failed step'), screen: 'Run trace', win: 'Agent Control Room · Run trace' },
               { title: 'Fix the refund total', icon: 'checklist', image: img('review-flag', TRUST[1].alt), screen: 'Review queue', win: 'Agent Control Room · Review queue' },

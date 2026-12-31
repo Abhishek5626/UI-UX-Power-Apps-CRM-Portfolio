@@ -408,6 +408,16 @@ export const landingCards = {
     showcaseTone: 'dark',
     videoSrc: '/project-assets/upskill.mp4',
   },
+  wealth: {
+    id: 'wealth',
+    label: 'Wealth platform',
+    summary: 'An agent proposes, the customer approves',
+    href: '/case-study-26',
+    badges: ['Client project', 'Wealth management', 'Phone and desktop', 'Approval flow', 'Two modes, one kit', 'Coded prototype'],
+    surfacePadding: 14,
+    showcaseTone: 'light',
+    videoSrc: '/project-assets/wealth.mp4',
+  },
 } as const satisfies Record<string, LandingCardContent>
 
 /**
@@ -438,6 +448,7 @@ export type ProjectCardKey =
   | 'lilt'
   | 'veer'
   | 'upskill'
+  | 'wealth'
 
 export const allProjectsContent: {
   title: string
@@ -455,7 +466,7 @@ export const allProjectsContent: {
         { label: 'E-Comm', projects: ['agenticAi'] },
         { label: 'SaaS', projects: ['titleColumnBottom', 'keel'] },
         { label: 'AI', projects: ['agenticAi', 'quikAssistant', 'agentControlRoom', 'clinicCopilot'] },
-        { label: 'Client projects', projects: ['agentControlRoom', 'clinicCopilot', 'keel', 'lilt', 'veer', 'upskill'] },
+        { label: 'Client projects', projects: ['agentControlRoom', 'clinicCopilot', 'keel', 'lilt', 'veer', 'upskill', 'wealth'] },
       ],
     },
     { label: 'Power Apps', filters: [

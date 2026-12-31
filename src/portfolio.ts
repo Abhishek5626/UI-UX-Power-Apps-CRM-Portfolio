@@ -76,6 +76,7 @@ const caseStudyOf: Partial<Record<ProjectCardKey, string>> = {
   lilt: 'case-study-21',
   veer: 'case-study-22',
   upskill: 'case-study-23',
+  wealth: 'case-study-26',
 }
 
 /** Case studies this portfolio links to anywhere (project column, All Projects, nav). */

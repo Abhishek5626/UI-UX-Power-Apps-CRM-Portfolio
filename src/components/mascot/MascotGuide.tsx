@@ -3,9 +3,10 @@ import { LINKEDIN, MASCOT_NAME, OUTFITS, angryLines, annoyedLines, chatLine, egg
 import { SKIN } from './chrome.ts'
 import { MetalButton } from './MetalButton.tsx'
 import { GiftCard } from './GiftCard.tsx'
-import { freezeFilms } from './films.ts'
+import { freezeFilms, freezePage } from './films.ts'
 import { quake } from './quake.ts'
 import type { Head } from './buddyHead.ts'
+import { speak, stopVoice } from './voice.ts'
 import './veil.css'
 import './mascot-guide.css'
 
@@ -21,6 +22,8 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 let born = false
 
 const DOCK = 44 // drawn size beside the theme switch (40 tall); he's rendered at BIG and scaled down, so it stays crisp
+// Shockwave reach per temper level (3 = first blow … 7 = the whole board).
+const REACH: Record<number, number> = { 3: 0.3, 4: 0.45, 5: 0.65, 6: 0.85, 7: 1 }
 const BIG = 112 // centre-stage size, the same as the gate's orb
 const CHAT = 176 // his size when he opens up; also the size he's drawn at, so every size stays crisp
 const QUICK_MS = 2000 // taps closer than this count as pestering
@@ -109,7 +112,10 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
   const words = line ? line.split(' ') : []
   const talking = shown < words.length
 
+  const voice = useRef<{ w: number[]; t0: number } | null>(null)
   const say = useCallback((text: string) => {
+    const w = speak(text)
+    voice.current = w && { w, t0: performance.now() }
     setHush(false)
     setLine(text)
     setShown(reduced() ? text.split(' ').length : 0)
@@ -129,11 +135,15 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
         window.clearTimeout(gone)
       }
     }
-    if (shown > 0) headRef.current?.word()
-    const t = window.setTimeout(() => setShown((n) => n + 1), WORD_MS)
+    if (shown > 0 && !voice.current) headRef.current?.word() // voiced: the mouth follows the sound instead
+    // Voiced: each word lights up as he says it; silent: Buddy's even pace.
+    const v = voice.current
+    const wait = v ? Math.max(0, v.w[shown] * 1000 - (performance.now() - v.t0)) : WORD_MS
+    const t = window.setTimeout(() => setShown((n) => n + 1), wait)
     return () => window.clearTimeout(t)
   }, [line, shown, words.length, talking])
 
+  const [headOn, setHeadOn] = useState(false)
   // The 3D head (three.js) loads with him; until it has drawn, the seat is empty.
   useEffect(() => {
     let head: Head | null = null
@@ -146,6 +156,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       // From the gate he arrives as the plain orb, no face yet; his face appears on him once he's in (20 Dec).
       if (birth && fromGate && !reduced()) head.sleep()
       headRef.current = head
+      setHeadOn(true)
     })
     return () => {
       gone = true
@@ -156,12 +167,13 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
 
   // Perf (20 Dec): in his seat he is drawn at the big size and scaled down, so render at only the pixels shown
   // (about 1/15 of them); full resolution the moment he grows, low again once he has hopped back down.
+  // headOn: the head loads late on a slow phone; before, the 1.4 s timer had passed and he stayed full size (audit, 23 Dec).
   const big = chat || centre || storm || gift
   useEffect(() => {
     if (big) return headRef.current?.detail(1)
     const t = window.setTimeout(() => headRef.current?.detail(Math.min(1, (DOCK / CHAT) * 1.25)), 1400)
     return () => window.clearTimeout(t)
-  }, [big])
+  }, [big, headOn])
 
   // Born from the hero card, says hello, then takes his first seat.
   useEffect(() => {
@@ -190,6 +202,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
         )
         // One mascot: the orb was faceless and so is he as he takes over; now his own face appears and he wakes.
         timers.push(at(650, () => headRef.current?.wake()))
+        if (left) return // scrolled before he showed: he is already headed for his seat
         timers.push(
           at(1350, () => {
             head()?.express('happy', 700)
@@ -197,13 +210,33 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
             say(helloLine)
           }),
           at(1350 + words(helloLine) * 0.6, () => head()?.glance(0.9, 300)),
-          at(dock, () => setCentre(false)),
+          at(dock, () => ((left = true), setCentre(false))),
           at(dock + 700, () => say(introLine)),
         )
       }
+      // The visitor scrolls or pans mid-hello: he cuts it short and glides up to his seat (user, 22 Dec, as on
+      // Adam Perlis's site), then says his intro from there.
+      let left = false
+      const leave = (event: Event) => {
+        if (left || (event instanceof KeyboardEvent && !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(event.key))) return
+        left = true
+        if (!started) {
+          setCentre(false)
+          timers.push(at(1400, () => say(introLine)))
+          return
+        }
+        timers.forEach(window.clearTimeout)
+        stopVoice()
+        setLine('')
+        setCentre(false)
+        timers.push(at(700, () => say(introLine)))
+      }
+      const moves = ['wheel', 'touchmove', 'keydown'] as const
+      moves.forEach((type) => addEventListener(type, leave, { passive: true }))
       addEventListener('mascot:drawn', start, { once: true })
       timers.push(window.setTimeout(start, 8000))
       return () => {
+        moves.forEach((type) => removeEventListener(type, leave))
         removeEventListener('mascot:drawn', start)
         timers.forEach(window.clearTimeout)
       }
@@ -234,6 +267,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     temper.current.level = 0
     chatRef.current = true
     setChatMounted(true)
+    setGiftMounted(true) // its 3D ticket builds while he talks
     setChat(true)
     void import('./ticketGL.ts').then((m) => m.preloadTicket()) // the gift's ticket, fetched while he talks
     head?.setHeat(0)
@@ -244,6 +278,10 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     window.setTimeout(() => say(byTemper ? eggLine : chatLine), 500)
   }
   const openGift = () => {
+    // The ticket takes the screen: he stops mid-line (he went on talking behind it: user, 23 Dec) and the line shows whole.
+    stopVoice()
+    voice.current = null
+    setShown(999)
     setGiftMounted(true)
     setGift(true)
   }
@@ -285,7 +323,8 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     // cracks him open: the Easter egg.
     // His own whole-body shake, in px on top of the 3D head's wobble (small and docked, that alone didn't read).
     const rattle = (strength: 1 | 2) => {
-      const grow = rootRef.current?.querySelector<HTMLElement>('.mascot-grow')
+      // On the orb, not .mascot-grow: grow's own translate (the fuming step down) was overridden, then snapped (22 Dec).
+      const grow = rootRef.current?.querySelector<HTMLElement>('.mascot-orb')
       if (!grow || reduced()) return
       const a = strength === 2 ? 7 : 5
       const r = strength === 2 ? 9 : 7
@@ -296,7 +335,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     }
     const blow = (strength: 1 | 2) => {
       const r = orbRef.current?.getBoundingClientRect()
-      if (r) quake(r.left + r.width / 2, r.top + r.height / 2, strength)
+      if (r) quake(r.left + r.width / 2, r.top + r.height / 2, strength, REACH[t.level] ?? 1)
     }
     if (t.level >= 8) {
       setFume(0)
@@ -323,7 +362,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       return say(crackLines[t.level - 6] ?? crackLines[crackLines.length - 1])
     }
     if (t.level >= 3) {
-      head.setHeat(0.6)
+      head.setHeat(t.level === 3 ? 0.55 : 0.75)
       head.shake(1)
       rattle(1)
       head.express('angry', QUICK_MS)
@@ -332,6 +371,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
       return say(angryLines[t.level - 3])
     }
     if (t.level >= 1) {
+      head.setHeat(t.level === 1 ? 0.18 : 0.35) // reddens a step with every tap, not all at once (user, 22 Dec)
       head.poke()
       head.express('skeptic', 1200)
       return say(annoyedLines[(t.level - 1 + Math.floor(Math.random() * 2)) % annoyedLines.length])
@@ -362,10 +402,16 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     return () => window.clearTimeout(t)
   }, [centre, chat, storm])
 
-  useEffect(() => headRef.current?.pause(hidden), [hidden])
+  useEffect(() => {
+    headRef.current?.pause(hidden)
+    if (hidden) stopVoice()
+  }, [hidden])
+  useEffect(() => stopVoice, [])
   // While he moves or talks, the card films hold still (see films.ts): they cost him half his frames.
   const busy = !hidden && (spinning || !!line || fume > 0 || storm || centre || chat || gift)
   useEffect(() => (busy ? freezeFilms() : undefined), [busy])
+  const frosted = !hidden && (storm || centre || chat || gift)
+  useEffect(() => (frosted ? freezePage() : undefined), [frosted])
   // Re-seat once the study's drawer has finished sliding in, and again as it starts to leave (home, not its header).
   useEffect(() => {
     const reseat = () => setViewport((n) => n + 1)
@@ -401,7 +447,7 @@ export default function MascotGuide({ fromGate = false, hidden = false, study = 
     <>
     {veil ? (
       <div
-        className={['mascot-veil', centre ? 'is-intro' : '', storm && !chat ? 'is-temper' : '', centre || chat || storm ? '' : 'is-gone'].filter(Boolean).join(' ')}
+        className={['mascot-veil', centre ? 'is-intro' : '', storm && !chat ? 'is-temper' : '', centre || chat || storm ? '' : 'is-gone', gift && chat ? 'is-under-gift' : ''].filter(Boolean).join(' ')}
         onClick={
           chat
             ? (e) => {

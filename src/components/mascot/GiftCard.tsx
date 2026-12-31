@@ -88,6 +88,37 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
   const [burst, setBurst] = useState(0)
   const [no] = useState(visitorNo)
   const stampRef = useRef<HTMLSpanElement>(null)
+  // The ticket itself: the thick 3D gold slab (ticketGL), drawn in the card's box (user, 22 Dec: not a flat sheet).
+  const glRef = useRef<HTMLSpanElement>(null)
+  const ticket = useRef<import('./ticketGL.ts').Ticket | null>(null)
+  const [glOn, setGlOn] = useState(false)
+  const building = useRef<Promise<void> | null>(null)
+  const alive = useRef(true)
+  useEffect(() => () => void (alive.current = false), [])
+  useEffect(() => {
+    if (!glRef.current) return
+    if (ticket.current) return open ? ticket.current.move(glRef.current) : undefined
+    // Built ahead, while he talks (the card is mounted with the chat): building it on open (light map, shaders,
+    // texture upload) stalled the fly-in to ~8 fps on a phone-speed CPU (audit, 22 Dec). One build only: opening
+    // mid-build used to throw it away and start again, so the fly-in paid for it after all (23 Dec).
+    const build = () =>
+      void (building.current ??= import('./ticketGL.ts')
+        .then((m) => m.mountTicket(glRef.current!, { number: no, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }))
+        .then((t) => {
+          if (!alive.current) return t.dispose()
+          ticket.current = t
+          if (glRef.current) t.move(glRef.current) // the box it was built in may have been remounted meanwhile
+          setGlOn(true)
+        })
+        .catch(() => {})) // the stills stay
+    let wait = 0
+    if (open) build()
+    else wait = window.setTimeout(() => (window.requestIdleCallback ?? setTimeout)(build), 1800) // after the chat's own entrance
+    return () => window.clearTimeout(wait)
+  }, [open, no])
+  useEffect(() => ticket.current?.show(open), [open, glOn])
+  useEffect(() => ticket.current?.flip(flipped), [flipped, glOn])
+  useEffect(() => () => ticket.current?.dispose(), [])
   useLayoutEffect(() => {
     const card = cardRef.current
     const stamp = stampRef.current
@@ -126,9 +157,11 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
     card.style.setProperty('--ry', `${x * 14}deg`)
     card.style.setProperty('--rx', `${-y * 10}deg`)
     card.style.setProperty('--sx', `${x * 22}%`) // the light slides across the polish as it turns
+    ticket.current?.tilt(x, y)
   }
   const rest = () => {
     for (const v of ['--ry', '--rx', '--sx']) cardRef.current?.style.removeProperty(v)
+    ticket.current?.tilt(null, null)
   }
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
@@ -166,16 +199,20 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
   return (
     <div className="gift" role="dialog" aria-modal="true" aria-label="A golden ticket for you" hidden={!open}>
       <div className="gift-sky" aria-hidden="true" />
+      {/* Once, as the ticket lands (it also burst on open, so it played twice: 20 Dec). Outside the stage: its
+          perspective made "fixed" mean the stage, so the flakes started mid-screen (user, 23 Dec). */}
+      {open && burst > 0 ? <Confetti seed={burst} /> : null}
       <div className="gift-stage" onPointerMove={tilt} onPointerLeave={rest}>
         <div className="gift-fly" key={String(open)}>
-          <img className="gift-glow" src={`${ART}ticket-glow.webp`} alt="" aria-hidden="true" decoding="async" />
+          <img className={glOn ? 'gift-glow is-off' : 'gift-glow'} src={`${ART}ticket-glow.webp`} alt="" aria-hidden="true" decoding="async" />
           <button
             ref={cardRef}
             type="button"
-            className={['gift-card', flipped ? 'is-flipped' : ''].filter(Boolean).join(' ')}
+            className={['gift-card', flipped ? 'is-flipped' : '', glOn ? 'is-gl' : ''].filter(Boolean).join(' ')}
             aria-label={flipped ? 'Turn the ticket back' : 'Turn the ticket over'}
             onClick={() => setFlipped((f) => !f)}
           >
+            <span className="gift-gl-host" ref={glRef} aria-hidden="true" />
             <span className="gift-inner">
               <span className="gift-face gift-front">
                 <img src={`${ART}ticket-front.webp`} alt="" draggable={false} />
@@ -197,10 +234,7 @@ export function GiftCard({ open, onClose }: { open: boolean; onClose: () => void
             </span>
           </button>
         </div>
-        {/* Once, as the ticket lands (it also burst on open, so it played twice: 20 Dec). */}
-        {open && burst > 0 ? <Confetti seed={burst} /> : null}
       </div>
-      <p className="gift-hint">{flipped ? 'Tap to turn it back' : 'Tap the ticket to turn it over'}</p>
       <div className="gift-actions">
         <MetalButton className="gift-cta" paused={!open} onClick={() => setClaim('form')}>
           Claim your ticket

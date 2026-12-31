@@ -36,7 +36,7 @@ import { usePlayInView } from '../components/InViewVideo.tsx'
 import { TextCycle } from '../components/TextCycle.tsx'
 import { isLowPower, perfOn } from '../perf.ts'
 import { domainKey, portfolio, portfolioKey } from '../portfolio.ts'
-import { ThemeToggleVisual } from '../components/ThemeToggle.tsx'
+import { PixelThemeToggle } from '../components/PixelThemeToggle.tsx'
 import { useTheme } from '../theme.tsx'
 import {
   ProjectFisheyeField,
@@ -56,25 +56,6 @@ const cursorLabel = 'View project'
 const HowIWorkDialog = lazy(() =>
   import('../components/HowIWorkDialog.tsx').then((module) => ({ default: module.HowIWorkDialog })),
 )
-
-function ProjectCardIcon({ onMedia = false }: { onMedia?: boolean }) {
-  return (
-    <span
-      className={onMedia ? 'project-card-icon is-on-media' : 'project-card-icon'}
-      aria-hidden="true"
-    >
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-        <path
-          d="M8.3475 4.66667L11.6958 10.465M5.6525 4.66667H12.3492M4.305 7L7.65333 1.20167M5.6525 9.33333L2.30417 3.535M8.3475 9.33333H1.65083M9.695 7L6.34667 12.7983M12.8333 7C12.8333 10.2217 10.2217 12.8333 7 12.8333C3.77834 12.8333 1.16667 10.2217 1.16667 7C1.16667 3.77834 3.77834 1.16667 7 1.16667C10.2217 1.16667 12.8333 3.77834 12.8333 7Z"
-          stroke="currentColor"
-          strokeWidth="0.583333"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
-  )
-}
 
 /** The card's blurred edge: each video frame copied to a tiny canvas, so the video downloads and decodes once. */
 function ProjectCardVideo({ src, covered }: { src: string; covered: boolean }) {
@@ -550,6 +531,10 @@ function ToolGrid({ tools }: { tools: readonly LandingTool[] }) {
   )
 }
 
+/** Showcase cards get the same glass shape icon as every other card; the id picks a steady shape. */
+const SHOWCASE_SHAPES = ['star', 'heart', 'twinkle', 'sparkle', 'flower', 'pinwheel', 'compass', 'ring', 'dots'] as const
+const showcaseShape = (id: string) => SHOWCASE_SHAPES[[...id].reduce((h, c) => h + c.charCodeAt(0), 0) % SHOWCASE_SHAPES.length]
+
 function ProjectCardHeader({ card }: { card: LandingCardContent }) {
   if (card.imageFrame || card.showcaseTone) {
     const light = card.showcaseTone === 'light'
@@ -563,7 +548,7 @@ function ProjectCardHeader({ card }: { card: LandingCardContent }) {
                 : 'project-card-label is-display'
             }
           >
-            <ProjectCardIcon onMedia />
+            <CardIcon name={card.icon ?? showcaseShape(card.id)} />
             <span className="project-card-title">{card.label}</span>
           </span>
           {card.summary ? <p className="project-card-summary">{card.summary}</p> : null}
@@ -577,7 +562,7 @@ function ProjectCardHeader({ card }: { card: LandingCardContent }) {
   return (
     <span className="project-card-header">
       <span className="project-card-label">
-        {card.icon ? <CardIcon name={card.icon} /> : <ProjectCardIcon />}
+        <CardIcon name={card.icon ?? showcaseShape(card.id)} />
         {card.label}
       </span>
       {card.status ? <ShippedBadge>{card.status}</ShippedBadge> : null}
@@ -1435,18 +1420,18 @@ const fisheyeLayout: FisheyeLayout = {
   maxScale: 1.2,
   strips: [
     {
-      height: 1245,
+      height: 1372,
       items: [
-        { item: 0, x: 0, y: 0, w: 584, h: 153 }, // the hero text's own height, so Design Strategy sits one gap below it
-        { item: 1, x: 0, y: 177, w: 584, h: 297 },
-        { item: 2, x: 0, y: 498, w: 281, h: 317 }, // 20 taller so the left column still ends level with the middle one
-        { item: 3, x: 303, y: 498, w: 281, h: 317 },
+        { item: 0, x: 0, y: 0, w: 584, h: 188 }, // the hero text's own height, so Design Strategy sits one gap below it (heights: user's Figma file, 27 Dec)
+        { item: 1, x: 0, y: 212, w: 584, h: 297 },
+        { item: 2, x: 0, y: 533, w: 281, h: 317 }, // 20 taller so the left column still ends level with the middle one
+        { item: 3, x: 303, y: 533, w: 281, h: 317 },
         { item: 4, x: 608, y: 0, w: 315, h: 351 },
         { item: 5, x: 608, y: 375, w: 315, h: 255 }, // Tools: tall enough for 6px-gap squares at the widest scale (user, 20 Dec)
-        { item: 6, x: 608, y: 654, w: 315, h: 161 }, // Storytelling + Play gives Tools those 46px; the column still ends at 815
-        { item: 7, x: 0, y: 839, w: 449.5, h: 191 },
-        { item: 8, x: 473.5, y: 839, w: 449.5, h: 191 },
-        { item: 9, x: 0, y: 1054, w: 923, h: 191 },
+        { item: 6, x: 608, y: 654, w: 315, h: 196 }, // Storytelling + Play gives Tools those 46px; the column still ends level with the left one, at 850
+        { item: 7, x: 0, y: 874, w: 449.5, h: 243 },
+        { item: 8, x: 473.5, y: 874, w: 449.5, h: 243 },
+        { item: 9, x: 0, y: 1141, w: 923, h: 231 },
       ],
     },
     {
@@ -1482,22 +1467,22 @@ const phoneFisheyeLayout: FisheyeLayout = {
   maxScale: 1.45,
   strips: [
     {
-      height: 3594,
+      height: 3587,
       items: [
-        { item: 0, x: 16, y: 61, w: 361, h: 252 }, // 1 Hero, with Currently at under the summary; About Me 22px below it
-        { item: 1, x: 16, y: 335, w: 361, h: 321 }, // 2 About Me
-        { item: 2, x: 16, y: 674, w: 361, h: 323 }, // 3 Quik assistant
-        { item: 3, x: 16, y: 1015, w: 361, h: 323 }, // 4 Agentic AI
-        { item: 4, x: 16, y: 1356, w: 361, h: 323 }, // 5 Power Apps + CRM
-        { item: 13, x: 16, y: 1697, w: 361, h: 52 }, // All Projects
-        { item: 5, x: 16, y: 1767, w: 361, h: 263 }, // Tools: tall enough for 6px-gap squares across a 430px phone (user, 20 Dec)
-        { item: 6, x: 16, y: 2048, w: 361, h: 158 }, // Building in Code
-        { item: 7, x: 16, y: 2224, w: 361, h: 158 }, // Designing AI Product
-        { item: 8, x: 16, y: 2400, w: 361, h: 158 }, // Storytelling + Play
-        { item: 9, x: 16, y: 2576, w: 361, h: 212 }, // Testimonial
-        { item: 10, x: 16, y: 2806, w: 361, h: 191 }, // Current
-        { item: 11, x: 16, y: 3015, w: 361, h: 200 }, // Music: small turntable beside controls
-        { item: 12, x: 16, y: 3233, w: 361, h: 300 }, // Design Strategy: wheel only
+        { item: 0, x: 16, y: 61, w: 361, h: 220 }, // 1 Hero, with Currently at under the summary; About Me 22px below it
+        { item: 1, x: 16, y: 303, w: 361, h: 303 }, // 2 About Me
+        { item: 2, x: 16, y: 624, w: 361, h: 323 }, // 3 Quik assistant
+        { item: 3, x: 16, y: 965, w: 361, h: 323 }, // 4 Agentic AI
+        { item: 4, x: 16, y: 1306, w: 361, h: 323 }, // 5 Power Apps + CRM
+        { item: 13, x: 16, y: 1647, w: 361, h: 44 }, // All Projects
+        { item: 5, x: 16, y: 1709, w: 361, h: 243 }, // Tools: tall enough for 6px-gap squares across a 430px phone (user, 20 Dec)
+        { item: 6, x: 16, y: 1970, w: 361, h: 158 }, // Building in Code
+        { item: 7, x: 16, y: 2146, w: 361, h: 158 }, // Designing AI Product
+        { item: 8, x: 16, y: 2322, w: 361, h: 158 }, // Storytelling + Play
+        { item: 9, x: 16, y: 2498, w: 361, h: 306 }, // Testimonial
+        { item: 10, x: 16, y: 2822, w: 361, h: 182 }, // Current
+        { item: 11, x: 16, y: 3022, w: 361, h: 204 }, // Music: small turntable beside controls
+        { item: 12, x: 16, y: 3244, w: 361, h: 282 }, // Design Strategy: wheel only
       ],
     },
   ],
@@ -1877,10 +1862,14 @@ function useCardEntrance(
       const viewW = window.innerWidth
       const viewH = window.innerHeight
       // Only cards on screen at load swoop; off-screen copies just appear.
+      const seen = new Map<Element, DOMRect>()
       const tiles = Array.from(
         root.querySelectorAll<HTMLElement>('[data-entrance]'),
       ).filter((el) => {
+        // Off-screen field tiles are skipped (content-visibility: hidden): measuring one forced its whole layout.
+        if (el.closest<HTMLElement>('.project-fisheye-tile')?.style.contentVisibility === 'hidden') return false
         const rect = el.getBoundingClientRect()
+        seen.set(el, rect)
         return (
           rect.right > 0 && rect.bottom > 0 && rect.left < viewW && rect.top < viewH
         )
@@ -1914,8 +1903,11 @@ function useCardEntrance(
 
       // Read every card's box before starting any animation: measuring after each animate() forced a full style
       // pass per card, and froze the page for most of a second as the intro handed over.
-      const rects = tiles.map((el) => el.getBoundingClientRect())
-      for (const el of tiles) el.getAnimations().forEach((anim) => anim.cancel())
+      // The boxes from the visibility check: the pending classes don't move anything, and measuring again after
+      // them forced a second whole-page style pass right as the intro handed over (phone trace, 22 Dec).
+      const rects = tiles.map((el) => seen.get(el)!)
+      // Gathered first, then cancelled: each getAnimations() after a cancel() forced a restyle (13 a load).
+      for (const anim of tiles.flatMap((el) => el.getAnimations())) anim.cancel()
       const animations: Animation[] = tiles.map((el, index) => {
         const rect = rects[index]!
         let [ox, oy] = entranceOffset(rect, cx, cy, factor, maxTravel, minTravel)
@@ -2224,7 +2216,7 @@ function CornerThemeToggle() {
       aria-label={isDark ? 'Dark Mode' : heroContent.themeLabel}
       onClick={toggleTheme}
     >
-      <ThemeToggleVisual className="is-compact" />
+      <PixelThemeToggle dark={isDark} />
     </button>
   )
 }

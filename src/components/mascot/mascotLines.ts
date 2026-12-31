@@ -55,4 +55,4 @@ export const dareLine = 'Psst. Tap me fast. I dare you.'
 export const eggLine = `You found it! You found my Easter egg! Look, I cracked. I'm ${MASCOT_NAME}, Abhishek's AI guide. Right now he's looking for his next UI/UX role. Got one in mind? Tell him on LinkedIn, he reads every message.`
 export const chatLine = `Fine, you have my full attention. I'm ${MASCOT_NAME}, Abhishek's AI guide. Right now he's looking for his next UI/UX role. Got one in mind? Tell him on LinkedIn, he reads every message.`
 export const goodbyeLine = 'Thanks for hearing me out.'
-export const LINKEDIN = 'https://www.linkedin.com/in/abhishekkkashidd/'
+export const LINKEDIN = 'https://www.linkedin.com/in/abhishek-kashidd/' // the UI/UX profile (user, 22 Dec)

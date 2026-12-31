@@ -56,7 +56,7 @@ export const proposal: Section = {
         <p className="a-small">A wrong decision here costs more than the time an agent would save.</p>
       </Note>,
       <Vx fam="work" p={P}>
-        <dl className="a-card nest wk-d wk-facts cs4-roles">
+        <dl className="wk-d wk-facts a-group cs4-roles">
           {roles.map((role) => (
             <div className="a-panel" key={role.name}>
               <dt className="a-label a-row">

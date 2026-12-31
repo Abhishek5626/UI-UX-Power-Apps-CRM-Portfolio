@@ -5,7 +5,7 @@ import './metal-buttons.css'
 /**
  * Primary buttons in a ring of moving chrome (user, 20 Dec 2026: the intro's chromatic Run button, after adamperlis.com).
  * ONE hidden liquid-metal shader for the whole page (browsers allow ~16 WebGL contexts, and each costs GPU time);
- * a single 30fps loop copies its frame into a ring canvas inside every primary button that is on screen.
+ * a single 60fps loop copies its frame into a ring canvas inside every primary button that is on screen.
  * The glass covers all but a 2.5px rim; a blurred copy outside is the halo. The loop and the shader sleep when no
  * metal button is visible, while the board pans, and after one frame for reduced motion. No WebGL: the buttons keep their old look.
  */
@@ -13,9 +13,9 @@ import './metal-buttons.css'
 /** The site's chrome: pick H "Lilac pastel" (user, 20 Dec 2026, mascot ?metal-board). Same values as the mascot's chrome.ts. */
 const CHROME = { tint: '#e2d3ff', shiftRed: 0.45, shiftBlue: 0.45 } as const
 /** Every primary button: case-study calls to action, the dock's Download resume, the chat panel's first chip. */
-const SELECTOR = '.vx .a-btn:not(.ghost), .ask-dock .ask-dock-resume, .ask-compose .ask-chip:first-child'
+const SELECTOR = '.vx .a-btn:not(.ghost), .ask-dock .ask-dock-resume, .ask-compose .ask-chip:first-child, .project-drawer-live'
 const PAD = 18 // the ring and halo canvases reach this far past the button
-const FPS = 30
+const FPS = 60 // full refresh: at 30 the ring's flow stepped visibly
 
 type Metal = { ring: HTMLCanvasElement; halo: HTMLCanvasElement; glass: HTMLElement; w: number; h: number; r: number }
 

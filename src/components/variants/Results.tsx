@@ -9,7 +9,7 @@ export function ResultsV14({ pill, lead, flow, tiles, p }: { pill: string; lead:
   return (
     <Vx fam="results" p={p}>
       <div className="a-backdrop bd">
-        <div className="a-card nest r14">
+        <div className="r14">
           <div className="l">
             <span className="a-pill ac">{pill}</span>
             <p className="a-quote">{lead}</p>
@@ -31,7 +31,7 @@ export function ResultsV14({ pill, lead, flow, tiles, p }: { pill: string; lead:
               ))}
             </div>
           </div>
-          <div className="g">
+          <div className="g a-group">
             {tiles.map((t) => (
               <div className={t.ac ? 'a-panel ac' : 'a-panel'} key={t.label}>
                 <div className="top">
@@ -241,8 +241,8 @@ export function ResultsV05({ pill, cards, p }: { pill: string; cards: { icon: st
 export function ResultsV06({ items, p }: { items: { icon: string; label: string; value: string }[]; p?: string }) {
   return (
     <Vx fam="results" p={p}>
-      <div className="a-card nest r06">
-        <div className="grid">
+      <div className="r06">
+        <div className="grid a-group">
           {items.map((x) => (
             <div className="a-panel" key={x.label}>
               <span className="a-chip sm">

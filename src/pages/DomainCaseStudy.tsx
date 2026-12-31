@@ -238,7 +238,7 @@ function DomainCaseStudy({ study }: { study: DomainStudy }) {
       glance={{ summary: glance.text, bento: (
         <Vx fam="work" p={P}>
           <div className="wk-stack">
-            <dl className="a-card nest wk-d wk-facts">
+            <dl className="wk-d wk-facts a-group">
               {study.facts.map(([label, value], i) => (
                 <div className="a-panel" key={`${label}-${i}`}>
                   <dt className="a-label">{label}</dt>

@@ -155,7 +155,7 @@ export function DecisionsV04({ notes, phone, p }: {
             </div>
           ) : (
             <Win label={cur.win}>
-              <img src={cur.image.src} alt={cur.image.alt} loading="lazy" />
+              {cur.box ? <Marked image={cur.image} box={cur.box} /> : <img src={cur.image.src} alt={cur.image.alt} loading="lazy" />}
             </Win>
           )}
         </div>

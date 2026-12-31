@@ -1266,25 +1266,25 @@
      {
       "name": "surface/page",
       "var": "--surface-page",
-      "hex": "#E9EBE6",
-      "use": "Frosted panel over the warm backdrop"
+      "hex": "#FAF8F5",
+      "use": "Page background"
      },
      {
       "name": "surface/sidebar",
       "var": "--surface-sidebar",
-      "hex": "#CDBFA8",
-      "use": "Warm backdrop behind the panel"
+      "hex": "#F3F1EC",
+      "use": "Sidebar"
      },
      {
       "name": "surface/card",
       "var": "--surface-card",
       "hex": "#FFFFFF",
-      "use": "Cards at 46% over the panel, inputs"
+      "use": "Cards, inputs, text on accent"
      },
      {
       "name": "surface/soft",
       "var": "--surface-soft",
-      "hex": "#F4F5F1",
+      "hex": "#F6F4F0",
       "use": "Code, answers, table header"
      }
     ]
@@ -1295,7 +1295,7 @@
      {
       "name": "border/default",
       "var": "--border-default",
-      "hex": "#DADCD5",
+      "hex": "#ECE9E3",
       "use": "Card and control borders"
      }
     ]
@@ -1306,19 +1306,19 @@
      {
       "name": "text/primary",
       "var": "--text-primary",
-      "hex": "#1A1B1A",
-      "use": "Headings, body, active nav pill"
+      "hex": "#1F1E1C",
+      "use": "Headings, body"
      },
      {
       "name": "text/secondary",
       "var": "--text-secondary",
-      "hex": "#474A44",
+      "hex": "#57544F",
       "use": "Supporting text"
      },
      {
       "name": "text/tertiary",
       "var": "--text-tertiary",
-      "hex": "#5C5F58",
+      "hex": "#76716A",
       "use": "Meta, labels"
      }
     ]
@@ -1329,31 +1329,31 @@
      {
       "name": "accent/default",
       "var": "--accent-default",
-      "hex": "#C2540C",
-      "use": "The one main button, tour, focus"
+      "hex": "#5B5BD6",
+      "use": "Primary actions, selection"
      },
      {
       "name": "accent/hover",
       "var": "--accent-hover",
-      "hex": "#A9480A",
-      "use": "Main button hover"
+      "hex": "#4B4BC4",
+      "use": "Primary hover"
      },
      {
       "name": "accent/soft",
       "var": "--accent-soft",
-      "hex": "#FBE7D6",
-      "use": "Highlights, tour hero"
+      "hex": "#EEEDFB",
+      "use": "Selected rows, badges"
      },
      {
       "name": "accent/muted",
       "var": "--accent-muted",
-      "hex": "#F08A24",
-      "use": "Chart line, spike bars"
+      "hex": "#DCDAF7",
+      "use": "Chart bars"
      },
      {
       "name": "accent/avatar",
       "var": "--accent-avatar",
-      "hex": "#E9C9A0",
+      "hex": "#D9D2F5",
       "use": "Avatar background"
      }
     ]
@@ -1364,55 +1364,55 @@
      {
       "name": "status/success/fg",
       "var": "--status-success-fg",
-      "hex": "#2E6E3E",
+      "hex": "#1A7F4B",
       "use": "Success fg"
      },
      {
       "name": "status/success/bg",
       "var": "--status-success-bg",
-      "hex": "#DDF0E1",
+      "hex": "#E6F6EC",
       "use": "Success bg"
      },
      {
       "name": "status/running/fg",
       "var": "--status-running-fg",
-      "hex": "#4436B8",
+      "hex": "#2563EB",
       "use": "Running fg"
      },
      {
       "name": "status/running/bg",
       "var": "--status-running-bg",
-      "hex": "#E6E3FB",
+      "hex": "#E8F0FE",
       "use": "Running bg"
      },
      {
       "name": "status/failed/fg",
       "var": "--status-failed-fg",
-      "hex": "#9B4458",
+      "hex": "#C2410C",
       "use": "Failed fg"
      },
      {
       "name": "status/failed/bg",
       "var": "--status-failed-bg",
-      "hex": "#F6DCE1",
+      "hex": "#FDECEC",
       "use": "Failed bg"
      },
      {
       "name": "status/needs-review/fg",
       "var": "--status-needs-review-fg",
-      "hex": "#8A4B0C",
+      "hex": "#B45309",
       "use": "Needs review fg"
      },
      {
       "name": "status/needs-review/bg",
       "var": "--status-needs-review-bg",
-      "hex": "#FBE7CF",
+      "hex": "#FEF3E2",
       "use": "Needs review bg"
      },
      {
       "name": "status/firing-row",
       "var": "--status-firing-row",
-      "hex": "#F6E9EC",
+      "hex": "#FFF8F6",
       "use": "Row tint while an alert fires"
      }
     ]
@@ -1421,9 +1421,9 @@
   "type": [
    {
     "name": "Display",
-    "size": 34,
-    "weight": 400,
-    "lh": 42,
+    "size": 28,
+    "weight": 600,
+    "lh": 34,
     "sample": "Summarize new support tickets"
    },
    {
@@ -1527,19 +1527,19 @@
   "radius": [
    {
     "name": "sm",
-    "px": 8
+    "px": 6
    },
    {
     "name": "md",
-    "px": 12
+    "px": 10
    },
    {
     "name": "lg",
-    "px": 14
+    "px": 12
    },
    {
     "name": "xl",
-    "px": 22
+    "px": 16
    },
    {
     "name": "full",
@@ -1547,8 +1547,8 @@
    }
   ],
   "fonts": {
-   "body": "Manrope",
-   "display": "Manrope"
+   "body": "Inter",
+   "display": "Inter"
   }
  }
 }

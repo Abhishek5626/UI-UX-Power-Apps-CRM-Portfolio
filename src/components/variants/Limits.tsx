@@ -279,7 +279,7 @@ export function LimitsV01({ icon, title, small, meterLabel, rows, p }: {
   return (
     <Vx fam="limits" p={p}>
       <div className="x01">
-        <div className="a-card">
+        <div className="a-card a-split">
           <div className="top">
             <div className="hd">
               <div className="a-row">
@@ -379,7 +379,7 @@ export function LimitsV06({ tests, last, p }: { tests: { icon: string; title: st
 type Side08 = { icon: string; title: string; small: string; rows: { icon: string; label?: string; title: string; text: string }[] }
 export function LimitsV08({ left, right, p }: { left: Side08; right: Side08; p?: string }) {
   const card = (s: Side08) => (
-    <div className="a-card">
+    <div className="a-card a-split">
       <div className="hd">
         <div className="a-row">
           <span className="a-chip">
@@ -466,7 +466,7 @@ export function LimitsV16({ ring, rows, p }: {
               </div>
             </div>
           </div>
-          <div className="a-card">
+          <div className="a-card a-split">
             <div className="rows">
               {rows.map((r) => (
                 <div className="r" key={r.title}>

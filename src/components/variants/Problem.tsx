@@ -277,7 +277,7 @@ const Dots = ({ on, of, className }: { on: number; of: number; className?: strin
 export function ProblemV13({ cards, p }: { cards: { icon: string; label: string; value: string; unit?: string; on: number; foot: string }[]; p?: string }) {
   return (
     <Vx fam="problem" p={p}>
-      <div className="x13">
+      <div className="x13 a-group">
         {cards.map((c) => (
           <div className="a-card" key={c.label}>
             <div className="top">
