@@ -1,8 +1,12 @@
 /* On the visitor counter's row (top-left, 38px glass pills), 8px after it; ViewLinks sets left from the counter. */
 .view-links { position: fixed; z-index: 40; top: 16px; left: 16px; display: flex; gap: 8px; }
 .view-links a, .view-toggle a { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 99px; color: inherit; text-decoration: none; white-space: nowrap; font-size: var(--fs-body-md); line-height: var(--lh-body-md); }
-html .view-toggle.glass-control { position: fixed; z-index: 60; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 99px; }
-.view-toggle a { height: 32px; padding: 0 14px; }
+/* Agency page: shares the bottom spot with .site-switch, in while scrolling down (html[data-studio-bar="views"]), away while scrolling up. */
+html .view-toggle.glass-control { position: fixed; z-index: 60; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; display: flex; gap: 4px; padding: 4px; border-radius: 99px; opacity: 0; transform: translate(-50%, calc(100% + 40px)); pointer-events: none;
+  transition: transform var(--ask-swap, 420ms) var(--ask-swap-ease, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--ask-swap-fade, 240ms) var(--ask-swap-ease, ease); }
+html[data-studio-bar="views"] .view-toggle.glass-control, html .view-toggle.glass-control:focus-within { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { html .view-toggle.glass-control { transition: opacity 120ms linear; } }
+.view-toggle a { height: 36px; padding: 0 16px 0 14px; gap: 6px; }
 .view-toggle a[aria-current="page"] { background: rgba(255, 255, 255, 0.55); font-weight: 600; }
 html[data-theme="dark"] .view-toggle a[aria-current="page"] { background: rgba(255, 255, 255, 0.18); }
 /* Phones: the top row is full (menu, counter, Glint, theme) and a second row covers the title, so the links live in the drawer menu (PortfolioNav). */
@@ -12,6 +16,37 @@ html[data-theme="dark"] .view-toggle a[aria-current="page"] { background: rgba(2
   html[data-view="classic"] .portfolio-nav-bar { top: 0; bottom: auto; align-items: flex-start; padding-top: 16px; padding-left: 16px; }
 }
 /* The hero review control (.hs-pick, HeroStudio) sat on the same bottom spot: it moves up above the switch. */
-html[data-view="classic"] .hs-pick { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 52px) !important; }
+html[data-view="classic"] .hs-pick { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px) !important; }
 /* Phones: the two review toggles (Section containers, Artwork) sit bottom-left and reach under the switch; they move up above it. */
-@media (max-width: 767px) { html[data-view="classic"] .st-wrap-toggle { translate: 0 -52px; } }
+@media (max-width: 767px) { html[data-view="classic"] .st-wrap-toggle { translate: 0 -64px; } }
+
+/* Portfolio | One-man design agency: the Ask bar's spot (bottom centre), sliding with the dock's own timing. */
+html .site-switch.glass-control { position: fixed; z-index: 57; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; display: flex; gap: 4px; padding: 4px; border-radius: 99px; transform: translate(-50%, 0); opacity: 1;
+  transition: transform var(--ask-swap, 420ms) var(--ask-swap-ease, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--ask-swap-fade, 240ms) var(--ask-swap-ease, ease); }
+.site-switch a { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 99px; color: inherit; text-decoration: none; white-space: nowrap; font-size: var(--fs-body-md); line-height: var(--lh-body-md); }
+.site-switch a[aria-current="page"] { background: rgba(255, 255, 255, 0.55); font-weight: 600; }
+html[data-theme="dark"] .site-switch a[aria-current="page"] { background: rgba(255, 255, 255, 0.18); }
+html[data-ask-dock="chat"] .site-switch.glass-control, html .site-switch.glass-control.is-away, html[data-drawer] .site-switch.glass-control { opacity: 0; transform: translate(-50%, calc(100% + 40px)); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { html .site-switch.glass-control { transition: opacity 120ms linear; } }
+
+/* View swap (31 Dec): agency <-> islands. Chrome cross-fades the two documents (cross-document view transitions); each side
+   also draws its own cover, so browsers without them still never show a white page. Opacity + transform only. */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 260ms; }
+/* Leaving for the islands: their sky (sampled from the scene) with the loading line exactly where the islands draw theirs. */
+.view-cover { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, #bad5ea 0%, #d8dfe5 25%, #f5ece3 50%, #e5e5e5 65%, #d5dfe8 80%, #bfd5ea 100%);
+  transition: opacity 380ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+html[data-leaving="city"] .view-cover { opacity: 1; }
+html[data-leaving="city"] #root { opacity: 0.5; transition: opacity 380ms ease; }
+.view-cover__load { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px + 12%); width: min(340px, calc(100% - 48px)); transform: translate(-50%, 10px);
+  text-align: center; color: #6f5d4f; font: 500 15px/1.15 Inter, system-ui, sans-serif; transition: transform 440ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) and (min-width: 700px) { .view-cover__load { bottom: calc(24px + 12%); } }
+html[data-leaving="city"] .view-cover__load { transform: translate(-50%, 0); }
+.view-cover__load p { margin: 0 0 14px; }
+.view-cover__load p:first-child { margin-bottom: 4px; font-size: 17px; font-weight: 650; color: #2c2825; }
+.view-cover__load i { display: block; height: 4px; margin-bottom: 30px; border-radius: 4px; background: rgba(111, 93, 79, 0.16); }
+@media (prefers-reduced-motion: reduce) { .view-cover, .view-cover__load { transition: opacity 160ms linear; transform: translate(-50%, 0); } .view-cover { transform: none; } }
+/* Arriving from the islands: index.html puts this cream cover up at first paint; ViewToggle lifts it (data-arrive="in"). */
+html[data-arrive="in"]::after { opacity: 0; transition: opacity 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { html[data-arrive="in"]::after { transition-duration: 160ms; } }

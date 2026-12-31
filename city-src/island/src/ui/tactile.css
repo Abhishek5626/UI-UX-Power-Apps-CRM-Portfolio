@@ -37,3 +37,17 @@
 /* d31: sheet opens at half height; drag the handle up to grow it to nearly full, down to go back / close */
 .u-root.u-root.is-phone .u-panel { transition: max-height .32s cubic-bezier(.22, 1, .36, 1); }
 .u-root.u-root.is-phone .u-panel.is-full { max-height: 92vh; max-height: 92dvh; }
+/* d31: 3D | Classic switch (same labels + icons as the agency page). Desktop: top centre between the name pill and the nav; phones: under the name pill. */
+.u-root .u-views { position: absolute; top: var(--u-top); left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; height: 52px; box-sizing: border-box; border-radius: var(--u-r2); background: var(--u-card); box-shadow: var(--u-shadow); }
+.u-root .u-views a { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 12px; border-radius: var(--u-r4); color: var(--u-ink2); font: 600 14px/1 Inter, system-ui, sans-serif; text-decoration: none; transition: background .15s ease, color .15s ease; }
+.u-root .u-views a:hover { background: var(--u-soft); color: var(--u-ink); }
+.u-root .u-views a[aria-current="page"] { background: var(--u-soft); color: var(--u-ink); cursor: default; }
+.u-root .u-views a:focus-visible { outline: 2px solid var(--u-coral2); outline-offset: 2px; }
+.u-root.is-phone .u-views { top: calc(var(--u-top) + 60px); left: var(--u-pad); transform: none; }
+.u-root.is-phone .u-views a { padding: 0 12px 0 10px; font-size: 13px; }
+/* d31: islands -> agency: the scene sinks back while the agency's cream wipes up (transform + opacity only, 460 ms) */
+.view-wipe { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: #f5f5f7; transform: translateY(100%); transition: transform 460ms cubic-bezier(.65, 0, .35, 1); }
+.view-wipe.is-dark { background: #000; }
+html[data-leaving="classic"] .view-wipe { transform: none; }
+html[data-leaving="classic"] .isl-root { transform: scale(.96); opacity: .6; transition: transform 460ms cubic-bezier(.4, 0, .2, 1), opacity 460ms ease; }
+@media (prefers-reduced-motion: reduce) { .view-wipe { transform: none; opacity: 0; transition: opacity 160ms linear; } html[data-leaving="classic"] .view-wipe { opacity: 1; } html[data-leaving="classic"] .isl-root { transform: none; } }

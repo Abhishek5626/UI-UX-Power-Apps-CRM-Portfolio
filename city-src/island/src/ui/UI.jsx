@@ -193,10 +193,36 @@ function TopBar() {
       <button type="button" onClick={() => { tap(); S().openPanel('say-hello'); }}>Contact</button>
       <button type="button" className="u-nav__ico" aria-pressed={sound} aria-label={sound ? 'Mute sound' : 'Turn sound on'} onClick={() => { tap(); S().setSound(!sound); }}><Ico k={sound ? 'soundOn' : 'soundOff'} size={18} /></button>
     </nav>
+    <Views />
     </div>
     <Leave on={sheet === 'menu'} ms={150}><Menu /></Leave>
     <Leave on={sheet === 'work'} ms={150}><WorkMenu /></Leave>
   </>;
+}
+// 3D | Classic, the same switch as the agency page (src/components/ViewLinks.tsx): Classic = the one-man design agency page.
+const CLASSIC_URL = '/#/studio';
+const VIEW_ICO = { city: 'M2.5 13.5h11M4 13.5V7l4-3 4 3v6.5M6.5 13.5v-3h3v3', classic: 'M2.5 3h11v10h-11zM2.5 6h11M6 6v7' };
+const ViewIco = ({ d }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const preClassic = () => { if (!document.querySelector('link[rel=prefetch][href="/"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: '/' })); };
+// islands -> agency: the scene sinks back, a cream sheet (the agency page's background) wipes up, the agency page fades in under its own cover
+function goClassic(e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  e.preventDefault(); tap();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { sessionStorage.setItem('view-swap', 'classic'); } catch { /* private mode: no cover, plain load */ }
+  let dark = false; try { dark = localStorage.getItem('project-view-theme') === 'dark'; } catch { /* default light */ }
+  const w = document.createElement('div'); w.className = 'view-wipe' + (dark ? ' is-dark' : ''); w.setAttribute('aria-hidden', 'true');
+  document.body.append(w);
+  requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.leaving = 'classic'; }));
+  setTimeout(() => { location.href = CLASSIC_URL; }, reduce ? 0 : 460);
+}
+// Back from the agency page restores this one from the back/forward cache with the wipe still up: take it down.
+addEventListener('pageshow', e => { if (!e.persisted) return; delete document.documentElement.dataset.leaving; document.querySelectorAll('.view-wipe').forEach(n => n.remove()); });
+function Views() {
+  return <nav className="u-views" aria-label="Switch view">
+    <a href="./index.html" aria-current="page" onClick={e => e.preventDefault()}><ViewIco d={VIEW_ICO.city} />3D</a>
+    <a href={CLASSIC_URL} title="One-man design agency" onClick={goClassic} onPointerEnter={preClassic} onFocus={preClassic} onTouchStart={preClassic}><ViewIco d={VIEW_ICO.classic} />Classic</a>
+  </nav>;
 }
 function WorkMenu() {
   const items = useUI(s => s.content)?.sections?.work?.items || [];

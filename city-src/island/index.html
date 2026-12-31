@@ -11,12 +11,41 @@
 <link rel="stylesheet" href="../web/styles.css">
 <link rel="stylesheet" href="../rt/rt.css">
 <link rel="stylesheet" href="./island.css">
+<style>
+/* View swap from the agency page (31 Dec): the same sky cover it left on, with the loading line where .u-load draws it, lifted once the scene is up. */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 260ms; }
+.view-cover { display: none; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: linear-gradient(180deg, #bad5ea 0%, #d8dfe5 25%, #f5ece3 50%, #e5e5e5 65%, #d5dfe8 80%, #bfd5ea 100%); }
+html[data-arrive] .view-cover { display: block; }
+html[data-arrive="in"] .view-cover { opacity: 0; transition: opacity 480ms cubic-bezier(.2, .7, .2, 1); }
+.view-cover__load { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px + 12%); width: min(340px, calc(100% - 48px)); transform: translateX(-50%);
+  text-align: center; color: #6f5d4f; font: 500 15px/1.15 Inter, system-ui, sans-serif; }
+@media (hover: hover) and (min-width: 700px) { .view-cover__load { bottom: calc(24px + 12%); } }
+.view-cover__load p { margin: 0 0 14px; }
+.view-cover__load p:first-child { margin-bottom: 4px; font-size: 17px; font-weight: 650; color: #2c2825; }
+.view-cover__load i { display: block; height: 4px; margin-bottom: 30px; border-radius: 4px; background: rgba(111, 93, 79, .16); }
+@media (prefers-reduced-motion: reduce) { html[data-arrive="in"] .view-cover { transition-duration: 160ms; } }
+</style>
+<script>try { if (sessionStorage.getItem('view-swap') === 'city') { sessionStorage.removeItem('view-swap'); document.documentElement.dataset.arrive = 'city'; } } catch (e) {}</script>
 </head>
 <body>
+<div class="view-cover" aria-hidden="true"><div class="view-cover__load"><p>Abhishek</p><p>Laying the stones for my little islands</p><i></i></div></div>
 <div id="root" class="isl-root" aria-label="Islands in 3D. Drag to look around, tap to walk."></div>
 <script src="../web/config.js"></script>
 <script src="../web/core.js"></script>
 <script src="../web/audio.js"></script>
 <script type="module" src="./src/main.tsx"></script>
+<script>
+// Lift the arrival cover once the scene canvas and the loading line are on screen (5 s at most).
+(function () {
+  var r = document.documentElement, t0 = performance.now();
+  if (r.dataset.arrive !== 'city') return;
+  (function wait() {
+    if (!(document.querySelector('#root canvas') && document.querySelector('.u-load, .u-top, .u-name')) && performance.now() - t0 < 5000) return requestAnimationFrame(wait);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { r.dataset.arrive = 'in'; setTimeout(function () { delete r.dataset.arrive; }, 600); }); });
+  })();
+})();
+</script>
 </body>
 </html>
