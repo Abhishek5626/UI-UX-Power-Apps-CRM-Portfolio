@@ -261,9 +261,26 @@ export function HeroStudio() {
       if (!flying && wasFlying && trip >= 0.96) { head.current?.hop(); window.dispatchEvent(new CustomEvent('glint-at', { detail: S[leg] })) }
       if (scrollY !== lastY) lastMove = performance.now()
       wasFlying = flying; lastY = scrollY
-      // While he is away his seat can move (the work section's intro and drag), so follow it every frame.
       paint(4)
-      if (away() && !tripRaf) { const f = () => { paint(4); tripRaf = away() ? requestAnimationFrame(f) : 0 }; tripRaf = requestAnimationFrame(f) }
+      if (away()) trail()
+    }
+    // While he is away his seat can move (the work section's intro and drag), so follow it every frame while he or the page moves.
+    // Once he has held still for 20 frames the loop rests and only checks his seats 5 times a second (phone fps: no restyle every frame).
+    let still = 0, lastBox = '', poll = 0, parked = false
+    const seats = () => stopEls().map(s => { const q = seat(s); return q ? `${Math.round(q.x)},${Math.round(q.y)},${Math.round(q.w)}` : '' }).join()
+    const trail = () => {
+      clearTimeout(poll); still = 0
+      if (parked) { parked = false; lastT = performance.now() - 16 } // waking from rest: keep the spring going, do not jump to the target
+      if (!tripRaf) tripRaf = requestAnimationFrame(follow)
+    }
+    const follow = () => {
+      const b = paint(4), k = [b.x, b.y, b.w, b.rot].map(v => v.toFixed(1)).join()
+      still = k === lastBox ? still + 1 : 0; lastBox = k
+      tripRaf = away() && still < 20 ? requestAnimationFrame(follow) : 0
+      if (tripRaf || !away()) return
+      parked = true
+      const s0 = seats(), check = () => { if (!away() || tripRaf) return; if (seats() !== s0) trail(); else poll = window.setTimeout(check, 200) }
+      poll = window.setTimeout(check, 200)
     }
     const onMsg = (e: MessageEvent) => { if (e.origin === location.origin && e.data === 'glint-speak' && trip > 0.9) { head.current?.setTalking(true); window.setTimeout(() => head.current?.setTalking(false), 1400) } }
     // A section can have him type ('glint-key' per keystroke): his mouth moves and he looks down-left at his keyboard and the window.
@@ -280,6 +297,8 @@ export function HeroStudio() {
       skin.style.clipPath = squircle(b.w, b.h, b.r, b.s)
       if (i < 4) skin.style.boxShadow = `inset 0 0 ${0.03 * innerWidth * k}px #fff` // Butter: blur = 0.15 × min(20vw, 280/1400 vw); Glint has no tile
       ;(skin.firstElementChild as HTMLElement).style.transform = `translate(-50%, -50%) scale(${k})`
+
+      return b
     }
     const talk = (on: boolean) => {
       clearTimeout(sayTimer)
@@ -435,7 +454,7 @@ export function HeroStudio() {
       gl.layout(rel(cardEl), wells.map(rel), rel(chipEl).y)
       tiles.forEach((_, i) => paint(i))
     })
-    return () => { removeEventListener('scroll', onScroll); removeEventListener('message', onMsg); removeEventListener('glint-key', onKey); cancelAnimationFrame(tripRaf); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('message', onMsg); removeEventListener('glint-key', onKey); cancelAnimationFrame(tripRaf); clearTimeout(poll); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
 
   const choose = (d: Dock) => { setDock(d); api.current?.start(d) }

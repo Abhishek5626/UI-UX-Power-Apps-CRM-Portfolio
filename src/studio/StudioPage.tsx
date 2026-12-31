@@ -621,6 +621,12 @@ const FX: Partial<Record<Key, Record<number, [number, string]>>> = {
 export default function StudioPage() {
   // The first-visit intro gate (index.html) hides #root; this page has no intro, so open it.
   useEffect(() => { delete document.documentElement.dataset.gate }, [])
+  // Phone fps: a section's looping CSS animations pause while it is off screen (studio.css .st-off), and carry on where they were.
+  useEffect(() => {
+    const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('st-off', !e.isIntersecting)), { rootMargin: '200px 0px' })
+    document.querySelectorAll('main.studio section, main.studio footer').forEach(s => io.observe(s))
+    return () => io.disconnect()
+  }, [])
   // Vote board shots: #/studio?s=<section>&v=<n> renders that one section in that version.
   const q = new URLSearchParams(location.hash.split('?')[1] ?? '')
   const only = q.get('s') as Key | null
