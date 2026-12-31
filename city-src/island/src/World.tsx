@@ -9,7 +9,8 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Ico } from './ui/icons';
 import './pins.css';
-import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance, Text } from '@react-three/drei';
+import { PerformanceMonitor, useGLTF, Html, Instances, Instance, Text } from '@react-three/drei';
+import { toCreasedNormals } from 'three-stdlib';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
@@ -140,6 +141,20 @@ function Clouds() {
   </instancedMesh>;
 }
 
+// drei RoundedBox, but each size is built once: its toCreasedNormals ran on every mount (clay plinths remount when an island lands), 200-350 ms on a phone
+const RB = new Map<string, THREE.BufferGeometry>();
+function RoundedBox({ args: [w, h, d], radius, smoothness = 4, children, ...rest }: any) {
+  const k = [w, h, d, radius, smoothness].join();
+  let g = RB.get(k);
+  if (!g) {
+    const e = 0.00001, r = radius - e, sh = new THREE.Shape();
+    sh.absarc(e, e, e, -Math.PI / 2, -Math.PI, true); sh.absarc(e, h - r * 2, e, Math.PI, Math.PI / 2, true);
+    sh.absarc(w - r * 2, h - r * 2, e, Math.PI / 2, 0, true); sh.absarc(w - r * 2, e, e, 0, -Math.PI / 2, true);
+    g = new THREE.ExtrudeGeometry(sh, { depth: d - radius * 2, bevelEnabled: true, bevelSegments: 8, steps: 1, bevelSize: radius - e, bevelThickness: radius, curveSegments: smoothness });
+    g.center(); g = toCreasedNormals(g, 0.4); RB.set(k, g);
+  }
+  return <mesh {...rest} geometry={g}>{children}</mesh>;
+}
 // ---------------------------------------------------------------- one island glb (clay silhouette while loading)
 function Clay({ n }: { n: number }) {
   const i = WORLD.islands[n];
@@ -195,20 +210,30 @@ function FillDriver() {
   useFrame(() => { const t = performance.now(); for (const F of FILL) { if (F.t0 > 1e11) continue; const k = Math.min(1, Math.max(0, (t - F.t0) / 1700)); F.r.value = -5 + k * k * (3 - 2 * k) * 70; } });
   return null;
 }
+const MATS: Map<string, THREE.MeshStandardMaterial>[] = [];
 function IslandModel({ n }: { n: number }) {
   const g = useGLTF(WORLD.islands[n].glb, false, true);
   useMemo(() => g.scene.traverse((o: any) => {
     if (!o.isMesh || o.userData.done) return; o.userData.done = true;
     const old = o.material, st = o.name.startsWith('static') || !!o.parent?.name.startsWith('static');   // multi-primitive glb meshes are children of the static_* group
-    o.material = new THREE.MeshStandardMaterial({ map: old.map || null, color: old.map ? '#ffffff' : old.color, vertexColors: true, roughness: 0.9, metalness: 0 });
+    const gm = old.name === 'GlowMaterial', tx = !gm && old.name.startsWith('taxi_gloss'), tr = o.name.startsWith('trees');
+    // perf: one material per look per island (was one per mesh: 75 materials, a uniform upload on every draw); fill uniforms stay per island
+    const key = [gm, tx, tr, st, old.map ? old.map.uuid : old.color.getHexString()].join('|'), mats = MATS[n] || (MATS[n] = new Map());
     o.castShadow = o.receiveShadow = true;
-    if (old.name === 'GlowMaterial') { hasGlow = true; o.material.emissive = new THREE.Color('#ffffff'); o.material.emissiveIntensity = 0; o.material.onBeforeCompile = (sh: any) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= vColor.rgb * vec3(1.0, 0.97, 0.9) * mix(1.0, 2.6, step(vColor.b, 0.1) * step(0.55, vColor.r)) * mix(1.0, 0.75, step(0.86, min(vColor.r, min(vColor.g, vColor.b))));'); }; GLOWS.push(o.material); o.castShadow = false; }
-    else if (old.name.startsWith('taxi_gloss')) { o.material.roughness = 0.35; o.material.metalness = 0.1; }   // f1: taxi body catches the sun
-    else if (o.name.startsWith('trees')) sway(o.material); else if (st && !WORLD.colliders.length) glow(o.material);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
-    if (st || o.name.startsWith('trees')) cutout(o.material);   // all scenery; the ground is safe via the feet test in cut.ts
+    if (gm) o.castShadow = false;
     if (o.name.startsWith('boat')) o.visible = false;   // no sea to float on any more
-    old.dispose();
-    fillWrap(o.material, n);
+    let m = mats.get(key);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({ map: old.map || null, color: old.map ? '#ffffff' : old.color, vertexColors: true, roughness: 0.9, metalness: 0 });
+      if (gm) { hasGlow = true; m.emissive = new THREE.Color('#ffffff'); m.emissiveIntensity = 0; m.onBeforeCompile = (sh: any) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= vColor.rgb * vec3(1.0, 0.97, 0.9) * mix(1.0, 2.6, step(vColor.b, 0.1) * step(0.55, vColor.r)) * mix(1.0, 0.75, step(0.86, min(vColor.r, min(vColor.g, vColor.b))));'); }; GLOWS.push(m); }
+      else if (tx) { m.roughness = 0.35; m.metalness = 0.1; }   // f1: taxi body catches the sun
+      else if (tr) sway(m); else if (st && !WORLD.colliders.length) glow(m);   // stage-1 glb: no GlowMaterial, guess windows from COLOR_0
+      if (st || tr) cutout(m);   // all scenery; the ground is safe via the feet test in cut.ts
+      fillWrap(m, n);
+      mats.set(key, m);
+    }
+    o.material = m;
+    if (old !== m) old.dispose();
   }), [g]);
   useEffect(() => { FILL[n].t0 = performance.now() + 200 + (n === WORLD.start ? 0 : 450 * n); }, [n]);
   // d31: town people are own nodes (pp_sit_N / pp_stand_N, origin at the feet): a slow breath, a little sway and now and then a look around, each out of step
@@ -683,10 +708,10 @@ function Prewarm() {
       scene.traverse((o: any) => { if (!o.material) return; for (const m of [].concat(o.material)) for (const v of Object.values<any>(m)) if (v && v.isTexture) gl.initTexture(v); });
       gl.compileAsync(scene, cam).then(() => { W.__rt.warm = (W.__rt.warm || 0) + 1; }).catch(() => {});
     };
-    const ts = [400, 2500, 6000].map(ms => setTimeout(run, ms));
-    let n = useUI.getState().loaded;
-    const off = useUI.subscribe((s: any) => { if (s.loaded !== n) { n = s.loaded; ts.push(setTimeout(run, 120)); } });
-    return () => { ts.forEach(clearTimeout); off(); };
+    // perf: once per island that lands (was 3 timers + every load = 7 compiles, ~750 ms of getProgram in the load)
+    let n = useUI.getState().loaded, t = 0;
+    const off = useUI.subscribe((s: any) => { if (s.loaded !== n) { n = s.loaded; clearTimeout(t); t = setTimeout(run, 120); } });
+    return () => { clearTimeout(t); off(); };
   }, [gl, scene, cam]);
   return null;
 }
