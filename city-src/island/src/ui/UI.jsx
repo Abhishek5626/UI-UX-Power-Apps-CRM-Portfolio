@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ui, useUI, slots, placeName, isPhone } from './store';
 import { Ico, ACT_ICON, WORK_ICON } from './icons';
 import './ui.css';
+import './tactile.css';
 
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* needs a gesture */ } };
 const S = () => ui.getState();
@@ -167,7 +168,7 @@ function PhoneControls() {
   return <>
     <Joystick />
     <div className="u-acts">
-      {prox && <button type="button" className="u-round u-round--ctx" {...press(() => { vib(12); S().set(s => ({ act: s.act + 1 })); })} aria-label={prox.verb}><Ico k={ACT_ICON[actKind(prox.verb)] || 'door'} size={22} /><span>{prox.verb.split(' ')[0]}</span></button>}
+      {prox && <button type="button" className="u-round u-round--ctx" {...press(() => { vib(12); S().set(s => ({ act: s.act + 1 })); })} aria-label={prox.verb}><Ico k={ACT_ICON[actKind(prox.verb)] || 'door'} size={22} /><span>{prox.verb}</span></button>}
       <button type="button" className={'u-round u-round--m' + (ride ? ' is-on' : '')} aria-pressed={ride} {...press(() => { tap(); S().set(s => ({ ride: !s.ride })); })}><Ico k="scooter" size={22} /><span>Ride</span></button>
       <button type="button" className="u-round u-round--l" {...press(() => { vib(10); S().set(s => ({ jump: s.jump + 1 })); })}><Ico k="jump" size={24} /><span>Jump</span></button>
     </div>
@@ -231,11 +232,14 @@ function Section({ s, c, focus }) {
       {it.feats && <ul className="u-feats">{it.feats.map(f => <li key={f}>{f}</li>)}</ul>}
       {it.link && <a className="u-link" href={href(it.link)} target={it.link.startsWith('http') ? '_blank' : undefined} rel="noreferrer">Open <Ico k="arrow" size={14} /></a>}
     </li>)}</ul>}
-    {s.stamps && <ul className="u-stamps">{s.stamps.map((t, i) => <li key={i} className="u-stamp" style={{ '--ink': t.ink, rotate: (i * 37 % 11) - 5 + 'deg' }}>
-      <svg viewBox="0 0 100 100" aria-hidden="true">{t.shape === 'rect'
-        ? <><rect x="4" y="16" width="92" height="68" rx="6" /><rect x="11" y="23" width="78" height="54" rx="3" strokeDasharray="3 3" /></>
-        : <><circle cx="50" cy="50" r="46" /><circle cx="50" cy="50" r="38" strokeDasharray="3 3" /></>}</svg>
-      <b>{t.city}</b><small>{t.date}</small>
+    {s.stamps && <ul className="u-stamps">{Array.from({ length: 10 }, (_, i) => s.stamps[i] || { empty: true }).map((t, i) => <li key={i} className={'u-stamp' + (t.empty ? ' is-empty' : '')}>
+      <div className="u-stamp__art" style={{ '--ink': t.ink, rotate: t.empty ? '0deg' : (i * 37 % 11) - 5 + 'deg' }}>
+        <svg viewBox="0 0 100 100" aria-hidden="true">{t.empty || t.shape === 'rect'
+          ? <><rect x="4" y="16" width="92" height="68" rx="8" />{!t.empty && <rect x="11" y="23" width="78" height="54" rx="4" strokeDasharray="3 3" />}</>
+          : <><circle cx="50" cy="50" r="46" /><circle cx="50" cy="50" r="38" strokeDasharray="3 3" /></>}</svg>
+        {t.empty ? <b>?</b> : <><b>{t.city}</b><small>{t.date}</small></>}
+      </div>
+      <span className="u-stamp__l">{t.empty ? 'Next trip' : t.place || t.city}</span>
     </li>)}</ul>}
     {s.orders && <ul className="u-orders">{s.orders.map(o => <li key={o.name} className="u-order"><img src={o.img} alt={o.alt} width="92" height="92" loading="lazy" />
       <div><b>{o.name}</b><span>{o.sub}</span><p>{o.note}</p></div></li>)}</ul>}

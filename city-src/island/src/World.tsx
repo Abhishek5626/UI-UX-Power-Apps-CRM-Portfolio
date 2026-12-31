@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Ico } from './ui/icons';
+import './pins.css';
 import { PerformanceMonitor, useGLTF, Html, RoundedBox, Instances, Instance } from '@react-three/drei';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
@@ -22,21 +24,22 @@ const DUSK_Q = new URLSearchParams(location.search).get('dusk');   // ?dusk=0..1
 
 // ---------------------------------------------------------------- light: hemi 1.45, sun 2.5 (tight ortho box), cool fill, dusk palette
 const L = { hemiSky: ['#fbf6ee', '#f7d6c6'], sun: ['#fff0dc', '#ffbe94'], fill: ['#b7c6e6', '#9aa2e2'] };
+const EVE = 0.32;   // d31: default = his warm evening (lights on, golden sun); the night toggle still goes to 1
 const SUN_DIR = new THREE.Vector3(-7, 26, 16).normalize();   // l1: his sun (-7,26,16), 56 deg up: short, dark shadows and a lit plaza
 function Lights() {
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!), fill = useRef<THREE.DirectionalLight>(null!);
   const { scene } = useThree();
   const c = useMemo(() => Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v.map(h => new THREE.Color(h))])), []);
   useEffect(() => { scene.add(sun.current.target); }, [scene]);
-  let k = useRef(0), fr = useRef(0);
+  let k = useRef(EVE), fr = useRef(0);
   const gl = useThree(s => s.gl);
   useFrame((_, dt) => {
     // shadow map: every frame while the hero walks or the camera glides, else every 3rd frame (dog, birds move slowly)
     gl.shadowMap.autoUpdate = false; fr.current++;
     if (G.hero.speed > 0.01 || !G.hero.grounded || G.glide || fr.current % 3 === 0) gl.shadowMap.needsUpdate = true;
-    const want = DUSK_Q !== null ? +DUSK_Q : useUI.getState().dusk ? 1 : 0, was = k.current;
+    const want = DUSK_Q !== null ? +DUSK_Q : useUI.getState().dusk ? 1 : EVE, was = k.current;
     k.current += (want - k.current) * Math.min(1, dt * 1.5); const d = k.current; uDusk.value = d;
-    const e = 0.25 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.9; for (const m of GLOWS) m.emissiveIntensity = e;   // his: 0.25 + glow*dusk, so windows/signs glow by day too
+    const e = 0.6 + THREE.MathUtils.smoothstep(d, 0.2, 0.85) * 0.6;   // d31: lit by default (his evening) for (const m of GLOWS) m.emissiveIntensity = e;   // his: 0.25 + glow*dusk, so windows/signs glow by day too
     hemi.current.color.lerpColors(c.hemiSky[0], c.hemiSky[1], d); hemi.current.intensity = 1.15 - 0.3 * d;   // l1: less sky fill so cast shadows read darker
     sun.current.color.lerpColors(c.sun[0], c.sun[1], d); sun.current.intensity = 2.7 - 1.3 * d;
     fill.current.color.lerpColors(c.fill[0], c.fill[1], d);
@@ -200,9 +203,58 @@ function Halos() {
       tmp.q.copy(camera.quaternion);
       L.forEach((p, i) => ref.current.setMatrixAt(i, tmp.m.compose(tmp.p.set(...T(p[0], p[1], p[2])), tmp.q, tmp.s))); ref.current.instanceMatrix.needsUpdate = true;
     }
-    mat.opacity = 0.12 + 0.7 * THREE.MathUtils.smoothstep(uDusk.value, 0.2, 0.85); });
+    mat.opacity = 0.35 + 0.5 * THREE.MathUtils.smoothstep(uDusk.value, 0.2, 0.85); });
   if (!L.length) return null;
   return <instancedMesh ref={ref} args={[undefined, undefined, L.length]} material={mat} frustumCulled={false} renderOrder={5}><planeGeometry args={[1.5, 1.5]} /></instancedMesh>;
+}
+
+
+// ---------------------------------------------------------------- d31: his evening ambience - warm light pools under every lamp + string lights between lamps (one instanced draw each, no post pass)
+function glowTex(a: string, b: string) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, a); g.addColorStop(0.35, b); g.addColorStop(1, 'rgba(255,170,90,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+}
+const groundZ = (x: number, y: number) => { let best = WORLD.islands[0], bd = 1e9; for (const i of WORLD.islands) { const d = Math.hypot(x - i.c[0], y - i.c[1]); if (d < bd) { bd = d; best = i; } } return best.top; };
+function Pools() {
+  const L: number[][] = ((WORLD as any).lamps || []).filter((l: number[]) => l[2] < 5), ref = useRef<THREE.InstancedMesh>(null!);   // not the 12 m lighthouse
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ map: glowTex('rgba(255,200,130,0.9)', 'rgba(255,185,110,0.45)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2 }), []);
+  useEffect(() => {
+    if (!ref.current) return; const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
+    L.forEach((p, i) => ref.current.setMatrixAt(i, m.compose(v.set(...T(p[0], p[1], groundZ(p[0], p[1]) + 0.05)), q, sc))); ref.current.instanceMatrix.needsUpdate = true;
+  }, [L]);
+  useFrame(() => { mat.opacity = 0.34 + 0.5 * THREE.MathUtils.smoothstep(uDusk.value, 0.2, 0.9); });
+  if (!L.length) return null;
+  return <instancedMesh ref={ref} args={[undefined, undefined, L.length]} material={mat} frustumCulled={false} renderOrder={4}><planeGeometry args={[5.5, 5.5]} /></instancedMesh>;
+}
+function Strings() {
+  const { bulbs, wires } = useMemo(() => {
+    const L: number[][] = ((WORLD as any).lamps || []).filter((l: number[]) => l[2] < 5), used = new Set<number>(), per: Record<number, number> = {}, bulbs: number[][] = [], wires: number[] = [];
+    const isl = (p: number[]) => WORLD.islands.reduce((b: number, i: any, n: number) => Math.hypot(p[0] - i.c[0], p[1] - i.c[1]) < Math.hypot(p[0] - WORLD.islands[b].c[0], p[1] - WORLD.islands[b].c[1]) ? n : b, 0);
+    const pairs: [number, number, number][] = [];
+    L.forEach((a, i) => L.forEach((b, j) => { if (j <= i || isl(a) !== isl(b)) return; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 4 && d < 11) pairs.push([d, i, j]); }));
+    pairs.sort((a, b) => a[0] - b[0]);
+    for (const [d, i, j] of pairs) {
+      const n = isl(L[i]); if (used.has(i) || used.has(j) || (per[n] || 0) >= 2) continue; used.add(i); used.add(j); per[n] = (per[n] || 0) + 1;
+      const g = groundZ(L[i][0], L[i][1]), a = [L[i][0], L[i][1], g + 3.7], b = [L[j][0], L[j][1], g + 3.7], N = Math.round(d * 1.6), sag = 0.45;   // masts 3.7 m: the sag stays > 3.2 m, over the hero's head
+      for (const m of [a, b]) wires.push(...T(m[0], m[1], g), ...T(m[0], m[1], m[2] + 0.05));
+      let prev: number[] | null = null;
+      for (let k = 0; k <= N; k++) { const t = k / N, z = a[2] + (b[2] - a[2]) * t - sag * 4 * t * (1 - t), p = T(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z);
+        if (k > 0 && k < N) bulbs.push(p); if (prev) wires.push(...prev, ...p); prev = p; }
+    }
+    return { bulbs, wires: new Float32Array(wires) };
+  }, []);
+  const halo = useMemo(() => new THREE.PointsMaterial({ map: glowTex('rgba(255,236,190,1)', 'rgba(255,200,120,0.5)'), size: 0.9, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }), []);
+  const pts = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(bulbs.flat(), 3)); return g; }, [bulbs]);
+  const wire = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(wires, 3)); return g; }, [wires]);
+  useFrame(() => { halo.opacity = 0.75 + 0.25 * THREE.MathUtils.smoothstep(uDusk.value, 0.2, 0.9); });
+  if (!bulbs.length) return null;
+  return <>
+    <lineSegments geometry={wire}><lineBasicMaterial color="#3a2f28" /></lineSegments>
+    <Instances limit={bulbs.length}><sphereGeometry args={[0.085, 8, 6]} /><meshBasicMaterial color="#ffe6b0" toneMapped={false} />
+      {bulbs.map((p, k) => <Instance key={k} position={p as any} />)}</Instances>
+    <points geometry={pts} material={halo} renderOrder={6} />
+  </>;
 }
 
 // ---------------------------------------------------------------- vada-cart steam (his NYC street steam): 10 soft puffs rise 1.2-1.8 m and fade, one instanced draw, 80 tris each, no post pass
@@ -283,16 +335,22 @@ function Probe() {
 function Pins() {
   return <>{PLACES().map((p: any) => <Pin key={p.id} p={p} />)}</>;
 }
+const PIN_ICON: Record<string, string> = { 'my-studio': 'layout', 'my-work': 'layers', 'say-hello': 'mail', travel: 'passport' };
 function Pin({ p }: { p: any }) {
-  const ref = useRef<THREE.Group>(null!), [hov, setHov] = useState(false), pin = p.box.pin || [p.xy[0], p.xy[1], (p.box.z ?? WORLD.islands[0].top) + p.box.h + 1.6], base = pin[2];
-  useFrame((_, dt) => { ref.current.position.y += (base + (hov ? 0.35 : 0) - ref.current.position.y) * Math.min(1, dt * 8); });
-  const go = (e?: any) => { e?.stopPropagation(); A.play('pin'); openPlace(p.id); };
-  return <group ref={ref} position={T(pin[0], pin[1], base)} onClick={go} onPointerOver={() => { setHov(true); G.hov = placeAt(p.box.x ?? p.xy[0], p.box.y ?? p.xy[1]); }} onPointerOut={() => { setHov(false); G.hov = -1; }}>
-    <mesh castShadow><sphereGeometry args={[0.55, 20, 14]} /><meshStandardMaterial color="#d4473a" roughness={0.6} /></mesh>
-    <mesh position={[0, -0.62, 0]} rotation-x={Math.PI}><coneGeometry args={[0.42, 0.9, 16]} /><meshStandardMaterial color="#d4473a" roughness={0.6} /></mesh>
-    <mesh position={[0, 0, 0.47]}><sphereGeometry args={[0.2, 12, 8]} /><meshStandardMaterial color="#fff4ea" roughness={0.9} /></mesh>
-    <Html center position={[0, 1.2, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
-      <span className={'pin-tip' + (hov ? ' is-on' : '')}>{p.name}</span>
+  // d31: his pins = a small square badge that floats (bob) and grows as you walk up to the door
+  const el = useRef<HTMLButtonElement>(null!), k = useRef(0), [hov, setHov] = useState(false), pin = p.box.pin || [p.xy[0], p.xy[1], (p.box.z ?? WORLD.islands[0].top) + p.box.h + 1.6];
+  useFrame((_, dt) => {
+    const h = G.hero, d = Math.hypot(h.x - p.door[0], h.y - p.door[1]), want = hov || (G.view === 'hero' && d < 7) ? 1 : 0;
+    const n = k.current + (want - k.current) * Math.min(1, dt * 6); if (Math.abs(n - k.current) < 0.002) return;
+    k.current = n; el.current?.style.setProperty('--k', n.toFixed(3));
+  });
+  const go = (e?: any) => { e?.stopPropagation(); A.play('pin'); openPlace(p.id); }, card = LOVES.includes(p.id);
+  return <group position={T(pin[0], pin[1], pin[2])}>
+    <Html center zIndexRange={[5, 0]}>
+      <button type="button" ref={el} className={'pin3' + (card ? '' : ' pin3--work')} aria-label={(card ? 'Read the postcard: ' : 'Open ') + p.name} onClick={go}
+        onPointerOver={() => { setHov(true); G.hov = placeAt(p.box.x ?? p.xy[0], p.box.y ?? p.xy[1]); }} onPointerOut={() => { setHov(false); G.hov = -1; }}>
+        <Ico k={card ? 'stamp' : PIN_ICON[p.id] || 'door'} size={18} /><span className="pin3__t">{p.name}</span>
+      </button>
     </Html>
   </group>;
 }
@@ -506,7 +564,7 @@ export default function World() {
     <SkyClick />
     <Undersides />
     <Clouds />
-    <Halos />
+    <Halos /><Pools /><Strings />
     <Steam />
     <CameraRig />
     <Chips />
