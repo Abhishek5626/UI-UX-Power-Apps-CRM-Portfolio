@@ -50,6 +50,8 @@ const N = 96
 // Corners concentric with the screen inside (user, 21 Dec: outer radius = inner radius + the gap between them, as
 // 8 px outside 6 px with a 2 px gap): screen 12.8 px + the ~5.2% bezel, as a share of the metal's side (0.87 of the stage).
 const CORNER = 0.084 // of the side
+/** masks.window already run through toProcessedLiquidMetal (perf/gen.mjs), so the gate skips ~250 ms of solver work on load. Re-make it if CORNER changes. */
+const WINDOW_METAL = '/mascot/entry-window-metal.png'
 const square = (a: number) => {
   // Where a ray from the centre meets a rounded square of half-side 1 and corner radius k.
   const k = CORNER * 2, x = Math.abs(Math.cos(a)), y = Math.abs(Math.sin(a))
@@ -290,7 +292,7 @@ export default function EntryGate({ onReveal, onHatch, onDone, gone = false }: P
       {gone ? null : createPortal(<div ref={veilRef} className="mascot-veil is-gate" aria-hidden="true" />, document.body)}
       <div ref={stageRef} className="entry-stage" style={{ opacity: loaded ? undefined : 0 }}>
         <div ref={windowRef} className={webgl ? 'entry-metal' : 'entry-metal is-still'} style={webgl ? undefined : { maskImage: `url(${masks.window})`, WebkitMaskImage: `url(${masks.window})` }}>
-          {webgl ? <WobbleMetal {...metal} image={masks.window} colorTint={CHROME.tint} repetition={2.2} softness={0.14} distortion={0.09} contour={0.6} /> : null}
+          {webgl ? <WobbleMetal {...metal} image={masks.window} ready={WINDOW_METAL} colorTint={CHROME.tint} repetition={2.2} softness={0.14} distortion={0.09} contour={0.6} /> : null}
         </div>
         {/* The guide's own skin (a CSS gradient, no second shader), so the hand-over to him is seamless. */}
         <div ref={orbRef} className="entry-metal is-orb" style={{ background: ORB_CSS, maskImage: `url(${masks.orb})`, WebkitMaskImage: `url(${masks.orb})` }}>

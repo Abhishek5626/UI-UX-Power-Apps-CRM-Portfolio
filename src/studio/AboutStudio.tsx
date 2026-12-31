@@ -47,6 +47,6 @@ export function AboutStudio({ glint, mini, photo }: { glint: ReactNode; mini: Re
       <img src={photo} alt="" loading="lazy" />
       <span><b>Book a 15-minute call</b><small>Pick a time on cal.com <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" /></svg></small></span>
     </a>
-    <div className="ab-glint">{glint}<p aria-label={SAY.join(' ')}>{SAY.map((w, k) => <span key={k} aria-hidden="true" style={{ transitionDelay: `${done ? 500 + k * 45 : 0}ms` }}>{w} </span>)}</p></div>
+    <div className="ab-glint">{glint}<p>{SAY.map((w, k) => <span key={k} style={{ transitionDelay: `${done ? 500 + k * 45 : 0}ms` }}>{w} </span>)}</p></div>
   </section>
 }

@@ -14,18 +14,19 @@ const shader = liquidMetalFragmentShader.replace(FROM, WARP)
 if (import.meta.env.DEV && shader === liquidMetalFragmentShader) console.error('WobbleMetal: shader line not found')
 
 type Props = {
-  image: string; colorTint: string; shiftRed: number; shiftBlue: number; angle: number; speed: number
+  image: string; ready?: string; colorTint: string; shiftRed: number; shiftBlue: number; angle: number; speed: number
   repetition: number; softness: number; distortion: number; contour: number
 }
 
 /** LiquidMetal (paper-design) with the warp above; same props, image mode only. */
-export function WobbleMetal({ image, colorTint, shiftRed, shiftBlue, angle, speed, repetition, softness, distortion, contour }: Props) {
-  const [processed, setProcessed] = useState<string>()
+export function WobbleMetal({ image, ready, colorTint, shiftRed, shiftBlue, angle, speed, repetition, softness, distortion, contour }: Props) {
+  const [processed, setProcessed] = useState<string | undefined>(ready)
   useLayoutEffect(() => {
+    if (ready) return
     let live = true, url = ''
     toProcessedLiquidMetal(image).then((r) => live && setProcessed((url = URL.createObjectURL(r.pngBlob))))
     return () => { live = false; if (url) URL.revokeObjectURL(url) }
-  }, [image])
+  }, [image, ready])
   if (!processed) return null
   return (
     <ShaderMount
