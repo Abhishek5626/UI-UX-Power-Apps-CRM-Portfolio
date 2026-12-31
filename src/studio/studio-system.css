@@ -91,6 +91,8 @@
 /* ---------- Version: each section in its own container (old Wiza's 56 px panels), with much quieter washes.
    The washes are part transparent, so the specks behind still show faintly. Switched by the temporary toggle (data-wrap on <html>). ---------- */
 .st-wrap-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; padding: 8px 12px; border: 0; border-radius: 10px; cursor: pointer; font: 500 12px/16px Inter, sans-serif; color: var(--wz-ink); background: var(--st-glass); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px light-dark(rgba(22, 22, 21, .08), var(--st-stroke)), 0 8px 20px -12px var(--st-shade-strong); }
+/* The review toggles stay mounted (containers on, artwork off = the picked look) but are hidden from visitors. */
+.st-wrap-toggle { display: none !important; }
 .st-wrap-toggle:focus-visible { outline: 2px solid var(--wz-primary); outline-offset: 2px; }
 :root[data-wrap] .st-frame { --gut: 16px; border-inline-color: #0000; }
 :root[data-wrap] .st-frame .hs, :root[data-wrap] .st-frame .sv { box-sizing: border-box; width: calc(100cqw - var(--gut) * 2); margin-left: calc(50% - 50cqw + var(--gut)); margin-top: var(--gut); border-radius: 56px; }
