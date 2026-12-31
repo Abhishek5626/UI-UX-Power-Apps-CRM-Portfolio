@@ -477,6 +477,8 @@ function Pin({ p }: { p: any }) {
   const el = useRef<HTMLButtonElement>(null!), k = useRef(0), [hov, setHov] = useState(false), pin = p.box.pin || [p.xy[0], p.xy[1], (p.box.z ?? WORLD.islands[0].top) + p.box.h + 1.6];
   useFrame((_, dt) => {
     const h = G.hero, d = Math.hypot(h.x - p.door[0], h.y - p.door[1]), want = hov || (G.view === 'hero' && d < 7) ? 1 : 0;
+    // perf: the float used to be a CSS keyframe animation; Chrome re-ran style for it on the main thread every frame (15 ms/frame), so it is driven here
+    if (el.current && !RM.matches) el.current.style.transform = `translateY(${(-3.5 + 3.5 * Math.cos(performance.now() * 0.002244)).toFixed(2)}px)`;
     const n = k.current + (want - k.current) * Math.min(1, dt * 6); if (Math.abs(n - k.current) < 0.002) return;
     k.current = n; el.current?.style.setProperty('--k', n.toFixed(3));
   });

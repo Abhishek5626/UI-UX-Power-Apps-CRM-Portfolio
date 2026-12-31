@@ -1,7 +1,7 @@
 /* d31: place pins like his - a small square badge that floats and grows as you walk up (--k 0..1 from World.tsx Pin) */
 .pin3 { --k: 0; --s: calc(34px + 16px * var(--k)); position: relative; display: grid; place-items: center; width: var(--s); height: var(--s); padding: 0; border: 0;
   border-radius: calc(10px + 4px * var(--k)); background: #fffaf2; color: #2b2622; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 3px 0 #d6cabb, 0 8px 18px rgba(40, 28, 18, .24); animation: pin3-bob 2.8s ease-in-out infinite; }
+  box-shadow: 0 3px 0 #d6cabb, 0 8px 18px rgba(40, 28, 18, .24); }
 .pin3 .u-ico { width: calc(18px + 8px * var(--k)); height: calc(18px + 8px * var(--k)); }
 .pin3--work { background: #d4473a; color: #fff; box-shadow: 0 3px 0 #a3342a, 0 8px 18px rgba(90, 24, 12, .3); }
 .pin3--work::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
@@ -9,5 +9,4 @@
   font: 700 13px/1 Inter, system-ui, sans-serif; color: #2b2622; background: #fffaf2; padding: 7px 11px; border-radius: 999px; box-shadow: 0 4px 12px rgba(40, 28, 18, .18); opacity: var(--k); }
 .pin3:active { translate: 0 2px; box-shadow: 0 1px 0 #d6cabb, 0 4px 10px rgba(40, 28, 18, .2); }
 .pin3--work:active { box-shadow: 0 1px 0 #a3342a, 0 4px 10px rgba(90, 24, 12, .24); }
-@keyframes pin3-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-@media (prefers-reduced-motion: reduce) { .pin3 { animation: none; } }
+/* the float (0 to -7px, 2.8 s) is set per frame in World.tsx Pin */
