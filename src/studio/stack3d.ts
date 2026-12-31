@@ -131,7 +131,7 @@ export function mountStack3D(el: HTMLElement) {
     // The page catches tile shadows only above the card (the card has its own CSS shadow), right at the page's surface.
     const ph = Math.max(1, card.y - R.y)
     page.scale.set(R.w, ph, 1); page.position.set(R.x + R.w / 2, -(R.y + ph / 2), -1)
-    const dpr = Math.min(2, devicePixelRatio || 1)
+    const dpr = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 2, devicePixelRatio || 1) // phones: 1.5x backing store, the tiles stay crisp and fill cost drops ~45%
     for (const [c, rr] of [[back, rb], [front, rf]] as const) {
       c.style.left = `${R.x}px`; c.style.top = `${R.y}px`
       rr.setPixelRatio(dpr); rr.setSize(R.w, R.h)
