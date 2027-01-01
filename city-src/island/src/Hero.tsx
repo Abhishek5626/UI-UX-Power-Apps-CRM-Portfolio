@@ -271,6 +271,9 @@ const W = window as any;
 
 
 // ---------------------------------------------------------------- dog (pet), birds (take off near the hero), boat bob
+// perf: animals well off screen (margin covers their shadow) skip the mixer, the skinning and the draw; frustumCulled is off on skinned meshes
+const SV = new THREE.Vector3();
+const onScreen = (o: THREE.Object3D, cam: THREE.Camera) => { SV.setFromMatrixPosition(o.matrixWorld).project(cam); return Math.abs(SV.x) < 1.4 && Math.abs(SV.y) < 1.4; };
 export function Dog() {
   const D = WORLD.dog, g = useGLTF(CH + 'dog.glb', false, true), ref = useRef<THREE.Group>(null!);
   const mixer = useMemo(() => new THREE.AnimationMixer(g.scene), [g]);
@@ -278,7 +281,7 @@ export function Dog() {
   const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries(acts), [acts]);
   useEffect(() => { g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); }, [g]);
   const P = useRef<[number, number]>([D[0], D[1]]);
-  useFrame((_, dt) => {
+  useFrame(({ camera }, dt) => {
     G.dogPet = Math.max(0, G.dogPet - dt);
     // d31: the dog trots up to you when you are near its plaza (<= 11 m from its spot), stops ~1.4 m off, wanders home when you leave
     const p = P.current, hx = G.hero.x, hy = G.hero.y, near = len(hx - D[0], hy - D[1]) < 11;
@@ -288,8 +291,8 @@ export function Dog() {
     (G as any).dog = p;
     const want = G.dogPet > 0 ? 'happy' : v > 0.25 ? 'walk' : near ? 'wag' : 'idle';
     for (const [n, a] of ent) { const k = damp(w.current[n] ?? (n === 'idle' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = k; a.setEffectiveWeight(k); if (n === 'walk') a.timeScale = Math.max(0.6, v / 1.4); }
-    mixer.update(dt);
     const g = ref.current, z = floorAt(p[0], p[1]); g.position.set(p[0], z ?? g.position.y, -p[1]);
+    g.visible = onScreen(g, camera); if (g.visible) mixer.update(dt);
     const yaw = v > 0.25 ? Math.atan2(dx, -dy) : Math.atan2(hx - p[0], p[1] - hy);   // model forward +Z; game y = -three z
     if (near || v > 0.25) g.rotation.y += Math.atan2(Math.sin(yaw - g.rotation.y), Math.cos(yaw - g.rotation.y)) * Math.min(1, dt * 6);
   });
@@ -303,13 +306,13 @@ export function SmallDog({ at }: { at: [number, number] }) {
   const acts = useMemo(() => Object.fromEntries(g.animations.map(c => { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'sit' ? 1 : 0); return [c.name, a]; })), [g, mixer]);
   const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries(acts), [acts]), bark = useRef(false);
   useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); }, [obj]);
-  useFrame((_, dt) => {
+  useFrame(({ camera }, dt) => {
     const P2 = G as any; P2.dog2Pet = Math.max(0, (P2.dog2Pet || 0) - dt);
     const d = len(G.hero.x - at[0], G.hero.y - at[1]), want = P2.dog2Pet > 0 ? 'happy' : d < 5 ? 'wag' : 'sit';
     if (d < 4.5 && !bark.current) { bark.current = true; A.play('bark', { vol: 0.28, gap: 1 }); setTimeout(() => A.play('bark', { vol: 0.22, gap: 0.4 }), 450); }   // d31: a little hello when you reach her door
     if (d > 7) bark.current = false;
     for (const [n, a] of ent) { const v = damp(w.current[n] ?? (n === 'sit' ? 1 : 0), n === want ? 1 : 0, 8, dt); w.current[n] = v; a.setEffectiveWeight(v); }
-    mixer.update(dt);
+    ref.current.visible = onScreen(ref.current, camera); if (ref.current.visible) mixer.update(dt);
     { const yaw = d < 8 ? Math.atan2(G.hero.x - at[0], at[1] - G.hero.y) : 0; ref.current.rotation.y += Math.atan2(Math.sin(yaw - ref.current.rotation.y), Math.cos(yaw - ref.current.rotation.y)) * Math.min(1, dt * 4); }
   });
   return <group ref={ref} position={T(at[0], at[1], floorAt(at[0], at[1]) ?? WORLD.islands[0].top)}><primitive object={obj} scale={ANIMAL_S * 0.62} /></group>;
@@ -323,7 +326,7 @@ function Bird({ src, home, i, fly }: { src: any; home: [number, number, number];
   const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries<any>(acts), [acts]);
   useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); }, [obj]);
   const px = home[0] + Math.cos(i * 2.4) * 1.5, py = home[1] + Math.sin(i * 2.4) * 1.2;
-  useFrame(({ clock }, dt) => {
+  useFrame(({ clock, camera }, dt) => {
     const t = clock.elapsedTime, f = fly.current, up = Math.min(1, f > 8.5 ? (10 - f) / 1.5 : f / 2), a = t * 0.5 + i * 0.9, r = 7 + i;
     const cx = home[0] + Math.cos(a) * r, cy = home[1] + Math.sin(a) * r;
     const g = ref.current, ox = g.position.x, oz = g.position.z;
@@ -332,7 +335,7 @@ function Bird({ src, home, i, fly }: { src: any; home: [number, number, number];
     if (up > 0.05 && dx * dx + dz * dz > 1e-8) { const yaw = Math.atan2(dx, dz); g.rotation.y += Math.atan2(Math.sin(yaw - g.rotation.y), Math.cos(yaw - g.rotation.y)) * Math.min(1, dt * 8); }
     const want = up <= 0.02 ? 'idle_peck' : f > 8.8 ? 'takeoff' : 'fly';
     for (const [n, ac] of ent) { const v = damp(w.current[n] ?? (n === 'idle_peck' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; ac.setEffectiveWeight(v); }
-    mixer.update(RM.matches ? 0 : dt);
+    g.visible = onScreen(g, camera); if (g.visible) mixer.update(RM.matches ? 0 : dt);
   });
   return <group ref={ref} rotation-y={i * 1.7}><primitive object={obj} scale={ANIMAL_S} /></group>;
 }

@@ -539,9 +539,19 @@ function Pin({ p }: { p: any }) {
     </Html>
   </group>;
 }
+// perf: chips are only shown while loading / in world view; hidden (or off screen) they keep their last spot, so drei writes no transform
+const CHIP_AT = new WeakMap<object, [number, number]>();
+function chipPos(o: THREE.Object3D, cam: THREE.Camera, sz: { width: number; height: number }): [number, number] {
+  const last = CHIP_AT.get(o);
+  if (last && G.view !== 'world' && useUI.getState().phase !== 'loading') return last;
+  PV.setFromMatrixPosition(o.matrixWorld).project(cam);
+  const x = (PV.x + 1) * sz.width / 2, y = (1 - PV.y) * sz.height / 2;
+  if (last && (x < -160 || x > sz.width + 160 || y < -160 || y > sz.height + 160) && (last[0] < -160 || last[0] > sz.width + 160 || last[1] < -160 || last[1] > sz.height + 160)) return last;
+  const v: [number, number] = [x, y]; CHIP_AT.set(o, v); return v;
+}
 function Chips() {
   const show = useUI((s: any) => s.phase === 'loading') || G.view === 'world';
-  return <>{WORLD.islands.map((i, n) => <Html key={n} center position={T(i.c[0], i.c[1] - i.plinth[1] - 3, 0)} zIndexRange={[4, 0]}>
+  return <>{WORLD.islands.map((i, n) => <Html key={n} center position={T(i.c[0], i.c[1] - i.plinth[1] - 3, 0)} zIndexRange={[4, 0]} calculatePosition={chipPos}>
     <span className={'isl-chip' + (show ? ' is-on' : '')}>{i.name}</span></Html>)}</>;
 }
 
