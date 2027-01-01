@@ -5,7 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { CapsuleCollider, RigidBody, useRapier } from '@react-three/rapier';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { G, T, WORLD, isPost, useUI, floorAt, islandAt, task, A, RM } from './store';
+import { G, T, WORLD, PARK, isPost, useUI, floorAt, islandAt, task, A, RM } from './store';
 import { SND } from './sound';
 import { findPath } from './path';
 
@@ -284,6 +284,18 @@ function whiteDog(o: THREE.Object3D) {
     c.needsUpdate = true;
   });
   return o;
+}
+// 1 Jan: a cream copy of the hero's scooter parked at Minh Hien's kerb (collider in store.ts PARK); the red paint is vertex colour, so recolour a cloned geometry, dark seat/tyres/chrome stay
+const CREAM = [0.86, 0.77, 0.58];
+export function ParkedScooter() {
+  const sc = useGLTF(CH + 'scooter.glb', false, true);
+  const obj = useMemo(() => { const o = skClone(sc.scene); o.traverse((m: any) => {
+    if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+    if (m.material.name !== 'PaletteMaterial') return;
+    m.geometry = m.geometry.clone(); const c = m.geometry.attributes.color;
+    for (let i = 0; i < c.count; i++) { const r = c.getX(i), g = c.getY(i), b = c.getZ(i); if (r < 0.1 || r < 3 * Math.max(g, b)) continue; const k = Math.min(1, r / 0.58); c.setXYZ(i, CREAM[0] * k, CREAM[1] * k, CREAM[2] * k); }
+    c.needsUpdate = true; }); return o; }, [sc]);
+  return <group position={T(PARK[0], PARK[1], floorAt(PARK[0], PARK[1]) ?? WORLD.islands[0].top)} rotation={[0, PARK[2], 0]}><primitive object={obj} scale={HS} /></group>;
 }
 export function Dog() {
   const D = WORLD.dog, g = useGLTF(CH + 'dog.glb', false, true), ref = useRef<THREE.Group>(null!);

@@ -15,6 +15,7 @@ export const save = () => store.save(st);
 export const vib = (p: number | number[]) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* needs a gesture */ } };
 
 // Blender (x, y, z) -> three
+export const NO_LAMP = [36, -8.4], PARK = [37.9, -8.05, 0.35];   // world x, y (+ yaw for the scooter)
 export const T = (x: number, y: number, z = 0): [number, number, number] => [x, z, -y];
 
 // shared per-frame data (mutable, read in useFrame)
@@ -74,7 +75,10 @@ export function setWorld(j: any) {
   const ramps = (j.ramps || []).filter((r: any) => r.x0 != null);
   const start = Math.max(0, islands.findIndex(i => i.id === j.start));
   const d = j.spots && j.spots.dog;
-  WORLD = { islands, paths, boxes, ramps, colliders: j.colliders || [], places: j.places || {}, trees: j.trees || [], lamps: (j.lamps || []) as number[][], pier: !j.islands,
+  // 1 Jan: no street light in front of Minh Hien's house (its mesh is cut in World.tsx NO_LAMP); her cream scooter is parked there instead
+  const gone = (c: number[]) => Math.hypot(c[0] - NO_LAMP[0], c[1] - NO_LAMP[1]) < 0.8;
+  const colliders = [...(j.colliders || []).filter((c: any[]) => c[7] !== 'brands' || !gone(c)), [PARK[0], PARK[1], 1.55, 0.3, 0.75, 0.55, PARK[2], 'brands']];
+  WORLD = { islands, paths, boxes, ramps, colliders, places: j.places || {}, trees: j.trees || [], lamps: ((j.lamps || []) as number[][]).filter(l => !gone(l)), pier: !j.islands,
     dog: d ? [d.x ?? d[0], d.y ?? d[1]] : [5.5, -4.5], start, nBridges: (j.bridges || []).length, spots: j.spots || {}, cam: j.camera?.dir || null, taxis: j.taxis || [] };   // d31: taxis [{name, x, y, rz, lane}]
 }
 const sdBox = (x: number, y: number, hx: number, hy: number, r: number) => {

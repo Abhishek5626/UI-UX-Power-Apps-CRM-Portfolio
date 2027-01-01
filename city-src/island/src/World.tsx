@@ -12,9 +12,9 @@ import './pins.css';
 import { PerformanceMonitor, useGLTF, Html, Instances, Instance, Text } from '@react-three/drei';
 import { toCreasedNormals } from 'three-stdlib';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
-import { G, T, WORLD, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
+import { G, T, WORLD, NO_LAMP, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
-import { Hero, Dog, SmallDog, Birds, HS } from './Hero';
+import { Hero, Dog, SmallDog, ParkedScooter, Birds, HS } from './Hero';
 // hero + scooter fetch at start, not after rapier's wasm init and then one after the other (Hero suspends on each in turn)
 ['hero', 'scooter'].forEach(c => useGLTF.preload('/city-src/island/assets/chars/' + c + '.glb', false, true));   // one url each: an array is a different cache key from Hero's useGLTF(url) = double fetch
 import { Cutout, cutout, placeAt } from './cut';
@@ -215,9 +215,21 @@ function FillDriver() {
   useFrame(() => { const t = performance.now(); for (const F of FILL) { if (F.t0 > 1e11) continue; const k = Math.min(1, Math.max(0, (t - F.t0) / 1700)); F.r.value = -5 + k * k * (3 - 2 * k) * 70; } });
   return null;
 }
+// 1 Jan: the street light in front of Minh Hien's house is baked into static_brands, so drop its triangles (all 3 corners inside its box) at load
+function noLamp(scene: THREE.Object3D) {
+  scene.updateMatrixWorld(true); const v = new THREE.Vector3(), [lx, ly] = NO_LAMP;
+  scene.traverse((m: any) => {
+    if (!m.isMesh || !m.geometry.index || m.userData.noLamp) return; m.userData.noLamp = true;
+    const p = m.geometry.attributes.position, ins = new Uint8Array(p.count), I = m.geometry.index.array, keep: number[] = [];
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); ins[i] = Math.abs(v.x - lx) < 0.65 && Math.abs(-v.z - ly) < 0.33 && v.y > 1 && v.y < 4 ? 1 : 0; }
+    for (let t = 0; t < I.length; t += 3) if (!(ins[I[t]] && ins[I[t + 1]] && ins[I[t + 2]])) keep.push(I[t], I[t + 1], I[t + 2]);
+    if (keep.length < I.length) m.geometry.setIndex(keep);
+  });
+}
 const MATS: Map<string, THREE.MeshStandardMaterial>[] = [];
 function IslandModel({ n }: { n: number }) {
   const g = useGLTF(WORLD.islands[n].glb, false, true);
+  useMemo(() => { if (WORLD.islands[n].id === 'brands') noLamp(g.scene); }, [g]);
   useMemo(() => g.scene.traverse((o: any) => {
     if (!o.isMesh || o.userData.done) return; o.userData.done = true;
     const old = o.material, st = o.name.startsWith('static') || !!o.parent?.name.startsWith('static');   // multi-primitive glb meshes are children of the static_* group
@@ -794,7 +806,7 @@ export default function World() {
         <Ready />
       </Suspense>
     </Physics></Suspense>
-    <Later><Safe f={null}><Suspense fallback={null}><Dog /><SmallDog at={[36.6, -7.9]} /></Suspense></Safe></Later>
+    <Later><Safe f={null}><Suspense fallback={null}><Dog /><SmallDog at={[36.6, -7.9]} /><ParkedScooter /></Suspense></Safe></Later>
     <Later><Safe f={null}><Suspense fallback={null}><Birds /></Suspense></Safe></Later>
     <Probe />
     <Cutout />
