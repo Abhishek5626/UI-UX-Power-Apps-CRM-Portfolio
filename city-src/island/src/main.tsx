@@ -2,7 +2,7 @@
 import { createRoot } from 'react-dom/client';
 import { G, ui, setWorld, WORLD, A, floorAt } from './store';
 import { placesFromWorld, travelTo, goWorld, goHero, petDog, walkTo, PLACES } from './actions';
-import { pathTest } from './path';
+import { pathTest, warmPath } from './path';
 import { SND } from './sound';
 import { MOTION } from './Hero';
 import World, { CAMSTATE, zoomRange } from './World';
@@ -41,8 +41,8 @@ function doAct() {
 const GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'];
 const unlock = () => { A.unlock(); const c = SND.unlock(); if (ui.getState().sound) { A.setOn(true); SND.setOn(true); } if (c?.state === 'running') GESTURES.forEach(n => removeEventListener(n, unlock)); };
 GESTURES.forEach(n => addEventListener(n, unlock));
-// Both AudioContexts are created once the scene is up, in idle time (suspended until a gesture resumes them): creating them inside the first key/tap was a 650-800 ms hitch on phones.
-const offWarm = ui.subscribe((s: any) => { if (s.phase === 'loading') return; offWarm(); ((window as any).requestIdleCallback || ((f: any) => setTimeout(f, 1500)))(() => { A.unlock(); SND.unlock(); }, { timeout: 4000 }); });
+// Both AudioContexts are created once the scene is up, in idle time, 3 s apart (together they were one ~700 ms phone freeze) (suspended until a gesture resumes them): creating them inside the first key/tap was a 650-800 ms hitch on phones.
+const offWarm = ui.subscribe((s: any) => { if (s.phase === 'loading') return; offWarm(); const idle = (f: () => void) => ((window as any).requestIdleCallback || ((f: any) => setTimeout(f, 1500)))(f, { timeout: 4000 }); idle(warmPath); idle(() => { A.unlock(); setTimeout(() => idle(() => SND.unlock()), 3000); }); });
 // desktop keys: WASD / arrows walk, Shift rides, Space jumps (held = full height), E = whatever is near
 const typing = (e: KeyboardEvent) => (e.target as HTMLElement)?.closest?.('input,textarea,[contenteditable]');
 addEventListener('keydown', e => {
