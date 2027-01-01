@@ -62,6 +62,7 @@ export function Specks() {
     attr('aP', 3, 0); attr('aR', 1, 12); attr('aK', 1, 16)
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     const uT = gl.getUniformLocation(pr, 'uT'), uS = gl.getUniformLocation(pr, 'uS'), uV = gl.getUniformLocation(pr, 'uV'), uPx = gl.getUniformLocation(pr, 'uPx'), uD = gl.getUniformLocation(pr, 'uD')
+    // Soft dots: drawn at 1x (0.75 on phones) and scaled up by the browser, they look the same at a fraction of the fill cost.
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0, last = scrollY, vel = 0, cw = c.clientWidth, ch = c.clientHeight
     // Size from a ResizeObserver: reading clientWidth every frame forced a style + layout pass mid-scroll.
@@ -69,7 +70,7 @@ export function Specks() {
     sizer.observe(c)
     c.dataset.ok = 'true'
     const draw = (now: number) => {
-      const px = Math.min(2, devicePixelRatio || 1), w = Math.round(cw * px), h = Math.round(ch * px)
+      const px = Math.min(phone ? .75 : 1, devicePixelRatio || 1), w = Math.round(cw * px), h = Math.round(ch * px)
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h) }
       gl.uniform1f(uT, still ? 20 : now / 1000); vel += ((scrollY - last) / innerHeight - vel) * .12; last = scrollY; gl.uniform1f(uV, still ? 0 : vel); gl.uniform1f(uS, scrollY / innerHeight); gl.uniform1f(uPx, px); gl.uniform1f(uD, document.documentElement.dataset.theme === 'dark' ? 1 : 0)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, n)

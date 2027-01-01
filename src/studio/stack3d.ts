@@ -163,27 +163,37 @@ export function mountStack3D(el: HTMLElement) {
     })
     return !!mo
   }
-  const render = () => {
+  const render = (withBack: boolean) => {
     aim()
     const FH = 2 * Math.max(H * EYE, H * (1 - EYE))
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(FH / 2 / DIST)); camera.aspect = W / FH
     camera.setViewOffset(W, FH, R.x, R.y - (H * EYE - FH / 2), R.w, R.h)
-    tray.visible = floor.visible = page.visible = true; scene.environment = envB; rb.render(scene, camera)
+    if (withBack) { tray.visible = floor.visible = page.visible = true; scene.environment = envB; rb.render(scene, camera) }
     tray.visible = floor.visible = page.visible = false; scene.environment = envF; rf.render(scene, camera)
   }
+  // Shaders compile in parallel off the first view (a sync compile blocked the main thread ~0.46 s); nothing draws until then.
+  let ready = false, odd = false
+  const compiled = new Promise<void>(res => (window.requestIdleCallback ?? setTimeout)(() => {
+    scene.environment = envB
+    void rb.compileAsync(scene, camera).then(() => {
+      tray.visible = floor.visible = page.visible = false; scene.environment = envF
+      return rf.compileAsync(scene, camera)
+    }).then(() => { tray.visible = floor.visible = page.visible = true; ready = true; dirty = 4; res() })
+  }))
+  // A docked tile's small roll only nudges its shadow: the tray canvas redraws every other frame then, the tiles every frame.
   const loop = () => {
     if (dead) return
     raf = requestAnimationFrame(loop)
-    if (!seen) return
+    if (!seen || !ready) return
     const moving = pose(performance.now())
-    if (dirty > 0 || moving) { render(); dirty-- }
+    if (dirty > 0 || moving) { odd = !odd; render(dirty > 0 || odd); dirty-- }
   }
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) dirty = 2 })
   io.observe(el)
   raf = requestAnimationFrame(loop)
 
   return {
-    layout, tile,
+    layout, tile, compiled,
     dispose: () => {
       dead = true; cancelAnimationFrame(raf); io.disconnect()
       rb.dispose(); rf.dispose(); back.remove(); front.remove()

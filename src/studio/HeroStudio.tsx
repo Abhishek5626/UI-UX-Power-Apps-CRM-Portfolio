@@ -174,7 +174,7 @@ export function HeroStudio() {
     // A packed tile sits on its spot in the badge's stack (and follows it while the badge springs).
     const start = (i: number): Box => { const c = rel(minis[i]); return sq(c.x, c.y, c.w) }
     // Real 3D for the four tool tiles and the card (stack3d.ts). It loads after first paint; without WebGL the flat tiles stay.
-    let gl: { layout: (card: Rect4, wells: Rect4[], top: number) => void; tile: (i: number, b: Box, f: number) => void; dispose: () => void } | null = null, gone = false
+    let gl: { layout: (card: Rect4, wells: Rect4[], top: number) => void; tile: (i: number, b: Box, f: number) => void; dispose: () => void; compiled: Promise<void> } | null = null, gone = false
     // Whirl: on top of its eased line each tile rides a loop that opens and closes (sin πp), and spins once. Kept out of cur so tracks stay clean.
     const sw: ({ t0: number; dur: number; R: number; th: number; turns: number; spin: number } | null)[] = tiles.map(() => null)
     const whirl = (i: number, now: number) => {
@@ -477,9 +477,9 @@ export function HeroStudio() {
     void import('./stack3d.ts').then(m => {
       if (gone) return
       try { gl = m.mountStack3D(el) } catch { return }
-      el.classList.add('is-3d')
       gl.layout(rel(cardEl), wells.map(rel), rel(chipEl).y)
       tiles.forEach((_, i) => paint(i))
+      void gl.compiled.then(() => { if (!gone) el.classList.add('is-3d') })
     })
     return () => { removeEventListener('scroll', onScrollQ); cancelAnimationFrame(scrollRaf); removeEventListener('resize', onResizeAt); removeEventListener('message', onMsg); removeEventListener('glint-key', onKey); cancelAnimationFrame(tripRaf); clearTimeout(poll); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
