@@ -1,6 +1,7 @@
 import { ChipIcon } from './ChipIcon.tsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './about-studio.css'
+import { chromeBall } from './chromeBall.ts'
 
 /* About me, played the way adamperlis.com plays its statement (measured there): a small chrome ball sits on the first word, then hops
    word to word at about four words a second and each word lights as it lands; a finished line dims to half, the next line appears;
@@ -13,7 +14,8 @@ const STEP = 260, LINE = 900, WAIT = 2000 // measured on the reference: ms per w
 const FIRST = new Set(LINES.reduce<number[]>((a, l) => [...a, a[a.length - 1] + l.length], [0]))
 
 export function AboutStudio({ photo }: { photo: string }) {
-  const wrap = useRef<HTMLDivElement>(null)
+  const wrap = useRef<HTMLDivElement>(null), ball = useRef<HTMLCanvasElement>(null)
+  useEffect(() => chromeBall(ball.current!, wrap.current!.closest('section')!), [])
   const [s, setS] = useState(-1) // -1 waiting on the first word, 0..N-1 the word he is on, N finished
   const [pos, setPos] = useState({ x: 0, y: 0 })
   const [seen, setSeen] = useState(false) // the section has come into view: he drops in
@@ -38,7 +40,7 @@ export function AboutStudio({ photo }: { photo: string }) {
   return <section className="sv ab" id="about" aria-label="About me" data-done={done} data-in={seen}>
     <p className="hs-chip"><span className="hs-chip-lead"><span className="hs-chip-dot"><ChipIcon k="about" /></span></span><span className="hs-chip-text">About me</span></p>
     <div className="ab-wrap" ref={wrap}>
-      <span className={`ab-hop${s > 0 && s < N && FIRST.has(s) ? ' is-line' : ''}`} style={{ translate: `${pos.x}px ${pos.y}px` }} aria-hidden="true"><span className={s < 0 ? '' : s % 2 ? 'is-a' : 'is-b'}><i className="ab-ball" /></span></span>
+      <span className={`ab-hop${s > 0 && s < N && FIRST.has(s) ? ' is-line' : ''}`} style={{ translate: `${pos.x}px ${pos.y}px` }} aria-hidden="true"><span className={s < 0 ? '' : s % 2 ? 'is-a' : 'is-b'}><canvas className="ab-ball-gl" ref={ball} /><i className="ab-ball" /></span></span>
       <p className="ab-say">{LINES.map((l, k) => { const first = n, cur = done ? -1 : Math.max(s, 0); return <span key={k} data-at={done || cur >= first + l.length ? 'past' : cur >= first ? 'now' : 'next'}>{l.map(w => <span className="ab-w" key={n} data-on={n++ <= s}>{w} </span>)}</span> })}</p>
     </div>
     <a className="ab-card" href={CAL} target="_blank" rel="noreferrer">

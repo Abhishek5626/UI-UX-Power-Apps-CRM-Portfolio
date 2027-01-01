@@ -12,6 +12,7 @@
 .ab-ball { display: block; width: 19px; height: 19px; margin: 7px auto 0; border-radius: 50%; /* 19.2px liquid-chrome dot on the reference (96px x .2): bright cap, dark horizon band, pale blue bounce light below */
   background: radial-gradient(circle at 36% 24%, #fff 0 10%, rgba(255, 255, 255, .85) 17%, rgba(255, 255, 255, 0) 34%), radial-gradient(ellipse 70% 40% at 55% 88%, rgba(205, 232, 255, .95), rgba(205, 232, 255, 0) 70%), linear-gradient(172deg, #fbfaff 0%, #d9d3fb 24%, #9d95d8 44%, #3f3c78 53%, #6f78c2 62%, #c2d4ff 80%, #f4f2ff 100%);
   box-shadow: inset 0 0 0 .5px rgba(52, 44, 110, .4), inset -2px -3px 4px rgba(38, 34, 96, .28), inset 2px 2px 3px rgba(255, 255, 255, .7), 0 1px 2px rgba(40, 30, 90, .18); }
+.ab-ball-gl { display: none; width: 19px; height: 19px; margin: 7px auto 0; } .ab-ball-gl[data-on] { display: block; } .ab-ball-gl[data-on] + .ab-ball { display: none; } /* WebGL liquid chrome (chromeBall.ts); the CSS ball is its fallback */
 .ab-hop > span { display: block; transform-origin: 50% 80%; --up: -14px; } .ab-hop.is-line > span { --up: -56px; }
 .ab[data-in='true'] .ab-hop > span:not(.is-a, .is-b) { animation: ab-drop 1s cubic-bezier(.55, 0, 1, .45) both; }
 .ab-hop > .is-a { animation: ab-hop-a .66s both; } .ab-hop > .is-b { animation: ab-hop-b .66s both; }
