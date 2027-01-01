@@ -43,7 +43,7 @@ function goCity() {
   const cover = document.createElement('div')
   cover.className = 'view-cover'
   cover.setAttribute('aria-hidden', 'true')
-  cover.innerHTML = '<div class="view-cover__load"><span class="ann" style="--ann-d:' + -(Date.now() % 5200) + 'ms"><b><i></i></b></span><p>Abhishek</p><p>Ann is taking you to the islands</p><span class="view-cover__bar"><i><b></b></i></span><p class="view-cover__n">0%</p></div>'
+  cover.innerHTML = '<div class="view-cover__load"><span class="ann" style="--ann-d:' + -(Date.now() % 5200) + 'ms"><b><i></i></b></span><p>Abhishek</p><p>Ann is taking you to the islands</p><span class="view-cover__bar"><i><b></b></i></span><p class="view-cover__n"></p></div>'
   document.body.append(cover)
   ;(window as unknown as { __annSync?: () => void }).__annSync?.()
   requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.leaving = 'city' }))

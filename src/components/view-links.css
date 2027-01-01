@@ -170,3 +170,7 @@ html .view-toggle a.vt-win { color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .55
   .vt-hint::after { left: 88px; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) { .vt-hint { transform: none; } }
+
+/* No stray dot or "0%" before any progress: the glowing head shows once the fill has width. */
+.view-cover__bar > i:not([style*="width"])::after { opacity: 0; }
+.view-cover__n:empty { visibility: hidden; }

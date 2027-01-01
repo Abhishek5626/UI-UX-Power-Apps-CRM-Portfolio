@@ -50,6 +50,9 @@ html[data-arrive="in"] .view-cover { opacity: 0; transition: opacity 480ms cubic
 .ann b i { display: none; }
 @keyframes ann-float { from { transform: translateY(1px) rotate(-3deg); } to { transform: translateY(-4px) rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .ann b { animation: none; } }
+/* No stray dot or "0%" before any progress: the glowing head shows once the fill has width. */
+.view-cover__bar > i:not([style*="width"])::after { opacity: 0; }
+.view-cover__n:empty { visibility: hidden; }
 </style>
 <script>document.documentElement.style.setProperty('--ann-d', -(Date.now() % 5200) + 'ms');
 window.__annSync = function () { try { document.getAnimations().forEach(function (a) { if (a.animationName === 'ann-float') a.currentTime = Date.now() % 5200 + a.effect.getTiming().delay; }); } catch (e) {} };
