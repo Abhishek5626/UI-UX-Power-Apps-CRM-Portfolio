@@ -298,7 +298,8 @@ export function ParkedScooter() {
   return <group position={T(PARK[0], PARK[1], floorAt(PARK[0], PARK[1]) ?? WORLD.islands[0].top)} rotation={[0, PARK[2], 0]}><primitive object={obj} scale={HS} /></group>;
 }
 // characters draw after the additive lamp/bulb halos (renderOrder 5-6, no depth write), so a glow never washes over a face or shirt
-export function overHalo(o: any) { o.renderOrder = 7; o.material.transparent = true; }
+// forceSinglePass: a transparent DoubleSide material is otherwise drawn twice with needsUpdate flipped each pass = a program re-check every frame
+export function overHalo(o: any) { o.renderOrder = 7; o.material.transparent = true; o.material.forceSinglePass = true; }
 export function Dog() {
   const D = WORLD.dog, g = useGLTF(CH + 'dog.glb', false, true), ref = useRef<THREE.Group>(null!);
   const obj = g.scene;
