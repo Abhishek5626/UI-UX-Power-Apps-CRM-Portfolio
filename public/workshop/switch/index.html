@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Workshop: bottom switch border</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif; color: #1a1d29; background: #f4f5fa; }
+  header { padding: 48px 32px 8px; max-width: 1280px; margin: 0 auto; }
+  header h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -.01em; }
+  header p { margin: 0; color: #5b6070; }
+  .row { max-width: 1280px; margin: 0 auto; padding: 32px; }
+  .row h2 { margin: 0; font-size: 19px; }
+  .row h2 b { display: inline-block; min-width: 44px; }
+  .row p { margin: 2px 0 16px; color: #5b6070; max-width: 760px; }
+  .stages { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stage { border-radius: 24px; padding: 56px 24px; display: grid; justify-items: center; gap: 64px; overflow: hidden; }
+  .stage.light { background: radial-gradient(80% 90% at 15% 0%, #e6edff, transparent 60%), radial-gradient(70% 80% at 90% 100%, #f6e9fb, transparent 60%), linear-gradient(135deg, #f3f6ff, #fbf4fb 55%, #effaf4); }
+  .stage.dark { background: radial-gradient(70% 90% at 50% 0%, #1a1c24, transparent 70%), #0a0b0f; }
+
+  /* Switch: same size as the live bottom switch (540 x 64, 12px inside, options 40 tall). */
+  .sw { --bw: 1.5px; --dur: 6s; --spot-w: 170px; --spot-h: 26px; --bloom-w: 260px; --bloom-h: 110px;
+    position: relative; isolation: isolate; display: flex; gap: 8px; width: min(540px, 100%); height: 64px; padding: 12px; border-radius: 999px; }
+  .sw > span { position: absolute; border-radius: inherit; pointer-events: none; }
+  .bloom { inset: 0; z-index: 0; }
+  .track { inset: 0; z-index: 1; padding: var(--bw); background: var(--track);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .body { inset: var(--bw); z-index: 1; background: var(--body); box-shadow: var(--body-sh, none); }
+  .sel { z-index: 2; top: 12px; left: 0; height: 40px; background: var(--sel); box-shadow: var(--sel-sh);
+    transition: transform .5s cubic-bezier(.32, .72, 0, 1); }
+  /* The spot rides the measured perimeter path, so its speed is the same on straights and curves. */
+  .track i, .bloom i { position: absolute; left: 0; top: 0; offset-path: var(--path); offset-rotate: auto; offset-distance: 0%;
+    animation: orbit var(--dur) linear infinite paused; border-radius: 50%; }
+  .track i { width: var(--spot-w); height: var(--spot-h); background: radial-gradient(closest-side, var(--spot-core, #fff) 30%, var(--spot, #fff) 58%, transparent); }
+  .bloom i { width: var(--bloom-w); height: var(--bloom-h); background: radial-gradient(closest-side, var(--bloom), transparent); }
+  @keyframes orbit { to { offset-distance: 100%; } }
+
+  .stars { inset: -28px -12px; z-index: 0; }
+  .stars i { position: absolute; width: 6px; height: 6px; background: var(--star, #9aa3b5); opacity: 0;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    animation: drift 9s ease-in-out infinite paused; }
+  .stars i.dot { width: 2.5px; height: 2.5px; clip-path: none; border-radius: 50%; }
+  @keyframes drift { 0% { opacity: 0; transform: translate(0, 4px) scale(.6); } 50% { opacity: var(--o, .45); } 100% { opacity: 0; transform: translate(var(--dx, 4px), -8px) scale(1); } }
+
+  .sw.on i { animation-play-state: running; }
+  html.hid .sw i { animation-play-state: paused; }
+
+  .opt { position: relative; z-index: 3; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
+    height: 40px; padding: 0 20px 0 6px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+    font: 500 14px/1.15 inherit; font-family: inherit; color: var(--txt); transition: color .3s; -webkit-tap-highlight-color: transparent; }
+  .opt[aria-pressed="true"] { color: var(--txt-on); font-weight: 600; }
+  .opt:focus-visible { outline: 2px solid #7c9cff; outline-offset: 2px; }
+  .ico { position: relative; flex: none; width: 44px; height: 44px; margin: -2px 0; }
+  .ico::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--ph, rgb(120 128 150 / .22)); }
+  .ico img { position: relative; width: 100%; height: 100%; object-fit: contain; }
+  .ico img.miss { visibility: hidden; }
+  .ico:has(img:not(.miss))::before { display: none; }
+  .lab { text-align: left; text-wrap: balance; }
+
+  /* V1: ref A faithful. */
+  .v1 { --bw: 2px; --spot-w: 230px; --bloom-w: 240px; --bloom-h: 140px; --track: #1c1c1e; --body: #030303; --spot-core: #fff; --spot: rgb(255 255 255 / .9); --bloom: rgb(255 255 255 / .42);
+    --sel: linear-gradient(180deg, #26262a, #161618); --sel-sh: inset 0 1px 0 rgb(255 255 255 / .09), 0 4px 12px rgb(0 0 0 / .6);
+    --txt: #86868c; --txt-on: #fff; --body-sh: 0 12px 30px rgb(0 0 0 / .25); }
+  /* V2 / V2b: ref B faithful (graphite frame, silver pill, rim highlight). */
+  .v2 { --track: #3b3c42; --body: linear-gradient(180deg, #27282d, #131417); --spot-core: #fff; --spot: rgb(235 242 255 / .85);
+    --spot-w: 130px; --spot-h: 22px; --bloom: rgb(205 222 255 / .34); --bloom-w: 190px; --bloom-h: 80px; --dur: 7s;
+    --sel: radial-gradient(110% 85% at 50% 125%, #b9d3f6, rgb(185 211 246 / 0) 70%), linear-gradient(180deg, #fff, #e8ecf2);
+    --sel-sh: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(110 140 190 / .35), 0 0 0 1px rgb(0 0 0 / .55), 0 6px 14px rgb(0 0 0 / .45);
+    --txt: #a2a6b1; --txt-on: #12141a; --star: #8f96a6; --body-sh: 0 12px 30px rgb(0 0 0 / .25); }
+  /* V3: ref A on light glass. */
+  .v3 { --track: rgb(20 24 50 / .1); --body: rgb(255 255 255 / .74); --body-sh: 0 10px 30px rgb(20 24 50 / .08);
+    --spot-core: #fff; --spot: #8fa8ff; --bloom: rgb(124 150 255 / .42);
+    --sel: linear-gradient(180deg, #fff, #f1f2f5); --sel-sh: inset 0 1px 0 #fff, 0 6px 14px rgb(20 24 50 / .14), 0 1px 2px rgb(20 24 50 / .12);
+    --txt: #5d6270; --txt-on: #14161f; }
+  .dark .v3, .dark .v6 { --track: rgb(255 255 255 / .1); --body: rgb(255 255 255 / .05); --body-sh: none; --spot: rgb(210 222 255 / .9); --bloom: rgb(160 180 255 / .36);
+    --sel: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04)); --sel-sh: inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 18px rgb(0 0 0 / .45);
+    --txt: rgb(255 255 255 / .58); --txt-on: #fff; --ph: rgb(255 255 255 / .14); }
+  /* V4: ref B on light (silver frame). */
+  .v4 { --track: rgb(20 24 50 / .13); --body: linear-gradient(180deg, #f7f8fb, #e4e7ed); --body-sh: inset 0 1px 0 #fff, 0 10px 30px rgb(20 24 50 / .1);
+    --spot-core: #fff; --spot: #a9c2ff; --spot-w: 130px; --spot-h: 22px; --bloom: rgb(150 185 255 / .45); --bloom-w: 190px; --bloom-h: 80px; --dur: 7s;
+    --sel: radial-gradient(110% 85% at 50% 125%, #c4dbfa, rgb(196 219 250 / 0) 70%), linear-gradient(180deg, #fff, #eef1f6);
+    --sel-sh: inset 0 1px 0 #fff, 0 0 0 1px rgb(20 24 50 / .08), 0 6px 14px rgb(20 24 50 / .14);
+    --txt: #5d6270; --txt-on: #12141a; --star: #8fa2c9; }
+  .dark .v4 { --track: #3b3c42; --body: linear-gradient(180deg, #27282d, #131417); --body-sh: none; --spot: rgb(235 242 255 / .85); --bloom: rgb(205 222 255 / .34);
+    --sel-sh: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(110 140 190 / .35), 0 0 0 1px rgb(0 0 0 / .55), 0 6px 14px rgb(0 0 0 / .45);
+    --txt: #a2a6b1; --star: #8f96a6; --ph: rgb(255 255 255 / .14); }
+  /* V5: A's single spot and bloom + B's silver pill and a few stars. */
+  .v5 { --track: rgb(20 24 50 / .1); --body: rgb(255 255 255 / .74); --body-sh: 0 10px 30px rgb(20 24 50 / .08);
+    --spot-core: #fff; --spot: #8fa8ff; --bloom: rgb(124 150 255 / .42);
+    --sel: radial-gradient(110% 85% at 50% 125%, #c4dbfa, rgb(196 219 250 / 0) 70%), linear-gradient(180deg, #fff, #eef1f6);
+    --sel-sh: inset 0 1px 0 #fff, 0 0 0 1px rgb(20 24 50 / .08), 0 6px 14px rgb(20 24 50 / .14);
+    --txt: #5d6270; --txt-on: #12141a; --star: #8fa2c9; }
+  .dark .v5 { --track: #1c1c1e; --body: #030303; --body-sh: none; --spot: rgb(255 255 255 / .9); --bloom: rgb(255 255 255 / .45);
+    --sel: radial-gradient(110% 85% at 50% 125%, #b9d3f6, rgb(185 211 246 / 0) 70%), linear-gradient(180deg, #fff, #e8ecf2);
+    --sel-sh: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(110 140 190 / .35), 0 0 0 1px rgb(0 0 0 / .55), 0 6px 14px rgb(0 0 0 / .45);
+    --txt: #86868c; --star: #8f96a6; --ph: rgb(255 255 255 / .14); }
+  /* V6: slow, calm spot in the project green/blue. */
+  .v6 { --dur: 14s; --spot-w: 200px; --spot-h: 24px; --bloom-w: 300px; --bloom-h: 100px;
+    --track: rgb(20 24 50 / .09); --body: rgb(255 255 255 / .74); --body-sh: 0 10px 30px rgb(20 24 50 / .08);
+    --spot-core: #e9fff1; --spot: #22c964; --bloom: rgb(0 201 80 / .24);
+    --sel: linear-gradient(180deg, #fff, #f1f2f5); --sel-sh: inset 0 1px 0 #fff, 0 6px 14px rgb(20 24 50 / .14), 0 1px 2px rgb(20 24 50 / .12);
+    --txt: #5d6270; --txt-on: #14161f; }
+  .dark .v6 { --spot-core: #eafff2; --spot: #2fd873; --bloom: rgb(0 201 80 / .26); }
+  .dark .v1, .dark .v2 { --ph: rgb(255 255 255 / .14); }
+  .v1, .v2 { --ph: rgb(255 255 255 / .14); }
+
+  @media (max-width: 760px) {
+    header, .row { padding: 24px 16px; }
+    .stages { grid-template-columns: 1fr; }
+    .stage { padding: 40px 0; }
+    .sw { width: calc(100% - 32px); height: 58px; padding: 9px; --spot-w: 120px; --bloom-w: 190px; }
+    .sel { top: 9px; }
+    .opt { padding: 0 8px 0 2px; gap: 2px; font-size: 13px; font-weight: 400; }
+    .ico { width: 32px; height: 32px; margin: 0; }
+    .ico::before { inset: 7px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track i, .bloom i { animation: none; offset-distance: 88%; }
+    .stars { display: none; }
+    .sel { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bottom switch: border light</h1>
+  <p>One light travels the edge at a steady speed; only that spot glows. Tap the options. Each version shows on the site's light background, then on dark.</p>
+</header>
+<main id="rows"></main>
+<script>
+  const V = [
+    ['v1', 'V1', 'Ref A, faithful', 'Black pill, faint 2px border, one white streak travels the edge with a soft bloom only at that spot.', 0],
+    ['v2', 'V2', 'Ref B, faithful', 'Graphite frame, silver selected pill with a pale blue underglow, a travelling rim highlight and a few faint stars.', 1],
+    ['v2', 'V2b', 'Ref B, no stars', 'Same as V2 without the particles.', 0],
+    ['v3', 'V3', 'Ref A on light glass', 'The site glass; a white-cored periwinkle streak with a tinted bloom.', 0],
+    ['v4', 'V4', 'Ref B on light', 'Brushed silver frame, silver-blue selected pill, rim highlight, faint stars. Dark: graphite.', 1],
+    ['v5', 'V5', 'A + B', 'Ref A spot and bloom on the site glass (black on dark), with ref B\'s silver pill and stars.', 1],
+    ['v6', 'V6', 'Calm, project colours', 'A longer, slower green spot (14s a lap) with a faint green bloom.', 0]
+  ];
+  const SW = [['portfolio', 'Portfolio', 'agency', 'One-man design agency'], ['3d', '3D', 'classic', 'Classic']];
+  const STARS = [[8, 6, .5, -3], [22, -2, .35, 4], [41, 10, .5, 2], [63, 0, .4, -4], [79, 8, .45, 3], [92, 30, .3, 2], [30, 98, .35, -2], [70, 100, .3, 4]];
+  const opt = (name, label, on) => `<button class="opt" type="button" aria-pressed="${on}"><span class="ico"><img alt="" class="miss" data-src="icons/${name}.png" src="icons/${name}.png" onload="this.classList.remove('miss')" onerror="this.classList.add('miss')"></span><span class="lab">${label}</span></button>`;
+  const stars = () => '<span class="stars">' + STARS.map(([x, y, o, dx], i) => `<i class="${i % 3 === 2 ? 'dot' : ''}" style="left:${x}%;top:${y}%;--o:${o};--dx:${dx}px;animation-delay:${-i * 1.3}s;animation-duration:${8 + (i % 3)}s"></i>`).join('') + '</span>';
+  const sw = (cls, st, [a, al, b, bl]) => `<div class="sw ${cls}" role="group" aria-label="${al} or ${bl}"><span class="bloom"><i></i></span>${st ? stars() : ''}<span class="track"><i></i></span><span class="body"></span><span class="sel"></span>${opt(a, al, true)}${opt(b, bl, false)}</div>`;
+  const stage = (mode, cls, st) => `<div class="stage ${mode}">${SW.map(s => sw(cls, st, s)).join('')}</div>`;
+  document.getElementById('rows').innerHTML = V.map(([cls, id, t, note, st]) =>
+    `<section class="row"><h2><b>${id}</b> ${t}</h2><p>${note}</p><div class="stages">${stage('light', cls, st)}${stage('dark', cls, st)}</div></section>`).join('');
+
+  /* Perimeter of the pill, on the centre line of the border. */
+  const pill = (w, h, d) => {
+    const r = Math.min(w, h) / 2 - d, W = w - d, H = h - d;
+    return `M${w / 2} ${d}H${W - r}A${r} ${r} 0 0 1 ${W} ${d + r}V${H - r}A${r} ${r} 0 0 1 ${W - r} ${H}H${d + r}A${r} ${r} 0 0 1 ${d} ${H - r}V${d + r}A${r} ${r} 0 0 1 ${d + r} ${d}Z`;
+  };
+  const place = el => {
+    const b = el.querySelector('[aria-pressed="true"]'), s = el.querySelector('.sel');
+    s.style.width = b.offsetWidth + 'px';
+    s.style.transform = `translateX(${b.offsetLeft}px)`;
+  };
+  const ro = new ResizeObserver(es => es.forEach(e => {
+    const { inlineSize: w, blockSize: h } = e.borderBoxSize[0], el = e.target;
+    el.style.setProperty('--path', `path('${pill(w, h, el._bw / 2)}')`);
+    place(el);
+  }));
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { rootMargin: '100px' });
+  document.querySelectorAll('.sw').forEach(el => {
+    el._bw = parseFloat(getComputedStyle(el).getPropertyValue('--bw')) || 1.5;
+    ro.observe(el); io.observe(el);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.opt');
+      if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      el.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', o === b));
+      place(el);
+    });
+  });
+  document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('hid', document.hidden));
+  /* Icons are still being rendered: retry missing ones until they appear. */
+  const retry = setInterval(() => {
+    const miss = document.querySelectorAll('.ico img.miss');
+    if (!miss.length) return clearInterval(retry);
+    const t = Date.now();
+    miss.forEach(im => { im.src = `${im.dataset.src}?${t}`; });
+  }, 6000);
+</script>
+</body>
+</html>
