@@ -72,7 +72,7 @@
 .sf-side p { margin: 0; }
 .sf-proj { display: flex; align-items: center; gap: 10px; padding: 0 6px 14px; margin-bottom: 6px !important; box-shadow: inset 0 -1px 0 light-dark(rgba(255, 255, 255, .1), var(--st-hi)); color: var(--st-on-accent); }
 .sf-proj span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--st-fill); font-size: 12px; font-weight: 500; color: light-dark(#45224f, var(--wz-ink)); } .sf-proj b { font-size: 15px; font-weight: 500; }
-.sf-sec { padding: 14px 8px 6px; font-size: 12px; font-weight: 500; color: light-dark(#b3a1bd, var(--st-faint)); }
+.sf-sec { padding: 14px 8px 6px; font-size: 12px; font-weight: 500; color: light-dark(#766a7d, var(--st-faint)); }
 .sf-item { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 7px; white-space: nowrap; }
 .sf-item > i { flex: none; width: 14px; font-style: normal; text-align: center; opacity: .7; }
 .sf-item.is-cur { background: rgba(255, 255, 255, .15); color: var(--st-on-accent); font-weight: 500; }
@@ -144,7 +144,7 @@ li.is-now .sf-tick circle { stroke: var(--sv-accent); stroke-dasharray: 9 29; an
 [data-look='e'] .sf-card[aria-pressed='true'] .sf-ico { background: linear-gradient(135deg, light-dark(#efeaff, var(--st-accent-soft)), light-dark(#e4f6fb, #192e33)); box-shadow: 0 0 0 5px light-dark(rgba(124, 92, 255, .08), var(--st-stroke)); } [data-look='e'] .sf-card[aria-pressed='true'] .sf-ico svg { stroke: var(--wz-primary); } [data-look='e'] .sf-card[aria-pressed='true'] .f { fill: rgba(82, 54, 196, .2); }
 [data-look='e'] .sf-card::after, [data-look='e'] .sf-port { display: none; }
 [data-look='e'] .sf-side { background: light-dark(#f6f4fb, var(--st-panel)); color: light-dark(#5a4f80, var(--st-text-2)); box-shadow: inset -1px 0 0 light-dark(#ebe7f5, var(--st-stroke)); } [data-look='e'] .sf-proj { color: light-dark(#1d1838, var(--wz-ink)); box-shadow: inset 0 -1px 0 light-dark(#e8e3f4, var(--st-stroke)); } [data-look='e'] .sf-proj span { background: var(--st-accent-fill); color: var(--st-on-accent); }
-[data-look='e'] .sf-sec { color: light-dark(#9087b3, var(--st-faint)); } [data-look='e'] .sf-item.is-cur { background: var(--st-fill); color: light-dark(#1d1838, var(--wz-ink)); box-shadow: 0 4px 10px -6px light-dark(rgba(72, 44, 170, .35), var(--st-shade)); }
+[data-look='e'] .sf-sec { color: light-dark(#716a8d, var(--st-faint)); } [data-look='e'] .sf-item.is-cur { background: var(--st-fill); color: light-dark(#1d1838, var(--wz-ink)); box-shadow: 0 4px 10px -6px light-dark(rgba(72, 44, 170, .35), var(--st-shade)); }
 
 /* Phone: provisional. Tabs, then the services as one swipe row (the next card peeks in), then Glint and me, then the chat. No lines. */
 @media (max-width: 767px) {
