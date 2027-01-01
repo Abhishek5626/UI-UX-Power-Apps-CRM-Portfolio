@@ -505,7 +505,11 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
    Touch only, so a mouse drag on desktop keeps its hover look.
    The field itself keeps its pointer capture, so drag, fling and tap-to-stop are unchanged. */
 @media (hover: none) {
-  .project-fisheye-field[data-moving] .project-fisheye-tile * {
-    pointer-events: none !important;
+  /* The same one-element cover the drag uses (see [data-dragging]::after), not pointer-events on every tile descendant. */
+  .project-fisheye-field[data-moving]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 50;
   }
 }
