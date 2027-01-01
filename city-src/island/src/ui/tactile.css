@@ -59,6 +59,10 @@ html[data-leaving="classic"] .isl-root { transform: scale(.96); opacity: .6; tra
 .u-root.u-root .u-views, .u-root.u-root.is-phone .u-views { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
 .u-root.u-root.is-phone .u-joy, .u-root.u-root.is-phone .u-acts { bottom: calc(var(--u-bot) + 8px + var(--m-lift, 0px) + 68px); }
 .u-root.u-root.is-desk .u-cam, .u-root.u-root.is-desk .u-deskl { margin-bottom: 0; }
+/* 1 Jan: desktop gets the joystick + Ride/Jump too; joystick above the help row, Ride/Jump left of the camera column */
+.u-root.u-root.is-desk .u-joy { left: 24px; bottom: 84px; }
+.u-root.u-root.is-desk .u-acts { right: 84px; bottom: 84px; }
+.u-root.u-root.is-desk .u-acts .u-round--ctx { display: none; }   /* desktop keeps the E pill over the hero; the round door button would double it */
 
 /* Rotating gradient stroke (user, 31 Dec): a ring-masked span whose oversized conic square spins with transform only (compositor, no style recalc). */
 .u-root .view-ring { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; overflow: hidden; pointer-events: none; z-index: 1;

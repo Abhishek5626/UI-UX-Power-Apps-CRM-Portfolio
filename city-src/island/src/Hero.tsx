@@ -274,12 +274,24 @@ const W = window as any;
 // perf: animals well off screen (margin covers their shadow) skip the mixer, the skinning and the draw; frustumCulled is off on skinned meshes
 const SV = new THREE.Vector3();
 const onScreen = (o: THREE.Object3D, cam: THREE.Camera) => { SV.setFromMatrixPosition(o.matrixWorld).project(cam); return Math.abs(SV.x) < 1.4 && Math.abs(SV.y) < 1.4; };
+// Ann's dog is a small white dog: fur is vertex colour (cream 226,212,184 + brown 139,65,23, eyes/nose ~5,3,2), so recolour a cloned geometry; eyes/nose stay dark
+const FUR = [244 / 255, 241 / 255, 234 / 255];
+function whiteDog(o: THREE.Object3D) {
+  o.traverse((m: any) => {
+    const c0 = m.isMesh && m.geometry.attributes.color; if (!c0) return;
+    m.geometry = m.geometry.clone(); const c = m.geometry.attributes.color;
+    for (let i = 0; i < c.count; i++) { const r = c.getX(i); if (r < 0.2) continue; const k = r / (r > 0.7 ? 226 / 255 : 139 / 255); c.setXYZ(i, Math.min(1, FUR[0] * k), Math.min(1, FUR[1] * k), Math.min(1, FUR[2] * k)); }
+    c.needsUpdate = true;
+  });
+  return o;
+}
 export function Dog() {
   const D = WORLD.dog, g = useGLTF(CH + 'dog.glb', false, true), ref = useRef<THREE.Group>(null!);
-  const mixer = useMemo(() => new THREE.AnimationMixer(g.scene), [g]);
+  const obj = useMemo(() => whiteDog(skClone(g.scene)), [g]);
+  const mixer = useMemo(() => new THREE.AnimationMixer(obj), [obj]);
   const acts = useMemo(() => Object.fromEntries(g.animations.map(c => { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'idle' ? 1 : 0); return [c.name, a]; })), [g, mixer]);
   const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries(acts), [acts]);
-  useEffect(() => { g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); skipHidden(g.scene, ref); }, [g]);
+  useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); skipHidden(obj, ref); }, [obj]);
   const P = useRef<[number, number]>([D[0], D[1]]);
   useFrame(({ camera }, dt) => {
     G.dogPet = Math.max(0, G.dogPet - dt);
@@ -296,7 +308,7 @@ export function Dog() {
     const yaw = v > 0.25 ? Math.atan2(dx, -dy) : Math.atan2(hx - p[0], p[1] - hy);   // model forward +Z; game y = -three z
     if (near || v > 0.25) g.rotation.y += Math.atan2(Math.sin(yaw - g.rotation.y), Math.cos(yaw - g.rotation.y)) * Math.min(1, dt * 6);
   });
-  return <group ref={ref} position={T(D[0], D[1], floorAt(D[0], D[1]) ?? WORLD.islands[0].top)}><primitive object={g.scene} scale={ANIMAL_S} /></group>;
+  return <group ref={ref} position={T(D[0], D[1], floorAt(D[0], D[1]) ?? WORLD.islands[0].top)}><primitive object={obj} scale={ANIMAL_S * 0.55} /></group>;
 }
 
 // d31: Minh Hien's small dog - sits at her door (world x, y), wags and turns to the hero when he is near; no walking off

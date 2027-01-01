@@ -135,7 +135,8 @@ export default function UI() {
     {phase === 'loading' ? <Loading /> : <>
       <TopBar />
       {phase === 'welcome' && <Welcome />}
-      {!panel && (phone ? phase === 'play' && <PhoneControls /> : <DeskControls />)}   {/* the reference shows the desktop camera buttons + help under the welcome card too */}
+      {!panel && phase === 'play' && <PhoneControls />}
+      {!panel && !phone && <DeskControls />}   {/* the reference shows the desktop camera buttons + help under the welcome card too */}
       {phase === 'play' && <Prox />}
       <Toast /><Postcard />
       <Leave on={!!panel} ms={300}>{panel && <Panel id={panel} />}</Leave>
@@ -260,7 +261,7 @@ function Menu() {
   </div>;
 }
 
-// ---------------------------------------------------------------- 4 phone: joystick + round action buttons
+// ---------------------------------------------------------------- 4 joystick + round action buttons (phones and, since 1 Jan, desktop too)
 // act on finger-down: iOS drops click for a 2nd finger while the 1st holds the joystick (ride/jump while walking); keyboard Enter still clicks
 const press = fn => ({ onPointerDown: e => { e.preventDefault(); fn(); }, onClick: e => { if (e.detail === 0) fn(); } });
 function Joystick() {
