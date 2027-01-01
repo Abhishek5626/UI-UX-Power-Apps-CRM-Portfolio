@@ -35,6 +35,8 @@ const armIK = (up: THREE.Object3D, lo: THREE.Object3D, hand: THREE.Object3D, t: 
   aim(up, E.clone().sub(S), E2.clone().sub(S)); lo.getWorldPosition(E); hand.getWorldPosition(Wr); aim(lo, Wr.clone().sub(E), T.clone().sub(E));
 };
 const damp = THREE.MathUtils.damp;
+// clip weights: damp only reaches 0 after ~80 s, and the mixer evaluates every clip whose weight is > 0, so snap the last 0.1% to 0
+const fade = (x: number, y: number, l: number, dt: number) => { const v = damp(x, y, l, dt); return y === 0 && v < 1e-3 ? 0 : v; };
 // their player constant table (metres, seconds)
 export const P = {
   walk: 1.9, footAccel: 7, footBrake: 11, footMaxAccel: 15, pivotBrake: 16, turn: 15, airAccel: 2.6, airMaxAccel: 6,
@@ -219,7 +221,7 @@ export function Hero() {
     else if (!h.grounded) tgt.fall = 1;
     else { const k = THREE.MathUtils.clamp(gs / (0.5 * BODY), 0, 1); tgt.idle = 1 - k; tgt.walk = k; }
     for (const [n, a] of ENT) {
-      const w = damp(wgt.current[n] ?? 0, tgt[n] ?? 0, n.startsWith('ride') ? 14 : n === 'fall' || n === 'jump_up' ? 12 : 10, dt);   /* his blends: board 14, air 12, rest 10 */ wgt.current[n] = w; a.setEffectiveWeight(w);
+      const w = fade(wgt.current[n] ?? 0, tgt[n] ?? 0, n.startsWith('ride') ? 14 : n === 'fall' || n === 'jump_up' ? 12 : 10, dt);   /* his blends: board 14, air 12, rest 10 */ wgt.current[n] = w; a.setEffectiveWeight(w);
       if (n === 'walk' || n === 'run') a.timeScale = Math.max(0.3, gs / CLIP_V[n]);
     }
     for (const [b, q] of rest) b.quaternion.copy(q);
@@ -317,7 +319,7 @@ export function Dog() {
     if (d > stop) { v = Math.min(near ? 3.2 : 1.6, (d - stop) * 2.2); const nx = p[0] + dx / d * v * dt, ny = p[1] + dy / d * v * dt; if (floorAt(nx, ny) != null) { p[0] = nx; p[1] = ny; } }
     (G as any).dog = p;
     const want = G.dogPet > 0 ? 'happy' : v > 0.25 ? 'walk' : near ? 'wag' : 'idle';
-    for (const [n, a] of ent) { const k = damp(w.current[n] ?? (n === 'idle' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = k; a.setEffectiveWeight(k); if (n === 'walk') a.timeScale = Math.max(0.6, v / 1.4); }
+    for (const [n, a] of ent) { const k = fade(w.current[n] ?? (n === 'idle' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = k; a.setEffectiveWeight(k); if (n === 'walk') a.timeScale = Math.max(0.6, v / 1.4); }
     const g = ref.current, z = floorAt(p[0], p[1]); g.position.set(p[0], z ?? g.position.y, -p[1]);
     g.visible = onScreen(g, camera); if (g.visible) mixer.update(dt);
     const yaw = v > 0.25 ? Math.atan2(dx, -dy) : Math.atan2(hx - p[0], p[1] - hy);   // model forward +Z; game y = -three z
@@ -338,7 +340,7 @@ export function SmallDog({ at }: { at: [number, number] }) {
     const d = len(G.hero.x - at[0], G.hero.y - at[1]), want = P2.dog2Pet > 0 ? 'happy' : d < 5 ? 'wag' : 'sit';
     if (d < 4.5 && !bark.current) { bark.current = true; A.play('bark', { vol: 0.28, gap: 1 }); setTimeout(() => A.play('bark', { vol: 0.22, gap: 0.4 }), 450); }   // d31: a little hello when you reach her door
     if (d > 7) bark.current = false;
-    for (const [n, a] of ent) { const v = damp(w.current[n] ?? (n === 'sit' ? 1 : 0), n === want ? 1 : 0, 8, dt); w.current[n] = v; a.setEffectiveWeight(v); }
+    for (const [n, a] of ent) { const v = fade(w.current[n] ?? (n === 'sit' ? 1 : 0), n === want ? 1 : 0, 8, dt); w.current[n] = v; a.setEffectiveWeight(v); }
     ref.current.visible = onScreen(ref.current, camera); if (ref.current.visible) mixer.update(dt);
     { const yaw = d < 8 ? Math.atan2(G.hero.x - at[0], at[1] - G.hero.y) : 0; ref.current.rotation.y += Math.atan2(Math.sin(yaw - ref.current.rotation.y), Math.cos(yaw - ref.current.rotation.y)) * Math.min(1, dt * 4); }
   });
@@ -363,7 +365,7 @@ function Bird({ src, home, i, fly }: { src: any; home: [number, number, number];
     const dx = g.position.x - ox, dz = g.position.z - oz;   // face the way it actually travels (model forward = +Z, like the dog); was -a, which flew sideways/backwards
     if (up > 0.05 && dx * dx + dz * dz > 1e-8) { const yaw = Math.atan2(dx, dz); g.rotation.y += Math.atan2(Math.sin(yaw - g.rotation.y), Math.cos(yaw - g.rotation.y)) * Math.min(1, dt * 8); }
     const want = up <= 0.02 ? 'idle_peck' : f > 8.8 ? 'takeoff' : 'fly';
-    for (const [n, ac] of ent) { const v = damp(w.current[n] ?? (n === 'idle_peck' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; ac.setEffectiveWeight(v); }
+    for (const [n, ac] of ent) { const v = fade(w.current[n] ?? (n === 'idle_peck' ? 1 : 0), n === want ? 1 : 0, 10, dt); w.current[n] = v; ac.setEffectiveWeight(v); }
     g.visible = onScreen(g, camera); if (g.visible) mixer.update(RM.matches ? 0 : dt);
   });
   return <group ref={ref} rotation-y={i * 1.7}><primitive object={obj} scale={ANIMAL_S} /></group>;
