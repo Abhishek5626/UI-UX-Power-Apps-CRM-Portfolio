@@ -60,7 +60,7 @@ export let WORLD: {
 export function setWorld(j: any) {
   const base = '/city-src/island/', top = j.top ?? 1;
   const islands: Island[] = j.islands
-    ? j.islands.map((i: any) => ({ id: i.id, name: i.name, c: [i.cx, i.cy], plinth: [i.hx, i.hy, i.r], top, glb: base + i.glb, frame: i.frame }))
+    ? j.islands.map((i: any) => ({ id: i.id, name: i.name, c: [i.cx, i.cy], plinth: [i.hx, i.hy, i.r], top, glb: base + i.glb + (j.v ? '?v=' + j.v : ''), frame: i.frame }))
     : [{ id: 'studio', name: 'My Studio', c: [0, 0], plinth: j.plinth, top, glb: base + 'assets/island.glb' }];
   const walk = j.walk || [];
   const paths: Path[] = [

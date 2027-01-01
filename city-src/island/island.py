@@ -2218,6 +2218,7 @@ SIT_LOOK = [dict(skin='#D9A87E', hair_col='#2A1D16', top_col='#3A8FD0', legs_col
 def person(x, y, h, spec='C', sit=False, **over):
     i = P_N[0]; P_N[0] += 1
     over = dict(dict(skin=P_SKIN[i % 6], top_col=P_TOP[(i * 3) % 8], legs_col=P_LEG[i % 4], name='pp%d' % i), **over)
+    over.update(stripes=(), belt=None, rib=None)   # j1: 3.5 mm band shells (shirt stripes, belt, rib) come apart under the 650-900 tri decimate: dark torn streaks on every figure
     if sit:
         over.setdefault('seat_h', 0.46); over = dict(over, **SIT_FACE, **SIT_LOOK[i % len(SIT_LOOK)])
     before = set(bpy.data.objects); P_SOFT[0] = sit
@@ -2547,6 +2548,7 @@ INFO['plinth'] = [max(map(abs, xs)), max(map(abs, ys)), RC]
 INFO['start'] = 'studio'
 INFO['camera'] = {'dir': [0.6, -0.6, 0.85], 'note': 'unit-ish vector target -> camera (from the south-east, high); makes the chain run upper-left -> lower-right on screen like the reference', 'fov': 30}
 INFO['total_tris'] = total
+INFO['v'] = time.strftime('%Y%m%d%H%M')
 assert all(i['tris'] < 80000 for i in INFO['islands']), 'island over 80k tris'
 json.dump(INFO, open(os.path.join(OUT, 'island.json'), 'w'), indent=1)
 log('DONE total tris', total)

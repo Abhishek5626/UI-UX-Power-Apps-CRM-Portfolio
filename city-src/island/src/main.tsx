@@ -61,7 +61,7 @@ addEventListener('blur', () => { G.keys.clear(); G.shift = false; });
 
 const root = createRoot(document.getElementById('root')!);
 Promise.all([
-  fetch('/city-src/island/assets/island.json').then(r => r.json()),
+  fetch('/city-src/island/assets/island.json', { cache: 'no-cache' }).then(r => r.json()),
   fetch('/src/content/site-content.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
 ]).then(([j, content]) => {
   setWorld(j); placesFromWorld();

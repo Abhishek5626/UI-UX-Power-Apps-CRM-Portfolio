@@ -31,8 +31,8 @@
     "my_studio"
    ],
    "empty_cells": 0,
-   "tris": 59490,
-   "raw_bytes": 6156572
+   "tris": 59488,
+   "raw_bytes": 6156352
   },
   {
    "id": "work",
@@ -62,8 +62,8 @@
     "my_work"
    ],
    "empty_cells": 0,
-   "tris": 45540,
-   "raw_bytes": 4823840
+   "tris": 45551,
+   "raw_bytes": 4821948
   },
   {
    "id": "travel",
@@ -93,8 +93,8 @@
     "travel"
    ],
    "empty_cells": 0,
-   "tris": 58067,
-   "raw_bytes": 5672472
+   "tris": 58078,
+   "raw_bytes": 5671724
   },
   {
    "id": "brands",
@@ -126,8 +126,8 @@
     "starbucks"
    ],
    "empty_cells": 13,
-   "tris": 34236,
-   "raw_bytes": 3221092
+   "tris": 34245,
+   "raw_bytes": 3220344
   }
  ],
  "bridges": [
@@ -3428,5 +3428,6 @@
   "note": "unit-ish vector target -> camera (from the south-east, high); makes the chain run upper-left -> lower-right on screen like the reference",
   "fov": 30
  },
- "total_tris": 197333
+ "total_tris": 197362,
+ "v": "202701011624"
 }
