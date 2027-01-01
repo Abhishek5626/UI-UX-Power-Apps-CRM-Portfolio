@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Workshop: 3D | Classic switch</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif; color: #1a1d29; background: #f4f5fa; }
+  header { padding: 48px 32px 8px; max-width: 1280px; margin: 0 auto; }
+  header h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -.01em; }
+  header p { margin: 0; color: #5b6070; max-width: 760px; }
+  .row { max-width: 1280px; margin: 0 auto; padding: 32px; }
+  .row h2 { margin: 0; font-size: 19px; }
+  .row h2 b { display: inline-block; min-width: 28px; }
+  .row > p { margin: 2px 0 16px; color: #5b6070; max-width: 760px; }
+  .stages { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stage { position: relative; border-radius: 24px; padding: 40px 24px 32px; display: grid; justify-items: center; align-content: end; gap: 10px; min-height: 360px; overflow: hidden; }
+  .stage.light { background: radial-gradient(80% 90% at 15% 0%, #e6edff, transparent 60%), radial-gradient(70% 80% at 90% 100%, #f6e9fb, transparent 60%), linear-gradient(135deg, #f3f6ff, #fbf4fb 55%, #eef7f5); }
+  .stage.dark { color: #f5f5f7; background: radial-gradient(70% 90% at 50% 0%, #1d2030, transparent 70%), radial-gradient(60% 70% at 85% 100%, #241b2c, transparent 70%), #0b0c10; }
+  /* Mock page: a headline and a line of body copy, so the switches sit on a real-looking page. */
+  .mock { position: absolute; left: 28px; right: 28px; top: 28px; }
+  .mock strong { display: block; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; font-weight: 650; opacity: .9; }
+  .mock span { display: block; margin-top: 6px; font-size: 14px; opacity: .55; }
+  .cap[class*=" v"] { margin-top: 20px; } .cap.vA { margin-top: 52px; }
+  .cap { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; opacity: .55; }
+
+  /* ---------- Shared switch (1:1 with src/components/view-links.css) ---------- */
+  .sw { --bw: 1.5px; --dur: 7s; --spot-w: 120px; --bloom-w: 170px; --r: 999px; --pad: 12px;
+    position: relative; isolation: isolate; display: flex; gap: 8px; width: min(540px, 100%); height: 64px; padding: var(--pad); border-radius: var(--r);
+    --body: rgb(255 255 255 / .42); --body-sh: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 30px rgb(20 24 50 / .08);
+    --spot-core: #fff; --spot: #a9c2ff; --bloom: rgb(150 185 255 / .45);
+    --sel: radial-gradient(110% 85% at 50% 125%, #c4dbfa, rgb(196 219 250 / 0) 70%), linear-gradient(180deg, #fff, #eef1f6);
+    --sel-sh: inset 0 1px 0 #fff, 0 0 0 1px rgb(20 24 50 / .08), 0 6px 14px rgb(20 24 50 / .14);
+    --txt: #5d6270; --txt-on: #12141a; --star: #6f79a8; --star-glow: rgb(140 150 255 / .5); }
+  .dark .sw { --body: rgb(30 31 36 / .5); --body-sh: inset 0 1px 0 rgb(255 255 255 / .06), 0 12px 30px rgb(0 0 0 / .25);
+    --spot: rgb(235 242 255 / .85); --bloom: rgb(205 222 255 / .34);
+    --sel: radial-gradient(110% 85% at 50% 125%, #b9d3f6, rgb(185 211 246 / 0) 70%), linear-gradient(180deg, #fff, #e8ecf2);
+    --sel-sh: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(110 140 190 / .35), 0 0 0 1px rgb(0 0 0 / .55), 0 6px 14px rgb(0 0 0 / .45);
+    --txt: #a2a6b1; --star: #fff; --star-glow: rgb(255 255 255 / .9); }
+  .sw > span { position: absolute; border-radius: inherit; pointer-events: none; }
+  .sw > .bloom { inset: 0; z-index: 0; }
+  .sw > .body { inset: var(--bw); z-index: 1; background: var(--body); box-shadow: var(--body-sh); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+  .sw > .track { inset: 0; z-index: 1; overflow: hidden; }
+  .sw > .sel { z-index: 2; top: 0; left: 0; height: 40px; border-radius: 999px; background: var(--sel); box-shadow: var(--sel-sh);
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1), width .55s cubic-bezier(.22, 1, .36, 1), background .3s, box-shadow .3s; }
+  .sw > .track i, .sw > .bloom i { position: absolute; left: 0; top: 0; offset-path: var(--path); offset-rotate: 0deg; animation: orbit var(--dur) linear infinite; border-radius: 50%; }
+  .sw > .track i { width: var(--spot-w); height: var(--spot-w); opacity: .55; background: radial-gradient(circle closest-side, var(--spot-core), var(--spot) 22%, color-mix(in srgb, var(--spot) 35%, transparent) 55%, transparent); }
+  .sw > .bloom i { width: var(--bloom-w); height: var(--bloom-w); background: radial-gradient(circle closest-side, var(--bloom), color-mix(in srgb, var(--bloom) 45%, transparent) 45%, transparent); }
+  @keyframes orbit { to { offset-distance: 100%; } }
+  .sw > .stars { inset: 0; z-index: 4; overflow: visible; }
+  .sw > .stars i { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); background: var(--star); opacity: 0; filter: drop-shadow(0 0 3px var(--star-glow));
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+  .sw > .stars i.dot { clip-path: none; border-radius: 50%; }
+  .sw a { position: relative; z-index: 3; flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 999px;
+    color: var(--txt); text-decoration: none; white-space: nowrap; font-size: 14px; font-weight: 500; cursor: pointer; transition: color .35s ease; -webkit-tap-highlight-color: transparent; }
+  .sw a[aria-current="page"] { color: var(--txt-on); }
+  .sw a:focus-visible, .portal:focus-visible, .cl-btn:focus-visible { outline: 2px solid #7c9cff; outline-offset: 2px; }
+  .ico { flex: none; opacity: .85; }
+
+  /* Warm 3D tint (today's .view-toggle.sfx) */
+  .warm { --body: rgb(255 244 233 / .5); --spot: #ffbf8f; --bloom: rgb(255 168 112 / .42); --star: #e7895a; --star-glow: rgb(70 186 176 / .6);
+    --sel: radial-gradient(110% 85% at 50% 125%, #ffd8bd, rgb(255 216 189 / 0) 70%), linear-gradient(180deg, #fff, #f6f0ea);
+    --body-sh: inset 0 1px 0 rgb(255 255 255 / .6), 0 10px 30px rgb(120 70 30 / .1); }
+  .dark .warm { --body: rgb(46 36 30 / .55); --spot: rgb(255 212 176 / .9); --bloom: rgb(255 170 120 / .32); --star: #ffd4ae; --star-glow: rgb(110 222 210 / .85);
+    --sel: radial-gradient(110% 85% at 50% 125%, #ffd2b0, rgb(255 210 176 / 0) 70%), linear-gradient(180deg, #fff, #f1e9e2);
+    --body-sh: inset 0 1px 0 rgb(255 255 255 / .06), 0 12px 30px rgb(0 0 0 / .28); }
+
+  /* A: today */
+  .thumb { flex: none; width: 28px; height: 28px; border-radius: 8px; object-fit: cover; margin-left: -8px; box-shadow: 0 0 0 1px rgb(255 255 255 / .7), 0 2px 6px rgb(120 70 30 / .22);
+    animation: bob 2.8s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  @keyframes bob { from { transform: translateY(1px); } to { transform: translateY(-1px); } }
+  .hint { position: absolute; z-index: 5; left: 25%; bottom: calc(100% + 12px); padding: 8px 14px; border-radius: 12px; white-space: nowrap; pointer-events: none;
+    font-size: 13px; line-height: 18px; font-weight: 500; color: #3a2a20; background: rgb(255 246 238 / .82); box-shadow: 0 8px 24px rgb(120 70 30 / .16), inset 0 1px 0 #fff;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; transform: translate(-50%, 6px); transition: opacity .3s, transform .45s cubic-bezier(.22, 1, .36, 1); }
+  .hint::after { content: ""; position: absolute; left: 50%; top: 100%; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: inherit; transform: rotate(45deg); border-radius: 0 0 3px 0; }
+  .hint.on { opacity: 1; transform: translate(-50%, 0); }
+  .dark .hint { color: #fbeee4; background: rgb(52 40 33 / .82); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
+
+  /* B: compact, island pops out of the top edge */
+  .vB { width: 280px; height: 56px; --pad: 8px; gap: 4px; }
+  .vB a { padding: 0 16px; }
+  .vB a.isle { flex: 1.25 1 0; padding-left: 62px; justify-content: flex-start; }
+  .vB .pop { position: absolute; left: 2px; bottom: 2px; width: 60px; height: 60px; border-radius: 18px; object-fit: cover; object-position: 48% 40%;
+    transform: rotate(-6deg); box-shadow: 0 0 0 2px #fff, 0 10px 22px rgb(120 70 30 / .28); animation: popbob 3.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  .dark .vB .pop { box-shadow: 0 0 0 2px rgb(255 235 215 / .9), 0 10px 22px rgb(0 0 0 / .5); }
+  @keyframes popbob { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(-3deg) translateY(-3px); } }
+  .vB a.isle small { display: block; font-size: 11px; line-height: 13px; font-weight: 500; opacity: .7; }
+  .vB a.isle span { line-height: 16px; }
+
+  /* C: night window, always dark, the islands glow through */
+  .vC, .dark .vC { --body: linear-gradient(180deg, rgb(28 30 48 / .92), rgb(12 13 24 / .94)); --body-sh: inset 0 1px 0 rgb(255 255 255 / .08), 0 14px 34px rgb(10 12 30 / .35), 0 0 40px rgb(255 160 90 / .14);
+    --spot: #ffc79a; --bloom: rgb(255 160 95 / .45); --txt: rgb(236 238 255 / .72); --star: #ffd9b5; --star-glow: rgb(255 170 100 / .9);
+    --sel: linear-gradient(180deg, #fff, #eef0f6); --sel-sh: inset 0 1px 0 #fff, 0 6px 14px rgb(0 0 0 / .4); }
+  .vC a.win { color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .55); overflow: hidden; }
+  .vC .sel.ring { background: transparent; box-shadow: 0 0 0 1.5px rgb(255 214 176 / .9), 0 0 18px rgb(255 170 100 / .45); }
+  .film { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: -1; }
+  .film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: xf 16s linear infinite; }
+  .film img:nth-child(2) { animation-delay: -12s; } .film img:nth-child(3) { animation-delay: -8s; } .film img:nth-child(4) { animation-delay: -4s; }
+  @keyframes xf { 0% { opacity: 0; transform: scale(1.04); } 6%, 25% { opacity: 1; } 31% { opacity: 0; } 100% { opacity: 0; transform: scale(1.14); } }
+  .vC .film img { filter: brightness(.62) saturate(1.25) hue-rotate(-8deg); }
+  .vC .film::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 120% at 50% 130%, rgb(255 150 70 / .55), transparent 65%), linear-gradient(90deg, rgb(12 13 24 / .2), transparent 30%, transparent 70%, rgb(12 13 24 / .35)); }
+  .vC .film::before { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 220 190 / .28), inset 0 1px 0 rgb(255 255 255 / .22); }
+
+  /* D: a labelled setting, caption above, icons on both */
+  .vD { height: auto; flex-wrap: wrap; --r: 28px; padding: 10px 12px 12px; row-gap: 6px; }
+  .vD .lbl { position: relative; z-index: 3; flex: 0 0 100%; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--txt); }
+  .vD .lbl::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .16; }
+  .cube { flex: none; }
+
+  /* E: portal card with a moving preview, Classic as an icon button */
+  .vE { display: flex; gap: 8px; width: min(540px, 100%); align-items: stretch; }
+  .portal { position: relative; isolation: isolate; flex: 1; min-width: 0; height: 88px; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 0 22px;
+    color: #fff; text-decoration: none; cursor: pointer; box-shadow: 0 0 0 1px rgb(255 255 255 / .55), 0 14px 34px rgb(60 50 90 / .2); transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s; -webkit-tap-highlight-color: transparent; }
+  .dark .portal { box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 14px 34px rgb(0 0 0 / .45); }
+  .portal:hover { transform: translateY(-2px); }
+  .portal.going { transform: scale(.97); box-shadow: 0 0 0 2px rgb(255 214 176 / .9), 0 0 40px rgb(255 170 100 / .5); }
+  .portal .film { z-index: -1; }
+  .portal .film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(20 18 40 / .62), rgb(20 18 40 / .28) 55%, rgb(20 18 40 / 0)); }
+  .portal b { font-size: 17px; line-height: 22px; font-weight: 650; letter-spacing: -.01em; text-shadow: 0 1px 8px rgb(0 0 0 / .35); }
+  .portal b em { font-style: normal; display: inline-block; transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+  .portal:hover b em { transform: translateX(4px); }
+  .portal span { font-size: 13px; line-height: 18px; opacity: .85; }
+  .cl-btn { flex: none; align-self: center; width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #12141a;
+    background: rgb(255 255 255 / .6); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(20 24 50 / .06), 0 8px 20px rgb(20 24 50 / .12); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+  .dark .cl-btn { color: #f5f5f7; background: rgb(40 41 48 / .6); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 8px 20px rgb(0 0 0 / .3); }
+  .cl-btn[aria-pressed="true"] { box-shadow: inset 0 1px 0 #fff, 0 0 0 2px #a9c2ff, 0 8px 20px rgb(20 24 50 / .12); }
+  .dark .cl-btn[aria-pressed="true"] { box-shadow: 0 0 0 2px rgb(235 242 255 / .6), 0 8px 20px rgb(0 0 0 / .3); }
+
+  @media (max-width: 900px) { .stages { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    header { padding: 32px 16px 0; } header h1 { font-size: 24px; } .row { padding: 24px 16px; }
+    .stage { padding: 32px 16px 24px; min-height: 340px; } .mock { left: 20px; right: 20px; } .mock strong { font-size: 22px; }
+    .sw { height: 58px; --pad: 9px; --spot-w: 100px; --bloom-w: 150px; } .sw a { font-size: 13px; font-weight: 400; padding: 0 12px; }
+    .vB { height: 54px; --pad: 7px; } .vB a.isle { padding-left: 60px; }
+    .vD { height: auto; padding: 8px 9px 9px; }
+    .portal { height: 80px; padding: 0 16px; } .portal b { font-size: 15px; } .portal span { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sw > .track i, .sw > .bloom i, .film img, .thumb, .vB .pop { animation: none; } .film img:first-child { opacity: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>3D | Classic switch: five ways to say "a 3D world is here"</h1>
+  <p>Each stage shows today's Portfolio | Design agency switch, then the 3D | Classic variation that takes its spot when you scroll. Tap them. Pick a letter.</p>
+</header>
+<main id="rows"></main>
+
+<template id="site"><nav class="sw sfx" aria-label="Portfolio or design agency"><a>Portfolio</a><a aria-current="page">Design agency</a></nav></template>
+<template id="cl-ico"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M2 6h12M6.5 6v7.5"/></svg></template>
+<template id="cube"><svg class="cube" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.8 13.6 5v6L8 14.2 2.4 11V5z"/><path d="M2.4 5 8 8.2 13.6 5M8 8.2v6"/></svg></template>
+<template id="film"><span class="film" aria-hidden="true"><img src="isle-1.webp" alt=""><img src="isle-2.webp" alt=""><img src="isle-3.webp" alt=""><img src="isle-4.webp" alt=""></span></template>
+
+<script>
+const T = id => document.getElementById(id).innerHTML
+const V = [
+  { k: 'A', name: 'Today', why: 'Baseline: the same frosted pill as the site switch, told apart only by a 28px island, a warm tint and a one-time hint.',
+    html: () => `<nav class="sw sfx warm" aria-label="Switch view"><a><img class="thumb" src="/views/island-3d.webp" srcset="/views/island-3d@2x.webp 2x" width="28" height="28" alt="">3D world</a><a aria-current="page">${T('cl-ico')}Classic</a><div class="hint" role="status">Walk around my studio in 3D</div></nav>` },
+  { k: 'B', name: 'Compact, island pops out', why: 'Half the width and a real piece of the islands breaking out of its top edge: a different object, not a second site switch.',
+    html: () => `<nav class="sw sfx warm vB" aria-label="Switch view"><a class="isle"><img class="pop" src="isle-3.webp" width="60" height="60" alt=""><span><small>Explore in</small>3D world</span></a><a aria-current="page">Classic</a></nav>` },
+  { k: 'C', name: 'Night window', why: 'Always dark, with the lit islands drifting behind warm glass: it looks like a window into another place, in both themes.',
+    html: () => `<nav class="sw sfx vC" aria-label="Switch view"><a class="win">${T('film')}3D world</a><a aria-current="page">${T('cl-ico')}Classic</a></nav>` },
+  { k: 'D', name: 'Labelled setting', why: 'A caption names the choice, "View this site as", so it reads as a way to see the site, not as more navigation.',
+    html: () => `<nav class="sw sfx warm vD" aria-label="View this site as"><span class="lbl">View this site as</span><a>${T('cube')}3D world</a><a aria-current="page">${T('cl-ico')}Classic</a></nav>` },
+  { k: 'E', name: 'Portal card', why: 'A moving preview of the islands with "Enter the 3D world": an invitation you can see, not a toggle you have to read.',
+    html: () => `<div class="vE"><a class="portal" role="link" tabindex="0">${T('film')}<b>Enter the 3D world <em>&rarr;</em></b><span>Walk around my studio</span></a><button class="cl-btn" aria-pressed="true" aria-label="Classic view (you are here)" title="Classic view">${T('cl-ico')}</button></div>` },
+]
+const stage = (v, theme) => `<div class="stage ${theme}"><div class="mock"><strong>Design that earns its place</strong><span>Agency page, ${theme} theme</span></div>
+  <p class="cap">Today: Portfolio | Design agency</p>${T('site')}<p class="cap v${v.k}">${v.k}: 3D | Classic</p>${v.html()}</div>`
+document.getElementById('rows').innerHTML = V.map(v => `<section class="row"><h2><b>${v.k}</b>${v.name}</h2><p>${v.why}</p><div class="stages">${stage(v, 'light')}${stage(v, 'dark')}</div></section>`).join('')
+
+// Light, pill and stars: a vanilla port of src/components/switchFx.ts (same layers, same star pool, same timings).
+const STARS = [[3, true], [8, false], [2.5, true], [3, true], [9, false], [2, true], [3, true], [7, false], [2.5, true], [3, true], [6, false], [2.5, true], [3, true], [6, false], [2.5, true], [3, true]]
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+const rr = (w, h, r, d) => { r = Math.min(r, h / 2) - d; const W = w - d, H = h - d
+  return `M${w / 2} ${d}H${W - r}A${r} ${r} 0 0 1 ${W} ${d + r}V${H - r}A${r} ${r} 0 0 1 ${W - r} ${H}H${d + r}A${r} ${r} 0 0 1 ${d} ${H - r}V${d + r}A${r} ${r} 0 0 1 ${d + r} ${d}Z` }
+function fx(el) {
+  const span = (c, h = '') => Object.assign(document.createElement('span'), { className: c, innerHTML: h })
+  const stars = span('stars', STARS.concat(STARS).map(([s, dot]) => `<i class="${dot ? 'dot' : ''}" style="--s:${(s * 1.35).toFixed(1)}px"></i>`).join(''))
+  const sel = span('sel')
+  el.prepend(span('bloom', '<i></i>'), stars, span('track', '<i></i>'), span('body'), sel)
+  const pool = [...stars.children]; let n = 0
+  const place = () => { const b = el.querySelector('a[aria-current]'); sel.style.width = b.offsetWidth + 'px'; sel.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`; sel.classList.toggle('ring', b.classList.contains('win')) }
+  const size = () => { el.style.setProperty('--path', `path('${rr(el.offsetWidth, el.offsetHeight, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 999, .75)}')`); place() }
+  const fire = (x, y, nx, ny, power = 1, delay = 0) => {
+    const i = pool[n++ % pool.length], sz = parseFloat(i.style.getPropertyValue('--s')), kick = (30 + Math.random() * 60) * power
+    const dx = nx * kick + (Math.random() - .5) * 28, dy = ny * kick - 6 - Math.random() * 10, t = (a, s) => `translate(${x - sz / 2 + dx * a}px, ${y - sz / 2 + dy * a}px) scale(${s})`
+    i.animate([{ transform: t(0, .4), opacity: 0 }, { transform: t(.45, 1.15), opacity: 1, offset: .22 }, { transform: t(1, .35), opacity: 0 }], { duration: 900 + Math.random() * 900, delay, easing: 'cubic-bezier(.12, .8, .3, 1)', fill: 'both' })
+  }
+  const burst = b => { if (reduce) return
+    const cx = b.offsetLeft + b.offsetWidth / 2, cy = b.offsetTop + b.offsetHeight / 2
+    for (let k = 0; k < 18; k++) { const a = Math.random() * Math.PI * 2, nx = Math.cos(a), ny = Math.sin(a); fire(cx + nx * b.offsetWidth / 2, cy + ny * b.offsetHeight / 2, nx, ny, 1.4, 120 + k * 10) } }
+  const loop = () => { if (!reduce) { const c = 1 + Math.floor(Math.random() * 3); for (let k = 0; k < c; k++) setTimeout(() => fire(Math.random() * el.offsetWidth, 0, 0, -1), k * 60) } setTimeout(loop, 480 + Math.random() * 620) }
+  el.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || a.hasAttribute('aria-current')) return
+    e.preventDefault(); el.querySelector('a[aria-current]').removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); place(); burst(a) })
+  new ResizeObserver(size).observe(el); size(); loop()
+}
+document.querySelectorAll('.sfx').forEach(fx)
+
+// A: today's one-time hint, shown once when the row first comes into view.
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target.classList.add('on'); setTimeout(() => e.target.classList.remove('on'), 3500) }), { threshold: 1 })
+document.querySelectorAll('.hint').forEach(h => io.observe(h))
+
+// E: tapping the card shows the "entering" state; tap again, or Classic, to reset.
+document.querySelectorAll('.portal').forEach(p => {
+  const go = () => { p.classList.toggle('going'); const b = p.nextElementSibling; b.setAttribute('aria-pressed', String(!p.classList.contains('going'))) }
+  p.addEventListener('click', go); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } })
+  p.nextElementSibling.addEventListener('click', () => { p.classList.remove('going'); p.nextElementSibling.setAttribute('aria-pressed', 'true') })
+})
+</script>
+</body>
+</html>
