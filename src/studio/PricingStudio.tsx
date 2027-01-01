@@ -9,9 +9,9 @@ import './pricing-studio.css'
    (after the user's pins). Tap a pass: it is pulled out of the card and swings to the middle of the screen over a blurred page.
    The sky behind is a WebGL shader (CloudSky). Draft copy; prices are placeholders. */
 const PLANS = [
-  { key: 'project', mat: 'is-paper', name: 'One project', sub: 'Fixed scope, fixed price', unit: '/ project', tag: 'One-off', cta: 'Start a project', pass: 'Project pass', top: ['One flow, page or site, scoped up front', 'Designed in Figma, built in code', 'Figma files and code are yours'],
+  { key: 'project', price: '799', mat: 'is-paper', name: 'One project', sub: 'Fixed scope, fixed price', unit: '/ project', tag: 'One-off', cta: 'Start a project', pass: 'Project pass', top: ['One flow, page or site, scoped up front', 'Designed in Figma, built in code', 'Figma files and code are yours'],
     feats: ['One flow, page or site, scoped up front', 'Designed in Figma', 'Built in front-end code if you need it', 'Figma files and code are yours', 'You work with me directly'] },
-  { key: 'sub', mat: 'is-gold', name: 'Subscription', sub: 'Design and code, every month', unit: '/ month', tag: 'Monthly', cta: 'Start a subscription', pass: 'Design pass', top: ['Unlimited requests in your queue', 'Design and front-end code', 'Pause or stop any month'],
+  { key: 'sub', price: '1,799', mat: 'is-gold', name: 'Subscription', sub: 'Design and code, every month', unit: '/ month', tag: 'Monthly', cta: 'Start a subscription', pass: 'Design pass', top: ['Unlimited requests in your queue', 'Design and front-end code', 'Pause or stop any month'],
     feats: ['Unlimited requests in your queue', 'One or two active requests at a time', 'Design and front-end code', 'A design system kept up to date', 'AI skills set up for your team', 'Pause or stop any month'] },
 ]
 
@@ -150,7 +150,7 @@ export function PricingStudio() {
             <div className="pp-panel">
               <div className="pp-info">
                 <div className="pp-id"><i className="pp-orb" aria-hidden="true" /><div><h3 className="pp-name">{p.name}</h3><p className="pp-sub">{p.sub}</p></div></div>
-                <p className="pp-price"><span>$</span><b>0,000</b><small>{p.unit}</small></p>
+                <p className="pp-price"><span>$</span><b>{p.price}</b><small>{p.unit}</small></p>
               </div>
               <span className="pp-badge">{i ? <Sparkle /> : <i />}{p.tag}</span>
               <button type="button" className={`pr-tuck ${p.mat}`} data-out={open && sel === i} style={{ '--w': `${i * 1.3}s` } as CSSProperties} onClick={e => show(i, e.currentTarget)} aria-haspopup="dialog" aria-label={`Open the ${p.name} pass to see what is included`}>
@@ -177,7 +177,7 @@ export function PricingStudio() {
               <ul className="pr-big-list">{big.feats.map(f => <li key={f}>{f}</li>)}</ul>
             </div>
             <div className="pr-big-foot">
-              <p className="pr-big-price"><span>Price</span>$0,000<small>{big.unit}</small></p>
+              <p className="pr-big-price"><span>Price</span>${big.price}<small>{big.unit}</small></p>
               <p className="pr-big-price pr-big-tag"><span>Plan</span>{big.tag}</p>
             </div>
             <span className="pr-bar" aria-hidden="true" />

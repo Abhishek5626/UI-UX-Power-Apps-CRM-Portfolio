@@ -472,7 +472,6 @@ export function HeroStudio() {
   }, [])
 
   const choose = (d: Dock) => { setDock(d); api.current?.start(d) }
-  const slot = <i className="hs-slot" />
   const back = 'Send the stack back to the badge'
   const hint = DOCKS.find(d => d.k === dock)?.hint
   return (
@@ -484,8 +483,8 @@ export function HeroStudio() {
         </p>
         <div className="hs-copy">
           <h1 className="hs-h1" aria-label="Senior design and code from one person">
-            <span className="hs-row" aria-hidden="true"><span>Senior</span>{slot}<span>design</span><span>and</span>{slot}<span>code</span></span>
-            <span className="hs-row" aria-hidden="true"><span>from</span>{slot}<span>one</span><span>person</span></span>
+            <span className="hs-row" aria-hidden="true"><span>Senior</span><span>design</span><span>and</span><span>code</span></span>
+            <span className="hs-row" aria-hidden="true"><span>from</span><span>one</span><span>person</span></span>
           </h1>
           <p className="hs-body">Websites and product UI, designed in Figma <br />and built in code by one person.</p>
         </div>
