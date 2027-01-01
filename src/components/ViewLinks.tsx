@@ -74,6 +74,8 @@ export function ViewToggle() {
   useSwitchFx(ref, goView)
   // One-time hint (user, 1 Jan): the first time this switch slides in per session, say what 3D is for ~3.5 s; any tap closes it.
   const [hint, setHint] = useState(false)
+  // The window's island frames (~56 KB) load the first time the switch slides in, not with the page.
+  const [shown, setShown] = useState(false)
   useEffect(() => {
     const root = document.documentElement
     let t = 0
@@ -81,6 +83,7 @@ export function ViewToggle() {
     const mo = new MutationObserver(() => {
       if (root.dataset.studioBar !== 'views') return
       mo.disconnect()
+      setShown(true)
       try { if (sessionStorage.getItem('vt-hint')) return; sessionStorage.setItem('vt-hint', '1') } catch { return }
       setHint(true)
       t = window.setTimeout(off, 3500)
@@ -91,8 +94,8 @@ export function ViewToggle() {
   }, [])
   return (
     <nav ref={ref} className="view-toggle sfx" aria-label="Switch view">
-      <a href={CITY_URL} onPointerEnter={preCity} onFocus={preCity} onTouchStart={preCity}>
-        <img className="vt-thumb" src="/views/island-3d.webp" srcSet="/views/island-3d@2x.webp 2x" width={28} height={28} alt="" />3D world
+      <a className="vt-win" href={CITY_URL} onPointerEnter={preCity} onFocus={preCity} onTouchStart={preCity}>
+        <span className="vt-film" aria-hidden="true">{shown && [1, 2, 3, 4].map(n => <img key={n} src={`/views/isle-${n}.webp`} alt="" decoding="async" />)}<i className="vt-edge" /></span>3D world
       </a>
       <a href={STUDIO_URL} aria-current="page">
         <svg className="vt-ico" viewBox="0 0 16 16" width={16} height={16} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2.5" /><path d="M2 6h12M6.5 6v7.5" /></svg>Classic
