@@ -91,7 +91,7 @@ html[data-fisheye-page] {
   position: absolute;
   inset: 0;
   z-index: 1;
-  pointer-events: none;
+  pointer-events: none !important;
   background: radial-gradient(
     circle at center,
     transparent 48%,
@@ -179,7 +179,7 @@ html[data-flat-glass] .project-fisheye-plane *::after {
 
 .is-entrance-pending .project-fisheye-entrance {
   opacity: 0;
-  pointer-events: none;
+  pointer-events: none !important;
   will-change: transform, opacity;
   animation: project-fisheye-entrance-failsafe 0s linear 4s forwards;
 }
@@ -497,5 +497,15 @@ html[data-loader] .is-entrance-pending .project-fisheye-entrance {
 @media (prefers-reduced-motion: reduce) {
   .corner-theme-toggle {
     transition: none;
+  }
+}
+
+/* While the field pans, cards slide under a still finger: hit-testing them re-ran hover styles and
+   pointer handlers on every card each frame (phone pan at 4x CPU: style recalcs 2.2 -> 1.5 per frame, script 20% -> 15%).
+   Touch only, so a mouse drag on desktop keeps its hover look.
+   The field itself keeps its pointer capture, so drag, fling and tap-to-stop are unchanged. */
+@media (hover: none) {
+  .project-fisheye-field[data-moving] .project-fisheye-tile * {
+    pointer-events: none !important;
   }
 }
