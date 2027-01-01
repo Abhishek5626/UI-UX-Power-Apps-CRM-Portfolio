@@ -16,6 +16,8 @@
   .row h2 b { display: inline-block; min-width: 44px; }
   .row p { margin: 2px 0 16px; color: #5b6070; max-width: 760px; }
   .stages { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pick { margin-bottom: 40px; } .opt-pick { margin-top: 28px; } .opt-pick h3 { margin: 0 0 12px; font-size: 17px; } .opt-pick h3 b { margin-right: 8px; }
+  .cap { margin: 0 0 8px; font-size: 13px; font-weight: 600; opacity: .7; } h2.all { margin: 48px 0 8px; }
   .stage { border-radius: 24px; padding: 56px 24px; display: grid; justify-items: center; gap: 64px; overflow: hidden; }
   .stage.light { background: radial-gradient(80% 90% at 15% 0%, #e6edff, transparent 60%), radial-gradient(70% 80% at 90% 100%, #f6e9fb, transparent 60%), linear-gradient(135deg, #f3f6ff, #fbf4fb 55%, #effaf4); }
   .stage.dark { background: radial-gradient(70% 90% at 50% 0%, #1a1c24, transparent 70%), #0a0b0f; }
@@ -128,7 +130,7 @@
   <h1>Bottom switch: border light</h1>
   <p>One light travels the edge at a steady speed; only that spot glows. Tap the options. Each version shows on the site's light background, then on dark.</p>
 </header>
-<main id="rows"></main>
+<main><section class="row pick"><h2>Pick one for the live site</h2><p>The switch follows the site theme: light mode shows the light switch, dark mode shows the dark one. Each option below is one choice that covers both.</p><div id="pick"></div></section><h2 class="all">All versions</h2><div id="rows"></div></main>
 <script>
   const V = [
     ['v1', 'V1', 'Ref A, faithful', 'Black pill, faint 2px border, one white streak travels the edge with a soft bloom only at that spot.', 0],
@@ -146,6 +148,9 @@
   const stars = () => '<span class="stars">' + STARS.concat(STARS).map(([x, y, o, dx, sz, k], i) => `<i class="${k === 'd' ? 'dot' : ''}" style="left:${x}%;top:${y}%;--o:${o};--dx:${dx}px;--s:${(sz * 1.35).toFixed(1)}px;animation-delay:${-i * 1.3}s;animation-duration:${8 + (i % 3)}s"></i>`).join('') + '</span>';
   const sw = (cls, st, [a, al, b, bl]) => `<div class="sw ${cls}" role="group" aria-label="${al} or ${bl}"><span class="bloom"><i></i></span>${st ? stars() : ''}<span class="track"><i></i></span><span class="body"></span><span class="sel"></span>${opt(a, al, true)}${opt(b, bl, false)}</div>`;
   const stage = (mode, cls, st) => `<div class="stage ${mode}">${SW.map(s => sw(cls, st, s)).join('')}</div>`;
+  const PICK = [['Option 1', 'Reference B look (silver pill and stars)', 'v4', 'v2'], ['Option 2', 'V1+ look (travelling light and stars)', 'v3', 'v1']];
+  document.getElementById('pick').innerHTML = PICK.map(([id, t, lc, dc]) =>
+    `<div class="opt-pick"><h3><b>${id}</b> ${t}</h3><div class="stages"><div><p class="cap">Your site in light mode</p>${stage('light', lc, 1)}</div><div><p class="cap">Your site in dark mode</p>${stage('dark', dc, 1)}</div></div></div>`).join('');
   document.getElementById('rows').innerHTML = V.map(([cls, id, t, note, st]) =>
     `<section class="row"><h2><b>${id}</b> ${t}</h2><p>${note}</p><div class="stages">${stage('light', cls, st)}${stage('dark', cls, st)}</div></section>`).join('');
 
