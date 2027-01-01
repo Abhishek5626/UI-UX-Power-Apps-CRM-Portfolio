@@ -89,16 +89,6 @@ export function mountStack3D(el: HTMLElement) {
   // ---- tray, pockets, page ----
   const trayMat = new THREE.MeshPhysicalMaterial({ color: '#131316', roughness: 0.42, metalness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.3 })
   const floorMat = new THREE.MeshStandardMaterial({ color: '#232327', roughness: 0.8 })
-  // Light theme: the tray is frosted lavender glass with a fine dot grid. Extruded caps take world px as UVs, so the repeat is the dot pitch.
-  const dots = document.createElement('canvas'); dots.width = dots.height = 64
-  { const x = dots.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#d3c8f3'; x.beginPath(); x.arc(32, 32, 5, 0, 7); x.fill() }
-  const dotMap = new THREE.CanvasTexture(dots); dotMap.colorSpace = THREE.SRGBColorSpace; dotMap.wrapS = dotMap.wrapT = THREE.RepeatWrapping; dotMap.repeat.set(1 / 14, 1 / 14); dotMap.anisotropy = 8
-  const skin = () => {
-    const dk = document.documentElement.dataset.theme === 'dark'
-    trayMat.color.set(dk ? '#131316' : '#f1ecff'); trayMat.metalness = dk ? 0.4 : 0; trayMat.roughness = dk ? 0.42 : 0.55; trayMat.clearcoat = dk ? 0.6 : 0.35
-    trayMat.map = dk ? null : dotMap; trayMat.needsUpdate = true; floorMat.color.set(dk ? '#232327' : '#ddd4f7'); dirty = 4
-  }
-  const themeMo = new MutationObserver(skin); themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   const tray = new THREE.Mesh(new THREE.BufferGeometry(), trayMat); tray.castShadow = true; tray.receiveShadow = true
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), floorMat); floor.receiveShadow = true
   const page = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.2 })); page.receiveShadow = true
@@ -189,7 +179,6 @@ export function mountStack3D(el: HTMLElement) {
     if (dirty > 0 || moving) { render(); dirty-- }
   }
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) dirty = 2 })
-  skin()
   io.observe(el)
   raf = requestAnimationFrame(loop)
 
