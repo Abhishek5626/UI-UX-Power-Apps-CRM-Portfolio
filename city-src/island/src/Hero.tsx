@@ -279,7 +279,7 @@ export function Dog() {
   const mixer = useMemo(() => new THREE.AnimationMixer(g.scene), [g]);
   const acts = useMemo(() => Object.fromEntries(g.animations.map(c => { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'idle' ? 1 : 0); return [c.name, a]; })), [g, mixer]);
   const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries(acts), [acts]);
-  useEffect(() => { g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); }, [g]);
+  useEffect(() => { g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); skipHidden(g.scene, ref); }, [g]);
   const P = useRef<[number, number]>([D[0], D[1]]);
   useFrame(({ camera }, dt) => {
     G.dogPet = Math.max(0, G.dogPet - dt);
@@ -305,7 +305,7 @@ export function SmallDog({ at }: { at: [number, number] }) {
   const mixer = useMemo(() => new THREE.AnimationMixer(obj), [obj]);
   const acts = useMemo(() => Object.fromEntries(g.animations.map(c => { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'sit' ? 1 : 0); return [c.name, a]; })), [g, mixer]);
   const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries(acts), [acts]), bark = useRef(false);
-  useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); }, [obj]);
+  useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); skipHidden(obj, ref); }, [obj]);
   useFrame(({ camera }, dt) => {
     const P2 = G as any; P2.dog2Pet = Math.max(0, (P2.dog2Pet || 0) - dt);
     const d = len(G.hero.x - at[0], G.hero.y - at[1]), want = P2.dog2Pet > 0 ? 'happy' : d < 5 ? 'wag' : 'sit';
@@ -319,12 +319,14 @@ export function SmallDog({ at }: { at: [number, number] }) {
 }
 
 const FLOCKS = [{ kind: 'pigeon', n: 3 }, { kind: 'myna', n: 2 }, { kind: 'crow', n: 1 }];
+// perf: an animal hidden off screen skips its bone matrices too (~170 bones); the moving parent forces a full update the frame it shows again
+function skipHidden(o: THREE.Object3D, g: { current: THREE.Object3D }) { o.updateMatrixWorld = function (f?: boolean) { if (g.current?.visible !== false) THREE.Object3D.prototype.updateMatrixWorld.call(this, f); }; }
 function Bird({ src, home, i, fly }: { src: any; home: [number, number, number]; i: number; fly: { current: number } }) {
   const obj = useMemo(() => skClone(src.scene), [src]), ref = useRef<THREE.Group>(null!);
   const mixer = useMemo(() => new THREE.AnimationMixer(obj), [obj]);
   const acts = useMemo(() => Object.fromEntries(src.animations.map((c: THREE.AnimationClip) => { const a = mixer.clipAction(c); a.play(); a.time = Math.random() * c.duration; a.setEffectiveWeight(c.name === 'idle_peck' ? 1 : 0); return [c.name, a]; })), [src, mixer]);
   const w = useRef<Record<string, number>>({}), ent = useMemo(() => Object.entries<any>(acts), [acts]);
-  useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); }, [obj]);
+  useEffect(() => { obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); skipHidden(obj, ref); }, [obj]);
   const px = home[0] + Math.cos(i * 2.4) * 1.5, py = home[1] + Math.sin(i * 2.4) * 1.2;
   useFrame(({ clock, camera }, dt) => {
     const t = clock.elapsedTime, f = fly.current, up = Math.min(1, f > 8.5 ? (10 - f) / 1.5 : f / 2), a = t * 0.5 + i * 0.9, r = 7 + i;

@@ -102,7 +102,7 @@ function tipShader(s: THREE.WebGLProgramParametersWithUniforms) {   // lower rin
 }
 function Undersides() {
   const geos = useMemo(() => WORLD.islands.map((i, n) => underGeo(i, 11 + n * 977)), []);
-  return <>{WORLD.islands.map((i, n) => <mesh key={n} geometry={geos[n]} position={[i.c[0], 0, -i.c[1]]} receiveShadow>
+  return <>{WORLD.islands.map((i, n) => <mesh key={n} ref={freeze} geometry={geos[n]} position={[i.c[0], 0, -i.c[1]]} receiveShadow>
     <meshStandardMaterial vertexColors roughness={1} side={THREE.DoubleSide} onBeforeCompile={tipShader} />
   </mesh>)}</>;
 }
@@ -120,7 +120,10 @@ function Clouds() {
     const down = Array.from({ length: 22 }, () => ({ x: cx + (rnd() * 2 - 1) * R, y: cy + (rnd() * 2 - 1) * R * 0.7, s: 1.3 + rnd() * 1.4, z: -7 - rnd() * 16, r: rnd() * 6, v: 0.1 + rnd() * 0.06 }));
     return { cx, cy, R, c: [...up, ...down] };
   }, []);
-  useFrame((_, dt) => {
+  const fr = useRef(0), acc = useRef(0);
+  useFrame((_, dt0) => {
+    // perf: lay out every 2nd frame (drift 0.10-0.16 m/s = ~0.2 px a step at 30 fps, still smooth)
+    acc.current += dt0; if (++fr.current % 2) return; const dt = acc.current; acc.current = 0;
     const m = ref.current; if (!m) return; let k = 0;
     for (const c of cl.c) {
       if (!RM.matches) { c.x += dt * c.v;   // his drift 0.10-0.16 m/s (LIVELY_TEARDOWN), ours was 0.5
@@ -141,6 +144,8 @@ function Clouds() {
   </instancedMesh>;
 }
 
+// perf: static content stops recomposing its matrix every frame (446 objects did, ~0.6 s of an 8 s phone walk); call after it is placed
+function freeze(o: THREE.Object3D | null, keep?: Set<THREE.Object3D>) { o?.traverse(c => { if (keep?.has(c)) return; c.updateMatrix(); c.matrixAutoUpdate = false; }); }
 // drei RoundedBox, but each size is built once: its toCreasedNormals ran on every mount (clay plinths remount when an island lands), 200-350 ms on a phone
 const RB = new Map<string, THREE.BufferGeometry>();
 function RoundedBox({ args: [w, h, d], radius, smoothness = 4, children, ...rest }: any) {
@@ -248,6 +253,16 @@ function IslandModel({ n }: { n: number }) {
     let s0 = 0, bd = 1e9; for (let k = 0; k < 200; k++) { const q = at(P, cum, L * k / 200); const dd = Math.hypot(q[0] - d.x, q[1] - d.y); if (dd < bd) { bd = dd; s0 = L * k / 200; } }
     l.push({ o, P, cum, L, loop: !!d.loop, s: s0, dir: 1, wait: 0, v: 0, rz: d.rz || 0, yaw: 0, y0: o.position.y }); }); return l; }, [g]);
   useEffect(() => { const w = window as any; w.__dbg = w.__dbg || { cabs: [] }; w.__dbg.cabs.push(...cabs); }, [cabs]);
+  useEffect(() => freeze(g.scene, new Set([...cabs.map(c => c.o), ...ppl.map(p => p.o)])), [g, cabs, ppl]);   // taxis + people keep moving
+  // perf: an island far from the hero's one casts no shadow (checked when the hero changes island, not every frame)
+  const casters = useMemo(() => { const l: THREE.Object3D[] = []; g.scene.traverse((o: any) => { if (o.isMesh && o.castShadow) l.push(o); }); return l; }, [g]);
+  const shIsl = useRef(-1);
+  useFrame(() => {
+    if (shIsl.current === G.island) return; shIsl.current = G.island;
+    const a = WORLD.islands[n], b = WORLD.islands[G.island]; if (!b) return;
+    const near = Math.abs(a.c[0] - b.c[0]) - a.plinth[0] < 45 && Math.abs(a.c[1] - b.c[1]) - a.plinth[1] < 35;   // shadow box +-32 x +-22 around the hero + slack for the slanted sun
+    for (const o of casters) o.castShadow = near;
+  });
   useFrame((_, dt) => {
     for (const c of cabs) {
       const p = at(c.P, c.cum, c.s), ahead = at(c.P, c.cum, c.loop ? (c.s + 3 * c.dir + c.L) % c.L : THREE.MathUtils.clamp(c.s + 3 * c.dir, 0, c.L));
@@ -367,7 +382,7 @@ function Banners() {
   return <>{Object.entries(BANNERS).map(([id, b]) => {
     const p = places[id]; if (!p) return null;
     const w = Math.max(3.2, Math.min(p.w * 0.82, 6.4)), neon = b.f === 'neon', fs = neon ? Math.min(1.15, w / (b.t.length * 0.5)) : Math.min(0.95, w / (b.t.length * 0.72));
-    return <group key={id} position={T(p.x + (b.dx || 0), p.y - p.d / 2 + 0.45, p.z + p.h + 0.72)}>
+    return <group key={id} ref={freeze} position={T(p.x + (b.dx || 0), p.y - p.d / 2 + 0.45, p.z + p.h + 0.72)}>
       {!neon && <RoundedBox args={[w, 1.25, 0.16]} radius={0.06} smoothness={2} castShadow><meshStandardMaterial color={b.bg} roughness={0.7} /></RoundedBox>}
       {neon && <mesh position={[0, -0.05, -0.04]}><boxGeometry args={[w * 0.92, 0.06, 0.06]} /><meshStandardMaterial color="#3a2f28" /></mesh>}
       <Text font={FONT[b.f]} fontSize={fs} anchorX="center" anchorY="middle" position={[0, neon ? 0.12 : 0.02, 0.1]} outlineWidth={neon ? fs * 0.06 : 0} outlineColor={b.fg} outlineOpacity={0.35} outlineBlur={neon ? fs * 0.25 : 0}>
