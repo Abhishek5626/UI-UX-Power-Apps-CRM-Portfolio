@@ -47,18 +47,17 @@ html[data-leaving="city"] .view-cover__load { transform: translate(-50%, 0); }
 html[data-arrive="in"]::after, html[data-arrive="in"]::before { opacity: 0; transition: opacity 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) { html[data-arrive="in"]::after, html[data-arrive="in"]::before { transition-duration: 160ms; } }
 
-/* Ann, the site's guide (user, 31 Dec), on every view-swap cover: a 2 KB SVG sprite of her 3D head (the three.js head is far too heavy
-   for a loading moment), floating and blinking with transform only. index.html, the islands' twin, carries the same rules. */
+/* Ann, the site's guide (user, 31 Dec), on every view-swap cover: a still of her real 3D head (public/mascot/ann-96/192.webp, captured
+   from the site's own head renderer; user 1 Jan) with a gentle float. index.html, the islands' twin, carries the same rules. */
 :root {
-  --ann-orb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='.45' y1='0' x2='.55' y2='1'%3E%3Cstop offset='0' stop-color='%23f2c8ea'/%3E%3Cstop offset='.42' stop-color='%23d6bdf0'/%3E%3Cstop offset='.64' stop-color='%23c0b6f2'/%3E%3Cstop offset='1' stop-color='%23a9c2f0'/%3E%3C/linearGradient%3E%3CradialGradient id='h' cx='.38' cy='.26' r='.5'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='28' cy='28.5' rx='26' ry='27' fill='url(%23g)'/%3E%3Cellipse cx='28' cy='28.5' rx='26' ry='27' fill='url(%23h)'/%3E%3Cpath d='M23.5 35.5q4.5 3.6 9 0' fill='none' stroke='%232b2540' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-  --ann-eyes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cg fill='%232b2540'%3E%3Cellipse cx='22' cy='27' rx='2.4' ry='3.4'/%3E%3Cellipse cx='34' cy='27' rx='2.4' ry='3.4'/%3E%3C/g%3E%3C/svg%3E");
+  --ann-orb: image-set(url("/mascot/ann-96.webp") 1x, url("/mascot/ann-192.webp") 2x);
+  --ann-eyes: none;
 }
 .ann { position: relative; display: block; width: 56px; height: 56px; margin: 0 auto 14px; }
 .ann b, .ann b i { position: absolute; inset: 0; background: var(--ann-orb) center / 100% 100% no-repeat; animation: ann-float 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; animation-delay: var(--ann-d, 0s); will-change: transform; }
-.ann b i { background-image: var(--ann-eyes); transform-origin: 50% 48%; animation: ann-blink 3.6s linear infinite; }
+.ann b i { display: none; }
 @keyframes ann-float { from { transform: translateY(1px) rotate(-3deg); } to { transform: translateY(-4px) rotate(3deg); } }
-@keyframes ann-blink { 0%, 90%, 100% { transform: none; } 94% { transform: scaleY(.1); } }
-@media (prefers-reduced-motion: reduce) { .ann b, .ann b i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ann b { animation: none; } }
 /* Arriving from the islands: Ann and her caption sit exactly where the islands' leaving wipe drew them (UI.jsx goClassic) until this page has painted.
    :root out-ranks index.html's html[data-arrive]::after, which only draws the plain sheet. */
 html[data-arrive]::before { content: ""; position: fixed; z-index: 2147483001; left: 50%; top: 50%; width: 56px; height: 56px; margin: -44px 0 0 -28px; pointer-events: none;
@@ -67,12 +66,12 @@ html[data-arrive]::before { content: ""; position: fixed; z-index: 2147483001; l
 :root[data-theme="dark"][data-arrive]::after { color: rgba(245, 245, 247, 0.64); }
 @media (prefers-reduced-motion: reduce) { html[data-arrive]::before { animation: none; } }
 
-/* Both bottom switches match the Ask bar (user, 1 Jan): same outer size as .ask-dock (540 wide, 12px inside = 64 tall; phones 343 x 58)
+/* Both bottom switches match the Ask bar (user, 1 Jan): same outer size as .ask-dock (540 wide; 4px inside = 48 tall, phones too, user 1 Jan)
    and each option the Download resume button's size (40 tall, 20px sides, 14/500; phones 13/400). */
-html .site-switch, html .view-toggle { box-sizing: border-box; width: min(540px, calc(100vw - 32px)); padding: 12px; gap: 8px; border-radius: 999px; }
+html .site-switch, html .view-toggle { box-sizing: border-box; width: min(540px, calc(100vw - 32px)); padding: 4px; gap: 4px; border-radius: 999px; }
 html .site-switch a, html .view-toggle a { flex: 1 1 0; justify-content: center; height: 40px; padding: 0 20px; border-radius: 999px; font-size: 14px; font-weight: 500; }
 @media (max-width: 760px) {
-  html .site-switch, html .view-toggle { bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100vw - 32px); padding: 9px; }
+  html .site-switch, html .view-toggle { bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100vw - 32px); }
   html .site-switch a, html .view-toggle a { font-size: 13px; font-weight: 400; }
 }
 
@@ -95,7 +94,7 @@ html[data-theme="dark"] .sfx { --track: #3b3c42; --body: linear-gradient(180deg,
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .sfx > .body { inset: var(--bw); z-index: 1; background: var(--body); box-shadow: var(--body-sh, none); }
-.sfx > .sel { z-index: 2; top: 12px; left: 0; height: 40px; background: var(--sel); box-shadow: var(--sel-sh); transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+.sfx > .sel { z-index: 2; top: 4px; left: 0; height: 40px; background: var(--sel); box-shadow: var(--sel-sh); transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
 /* The spot rides the measured perimeter path, so its speed is the same on straights and curves. */
 .sfx > .track i, .sfx > .bloom i { position: absolute; left: 0; top: 0; offset-path: var(--path); offset-rotate: 0deg; offset-distance: 0%;
   animation: sfx-orbit var(--dur) linear infinite paused; border-radius: 50%; }
@@ -111,7 +110,7 @@ html .sfx a { position: relative; z-index: 3; color: var(--txt); font-weight: 50
 html .sfx a[aria-current="page"], html .sfx a[data-pick] { color: var(--txt-on); }
 html .sfx:has(a[data-pick]) a[aria-current="page"] { color: var(--txt); }
 html .sfx a:focus-visible { outline: 2px solid #7c9cff; outline-offset: 2px; }
-@media (max-width: 760px) { .sfx { --spot-w: 100px; --bloom-w: 150px; } .sfx > .sel { top: 9px; } }
+@media (max-width: 760px) { .sfx { --spot-w: 100px; --bloom-w: 150px; } }
 @media (prefers-reduced-motion: reduce) { .sfx > .track i, .sfx > .bloom i { animation: none; offset-distance: 88%; } .sfx > .sel { transition: none; } }
 /* Frosted glass switch (user, 1 Jan): no frame stroke, the body is translucent and blurs the page behind it; the travelling light stays. */
 .sfx { --track: transparent; --body: rgb(255 255 255 / .42); --body-sh: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 30px rgb(20 24 50 / .08); }
