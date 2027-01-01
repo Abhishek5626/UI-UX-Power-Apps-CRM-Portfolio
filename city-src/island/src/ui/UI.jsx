@@ -184,11 +184,12 @@ function Progress() {
 }
 function TopBar() {
   const [sheet, sound, c] = [useUI(s => s.sheet), useUI(s => s.sound), useUI(s => s.content)];
+  useUI(s => s.stamps); const pg = S().progress(), who = c?.owner || 'Abhishek';
   const toggle = k => { tap(); S().set({ sheet: sheet === k ? null : k }); };
   return <>
     <div className="u-top" style={{ display: 'contents' }}>{/* box only for ?layout= (ui/layouts) */}
-    <button type="button" className="u-name" aria-expanded={sheet === 'menu'} aria-label="Menu, stamps and how to explore" onClick={() => toggle('menu')}>
-      <span className="u-name__t">{c?.owner || 'Abhishek'}</span><Progress />
+    <button type="button" className="u-name" aria-expanded={sheet === 'menu'} aria-label={`${who} ${pg.done}/${pg.total}, menu, stamps and how to explore`} onClick={() => toggle('menu')}>
+      <span className="u-name__t">{who}</span><Progress />
     </button>
     <nav className="u-nav" aria-label="Site">
       <button type="button" onClick={() => { tap(); S().openPanel('travel'); }}>About</button>

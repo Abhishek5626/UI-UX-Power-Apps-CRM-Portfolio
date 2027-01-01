@@ -2,6 +2,7 @@
 .pin3 { --k: 0; --s: calc(34px + 16px * var(--k)); position: relative; display: grid; place-items: center; width: var(--s); height: var(--s); padding: 0; border: 0;
   border-radius: calc(10px + 4px * var(--k)); background: #fffaf2; color: #2b2622; cursor: pointer; -webkit-tap-highlight-color: transparent;
   box-shadow: 0 3px 0 #d6cabb, 0 8px 18px rgba(40, 28, 18, .24); }
+.pin3::before { content: ''; position: absolute; inset: -8px; }   /* a11y: 50px+ tap area, same look */
 .pin3 .u-ico { width: calc(18px + 8px * var(--k)); height: calc(18px + 8px * var(--k)); }
 .pin3--work { background: #d4473a; color: #fff; box-shadow: 0 3px 0 #a3342a, 0 8px 18px rgba(90, 24, 12, .3); }
 .pin3--work::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
