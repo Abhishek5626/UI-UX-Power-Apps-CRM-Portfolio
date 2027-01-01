@@ -2196,7 +2196,8 @@ def build_brands():   # d31r: shops on the north row, street ring in front; path
 # ---------------------------------------------------------------- l1: town people (elements/people.py = the set behind the Say Hello bench woman + mailbox man)
 sys.path.insert(0, os.path.join(CITY, 'elements'))
 import people as PPL
-PPL.clay = lambda name, hexc, *a, **k: mat('pp_' + hexc.lower().lstrip('#'), hexc)   # flat island colours, shared by everyone (no clay node trees in the glb)
+P_SOFT = [False]   # sitters: soft-AO tag, so bench + arm crevices no longer crush them to a dark lump
+PPL.clay = lambda name, hexc, *a, **k: mat(('pps_' if P_SOFT[0] else 'pp_') + hexc.lower().lstrip('#'), hexc, soft=P_SOFT[0])   # flat island colours, shared by everyone (no clay node trees in the glb)
 P_SKIN = ['#8C5A3C', '#B97F5C', '#6E4A34', '#C08A66', '#9A6446', '#A8704E']   # Indian city mix
 P_TOP = ['#E08A2E', '#2E6FA8', '#F2EADB', '#3D8B5A', '#8E3B6B', '#D9534F', '#E9C46A', '#5A34B4']
 P_LEG = ['#2F3A56', '#E8E0D0', '#4A4038', '#30467A']
@@ -2206,15 +2207,22 @@ P_TRIS = 650   # per figure after decimate (glb budget: each island <= 1 MB)
 STAND = [('C', 0, {}), ('D', 15, {}), ('A', -10, dict(pose='stand', arms=('hang', 'cup'))), ('B', 20, dict(pose='stand', arms=('hang', 'strap'))),
          ('C', -25, dict(hair='short', fem=False, top='shirt', open=False, hem=0.45, beard=True))]
 SIT = [{}, dict(hair='short', fem=False, bun=False, beard=True), dict(hair='bob', bun=False), dict(hair='short', fem=False, bun=False, glasses=True)]
+SIT_FACE = dict(head_pitch=4, head_yaw=0, gaze=(0.0, 0.0))   # j1: face the camera, not the book (pitch 20 showed only the crown of dark hair)
+SIT_LOOK = [dict(skin='#D9A87E', hair_col='#2A1D16', top_col='#3A8FD0', legs_col='#C9B48A', shoe_col='#F2EEE8', prop_col='#E0B83A'),   # j1: mid-value tops, legs another colour, hair far from skin
+            dict(skin='#B9825E', hair_col='#17130F', top_col='#E07A3A', legs_col='#5B7BA8', shoe_col='#7A5436', prop_col='#3D8B5A'),
+            dict(skin='#E0B48C', hair_col='#5A3A24', top_col='#4FA66A', legs_col='#6C737E', shoe_col='#F2EEE8', prop_col='#D9534F'),
+            dict(skin='#C89470', hair_col='#8E8A86', top_col='#E0B83A', legs_col='#35507F', shoe_col='#6B4A33', prop_col='#3A8FD0'),
+            dict(skin='#A8714F', hair_col='#1E1612', top_col='#D9534F', legs_col='#D8CFBE', shoe_col='#5B4636', prop_col='#F2EADB')]
 
 
 def person(x, y, h, spec='C', sit=False, **over):
     i = P_N[0]; P_N[0] += 1
     over = dict(dict(skin=P_SKIN[i % 6], top_col=P_TOP[(i * 3) % 8], legs_col=P_LEG[i % 4], name='pp%d' % i), **over)
     if sit:
-        over.setdefault('seat_h', 0.46)
-    before = set(bpy.data.objects)
+        over.setdefault('seat_h', 0.46); over = dict(over, **SIT_FACE, **SIT_LOOK[i % len(SIT_LOOK)])
+    before = set(bpy.data.objects); P_SOFT[0] = sit
     PPL.make_person(spec, (x, y, TOP), h, HERO_PAGE, **over)   # d31: same height as the hero (1.75 m)
+    P_SOFT[0] = False
     bpy.context.view_layer.update()
     new = [o for o in bpy.data.objects if o not in before]; ms = [o for o in new if o.type == 'MESH']
     for o in ms:
@@ -2232,6 +2240,7 @@ def person(x, y, h, spec='C', sit=False, **over):
     spot(x, y, 0.35)
     if not sit:
         collide((x, y, TOP + 0.8), (0.4, 0.4, 1.6))
+    return o_
 
 
 def face(p, t):   # heading 0 faces -Y
@@ -2263,8 +2272,14 @@ def lively(iid):
     if iid in ('work', 'travel', 'brands'):
         for i, (bx, by, brz) in enumerate(bs[:2]):
             c, s_ = math.cos(brz), math.sin(brz)
-            for dx in ((-0.3, 0.32) if (iid == 'travel' and i == 0) else (-0.28,)):
-                person(bx + dx * c + 0.02 * s_, by + dx * s_ - 0.02 * c, math.degrees(brz), 'F', True, **SIT[P_N[0] % len(SIT)])
+            two = [person(bx + dx * c + 0.02 * s_, by + dx * s_ - 0.02 * c, math.degrees(brz), 'F', True, **SIT[P_N[0] % len(SIT)])
+                   for dx in ((-0.34, 0.34) if (iid == 'travel' and i == 0) else (-0.28,))]
+            if len(two) == 2:   # j1: push the pair apart along the bench until 6 cm of air shows between them
+                ax_ = Vector((c, s_, 0.0)); ext = [[min(ax_.dot(v.co) for v in o.data.vertices), max(ax_.dot(v.co) for v in o.data.vertices)] for o in two]
+                gap = ext[1][0] - ext[0][1]; push = max(0.0, 0.06 - gap) / 2
+                for o, sg in zip(two, (-1, 1)):
+                    o.data.transform(Matrix.Translation(ax_ * sg * push))
+                log('sitters gap %.2f -> %.2f, widths %.2f %.2f' % (gap, gap + 2 * push, ext[0][1] - ext[0][0], ext[1][1] - ext[1][0]))
     if iid == 'studio':
         group((8.2 - 1.8, -8.6 + 0.3), 2, (8.2, -8.6))   # chai stall
     if iid == 'brands':
