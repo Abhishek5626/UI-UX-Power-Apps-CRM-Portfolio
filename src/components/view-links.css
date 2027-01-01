@@ -117,3 +117,33 @@ html .sfx a:focus-visible { outline: 2px solid #7c9cff; outline-offset: 2px; }
 .sfx { --track: transparent; --body: rgb(255 255 255 / .42); --body-sh: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 30px rgb(20 24 50 / .08); }
 html[data-theme="dark"] .sfx { --track: transparent; --body: rgb(30 31 36 / .5); --body-sh: inset 0 1px 0 rgb(255 255 255 / .06), 0 12px 30px rgb(0 0 0 / .25); }
 .sfx > .body { -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+
+/* 3D | Classic gets its own look (user, 1 Jan) so it never reads as a second Portfolio | Design agency switch:
+   an island thumbnail (public/views, cropped from the islands page), warm sunset glass, and a sunset light with teal-glow stars. */
+html .view-toggle.sfx { --body: rgb(255 244 233 / .5); --spot: #ffbf8f; --bloom: rgb(255 168 112 / .42); --star: #e7895a; --star-glow: rgb(70 186 176 / .6);
+  --sel: radial-gradient(110% 85% at 50% 125%, #ffd8bd, rgb(255 216 189 / 0) 70%), linear-gradient(180deg, #fff, #f6f0ea);
+  --body-sh: inset 0 1px 0 rgb(255 255 255 / .6), 0 10px 30px rgb(120 70 30 / .1); }
+html[data-theme="dark"] .view-toggle.sfx { --body: rgb(46 36 30 / .55); --spot: rgb(255 212 176 / .9); --bloom: rgb(255 170 120 / .32); --star: #ffd4ae; --star-glow: rgb(110 222 210 / .85);
+  --sel: radial-gradient(110% 85% at 50% 125%, #ffd2b0, rgb(255 210 176 / 0) 70%), linear-gradient(180deg, #fff, #f1e9e2);
+  --body-sh: inset 0 1px 0 rgb(255 255 255 / .06), 0 12px 30px rgb(0 0 0 / .28); }
+html .view-toggle a { gap: 8px; }
+.vt-thumb { flex: none; width: 28px; height: 28px; border-radius: 8px; object-fit: cover; margin-left: -8px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .7), 0 2px 6px rgb(120 70 30 / .22); animation: vt-bob 2.8s cubic-bezier(.45, 0, .55, 1) infinite alternate paused; }
+.sfx[data-on] .vt-thumb { animation-play-state: running; }
+@keyframes vt-bob { from { transform: translateY(1px); } to { transform: translateY(-1px); } }
+.vt-ico { flex: none; opacity: .85; }
+.vt-hint { position: absolute; z-index: 4; left: 25%; bottom: calc(100% + 12px); padding: 8px 14px; border-radius: 12px; white-space: nowrap; pointer-events: none;
+  font: 500 13px/18px Inter, system-ui, sans-serif; color: #3a2a20; background: rgb(255 246 238 / .82); box-shadow: 0 8px 24px rgb(120 70 30 / .16), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  opacity: 0; transform: translate(-50%, 6px); transition: opacity .3s ease, transform .45s cubic-bezier(.22, 1, .36, 1); }
+.vt-hint::after { content: ""; position: absolute; left: 50%; top: 100%; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: inherit; transform: rotate(45deg); border-radius: 0 0 3px 0; }
+.vt-hint.is-on { opacity: 1; transform: translate(-50%, 0); }
+html[data-theme="dark"] .vt-hint { color: #fbeee4; background: rgb(52 40 33 / .82); box-shadow: 0 8px 24px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .08); }
+@media (prefers-reduced-motion: reduce) { .vt-thumb { animation: none; } .vt-hint { transition: opacity .2s linear; transform: translate(-50%, 0); } }
+/* Phones: centred on the 3D option the bubble would touch the screen edge, so it starts at the switch's edge and the arrow points at the thumbnail. */
+@media (max-width: 760px) {
+  .vt-hint { left: 0; transform: translate(0, 6px); }
+  .vt-hint.is-on { transform: none; }
+  .vt-hint::after { left: 64px; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { .vt-hint { transform: none; } }
