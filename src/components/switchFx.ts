@@ -33,7 +33,7 @@ export function useSwitchFx(ref: RefObject<HTMLElement | null>, go: (a: HTMLAnch
     if (!el) return
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const span = (cls: string, html = '') => Object.assign(document.createElement('span'), { className: cls, innerHTML: html })
-    const stars = span('stars', STARS.concat(STARS).map(([x, y, s, dot]) => `<i class="${dot ? 'dot' : ''}" style="left:${x}%;top:${y}%;--s:${(s * 1.35).toFixed(1)}px"></i>`).join(''))
+    const stars = span('stars', STARS.concat(STARS).map(([, , s, dot]) => `<i class="${dot ? 'dot' : ''}" style="--s:${(s * 1.35).toFixed(1)}px"></i>`).join(''))
     const bloom = span('bloom', '<i></i>'), sel = span('sel')
     const layers = [bloom, stars, span('track', '<i></i>'), span('body'), sel]
     layers.forEach(l => l.setAttribute('aria-hidden', 'true'))
