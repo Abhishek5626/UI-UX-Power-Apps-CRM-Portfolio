@@ -21,7 +21,7 @@
   .stage.dark { background: radial-gradient(70% 90% at 50% 0%, #1a1c24, transparent 70%), #0a0b0f; }
 
   /* Switch: same size as the live bottom switch (540 x 64, 12px inside, options 40 tall). */
-  .sw { --bw: 1.5px; --dur: 6s; --spot-w: 170px; --spot-h: 26px; --bloom-w: 260px; --bloom-h: 110px;
+  .sw { --bw: 1.5px; --dur: 6s; --spot-w: 120px; --bloom-w: 170px;
     position: relative; isolation: isolate; display: flex; gap: 8px; width: min(540px, 100%); height: 64px; padding: 12px; border-radius: 999px; }
   .sw > span { position: absolute; border-radius: inherit; pointer-events: none; }
   .bloom { inset: 0; z-index: 0; }
@@ -34,9 +34,10 @@
   /* The spot rides the measured perimeter path, so its speed is the same on straights and curves. */
   .track i, .bloom i { position: absolute; left: 0; top: 0; offset-path: var(--path); offset-rotate: 0deg; offset-distance: 0%;
     animation: orbit var(--dur) linear infinite paused; border-radius: 50%; opacity: var(--a, 1); }
-  /* The light is a trail of small round glows, each on the path: round the ends it bends with the curve instead of cutting across it. */
-  .track i { width: calc(var(--spot-h) * 1.4); height: calc(var(--spot-h) * 1.4); background: radial-gradient(closest-side, var(--spot-core, #fff) 25%, var(--spot, #fff) 55%, transparent); }
-  .bloom i { width: var(--bloom-h); height: var(--bloom-h); background: radial-gradient(closest-side, var(--bloom), transparent); }
+  /* The reference's trick: one soft round radial light sits behind a thin border and the solid body covers the rest,
+     so the edge brightens and fades continuously round the light, on straights and round the ends alike (no rotation). */
+  .track i { width: var(--spot-w); height: var(--spot-w); background: radial-gradient(circle closest-side, var(--spot-core, #fff) 0%, var(--spot, #fff) 22%, color-mix(in srgb, var(--spot, #fff) 35%, transparent) 55%, transparent 100%); }
+  .bloom i { width: var(--bloom-w); height: var(--bloom-w); background: radial-gradient(circle closest-side, var(--bloom) 0%, color-mix(in srgb, var(--bloom) 45%, transparent) 45%, transparent 100%); }
   @keyframes orbit { to { offset-distance: 100%; } }
 
   .stars { inset: -28px -12px; z-index: 0; }
@@ -57,12 +58,12 @@
   .lab { white-space: nowrap; }
 
   /* V1: ref A faithful. */
-  .v1 { --bw: 2px; --spot-w: 230px; --bloom-w: 240px; --bloom-h: 140px; --track: #1c1c1e; --body: #030303; --spot-core: #fff; --spot: rgb(255 255 255 / .9); --bloom: rgb(255 255 255 / .42);
+  .v1 { --bw: 1.5px; --track: #1c1c1e; --body: #030303; --spot-core: #fff; --spot: rgb(255 255 255 / .9); --bloom: rgb(255 255 255 / .42);
     --sel: linear-gradient(180deg, #26262a, #161618); --sel-sh: inset 0 1px 0 rgb(255 255 255 / .09), 0 4px 12px rgb(0 0 0 / .6);
     --txt: #86868c; --txt-on: #fff; --body-sh: 0 12px 30px rgb(0 0 0 / .25); }
   /* V2 / V2b: ref B faithful (graphite frame, silver pill, rim highlight). */
   .v2 { --track: #3b3c42; --body: linear-gradient(180deg, #27282d, #131417); --spot-core: #fff; --spot: rgb(235 242 255 / .85);
-    --spot-w: 130px; --spot-h: 22px; --bloom: rgb(205 222 255 / .34); --bloom-w: 190px; --bloom-h: 80px; --dur: 7s;
+    --bloom: rgb(205 222 255 / .34); --dur: 7s;
     --sel: radial-gradient(110% 85% at 50% 125%, #b9d3f6, rgb(185 211 246 / 0) 70%), linear-gradient(180deg, #fff, #e8ecf2);
     --sel-sh: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(110 140 190 / .35), 0 0 0 1px rgb(0 0 0 / .55), 0 6px 14px rgb(0 0 0 / .45);
     --txt: #a2a6b1; --txt-on: #12141a; --star: #8f96a6; --body-sh: 0 12px 30px rgb(0 0 0 / .25); }
@@ -76,7 +77,7 @@
     --txt: rgb(255 255 255 / .58); --txt-on: #fff; --ph: rgb(255 255 255 / .14); }
   /* V4: ref B on light (silver frame). */
   .v4 { --track: rgb(20 24 50 / .13); --body: linear-gradient(180deg, #f7f8fb, #e4e7ed); --body-sh: inset 0 1px 0 #fff, 0 10px 30px rgb(20 24 50 / .1);
-    --spot-core: #fff; --spot: #a9c2ff; --spot-w: 130px; --spot-h: 22px; --bloom: rgb(150 185 255 / .45); --bloom-w: 190px; --bloom-h: 80px; --dur: 7s;
+    --spot-core: #fff; --spot: #a9c2ff; --bloom: rgb(150 185 255 / .45); --dur: 7s;
     --sel: radial-gradient(110% 85% at 50% 125%, #c4dbfa, rgb(196 219 250 / 0) 70%), linear-gradient(180deg, #fff, #eef1f6);
     --sel-sh: inset 0 1px 0 #fff, 0 0 0 1px rgb(20 24 50 / .08), 0 6px 14px rgb(20 24 50 / .14);
     --txt: #5d6270; --txt-on: #12141a; --star: #8fa2c9; }
@@ -94,7 +95,7 @@
     --sel-sh: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(110 140 190 / .35), 0 0 0 1px rgb(0 0 0 / .55), 0 6px 14px rgb(0 0 0 / .45);
     --txt: #86868c; --star: #8f96a6; --ph: rgb(255 255 255 / .14); }
   /* V6: slow, calm spot in the project green/blue. */
-  .v6 { --dur: 14s; --spot-w: 200px; --spot-h: 24px; --bloom-w: 300px; --bloom-h: 100px;
+  .v6 { --dur: 14s; --spot-w: 140px; --bloom-w: 200px;
     --track: rgb(20 24 50 / .09); --body: rgb(255 255 255 / .74); --body-sh: 0 10px 30px rgb(20 24 50 / .08);
     --spot-core: #e9fff1; --spot: #22c964; --bloom: rgb(0 201 80 / .24);
     --sel: linear-gradient(180deg, #fff, #f1f2f5); --sel-sh: inset 0 1px 0 #fff, 0 6px 14px rgb(20 24 50 / .14), 0 1px 2px rgb(20 24 50 / .12);
@@ -107,7 +108,7 @@
     header, .row { padding: 24px 16px; }
     .stages { grid-template-columns: 1fr; }
     .stage { padding: 40px 0; }
-    .sw { width: calc(100% - 32px); height: 58px; padding: 9px; --spot-w: 120px; --bloom-w: 190px; }
+    .sw { width: calc(100% - 32px); height: 58px; padding: 9px; --spot-w: 100px; --bloom-w: 150px; }
     .sel { top: 9px; }
     .opt { padding: 0 8px; gap: 2px; font-size: 13px; font-weight: 400; }
   }
@@ -138,7 +139,7 @@
   const STARS = [[8, 6, .5, -3], [22, -2, .35, 4], [41, 10, .5, 2], [63, 0, .4, -4], [79, 8, .45, 3], [92, 30, .3, 2], [30, 98, .35, -2], [70, 100, .3, 4]];
   const opt = (name, label, on) => `<button class="opt" type="button" aria-pressed="${on}"><span class="lab">${label}</span></button>`;
   const stars = () => '<span class="stars">' + STARS.map(([x, y, o, dx], i) => `<i class="${i % 3 === 2 ? 'dot' : ''}" style="left:${x}%;top:${y}%;--o:${o};--dx:${dx}px;animation-delay:${-i * 1.3}s;animation-duration:${8 + (i % 3)}s"></i>`).join('') + '</span>';
-  const sw = (cls, st, [a, al, b, bl]) => `<div class="sw ${cls}" role="group" aria-label="${al} or ${bl}"><span class="bloom">${'<i></i>'.repeat(5)}</span>${st ? stars() : ''}<span class="track">${'<i></i>'.repeat(12)}</span><span class="body"></span><span class="sel"></span>${opt(a, al, true)}${opt(b, bl, false)}</div>`;
+  const sw = (cls, st, [a, al, b, bl]) => `<div class="sw ${cls}" role="group" aria-label="${al} or ${bl}"><span class="bloom"><i></i></span>${st ? stars() : ''}<span class="track"><i></i></span><span class="body"></span><span class="sel"></span>${opt(a, al, true)}${opt(b, bl, false)}</div>`;
   const stage = (mode, cls, st) => `<div class="stage ${mode}">${SW.map(s => sw(cls, st, s)).join('')}</div>`;
   document.getElementById('rows').innerHTML = V.map(([cls, id, t, note, st]) =>
     `<section class="row"><h2><b>${id}</b> ${t}</h2><p>${note}</p><div class="stages">${stage('light', cls, st)}${stage('dark', cls, st)}</div></section>`).join('');
@@ -157,10 +158,8 @@
       i.style.animationDelay = `${-(span * (1 - f)) * lag}s`;
       i.style.setProperty('--a', (Math.sin(Math.PI * f) ** 1.6).toFixed(3));
     });
-    put([...el.querySelectorAll('.track i')], len);
-    put([...el.querySelectorAll('.bloom i')], Math.min(len, parseFloat(cs.getPropertyValue('--bloom-w')) || 200) * .8);
     /* The bloom shines off the long edges only: it fades round the two ends, where a halo would flare out sideways. */
-    const s = (w - 2 * r) / per, c = Math.PI * r / per, lo = 0.12, at = [0, s / 2, s / 2 + c / 2, s / 2 + c, 1.5 * s + c, 1.5 * s + 1.5 * c, 1.5 * s + 2 * c, 1];
+    const s = (w - 2 * r) / per, c = Math.PI * r / per, lo = 0.45, at = [0, s / 2, s / 2 + c / 2, s / 2 + c, 1.5 * s + c, 1.5 * s + 1.5 * c, 1.5 * s + 2 * c, 1];
     const op = [1, 1, lo, 1, 1, lo, 1, 1];
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.querySelectorAll('.bloom i').forEach(i => {
