@@ -16,7 +16,7 @@ html[data-theme="dark"] .view-toggle a[aria-current="page"] { background: rgba(2
   html[data-view="classic"] .portfolio-nav-bar { top: 0; bottom: auto; align-items: flex-start; padding-top: 16px; padding-left: 16px; }
 }
 /* The hero review control (.hs-pick, HeroStudio) sat on the same bottom spot: it moves up above the switch. */
-html[data-view="classic"] .hs-pick { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px) !important; }
+html[data-view="classic"] .hs-pick { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 84px) !important; }
 /* Phones: the two review toggles (Section containers, Artwork) sit bottom-left and reach under the switch; they move up above it. */
 @media (max-width: 767px) { html[data-view="classic"] .st-wrap-toggle { translate: 0 -64px; } }
 
@@ -72,10 +72,24 @@ html[data-arrive]::before { content: ""; position: fixed; z-index: 2147483001; l
 @media (prefers-reduced-motion: reduce) { html[data-arrive]::before { animation: none; } }
 
 /* Rotating gradient stroke (user, 31 Dec): a ring-masked span whose oversized conic square spins with transform only (compositor, no style recalc). */
-html .view-toggle .view-ring { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; overflow: hidden; pointer-events: none; z-index: 1;
+html .view-toggle .view-ring, html .site-switch .view-ring { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; overflow: hidden; pointer-events: none; z-index: 1;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-html .view-toggle .view-ring i { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; translate: -50% -50%; opacity: .85; will-change: transform;
+html .view-toggle .view-ring i, html .site-switch .view-ring i { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; translate: -50% -50%; opacity: .85; will-change: transform;
   background: conic-gradient(#00c950, #7cc4ff, #c79bff, #ff9ec4, #ffd27a, #00c950); animation: view-ring-spin 6s linear infinite; }
 @keyframes view-ring-spin { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) { html .view-toggle .view-ring i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html .view-toggle .view-ring i, html .site-switch .view-ring i { animation: none; } }
 html:not([data-studio-bar="views"]) .view-toggle:not(:focus-within) .view-ring i { animation-play-state: paused; }
+
+/* Both bottom switches match the Ask bar (user, 1 Jan): same outer size as .ask-dock (540 wide, 12px inside = 64 tall; phones 343 x 58)
+   and each option the Download resume button's size (40 tall, 20px sides, 14/500; phones 13/400). Ring spins only while shown. */
+html .site-switch.glass-control, html .view-toggle.glass-control { box-sizing: border-box; width: min(540px, calc(100vw - 32px)); padding: 12px; gap: 8px; border-radius: 999px; }
+html .site-switch.glass-control a, html .view-toggle.glass-control a { flex: 1 1 0; justify-content: center; height: 40px; padding: 0 20px; border-radius: 999px; font-size: 14px; font-weight: 500; }
+html .site-switch.glass-control a[aria-current="page"], html .view-toggle.glass-control a[aria-current="page"] { font-weight: 600; }
+@media (max-width: 760px) {
+  html .site-switch.glass-control, html .view-toggle.glass-control { bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100vw - 32px); padding: 9px; }
+  html .site-switch.glass-control a, html .view-toggle.glass-control a { font-size: 13px; font-weight: 400; }
+}
+html[data-ask-dock="chat"] .site-switch .view-ring i, html .site-switch.is-away .view-ring i, html[data-drawer] .site-switch .view-ring i { animation-play-state: paused; }
+/* The selected option wears the Download Resume pill: glossy white with a soft shadow (dark: smoked glass). */
+html .site-switch.glass-control a[aria-current="page"], html .view-toggle.glass-control a[aria-current="page"] { background: linear-gradient(180deg, #ffffff, #f1f2f5); box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px rgb(20 24 50 / 0.14), 0 1px 2px rgb(20 24 50 / 0.12); }
+html[data-theme="dark"] .site-switch.glass-control a[aria-current="page"], html[data-theme="dark"] .view-toggle.glass-control a[aria-current="page"] { background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 18px rgb(0 0 0 / 0.45); }

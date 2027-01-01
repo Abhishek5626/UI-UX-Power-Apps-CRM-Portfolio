@@ -110,6 +110,7 @@ export function SiteSwitch({ studio = false }: { studio?: boolean }) {
   }, [studio, away])
   return (
     <nav className={`site-switch glass-control${away ? ' is-away' : ''}`} aria-label="Portfolio or design agency">
+      <span className="view-ring" aria-hidden="true"><i /></span>
       <a href="/#/" aria-current={studio ? undefined : 'page'}>Portfolio</a>
       <a href={STUDIO_URL} aria-current={studio ? 'page' : undefined}>One-man design agency</a>
     </nav>
