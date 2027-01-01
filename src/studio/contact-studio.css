@@ -76,7 +76,7 @@
 .ct-tiles .is-talk { box-shadow: inset 0 0 0 0 #4ad68a; } .is-run .ct-tiles .is-talk { animation: ct-talk 2.6s ease-out both; } .ct-tiles .is-talk::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inherit; }
 @keyframes ct-talk { 10%, 70% { box-shadow: inset 0 0 0 2px #4ad68a; } 100% { box-shadow: inset 0 0 0 0 #4ad68a; } }
 .ct-note b { display: flex; align-items: center; gap: 4px; position: relative; } .ct-note b svg { width: 11px; height: 11px; stroke-dasharray: 12; stroke-dashoffset: 12; }
-.ct-n1 { position: absolute; left: 0; color: light-dark(#8a8a96, var(--st-faint)); } .ct-n2 { opacity: 0; } .ct-lines span { display: block; clip-path: inset(0 100% 0 0); }
+.ct-n1 { position: absolute; left: 0; color: light-dark(#6e6e78, var(--st-faint)); } .ct-n2 { opacity: 0; } .ct-lines span { display: block; clip-path: inset(0 100% 0 0); }
 .is-run .ct-n1 { animation: ct-out .3s 2.3s both; } .is-run .ct-n2 { animation: ct-in .4s 2.4s both; } .is-run .ct-note b svg { animation: ct-draw .4s 2.5s both; }
 .is-run .ct-lines span { animation: ct-type 1s .4s steps(28) both; } .is-run .ct-lines span + span { animation-delay: 1.3s; }
 @keyframes ct-out { to { opacity: 0; transform: translateY(-4px); } } @keyframes ct-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
