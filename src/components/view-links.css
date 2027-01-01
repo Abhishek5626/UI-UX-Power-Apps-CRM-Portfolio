@@ -2,13 +2,11 @@
 .view-links { position: fixed; z-index: 40; top: 16px; left: 16px; display: flex; gap: 8px; }
 .view-links a, .view-toggle a { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 99px; color: inherit; text-decoration: none; white-space: nowrap; font-size: var(--fs-body-md); line-height: var(--lh-body-md); }
 /* Agency page: shares the bottom spot with .site-switch, in while scrolling down (html[data-studio-bar="views"]), away while scrolling up. */
-html .view-toggle.glass-control { position: fixed; z-index: 60; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; display: flex; gap: 4px; padding: 4px; border-radius: 99px; opacity: 0; transform: translate(-50%, calc(100% + 40px)); pointer-events: none;
+html .view-toggle { position: fixed; z-index: 60; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; display: flex; gap: 4px; padding: 4px; border-radius: 99px; opacity: 0; transform: translate(-50%, calc(100% + 40px)); pointer-events: none;
   transition: transform var(--ask-swap, 420ms) var(--ask-swap-ease, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--ask-swap-fade, 240ms) var(--ask-swap-ease, ease); }
-html[data-studio-bar="views"] .view-toggle.glass-control, html .view-toggle.glass-control:focus-within { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-@media (prefers-reduced-motion: reduce) { html .view-toggle.glass-control { transition: opacity 120ms linear; } }
+html[data-studio-bar="views"] .view-toggle, html .view-toggle:focus-within { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { html .view-toggle { transition: opacity 120ms linear; } }
 .view-toggle a { height: 36px; padding: 0 16px 0 14px; gap: 6px; }
-.view-toggle a[aria-current="page"] { background: rgba(255, 255, 255, 0.55); font-weight: 600; }
-html[data-theme="dark"] .view-toggle a[aria-current="page"] { background: rgba(255, 255, 255, 0.18); }
 /* Phones: the top row is full (menu, counter, Glint, theme) and a second row covers the title, so the links live in the drawer menu (PortfolioNav). */
 @media (max-width: 760px) { .view-links { display: none; } }
 /* Agency page, desktop: the nav button and its cards move to the top; phones already have them there. */
@@ -20,14 +18,12 @@ html[data-view="classic"] .hs-pick { bottom: calc(max(16px, env(safe-area-inset-
 /* Phones: the two review toggles (Section containers, Artwork) sit bottom-left and reach under the switch; they move up above it. */
 @media (max-width: 767px) { html[data-view="classic"] .st-wrap-toggle { translate: 0 -64px; } }
 
-/* Portfolio | One-man design agency: the Ask bar's spot (bottom centre), sliding with the dock's own timing. */
-html .site-switch.glass-control { position: fixed; z-index: 57; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; display: flex; gap: 4px; padding: 4px; border-radius: 99px; transform: translate(-50%, 0); opacity: 1;
+/* Portfolio | Design agency: the Ask bar's spot (bottom centre), sliding with the dock's own timing. */
+html .site-switch { position: fixed; z-index: 57; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; display: flex; gap: 4px; padding: 4px; border-radius: 99px; transform: translate(-50%, 0); opacity: 1;
   transition: transform var(--ask-swap, 420ms) var(--ask-swap-ease, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--ask-swap-fade, 240ms) var(--ask-swap-ease, ease); }
 .site-switch a { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 99px; color: inherit; text-decoration: none; white-space: nowrap; font-size: var(--fs-body-md); line-height: var(--lh-body-md); }
-.site-switch a[aria-current="page"] { background: rgba(255, 255, 255, 0.55); font-weight: 600; }
-html[data-theme="dark"] .site-switch a[aria-current="page"] { background: rgba(255, 255, 255, 0.18); }
-html[data-ask-dock="chat"] .site-switch.glass-control, html .site-switch.glass-control.is-away, html[data-drawer] .site-switch.glass-control { opacity: 0; transform: translate(-50%, calc(100% + 40px)); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { html .site-switch.glass-control { transition: opacity 120ms linear; } }
+html[data-ask-dock="chat"] .site-switch, html .site-switch.is-away, html[data-drawer] .site-switch { opacity: 0; transform: translate(-50%, calc(100% + 40px)); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { html .site-switch { transition: opacity 120ms linear; } }
 
 /* View swap (31 Dec): agency <-> islands. Chrome cross-fades the two documents (cross-document view transitions); each side
    also draws its own cover, so browsers without them still never show a white page. Opacity + transform only. */
@@ -71,25 +67,49 @@ html[data-arrive]::before { content: ""; position: fixed; z-index: 2147483001; l
 :root[data-theme="dark"][data-arrive]::after { color: rgba(245, 245, 247, 0.64); }
 @media (prefers-reduced-motion: reduce) { html[data-arrive]::before { animation: none; } }
 
-/* Rotating gradient stroke (user, 31 Dec): a ring-masked span whose oversized conic square spins with transform only (compositor, no style recalc). */
-html .view-toggle .view-ring, html .site-switch .view-ring { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; overflow: hidden; pointer-events: none; z-index: 1;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-html .view-toggle .view-ring i, html .site-switch .view-ring i { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; translate: -50% -50%; opacity: .85; will-change: transform;
-  background: conic-gradient(#00c950, #7cc4ff, #c79bff, #ff9ec4, #ffd27a, #00c950); animation: view-ring-spin 6s linear infinite; }
-@keyframes view-ring-spin { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) { html .view-toggle .view-ring i, html .site-switch .view-ring i { animation: none; } }
-html:not([data-studio-bar="views"]) .view-toggle:not(:focus-within) .view-ring i { animation-play-state: paused; }
-
 /* Both bottom switches match the Ask bar (user, 1 Jan): same outer size as .ask-dock (540 wide, 12px inside = 64 tall; phones 343 x 58)
-   and each option the Download resume button's size (40 tall, 20px sides, 14/500; phones 13/400). Ring spins only while shown. */
-html .site-switch.glass-control, html .view-toggle.glass-control { box-sizing: border-box; width: min(540px, calc(100vw - 32px)); padding: 12px; gap: 8px; border-radius: 999px; }
-html .site-switch.glass-control a, html .view-toggle.glass-control a { flex: 1 1 0; justify-content: center; height: 40px; padding: 0 20px; border-radius: 999px; font-size: 14px; font-weight: 500; }
-html .site-switch.glass-control a[aria-current="page"], html .view-toggle.glass-control a[aria-current="page"] { font-weight: 600; }
+   and each option the Download resume button's size (40 tall, 20px sides, 14/500; phones 13/400). */
+html .site-switch, html .view-toggle { box-sizing: border-box; width: min(540px, calc(100vw - 32px)); padding: 12px; gap: 8px; border-radius: 999px; }
+html .site-switch a, html .view-toggle a { flex: 1 1 0; justify-content: center; height: 40px; padding: 0 20px; border-radius: 999px; font-size: 14px; font-weight: 500; }
 @media (max-width: 760px) {
-  html .site-switch.glass-control, html .view-toggle.glass-control { bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100vw - 32px); padding: 9px; }
-  html .site-switch.glass-control a, html .view-toggle.glass-control a { font-size: 13px; font-weight: 400; }
+  html .site-switch, html .view-toggle { bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100vw - 32px); padding: 9px; }
+  html .site-switch a, html .view-toggle a { font-size: 13px; font-weight: 400; }
 }
-html[data-ask-dock="chat"] .site-switch .view-ring i, html .site-switch.is-away .view-ring i, html[data-drawer] .site-switch .view-ring i { animation-play-state: paused; }
-/* The selected option wears the Download Resume pill: glossy white with a soft shadow (dark: smoked glass). */
-html .site-switch.glass-control a[aria-current="page"], html .view-toggle.glass-control a[aria-current="page"] { background: linear-gradient(180deg, #ffffff, #f1f2f5); box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px rgb(20 24 50 / 0.14), 0 1px 2px rgb(20 24 50 / 0.12); }
-html[data-theme="dark"] .site-switch.glass-control a[aria-current="page"], html[data-theme="dark"] .view-toggle.glass-control a[aria-current="page"] { background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 18px rgb(0 0 0 / 0.45); }
+
+/* Travelling light + stars (user pick "Option 1", 1 Jan), 1:1 from public/workshop/switch: light theme = workshop V4,
+   dark = V2. switchFx.ts adds the layers; data-on is set only while the switch is shown, on screen and the tab visible. */
+html .sfx { --bw: 1.5px; --dur: 7s; --spot-w: 120px; --bloom-w: 170px; isolation: isolate; background: none; border: 0; box-shadow: none;
+  --track: rgb(20 24 50 / .13); --body: linear-gradient(180deg, #f7f8fb, #e4e7ed); --body-sh: inset 0 1px 0 #fff, 0 10px 30px rgb(20 24 50 / .1);
+  --spot-core: #fff; --spot: #a9c2ff; --bloom: rgb(150 185 255 / .45);
+  --sel: radial-gradient(110% 85% at 50% 125%, #c4dbfa, rgb(196 219 250 / 0) 70%), linear-gradient(180deg, #fff, #eef1f6);
+  --sel-sh: inset 0 1px 0 #fff, 0 0 0 1px rgb(20 24 50 / .08), 0 6px 14px rgb(20 24 50 / .14);
+  --txt: #5d6270; --txt-on: #12141a; --star: #6f79a8; --star-glow: rgb(140 150 255 / .5); }
+html[data-theme="dark"] .sfx { --track: #3b3c42; --body: linear-gradient(180deg, #27282d, #131417); --body-sh: 0 12px 30px rgb(0 0 0 / .25);
+  --spot-core: #fff; --spot: rgb(235 242 255 / .85); --bloom: rgb(205 222 255 / .34);
+  --sel: radial-gradient(110% 85% at 50% 125%, #b9d3f6, rgb(185 211 246 / 0) 70%), linear-gradient(180deg, #fff, #e8ecf2);
+  --sel-sh: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(110 140 190 / .35), 0 0 0 1px rgb(0 0 0 / .55), 0 6px 14px rgb(0 0 0 / .45);
+  --txt: #a2a6b1; --txt-on: #12141a; --star: #fff; --star-glow: rgb(255 255 255 / .9); }
+.sfx > span { position: absolute; border-radius: inherit; pointer-events: none; }
+.sfx > .bloom { inset: 0; z-index: 0; }
+.sfx > .track { inset: 0; z-index: 1; padding: var(--bw); background: var(--track);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.sfx > .body { inset: var(--bw); z-index: 1; background: var(--body); box-shadow: var(--body-sh, none); }
+.sfx > .sel { z-index: 2; top: 12px; left: 0; height: 40px; background: var(--sel); box-shadow: var(--sel-sh); transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+/* The spot rides the measured perimeter path, so its speed is the same on straights and curves. */
+.sfx > .track i, .sfx > .bloom i { position: absolute; left: 0; top: 0; offset-path: var(--path); offset-rotate: 0deg; offset-distance: 0%;
+  animation: sfx-orbit var(--dur) linear infinite paused; border-radius: 50%; }
+.sfx > .track i { width: var(--spot-w); height: var(--spot-w); background: radial-gradient(circle closest-side, var(--spot-core) 0%, var(--spot) 22%, color-mix(in srgb, var(--spot) 35%, transparent) 55%, transparent 100%); }
+.sfx > .bloom i { width: var(--bloom-w); height: var(--bloom-w); background: radial-gradient(circle closest-side, var(--bloom) 0%, color-mix(in srgb, var(--bloom) 45%, transparent) 45%, transparent 100%); }
+@keyframes sfx-orbit { to { offset-distance: 100%; } }
+.sfx > .stars { inset: 0; z-index: 2; overflow: visible; }
+.sfx > .stars i { position: absolute; width: var(--s, 8px); height: var(--s, 8px); background: var(--star); opacity: 0; will-change: transform, opacity;
+  filter: drop-shadow(0 0 3px var(--star-glow)); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.sfx > .stars i.dot { clip-path: none; border-radius: 50%; }
+.sfx[data-on] > span > i { animation-play-state: running; }
+html .sfx a { position: relative; z-index: 3; color: var(--txt); font-weight: 500; transition: color .35s ease; -webkit-tap-highlight-color: transparent; }
+html .sfx a[aria-current="page"], html .sfx a[data-pick] { color: var(--txt-on); }
+html .sfx:has(a[data-pick]) a[aria-current="page"] { color: var(--txt); }
+html .sfx a:focus-visible { outline: 2px solid #7c9cff; outline-offset: 2px; }
+@media (max-width: 760px) { .sfx { --spot-w: 100px; --bloom-w: 150px; } .sfx > .sel { top: 9px; } }
+@media (prefers-reduced-motion: reduce) { .sfx > .track i, .sfx > .bloom i { animation: none; offset-distance: 88%; } .sfx > .sel { transition: none; } }

@@ -1,7 +1,8 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useSwitchFx } from './switchFx.ts'
 import './view-links.css'
 
-/** The second site's two views (user, 28 Dec): the 3D city and the one-man design agency page show the same content.
+/** The second site's two views (user, 28 Dec): the 3D city and the design agency page show the same content.
  *  shortcut: dev builds only, because the city stays private until it is finished; change the gate when the user picks the real entry. */
 export const CITY_URL = '/city-src/island/index.html'
 export const STUDIO_URL = '/#/studio'
@@ -28,14 +29,6 @@ export function ViewLinks() {
   )
 }
 
-const ICON = {
-  city: 'M2.5 13.5h11M4 13.5V7l4-3 4 3v6.5M6.5 13.5v-3h3v3',
-  classic: 'M2.5 3h11v10h-11zM2.5 6h11M6 6v7',
-}
-const Icon = ({ d }: { d: string }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-)
-
 const prefetch = (href: string) => {
   if (document.querySelector(`link[rel=prefetch][href="${href}"]`)) return
   document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }))
@@ -44,9 +37,7 @@ const preCity = () => prefetch(CITY_URL)
 
 /** Agency -> islands: the page sinks under the islands' sky with their loading line in the same spot, then the islands page
  *  (which shows the same cover on arrival, see city-src/island/index.html) takes over. Under 700 ms; transform + opacity only. */
-function goCity(e: MouseEvent<HTMLAnchorElement>) {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return
-  e.preventDefault()
+function goCity() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   try { sessionStorage.setItem('view-swap', 'city') } catch { /* private mode: islands just load without the cover */ }
   const cover = document.createElement('div')
@@ -65,6 +56,8 @@ if (typeof window !== 'undefined') addEventListener('pageshow', e => {
   document.querySelectorAll('.view-cover').forEach(n => n.remove())
 })
 
+const goView = (a: HTMLAnchorElement) => { if (a.getAttribute('href') === CITY_URL) goCity(); else location.href = a.href }
+
 /** City | Classic switch on the agency page (the city page has its own copy in city-src/rt).
  *  Takes turns with SiteSwitch in the bottom spot (user, 29 Dec): scrolling down brings this in, scrolling up brings the site switch back. */
 export function ViewToggle() {
@@ -77,16 +70,17 @@ export function ViewToggle() {
     const t = setTimeout(() => { delete root.dataset.arrive }, 520)
     return () => clearTimeout(t)
   }, [])
+  const ref = useRef<HTMLElement>(null)
+  useSwitchFx(ref, goView)
   return (
-    <nav className="view-toggle glass-control" aria-label="Switch view">
-      <span className="view-ring" aria-hidden="true"><i /></span>
-      <a href={CITY_URL} onClick={goCity} onPointerEnter={preCity} onFocus={preCity} onTouchStart={preCity}><Icon d={ICON.city} />3D</a>
-      <a href={STUDIO_URL} aria-current="page"><Icon d={ICON.classic} />Classic</a>
+    <nav ref={ref} className="view-toggle sfx" aria-label="Switch view">
+      <a href={CITY_URL} onPointerEnter={preCity} onFocus={preCity} onTouchStart={preCity}>3D</a>
+      <a href={STUDIO_URL} aria-current="page">Classic</a>
     </nav>
   )
 }
 
-/** Portfolio | One-man design agency (user, 29 Dec): takes the Ask bar's bottom spot whenever the bar is away (scrolling up).
+/** Portfolio | Design agency (user, 29 Dec): takes the Ask bar's bottom spot whenever the bar is away (scrolling up).
  *  The portfolio reads the Ask dock's state; the agency page, which has no dock, follows its own scroll direction. */
 export function SiteSwitch({ studio = false }: { studio?: boolean }) {
   const [away, setAway] = useState(false)
@@ -108,11 +102,12 @@ export function SiteSwitch({ studio = false }: { studio?: boolean }) {
     if (away) root.dataset.studioBar = 'views'
     return () => { delete root.dataset.studioBar }
   }, [studio, away])
+  const ref = useRef<HTMLElement>(null)
+  useSwitchFx(ref)
   return (
-    <nav className={`site-switch glass-control${away ? ' is-away' : ''}`} aria-label="Portfolio or design agency">
-      <span className="view-ring" aria-hidden="true"><i /></span>
+    <nav ref={ref} className={`site-switch sfx${away ? ' is-away' : ''}`} aria-label="Portfolio or design agency">
       <a href="/#/" aria-current={studio ? undefined : 'page'}>Portfolio</a>
-      <a href={STUDIO_URL} aria-current={studio ? 'page' : undefined}>One-man design agency</a>
+      <a href={STUDIO_URL} aria-current={studio ? 'page' : undefined}>Design agency</a>
     </nav>
   )
 }
