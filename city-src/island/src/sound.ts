@@ -40,7 +40,7 @@ async function load() {
   await Promise.all(all.filter(j => FIRST.includes(j[0])).map(get));
   if (on) startLoops();
   const rest = all.filter(j => !FIRST.includes(j[0]));
-  for (let i = 0; i < rest.length; i += 6) await Promise.all(rest.slice(i, i + 6).map(get));
+  for (let i = 0; i < rest.length; i += 2) { await Promise.all(rest.slice(i, i + 2).map(get)); await new Promise(r => setTimeout(r, 120)); }   // small chunks with gaps: no long task on phones
 }
 function ensure() {
   if (!ctx) {
