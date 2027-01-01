@@ -59,15 +59,26 @@ export function useSwitchFx(ref: RefObject<HTMLElement | null>, go: (a: HTMLAnch
       const at = [0, s / 2, s / 2 + c / 2, s / 2 + c, 1.5 * s + c, 1.5 * s + 1.5 * c, 1.5 * s + 2 * c, 1], op = [1, 1, lo, 1, 1, lo, 1, 1]
       return at.map((offset, k) => ({ offset, opacity: op[k] }))
     }
+    // The spot and bloom ride the perimeter as transform keyframes on 48 points spaced by arc length: same speed on straights
+    // and curves, and the compositor runs it (offset-distance kept the main thread busy every frame).
+    const spots = [el.querySelector('.track i'), bloom.firstElementChild] as HTMLElement[]
+    const orbit = (d: string) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      p.setAttribute('d', d); svg.append(p); bloom.append(svg)
+      const L = p.getTotalLength(), pts = Array.from({ length: 49 }, (_, k) => p.getPointAtLength(L * (reduce ? .88 : k / 48)))
+      svg.remove()
+      return spots.map(i => { const z = i.offsetWidth / 2; return pts.map(q => ({ transform: `translate(${q.x - z}px, ${q.y - z}px)` })) })
+    }
+    let anims: Animation[] = []
     const size = () => {
-      el.style.setProperty('--path', `path('${pill(w, h, (parseFloat(getComputedStyle(el).getPropertyValue('--bw')) || 1.5) / 2)}')`)
-      if (!reduce) {
-        if (fade) (fade.effect as KeyframeEffect).setKeyframes(fadeFrames())
-        else {
-          const dur = parseFloat(getComputedStyle(el).getPropertyValue('--dur')) || 7
-          fade = bloom.firstElementChild!.animate(fadeFrames(), { duration: dur * 1000, iterations: Infinity, easing: 'linear' })
-          if (!on) fade.pause()
-        }
+      const frames = orbit(pill(w, h, (parseFloat(getComputedStyle(el).getPropertyValue('--bw')) || 1.5) / 2))
+      if (reduce) spots.forEach((i, k) => { i.style.transform = frames[k][0].transform })
+      else if (fade) { (fade.effect as KeyframeEffect).setKeyframes(fadeFrames()); anims.slice(1).forEach((a, k) => (a.effect as KeyframeEffect).setKeyframes(frames[k])) }
+      else {
+        const o = { duration: (parseFloat(getComputedStyle(el).getPropertyValue('--dur')) || 7) * 1000, iterations: Infinity, easing: 'linear' }
+        fade = bloom.firstElementChild!.animate(fadeFrames(), o)
+        anims = [fade, ...spots.map((i, k) => i.animate(frames[k], o))]
+        if (!on) anims.forEach(a => a.pause())
       }
       place()
     }
@@ -105,7 +116,7 @@ export function useSwitchFx(ref: RefObject<HTMLElement | null>, go: (a: HTMLAnch
       on = now
       if (on) el.dataset.on = ''
       else delete el.dataset.on
-      if (on) { fade?.play(); if (!reduce) loop() } else { fade?.pause(); clearTimeout(emit) }
+      if (on) { anims.forEach(a => a.play()); if (!reduce) loop() } else { anims.forEach(a => a.pause()); clearTimeout(emit) }
     }
 
     const ro = new ResizeObserver(([e]) => { w = e.borderBoxSize[0].inlineSize; h = e.borderBoxSize[0].blockSize; size() })
@@ -137,7 +148,7 @@ export function useSwitchFx(ref: RefObject<HTMLElement | null>, go: (a: HTMLAnch
     size()
     return () => {
       ro.disconnect(); io.disconnect(); mo.disconnect(); mp.disconnect()
-      clearTimeout(emit); timers.forEach(clearTimeout); fade?.cancel()
+      clearTimeout(emit); timers.forEach(clearTimeout); anims.forEach(a => a.cancel())
       el.removeEventListener('click', onClick)
       el.removeEventListener('focusin', update)
       el.removeEventListener('focusout', onOut)

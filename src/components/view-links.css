@@ -108,23 +108,20 @@ html[data-theme="dark"] .sfx { --track: #3b3c42; --body: linear-gradient(180deg,
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .sfx > .body { inset: var(--bw); z-index: 1; background: var(--body); box-shadow: var(--body-sh, none); }
 .sfx > .sel { z-index: 2; top: 4px; left: 0; height: 40px; background: var(--sel); box-shadow: var(--sel-sh); transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
-/* The spot rides the measured perimeter path, so its speed is the same on straights and curves. */
-.sfx > .track i, .sfx > .bloom i { position: absolute; left: 0; top: 0; offset-path: var(--path); offset-rotate: 0deg; offset-distance: 0%;
-  animation: sfx-orbit var(--dur) linear infinite paused; border-radius: 50%; }
+/* The spot rides the measured perimeter: switchFx.ts animates its transform. */
+.sfx > .track i, .sfx > .bloom i { position: absolute; left: 0; top: 0; border-radius: 50%; }
 .sfx > .track i { width: var(--spot-w); height: var(--spot-w); background: radial-gradient(circle closest-side, var(--spot-core) 0%, var(--spot) 22%, color-mix(in srgb, var(--spot) 35%, transparent) 55%, transparent 100%); }
 .sfx > .bloom i { width: var(--bloom-w); height: var(--bloom-w); background: radial-gradient(circle closest-side, var(--bloom) 0%, color-mix(in srgb, var(--bloom) 45%, transparent) 45%, transparent 100%); }
-@keyframes sfx-orbit { to { offset-distance: 100%; } }
 .sfx > .stars { inset: 0; z-index: 2; overflow: visible; }
 .sfx > .stars i { position: absolute; width: var(--s, 8px); height: var(--s, 8px); background: var(--star); opacity: 0; will-change: transform, opacity;
   filter: drop-shadow(0 0 3px var(--star-glow)); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
 .sfx > .stars i.dot { clip-path: none; border-radius: 50%; }
-.sfx[data-on] > span > i { animation-play-state: running; }
 html .sfx a { position: relative; z-index: 3; color: var(--txt); font-weight: 500; transition: color .35s ease; -webkit-tap-highlight-color: transparent; }
 html .sfx a[aria-current="page"], html .sfx a[data-pick] { color: var(--txt-on); }
 html .sfx:has(a[data-pick]) a[aria-current="page"] { color: var(--txt); }
 html .sfx a:focus-visible { outline: 2px solid #7c9cff; outline-offset: 2px; }
 @media (max-width: 760px) { .sfx { --spot-w: 100px; --bloom-w: 150px; } }
-@media (prefers-reduced-motion: reduce) { .sfx > .track i, .sfx > .bloom i { animation: none; offset-distance: 88%; } .sfx > .sel { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sfx > .sel { transition: none; } }
 /* Frosted glass switch (user, 1 Jan): no frame stroke, the body is translucent and blurs the page behind it; the travelling light stays. */
 .sfx { --track: transparent; --body: rgb(255 255 255 / .42); --body-sh: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 30px rgb(20 24 50 / .08); }
 html[data-theme="dark"] .sfx { --track: transparent; --body: rgb(30 31 36 / .5); --body-sh: inset 0 1px 0 rgb(255 255 255 / .06), 0 12px 30px rgb(0 0 0 / .25); }
