@@ -33,12 +33,15 @@ export function ThemeToggle() {
       try { localStorage.setItem('studio-theme', dark ? 'dark' : 'light') } catch { /* private mode: the choice just is not kept */ }
       if (jump || matchMedia('(prefers-reduced-motion: reduce)').matches) { p = target; draw() } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick) }
     }
-    const click = () => set(root.dataset.theme !== 'dark')
+    // The agency page is dark only (user, 1 Jan 2027): a tap explains instead of switching.
+    let noteT = 0
+    const note = document.createElement('p'); note.className = 'tg-note'; note.setAttribute('role', 'status'); note.textContent = 'Admin has disabled white mode'
+    document.body.append(note)
+    const click = () => { note.classList.add('is-on'); clearTimeout(noteT); noteT = window.setTimeout(() => note.classList.remove('is-on'), 2200) }
     const before = root.dataset.theme
-    let saved = ''; try { saved = localStorage.getItem('studio-theme') || '' } catch { /* same */ }
-    set(saved === 'dark', true)
+    set(true, true)
     b.addEventListener('click', click)
-    return () => { b.removeEventListener('click', click); cancelAnimationFrame(raf); if (before) root.dataset.theme = before; else delete root.dataset.theme }
+    return () => { b.removeEventListener('click', click); cancelAnimationFrame(raf); clearTimeout(noteT); note.remove(); if (before) root.dataset.theme = before; else delete root.dataset.theme }
   }, [])
-  return <button ref={btn} className="tg" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span className="tg-kn"><canvas ref={cvRef} width={200} height={200} /></span></button>
+  return <button ref={btn} className="tg" type="button" role="switch" aria-checked="true" aria-label="Dark mode (light mode is turned off)"><span className="tg-kn"><canvas ref={cvRef} width={200} height={200} /></span></button>
 }
