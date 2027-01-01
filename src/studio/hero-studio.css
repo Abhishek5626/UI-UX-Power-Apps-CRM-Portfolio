@@ -185,7 +185,7 @@
 /* Phone: a quiet media-player bar. Round ghost button (44px tap area), small clock, a hairline scrubber with a dot and the keyframe dots. */
 @media (max-width: 767px) {
   /* Phone: the four tools sit in a 2 x 2 grid so the card is big; Glint perches on the card's top edge instead of taking a fifth pocket. */
-  .hs-card, .st-frame .hs-card.hs-card { aspect-ratio: auto; height: calc(100cqw + 20px); border-radius: 16px; margin-top: 108px; } /* room for Glint and his line between the button and the card */
+  .hs-card, .st-frame .hs-card.hs-card { aspect-ratio: auto; height: calc(100cqw + 20px); border-radius: 16px; margin-top: 72px; } /* room for Glint and his line between the button and the card */
   .hs-cslots { top: 62px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
   .hs-cslot { width: auto; }
   .hs-cslot:nth-child(5) { position: absolute; right: 10px; bottom: calc(100% + 62px + 2px); width: 60px; background: none; box-shadow: none; }
@@ -236,3 +236,8 @@ html:not([data-theme="dark"]) .hs .hs-key.is-github { background: #24292f; }
 .hs-chip { background: light-dark(#f5f5f7, var(--st-panel)); box-shadow: none; } .hs-chip::before { background: light-dark(#f5f5f7, var(--st-panel)); box-shadow: none; } .hs-chip::after { display: none; }
 /* Only Inter 400 and 500 are shipped. Heavier weights would be faked by the browser (smeared strokes), so they are never synthesised. */
 .hs, .sv { font-synthesis: none; text-rendering: optimizeLegibility; }
+/* Phones: the hero gap is tighter now (user, 1 Jan), so Ann's line sits to her left instead of above her and never covers the button. */
+@media (max-width: 767px) {
+  .hs-say { translate: calc(-100% - 34px) 10px; transform-origin: 100% 50%; }
+  .hs-say::after { left: auto; right: -4px; bottom: auto; top: 50%; translate: 0 -50%; border-radius: 0 3px 0 0; }
+}

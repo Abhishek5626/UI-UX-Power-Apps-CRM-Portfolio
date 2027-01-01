@@ -1,5 +1,5 @@
 /* About me (see AboutStudio.tsx). Sizes measured on the reference: 15/22.5 text, unlit words at 14%, finished lines at 50%, card 352 x 86 r20, 40 between parts. */
-.st-frame .sv.ab { min-height: 100svh; box-sizing: border-box; justify-content: center; padding-top: 120px; padding-bottom: 120px; gap: 40px; }
+.st-frame .sv.ab { box-sizing: border-box; } /* same top and bottom padding as the other sections (user, 1 Jan) */
 .ab-wrap { position: relative; max-width: min(90%, 640px); margin-top: 16px; }
 .ab-say { margin: 0; text-align: center; font-size: 15px; line-height: 22.5px; font-weight: 400; letter-spacing: -.014em; color: var(--wz-ink); }
 .ab-say > span { display: block; transition: opacity .5s ease, translate .6s cubic-bezier(.2, .7, .3, 1) .2s; } .ab-say > span[data-at='next'] { opacity: 0; translate: 0 6px; } .ab-say > span[data-at='past'] { opacity: .5; }
@@ -23,5 +23,5 @@
 .ab-card img { flex: none; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; object-position: 50% 20%; }
 .ab-card span { display: flex; flex-direction: column; min-width: 0; font-size: 15px; line-height: 21px; letter-spacing: -.014em; } .ab-card b { font-weight: 500; color: var(--wz-ink); } .ab-card small { font-size: inherit; color: var(--wz-mute); }
 .ab-card svg { width: 11px; height: 11px; margin-left: 2px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s; } .ab-card:hover svg { translate: 1px -1px; }
-@media (max-width: 767px) { .st-frame .sv.ab { padding-top: 88px; padding-bottom: 88px; } }
+/* phones: the standard section padding (studio-system.css) */
 @media (prefers-reduced-motion: reduce) { .ab-hop > span { animation: none !important; } }

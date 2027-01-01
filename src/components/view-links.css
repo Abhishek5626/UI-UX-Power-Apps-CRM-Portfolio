@@ -113,3 +113,7 @@ html .sfx:has(a[data-pick]) a[aria-current="page"] { color: var(--txt); }
 html .sfx a:focus-visible { outline: 2px solid #7c9cff; outline-offset: 2px; }
 @media (max-width: 760px) { .sfx { --spot-w: 100px; --bloom-w: 150px; } .sfx > .sel { top: 9px; } }
 @media (prefers-reduced-motion: reduce) { .sfx > .track i, .sfx > .bloom i { animation: none; offset-distance: 88%; } .sfx > .sel { transition: none; } }
+/* Frosted glass switch (user, 1 Jan): no frame stroke, the body is translucent and blurs the page behind it; the travelling light stays. */
+.sfx { --track: transparent; --body: rgb(255 255 255 / .42); --body-sh: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 30px rgb(20 24 50 / .08); }
+html[data-theme="dark"] .sfx { --track: transparent; --body: rgb(30 31 36 / .5); --body-sh: inset 0 1px 0 rgb(255 255 255 / .06), 0 12px 30px rgb(0 0 0 / .25); }
+.sfx > .body { -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
