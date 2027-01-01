@@ -72,3 +72,17 @@ html[data-leaving="classic"] .isl-root { transform: scale(.96); opacity: .6; tra
 @keyframes view-ring-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .u-root .view-ring i { animation: none; } }
 .u-root .u-views { isolation: isolate; }
+/* Loading bar (1 Jan 2027): wide frosted track, sunset fill with a glowing head and a slow light sweep; same in all three covers. */
+.u-root .u-load { width: min(520px, calc(100% - 64px)); line-height: 1.15; }
+.u-root .u-load__bar { position: relative; display: block; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .42); overflow: visible;
+  box-shadow: inset 0 1px 2px rgba(111, 93, 79, .2), 0 1px 0 rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.u-root .u-load__bar > i { position: relative; display: block; width: 0; height: 100%; border-radius: inherit; transition: width .45s cubic-bezier(.22, .8, .24, 1);
+  background: linear-gradient(90deg, #f7c6a3 0%, #f4a9bd 52%, #aab6f2 100%); box-shadow: 0 0 10px rgba(244, 169, 189, .45); }
+.u-root .u-load__bar > i > b { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.u-root .u-load__bar > i > b::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60px; will-change: transform;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); animation: load-sheen 2.4s cubic-bezier(.45, 0, .55, 1) infinite; }
+.u-root .u-load__bar > i::after { content: ""; position: absolute; right: -4px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 35%, #fde3ea 70%); box-shadow: 0 0 8px 2px rgba(170, 182, 242, .65), 0 0 2px rgba(255, 255, 255, .9); }
+@keyframes load-sheen { from { transform: translateX(-60px); } to { transform: translateX(520px); } }
+.u-root .u-load__n { margin: 8px 0 0; text-align: right; font-size: 13px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; color: #6f5d4f; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .u-root .u-load__bar > i > b::before { animation: none; display: none; } }

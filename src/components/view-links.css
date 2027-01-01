@@ -41,7 +41,20 @@ html[data-leaving="city"] #root { opacity: 0.5; transition: opacity 380ms ease; 
 html[data-leaving="city"] .view-cover__load { transform: translate(-50%, 0); }
 .view-cover__load p { margin: 0 0 14px; }
 .view-cover__load p:first-of-type { margin-bottom: 4px; font-size: 17px; font-weight: 650; color: #2c2825; }
-.view-cover__load > i { display: block; height: 4px; margin-bottom: 30px; border-radius: 4px; background: rgba(111, 93, 79, 0.16); }
+/* Loading bar (1 Jan 2027): wide frosted track, sunset fill with a glowing head and a slow light sweep; same in all three covers. */
+.view-cover__load { width: min(520px, calc(100% - 64px)); }
+.view-cover__bar { position: relative; display: block; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .42); overflow: visible;
+  box-shadow: inset 0 1px 2px rgba(111, 93, 79, .2), 0 1px 0 rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.view-cover__bar > i { position: relative; display: block; width: 0; height: 100%; border-radius: inherit; transition: width .45s cubic-bezier(.22, .8, .24, 1);
+  background: linear-gradient(90deg, #f7c6a3 0%, #f4a9bd 52%, #aab6f2 100%); box-shadow: 0 0 10px rgba(244, 169, 189, .45); }
+.view-cover__bar > i > b { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.view-cover__bar > i > b::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60px; will-change: transform;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); animation: load-sheen 2.4s cubic-bezier(.45, 0, .55, 1) infinite; }
+.view-cover__bar > i::after { content: ""; position: absolute; right: -4px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 35%, #fde3ea 70%); box-shadow: 0 0 8px 2px rgba(170, 182, 242, .65), 0 0 2px rgba(255, 255, 255, .9); }
+@keyframes load-sheen { from { transform: translateX(-60px); } to { transform: translateX(520px); } }
+.view-cover__load .view-cover__n { margin: 8px 0 0; text-align: right; font-size: 13px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; color: #6f5d4f; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .view-cover__bar > i > b::before { animation: none; display: none; } }
 @media (prefers-reduced-motion: reduce) { .view-cover, .view-cover__load { transition: opacity 160ms linear; transform: translate(-50%, 0); } .view-cover { transform: none; } }
 /* Arriving from the islands: index.html puts this cream cover up at first paint; ViewToggle lifts it (data-arrive="in"). */
 html[data-arrive="in"]::after, html[data-arrive="in"]::before { opacity: 0; transition: opacity 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }

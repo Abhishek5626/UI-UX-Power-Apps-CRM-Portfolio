@@ -155,7 +155,7 @@ function Loading() {
     <span className="ann" aria-hidden="true" style={{ '--ann-d': annD }}><b><i /></b></span>
     <p className="u-load__name">{useUI(s => s.content)?.owner || 'Abhishek'}</p>
     <p className="u-load__t">Ann is taking you to the islands</p>
-    <div className="u-load__bar" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
+    <div className="u-load__bar" aria-hidden="true"><i style={{ width: pct + '%' }}><b /></i></div>
     <p className="u-load__n">{pct}%</p>
   </div>;
 }
