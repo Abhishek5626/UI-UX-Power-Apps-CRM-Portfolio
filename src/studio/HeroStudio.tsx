@@ -135,7 +135,7 @@ export function HeroStudio() {
   const time = useRef<HTMLSpanElement>(null)
   const chip = useRef<HTMLParagraphElement>(null)
   const head = useRef<Head | null>(null)
-  const [dock, setDock] = useState<Dock>(() => {
+  const [dock] = useState<Dock>(() => { // the dock style is final: 'From the chip' (the review picker is gone)
     const k = new URLSearchParams(location.hash.split('?')[1] ?? '').get('dock')
     return DOCKS.some(d => d.k === k) ? (k as Dock) : 'chip'
   })
@@ -484,7 +484,6 @@ export function HeroStudio() {
     return () => { removeEventListener('scroll', onScrollQ); cancelAnimationFrame(scrollRaf); removeEventListener('resize', onResizeAt); removeEventListener('message', onMsg); removeEventListener('glint-key', onKey); cancelAnimationFrame(tripRaf); clearTimeout(poll); gone = true; gl?.dispose(); el.classList.remove('is-3d'); chipEl.removeEventListener('click', onChip); gen++; cancelAnimationFrame(raf); clearTimeout(sayTimer); timers.forEach(clearTimeout); ro.disconnect() }
   }, [])
 
-  const choose = (d: Dock) => { setDock(d); api.current?.start(d) }
   const back = 'Send the stack back to the badge'
   const hint = DOCKS.find(d => d.k === dock)?.hint
   return (
@@ -533,9 +532,6 @@ export function HeroStudio() {
         ))}
       </ul>
       <p className="hs-say" ref={say} aria-live="polite">This is my tech stack</p>
-      <div className="hs-pick" role="radiogroup" aria-label="How the stack docks">
-        {DOCKS.map(d => <button key={d.k} type="button" role="radio" aria-checked={dock === d.k} onClick={() => choose(d.k)}>{d.label}</button>)}
-      </div>
     </section>
   )
 }
