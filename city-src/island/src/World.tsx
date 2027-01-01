@@ -14,7 +14,7 @@ import { toCreasedNormals } from 'three-stdlib';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { G, T, WORLD, NO_LAMP, isPost, useUI, onFloor, floorAt, islandAt, toast, A, RM, PHONE } from './store';
 import { openPlace, PLACES, walkTo, HERO_DIST } from './actions';
-import { Hero, Dog, SmallDog, ParkedScooter, Birds, HS } from './Hero';
+import { Hero, Dog, SmallDog, ParkedScooter, Birds, HS, overHalo } from './Hero';
 // hero + scooter fetch at start, not after rapier's wasm init and then one after the other (Hero suspends on each in turn)
 ['hero', 'scooter'].forEach(c => useGLTF.preload('/city-src/island/assets/chars/' + c + '.glb', false, true));   // one url each: an array is a different cache key from Hero's useGLTF(url) = double fetch
 import { Cutout, cutout, placeAt } from './cut';
@@ -233,9 +233,9 @@ function IslandModel({ n }: { n: number }) {
   useMemo(() => g.scene.traverse((o: any) => {
     if (!o.isMesh || o.userData.done) return; o.userData.done = true;
     const old = o.material, st = o.name.startsWith('static') || !!o.parent?.name.startsWith('static');   // multi-primitive glb meshes are children of the static_* group
-    const gm = old.name === 'GlowMaterial', tx = !gm && old.name.startsWith('taxi_gloss'), tr = o.name.startsWith('trees');
+    const gm = old.name === 'GlowMaterial', tx = !gm && old.name.startsWith('taxi_gloss'), tr = o.name.startsWith('trees'), live = /^(pp_|taxi_)/.test(o.name) || /^(pp_|taxi_)/.test(o.parent?.name || '');   // people + cabs (drivers) are own nodes: never cut, drawn over halos
     // perf: one material per look per island (was one per mesh: 75 materials, a uniform upload on every draw); fill uniforms stay per island
-    const key = [gm, tx, tr, st, old.map ? old.map.uuid : old.color.getHexString()].join('|'), mats = MATS[n] || (MATS[n] = new Map());
+    const key = [gm, tx, tr, st, live, old.map ? old.map.uuid : old.color.getHexString()].join('|'), mats = MATS[n] || (MATS[n] = new Map());
     o.castShadow = o.receiveShadow = true;
     if (gm) o.castShadow = false;
     if (o.name.startsWith('boat')) o.visible = false;   // no sea to float on any more
@@ -250,6 +250,7 @@ function IslandModel({ n }: { n: number }) {
       mats.set(key, m);
     }
     o.material = m;
+    if (live) overHalo(o);
     if (old !== m) old.dispose();
   }), [g]);
   useEffect(() => { FILL[n].t0 = performance.now() + 200 + (n === WORLD.start ? 0 : 450 * n); }, [n]);

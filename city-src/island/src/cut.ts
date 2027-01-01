@@ -41,13 +41,13 @@ vCutW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
 vCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;
 #endif`;
 const FRAG_HEAD = `uniform vec3 uCut; uniform vec4 uCutPlane; uniform float uCutOn; uniform vec4 uBld[${N}]; uniform int uHov; uniform float uHovK; varying vec3 vCutW;
-float bayer4(vec2 p) { ivec2 q = ivec2(mod(floor(p), 4.0)); float m[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.); return (m[q.x + q.y * 4] + 0.5) / 16.0; }
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(0.06711056, 0.00583715)))); }   // interleaved gradient noise: fine grain, no 4x4 checker
 `;
 const FRAG_MAIN = `void main() {
   if (uCutOn > 0.001 && dot(vCutW.xz, uCutPlane.xy) - uCutPlane.z > 0.0 && vCutW.y - uCutPlane.w > ${FEET.toFixed(3)}) {
     float cutK = uCutOn * uCutOn * (3.0 - 2.0 * uCutOn);
     float rr = length(gl_FragCoord.xy - uCut.xy) / (uCut.z * cutK);
-    if (smoothstep(0.8, 1.0, rr) < bayer4(gl_FragCoord.xy - uCut.xy)) discard;
+    if (smoothstep(0.86, 1.0, rr) < ign(gl_FragCoord.xy)) discard;
   }
 `;
 // chain onto whatever patch the material already has (glow at dusk, tree sway)
