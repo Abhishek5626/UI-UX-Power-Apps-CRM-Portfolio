@@ -187,9 +187,10 @@ export function HeroStudio() {
     const shuffled = () => { const a = [0, 1, 2, 3]; for (let n = 3; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [a[n], a[j]] = [a[j], a[n]] } return [...a, 4] } // Glint always last: he speaks when he lands
     // Glint's trip: with the stack docked, scrolling carries him from his pocket to each [data-glint-stop] in page order
     // (an iframe stop gives its own .glint seat). leg = the stop he last left (0 = the pocket), trip = 0…1 on the way to the next.
-    let leg = 0, trip = 0, tripRaf = 0, wasFlying = false, lastY = 0, gx = 0, gy = 0, vx = 0, vy = 0, vel = 0, spd = 0, bob = 0, lastT = 0, lastMove = 0, peeked = false, under = false, out = 0
-    const stopEls = () => [...document.querySelectorAll<HTMLElement>('[data-glint-stop]')]
+    let leg = 0, trip = 0, lastOy = 0, tripRaf = 0, wasFlying = false, lastY = 0, gx = 0, gy = 0, vx = 0, vy = 0, vel = 0, spd = 0, bob = 0, lastT = 0, lastMove = 0, peeked = false, under = false, out = 0
+    const stopEls = () => [...document.querySelectorAll<HTMLElement>('[data-glint-stop]')].filter(s => !(s instanceof HTMLIFrameElement) || s.contentDocument?.querySelector('.glint')) // the phone work section has no seat for him: skip it, or no later stop is reached
     const seat = (s: HTMLElement) => { // in client px
+      if (s.hasAttribute('data-glint-fixed')) { const g = document.querySelector('.tg')?.getBoundingClientRect(); return g ? { x: g.left - 10 - g.height, y: g.top, w: g.height } : null } // the dock: just left of the theme switch, as tall as it
       const r = s.getBoundingClientRect()
       if (!(s instanceof HTMLIFrameElement)) return r.width ? { x: r.left, y: r.top, w: Math.min(r.width, r.height) } : null
       const g = s.contentDocument?.querySelector('.glint')?.getBoundingClientRect()
@@ -197,18 +198,21 @@ export function HeroStudio() {
     }
     const away = () => leg > 0 || trip > 0
     const onTrip = (i: number, b: Box): Box => {
-      if (i !== 4 || !away()) return b
+      if (i !== 4) return b
+      if (!away()) { tiles[4].classList.remove('is-dock'); return b }
       const S = stopEls(), o = el.getBoundingClientRect()
       const at = (k: number) => { if (k === 0) return { x: b.x, y: b.y, w: b.w }; const q = S[k - 1] && seat(S[k - 1]); return q ? { x: q.x - o.left, y: q.y - o.top, w: q.w } : null }
-      const A = at(leg), B = at(leg + 1)
+      const back = trip === 0 && !!S[leg - 1]?.hasAttribute('data-glint-fixed'), L = back ? leg - 1 : leg, tt = back ? 1 : trip // about to leave the dock: still on it
+      const A = at(L), B = at(L + 1), dock = tt === 1 && !!S[L]?.hasAttribute('data-glint-fixed') // on the dock by the theme switch
+      if (!dock) tiles[4].classList.remove('is-dock')
       if (!A) return b
       if (!B) return { ...b, x: A.x, y: A.y, w: A.w, h: A.w }
       // He flies it with a cape, and with depth. Route: off his seat to the side of the page nearest both seats, then he tucks half BEHIND the
       // panels' edge and slides down it (in full view in the gaps between sections), comes back out and flies onto the next seat.
       // The scroll only sets where he should be; he gets there on a speed-limited spring, so no scroll speed can make him dart or snap.
       // He changes layer (in front / behind) only while fully clear of the panels, so the change is never seen.
-      const t = trip, W = innerWidth, now = performance.now(), ease = (v: number) => v * v * (3 - 2 * v), cl = (v: number) => Math.max(0, Math.min(1, v))
-      const m = W < 768 ? 30 : 40, w = Math.max(A.w + (B.w - A.w) * t, 56) * (W >= 768 ? 1 - 0.2 * Math.sin(Math.PI * cl((t - 0.2) / 0.6)) : 1) // smaller while he is round the back: further away
+      const t = tt, W = innerWidth, now = performance.now(), ease = (v: number) => v * v * (3 - 2 * v), cl = (v: number) => Math.max(0, Math.min(1, v))
+      const m = W < 768 ? 30 : 40, w = Math.max(A.w + (B.w - A.w) * t, Math.min(56, A.w, B.w)) * (W >= 768 ? 1 - 0.2 * Math.sin(Math.PI * cl((t - 0.2) / 0.6)) : 1) // smaller while he is round the back: further away
       const ax = A.x + A.w / 2 + o.left, bx = B.x + B.w / 2 + o.left
       const edge = Math.abs(ax - m) + Math.abs(bx - m) < Math.abs(ax - W + m) + Math.abs(bx - W + m) ? m : W - m, far = W - edge // far = the opposite margin: he goes behind the cards at one side of the page and comes out at the other
       const mid = W >= 768 && t > 0.2 && t < 0.8, sx = gx + o.left, clear = Math.abs(sx - edge) < 14 || Math.abs(sx - far) < 14 // phones have no margin to tuck into: he stays in front
@@ -222,6 +226,8 @@ export function HeroStudio() {
       const ty = A.y + A.w / 2 + (B.y + B.w / 2 - A.y - A.w / 2) * t - Math.sin(Math.PI * cl(t / 0.2)) * 22 - Math.sin(Math.PI * cl((1 - t) / 0.2)) * 22
       // page space: a seat does not move in the page, so he settles on it exactly and scrolling never drags him off it
       const fly = cl(t / 0.06) * cl((1 - t) / 0.06), dt = now - lastT, px0 = tx - o.left
+      if (dock) gy += lastOy - o.top // the dock is fixed to the screen: hold him where he is on screen, not on the page, as it scrolls
+      lastOy = o.top
       if (!lastT || dt > 300) { gx = px0; gy = ty; vx = vy = vel = 0; lastT = now } // the loop was asleep (he was in the hero): start on the target
       else if (dt >= 4) {
         const h = Math.min(dt, 34) / 1000, om = 6, top = 1300 // critically damped, capped at 1300 px/s
@@ -232,6 +238,11 @@ export function HeroStudio() {
         spd += ((now - lastMove < 140 ? 1 : 0) - spd) * (1 - Math.exp(-dt / 200))
         bob += ((idle ? 1 : 0) - bob) * (1 - Math.exp(-dt / 300))
         lastT = now
+      }
+      if (dock && Math.hypot(px0 - gx, ty - gy) < 0.5) { // settled on the dock: fixed to the screen like it, so no scroll can lag or drift him
+        gx = px0; gy = ty; vx = vy = vel = 0
+        tiles[4].classList.add('is-dock')
+        return { ...b, x: B.x + o.left, y: B.y + o.top, w: B.w, h: B.w }
       }
       if (bob > 0.9 && !peeked) { peeked = true; head.current?.express('wink', 900); head.current?.glance(edge > W / 2 ? -1 : 1, 1200) } else if (bob < 0.2) peeked = false
       const cape = t > 0 && t < 1 ? Math.max(fly, cl(Math.hypot(px0 - gx, ty - gy) / 24), spd) : 0 // out the moment the page moves, and until he has really arrived // the cape stays out until he has really arrived
@@ -246,7 +257,8 @@ export function HeroStudio() {
       if (atCache.length === S.length + 1 && now - atTime < 300) return atCache
       const max = document.documentElement.scrollHeight - innerHeight
       // He reaches a stop when its seat is at the middle of the screen, and stays put a little before and after it.
-      const at = [0, ...S.map(s => { const q = seat(s), f = s.closest('[data-glint-frame]')?.getBoundingClientRect(); return q ? Math.min(max, Math.max(0, (f ? f.top + f.height / 2 : q.y + q.w / 2) + scrollY - innerHeight / 2)) : Infinity })]
+      // The dock is fixed to the screen, so its marker's own place in the page says when he gets there.
+      const at = [0, ...S.map(s => { const q = seat(s), f = s.closest('[data-glint-frame]')?.getBoundingClientRect(), y = s.hasAttribute('data-glint-fixed') ? s.getBoundingClientRect().top : f ? f.top + f.height / 2 : q && q.y + q.w / 2; return q ? Math.min(max, Math.max(0, y! + scrollY - innerHeight / 2)) : Infinity })]
       for (let k = 1; k < at.length; k++) at[k] = Math.max(at[k], at[k - 1] + 1)
       atCache = at; atTime = now
       return at
@@ -257,7 +269,8 @@ export function HeroStudio() {
       const S = docked ? stopEls() : [], at = stopsAt(S)
       leg = 0; trip = 0
       for (let k = 0; k < at.length - 1; k++) {
-        const span = at[k + 1] - at[k], d = Math.min(innerHeight * 0.2, span / 5), p = Number.isFinite(span) ? Math.min(1, Math.max(0, (scrollY - at[k] - d) / Math.max(1, span - 2 * d))) : 0
+        const span = at[k + 1] - at[k], d = Math.min(innerHeight * 0.2, span / 5), d1 = S[k - 1]?.hasAttribute('data-glint-fixed') ? Math.max(d, span - d - innerHeight) : d // he keeps the dock until the last screen before the next seat
+        const p = Number.isFinite(span) ? Math.min(1, Math.max(0, (scrollY - at[k] - d1) / Math.max(1, span - d1 - d))) : 0
         // A short hold round each seat so he is ON it while its section is read; inside the hold he still answers every scroll by lifting off it a little (see onTrip).
         leg = k; trip = p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p)
         if (trip < 1) break

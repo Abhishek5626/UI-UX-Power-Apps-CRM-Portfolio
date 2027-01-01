@@ -140,6 +140,7 @@
 /* Flying tiles (positioned by HeroStudio.tsx). */
 .hs-tiles { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; z-index: 2; }
 .hs-tile { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; }
+.hs-tile.is-dock { position: fixed; z-index: 60; } /* Glint on the dock by the theme switch (HeroStudio onTrip) */
 .hs-skin { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .hs-face { position: absolute; left: 50%; top: 50%; width: var(--hs-t, 172px); height: var(--hs-t, 172px); display: grid; place-items: center; transform-origin: 50% 50%; }
 .hs-face svg { width: 44%; height: 44%; }
